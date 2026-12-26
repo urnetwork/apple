@@ -337004,6 +337004,50 @@
         }
       }
     },
+    "cloud_forget" : {
+      "comment" : "A server in the person's own cloud that only a removed device wrote down (PORTING-LOST-DEVICE.md, part F): the button, and the one that confirms it. It deletes nothing in the cloud.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Take it off the list"
+          }
+        }
+      }
+    },
+    "cloud_forget_ask" : {
+      "comment" : "A server in the person's own cloud that only a removed device wrote down (PORTING-LOST-DEVICE.md, part F): the title of the confirmation.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Take this server off the list?"
+          }
+        }
+      }
+    },
+    "cloud_forget_done" : {
+      "comment" : "A server in the person's own cloud that only a removed device wrote down (PORTING-LOST-DEVICE.md, part F): after cloud_forget was confirmed.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "It’s off the list. If it still runs, it goes on costing money until you delete it in the cloud’s console."
+          }
+        }
+      }
+    },
+    "cloud_forget_means" : {
+      "comment" : "A server in the person's own cloud that only a removed device wrote down (PORTING-LOST-DEVICE.md, part F): the text of the confirmation.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This deletes nothing. If the server still runs, it goes on costing money until you delete it in the cloud’s console."
+          }
+        }
+      }
+    },
     "cloud_google" : {
       "comment" : "The cloud setup wizard's first screen (CL1 in DESIGN-UI.md), Choose a cloud, which makes an indexer or an enclave (a sealed, confidential machine) in the person's own Google Cloud project or AWS account, billed by that cloud and never through URnetwork. Google Cloud, Google, AWS and URnetwork are product and company names. The name of Google's cloud on its card.",
       "localizations" : {
@@ -348826,6 +348870,50 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "存放你網絡的儲存空間"
+          }
+        }
+      }
+    },
+    "cloud_unchecked_console" : {
+      "comment" : "A server in the person's own cloud that only a removed device wrote down (PORTING-LOST-DEVICE.md, part F): the button that opens the cloud company's own page of the server in the browser.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Look at it in the cloud’s console"
+          }
+        }
+      }
+    },
+    "cloud_unchecked_line" : {
+      "comment" : "A server in the person's own cloud that only a removed device wrote down (PORTING-LOST-DEVICE.md, part F): under cloud_unchecked_title. {device} is the removed device's name, or settings_confirm_no_device.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Set up on %@, which was removed. Nobody has checked it since, and it may still run and cost money."
+          }
+        }
+      }
+    },
+    "cloud_unchecked_removed_line" : {
+      "comment" : "A server in the person's own cloud that only a removed device wrote down (PORTING-LOST-DEVICE.md, part F): in place of cloud_unchecked_line where that device had taken it off its list.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Set up on %@, which was removed, and taken off the list there. Nobody has checked it since, and it may still run and cost money."
+          }
+        }
+      }
+    },
+    "cloud_unchecked_title" : {
+      "comment" : "A server in the person's own cloud that only a removed device wrote down (PORTING-LOST-DEVICE.md, part F): the machine's state, in the list and on its page.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nobody has checked this server"
           }
         }
       }
@@ -372862,6 +372950,193 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "已加入 %1$@，將於 %2$@ 到期。"
+          }
+        }
+      }
+    },
+    "compute_refund" : {
+      "comment" : "The compute balance page (T7 in DESIGN-UI.md), on its page \"Credits\", which lists by day what was added to a network’s prepaid balance in US dollars for AI models, enclaves and web search. The title of the sheet that a credit bought in an app store opens, which says who gives the money back.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Refund"
+          }
+        }
+      }
+    },
+    "compute_refund_act" : {
+      "comment" : "The compute balance page (T7 in DESIGN-UI.md), on its page \"Credits\", which lists by day what was added to a network’s prepaid balance in US dollars for AI models, enclaves and web search. In the question whether to give what is left of one credit back to the card it was paid with. The button that gives the money back. {amount} is a dollar amount such as \"$5.00\".",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Refund %@"
+          }
+        }
+      }
+    },
+    "compute_refund_after" : {
+      "comment" : "The compute balance page (T7 in DESIGN-UI.md), on its page \"Credits\", which lists by day what was added to a network’s prepaid balance in US dollars for AI models, enclaves and web search. In the question whether to give what is left of one credit back to the card it was paid with. What the network can still spend after the refund. {amount} is a dollar amount such as \"$5.00\".",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ of compute is left after that."
+          }
+        }
+      }
+    },
+    "compute_refund_app_store" : {
+      "comment" : "The compute balance page (T7 in DESIGN-UI.md), on its page \"Credits\", which lists by day what was added to a network’s prepaid balance in US dollars for AI models, enclaves and web search. In the sheet of a credit that was bought in Apple’s App Store. Below it is the button \"Ask Apple\".",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This credit was bought in the App Store. Apple decides about the refund and pays it."
+          }
+        }
+      }
+    },
+    "compute_refund_app_store_open" : {
+      "comment" : "The compute balance page (T7 in DESIGN-UI.md), on its page \"Credits\", which lists by day what was added to a network’s prepaid balance in US dollars for AI models, enclaves and web search. The button under compute_refund_app_store. It opens Apple’s page for refunds in the browser.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ask Apple"
+          }
+        }
+      }
+    },
+    "compute_refund_card" : {
+      "comment" : "The compute balance page (T7 in DESIGN-UI.md), on its page \"Credits\", which lists by day what was added to a network’s prepaid balance in US dollars for AI models, enclaves and web search. In the question whether to give what is left of one credit back to the card it was paid with. What will happen. {amount} is a dollar amount such as \"$5.00\".",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ goes back to the card that paid for it. The card company decides when it shows there."
+          }
+        }
+      }
+    },
+    "compute_refund_changed" : {
+      "comment" : "The compute balance page (T7 in DESIGN-UI.md), on its page \"Credits\", which lists by day what was added to a network’s prepaid balance in US dollars for AI models, enclaves and web search. In the question whether to give what is left of one credit back to the card it was paid with. More of the credit was spent meanwhile, so the amount above is a new one and the person is asked again. Nothing was given back.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The amount changed, so nothing was refunded yet."
+          }
+        }
+      }
+    },
+    "compute_refund_done" : {
+      "comment" : "The compute balance page (T7 in DESIGN-UI.md), on its page \"Credits\", which lists by day what was added to a network’s prepaid balance in US dollars for AI models, enclaves and web search. Shown as soon as the refund was made, and not only once the money has reached the card, which nobody here can see. {amount} is a dollar amount such as \"$5.00\".",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ refunded. It’s on its way to the card that paid for it. The card company decides when it shows there."
+          }
+        }
+      }
+    },
+    "compute_refund_failed" : {
+      "comment" : "The compute balance page (T7 in DESIGN-UI.md), on its page \"Credits\", which lists by day what was added to a network’s prepaid balance in US dollars for AI models, enclaves and web search. In the question whether to give what is left of one credit back to the card it was paid with. It was refused or never sent, and nothing changed. The button to try again is below.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The refund didn’t go through. Nothing was changed."
+          }
+        }
+      }
+    },
+    "compute_refund_google_play" : {
+      "comment" : "The compute balance page (T7 in DESIGN-UI.md), on its page \"Credits\", which lists by day what was added to a network’s prepaid balance in US dollars for AI models, enclaves and web search. In the sheet of a credit that was bought in Google Play. Below it is the button \"Ask Google\".",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This credit was bought in Google Play. Google decides about the refund and pays it."
+          }
+        }
+      }
+    },
+    "compute_refund_google_play_open" : {
+      "comment" : "The compute balance page (T7 in DESIGN-UI.md), on its page \"Credits\", which lists by day what was added to a network’s prepaid balance in US dollars for AI models, enclaves and web search. The button under compute_refund_google_play. It opens the list of purchases in Google Play in the browser.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ask Google"
+          }
+        }
+      }
+    },
+    "compute_refund_none" : {
+      "comment" : "The compute balance page (T7 in DESIGN-UI.md), on its page \"Credits\", which lists by day what was added to a network’s prepaid balance in US dollars for AI models, enclaves and web search. In the question whether to give what is left of one credit back to the card it was paid with. Since the question was opened, the credit was spent or its 30 days ended.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nothing of this credit can be refunded now."
+          }
+        }
+      }
+    },
+    "compute_refund_not_allowed" : {
+      "comment" : "The compute balance page (T7 in DESIGN-UI.md), on its page \"Credits\", which lists by day what was added to a network’s prepaid balance in US dollars for AI models, enclaves and web search. In the question whether to give what is left of one credit back to the card it was paid with. The person’s role in the Team doesn’t let them do it. \"Owner\" and \"Billing admin\" are names of roles.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Only an Owner or a Billing admin can refund a credit."
+          }
+        }
+      }
+    },
+    "compute_refund_stays" : {
+      "comment" : "The compute balance page (T7 in DESIGN-UI.md), on its page \"Credits\", which lists by day what was added to a network’s prepaid balance in US dollars for AI models, enclaves and web search. In the question whether to give what is left of one credit back to the card it was paid with. Shown only when a part of the credit can’t go back, because running work or an enclave’s month uses it. {amount} is a dollar amount such as \"$5.00\".",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ stays in the balance, because it’s in use or set aside. A credit can be refunded only once, so this part can’t be refunded later."
+          }
+        }
+      }
+    },
+    "compute_refund_title" : {
+      "comment" : "The compute balance page (T7 in DESIGN-UI.md), on its page \"Credits\", which lists by day what was added to a network’s prepaid balance in US dollars for AI models, enclaves and web search. The title of the question whether to give what is left of one credit back to the card it was paid with.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Refund this credit?"
+          }
+        }
+      }
+    },
+    "compute_refund_unknown" : {
+      "comment" : "The compute balance page (T7 in DESIGN-UI.md), on its page \"Credits\", which lists by day what was added to a network’s prepaid balance in US dollars for AI models, enclaves and web search. In the question whether to give what is left of one credit back to the card it was paid with. The answer to the request was lost, so nobody knows yet whether the money went back. Below it is the button \"Try again\".",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "We don’t know yet if the refund went through. Trying again is safe: a credit is never refunded twice."
+          }
+        }
+      }
+    },
+    "compute_refund_until" : {
+      "comment" : "The compute balance page (T7 in DESIGN-UI.md), on its page \"Credits\", which lists by day what was added to a network’s prepaid balance in US dollars for AI models, enclaves and web search. Under a credit that was paid by card: until this day what is left of it can be given back to the card. {date} is a date in the reader’s own way to write it, such as \"Jan 25, 2027\".",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Can be refunded until %@"
           }
         }
       }
@@ -492020,6 +492295,116 @@
         }
       }
     },
+    "other_device_keep_done" : {
+      "comment" : "Other devices, removing one (PORTING-LOST-DEVICE.md, part B): after the removal, under other_device_done.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Its notes and settings are yours now."
+          }
+        }
+      }
+    },
+    "other_device_keep_line" : {
+      "comment" : "Other devices, removing one (PORTING-LOST-DEVICE.md, part B): under the question. {date} is a date with its time, or a relative one.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "It last changed them %@. Once it’s removed, they no longer count unless you keep them."
+          }
+        }
+      }
+    },
+    "other_device_keep_no" : {
+      "comment" : "Other devices, removing one (PORTING-LOST-DEVICE.md, part B): an answer to other_device_keep_question.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Don’t keep"
+          }
+        }
+      }
+    },
+    "other_device_keep_no_line" : {
+      "comment" : "Other devices, removing one (PORTING-LOST-DEVICE.md, part B): under other_device_keep_no.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "They stay in the history, and nothing uses them."
+          }
+        }
+      }
+    },
+    "other_device_keep_not" : {
+      "comment" : "Other devices, removing one (PORTING-LOST-DEVICE.md, part B): on the removed device's row, for 30 days.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The notes and settings from %@ weren’t kept, because another removal of it came first."
+          }
+        }
+      }
+    },
+    "other_device_keep_not_now" : {
+      "comment" : "Other devices, removing one (PORTING-LOST-DEVICE.md, part B): after the removal, under other_device_done.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Its notes and settings weren’t kept."
+          }
+        }
+      }
+    },
+    "other_device_keep_question" : {
+      "comment" : "Other devices, removing one (PORTING-LOST-DEVICE.md, part B): the question over its two answers, other_device_keep_yes and other_device_keep_no. Neither is chosen in advance. Never asked of a lost or stolen device. {device} is the device's name.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Keep the notes and settings from %@?"
+          }
+        }
+      }
+    },
+    "other_device_keep_saving" : {
+      "comment" : "Other devices, removing one (PORTING-LOST-DEVICE.md, part B): after the removal, and on the removed device's row, until they are saved.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Its notes and settings are still being saved."
+          }
+        }
+      }
+    },
+    "other_device_keep_unread" : {
+      "comment" : "Other devices, removing one (PORTING-LOST-DEVICE.md, part B): in place of the question's line, with a button to read again. Only other_device_keep_no can be chosen.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The notes and settings from %@ couldn’t be read, so they can’t be kept now. Try again, or remove it without them."
+          }
+        }
+      }
+    },
+    "other_device_keep_yes" : {
+      "comment" : "Other devices, removing one (PORTING-LOST-DEVICE.md, part B): an answer to other_device_keep_question.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Keep"
+          }
+        }
+      }
+    },
     "other_device_key" : {
       "comment" : "Android Settings L18 other-device revocation review. Registered key",
       "localizations" : {
@@ -496491,6 +496876,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "已簽署。撤銷 %@ 的要求仍在傳送。"
+          }
+        }
+      }
+    },
+    "other_device_set_again" : {
+      "comment" : "Other devices, removing one (PORTING-LOST-DEVICE.md, part B): after the removal, over the names of those settings.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "These settings are looser than yours, so they weren’t kept. Set them again if you want them:"
           }
         }
       }
@@ -602296,6 +602692,490 @@
         }
       }
     },
+    "repo_access_add_only" : {
+      "comment" : "A git repository's own page, the part about the team: whether the team sees it, and who has access to it. What a person may do there: put files in, and read none.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Add files only"
+          }
+        }
+      }
+    },
+    "repo_access_answered_on" : {
+      "comment" : "Account > Team > Repositories, where a member of a team finds the git repositories that teammates show and asks for access to one. Also in the sheet to ask and on a repository's page. Only that one device can approve a request. {device} is a device's name.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Requests for this repository are answered on %@."
+          }
+        }
+      }
+    },
+    "repo_access_approved" : {
+      "comment" : "Account > Team > Repositories, where a member of a team finds the git repositories that teammates show and asks for access to one. In a repository's row: the request was approved, and this device fetches what it needs to open it.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Approved. It opens here in a moment."
+          }
+        }
+      }
+    },
+    "repo_access_as_asked" : {
+      "comment" : "Pending approvals, a teammate's request for access to a git repository, as the person who answers it reads it. The first choice under \"For how long\": all of the time that was asked for. {date} is a date and time.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "As asked, until %@"
+          }
+        }
+      }
+    },
+    "repo_access_ask" : {
+      "comment" : "Account > Team > Repositories, where a member of a team finds the git repositories that teammates show and asks for access to one. The button of one repository that opens the sheet to ask.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ask for access"
+          }
+        }
+      }
+    },
+    "repo_access_ask_title" : {
+      "comment" : "The sheet where a member of a team asks a teammate for access to a git repository. Its title. {name} is the repository's name.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ask for access to %@"
+          }
+        }
+      }
+    },
+    "repo_access_asked" : {
+      "comment" : "Account > Team > Repositories, where a member of a team finds the git repositories that teammates show and asks for access to one. What is said once, after the person's request was sent.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your request was sent."
+          }
+        }
+      }
+    },
+    "repo_access_closed" : {
+      "comment" : "Account > Team > Repositories, where a member of a team finds the git repositories that teammates show and asks for access to one. In a repository's row, in place of the button: its owner takes no requests.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Takes no requests"
+          }
+        }
+      }
+    },
+    "repo_access_denied" : {
+      "comment" : "Account > Team > Repositories, where a member of a team finds the git repositories that teammates show and asks for access to one. In a repository's row: the person's request was denied.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your request was denied."
+          }
+        }
+      }
+    },
+    "repo_access_empty" : {
+      "comment" : "Account > Team > Repositories, where a member of a team finds the git repositories that teammates show and asks for access to one. In place of the list, where nobody shows one.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nobody in your team shows a repository yet"
+          }
+        }
+      }
+    },
+    "repo_access_empty_line" : {
+      "comment" : "Account > Team > Repositories, where a member of a team finds the git repositories that teammates show and asks for access to one. Under \"Nobody in your team shows a repository yet\". \"Show it to your team\" is a choice on a repository's page.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "To show one of yours, open it in Storage and choose Show it to your team."
+          }
+        }
+      }
+    },
+    "repo_access_end" : {
+      "comment" : "A git repository's own page, the part about the team: whether the team sees it, and who has access to it. The button that ends one person's access, and the button that confirms it.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "End access"
+          }
+        }
+      }
+    },
+    "repo_access_end_done" : {
+      "comment" : "A git repository's own page, the part about the team: whether the team sees it, and who has access to it. What is said once, after a person's access ended. {person} is a teammate, by their address.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ no longer has access."
+          }
+        }
+      }
+    },
+    "repo_access_end_line" : {
+      "comment" : "A git repository's own page, the part about the team: whether the team sees it, and who has access to it. Under that question.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "They get nothing new from it. What they already copied stays with them. To get access again, they have to ask you."
+          }
+        }
+      }
+    },
+    "repo_access_end_title" : {
+      "comment" : "A git repository's own page, the part about the team: whether the team sees it, and who has access to it. The question before a person's access ends. {person} is a teammate, by their address. {name} is the repository's name.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "End %1$@’s access to %2$@?"
+          }
+        }
+      }
+    },
+    "repo_access_ended" : {
+      "comment" : "Account > Team > Repositories, where a member of a team finds the git repositories that teammates show and asks for access to one. In a repository's row: the person had access, and it is over.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your access ended."
+          }
+        }
+      }
+    },
+    "repo_access_error_closed" : {
+      "comment" : "Account > Team > Repositories, where a member of a team finds the git repositories that teammates show and asks for access to one. The request was not sent.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This repository takes no requests any more."
+          }
+        }
+      }
+    },
+    "repo_access_error_elsewhere" : {
+      "comment" : "A git repository's own page, the part about the team: whether the team sees it, and who has access to it. Nothing was done. {device} is a device's name.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This can only be done on %@."
+          }
+        }
+      }
+    },
+    "repo_access_error_gone" : {
+      "comment" : "Account > Team > Repositories, where a member of a team finds the git repositories that teammates show and asks for access to one. Nothing was done: somebody changed it on another device, or it is not shown any more.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This has changed in the meantime. Nothing was done."
+          }
+        }
+      }
+    },
+    "repo_access_error_limit" : {
+      "comment" : "Account > Team > Repositories, where a member of a team finds the git repositories that teammates show and asks for access to one. The request was not sent: as many as are allowed are open.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "You have too many open requests. Take one back, or wait for an answer."
+          }
+        }
+      }
+    },
+    "repo_access_error_not_confirmed" : {
+      "comment" : "Account > Team > Repositories and a git repository's own page. The person's fingerprint, face or key did not confirm what they did.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your key didn’t confirm this. Nothing was done."
+          }
+        }
+      }
+    },
+    "repo_access_error_off" : {
+      "comment" : "Account > Team > Repositories, where a member of a team finds the git repositories that teammates show and asks for access to one. Nothing was done: the team can't do this yet.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your team can’t use this yet."
+          }
+        }
+      }
+    },
+    "repo_access_error_unsure" : {
+      "comment" : "Account > Team > Repositories, where a member of a team finds the git repositories that teammates show and asks for access to one. No answer came for what the person did last: asking, taking back, showing or ending an access.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "It isn’t known yet whether this was done. The list shows it once it is."
+          }
+        }
+      }
+    },
+    "repo_access_expired" : {
+      "comment" : "Account > Team > Repositories, where a member of a team finds the git repositories that teammates show and asks for access to one. In a repository's row: nobody answered the person's request in time.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nobody answered your request in time."
+          }
+        }
+      }
+    },
+    "repo_access_hidden" : {
+      "comment" : "A git repository's own page, the part about the team: whether the team sees it, and who has access to it. What is said once, after the person turned off \"Show it to your team\".",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your team no longer sees it. Whoever has access keeps it."
+          }
+        }
+      }
+    },
+    "repo_access_how_long" : {
+      "comment" : "The sheet where a member of a team asks a teammate for access to a git repository. Over the choice of 1 hour, 24 hours, 7 days or 30 days. Also on the page where the request is answered.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "For how long"
+          }
+        }
+      }
+    },
+    "repo_access_line" : {
+      "comment" : "Account > Team > Repositories, where a member of a team finds the git repositories that teammates show and asks for access to one. Under the page's title.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "What your team shows. Ask for access, and whoever the repository belongs to answers."
+          }
+        }
+      }
+    },
+    "repo_access_no_match" : {
+      "comment" : "Account > Team > Repositories, where a member of a team finds the git repositories that teammates show and asks for access to one. In place of the list, where the search finds nothing.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No repositories match."
+          }
+        }
+      }
+    },
+    "repo_access_nobody" : {
+      "comment" : "A git repository's own page, the part about the team: whether the team sees it, and who has access to it. In place of the list of people.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nobody else has access."
+          }
+        }
+      }
+    },
+    "repo_access_one_device" : {
+      "comment" : "A git repository's own page, the part about the team: whether the team sees it, and who has access to it. In a person's row: the access is for one of their devices alone. Also on the page where a request is answered. {device} is a device's name.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Only on %@"
+          }
+        }
+      }
+    },
+    "repo_access_reason" : {
+      "comment" : "The sheet where a member of a team asks a teammate for access to a git repository. The field for the person's own words, which may stay empty.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Why you need it (they read this)"
+          }
+        }
+      }
+    },
+    "repo_access_reason_long" : {
+      "comment" : "The sheet where a member of a team asks a teammate for access to a git repository. Under the field with the person's own words.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This is too long."
+          }
+        }
+      }
+    },
+    "repo_access_replaces_less" : {
+      "comment" : "Pending approvals, a teammate's request for access to a git repository, as the person who answers it reads it. A warning: the access that the person is about to give is for less time than the one that stands, or allows less.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "They would have less than they have now."
+          }
+        }
+      }
+    },
+    "repo_access_replaces_theirs" : {
+      "comment" : "Pending approvals, a teammate's request for access to a git repository, as the person who answers it reads it. They have access already, with an end. {access} is \"Read\" or \"Read and write\". {date} is a date and time.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "They have access now: %1$@, until %2$@. If you approve, the new access replaces it."
+          }
+        }
+      }
+    },
+    "repo_access_replaces_theirs_open" : {
+      "comment" : "Pending approvals, a teammate's request for access to a git repository, as the person who answers it reads it. They have access already, with no end. {access} is \"Read\" or \"Read and write\".",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "They have access now: %@, with no end. If you approve, the new access replaces it."
+          }
+        }
+      }
+    },
+    "repo_access_replaces_yours" : {
+      "comment" : "The sheet where a member of a team asks a teammate for access to a git repository. The person has access already, with an end. {date} is a date and time.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "You have access until %@. If they approve, the new access replaces it."
+          }
+        }
+      }
+    },
+    "repo_access_replaces_yours_open" : {
+      "comment" : "The sheet where a member of a team asks a teammate for access to a git repository. The person has access already, with no end.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "You have access with no end. If they approve, the new access replaces it and does have an end."
+          }
+        }
+      }
+    },
+    "repo_access_search" : {
+      "comment" : "Account > Team > Repositories, where a member of a team finds the git repositories that teammates show and asks for access to one. The search field.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Search repositories"
+          }
+        }
+      }
+    },
+    "repo_access_shorter" : {
+      "comment" : "The sheet where a member of a team asks a teammate for access to a git repository. Under the choice of how long.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "They can give you less time, never more."
+          }
+        }
+      }
+    },
+    "repo_access_show_note" : {
+      "comment" : "A git repository's own page, the part about the team: whether the team sees it, and who has access to it. Under the switch \"Show it to your team\" while it is off. Their names are what the team reads.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your team then sees its name and that it’s yours."
+          }
+        }
+      }
+    },
+    "repo_access_taken_back" : {
+      "comment" : "Account > Team > Repositories, where a member of a team finds the git repositories that teammates show and asks for access to one. What is said once, after the person took back their own request.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "You took back your request."
+          }
+        }
+      }
+    },
+    "repo_access_waiting" : {
+      "comment" : "Account > Team > Repositories, where a member of a team finds the git repositories that teammates show and asks for access to one. In a repository's row: the person asked, and nobody has answered yet. {date} is a date and time.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "You asked. It can be answered until %@."
+          }
+        }
+      }
+    },
+    "repo_access_wants" : {
+      "comment" : "Pending approvals, a teammate's request for access to a git repository, as the person who answers it reads it. The page's first line. {person} is a teammate, by their address. {name} is the repository's name.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ asks for access to %2$@"
+          }
+        }
+      }
+    },
+    "repo_access_who" : {
+      "comment" : "A git repository's own page, the part about the team: whether the team sees it, and who has access to it. The title of the list of people.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Who has access"
+          }
+        }
+      }
+    },
     "review_expired" : {
       "comment" : "A review the member reads before accepting something in the Bot tab (DESIGN-UI.md): it shows exactly what is accepted. The member read a review of a change and accepted it too late. Nothing was done.",
       "localizations" : {
@@ -612495,6 +613375,281 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "時區"
+          }
+        }
+      }
+    },
+    "settings_confirm_changed" : {
+      "comment" : "A removed device's settings (PORTING-LOST-DEVICE.md, part A): after Confirm, when the settings were written by another device in between. The new ones are shown already.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "These settings changed meanwhile. Look again."
+          }
+        }
+      }
+    },
+    "settings_confirm_do" : {
+      "comment" : "A removed device's settings (PORTING-LOST-DEVICE.md, part A): the button that saves the chosen values as the person's own.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Confirm"
+          }
+        }
+      }
+    },
+    "settings_confirm_line" : {
+      "comment" : "A removed device's settings (PORTING-LOST-DEVICE.md, part A): under the page's title.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A removed device may have set these. Each one stays at its stricter value until you confirm it."
+          }
+        }
+      }
+    },
+    "settings_confirm_list_none" : {
+      "comment" : "A removed device's settings (PORTING-LOST-DEVICE.md, part A): the value of a setting that is an empty list, such as no allowed model.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "None"
+          }
+        }
+      }
+    },
+    "settings_confirm_models_wait" : {
+      "comment" : "A removed device's settings (PORTING-LOST-DEVICE.md, part A): a warning over the list, and on the Bot's screen.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The Bot can’t use any model until you confirm these."
+          }
+        }
+      }
+    },
+    "settings_confirm_name_deadlines" : {
+      "comment" : "A removed device's settings (PORTING-LOST-DEVICE.md, part A): the name of the setting for the default deadline, the longest one an agent may propose, and its notification (deadline_defaults).",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deadlines"
+          }
+        }
+      }
+    },
+    "settings_confirm_name_disclosures" : {
+      "comment" : "A removed device's settings (PORTING-LOST-DEVICE.md, part A): the name of the setting that lists the services whose disclosure the person acknowledged (compute.disclosures).",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Acknowledged disclosures"
+          }
+        }
+      }
+    },
+    "settings_confirm_name_egress" : {
+      "comment" : "A removed device's settings (PORTING-LOST-DEVICE.md, part A): the name of the setting for the exit that each provider's calls take (models.egress).",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "How providers are reached"
+          }
+        }
+      }
+    },
+    "settings_confirm_name_indexer" : {
+      "comment" : "A removed device's settings (PORTING-LOST-DEVICE.md, part A): the name of the setting for what the indexer may read (compute.indexer_grant).",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Indexer access"
+          }
+        }
+      }
+    },
+    "settings_confirm_name_mcp_mail" : {
+      "comment" : "A removed device's settings (PORTING-LOST-DEVICE.md, part A): the name of the setting that lets MCP sessions read the person's mail (models.mcp_mail).",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your mail in MCP sessions"
+          }
+        }
+      }
+    },
+    "settings_confirm_name_programs" : {
+      "comment" : "A removed device's settings (PORTING-LOST-DEVICE.md, part A): the name of the setting that lists the programs a model refines (programs).",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Programs a model improves"
+          }
+        }
+      }
+    },
+    "settings_confirm_name_sign_in_mail" : {
+      "comment" : "A removed device's settings (PORTING-LOST-DEVICE.md, part A): the name of the setting for mail with sign-in codes and links: withheld from agents, or allowed (models.sign_in_mail).",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sign-in mail for agents"
+          }
+        }
+      }
+    },
+    "settings_confirm_no_device" : {
+      "comment" : "A removed device's settings (PORTING-LOST-DEVICE.md, part A): in place of {device} where the removed device has no name, so it stands inside a sentence.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "a device that was removed"
+          }
+        }
+      }
+    },
+    "settings_confirm_not_used" : {
+      "comment" : "A removed device's settings (PORTING-LOST-DEVICE.md, part A): the title of a list of settings from the removed device that no longer count. Nothing in it can be pressed.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Not used any more"
+          }
+        }
+      }
+    },
+    "settings_confirm_not_used_line" : {
+      "comment" : "A removed device's settings (PORTING-LOST-DEVICE.md, part A): under settings_confirm_not_used.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Set each one again on its own page if you want it."
+          }
+        }
+      }
+    },
+    "settings_confirm_reason_other" : {
+      "comment" : "A removed device's settings (PORTING-LOST-DEVICE.md, part A): beside the person's instructions, whose text on the removed device is only shown. {device} as in settings_confirm_reason_written.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Written differently on %@, which was removed."
+          }
+        }
+      }
+    },
+    "settings_confirm_reason_reset" : {
+      "comment" : "A removed device's settings (PORTING-LOST-DEVICE.md, part A): why a setting waits, under its value. {device} as in settings_confirm_reason_written.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your settings were last saved on %@, which was removed, so this is back at its strict value, even if it wasn’t changed there."
+          }
+        }
+      }
+    },
+    "settings_confirm_reason_unclear" : {
+      "comment" : "A removed device's settings (PORTING-LOST-DEVICE.md, part A): why a setting waits. Under it are both values, settings_confirm_yours and settings_confirm_theirs, with neither chosen. {device} as in settings_confirm_reason_written.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Set differently on %@, which was removed, and neither value is clearly the stricter one."
+          }
+        }
+      }
+    },
+    "settings_confirm_reason_unread" : {
+      "comment" : "A removed device's settings (PORTING-LOST-DEVICE.md, part A): why a setting waits, under its value.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Not all older versions of your settings could be read, so a stricter value may be missing here."
+          }
+        }
+      }
+    },
+    "settings_confirm_reason_written" : {
+      "comment" : "A removed device's settings (PORTING-LOST-DEVICE.md, part A): why a setting waits, under its value. {device} is the removed device's name, or settings_confirm_no_device.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Set on %@, which was removed. It holds until you confirm it."
+          }
+        }
+      }
+    },
+    "settings_confirm_remote_wait" : {
+      "comment" : "A removed device's settings (PORTING-LOST-DEVICE.md, part A): a warning over the list, and on the Bot's screen, where only remote models wait.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Until you confirm these, the Bot uses only models on your devices."
+          }
+        }
+      }
+    },
+    "settings_confirm_run_title" : {
+      "comment" : "A removed device's settings (PORTING-LOST-DEVICE.md, part A): the title of a run's question, over the settings it waits for. Its buttons are settings_confirm_do and bot_run_stop.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Confirm your model settings"
+          }
+        }
+      }
+    },
+    "settings_confirm_theirs" : {
+      "comment" : "A removed device's settings (PORTING-LOST-DEVICE.md, part A): the label of the value from the removed device, the other of the two. {device} as in settings_confirm_reason_written.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Set on %@"
+          }
+        }
+      }
+    },
+    "settings_confirm_title" : {
+      "comment" : "A removed device's settings (PORTING-LOST-DEVICE.md, part A): the page's title, and the row in \"Needs you\" and in Settings that opens it. Shown only while something waits.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Settings to confirm"
+          }
+        }
+      }
+    },
+    "settings_confirm_yours" : {
+      "comment" : "A removed device's settings (PORTING-LOST-DEVICE.md, part A): the label of the value that holds now, one of the two to choose from.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "In use now"
           }
         }
       }

@@ -214,11 +214,27 @@ struct SidecarSettingsRows: View {
     @EnvironmentObject private var sidecarShell: SidecarShell
     @Environment(\.openURL) private var openURL
     @Environment(\.sidecarEnter) private var enter
+    @Environment(\.settingsToConfirmCount) private var toConfirmCount
 
     let navigate: (AccountNavigationPath) -> Void
 
     var body: some View {
-        ForEach(sidecarShell.screen.knownSettingsGroups) { group in
+        let groups = sidecarShell.screen.knownSettingsGroups
+        // first, and only while the page has something
+        if let toConfirmCount, !groups.isEmpty {
+            #if os(iOS)
+            Section { toConfirm(toConfirmCount) }
+            #else
+            toConfirm(toConfirmCount)
+                .padding(.vertical, KitSpace.l)
+                .padding(.horizontal)
+                .background(themeManager.currentTheme.tintedBackgroundBase)
+                .clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
+
+            Spacer().frame(height: KitSpace.xxl)
+            #endif
+        }
+        ForEach(groups) { group in
             let title = SidecarSettingsGroup(rawValue: group.id)?.title
             #if os(iOS)
             Section {
@@ -271,13 +287,39 @@ struct SidecarSettingsRows: View {
                         HelpButton(topic: .extender)
                     }
                     Spacer()
-                    Image(systemName: "chevron.right")
-                        .foregroundColor(themeManager.currentTheme.textMutedColor)
+                    chevron
                 }
                 .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
             .disabled(!row.isEnabled)
         }
+    }
+
+    /// The settings that wait for the person, with their number.
+    private func toConfirm(_ count: Int) -> some View {
+        Button {
+            navigate(.sidecar(.settingsToConfirm))
+        } label: {
+            HStack {
+                Text(verbatim: sidecarText("settings_confirm_title"))
+                    .font(themeManager.currentTheme.bodyFont)
+                    .foregroundColor(themeManager.currentTheme.textColor)
+                Spacer()
+                if 0 < count {
+                    Text(verbatim: count.formatted())
+                        .font(themeManager.currentTheme.bodyFont)
+                        .foregroundColor(themeManager.currentTheme.textMutedColor)
+                }
+                chevron
+            }
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+    }
+
+    private var chevron: some View {
+        Image(systemName: "chevron.right")
+            .foregroundColor(themeManager.currentTheme.textMutedColor)
     }
 }

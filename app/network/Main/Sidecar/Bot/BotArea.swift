@@ -163,7 +163,7 @@ struct BotArea: View {
     /// The pages of Account that open over the Bot's.
     private static func isHere(_ route: SidecarAccountRoute) -> Bool {
         switch route {
-        case .models, .plans, .computeBalance, .agents: return true
+        case .models, .plans, .computeBalance, .agents, .settingsToConfirm: return true
         default: return false
         }
     }
@@ -191,6 +191,8 @@ struct BotArea: View {
             ComputeBalanceArea(route: route, open: links)
         case .agents(let route):
             AgentsArea(route: route, open: links)
+        case .settingsToConfirm:
+            SettingsToConfirmView()
         default:
             // nothing here leads to another
             SidecarHostStateView()

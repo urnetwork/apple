@@ -79,6 +79,7 @@ struct SettingsView: View {
                 networkUserViewModel: networkUserViewModel,
                 viewModel: viewModel,
             )
+            .readsSettingsToConfirm()
             .background(themeManager.currentTheme.backgroundColor)
             .task {
                 await viewModel.fetchDeviceInfo(clientId)
@@ -237,6 +238,7 @@ struct SettingsView: View {
                 networkUserViewModel: networkUserViewModel,
                 viewModel: viewModel
             )
+            .readsSettingsToConfirm()
             .task {
                 await viewModel.fetchDeviceInfo(clientId)
             }

@@ -42,9 +42,13 @@ struct BotRequestCard: View {
         switch request.kindId {
         case SdkSidecarRunRequestSelect:
             // the answers scroll with the words, and Cancel alone stands
-            KitPinned(request: AnyHashable([request.id, title, message() ?? ""])) {
+            KitPinned(request: asked(message())) {
                 KitAttention(title: title, message: message(), actions: [])
-                    .kitAsked()
+                    .kitAsked(request.settings.isEmpty)
+                if !request.settings.isEmpty {
+                    SettingsToConfirmRows(settings: request.settings)
+                        .kitAsked()
+                }
                 KitGroup {
                     // it answers nothing: the person comes back, and tries
                     // again
@@ -117,6 +121,10 @@ struct BotRequestCard: View {
         }
     }
 
+    private func asked(_ message: String?) -> AnyHashable {
+        AnyHashable([request.id, title, message ?? ""] + request.settings.flatMap(SettingsToConfirmWords.asked))
+    }
+
     /// its model's tier was switched off while it ran
     private static let tierReason = "tier"
 
@@ -153,6 +161,7 @@ struct BotRequestCard: View {
             return request.provider.isEmpty || request.model.isEmpty
                 ? nil : sidecarText("bot_run_provider_for", sidecarName(request.provider), sidecarName(request.model))
         case SdkSidecarRunPurposePaidModel: return sidecarText("bot_run_choose_paid")
+        case SdkSidecarRunPurposeSettings: return sidecarText("settings_confirm_run_title")
         default: return nil
         }
     }
@@ -164,6 +173,8 @@ struct BotRequestCard: View {
     }
 
     private func message(_ last: String? = nil) -> String? {
+        // its own words are the terminal's: the settings say it here
+        guard request.purposeId != SdkSidecarRunPurposeSettings else { return nil }
         let parts = [
             request.isUntrusted ? sidecarText("bot_run_untrusted_text") : nil,
             // of a key the title says it, in the person's language, and of a
@@ -207,6 +218,7 @@ struct BotRequestCard: View {
         case SdkSidecarRunPurposePlanLimit, SdkSidecarRunPurposeProviderKey: return false
         case SdkSidecarRunPurposeDeliveryReview:
             return option.choiceId != SdkSidecarRunChoiceRetry && option.choiceId != SdkSidecarRunChoiceStop
+        case SdkSidecarRunPurposeSettings: return option.choiceId != SdkSidecarRunChoiceStop
         default: return true
         }
     }
@@ -232,6 +244,7 @@ struct BotRequestCard: View {
         case SdkSidecarRunChoiceAlways: return String(localized: "Always")
         case SdkSidecarRunChoiceWaitForReset: return sidecarText("plan_limit_wait")
         case SdkSidecarRunChoiceStop: return sidecarText("bot_run_stop")
+        case SdkSidecarRunChoiceConfirmSettings: return sidecarText("settings_confirm_do")
         case SdkSidecarRunChoiceSteer: return sidecarText("plan_steer")
         case SdkSidecarRunChoiceSendAnyway: return sidecarText("delivery_review_send_anyway")
         default: return option.label

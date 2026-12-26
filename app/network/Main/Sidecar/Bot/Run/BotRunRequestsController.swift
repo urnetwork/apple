@@ -54,6 +54,8 @@ struct BotRequestsScreen: SidecarScreenValue {
         var reasonId = ""
         /// who can add credit where the person can't, "" for nobody to name
         var buyer = ""
+        /// what "confirm_settings" keeps, each as it holds until then
+        var settings: [SettingToConfirm] = []
     }
 
     /// Why one of the person's provider keys stopped a run.
@@ -169,7 +171,7 @@ private final class BotRequestsChanges: NSObject, SdkSidecarRunRequestsListenerP
     }
 }
 
-private extension BotRequestsScreen.Request {
+extension BotRequestsScreen.Request {
     init(_ request: SdkSidecarRunRequest) {
         id = request.key
         version = request.version
@@ -218,5 +220,6 @@ private extension BotRequestsScreen.Request {
         codeId = request.code
         reasonId = request.reason
         buyer = request.buyer
+        settings = sidecarValues(request.settings?.len(), { request.settings?.get($0) }) { SettingToConfirm($0) }
     }
 }

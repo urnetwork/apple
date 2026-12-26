@@ -81,6 +81,7 @@ struct BotRunView: View {
         )
         BotRunWork(plan: pages.plan, isShort: room.isLow, onOpen: openPlan)
         if !room.isLow {
+            SettingsToConfirmNotice(settings: pages.settingsToConfirm) { open(.account(.settingsToConfirm)) }
             BotLeftOpenNoticeRow(notices: pages.leftOpenNotice) { open(.everythingLeftOpen) }
             BotUnfinishedEnclave(unfinished: pages.unfinished) {
                 open(.account(.cloud(.machines(machineId: ""))))

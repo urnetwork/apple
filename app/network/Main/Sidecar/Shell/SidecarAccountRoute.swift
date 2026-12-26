@@ -34,6 +34,8 @@ enum SidecarAccountRoute: Hashable {
     case memory(MemoryRoute)
     case connectedServices(ConnectedServicesRoute)
     case agents(AgentsRoute)
+    /// the settings that wait for the person since a device was removed
+    case settingsToConfirm
     /// "Rate URnetwork": the survey, while the conversation has its tab
     case survey
 }
@@ -99,6 +101,8 @@ struct SidecarAccountPage: View {
             ConnectedServicesArea(route: route, open: open)
         case .agents(let route):
             AgentsArea(route: route, open: open)
+        case .settingsToConfirm:
+            SettingsToConfirmView()
         case .survey:
             FeedbackView(urApiService: urApiService, isPushed: true)
                 .background(themeManager.currentTheme.backgroundColor.ignoresSafeArea())

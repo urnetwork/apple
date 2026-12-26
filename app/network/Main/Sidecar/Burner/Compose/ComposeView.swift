@@ -475,6 +475,8 @@ private struct ComposeRefusedLines: View {
     /// days. They outlive the way to the approval and back
     @State private var asking = ""
     @State private var days = MailAllowedController.markedDays
+    /// the domain that the days were chosen for
+    @State private var daysDomain = ""
 
     /// None once the domain is allowed.
     private var asked: String? {
@@ -512,6 +514,10 @@ private struct ComposeRefusedLines: View {
     }
 
     private func ask(_ domain: String) {
+        if domain != daysDomain {
+            daysDomain = domain
+            days = MailAllowedController.markedDays
+        }
         asking = domain
         controller?.ask(domain)
     }

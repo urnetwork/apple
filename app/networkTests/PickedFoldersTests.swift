@@ -117,6 +117,20 @@ final class PickedFoldersTests {
         #expect(grants.inside == [notes.path])
     }
 
+    /// The person at a signed-out Mac erased all that earlier sign-ins left.
+    @Test func everyNetworksFoldersAreForgottenTogether() throws {
+        let (work, notes) = (try folder("work"), try folder("notes"))
+        try start("one").keep(work)
+        let folders = try start("two")
+        folders.keep(notes)
+        folders.forgetAll()
+        [work, notes].forEach(grants.system.stop)
+        for networkId in ["one", "two"] {
+            _ = try start(networkId)
+            #expect(grants.inside.isEmpty)
+        }
+    }
+
     /// The list is read again before the sidecar has taken the new folder.
     @Test func aFolderJustPickedOutlivesAListWithoutIt() throws {
         let work = try folder("work")

@@ -57,6 +57,22 @@ struct OldVersionsTests {
         #expect(OldVersionsWords.goes(check { $0.freedByteCount = 0 }).last == sidecarText("old_versions_frees_none"))
     }
 
+    /// What only this device has can't be read again anywhere: it is said right
+    /// after the counts, whatever else is known.
+    @Test func whatOnlyThisDeviceHasIsSaidToGoToo() {
+        let choice = check {
+            $0.isFolder = true
+            $0.versionCount = 4
+            $0.fileCount = 2
+            $0.unsentCount = 3
+        }
+        let goes = OldVersionsWords.goes(choice)
+        #expect(goes.count > 2)
+        #expect(goes[1] == sidecarText("old_versions_unsent", Int64(3)))
+        let none = OldVersionsWords.goes(check { $0.versionCount = 4 })
+        #expect(!none.contains(sidecarText("old_versions_unsent", Int64(0))))
+    }
+
     @Test func whatStaysIsSaidInTheOrderItCame() {
         let ids = [
             SdkSidecarOldVersionsStaySmallFiles, SdkSidecarOldVersionsStayFullCopies,

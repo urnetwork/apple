@@ -60,10 +60,12 @@ enum OldVersionsWords {
 
     // MARK: the check
 
-    /// Under the path: how much goes, from when, and how much room it makes.
+    /// Under the path: how much goes, with what no other device has, from when,
+    /// and how much room it makes.
     static func goes(_ choice: OldVersionsScreen.Choice) -> [String] {
         var lines: [String?] = [
             KitRules.facts([versions(choice.versionCount), choice.isFolder ? files(choice.fileCount) : nil]),
+            0 < choice.unsentCount ? sidecarText("old_versions_unsent", choice.unsentCount) : nil,
         ]
         if let oldestAt = choice.oldestAt, let newestAt = choice.newestAt {
             lines.append(sidecarText("old_versions_check_dates", day(oldestAt), day(newestAt)))

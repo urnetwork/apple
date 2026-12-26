@@ -80,6 +80,9 @@ struct OldVersionsScreen: Equatable, SidecarScreenValue {
         var freedByteCount: Int64 = 0
         var sharedByteCount: Int64 = 0
         var keptByteCount: Int64 = 0
+        /// changes to deleted files that only this device has, and that are
+        /// deleted too
+        var unsentCount: Int64 = 0
         var stayIds: [String] = []
         /// an SdkSidecarOldVersionsWhen* value, "" until the person chose
         var whenId = ""
@@ -242,6 +245,7 @@ extension OldVersionsScreen.Choice {
             freedByteCount: choice.freedByteCount,
             sharedByteCount: choice.sharedByteCount,
             keptByteCount: choice.keptByteCount,
+            unsentCount: choice.unsentCount,
             stayIds: sidecarValues(choice.stayIds?.len(), { choice.stayIds?.get($0) }) { $0 },
             whenId: choice.whenId,
             confirmName: choice.confirmName,

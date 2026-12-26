@@ -183,8 +183,9 @@ private struct TeamPage: View {
                 }
             }
         }
+        TeamAdminsNotice(standingId: screen.adminsStandingId)
         ForEach(screen.shownWaits) { waits in
-            let page = Self.page(of: waits)
+            let page = Self.page(of: waits, standingId: screen.adminsStandingId)
             KitSection {
                 KitAttention(
                     title: KitRules.facts([page.title, waits.count.formatted()]) ?? "",
@@ -247,10 +248,12 @@ private struct TeamPage: View {
     }
 
     /// What waits for the person, and where they do it.
-    private static func page(of waits: TeamScreen.Waits) -> (title: String, message: String?, route: TeamRoute) {
+    private static func page(
+        of waits: TeamScreen.Waits, standingId: String
+    ) -> (title: String, message: String?, route: TeamRoute) {
         switch waits.id {
         case SdkSidecarTeamAttentionRemovals:
-            return (sidecarText("team_removals_owed"), sidecarText("team_removal_owed"), .people)
+            return (sidecarText("team_removals_owed"), TeamWords.removalOwed(standingId), .people)
         case SdkSidecarTeamAttentionChanges:
             // they stand first there
             return (sidecarText("team_sign_owed"), nil, .rules(roleKey: ""))
@@ -270,6 +273,19 @@ private struct TeamPage: View {
 
     private static func count(of row: TeamScreen.Row) -> String? {
         row.count.map { $0.formatted() + (row.isMore ? "+" : "") }
+    }
+}
+
+/// Too few admins are left to change the Team's admins, whether or not a removal
+/// waits for a signature. Nobody can repair that, so nothing is offered.
+struct TeamAdminsNotice: View {
+    let standingId: String
+
+    var body: some View {
+        if standingId == SdkSidecarTeamAdminsShort {
+            KitNote(text: sidecarText("team_admins_short"), tone: .caution)
+                .padding(.top, KitSpace.gap(.block))
+        }
     }
 }
 

@@ -88,6 +88,36 @@ enum SubscriptionCancelPage: Equatable {
     }
 }
 
+/// A Team that the deletion would leave with too few admins, as the sdk names
+/// it (account_deletion_teams.go).
+struct DeleteAccountTeam: Equatable, Identifiable {
+    let networkId: String
+    /// written by a person
+    let name: String
+    let reasonId: String
+
+    var id: String { networkId }
+
+    var line: String {
+        let team = sidecarName(name)
+        switch reasonId {
+        case SdkSidecarTeamErrorAdminsUnsigned:
+            return sidecarText("delete_account_team_unsigned", team)
+        case SdkSidecarTeamErrorTooFewAdmins:
+            return sidecarText("delete_account_team_too_few", team)
+        default:
+            // also a reason that a later sdk names
+            return sidecarText("delete_account_team_unread", team)
+        }
+    }
+
+    /// Where the person does it: among the Team's people, or, signed in to
+    /// another network, where they go to the Team's.
+    func route(currentNetworkId: String?) -> TeamRoute {
+        networkId == currentNetworkId ? .people : .networks
+    }
+}
+
 /// Delete account's warning about store subscriptions, the sdk's
 /// AccountDeletionSnapshot. A subscription keeps billing after its account is
 /// deleted, so the deletion's confirmation names each one that will bill the
@@ -108,6 +138,10 @@ struct DeleteAccountWarning: Equatable {
     /// where the network's mail, saved logins, sessions and files are, an
     /// SdkAccountDeletionStorage… value; "" for a network that has none of it
     var storage = ""
+    /// the Teams that couldn't change their admins any more without the person
+    var teams: [DeleteAccountTeam] = []
+    /// whether there are such Teams couldn't be read
+    var teamsUnread = false
 
     /// A snapshot of the controller's; none reads as checking.
     static func of(_ snapshot: SdkAccountDeletionSnapshot?) -> DeleteAccountWarning {
@@ -132,8 +166,24 @@ struct DeleteAccountWarning: Equatable {
             checkFailed: snapshot.checkFailed,
             showWarning: snapshot.showWarning,
             subscriptions: subscriptions,
-            storage: snapshot.storage
+            storage: snapshot.storage,
+            teams: sidecarValues(snapshot.teams?.len(), { snapshot.teams?.get($0) }) {
+                DeleteAccountTeam(networkId: $0.networkId, name: $0.name, reasonId: $0.reasonId)
+            },
+            teamsUnread: snapshot.teamsUnread
         )
+    }
+
+    /// What the person can do first for each Team that still needs them (owner
+    /// decision 1446). The deletion doesn't wait for it. None while it is read.
+    var teamLines: [String] {
+        guard !checking else { return [] }
+        return teams.map(\.line) + (teamsUnread ? [sidecarText("delete_account_teams_unread")] : [])
+    }
+
+    /// The Teams that the confirmation opens.
+    var shownTeams: [DeleteAccountTeam] {
+        checking ? [] : teams
     }
 
     /// What the deletion takes for good, and that an exported copy doesn't

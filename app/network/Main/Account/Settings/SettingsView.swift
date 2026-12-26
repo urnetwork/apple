@@ -140,6 +140,14 @@ struct SettingsView: View {
                         openCancelPage(subscription.store)
                     }
                 }
+                // each Team that still needs the person's signature
+                ForEach(viewModel.deleteAccountWarning.shownTeams) { team in
+                    Button {
+                        openTeam(team)
+                    } label: {
+                        Text(verbatim: sidecarText("provider_key_open", sidecarName(team.name)))
+                    }
+                }
                 Button("Delete account", role: .destructive) {
                     
                     let signIn = deviceManager.deletingSignIn
@@ -289,6 +297,14 @@ struct SettingsView: View {
                         openCancelPage(subscription.store)
                     }
                 }
+                // each Team that still needs the person's signature
+                ForEach(viewModel.deleteAccountWarning.shownTeams) { team in
+                    Button {
+                        openTeam(team)
+                    } label: {
+                        Text(verbatim: sidecarText("provider_key_open", sidecarName(team.name)))
+                    }
+                }
                 Button("Delete account", role: .destructive) {
                     
                     let signIn = deviceManager.deletingSignIn
@@ -398,14 +414,20 @@ struct SettingsView: View {
     }
 
     /// The confirmation's message: what is lost for good, the warning about
-    /// store subscriptions (both the sdk's), then the Bittensor key's, while it
-    /// isn't backed up.
+    /// store subscriptions (both the sdk's), then the Teams that still need the
+    /// person, then the Bittensor key's, while it isn't backed up.
     private var deleteAccountMessage: String {
         var lines = viewModel.deleteAccountWarning.storageLines + viewModel.deleteAccountWarning.lines
+        lines += viewModel.deleteAccountWarning.teamLines
         if deleteAccountKeyNeedsBackup {
             lines.append(String(localized: "Your Bittensor key isn't backed up. Deleting your account also deletes it from this device, and URnetwork can't get it back."))
         }
         return lines.joined(separator: "\n\n")
+    }
+
+    private func openTeam(_ team: DeleteAccountTeam) {
+        let route = team.route(currentNetworkId: deviceManager.parsedJwt?.networkId?.idStr)
+        navigate(.sidecar(.team(route)))
     }
 
     /// Opens the page that cancels the store's subscription, the sdk's (the

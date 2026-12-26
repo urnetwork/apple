@@ -125,3 +125,57 @@ struct DeleteAccountStorageTests {
         #expect(DeleteAccountWarning().storageLines.isEmpty)
     }
 }
+
+/// Each Team that couldn't change its admins without the person is named before
+/// the delete button, which stays on (owner decision 1446).
+struct DeleteAccountTeamTests {
+
+    private func team(_ reasonId: String, id: String = "n1") -> DeleteAccountTeam {
+        DeleteAccountTeam(networkId: id, name: "limiter", reasonId: reasonId)
+    }
+
+    @Test func eachTeamSaysWhatComesFirst() {
+        let name = sidecarName("limiter")
+        let warning = DeleteAccountWarning(checking: false, teams: [
+            team(SdkSidecarTeamErrorAdminsUnsigned), team(SdkSidecarTeamErrorTooFewAdmins, id: "n2"),
+            team(SdkSidecarTeamErrorLogUnread, id: "n3"),
+            // a reason that only a later sdk names claims nothing
+            team("a later one", id: "n4"),
+        ])
+        #expect(warning.teamLines == [
+            sidecarText("delete_account_team_unsigned", name), sidecarText("delete_account_team_too_few", name),
+            sidecarText("delete_account_team_unread", name), sidecarText("delete_account_team_unread", name),
+        ])
+        #expect(warning.shownTeams.count == 4)
+    }
+
+    @Test func teamsThatCouldNotBeReadAreSaidToo() {
+        #expect(
+            DeleteAccountWarning(checking: false, teamsUnread: true).teamLines
+                == [sidecarText("delete_account_teams_unread")]
+        )
+        #expect(DeleteAccountWarning(checking: false).teamLines.isEmpty)
+        // while they are read nothing is said of them
+        let checking = DeleteAccountWarning(teams: [team(SdkSidecarTeamErrorAdminsUnsigned)], teamsUnread: true)
+        #expect(checking.teamLines.isEmpty && checking.shownTeams.isEmpty)
+    }
+
+    @Test func aTeamOpensWhereItsRemovalsAre() {
+        let limiter = team(SdkSidecarTeamErrorAdminsUnsigned)
+        #expect(limiter.route(currentNetworkId: "n1") == .people)
+        #expect(limiter.route(currentNetworkId: "n9") == .networks)
+        #expect(limiter.route(currentNetworkId: nil) == .networks)
+    }
+
+    @Test func theSnapshotsTeamsAreAllNamed() {
+        let snapshot = SdkAccountDeletionSnapshot()
+        let teams = SdkNewAccountDeletionTeamList()
+        let one = SdkAccountDeletionTeam()
+        one.networkId = "n1"
+        one.name = "limiter"
+        one.reasonId = SdkSidecarTeamErrorTooFewAdmins
+        teams?.add(one)
+        snapshot.teams = teams
+        #expect(DeleteAccountWarning.of(snapshot).teams == [team(SdkSidecarTeamErrorTooFewAdmins)])
+    }
+}

@@ -25,6 +25,11 @@ struct TeamPeopleScreen: SidecarScreenValue {
         /// free or bought
         let isWaitingForSeat: Bool
         let isMe: Bool
+        /// an admin or the identity provider ended their access, and they are
+        /// still in the Team
+        var isSuspended = false
+        /// the identity provider removed them, and the removal waits for admins
+        var doesRemovalWait = false
     }
 
     /// The person whose page is open.
@@ -34,6 +39,8 @@ struct TeamPeopleScreen: SidecarScreenValue {
         let removeReasonId: String
         /// "" where another role is
         let roleReasonId: String
+        /// their access was ended, and this person may give it back
+        var canRestore = false
     }
 
     /// Another built-in role for a person, from choosing it to what became of
@@ -105,6 +112,10 @@ struct TeamPeopleScreen: SidecarScreenValue {
         let signatureId: String
         let doesKeyStillAdmit: Bool
         let refusal: TeamRefusal?
+        /// it waits, and their access can be ended now without it
+        var canSuspend = false
+        /// whose removals the admins sign first
+        var unsignedMemberIds: [String] = []
 
         /// All that Remove decides, which has to have been on the screen. Nil
         /// before it was checked, when nothing is said yet, and once it is
@@ -118,6 +129,32 @@ struct TeamPeopleScreen: SidecarScreenValue {
         }
     }
 
+    /// The end of a person's access, or its return, while it is sent and after.
+    struct Suspension {
+        let memberId: String
+        /// their access ends, else it comes back
+        let suspends: Bool
+        /// an SdkSidecarTeamStep*: sending, done or failed
+        let stateId: String
+        let refusal: TeamRefusal?
+
+        var isSending: Bool { stateId == SdkSidecarTeamStepSending }
+    }
+
+    /// What one sheet asks and answers: removing a person, or ending their
+    /// access where the removal waits.
+    enum Ending: Identifiable {
+        case removal(Removal)
+        case suspension(Suspension)
+
+        var id: String {
+            switch self {
+            case .removal(let removal): return "removal \(removal.id)"
+            case .suspension(let suspension): return "suspension \(suspension.memberId)"
+            }
+        }
+    }
+
     var version: Int64 = 0
     var shown = KitShown.loading
     var people = SidecarRows<Person>()
@@ -127,9 +164,23 @@ struct TeamPeopleScreen: SidecarScreenValue {
     var hasOneOwner = false
     /// people the server removed, whose removal this person can sign
     var owedMemberIds: [String] = []
+    /// an SdkSidecarTeamAdmins*, "" for a Team that can lose an admin
+    var adminsStandingId = ""
     var open: Open?
     var removal: Removal?
     var roleChange: RoleChange?
+    var suspension: Suspension?
+
+    /// Giving access back has no sheet: the person's page says how it went.
+    var ending: Ending? {
+        if let removal { return .removal(removal) }
+        guard let suspension, suspension.suspends else { return nil }
+        return .suspension(suspension)
+    }
+
+    func restoring(_ memberId: String) -> Suspension? {
+        suspension.flatMap { !$0.suspends && $0.memberId == memberId ? $0 : nil }
+    }
 }
 
 final class TeamPeopleController: SidecarScreenController {
@@ -157,10 +208,12 @@ final class TeamPeopleController: SidecarScreenController {
             next.query = snapshot.query
             next.hasOneOwner = snapshot.oneOwner
             next.owedMemberIds = snapshot.owedMemberIds.map(sidecarStrings) ?? []
+            next.adminsStandingId = snapshot.adminsStandingId
             next.open = snapshot.person.flatMap { open in
                 open.row.map {
                     .init(
-                        person: Self.person($0), removeReasonId: open.removeReasonId, roleReasonId: open.roleReasonId
+                        person: Self.person($0), removeReasonId: open.removeReasonId, roleReasonId: open.roleReasonId,
+                        canRestore: open.canRestore
                     )
                 }
             }
@@ -177,6 +230,16 @@ final class TeamPeopleController: SidecarScreenController {
                     projectCount: $0.projectCount,
                     signatureId: $0.signatureId,
                     doesKeyStillAdmit: $0.keyStillAdmits,
+                    refusal: TeamRefusal(id: $0.errorId, message: $0.errorMessage),
+                    canSuspend: $0.canSuspend,
+                    unsignedMemberIds: $0.unsignedMemberIds.map(sidecarStrings) ?? []
+                )
+            }
+            next.suspension = snapshot.suspension.map {
+                .init(
+                    memberId: $0.memberId,
+                    suspends: $0.suspends,
+                    stateId: $0.stateId,
                     refusal: TeamRefusal(id: $0.errorId, message: $0.errorMessage)
                 )
             }
@@ -196,7 +259,9 @@ final class TeamPeopleController: SidecarScreenController {
             isRoleSigned: row.roleSigned,
             isPending: row.pending,
             isWaitingForSeat: row.waitingForSeat,
-            isMe: row.me
+            isMe: row.me,
+            isSuspended: row.suspended,
+            doesRemovalWait: row.removalWaits
         )
     }
 
@@ -234,6 +299,15 @@ final class TeamPeopleController: SidecarScreenController {
     func askRemoval(memberId: String) { people.openRemoval(memberId) }
     func confirm(_ removal: TeamPeopleScreen.Removal) { people.confirmRemoval(removal.id) }
     func close(_ removal: TeamPeopleScreen.Removal) { people.cancelRemoval(removal.id) }
+    /// Ends the access of the person whose removal waits, which closes it.
+    func suspend(_ removal: TeamPeopleScreen.Removal) { people.suspendPerson(removal.memberId) }
+    func restore(memberId: String) { people.restorePerson(memberId) }
+    func close(_ ending: TeamPeopleScreen.Ending) {
+        switch ending {
+        case .removal(let removal): close(removal)
+        case .suspension: people.closeSuspension()
+        }
+    }
     func askRole(memberId: String) { people.openRoleChange(memberId) }
     /// Works out what it does, and signs nothing.
     func choose(roleId: String, for change: TeamPeopleScreen.RoleChange) {

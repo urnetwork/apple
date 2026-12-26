@@ -19,11 +19,11 @@ struct TeamPeopleView: View {
             let screen = held ?? TeamPeopleScreen()
             TeamPeopleList(screen: screen, controller: controller)
                 // over the person's page where one is open, which covers this
-                .teamRemoval(screen.open == nil ? screen.removal : nil, controller: controller)
+                .teamEnding(screen.open == nil ? screen.ending : nil, in: screen, controller: controller)
         } detail: { screen, controller in
             if let open = screen.open {
-                TeamPersonPage(open: open, controller: controller)
-                    .teamRemoval(screen.removal, controller: controller)
+                TeamPersonPage(open: open, restoring: screen.restoring(open.person.id), controller: controller)
+                    .teamEnding(screen.ending, in: screen, controller: controller)
                     .sidecarSheet(
                         screen.roleChange, id: { "\($0.id)" },
                         onClose: { screen.roleChange.map { controller?.close($0) } }
@@ -71,10 +71,12 @@ private struct TeamPeopleList: View {
             )
             .privacySensitive()
         } head: {
+            TeamAdminsNotice(standingId: screen.adminsStandingId)
             ForEach(screen.owedMemberIds, id: \.self) { memberId in
                 TeamRemovalOwed(
                     memberId: memberId,
-                    email: screen.people.rows.first { $0.id == memberId }?.email ?? "",
+                    email: screen.email(of: memberId),
+                    standingId: screen.adminsStandingId,
                     controller: controller
                 )
             }
@@ -108,6 +110,7 @@ private struct TeamPeopleList: View {
 private struct TeamRemovalOwed: View {
     let memberId: String
     let email: String
+    let standingId: String
     let controller: TeamPeopleController?
 
     var body: some View {
@@ -115,7 +118,7 @@ private struct TeamRemovalOwed: View {
             KitAttention(
                 title: TeamWords.person(email),
                 message: KitRules.facts([
-                    TeamWords.personId(email, id: memberId), sidecarText("team_removal_owed"),
+                    TeamWords.personId(email, id: memberId), TeamWords.removalOwed(standingId),
                 ]),
                 actions: [
                     KitAction(label: sidecarText("other_device_review"), isEnabled: controller != nil) {
@@ -131,6 +134,8 @@ private struct TeamRemovalOwed: View {
 /// Who the person is to the Team, and removing them for a role that can.
 private struct TeamPersonPage: View {
     let open: TeamPeopleScreen.Open
+    /// their access coming back, while it is sent and after
+    let restoring: TeamPeopleScreen.Suspension?
     let controller: TeamPeopleController?
 
     private var person: TeamPeopleScreen.Person { open.person }
@@ -158,6 +163,21 @@ private struct TeamPersonPage: View {
                     KitFacts(facts: [
                         KitFact(label: sidecarText("team_people_member_id"), value: sidecarAddress(person.id)),
                     ])
+                }
+            }
+            KitPageNote(person.doesRemovalWait ? sidecarText("team_suspended_removal_waits") : nil)
+            if open.canRestore {
+                let isSending = restoring?.isSending == true
+                KitSection {
+                    KitGroup {
+                        KitRow(
+                            title: sidecarText("team_restore"),
+                            supporting: restoring?.refusal?.words,
+                            end: isSending ? .busy : .none,
+                            isEnabled: !isSending && controller != nil,
+                            action: { controller?.restore(memberId: person.id) }
+                        )
+                    }
                 }
             }
             if isRoleChangeShown {
@@ -192,37 +212,119 @@ private struct TeamPersonPage: View {
     }
 }
 
-private extension TeamPeopleScreen.Person {
-    /// What the person has no access for yet, nil for one who has it.
+extension TeamPeopleScreen.Person {
+    /// Why the person has no access, nil for one who has it. Nobody whose
+    /// access was ended waits to be let in.
     var waits: String? {
-        isPending ? sidecarText("team_people_pending") : isWaitingForSeat ? sidecarText("team_seat_waiting") : nil
+        isSuspended
+            ? sidecarText("team_suspended")
+            : isPending
+                ? sidecarText("team_people_pending")
+                : isWaitingForSeat ? sidecarText("team_seat_waiting") : nil
+    }
+}
+
+private extension TeamPeopleScreen {
+    /// "" for a person the server lists no more.
+    func email(of memberId: String) -> String {
+        people.rows.first { $0.id == memberId }?.email ?? ""
     }
 }
 
 private extension View {
-    func teamRemoval(_ removal: TeamPeopleScreen.Removal?, controller: TeamPeopleController?) -> some View {
-        sidecarSheet(removal, id: { "\($0.id)" }, onClose: { removal.map { controller?.close($0) } }) { removal in
-            TeamRemovalSheet(removal: removal, controller: controller)
+    func teamEnding(
+        _ ending: TeamPeopleScreen.Ending?, in screen: TeamPeopleScreen, controller: TeamPeopleController?
+    ) -> some View {
+        sidecarSheet(ending, id: { $0.id }, onClose: { ending.map { controller?.close($0) } }) { ending in
+            switch ending {
+            case .removal(let removal):
+                TeamRemovalSheet(
+                    removal: removal,
+                    unsigned: removal.unsignedMemberIds.map { (id: $0, email: screen.email(of: $0)) },
+                    controller: controller
+                )
+            case .suspension(let suspension):
+                TeamSuspensionSheet(
+                    suspension: suspension, email: screen.email(of: suspension.memberId), controller: controller
+                )
+            }
         }
+    }
+}
+
+/// How ending a person's access went, where their removal waits.
+private struct TeamSuspensionSheet: View {
+    let suspension: TeamPeopleScreen.Suspension
+    let email: String
+    let controller: TeamPeopleController?
+
+    var body: some View {
+        KitSheet(heading: TeamWords.person(email), request: nil) {
+            KitPageNote(TeamWords.personId(email, id: suspension.memberId))
+            KitSection {
+                switch suspension.stateId {
+                case SdkSidecarTeamStepDone:
+                    KitPlainText(text: sidecarText("team_suspended"))
+                case SdkSidecarTeamStepFailed:
+                    KitPlainText(text: suspension.refusal?.words ?? sidecarText("storage_act_refused"))
+                default:
+                    KitSkeleton(count: 1)
+                }
+            }
+        } foot: {
+            if !suspension.isSending {
+                TeamDone { controller?.close(.suspension(suspension)) }
+            }
+        }
+        .presentationDetents([.medium, .large])
+        .interactiveDismissDisabled(suspension.isSending)
+        .privacySensitive()
     }
 }
 
 /// What removing the person signs, asked once, and then what became of it.
 private struct TeamRemovalSheet: View {
     let removal: TeamPeopleScreen.Removal
+    /// whose removals come first
+    let unsigned: [(id: String, email: String)]
     let controller: TeamPeopleController?
 
+    /// the removal over which ending the access is asked
+    @State private var suspendsOverId: Int64?
+
+    private var asksSuspension: Bool { removal.canSuspend && suspendsOverId == removal.id }
     private var isSending: Bool { removal.stateId == SdkSidecarTeamStepSending }
     private var isOver: Bool {
         removal.stateId == SdkSidecarTeamStepDone || removal.stateId == SdkSidecarTeamStepFailed
     }
 
     var body: some View {
-        KitSheet(heading: title, request: removal.asked.map { AnyHashable($0) }) {
-            KitPageNote(TeamWords.personId(removal.email, id: removal.memberId))
-            content
+        KitSheet(heading: title, request: request) {
+            KitPageNote(
+                asksSuspension
+                    ? KitRules.facts([
+                        TeamWords.person(removal.email), TeamWords.personId(removal.email, id: removal.memberId),
+                    ])
+                    : TeamWords.personId(removal.email, id: removal.memberId)
+            )
+            if asksSuspension {
+                KitSection {
+                    KitPlainText(text: sidecarText("team_suspend_effect"))
+                    KitPlainText(text: sidecarText("team_suspend_keeps"))
+                        .padding(.top, KitSpace.m)
+                }
+            } else {
+                content
+            }
         } foot: {
-            if isOver {
+            if asksSuspension {
+                KitButtonPair(
+                    secondary: KitAction(label: String(localized: "Cancel")) { suspendsOverId = nil },
+                    primary: KitAction(
+                        label: sidecarText("team_suspend"), isDanger: true, isEnabled: controller != nil, needsAll: true
+                    ) { controller?.suspend(removal) }
+                )
+            } else if isOver {
                 TeamDone { controller?.close(removal) }
             } else {
                 KitButtonPair(
@@ -244,8 +346,15 @@ private struct TeamRemovalSheet: View {
         .privacySensitive()
     }
 
+    private var request: AnyHashable? {
+        asksSuspension
+            ? AnyHashable(["suspend", "\(removal.id)", removal.memberId, removal.email])
+            : removal.asked.map { AnyHashable($0) }
+    }
+
     private var title: String {
-        removal.email.isEmpty
+        guard !asksSuspension else { return sidecarText("team_suspend") }
+        return removal.email.isEmpty
             ? sidecarText("team_remove")
             : sidecarText("models_remove_title", sidecarAddress(removal.email))
     }
@@ -256,7 +365,15 @@ private struct TeamRemovalSheet: View {
         case SdkSidecarTeamStepChecking:
             KitSection { KitSkeleton(count: 1) }
         case SdkSidecarTeamStepFailed:
-            KitSection { KitPlainText(text: removal.refusal?.words ?? sidecarText("storage_act_refused")) }
+            KitSection {
+                KitPlainText(
+                    text: TeamWords.removalWaits(removal.refusal?.id ?? "")
+                        ?? removal.refusal?.words ?? sidecarText("storage_act_refused")
+                )
+            }
+            if removal.canSuspend {
+                waiting
+            }
         case SdkSidecarTeamStepDone:
             KitSection { KitPlainText(text: outcome) }
             KitPageNote(removal.doesKeyStillAdmit ? sidecarText("team_remove_key_admits") : nil)
@@ -270,6 +387,37 @@ private struct TeamRemovalSheet: View {
                 KitGroup { KitFacts(facts: facts) }
             }
             KitPageNote(removal.needsOwner ? sidecarText("team_sign_owner_needed") : nil)
+        }
+    }
+
+    /// The removals to sign first, and ending the access without this one.
+    @ViewBuilder
+    private var waiting: some View {
+        if !unsigned.isEmpty {
+            KitSection {
+                KitGroup {
+                    ForEach(unsigned, id: \.id) { person in
+                        KitRow(
+                            title: TeamWords.person(person.email),
+                            supporting: KitRules.facts([
+                                TeamWords.personId(person.email, id: person.id), sidecarText("team_removal_owed"),
+                            ]),
+                            end: .go(),
+                            isEnabled: controller != nil,
+                            action: { controller?.askRemoval(memberId: person.id) }
+                        )
+                    }
+                }
+            }
+        }
+        KitSection {
+            KitGroup {
+                KitRow(
+                    title: sidecarText("team_suspend"),
+                    isEnabled: controller != nil,
+                    action: { suspendsOverId = removal.id }
+                )
+            }
         }
     }
 

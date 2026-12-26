@@ -93,6 +93,8 @@ struct TeamScreen: SidecarScreenValue {
     var seats: (used: Int64, paid: Int64)?
     /// the most urgent first
     var waits: [Waits] = []
+    /// an SdkSidecarTeamAdmins*, "" for a Team that can lose an admin
+    var adminsStandingId = ""
     var sections: [Section] = []
     /// Whether the Team pays for its people's data on other people's sites, nil
     /// where there is no such switch.
@@ -151,6 +153,7 @@ final class TeamController: SidecarScreenController {
         next.waits = sidecarValues(snapshot.attention?.len(), { snapshot.attention?.get($0) }) {
             .init(id: $0.id_, count: $0.count)
         }
+        next.adminsStandingId = snapshot.adminsStandingId
         next.sections = sidecarValues(snapshot.sections?.len(), { snapshot.sections?.get($0) }) { section in
             .init(id: section.id_, rows: sidecarValues(section.rows?.len(), { section.rows?.get($0) }) {
                 .init(

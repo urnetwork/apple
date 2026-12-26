@@ -89,6 +89,23 @@ enum TeamWords {
         email.isEmpty ? sidecarText("team_person_no_email") : sidecarAddress(email)
     }
 
+    /// Why nobody was removed yet, nil for a refusal that says so itself.
+    static func removalWaits(_ errorId: String) -> String? {
+        switch errorId {
+        case SdkSidecarTeamErrorAdminsUnsigned: return sidecarText("team_remove_waits_unsigned")
+        case SdkSidecarTeamErrorTooFewAdmins: return sidecarText("team_remove_waits_too_few")
+        case SdkSidecarTeamErrorLogUnread: return sidecarText("team_remove_waits_log")
+        default: return nil
+        }
+    }
+
+    /// What a removal to sign says, with what hangs on it for the Team.
+    static func removalOwed(_ standingId: String) -> String {
+        let owed = sidecarText("team_removal_owed")
+        guard standingId == SdkSidecarTeamAdminsOneLeft else { return owed }
+        return "\(owed)\n\(sidecarText("team_admins_one_left"))"
+    }
+
     /// The start of the id of a person without an address, which tells two of
     /// them apart; nil for one with an address.
     static func personId(_ email: String, id: String) -> String? {

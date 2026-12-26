@@ -396435,6 +396435,50 @@
         }
       }
     },
+    "delete_account_team_too_few" : {
+      "comment" : "The page that deletes the person's account, before the delete button (DESIGN-UI.md, TM1). The deletion isn't held up by it. {team} is a Team's name, as a person wrote it. The button beside it opens that Team.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Without you, too few admins are left in %@ to change its admins. Let somebody else there become an Owner or Admin first."
+          }
+        }
+      }
+    },
+    "delete_account_team_unread" : {
+      "comment" : "The page that deletes the person's account, before the delete button (DESIGN-UI.md, TM1). The deletion isn't held up by it. {team} is a Team's name, as a person wrote it. The Team's log couldn't be read.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "We couldn’t check %@ just now. Look there first whether something waits for your signature."
+          }
+        }
+      }
+    },
+    "delete_account_team_unsigned" : {
+      "comment" : "The page that deletes the person's account, before the delete button (DESIGN-UI.md, TM1). The deletion isn't held up by it. {team} is a Team's name, as a person wrote it. The button beside it opens that Team.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ still needs your signature. Sign the removals that wait there before you delete your account. Otherwise it can’t change its admins any more."
+          }
+        }
+      }
+    },
+    "delete_account_teams_unread" : {
+      "comment" : "The page that deletes the person's account, before the delete button. Whether one of the person's Teams still needs them couldn't be read.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "We couldn’t check your Teams just now. If you are an Owner or Admin of one, look there first whether something waits for your signature."
+          }
+        }
+      }
+    },
     "delete_account_type_network_name" : {
       "comment" : "Delete account dialog: asks the user to type the network name back before the delete button enables. {network} is the account's network name.",
       "localizations" : {
@@ -712090,6 +712134,28 @@
         }
       }
     },
+    "team_admins_one_left" : {
+      "comment" : "Team, one more sentence on the card of removals to sign (team_removals_owed), only while one more loss would do it.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "If another admin goes before this is signed, the Team can’t change its admins any more."
+          }
+        }
+      }
+    },
+    "team_admins_short" : {
+      "comment" : "Team, a notice for its Owners and Admins. Too few of them are left to sign, and nobody can repair that, support included.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Too few admins are left to sign. The Team, its data and its members go on. Its admins, their number of signatures and the removals that wait can’t be changed any more. For that you need a new Team."
+          }
+        }
+      }
+    },
     "team_ask" : {
       "comment" : "Ask to be let in to a team (TM2 in DESIGN-UI.md): an invited person’s first device, once they joined the team, waits until somebody there lets it into the network. The page’s title, its row on the Team page, and its button.",
       "localizations" : {
@@ -720499,6 +720565,28 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "已移除成員"
+          }
+        }
+      }
+    },
+    "team_audit_person_restored" : {
+      "comment" : "Team, the audit log. What an event was, as the title of its row.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Person’s access given back"
+          }
+        }
+      }
+    },
+    "team_audit_person_suspended" : {
+      "comment" : "Team, the audit log. What an event was, as the title of its row.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Person’s access suspended"
           }
         }
       }
@@ -754902,6 +754990,39 @@
         }
       }
     },
+    "team_remove_waits_log" : {
+      "comment" : "Team, one person's page (DESIGN-UI.md, TM1), after an Owner or Admin asked to remove another Owner or Admin. Nothing was done yet: the removal waits. Buttons under it: Try again, and team_suspend.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nobody was removed. The Team’s log couldn’t be read just now. Please try again."
+          }
+        }
+      }
+    },
+    "team_remove_waits_too_few" : {
+      "comment" : "Team, one person's page (DESIGN-UI.md, TM1), after an Owner or Admin asked to remove another Owner or Admin. Nothing was done yet: the removal waits. The button under it is team_suspend.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nobody was removed. Without this person, too few admins are left to change the Team’s admins. Let somebody else become an Owner or Admin first, or lower the number of signatures."
+          }
+        }
+      }
+    },
+    "team_remove_waits_unsigned" : {
+      "comment" : "Team, one person's page (DESIGN-UI.md, TM1), after an Owner or Admin asked to remove another Owner or Admin. Nothing was done yet: the removal waits. The button under it is team_suspend.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nobody was removed. An admin who left or was removed still counts in this Team. Sign that removal first."
+          }
+        }
+      }
+    },
     "team_removed" : {
       "comment" : "Team. After a person was removed.",
       "localizations" : {
@@ -755077,6 +755198,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "已移除。其存取權已終止。"
+          }
+        }
+      }
+    },
+    "team_restore" : {
+      "comment" : "Team, one person's page: the button that gives a suspended person their access back.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Give access back"
           }
         }
       }
@@ -805977,6 +806109,61 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "包含的儲存空間：%@"
+          }
+        }
+      }
+    },
+    "team_suspend" : {
+      "comment" : "Team, under a removal that has to wait: the button that ends the person's access now. They stay in the Team, and it can be taken back.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Suspend access"
+          }
+        }
+      }
+    },
+    "team_suspend_effect" : {
+      "comment" : "Team, under the question whether to suspend a person's access.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Their access ends now, on all their devices. They stay in the Team, and you can give their access back."
+          }
+        }
+      }
+    },
+    "team_suspend_keeps" : {
+      "comment" : "Team, under the question whether to suspend a person's access, after team_suspend_effect. What a suspension doesn't do, and what doesn't come back by itself.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The Team’s keys don’t change: only a removal does that. Apps they approved for the Team, and sites they let the Team pay at, have to be approved again."
+          }
+        }
+      }
+    },
+    "team_suspended" : {
+      "comment" : "Team, People. The status of a person whose access was suspended, on their row and their page.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Suspended"
+          }
+        }
+      }
+    },
+    "team_suspended_removal_waits" : {
+      "comment" : "Team, one person's page, under team_suspended: the company's identity provider removed the person, which waits since too few admins would be left to sign.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your identity provider removed this person. They have no access any more. The removal goes on by itself once enough admins are left to sign."
           }
         }
       }

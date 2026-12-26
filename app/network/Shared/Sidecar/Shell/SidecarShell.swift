@@ -26,6 +26,9 @@ final class SidecarShell: ObservableObject {
     /// Account's list, while the sidecar's tabs show.
     let accountList = SidecarAccountList()
 
+    /// The compute balance's bars, with a sidecar or without.
+    let computeBar = ComputeBar()
+
     private typealias Holder = SidecarScreenHolder<SdkApi, SidecarShellController>
     private let holder: Holder
     private var subscriptions: Set<AnyCancellable> = []
@@ -51,6 +54,7 @@ final class SidecarShell: ObservableObject {
         host.onReady = { [weak self] ready in
             // the sdk's host hands its Sidecar to the shell itself
             self?.accountList.attach(ready?.sidecar)
+            self?.computeBar.attach(ready?.sidecar)
         }
         holder.$screen
             .sink { [weak self] screen in
@@ -82,6 +86,7 @@ final class SidecarShell: ObservableObject {
     func setForeground(_ foreground: Bool) {
         isForeground = foreground
         host.setForeground(foreground)
+        computeBar.setForeground(foreground)
         holder.controller?.setForeground(foreground)
         if foreground {
             holder.controller?.refreshAvailability()
@@ -109,6 +114,14 @@ final class SidecarShell: ObservableObject {
     /// Where a link to a section lands, asked once `isSettled`.
     func land(section sectionId: String) -> SidecarShellLanding? {
         land("open_" + sectionId)
+    }
+
+    /// Whether the compute balance is there for the sign-in held now, for a link
+    /// to it; nil before that is known.
+    func hasComputeBalance() -> Bool? {
+        guard isSettled else { return nil }
+        followOpen()
+        return computeBar.isOn
     }
 
     /// Where the survey is: a tab of its own, or Settings while the
@@ -156,10 +169,14 @@ final class SidecarShell: ObservableObject {
             }
             host.setAccount(nil, isGateOpen: false, shell: nil)
         }
-        accountList.follow(
-            device == nil ? nil : api,
-            id: device.map { [AnyHashable(apiCount), AnyHashable(ObjectIdentifier($0))] }
-        )
+        let signIn = device.map { AnyHashable([AnyHashable(apiCount), AnyHashable(ObjectIdentifier($0))]) }
+        accountList.follow(device == nil ? nil : api, id: signIn)
+        // the balance is one network's, and what is shown of it a person's
+        let person = [deviceManager.parsedJwt?.networkId, deviceManager.parsedJwt?.userId]
+            .compactMap { $0?.idStr }
+            .joined(separator: " ")
+        computeBar.follow(device == nil ? nil : api, id: signIn, person: person)
+        followOpen()
         holder.controller?.refreshAvailability()
         host.signInChanged()
         check()
@@ -173,11 +190,20 @@ final class SidecarShell: ObservableObject {
             screen = next
         }
         accountList.setPreview(next.isPreview)
+        followOpen()
         if isFirst {
             // its controller has just opened, and heard nothing yet
             holder.controller?.setForeground(isForeground)
         }
         check()
+    }
+
+    /// The compute balance is there while the shell is open, and for nobody
+    /// else. A preview isn't open. Exact, so a sign-in that ends takes it along
+    /// before the tabs follow.
+    private func followOpen() {
+        let controller = device == nil ? nil : holder.controller
+        computeBar.setOn(controller?.isOpen ?? false, isKnown: controller?.isSettled ?? false)
     }
 
     /// Asks whether the shell is open for the sign-in held now, exactly, and
@@ -197,6 +223,8 @@ final class SidecarShell: ObservableObject {
             betaStateId: beta?.device === device ? beta?.stateId : nil
         ) { [weak self] clientId, isOpen in
             guard let self, self.checkCount == id else { return }
+            // early access was told just now
+            self.followOpen()
             self.host.setAccount(
                 clientId.isEmpty ? nil : SidecarHost.Account(
                     networkId: networkId, deviceClientId: clientId, device: device),

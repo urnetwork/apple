@@ -12,28 +12,36 @@ enum ComputeBalanceRoute: Hashable {
     case home
     /// every charge
     case charges
+    /// what was added to the balance
+    case credits
 }
 
 struct ComputeBalanceArea: View {
     let route: ComputeBalanceRoute
     let open: SidecarAccountOpen
+    /// False over a screen that has to be finished first, such as the
+    /// introduction: a page elsewhere in the app would open behind it.
+    var leaves = true
 
     var body: some View {
         switch route {
         case .home:
             ComputeBalanceView(
                 onCharges: { open(.computeBalance(.charges)) },
+                onCredits: { open(.computeBalance(.credits)) },
+                onStorage: leaves ? { open(.storage(.home)) } : nil,
                 onProvider: { open(.models($0.isEmpty ? .providers : .provider($0))) }
             )
         case .charges:
             ComputeChargesView()
+        case .credits:
+            ComputeCreditsView()
         }
     }
 }
 
 /// What Account's row shows after its name: the balance, once it is read, and
-/// nothing where the sidecar doesn't run or the read failed, which the page
-/// itself says.
+/// nothing where the read failed, which the page itself says.
 struct ComputeBalanceRowValue: View {
     @EnvironmentObject private var host: SidecarHost
     @ObservedObject private var beta = BetaChannelGate.shared
@@ -42,9 +50,9 @@ struct ComputeBalanceRowValue: View {
     private static let sampleNanoUsd: Int64 = 1_000_000_000_000
 
     var body: some View {
-        if host.ready != nil {
+        if host.accountSource != nil {
             let isBeta = beta.showsBeta
-            SidecarScreen(open: { ComputeBalanceController($0, isBeta: isBeta) }) { screen, _ in
+            SidecarScreen(on: .account { ComputeBalanceController($0, isBeta: isBeta) }) { screen, _ in
                 switch screen?.shown.body ?? .skeleton {
                 case .skeleton:
                     KitNote(text: KitMoney.text(nanoUsd: Self.sampleNanoUsd, form: .balance))

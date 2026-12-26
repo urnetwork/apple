@@ -73,6 +73,8 @@ struct IntroductionView: View {
     /// The Pro celebration: launched once when the server confirms the onboarding purchase.
     @EnvironmentObject var proCelebration: ProCelebrationState
     @State private var celebratedPurchase: Bool = false
+    /// The compute balance's page, over the step whose bar was tapped.
+    @State private var isPresentedComputeBalance = false
     #if DIRECT_DOWNLOAD
     /// The direct-download build's crypto invoice (the method row's coins).
     @EnvironmentObject var cryptoInvoiceStore: CryptoInvoiceStore
@@ -487,6 +489,7 @@ struct IntroductionView: View {
                                 totalReferrals: totalReferrals,
                                 referralCode: referralCode,
                                 meanReliabilityWeight: meanReliabilityWeight,
+                                openCompute: { isPresentedComputeBalance = true },
                                 continueAction: {
                                     routeState.advance(to: .participate)
                                 }
@@ -520,6 +523,7 @@ struct IntroductionView: View {
                             IntroductionQuickConnectView(
                                 close: skip,
                                 back: { routeState.back() },
+                                openCompute: { isPresentedComputeBalance = true },
                                 continueAction: finishCommunityPages
                             )
                         case .offer:
@@ -563,6 +567,7 @@ struct IntroductionView: View {
         .environmentObject(introConnector)
         .environment(\.introConnector, introConnector)
         .environment(\.introductionTotalSteps, offerEnabled ? introductionStepCount : introductionStepCount - 1)
+        .computeBalanceSheet(isPresented: $isPresentedComputeBalance, urApiService: api, leaves: false)
         .onChange(of: routeState.path) { [previousPath = routeState.path] path in
             let inHeader = !path.isEmpty
             if introConnector.inHeader != inHeader {

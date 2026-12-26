@@ -18,6 +18,8 @@ struct QuickConnectAndWidgetsView: View {
 
     /// What the widget previews render; the gallery sample unless told otherwise.
     var data: WidgetPreviewData = .sample()
+    /// The compute balance's page, which the bar on the widget opens.
+    let openCompute: () -> Void
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
@@ -58,7 +60,7 @@ struct QuickConnectAndWidgetsView: View {
             Spacer().frame(height: 12)
 
             WidgetPreviewCard {
-                DashboardWidgetPreview(data: data)
+                DashboardWidgetPreview(data: data, openCompute: openCompute)
             }
 
             Spacer().frame(height: 10)
@@ -146,11 +148,19 @@ private struct WidgetPreviewCard<Content: View>: View {
 private struct DashboardWidgetPreview: View {
 
     let data: WidgetPreviewData
+    let openCompute: () -> Void
 
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
             header
             BalanceBarView(balance: data.balance)
+            if let compute = data.compute {
+                Button(action: openCompute) {
+                    WidgetComputeBarView(compute: compute)
+                        .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+            }
             charts
             footer
         }
@@ -388,7 +398,7 @@ private struct ContractsWidgetPreview: View {
 
 #Preview {
     ScrollView {
-        QuickConnectAndWidgetsView()
+        QuickConnectAndWidgetsView(openCompute: {})
             .padding()
     }
     .background(Color.urBlack)

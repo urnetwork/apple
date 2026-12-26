@@ -87,6 +87,14 @@ extension AccountNavStackView {
             }
         }
 
+        /// Leaves the compute balance and what it opened, once this account has
+        /// none.
+        func leaveComputeBalance() {
+            if let first = navigationPath.firstIndex(where: \.isComputeBalance) {
+                navigationPath.removeSubrange(first...)
+            }
+        }
+
         /// A row of the list beside the chosen screen: it replaces the
         /// chosen screen and whatever that screen opened.
         func select(_ path: AccountNavigationPath) {

@@ -15,6 +15,8 @@ struct IntroductionQuickConnectView: View {
 
     let close: () -> Void
     let back: () -> Void
+    /// The compute balance's page over this step, from the bar on the widget.
+    let openCompute: () -> Void
     /// Where "Get connected" goes: the offer page, or out of the flow for the holdout.
     var continueAction: (() -> Void)? = nil
 
@@ -33,7 +35,7 @@ struct IntroductionQuickConnectView: View {
                     Spacer().frame(height: 16)
 
                     // sample data: nobody has connected yet at this point
-                    QuickConnectAndWidgetsView(data: .sample())
+                    QuickConnectAndWidgetsView(data: .sample(), openCompute: openCompute)
 
                     Spacer(minLength: 24)
 
@@ -53,7 +55,7 @@ struct IntroductionQuickConnectView: View {
 }
 
 #Preview {
-    IntroductionQuickConnectView(close: {}, back: {})
+    IntroductionQuickConnectView(close: {}, back: {}, openCompute: {})
         .background(Color.urBlack)
         .environmentObject(ThemeManager.shared)
         .environmentObject(IntroConnectorState())

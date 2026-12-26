@@ -10,15 +10,19 @@
 import SwiftUI
 import URnetworkSdk
 
-/// Shows the sheet that the controller has open.
+/// Shows the sheet that the controller has open, over what is in front: the
+/// app, or a sheet of it that has these sheets too.
 struct ComputePlansPresenting: ViewModifier {
     @ObservedObject var plans: ComputePlans
 
     let urApiService: UrApiServiceProtocol
+    var isOverSheet = false
+
+    @State private var id = UUID()
 
     func body(content: Content) -> some View {
         content.sidecarSheet(
-            plans.screen.flatMap { $0.sheetId.isEmpty ? nil : $0 },
+            plans.screen.flatMap { $0.sheetId.isEmpty || !plans.opens(over: isOverSheet ? id : nil) ? nil : $0 },
             id: { $0.sheetId },
             onClose: { plans.controller?.dismiss() }
         ) { screen in
@@ -26,6 +30,12 @@ struct ComputePlansPresenting: ViewModifier {
                 .environment(\.computePlans, plans)
                 .interactiveDismissDisabled(!screen.canDismiss)
                 .modifier(ComputeSigningIn(plans: plans, urApiService: urApiService))
+        }
+        .onAppear {
+            if isOverSheet { plans.sheetOpened(id) }
+        }
+        .onDisappear {
+            if isOverSheet { plans.sheetClosed(id) }
         }
     }
 }

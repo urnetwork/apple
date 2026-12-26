@@ -114,6 +114,8 @@ struct ConnectActions: View {
     // the usage bar's info button and the out-of-balance Why? open the
     // "About your data" sheet
     let openDataInfo: () -> Void
+    // the compute balance bar, under the usage bar, opens its page
+    let openCompute: () -> Void
     // why the balance is out (reserved or used up) and the reserved amount
     // it names, from the last balance reading
     let outOfBalanceKind: OutOfBalanceKind
@@ -995,7 +997,8 @@ struct ConnectActions: View {
                 dailyBalanceByteCount: dailyBalanceByteCount,
                 openReferrals: openReferrals,
                 openDataInfo: openDataInfo,
-                figuresLoad: balanceFiguresLoad
+                figuresLoad: balanceFiguresLoad,
+                openCompute: openCompute
             )
 
             // the figures' failed read, when the plan above does not show

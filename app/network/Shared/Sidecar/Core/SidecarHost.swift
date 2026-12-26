@@ -163,6 +163,18 @@ final class SidecarHost: ObservableObject {
         return (api, AnyHashable(ObjectIdentifier(account.device)))
     }
 
+    /// What a page of the account opens on, nil while the shell is closed: the
+    /// sidecar, or the sign-in alone where none runs. One that is on its way is
+    /// waited for: a page that changed its controller for it would lose what
+    /// it shows.
+    var accountSource: (source: SidecarAccountSource, id: AnyHashable)? {
+        if let ready, let source = Self.source(of: ready) {
+            return (.sidecar(source), AnyHashable(ready.id))
+        }
+        guard !state.isWorking, let signIn else { return nil }
+        return (.signIn(signIn.api), signIn.id)
+    }
+
     private func publish() {
         if state != connection.state {
             state = connection.state
@@ -181,6 +193,20 @@ final class SidecarHost: ObservableObject {
             if isOther {
                 onReady(next)
             }
+        }
+    }
+}
+
+/// What a page of the account opens on: what the server keeps of an account
+/// needs no sidecar, and one adds what only a device knows.
+enum SidecarAccountSource {
+    case sidecar(SidecarSource)
+    case signIn(SdkApi)
+
+    var api: SdkApi {
+        switch self {
+        case .sidecar(let source): return source.api
+        case .signIn(let api): return api
         }
     }
 }

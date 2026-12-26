@@ -18,6 +18,11 @@ final class DeepLinkRouter: ObservableObject {
 
     @Published private(set) var pending: WidgetDestination? = nil
 
+    /// A tap on a widget's compute balance bar, until the tab view is there and
+    /// knows whether this account has one (SidecarLinkLanding). It isn't
+    /// `pending`, which the connect view takes.
+    @Published private(set) var pendingComputeBalance = false
+
     /// An onboarding email link's destination, until the tab view routes it.
     @Published private(set) var pendingOnboarding: OnboardingDestination? = nil
     /// A page the account tab should push once it is on screen.
@@ -73,7 +78,11 @@ final class DeepLinkRouter: ObservableObject {
     @Published private(set) var pendingAccountLanding: [AccountNavigationPath]? = nil
 
     func open(_ destination: WidgetDestination) {
-        pending = destination
+        if destination == .compute {
+            pendingComputeBalance = true
+        } else {
+            pending = destination
+        }
     }
 
     func open(_ destination: OnboardingDestination) {
@@ -149,6 +158,13 @@ final class DeepLinkRouter: ObservableObject {
     }
 
     // Every consume below writes only when there is something to take: see consume().
+
+    /// The tab view takes the compute balance: true when there was one.
+    func consumeComputeBalance() -> Bool {
+        guard pendingComputeBalance else { return false }
+        pendingComputeBalance = false
+        return true
+    }
 
     func consumeSidecarLink() -> SidecarLink? {
         guard let link = pendingSidecarLink else { return nil }

@@ -6,7 +6,8 @@
 //  URL (`widgetURL`); the app receives it in `onOpenURL` and routes: the
 //  dashboard to the connect tab, the provider globe to the provider details
 //  sheet, the contracts widget to the client contract details sheet, the slow
-//  internet Live Activity to the connect screen, where its pill shows. The
+//  internet Live Activity to the connect screen, where its pill shows, and the
+//  compute balance bar on any of them to the compute balance's page. The
 //  `urnetwork` scheme is already registered by the app (Info.plist
 //  CFBundleURLTypes).
 //
@@ -21,6 +22,8 @@ enum WidgetDestination: String, CaseIterable {
     case contracts
     /// the slow internet Live Activity: the connect screen, where its pill shows
     case slowInternet = "slow-internet"
+    /// the compute balance's page, from its bar
+    case compute
 
     static let scheme = "urnetwork"
     static let host = "widgets"

@@ -87890,6 +87890,17 @@
         }
       }
     },
+    "approval_note_support_readers_own" : {
+      "comment" : "Pending approvals, and the card of a request in a run: a warning above the buttons Deny and Approve. An agent asks to send a message to URnetwork’s support. An AI agent works on the messages too, and its model runs on URnetwork’s own machines, so no other company reads them.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A person on URnetwork’s support team and an AI agent on our own machines will read this message."
+          }
+        }
+      }
+    },
     "approval_note_support_readers_person" : {
       "comment" : "Pending approvals, and the card of a request in a run: a warning above the buttons Deny and Approve. An agent asks to send a message to URnetwork’s support.",
       "localizations" : {
@@ -103996,6 +104007,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "會接觸到其他人"
+          }
+        }
+      }
+    },
+    "approval_word_read_by_own" : {
+      "comment" : "Pending approvals, one request (T6 in DESIGN-UI.md): a line’s value. After Read by: an AI agent whose model runs on URnetwork’s own machines works on the messages too, beside a person.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A person at URnetwork, and an AI agent on our own machines"
           }
         }
       }
@@ -351447,6 +351469,28 @@
         }
       }
     },
+    "compute_bar_label" : {
+      "comment" : "The compute balance bar, which stands under the transfer balance bar wherever an app shows that one, and opens the compute balance page. It shows a network's prepaid balance in US dollars in three parts: used in the current period, set aside, and available. What a screen reader says for the whole bar, which is one button. Each placeholder is a dollar amount such as \"$5.00\".",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Compute balance: %1$@ used, %2$@ set aside, %3$@ available"
+          }
+        }
+      }
+    },
+    "compute_bar_label_storage" : {
+      "comment" : "The compute balance bar (compute_bar_label) where the plan includes storage, which is then the bar's first part. What a screen reader says for the whole bar, which is one button. {storage} and {included} are sizes such as \"3.2 GB\" and \"10 GB\"; the others are dollar amounts such as \"$5.00\".",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Compute balance: %1$@ of %2$@ of included storage used. Then %3$@ used, %4$@ set aside, %5$@ available"
+          }
+        }
+      }
+    },
     "compute_breakdown_empty" : {
       "comment" : "The Bot tab's compute balance screen (T7 in DESIGN-UI.md), also opened from Account: the network's prepaid balance in US dollars that pays for AI models run by providers, enclaves (private servers the network runs) and web search; how it is topped up; and where it was spent. Under a breakdown heading with no rows in the window.",
       "localizations" : {
@@ -353237,6 +353281,116 @@
         }
       }
     },
+    "compute_credit_adjustment" : {
+      "comment" : "The compute balance page (T7 in DESIGN-UI.md), on its page \"Credits\", which lists by day what was added to a network's prepaid balance in US dollars for AI models, enclaves and web search. The kind of one line: URnetwork's support added this credit.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Added by support"
+          }
+        }
+      }
+    },
+    "compute_credit_bought" : {
+      "comment" : "The compute balance page (T7 in DESIGN-UI.md), on its page \"Credits\", which lists by day what was added to a network's prepaid balance in US dollars for AI models, enclaves and web search. The kind of one line: a person of the network paid for this credit once.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bought"
+          }
+        }
+      }
+    },
+    "compute_credit_expired" : {
+      "comment" : "The compute balance page (T7 in DESIGN-UI.md), on its page \"Credits\", which lists by day what was added to a network's prepaid balance in US dollars for AI models, enclaves and web search. Under one line: what was left of that credit on the day it expired. {amount} is a dollar amount such as \"$5.00\".",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ expired"
+          }
+        }
+      }
+    },
+    "compute_credit_left" : {
+      "comment" : "The compute balance page (T7 in DESIGN-UI.md), on its page \"Credits\", which lists by day what was added to a network's prepaid balance in US dollars for AI models, enclaves and web search. Under one line: what is left of that credit. {amount} is a dollar amount such as \"$5.00\".",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ left"
+          }
+        }
+      }
+    },
+    "compute_credit_plan" : {
+      "comment" : "The compute balance page (T7 in DESIGN-UI.md), on its page \"Credits\", which lists by day what was added to a network's prepaid balance in US dollars for AI models, enclaves and web search. The kind of one line: the credit the compute plan adds each month.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Added by your plan"
+          }
+        }
+      }
+    },
+    "compute_credit_promotion" : {
+      "comment" : "The compute balance page (T7 in DESIGN-UI.md), on its page \"Credits\", which lists by day what was added to a network's prepaid balance in US dollars for AI models, enclaves and web search. The kind of one line: credit from a code or an offer, which expires on a date shown beside it.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Promotional credit"
+          }
+        }
+      }
+    },
+    "compute_credit_refunded" : {
+      "comment" : "The compute balance page (T7 in DESIGN-UI.md), on its page \"Credits\", which lists by day what was added to a network's prepaid balance in US dollars for AI models, enclaves and web search. Under one line: this much of that credit was paid back to the card. {amount} is a dollar amount such as \"$5.00\".",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ refunded"
+          }
+        }
+      }
+    },
+    "compute_credit_reversed" : {
+      "comment" : "The compute balance page (T7 in DESIGN-UI.md), on its page \"Credits\", which lists by day what was added to a network's prepaid balance in US dollars for AI models, enclaves and web search. Under one line: the store, the bank or the card company returned the payment for that credit, so the credit was taken from the balance.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Removed: the payment was returned"
+          }
+        }
+      }
+    },
+    "compute_credit_used" : {
+      "comment" : "The compute balance page (T7 in DESIGN-UI.md), on its page \"Credits\", which lists by day what was added to a network's prepaid balance in US dollars for AI models, enclaves and web search. Under one line: nothing of that credit is left, since it was spent.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Used up"
+          }
+        }
+      }
+    },
+    "compute_credits" : {
+      "comment" : "The compute balance page (T7 in DESIGN-UI.md), on its page \"Credits\", which lists by day what was added to a network's prepaid balance in US dollars for AI models, enclaves and web search. The row that opens it, beside \"Activity\", and its title.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Credits"
+          }
+        }
+      }
+    },
     "compute_credits_lowered" : {
       "comment" : "The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: after a coin was chosen to pay for credit with, and the amount was lowered to the most a coin may pay at once.",
       "localizations" : {
@@ -353412,6 +353566,39 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "使用此幣種每次最多可支付 %@。"
+          }
+        }
+      }
+    },
+    "compute_credits_none" : {
+      "comment" : "The compute balance page (T7 in DESIGN-UI.md), on its page \"Credits\", which lists by day what was added to a network's prepaid balance in US dollars for AI models, enclaves and web search. Shown when nothing was ever added.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No credits yet."
+          }
+        }
+      }
+    },
+    "compute_credits_not_allowed" : {
+      "comment" : "The compute balance page (T7 in DESIGN-UI.md), on its page \"Credits\", which lists by day what was added to a network's prepaid balance in US dollars for AI models, enclaves and web search. Shown to a member of a team whose role may only see what they used themselves.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your role can’t see this team’s credits."
+          }
+        }
+      }
+    },
+    "compute_credits_unread" : {
+      "comment" : "The compute balance page (T7 in DESIGN-UI.md), on its page \"Credits\", which lists by day what was added to a network's prepaid balance in US dollars for AI models, enclaves and web search. Shown with a button that tries again.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The credits couldn’t be read."
           }
         }
       }
@@ -378751,6 +378938,28 @@
         }
       }
     },
+    "compute_storage_first" : {
+      "comment" : "The compute balance page, under the line of the included storage: the storage that the plan includes is used before the prepaid balance, and the balance pays only for what is stored above it.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This is used first. Your balance pays only for what’s stored above it."
+          }
+        }
+      }
+    },
+    "compute_storage_included" : {
+      "comment" : "The compute balance bar and the compute balance page: the name of the storage on URnetwork's servers that the network's plan includes, which is the first part of the bar and the first line of the page. The amount follows it (compute_storage_used_of).",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Included storage"
+          }
+        }
+      }
+    },
     "compute_storage_move_files" : {
       "comment" : "The suspended storage notice offers the existing local storage migration wizard. The command placeholder is a literal command to run on the user's computer.",
       "localizations" : {
@@ -379105,6 +379314,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "為保留儲存資料而預留"
+          }
+        }
+      }
+    },
+    "compute_storage_used_of" : {
+      "comment" : "The amount of the included storage (compute_storage_included), in the compute balance bar's legend and at the end of its line on the compute balance page: what is stored, of what the plan includes. Each placeholder is a size with its unit, such as \"3.2 GB\" and \"10 GB\".",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ of %2$@"
           }
         }
       }
@@ -385382,6 +385602,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "遠端模型和郵件安全飛地需要運算資源。"
+          }
+        }
+      }
+    },
+    "compute_used_since" : {
+      "comment" : "The compute balance bar, which stands under the transfer balance bar wherever an app shows that one, and opens the compute balance page. It shows a network's prepaid balance in US dollars in three parts: used in the current period, set aside, and available. What its first part counts from: the day the compute plan last renewed, or 30 days ago. {date} is a day such as \"Dec 14\".",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Used since %@"
           }
         }
       }
@@ -684366,180 +684597,12 @@
       }
     },
     "storage_restore_new_code" : {
-      "comment" : "The page \"Restore from an export\", for a person whose only device is this one, the last step: the 12 words are entered again and every other device is removed. The export held a request, made with the same 12 words, to let in another device, and only a new recovery code closes it. The button under it is recovery_code_create_new",
+      "comment" : "The page \"Restore from an export\", for a person whose only device is this one, the last step: the 12 words are entered again and every other device is removed. The export held a request, made with the same 12 words, to let in another device: whoever made it may know the words, so a new recovery code replaces them. The request itself may be closed by then. The button under it is recovery_code_create_new",
       "localizations" : {
-        "ar" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "عاد تخزينك، وبقيت خطوة واحدة. تحتوي هذه النسخة على طلب مفتوح للسماح لجهاز بالدخول بكلماتك الـ 12. أنشئ رمزًا جديدًا لإغلاقه."
-          }
-        },
-        "cs" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Vaše úložiště je zpět a zbývá jeden krok. Tento export obsahuje otevřenou žádost o vpuštění zařízení pomocí vašich 12 slov. Vytvořte nový kód, aby se uzavřela."
-          }
-        },
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Dein Speicher ist wieder da, und ein Schritt fehlt noch. Dieser Export enthält eine offene Anfrage, mit deinen 12 Wörtern ein Gerät zuzulassen. Erstelle einen neuen Code, um sie zu schließen."
-          }
-        },
-        "el" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ο αποθηκευτικός σας χώρος επανήλθε και απομένει ένα βήμα. Αυτή η εξαγωγή περιέχει ένα ανοιχτό αίτημα αποδοχής συσκευής με τις 12 λέξεις σας. Δημιουργήστε νέο κωδικό για να το κλείσετε."
-          }
-        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Your storage is back, and one step is left. This export holds an open request to let in a device with your 12 words. Create a new code to close it."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tu almacenamiento ha vuelto y queda un paso. Esta exportación contiene una solicitud abierta para admitir un dispositivo con tus 12 palabras. Crea un código nuevo para cerrarla."
-          }
-        },
-        "es-419" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tu almacenamiento ha vuelto y queda un paso. Esta exportación contiene una solicitud abierta para admitir un dispositivo con tus 12 palabras. Crea un código nuevo para cerrarla."
-          }
-        },
-        "es-MX" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tu almacenamiento ha vuelto y queda un paso. Esta exportación contiene una solicitud abierta para admitir un dispositivo con tus 12 palabras. Crea un código nuevo para cerrarla."
-          }
-        },
-        "fa" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "فضای ذخیره‌سازی شما برگشت و یک گام مانده است. در این برون‌بری درخواست بازی برای راه دادن یک دستگاه با 12 واژهٔ شما هست. برای بستن آن، کد تازه‌ای بسازید."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Votre stockage est de retour, et il reste une étape. Cette exportation contient une demande ouverte pour admettre un appareil avec vos 12 mots. Créez un nouveau code pour la fermer."
-          }
-        },
-        "he" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "האחסון שלך חזר, ונשאר שלב אחד. הייצוא הזה כולל בקשה פתוחה להכניס מכשיר באמצעות 12 המילים שלך. יש ליצור קוד חדש כדי לסגור אותה."
-          }
-        },
-        "hi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "आपका स्टोरेज वापस आ गया, और एक कदम बाकी है। इस एक्सपोर्ट में आपके 12 शब्दों से किसी डिवाइस को अंदर आने देने का एक खुला अनुरोध है। उसे बंद करने के लिए नया कोड बनाएँ।"
-          }
-        },
-        "id" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Penyimpanan Anda sudah kembali, dan tinggal satu langkah. Ekspor ini berisi permintaan terbuka untuk mengizinkan perangkat masuk dengan 12 kata Anda. Buat kode baru untuk menutupnya."
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Il tuo spazio di archiviazione è tornato e manca un passaggio. Questa esportazione contiene una richiesta aperta di ammettere un dispositivo con le tue 12 parole. Crea un nuovo codice per chiuderla."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "ストレージが戻りました。残りはあと 1 ステップです。この書き出しには、あなたの 12 個の単語でデバイスを参加させる未処理のリクエストが含まれています。それを閉じるには、新しいコードを作成してください。"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "저장 공간이 돌아왔고 한 단계가 남았습니다. 이 내보내기에는 내 12개 단어로 기기를 들이려는 열린 요청이 있습니다. 그 요청을 닫으려면 새 코드를 만드세요."
-          }
-        },
-        "nl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Je opslag is terug en er is nog één stap. Deze export bevat een open verzoek om met je 12 woorden een apparaat toe te laten. Maak een nieuwe code om dat verzoek te sluiten."
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Twoja pamięć wróciła i został jeden krok. Ten eksport zawiera otwartą prośbę o wpuszczenie urządzenia za pomocą Twoich 12 słów. Utwórz nowy kod, aby ją zamknąć."
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "O seu armazenamento está de volta e falta um passo. Esta exportação contém um pedido aberto para admitir um dispositivo com as suas 12 palavras. Crie um novo código para o fechar."
-          }
-        },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Seu armazenamento voltou e falta um passo. Esta exportação contém um pedido aberto para admitir um dispositivo com suas 12 palavras. Crie um novo código para fechá-lo."
-          }
-        },
-        "pt-PT" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "O seu armazenamento está de volta e falta um passo. Esta exportação contém um pedido aberto para admitir um dispositivo com as suas 12 palavras. Crie um novo código para o fechar."
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Хранилище восстановлено, остался один шаг. В этом экспорте есть открытый запрос на допуск устройства с вашими 12 словами. Создайте новый код, чтобы закрыть его."
-          }
-        },
-        "sv" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Din lagring är tillbaka och ett steg återstår. Den här exporten innehåller en öppen begäran om att släppa in en enhet med dina 12 ord. Skapa en ny kod för att stänga den."
-          }
-        },
-        "th" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "พื้นที่จัดเก็บของคุณกลับมาแล้ว และเหลืออีกหนึ่งขั้นตอน ข้อมูลที่ส่งออกนี้มีคำขอที่ยังเปิดอยู่เพื่อให้อุปกรณ์เข้ามาด้วยคำ 12 คำของคุณ สร้างรหัสใหม่เพื่อปิดคำขอนั้น"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Depolamanız geri geldi ve bir adım kaldı. Bu dışa aktarımda, 12 kelimenizle bir cihazı içeri almak için açık bir istek var. Onu kapatmak için yeni bir kod oluşturun."
-          }
-        },
-        "uk" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ваше сховище повернулося, залишився один крок. Цей експорт містить відкритий запит на допуск пристрою з вашими 12 словами. Створіть новий код, щоб закрити його."
-          }
-        },
-        "vi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Bộ nhớ lưu trữ của bạn đã trở lại, và còn một bước nữa. Bản xuất này có một yêu cầu đang mở để cho một thiết bị vào bằng 12 từ của bạn. Hãy tạo mã mới để đóng yêu cầu đó."
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "你的存储已恢复，还剩一步。此导出中有一个未关闭的请求，要用你的 12 个词让一台设备加入。请创建新代码来关闭它。"
-          }
-        },
-        "zh-HK" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "你的儲存空間已還原，還剩一步。此匯出中有一個未關閉的要求，要用你的 12 個單字讓一部裝置加入。請建立新代碼來關閉它。"
+            "value" : "Your storage is back, and one step is left. This export held an open request to let in another device with your 12 words, so somebody else may know them. Create a new code."
           }
         }
       }

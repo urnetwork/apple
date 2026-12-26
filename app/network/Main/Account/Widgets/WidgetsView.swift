@@ -21,6 +21,9 @@ struct WidgetsView: View {
 
     @StateObject private var model = WidgetPreviewModel()
 
+    /// The compute balance's page, which the bar on the widget opens.
+    let openCompute: () -> Void
+
     // a guest has nothing real to preview; an account does, connected or not
     private var hasAccount: Bool {
         // no jwt yet is no account either
@@ -32,7 +35,7 @@ struct WidgetsView: View {
 
     var body: some View {
         ScrollView {
-            QuickConnectAndWidgetsView(data: model.data)
+            QuickConnectAndWidgetsView(data: model.data, openCompute: openCompute)
                 .padding()
                 .tabletReadableColumn()
         }
@@ -59,7 +62,7 @@ struct WidgetsView: View {
 }
 
 #Preview {
-    WidgetsView()
+    WidgetsView(openCompute: {})
         .background(Color.urBlack)
         .environmentObject(ThemeManager.shared)
         .environmentObject(DeviceManager())

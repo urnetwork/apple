@@ -71,6 +71,74 @@ struct ComputeBalanceTests {
         #expect(ComputeBalanceWords.pay(SdkSidecarComputePayRequest).label == sidecarText("compute_tier_ask"))
     }
 
+    private func credit(
+        _ kindId: String, _ stateId: String, left: Int64 = 0, expireMillis: Int64 = 1_798_000_000_000,
+        expired: Int64 = 0, refunded: Int64 = 0
+    ) -> ComputeBalanceScreen.Credit {
+        .init(
+            id: "credit", version: 1, day: "2026-12-01", kindId: kindId, stateId: stateId, nanoUsd: 15_000_000_000,
+            leftNanoUsd: left, expireMillis: expireMillis, expiredNanoUsd: expired, refundedNanoUsd: refunded
+        )
+    }
+
+    @Test func aCreditSaysWhereItCameFrom() {
+        for (kindId, textId) in [
+            SdkSidecarComputeCreditBought: "compute_credit_bought",
+            SdkSidecarComputeCreditPlan: "compute_credit_plan",
+            SdkSidecarComputeCreditPromotion: "compute_credit_promotion",
+            SdkSidecarComputeCreditAdjustment: "compute_credit_adjustment",
+            SdkSidecarComputeCreditPaygo: "compute_tier_paygo",
+        ] {
+            #expect(ComputeBalanceWords.title(credit(kindId, SdkSidecarComputeCreditUsed)) == sidecarText(textId))
+        }
+        #expect(ComputeBalanceWords.added(credit(SdkSidecarComputeCreditBought, SdkSidecarComputeCreditOpen))
+            == "+" + KitMoney.text(nanoUsd: 15_000_000_000, form: .balance))
+    }
+
+    @Test func aCreditSaysWhatBecameOfIt() throws {
+        let two = KitMoney.text(nanoUsd: 2_000_000_000, form: .balance)
+        let three = KitMoney.text(nanoUsd: 3_000_000_000, form: .balance)
+        let bought = SdkSidecarComputeCreditBought
+        #expect(ComputeBalanceWords.credit(credit(bought, SdkSidecarComputeCreditOpen, left: 2_000_000_000))
+            == sidecarText("compute_credit_left", two))
+        #expect(ComputeBalanceWords.credit(credit(bought, SdkSidecarComputeCreditUsed))
+            == sidecarText("compute_credit_used"))
+        #expect(ComputeBalanceWords.credit(credit(bought, SdkSidecarComputeCreditExpired, expired: 3_000_000_000))
+            == sidecarText("compute_credit_expired", three))
+        #expect(ComputeBalanceWords.credit(credit(bought, SdkSidecarComputeCreditReversed))
+            == sidecarText("compute_credit_reversed"))
+        let refunded = try #require(ComputeBalanceWords.credit(credit(
+            bought, SdkSidecarComputeCreditRefunded, left: 2_000_000_000, refunded: 3_000_000_000
+        )))
+        #expect(refunded.contains(sidecarText("compute_credit_refunded", three)))
+        #expect(refunded.contains(sidecarText("compute_credit_left", two)))
+    }
+
+    @Test func onlyAPromotionThatIsLeftSaysWhenItEnds() {
+        let expires = String(localized: "Expires")
+        func says(_ kindId: String, left: Int64) -> Bool {
+            ComputeBalanceWords.credit(credit(
+                kindId, left == 0 ? SdkSidecarComputeCreditUsed : SdkSidecarComputeCreditOpen, left: left
+            ))?.contains(expires) == true
+        }
+        #expect(says(SdkSidecarComputeCreditPromotion, left: 1_000_000_000))
+        #expect(!says(SdkSidecarComputeCreditPromotion, left: 0))
+        // the others end with the balance, whose date is above
+        #expect(!says(SdkSidecarComputeCreditBought, left: 1_000_000_000))
+    }
+
+    @Test func whoMayNotSeeTheCreditsHasNoRowOfThem() {
+        var screen = ComputeBalanceScreen()
+        for body in [KitBody.skeleton, .content, .empty, .failed] {
+            screen.creditsShown = KitShown(body: body)
+            #expect(screen.offersCredits)
+        }
+        for body in [KitBody.notAllowed, .unavailable] {
+            screen.creditsShown = KitShown(body: body)
+            #expect(!screen.offersCredits)
+        }
+    }
+
     @Test func aCodeThatFailedForAnotherReasonSaysOnlyThat() {
         #expect(ComputeBalanceWords.redeemError("new reason") == sidecarText("compute_redeem_failed"))
         #expect(ComputeBalanceWords.redeemError(SdkSidecarComputeRedeemUsed)

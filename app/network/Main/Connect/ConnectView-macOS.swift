@@ -57,7 +57,7 @@ import URnetworkSdk
                 presentedStatsSheet = .providerLocations
             case .contracts:
                 presentedStatsSheet = .clientContracts
-            case .connect, .slowInternet:
+            case .connect, .slowInternet, .compute:
                 // the slow internet Live Activity lands here too: the pill
                 // is the whole story
                 break
@@ -73,6 +73,8 @@ import URnetworkSdk
         // the one Referrals screen, presented from the drawer's referral row
         @State private var isPresentedReferrals = false
         @State private var isPresentedDataInfo = false
+        // the compute balance's page, from its bar under the usage bar
+        @State private var isPresentedComputeBalance = false
         // the device list, presented from the client limit notice and the Pro
         // features notice, and whether its Get Pro asked for the upgrade sheet
         @State private var isPresentedManageDevices = false
@@ -189,6 +191,7 @@ import URnetworkSdk
                                 openDataInfo: {
                                     isPresentedDataInfo = true
                                 },
+                                openCompute: { isPresentedComputeBalance = true },
                                 outOfBalanceKind: outOfBalanceKind(subscriptionBalanceViewModel.lastWidgetBalanceSnapshot),
                                 reservedByteCount: Int(subscriptionBalanceViewModel.lastWidgetBalanceSnapshot?.openTransferByteCount ?? 0),
                                 balanceRecovery: connectViewModel.balanceRecoveryState,
@@ -402,6 +405,7 @@ import URnetworkSdk
             }
             // "About your data", from the usage bar and the out-of-balance notice
             .dataInfoSheet(isPresented: $isPresentedDataInfo, isPro: isPro)
+            .computeBalanceSheet(isPresented: $isPresentedComputeBalance, urApiService: urApiService)
             // the device list, from the client limit notice and the Pro
             // features notice: removing a device frees a slot, and the sdk
             // ends this device's hold. Once it closes the Pro features are

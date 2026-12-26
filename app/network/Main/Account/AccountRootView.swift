@@ -347,7 +347,8 @@ struct AccountRootView: View {
                             dailyBalanceByteCount: subscriptionBalanceViewModel.startBalanceByteCount,
                             openReferrals: { openReferrals(isGuest: isGuest) },
                             openDataInfo: { isPresentedDataInfo = true },
-                            figuresLoad: subscriptionBalanceViewModel.balanceFiguresLoad
+                            figuresLoad: subscriptionBalanceViewModel.balanceFiguresLoad,
+                            openCompute: { navigate(.sidecar(.computeBalance(.home))) }
                         )
 
                         // the figures' failed read, when the plan row above

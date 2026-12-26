@@ -17,6 +17,8 @@ struct IntroductionUsageBar: View {
     let totalReferrals: Int
     let referralCode: String
     let meanReliabilityWeight: Double
+    /// The compute balance's page over this step, which is there again after.
+    let openCompute: () -> Void
     let continueAction: () -> Void
     
     var body: some View {
@@ -48,7 +50,8 @@ struct IntroductionUsageBar: View {
                         meanReliabilityWeight: meanReliabilityWeight,
                         dailyBalanceByteCount: subscriptionBalanceViewModel.startBalanceByteCount,
                         showReferrals: false,
-                        figuresLoad: subscriptionBalanceViewModel.balanceFiguresLoad
+                        figuresLoad: subscriptionBalanceViewModel.balanceFiguresLoad,
+                        openCompute: openCompute
                     )
 
                     if subscriptionBalanceViewModel.startBalanceByteCount > 0 {
@@ -111,8 +114,10 @@ func formatDailyAllowance(_ byteCount: Int) -> String {
         totalReferrals: 4,
         referralCode: "ABC123",
         meanReliabilityWeight: 0.2,
+        openCompute: {},
         continueAction: {}
     )
     .environmentObject(ThemeManager.shared)
+    .environmentObject(SidecarShell())
     .environmentObject(IntroConnectorState())
 }

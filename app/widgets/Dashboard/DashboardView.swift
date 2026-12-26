@@ -22,7 +22,7 @@ struct DashboardView: View {
             if family == .systemLarge {
                 VStack(alignment: .leading, spacing: 10) {
                     DashboardHeader(entry: entry)
-                    BalanceBarView(balance: entry.balance)
+                    balances
                     charts
                     Spacer(minLength: 0)
                     footer
@@ -30,16 +30,40 @@ struct DashboardView: View {
             } else {
                 // the short widget is exactly the large one's top section:
                 // location, provider count, quick connect, balance bar
-                VStack(alignment: .leading, spacing: 10) {
-                    DashboardHeader(entry: entry)
-                    BalanceBarView(balance: entry.balance)
-                    Spacer(minLength: 0)
-                    footer
+                // closer together where a small phone's hasn't the height for
+                // two bars
+                ViewThatFits(in: .vertical) {
+                    short(spacing: 10)
+                    short(spacing: 6)
+                    short(spacing: 3)
                 }
             }
         }
         // a tap anywhere else opens the app on the connect tab
         .widgetURL(WidgetDestination.connect.url)
+    }
+
+    private func short(spacing: CGFloat) -> some View {
+        VStack(alignment: .leading, spacing: spacing) {
+            DashboardHeader(entry: entry)
+            balances
+            Spacer(minLength: 0)
+            footer
+        }
+    }
+
+    // MARK: Balances
+
+    /// The transfer balance, and under it the compute balance where the app
+    /// shows one. A tap on that one opens its page.
+    @ViewBuilder
+    private var balances: some View {
+        BalanceBarView(balance: entry.balance)
+        if let compute = entry.compute {
+            Link(destination: WidgetDestination.compute.url) {
+                WidgetComputeBarView(compute: compute)
+            }
+        }
     }
 
     // MARK: Charts (large)

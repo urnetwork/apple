@@ -2587,7 +2587,7 @@ extension DeviceManager {
         }
     }
 
-    /// A checked empty store permits sign-in; unavailable storage preserves the session.
+    /// A store read without a client credential permits sign-in; unavailable storage preserves the session.
     /// Only bootstrap and construction are replaceable so tests can avoid native profiles/RPC.
     ///
     /// The stored authentication is read from the local state's files on the
@@ -2618,10 +2618,10 @@ extension DeviceManager {
             guard let self, self.storedAuthenticationStartupOwner === owner,
                   self.networkSpace === networkSpace, !self.isLoggingOut else { return }
             switch stored {
-            case .unavailable, .incomplete:
+            case .unavailable:
                 // the saved session is kept, and the startup can be retried
                 self.failStoredAuthenticationStartup()
-            case .empty:
+            case .signIn:
                 self.retireStoredAuthenticationStartup()
                 self.markInitializedWithoutDevice()
             case .client(let clientJwt):

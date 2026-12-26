@@ -41,10 +41,11 @@ enum StoredAuthenticationRead: Equatable, Sendable {
     // the checked read failed: the saved session stays, and the startup can
     // be retried
     case unavailable
-    // nothing is stored: sign in
-    case empty
-    // a sign-in without its client credential: kept, and retryable
-    case incomplete
+    // no client credential is stored: sign in. Nothing is stored, or a
+    // sign-in that ended before its client was stored, as when the app was
+    // closed meanwhile. A retry reads the same store and never finds one, so
+    // the next sign-in replaces what is stored
+    case signIn
     // the device's client credential, which the startup brings a device up
     // with
     case client(String)
@@ -56,12 +57,9 @@ enum StoredAuthenticationRead: Equatable, Sendable {
         } catch {
             return .unavailable
         }
-        if snapshot.getEmpty() {
-            return .empty
-        }
         let clientJwt = snapshot.getByClientJwt()
         guard !clientJwt.isEmpty else {
-            return .incomplete
+            return .signIn
         }
         return .client(clientJwt)
     }

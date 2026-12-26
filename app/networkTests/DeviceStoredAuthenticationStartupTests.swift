@@ -245,17 +245,19 @@ final class DeviceStoredAuthenticationStartupTests: XCTestCase {
         XCTAssertEqual(viewModel.contentViewPath, .authenticate)
     }
 
-    func testIncompleteSavedAuthIsRetryableAndPreserved() async throws {
+    // a sign-in that ended before its client was stored: the sign-in screen,
+    // and what is stored stays until a sign-in replaces it
+    func testSavedAuthWithoutItsClientEntersSignInAndIsPreserved() async throws {
         let fixture = try StoredStartupFixture(savedSession: false)
         defer { fixture.close() }
         try fixture.localState.setByJwt(StoredStartupFixture.admin)
         fixture.manager.initializeStoredAuthentication(initializeDevice: { _, _ in
-            XCTFail("incomplete auth cannot construct a device")
+            XCTFail("auth without its client cannot construct a device")
             return false
         })
         await fixture.settleStartupRead()
-        XCTAssertEqual(fixture.manager.storedAuthenticationStartupState, .retryableFailure)
-        XCTAssertFalse(fixture.manager.deviceInitialized)
+        XCTAssertEqual(fixture.manager.storedAuthenticationStartupState, .settled)
+        XCTAssertTrue(fixture.manager.deviceInitialized)
         XCTAssertEqual(fixture.localState.getByJwt(), StoredStartupFixture.admin)
         XCTAssertTrue(FileManager.default.fileExists(atPath: fixture.settingFile.path))
     }

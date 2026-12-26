@@ -269,6 +269,34 @@ final class SidecarAppConnection {
         return { host.openDeletedNetworkViewController().map(DeletedNetworkController.init) }
     }
 
+    // MARK: what earlier sign-ins left
+
+    /// Asked after what the host was told before, so that the sign-in that has
+    /// just ended doesn't count.
+    func leftData(_ networkSpace: SdkNetworkSpace?, _ answer: @escaping @MainActor (LeftDataScreen?) -> Void) {
+        guard let networkSpace, let host = host ?? (Self.hasState ? open() : nil) else {
+            answer(nil)
+            return
+        }
+        queue.async {
+            host.leftData(networkSpace, callback: SidecarLeftDataRead(answer))
+        }
+    }
+
+    /// The sdk refuses it while anybody is signed in.
+    func eraseLeftData(_ networkSpace: SdkNetworkSpace?, _ answer: @escaping @MainActor (_ refusedId: String) -> Void) {
+        guard let networkSpace, let host else {
+            answer(Self.leftDataFailed)
+            return
+        }
+        queue.async {
+            host.eraseLeftData(networkSpace, callback: SidecarLeftDataErased(answer))
+        }
+    }
+
+    /// a refusal without a code of its own
+    fileprivate nonisolated static let leftDataFailed = "failed"
+
     // MARK: the host
 
     private func open() -> SdkSidecarAppHost? {
@@ -693,6 +721,41 @@ private final class SidecarAppClosed: NSObject, SdkSidecarResultCallbackProtocol
     }
 }
 #endif
+
+/// What is left on this device, on an sdk thread.
+private final class SidecarLeftDataRead: NSObject, SdkSidecarLeftDataCallbackProtocol {
+    private let answer: @MainActor (LeftDataScreen?) -> Void
+
+    init(_ answer: @escaping @MainActor (LeftDataScreen?) -> Void) {
+        self.answer = answer
+    }
+
+    func result(_ left: SdkSidecarLeftData?, err: (any Error)?) {
+        let screen = left.flatMap { left in
+            left.some
+                ? LeftDataScreen(byteCount: left.byteCount, lastUsedAt: sidecarDate(millis: left.lastUsedAtMillis)) : nil
+        }
+        DispatchQueue.main.async { [answer] in
+            MainActor.assumeIsolated { answer(screen) }
+        }
+    }
+}
+
+private final class SidecarLeftDataErased: NSObject, SdkSidecarResultCallbackProtocol {
+    private let answer: @MainActor (String) -> Void
+
+    init(_ answer: @escaping @MainActor (String) -> Void) {
+        self.answer = answer
+    }
+
+    func result(_ result: SdkSidecarResult?, err: (any Error)?) {
+        let code = result?.code ?? ""
+        let refusedId = err == nil && result?.ok == true ? "" : code.isEmpty ? SidecarAppConnection.leftDataFailed : code
+        DispatchQueue.main.async { [answer] in
+            MainActor.assumeIsolated { answer(refusedId) }
+        }
+    }
+}
 
 /// The host's listener, on an sdk thread.
 private final class SidecarAppChanges: NSObject, SdkSidecarAppHostListenerProtocol {

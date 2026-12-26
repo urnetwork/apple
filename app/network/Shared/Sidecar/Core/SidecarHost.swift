@@ -108,6 +108,22 @@ final class SidecarHost: ObservableObject {
         connection.openDeletedNetwork()
     }
 
+    /// What earlier sign-ins left on this device, nil for nothing.
+    func leftData(_ networkSpace: SdkNetworkSpace?, _ answer: @escaping @MainActor (LeftDataScreen?) -> Void) {
+        connection.leftData(networkSpace, answer)
+    }
+
+    /// Erases all of it, of every person and network, as the person at the
+    /// device confirmed. `answer` gets "", or why something is left.
+    func eraseLeftData(_ networkSpace: SdkNetworkSpace?, _ answer: @escaping @MainActor (_ refusedId: String) -> Void) {
+        connection.eraseLeftData(networkSpace) { refusedId in
+            if refusedId.isEmpty {
+                LeftBehind.forget()
+            }
+            answer(refusedId)
+        }
+    }
+
     #if os(iOS)
     /// iOS gives the search some minutes in the background (SidecarSearchHost).
     /// `ended` runs once, when the app may sleep again.

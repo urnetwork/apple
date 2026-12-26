@@ -152,6 +152,13 @@ struct LoginInitialView: View {
                         )
                         .frame(width: formWidth, alignment: .leading)
 
+                        // not in the pages that sign in again beside an
+                        // account that is signed in
+                        if !signsInAgain {
+                            LeftDataErase()
+                                .frame(width: formWidth)
+                        }
+
                     }
                     .frame(maxWidth: stackedMaxSize, maxHeight: stackedMaxSize)
                     .padding(.all, stackedPadding)

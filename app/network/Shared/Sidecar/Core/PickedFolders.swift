@@ -131,6 +131,18 @@ final class PickedFolders: @unchecked Sendable {
         }
     }
 
+    /// The same for every network that was signed in to on this Mac.
+    func forgetAll() {
+        lock.withLock {
+            held.values.forEach(grants.stop)
+            held = [:]
+            asked = []
+            for key in defaults.dictionaryRepresentation().keys where key.hasPrefix(Self.keyPrefix) {
+                defaults.removeObject(forKey: key)
+            }
+        }
+    }
+
     // MARK: with the lock held
 
     private func openMissing() {
@@ -150,7 +162,8 @@ final class PickedFolders: @unchecked Sendable {
 
     private var key: String? { networkId.map(Self.key(of:)) }
 
-    private static func key(of networkId: String) -> String { "sidecar.folders.\(networkId)" }
+    private static let keyPrefix = "sidecar.folders."
+    private static func key(of networkId: String) -> String { keyPrefix + networkId }
 
     private var stored: [String: Data] {
         key.flatMap { defaults.dictionary(forKey: $0) as? [String: Data] } ?? [:]

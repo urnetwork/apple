@@ -22,6 +22,23 @@ struct DeletingSignIn {
     }
 }
 
+/// What the app keeps beside the sdk of the sign-ins before, for when all that
+/// they left on this device was erased. A payout key isn't of it: its network
+/// may still be there, and the key is what its earnings go to.
+@MainActor
+enum LeftBehind {
+    static func forget() {
+        #if os(macOS)
+        PickedFolders.shared.forgetAll()
+        #else
+        SidecarLookTime().forget()
+        #endif
+        BotProgramNotice.withdraw()
+        BotLeftOpenNotice.withdraw()
+        ModelProviderNotice.withdraw()
+    }
+}
+
 extension DeviceManager {
     var deletingSignIn: DeletingSignIn {
         DeletingSignIn(device: device, networkId: parsedJwt?.networkId?.idStr)

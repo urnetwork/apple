@@ -97,7 +97,7 @@ final class FileLinkPick: ObservableObject {
         state = .ready(file)
     }
 
-    /// Its sheet is closed. A link that was made has its own copy by then.
+    /// Its link is made, which has a copy of its own, or its sheet is closed.
     func drop() {
         copier?.stop()
         copier = nil

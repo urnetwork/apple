@@ -41,6 +41,8 @@ struct FileLinkMakeSheet: View {
         .kitOnChange(of: screen.makeStepId) { stepId in
             if stepId == SdkSidecarFileLinkStepDone {
                 isMade = true
+                // the link has a copy of its own
+                pick.drop()
             } else if stepId.isEmpty, isMade {
                 // the link is forgotten here
                 onClose()

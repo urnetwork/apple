@@ -348,7 +348,7 @@ struct AccountNavStackView: View {
             .background(themeManager.currentTheme.backgroundColor.ignoresSafeArea())
 
         case .widgets:
-            WidgetsView()
+            WidgetsView(openCompute: { viewModel.navigate(.sidecar(.computeBalance(.home))) })
                 .navigationTitle("Widgets")
                 .background(themeManager.currentTheme.backgroundColor.ignoresSafeArea())
 

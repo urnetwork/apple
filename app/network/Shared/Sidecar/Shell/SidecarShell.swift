@@ -26,6 +26,9 @@ final class SidecarShell: ObservableObject {
     /// Account's list, while the sidecar's tabs show.
     let accountList = SidecarAccountList()
 
+    /// The compute balance's bars, with a sidecar or without.
+    let computeBar = ComputeBar()
+
     private typealias Holder = SidecarScreenHolder<SdkApi, SidecarShellController>
     private let holder: Holder
     private var subscriptions: Set<AnyCancellable> = []
@@ -51,6 +54,7 @@ final class SidecarShell: ObservableObject {
         host.onReady = { [weak self] ready in
             // the sdk's host hands its Sidecar to the shell itself
             self?.accountList.attach(ready?.sidecar)
+            self?.computeBar.attach(ready?.sidecar)
         }
         holder.$screen
             .sink { [weak self] screen in
@@ -82,6 +86,7 @@ final class SidecarShell: ObservableObject {
     func setForeground(_ foreground: Bool) {
         isForeground = foreground
         host.setForeground(foreground)
+        computeBar.setForeground(foreground)
         holder.controller?.setForeground(foreground)
         if foreground {
             holder.controller?.refreshAvailability()
@@ -156,10 +161,13 @@ final class SidecarShell: ObservableObject {
             }
             host.setAccount(nil, isGateOpen: false, shell: nil)
         }
-        accountList.follow(
-            device == nil ? nil : api,
-            id: device.map { [AnyHashable(apiCount), AnyHashable(ObjectIdentifier($0))] }
-        )
+        let signIn = device.map { AnyHashable([AnyHashable(apiCount), AnyHashable(ObjectIdentifier($0))]) }
+        accountList.follow(device == nil ? nil : api, id: signIn)
+        // the balance is one network's, and what is shown of it a person's
+        let person = [deviceManager.parsedJwt?.networkId, deviceManager.parsedJwt?.userId]
+            .compactMap { $0?.idStr }
+            .joined(separator: " ")
+        computeBar.follow(device == nil ? nil : api, id: signIn, person: person)
         holder.controller?.refreshAvailability()
         host.signInChanged()
         check()

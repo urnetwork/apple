@@ -42,6 +42,74 @@ struct BalanceBarView: View {
     }
 }
 
+/// The compute balance under the transfer balance, as the app's ComputeBarView
+/// draws it: the same bar in dollars, with what is available. A widget draws it
+/// in a link to the compute balance's page.
+struct WidgetComputeBarView: View {
+
+    let compute: WidgetComputeSnapshot
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 4) {
+            HStack(alignment: .firstTextBaseline) {
+                Text(verbatim: compute.name)
+                    .font(WidgetTheme.caption)
+                    .foregroundStyle(WidgetTheme.textMuted)
+                Spacer()
+                Text(verbatim: compute.amount)
+                    .font(WidgetTheme.label)
+                    .foregroundStyle(compute.isBelowZero ? WidgetTheme.belowZero : WidgetTheme.text)
+            }
+            .lineLimit(1)
+            WidgetComputeBar(compute: compute)
+        }
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(Text(verbatim: compute.label))
+    }
+}
+
+/// The compute bar alone, as BalanceBar is the transfer bar's.
+struct WidgetComputeBar: View {
+
+    let compute: WidgetComputeSnapshot
+    var height: CGFloat = 8
+
+    private static let gap: CGFloat = 2
+
+    var body: some View {
+        let parts = compute.parts
+        GeometryReader { geometry in
+            HStack(spacing: Self.gap) {
+                if parts.isEmpty {
+                    WidgetTheme.balanceAvailable.opacity(0.5)
+                }
+                ForEach(parts) { part in
+                    Rectangle()
+                        .fill(color(part.id))
+                        .frame(width: width(part, of: parts, in: geometry.size.width))
+                }
+            }
+            .clipShape(Capsule())
+        }
+        .frame(height: height)
+    }
+
+    private func width(
+        _ part: WidgetComputeSnapshot.Part, of parts: [WidgetComputeSnapshot.Part], in width: CGFloat
+    ) -> CGFloat {
+        let usable = max(0, width - CGFloat(parts.count - 1) * Self.gap)
+        return usable * CGFloat(part.points) / CGFloat(WidgetComputeSnapshot.allPoints)
+    }
+
+    private func color(_ kind: WidgetComputeSnapshot.Part.Kind) -> Color {
+        switch kind {
+        case .used: return WidgetTheme.computeUsed
+        case .setAside: return WidgetTheme.computeSetAside
+        case .available: return WidgetTheme.balanceAvailable
+        }
+    }
+}
+
 /// The bar alone, which the overview widget's balance tile draws under its
 /// own figure.
 struct BalanceBar: View {

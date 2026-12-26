@@ -19,6 +19,7 @@ struct DailyDataUsage: Identifiable {
 struct UsageBar: View {
     
     @EnvironmentObject var themeManager: ThemeManager
+    @EnvironmentObject private var sidecarShell: SidecarShell
     
     let data: [DailyDataUsage]
     let totalBytes: Int
@@ -39,6 +40,10 @@ struct UsageBar: View {
     // before a balance loaded the daily balance shows a spinner, or nothing
     // once the read failed (the screen shows the retry), never "0 B"
     let figuresLoad: SectionLoad
+    // the compute balance bar stands under this one everywhere, and opens the
+    // compute balance's page: over this screen or in its stack, so that the
+    // person comes back to the bar
+    let openCompute: () -> Void
 
     /// The screen's retry for the figures' failed read, unless the plan row
     /// above shows one already: a Pro claim reads Pro before the server
@@ -58,7 +63,8 @@ struct UsageBar: View {
         openReferrals: (() -> Void)? = nil,
         showReferrals: Bool = true,
         openDataInfo: (() -> Void)? = nil,
-        figuresLoad: SectionLoad = .loaded
+        figuresLoad: SectionLoad = .loaded,
+        openCompute: @escaping () -> Void
     ) {
         // the series names are also the legend's labels, so they localize;
         // they must match the chartForegroundStyleScale keys below exactly
@@ -78,6 +84,7 @@ struct UsageBar: View {
         self.openDataInfo = openDataInfo
         self.showReferrals = showReferrals
         self.figuresLoad = figuresLoad
+        self.openCompute = openCompute
     }
     
     func minNonZeroValue(_ bytes: Int) -> Int {
@@ -102,8 +109,8 @@ struct UsageBar: View {
             // we already checked it's not a full bar
             // round only leading
             return RectangleCornerRadii(
-                topLeading: cornerRadius,
-                bottomLeading: cornerRadius,
+                topLeading: Self.cornerRadius,
+                bottomLeading: Self.cornerRadius,
                 bottomTrailing: 0,
                 topTrailing: 0
             )
@@ -117,8 +124,8 @@ struct UsageBar: View {
             return RectangleCornerRadii(
                 topLeading: 0,
                 bottomLeading: 0,
-                bottomTrailing: cornerRadius,
-                topTrailing: cornerRadius
+                bottomTrailing: Self.cornerRadius,
+                topTrailing: Self.cornerRadius
             )
         
         }
@@ -127,13 +134,13 @@ struct UsageBar: View {
         return RectangleCornerRadii(
             topLeading: 0,
             bottomLeading: 0,
-            bottomTrailing: self.data[data.count - 1].bytes == 0 ? cornerRadius : 0, // round if available is 0
-            topTrailing: self.data[data.count - 1].bytes == 0 ? cornerRadius : 0, // round if available is 0
+            bottomTrailing: self.data[data.count - 1].bytes == 0 ? Self.cornerRadius : 0, // round if available is 0
+            topTrailing: self.data[data.count - 1].bytes == 0 ? Self.cornerRadius : 0, // round if available is 0
         )
         
     }
     
-    let cornerRadius: CGFloat = 12
+    static let cornerRadius: CGFloat = 12
     
     var body: some View {
         
@@ -145,7 +152,7 @@ struct UsageBar: View {
              * legend is drawn here rather than by the chart, so the '?' beside
              * Pending is an ordinary button.
              */
-            VStack(alignment: .leading, spacing: 8) {
+            BalanceBarLayout {
 
                 Chart(data.indices, id: \.self) { index in
 
@@ -170,7 +177,6 @@ struct UsageBar: View {
 
                 legend
             }
-            .frame(height: 32)
 
             Spacer().frame(height: 16)
             
@@ -208,6 +214,12 @@ struct UsageBar: View {
                 }
                 
             }
+
+            ComputeBarView(
+                bar: sidecarShell.computeBar,
+                transferOffersRetry: figuresLoad == .failed,
+                open: openCompute
+            )
             
             if showReferrals {
 
@@ -242,30 +254,16 @@ struct UsageBar: View {
      */
     private var legend: some View {
         HStack(spacing: 12) {
-            legendItem(String(localized: "Used"), color: ThemePalette.accentDotColor)
+            BalanceBarName(name: String(localized: "Used"), color: ThemePalette.accentDotColor)
 
             HStack(spacing: 4) {
-                legendItem(String(localized: "Pending"), color: Color.urCoral)
+                BalanceBarName(name: String(localized: "Pending"), color: Color.urCoral)
                 HelpButton(topic: .pending)
             }
 
-            legendItem(String(localized: "Available"), color: ThemePalette.faintDecorationColor)
+            BalanceBarName(name: String(localized: "Available"), color: ThemePalette.faintDecorationColor)
         }
         .fixedSize(horizontal: false, vertical: true)
-    }
-
-    /// One series of the legend: its dot and name.
-    private func legendItem(_ name: String, color: Color) -> some View {
-        HStack(spacing: 4) {
-            Circle()
-                .fill(color)
-                .frame(width: 8, height: 8)
-            Text(verbatim: name)
-                .font(themeManager.currentTheme.secondaryBodyFont)
-                .foregroundStyle(themeManager.currentTheme.textMutedColor)
-                .lineLimit(1)
-                .minimumScaleFactor(0.8)
-        }
     }
 
     private func referralRow(showsChevron: Bool) -> some View {
@@ -322,6 +320,9 @@ struct UsageBar: View {
         usedByteCount: 20,
         meanReliabilityWeight: 0.2,
         referralLine: .earned(totalReferrals: 2, gibPerDay: 6),
-        dailyBalanceByteCount: 100
+        dailyBalanceByteCount: 100,
+        openCompute: {}
     )
+    .environmentObject(ThemeManager.shared)
+    .environmentObject(SidecarShell())
 }

@@ -128,6 +128,23 @@ enum WidgetSnapshotSample {
             isPro: false
         )
     }
+
+    /// The compute balance the gallery shows, in the words the app last wrote:
+    /// none before it wrote any, or where it shows no such bar.
+    static var compute: WidgetComputeSnapshot? {
+        compute(like: WidgetSnapshotStore.loadCompute())
+    }
+
+    /// Sample parts under this person's own words and amount.
+    static func compute(like written: WidgetComputeSnapshot?) -> WidgetComputeSnapshot? {
+        guard var sample = written else { return nil }
+        if sample.parts.isEmpty {
+            sample.usedPoints = 2_000
+            sample.setAsidePoints = 1_500
+            sample.availablePoints = 6_500
+        }
+        return sample
+    }
 }
 
 /// The sample day's traffic in MiB, one per hour from midnight.

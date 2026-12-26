@@ -264,6 +264,43 @@ struct WidgetBalanceSnapshot: Codable, Equatable {
     }
 }
 
+/// The compute balance bar as the app draws it under the transfer balance's,
+/// its words included: the widgets have neither the sdk nor the texts, and the
+/// app alone writes it. There is none where the app shows no such bar.
+struct WidgetComputeSnapshot: Codable, Equatable {
+    /// the whole width, of which the parts are given
+    static let allPoints: Int64 = 10_000
+
+    var version: Int = 1
+    var name: String
+    /// what is available, as money
+    var amount: String
+    /// the three amounts for a screen reader
+    var label: String
+    var isBelowZero: Bool
+    var usedPoints: Int64
+    var setAsidePoints: Int64
+    var availablePoints: Int64
+
+    /// A part that is drawn, in points of the whole.
+    struct Part: Equatable, Identifiable {
+        enum Kind { case used, setAside, available }
+
+        let id: Kind
+        let points: Int64
+    }
+
+    /// The parts that have a width; none for an empty bar. The sdk gives the
+    /// smallest one enough to be seen.
+    var parts: [Part] {
+        [
+            Part(id: .used, points: usedPoints),
+            Part(id: .setAside, points: setAsidePoints),
+            Part(id: .available, points: availablePoints),
+        ].filter { 0 < $0.points }
+    }
+}
+
 /// Folds cumulative byte and packet counters into fixed one-minute buckets,
 /// and the client side's bytes into today's hours. Pure value type so the
 /// extension can persist it inside the snapshot and pick up where it left off
@@ -571,6 +608,7 @@ enum WidgetSnapshotStore {
     static let directoryName = "Widgets"
     static let tunnelFileName = "tunnel.json"
     static let balanceFileName = "balance.json"
+    static let computeFileName = "compute.json"
 
     /// The shared directory, or nil when this build has no App Group.
     static var directoryURL: URL? {
@@ -590,6 +628,10 @@ enum WidgetSnapshotStore {
         load(balanceFileName)
     }
 
+    static func loadCompute() -> WidgetComputeSnapshot? {
+        load(computeFileName)
+    }
+
     @discardableResult
     static func save(_ snapshot: WidgetTunnelSnapshot) -> Bool {
         save(snapshot, as: tunnelFileName)
@@ -600,12 +642,25 @@ enum WidgetSnapshotStore {
         save(snapshot, as: balanceFileName)
     }
 
-    /// Removes both snapshots (logout).
+    /// Nil takes it away: the widgets draw no bar then.
+    static func saveCompute(_ snapshot: WidgetComputeSnapshot?) -> Bool {
+        if let snapshot {
+            return save(snapshot, as: computeFileName)
+        }
+        guard let url = directoryURL?.appendingPathComponent(computeFileName),
+              (try? FileManager.default.removeItem(at: url)) != nil else {
+            return false
+        }
+        WidgetSnapshotChange.post()
+        return true
+    }
+
+    /// Removes the snapshots (logout).
     static func clear() {
         guard let directory = directoryURL else {
             return
         }
-        for fileName in [tunnelFileName, balanceFileName, WidgetPreviewVisibility.fileName] {
+        for fileName in [tunnelFileName, balanceFileName, computeFileName, WidgetPreviewVisibility.fileName] {
             try? FileManager.default.removeItem(at: directory.appendingPathComponent(fileName))
         }
     }

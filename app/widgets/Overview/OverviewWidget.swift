@@ -129,7 +129,10 @@ struct OverviewContent: View {
         let wideTiles = layout.wideTiles
         let labelWidth = Self.wideLabelShare * layout.tileWidth
         return VStack(spacing: Self.tileSpacing) {
-            OverviewTile(name: "Balance", figure: overview.balance, wide: wideTiles, labelWidth: labelWidth) {
+            OverviewTile(
+                name: "Balance", figure: overview.balance, wide: wideTiles, labelWidth: labelWidth,
+                compute: entry.compute
+            ) {
                 BalanceBar(balance: entry.balance, height: 6)
             }
             .fixedSize(horizontal: false, vertical: !wideTiles)
@@ -154,12 +157,30 @@ private struct OverviewTile<Picture: View>: View {
     let figure: String
     let wide: Bool
     let labelWidth: CGFloat
+    /// The compute balance's bar, under the transfer balance's in its tile.
+    var compute: WidgetComputeSnapshot? = nil
     @ViewBuilder let picture: () -> Picture
 
     private static var figureFont: Font { .system(size: 16, weight: .medium).monospacedDigit() }
     private static var background: Color { WidgetTheme.card.opacity(0.92) }
 
     var body: some View {
+        VStack(spacing: 5) {
+            tile
+                .accessibilityElement(children: .combine)
+            if let compute {
+                Link(destination: WidgetDestination.compute.url) {
+                    OverviewComputeRow(compute: compute, wide: wide, labelWidth: labelWidth)
+                }
+            }
+        }
+        .padding(.horizontal, 9)
+        .padding(.vertical, 7)
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+        .background(Self.background, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+    }
+
+    private var tile: some View {
         Group {
             if wide {
                 // centered in the tile whether or not there is a picture
@@ -178,11 +199,6 @@ private struct OverviewTile<Picture: View>: View {
                 }
             }
         }
-        .padding(.horizontal, 9)
-        .padding(.vertical, 7)
-        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
-        .background(Self.background, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
-        .accessibilityElement(children: .combine)
     }
 
     private var label: some View {
@@ -195,6 +211,52 @@ private struct OverviewTile<Picture: View>: View {
                 .foregroundStyle(WidgetTheme.text)
         }
         .lineLimit(1)
+    }
+}
+
+/// The compute balance in the balance's tile: its name over its bar, or beside
+/// it when wide, and what is available at the bar's end. One line lower than a
+/// tile of its own, which the widget hasn't the height for.
+private struct OverviewComputeRow: View {
+
+    let compute: WidgetComputeSnapshot
+    let wide: Bool
+    let labelWidth: CGFloat
+
+    var body: some View {
+        Group {
+            if wide {
+                HStack(spacing: 12) {
+                    name
+                        .frame(width: labelWidth, alignment: .leading)
+                    bar
+                }
+            } else {
+                VStack(alignment: .leading, spacing: 1) {
+                    name
+                    bar
+                }
+            }
+        }
+        .font(WidgetTheme.caption)
+        .lineLimit(1)
+        .minimumScaleFactor(0.7)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(Text(verbatim: compute.label))
+    }
+
+    private var name: some View {
+        Text(verbatim: compute.name)
+            .foregroundStyle(WidgetTheme.textMuted)
+    }
+
+    private var bar: some View {
+        HStack(spacing: 6) {
+            WidgetComputeBar(compute: compute, height: 6)
+            Text(verbatim: compute.amount)
+                .foregroundStyle(compute.isBelowZero ? WidgetTheme.belowZero : WidgetTheme.text)
+                .layoutPriority(1)
+        }
     }
 }
 
@@ -266,6 +328,7 @@ extension SnapshotEntry {
             date: date,
             tunnel: WidgetSnapshotSample.tunnel(at: date),
             balance: WidgetSnapshotSample.balance(at: date),
+            compute: WidgetSnapshotSample.compute,
             isOn: false, isConfigured: true, isPreview: true
         )
     }

@@ -55,6 +55,13 @@ enum WidgetTheme {
     static let balancePending = urCoral
     static let balanceAvailable = textFaint
 
+    /// The compute balance bar's segments, as the app draws them. What is
+    /// available is the transfer bar's gray.
+    static let computeUsed = urPink
+    static let computeSetAside = urAmber
+    /// A balance that ran under: the app's danger text on a dark ground.
+    static let belowZero = urCoral
+
     /// Chart series colors, as the app's TransferChart draws them on every
     /// route: bytes in green, packets in pink (the client and provider charts
     /// use the same pair, as on Android).

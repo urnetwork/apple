@@ -22,6 +22,8 @@ import SwiftUI
 struct WidgetPreviewData {
     var tunnel: WidgetTunnelSnapshot
     var balance: WidgetBalanceSnapshot?
+    /// Nil where the app shows no compute balance bar.
+    var compute: WidgetComputeSnapshot?
     /// Live tunnel state, from NetworkExtension (the snapshot's own flag can
     /// be stale after the extension is killed without its stop path).
     var isOn: Bool
@@ -41,6 +43,7 @@ struct WidgetPreviewData {
         WidgetPreviewData(
             tunnel: WidgetSnapshotSample.tunnel(at: date),
             balance: WidgetSnapshotSample.balance(at: date),
+            compute: WidgetSnapshotSample.compute,
             isOn: true,
             isConfigured: true,
             now: date,
@@ -160,11 +163,13 @@ final class WidgetPreviewModel: ObservableObject {
             // state, a missing balance draws the empty bar
             let tunnel = WidgetSnapshotStore.loadTunnel()
             let balance = WidgetSnapshotStore.loadBalance()
+            let compute = WidgetSnapshotStore.loadCompute()
             DispatchQueue.main.async {
                 guard let self, self.running, self.reloadGeneration == generation else { return }
                 self.data = WidgetPreviewData(
                     tunnel: tunnel ?? .inactive(at: now),
                     balance: balance,
+                    compute: compute,
                     isOn: isOn,
                     isConfigured: isConfigured,
                     now: now,

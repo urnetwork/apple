@@ -681,6 +681,19 @@ enum ThemePalette {
         dark: Color(hex: 0x2A60FF),
         light: Color(hex: 0x2A60FF)
     )
+    /// The compute balance bar's used part, a pink, so that nobody takes it
+    /// for the transfer bar's blue: #ED8FFF under the dark appearance, light
+    /// #C320D9.
+    static let computeUsedColor = Color(
+        dark: Color(hex: 0xED8FFF),
+        light: Color(hex: 0xC320D9)
+    )
+    /// The compute balance bar's part that is set aside, an amber: #F5C242
+    /// under the dark appearance, light #9C7000.
+    static let computeSetAsideColor = Color(
+        dark: Color(hex: 0xF5C242),
+        light: Color(hex: 0x9C7000)
+    )
     /// The circle a message's sender is drawn on, by the sdk's number for the
     /// sender: the brand's own light colors under both appearances, each with
     /// #101010 on it. Android's BurnerSenderFills.

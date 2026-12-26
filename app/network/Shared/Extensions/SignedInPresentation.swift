@@ -89,6 +89,8 @@ private struct SignedInPresentation<Presented: View>: ViewModifier {
     #if DIRECT_DOWNLOAD
     @EnvironmentObject var cryptoInvoiceStore: CryptoInvoiceStore
     #endif
+    /// the compute plans' sheets, a value of the environment
+    @Environment(\.computePlans) var computePlans
 
     @ViewBuilder
     func body(content: Content) -> some View {
@@ -122,6 +124,7 @@ private struct SignedInPresentation<Presented: View>: ViewModifier {
             .environmentObject(deepLinkRouter)
             .environmentObject(sidecarShell)
             .environmentObject(sidecarHost)
+            .environment(\.computePlans, computePlans)
             .environmentObject(snackbarManager)
             .environmentObject(connectWalletProviderViewModel)
             .environmentObject(subscriptionBalanceViewModel)
@@ -137,6 +140,7 @@ private struct SignedInPresentation<Presented: View>: ViewModifier {
             .environmentObject(deepLinkRouter)
             .environmentObject(sidecarShell)
             .environmentObject(sidecarHost)
+            .environment(\.computePlans, computePlans)
             .environmentObject(snackbarManager)
             .environmentObject(connectWalletProviderViewModel)
             .environmentObject(subscriptionBalanceViewModel)

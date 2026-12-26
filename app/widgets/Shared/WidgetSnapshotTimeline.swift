@@ -26,6 +26,8 @@ struct SnapshotEntry: TimelineEntry {
     let date: Date
     let tunnel: WidgetTunnelSnapshot
     let balance: WidgetBalanceSnapshot?
+    /// The compute balance's bar, nil where the app shows none.
+    var compute: WidgetComputeSnapshot? = nil
     /// Live tunnel state, from NetworkExtension.
     let isOn: Bool
     let isConfigured: Bool
@@ -84,6 +86,7 @@ struct SnapshotTimelineProvider: TimelineProvider {
             date: date,
             tunnel: tunnel,
             balance: balance,
+            compute: WidgetSnapshotStore.loadCompute(),
             isOn: state.isOn,
             isConfigured: state.isConfigured,
             isPreview: false
@@ -104,7 +107,7 @@ extension SnapshotEntry {
 
     func at(_ date: Date) -> SnapshotEntry {
         SnapshotEntry(
-            date: date, tunnel: tunnel, balance: balance,
+            date: date, tunnel: tunnel, balance: balance, compute: compute,
             isOn: isOn, isConfigured: isConfigured, isPreview: isPreview,
             slowInternet: slowInternet
         )
@@ -117,6 +120,7 @@ extension SnapshotEntry {
             date: date,
             tunnel: WidgetSnapshotSample.tunnel(at: date),
             balance: WidgetSnapshotSample.balance(at: date),
+            compute: WidgetSnapshotSample.compute,
             isOn: true, isConfigured: true, isPreview: true
         )
     }

@@ -86,7 +86,7 @@ final class SettingsToConfirmController: SidecarScreenController {
     private let settings: SdkSidecarSettingsToConfirmViewController
 
     init?(_ source: SidecarSource) {
-        guard let settings = source.sidecar.openSettingsToConfirmViewController(source.api) else { return nil }
+        guard let settings = source.sidecar.openSettings(toConfirmViewController: source.api) else { return nil }
         self.settings = settings
     }
 

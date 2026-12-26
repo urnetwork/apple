@@ -240,7 +240,7 @@ private extension View {
             case .removal(let removal):
                 TeamRemovalSheet(
                     removal: removal,
-                    unsigned: removal.unsignedMemberIds.map { (id: $0, email: screen.email(of: $0)) },
+                    unsigned: removal.unsignedMemberIds.map { .init(id: $0, email: screen.email(of: $0)) },
                     controller: controller
                 )
             case .suspension(let suspension):
@@ -284,9 +284,16 @@ private struct TeamSuspensionSheet: View {
 
 /// What removing the person signs, asked once, and then what became of it.
 private struct TeamRemovalSheet: View {
+    /// Somebody whose removal the admins sign first.
+    struct Unsigned: Identifiable {
+        /// the member id
+        let id: String
+        let email: String
+    }
+
     let removal: TeamPeopleScreen.Removal
     /// whose removals come first
-    let unsigned: [(id: String, email: String)]
+    let unsigned: [Unsigned]
     let controller: TeamPeopleController?
 
     /// the removal over which ending the access is asked
@@ -396,7 +403,7 @@ private struct TeamRemovalSheet: View {
         if !unsigned.isEmpty {
             KitSection {
                 KitGroup {
-                    ForEach(unsigned, id: \.id) { person in
+                    ForEach(unsigned) { person in
                         KitRow(
                             title: TeamWords.person(person.email),
                             supporting: KitRules.facts([

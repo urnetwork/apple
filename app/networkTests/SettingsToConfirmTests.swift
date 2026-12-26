@@ -98,7 +98,8 @@ struct SettingsToConfirmTests {
             SdkSidecarVaultNotReady,
         ].compactMap(SettingsToConfirmWords.failed)
         #expect(Set(words).count == 4)
-        #expect(SettingsToConfirmWords.failed("of a newer sdk") == SettingsToConfirmWords.failed(SdkSidecarSettingsToConfirmFailed))
+        let failed = SettingsToConfirmWords.failed(SdkSidecarSettingsToConfirmFailed)
+        #expect(SettingsToConfirmWords.failed("of a newer sdk") == failed)
     }
 
     @Test func theButtonSaysHowManyItConfirms() {
@@ -130,8 +131,9 @@ struct SettingsToConfirmTests {
     @Test func noModelIsNeverSaidToBeEveryModel() {
         let none = SettingToConfirm.Value(kindId: SdkSidecarSettingValueList)
         let every = SettingToConfirm.Value(kindId: SdkSidecarSettingValueDefault)
-        #expect(SettingsToConfirmWords.value(none, of: SdkSidecarSettingModelsAllow) == sidecarText("settings_confirm_list_none"))
-        #expect(SettingsToConfirmWords.value(every, of: SdkSidecarSettingModelsAllow) == sidecarText("models_allow_every"))
+        let key = SdkSidecarSettingModelsAllow
+        #expect(SettingsToConfirmWords.value(none, of: key) == sidecarText("settings_confirm_list_none"))
+        #expect(SettingsToConfirmWords.value(every, of: key) == sidecarText("models_allow_every"))
     }
 
     @Test func aValueIsShownWhole() {

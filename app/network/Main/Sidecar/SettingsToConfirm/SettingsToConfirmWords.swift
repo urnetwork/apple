@@ -119,8 +119,8 @@ enum SettingsToConfirmWords {
     static func theirs(_ deviceName: String) -> String { sentence("settings_confirm_theirs", deviceName) }
 
     /// A device whose name can't be read is told of all the same.
-    private static func sentence(_ id: String, _ deviceName: String) -> String {
-        sidecarText(id, deviceName.isEmpty ? sidecarText("settings_confirm_no_device") : sidecarName(deviceName))
+    private static func sentence(_ wordsId: String, _ deviceName: String) -> String {
+        sidecarText(wordsId, deviceName.isEmpty ? sidecarText("settings_confirm_no_device") : sidecarName(deviceName))
     }
 
     // MARK: in a run

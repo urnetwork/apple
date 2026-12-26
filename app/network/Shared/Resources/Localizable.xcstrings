@@ -308774,17 +308774,6 @@
         }
       }
     },
-    "That took too long. Try again." : {
-      "comment" : "Sign-in through a Team’s own identity provider. It took too long, or the return was used already.",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "That took too long. Try again."
-          }
-        }
-      }
-    },
     "That's already your email." : {
       "comment" : "Email change refused: the new email is the current email.",
       "localizations" : {
@@ -332100,6 +332089,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "此工作階段已在另一部裝置上登出。"
+          }
+        }
+      }
+    },
+    "This sign-in is no longer valid. Try again." : {
+      "comment" : "Sign-in through a Team’s own identity provider. It took too long, or the return was used already.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This sign-in is no longer valid. Try again."
           }
         }
       }

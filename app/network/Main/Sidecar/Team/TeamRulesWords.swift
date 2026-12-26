@@ -255,24 +255,30 @@ enum TeamRulesWords {
         ])
     }
 
+    /// The kinds of a change that this app has words for. One that isn't here is
+    /// listed, and nobody signs it here (isTold).
+    static let titles: [String: String] = [
+        SdkSidecarTeamChangeRoles: "team_change_roles",
+        SdkSidecarTeamChangeRoleRights: "team_change_role_rights",
+        SdkSidecarTeamChangeMemberAdmit: "team_change_member_admit",
+        SdkSidecarTeamChangeMemberRemove: "team_remove",
+        SdkSidecarTeamChangeDeviceAdmit: "team_change_device_admit",
+        SdkSidecarTeamChangeEnclaveAdmit: "team_change_enclave_admit",
+        SdkSidecarTeamChangeDeviceRevoke: "team_change_device_revoke",
+        SdkSidecarTeamChangeSuspend: "team_change_suspend",
+        SdkSidecarTeamChangeUnsuspend: "team_change_unsuspend",
+        SdkSidecarTeamChangeRecoveryCode: "team_change_recovery_code",
+    ]
+
     static func title(_ change: TeamRulesScreen.Waiting) -> String {
-        switch change.changeId {
-        case SdkSidecarTeamChangeRoles: return sidecarText("team_change_roles")
-        case SdkSidecarTeamChangeRoleRights: return sidecarText("team_change_role_rights")
-        case SdkSidecarTeamChangeMemberAdmit: return sidecarText("team_change_member_admit")
-        case SdkSidecarTeamChangeMemberRemove: return sidecarText("team_remove")
-        case SdkSidecarTeamChangeDeviceAdmit: return sidecarText("team_change_device_admit")
-        case SdkSidecarTeamChangeDeviceRevoke: return sidecarText("team_change_device_revoke")
-        case SdkSidecarTeamChangeSuspend: return sidecarText("team_change_suspend")
-        case SdkSidecarTeamChangeUnsuspend: return sidecarText("team_change_unsuspend")
-        case SdkSidecarTeamChangeRecoveryCode: return sidecarText("team_change_recovery_code")
-        default: return sidecarText("team_change_other")
-        }
+        guard let wordsId = titles[change.changeId] else { return sidecarText("team_change_other") }
+        return sidecarText(wordsId)
     }
 
     /// In the list: whom it is about, and how far it is.
     static func line(_ change: TeamRulesScreen.Waiting) -> String? {
-        let whom = change.subject.map(subject)
+        // an enclave has no name of its own: whose agents work on it says more
+        let whom = change.subject.map { change.isEnclave ? TeamWords.person($0.email) : subject($0) }
             // of several people the page names each
             ?? (change.roles.count == 1 ? change.roles[0].person.map(subject) : nil)
             ?? (change.rights.count == 1 ? TeamWords.person(change.rights[0].email) : nil)
@@ -286,7 +292,17 @@ enum TeamRulesWords {
     /// What it changes, all of it.
     static func facts(_ change: TeamRulesScreen.Waiting) -> [KitFact] {
         var facts: [KitFact] = []
-        if let subject = change.subject {
+        if change.isEnclave, let member = change.subject {
+            facts.append(KitFact(
+                label: sidecarText("approval_field_member"),
+                value: KitRules.facts([
+                    TeamWords.person(member.email),
+                    member.isMe ? sidecarText("team_people_you") : nil,
+                    TeamWords.personId(member.email, id: member.memberId),
+                    member.deviceName.isEmpty ? TeamWords.shortId(member.deviceId) : sidecarName(member.deviceName),
+                ]) ?? ""
+            ))
+        } else if let subject = change.subject {
             facts.append(KitFact(
                 label: sidecarText(subject.deviceId.isEmpty ? "approval_field_member" : "approval_field_device"),
                 value: KitRules.facts([Self.subject(subject), Self.facts(subject)]) ?? ""
@@ -337,8 +353,12 @@ enum TeamRulesWords {
 
     /// When it ends, and what it waits for beside signatures.
     static func notes(_ change: TeamRulesScreen.Waiting) -> [String] {
-        let about = change.changeId == SdkSidecarTeamChangeRecoveryCode
-            ? recoveryCode(change) : [change.isCompromised ? sidecarText("team_change_compromised") : nil]
+        let about: [String?]
+        switch change.changeId {
+        case SdkSidecarTeamChangeRecoveryCode: about = recoveryCode(change)
+        case SdkSidecarTeamChangeEnclaveAdmit: about = enclave(change)
+        default: about = [change.isCompromised ? sidecarText("team_change_compromised") : nil]
+        }
         let ends: [String?] = [
             change.waitsForTime
                 ? sidecarText(change.isOwnersRecovery ? "team_change_recovery_wait_owner" : "team_change_recovery_wait")
@@ -364,6 +384,17 @@ enum TeamRulesWords {
         ]
     }
 
+    /// Of a cloud computer that a member's agents work on: what it can do, and
+    /// until when. The day that the change itself ends stands after it.
+    private static func enclave(_ change: TeamRulesScreen.Waiting) -> [String?] {
+        [
+            sidecarText("team_change_enclave_admit_body"),
+            change.enclaveEndsAt.map {
+                sidecarText("team_change_enclave_until", $0.formatted(date: .abbreviated, time: .shortened))
+            },
+        ]
+    }
+
     /// All that Sign agrees to: another one, or the same one changed, has to be
     /// seen again.
     static func asked(_ change: TeamRulesScreen.Waiting) -> [String] {
@@ -371,7 +402,7 @@ enum TeamRulesWords {
             + facts(change).flatMap { [$0.label, $0.value] }
             + TeamOwnRoleWords.asked(before: change.rightsBefore, after: change.rightsAfter)
             + TeamOwnRoleWords.asked(change.rights)
-            + notes(change) + [change.reasonId]
+            + notes(change) + [change.enclaveKey, change.reasonId]
             + change.signers.map { [signer($0).title, signer($0).facts ?? ""].joined(separator: " ") }
     }
 
@@ -386,11 +417,17 @@ enum TeamRulesWords {
     }
 
     /// The page says all that a signature would agree to: whose rights change
-    /// and which, for a change of those.
+    /// and which, for a change of those, and never a change that this app has no
+    /// words for.
     static func isTold(_ change: TeamRulesScreen.Waiting) -> Bool {
-        change.changeId == SdkSidecarTeamChangeRoleRights
-            ? TeamOwnRoleWords.isTold(before: change.rightsBefore, after: change.rightsAfter, change.rights)
-            : (change.rights.isEmpty && change.rightsBefore.isEmpty && change.rightsAfter.isEmpty)
+        guard titles[change.changeId] != nil else { return false }
+        if change.changeId == SdkSidecarTeamChangeRoleRights {
+            return TeamOwnRoleWords.isTold(before: change.rightsBefore, after: change.rightsAfter, change.rights)
+        }
+        guard change.rights.isEmpty, change.rightsBefore.isEmpty, change.rightsAfter.isEmpty else { return false }
+        // whose it is, until when, and by which key
+        return !change.isEnclave
+            || (change.subject != nil && change.enclaveEndsAt != nil && !change.enclaveKey.isEmpty)
     }
 
     static func canSign(_ change: TeamRulesScreen.Waiting) -> Bool {

@@ -475,6 +475,11 @@ private struct TeamWaitingChangePage: View {
             }
             TeamRightsMoves(before: change.rightsBefore, after: change.rightsAfter, people: change.rights)
             ForEach(TeamRulesWords.notes(change), id: \.self) { KitPageNote($0) }
+            if !change.enclaveKey.isEmpty {
+                KitSection(title: sidecarText("team_change_enclave_key")) {
+                    KitGroup { KitCardText(text: change.enclaveKey, isCode: true) }
+                }
+            }
             KitSection(title: TeamRulesWords.signatures(change)) {
                 KitGroup {
                     ForEach(Array(change.signers.enumerated()), id: \.offset) { _, signer in

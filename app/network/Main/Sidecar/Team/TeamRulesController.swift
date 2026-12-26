@@ -251,6 +251,12 @@ struct TeamRulesScreen: SidecarScreenValue {
         var isOwnersRecovery = false
         /// why this person can't sign it here, "" where they can
         let reasonId: String
+        /// of an enclave, which is `subject`'s: until when it is let in, and its
+        /// key's SHA-256 in hex, "" for none
+        var enclaveEndsAt: Date?
+        var enclaveKey = ""
+
+        var isEnclave: Bool { changeId == SdkSidecarTeamChangeEnclaveAdmit }
     }
 
     /// This person's signature on one of them.
@@ -500,7 +506,7 @@ final class TeamRulesController: SidecarScreenController, TeamRulesDrafting {
         sidecarValues(list?.len(), { list?.get($0) }, subject)
     }
 
-    private static func waiting(_ change: SdkSidecarTeamAccessChange) -> TeamRulesScreen.Waiting {
+    static func waiting(_ change: SdkSidecarTeamAccessChange) -> TeamRulesScreen.Waiting {
         .init(
             id: change.key,
             changeId: change.changeId,
@@ -527,7 +533,9 @@ final class TeamRulesController: SidecarScreenController, TeamRulesDrafting {
             endsAt: sidecarDate(millis: change.endsMillis),
             waitsForTime: change.recoveryWait,
             isOwnersRecovery: change.recoveryOwner,
-            reasonId: change.reasonId
+            reasonId: change.reasonId,
+            enclaveEndsAt: sidecarDate(millis: change.enclaveEndsMillis),
+            enclaveKey: change.enclaveKeySha256
         )
     }
 

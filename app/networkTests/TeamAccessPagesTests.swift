@@ -332,6 +332,63 @@ struct TeamAccessPagesTests {
         ])
     }
 
+    /// A member's cloud computer: whose it is, what it can do, until when and by
+    /// which key, and nothing of it reads as a device of a person's.
+    @Test func aWaitingCloudComputerSaysWhoseAgentsWorkOnIt() {
+        let key = String(repeating: "3f9a21c4", count: 8)
+        let member = SdkSidecarTeamAccessSubject()
+        member.memberId = "m1"
+        member.email = "sam@example.com"
+        member.deviceId = "0b1e0d6e-3b0f-4f3a-9d0c-5b0a7f1c2d3e"
+        let given = SdkSidecarTeamAccessChange()
+        given.key = "1"
+        given.changeId = SdkSidecarTeamChangeEnclaveAdmit
+        given.subject = member
+        given.neededCount = 1
+        given.enclaveEndsMillis = 1_798_156_800_000
+        given.enclaveKeySha256 = key
+
+        let change = TeamRulesController.waiting(given)
+        #expect(TeamRulesWords.title(change) == sidecarText("team_change_enclave_admit"))
+        #expect(TeamRulesWords.title(change) != sidecarText("team_change_device_admit"))
+        #expect(TeamRulesWords.line(change)?.contains("sam@example.com") == true)
+        let facts = TeamRulesWords.facts(change)
+        #expect(facts.map(\.label) == [sidecarText("approval_field_member")])
+        #expect(facts.first?.value.contains("sam@example.com") == true)
+        #expect(facts.first?.value.contains(TeamWords.shortId(member.deviceId) ?? "-") == true)
+        let notes = TeamRulesWords.notes(change)
+        #expect(notes.first == sidecarText("team_change_enclave_admit_body"))
+        #expect(notes.count == 2)
+        #expect(TeamRulesWords.canSign(change))
+        #expect(TeamRulesWords.reason(change) == nil)
+        // another key is another question
+        var other = change
+        other.enclaveKey = String(repeating: "0", count: 64)
+        #expect(TeamRulesWords.asked(other) != TeamRulesWords.asked(change))
+
+        for miss in [
+            { $0.enclaveKeySha256 = "" }, { $0.enclaveEndsMillis = 0 }, { $0.subject = nil },
+        ] as [(SdkSidecarTeamAccessChange) -> Void] {
+            let kept = (given.enclaveKeySha256, given.enclaveEndsMillis, given.subject)
+            miss(given)
+            let missing = TeamRulesController.waiting(given)
+            #expect(!TeamRulesWords.canSign(missing))
+            #expect(TeamRulesWords.reason(missing) == sidecarText("team_change_not_shown"))
+            (given.enclaveKeySha256, given.enclaveEndsMillis, given.subject) = kept
+        }
+    }
+
+    /// It is listed as one that this app can't show, and Sign isn't offered.
+    @Test func aChangeWithoutWordsIsNobodysToSignHere() {
+        let change = waiting(signed: 0, of: 1, changeId: "of a newer sdk")
+        #expect(TeamRulesWords.title(change) == sidecarText("team_change_other"))
+        #expect(!TeamRulesWords.canSign(change))
+        #expect(TeamRulesWords.reason(change) == sidecarText("team_change_not_shown"))
+        for id in TeamRulesWords.titles.keys where id != SdkSidecarTeamChangeEnclaveAdmit {
+            #expect(TeamRulesWords.title(waiting(signed: 0, of: 1, changeId: id)) != sidecarText("team_change_other"))
+        }
+    }
+
     /// Signed is not yet in force.
     @Test func onlyASignatureThatCompletesTheChangeIsSaidToHaveDoneIt() {
         #expect(TeamSignatureWords.outcome(SdkSidecarTeamSignatureDone, done: "done") == "done")

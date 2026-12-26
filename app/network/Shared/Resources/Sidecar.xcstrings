@@ -487736,6 +487736,17 @@
         }
       }
     },
+    "netshare_network_id" : {
+      "comment" : "Shared with other networks (netshare_title): stands beside or under the other network's name, which that network chose itself, so that two people can compare it. {id} is the network's number, as text.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Network ID %@"
+          }
+        }
+      }
+    },
     "netshare_no_code" : {
       "comment" : "Shared with other networks (netshare_title): the entered code is wrong, used, withdrawn or too old.",
       "localizations" : {
@@ -487890,6 +487901,17 @@
         }
       }
     },
+    "netshare_reason_accepter_no_admin" : {
+      "comment" : "Shared with other networks (netshare_title): the reason on a share's line: paused, for a share that this network takes: it goes on by itself once that person is an admin again.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The person who accepted it isn’t an admin now"
+          }
+        }
+      }
+    },
     "netshare_reason_addresses_changed" : {
       "comment" : "Shared with other networks (netshare_title): the reason on a share's line: ended, because the network got another address block, so the shared addresses could mean other devices.",
       "localizations" : {
@@ -487913,12 +487935,23 @@
       }
     },
     "netshare_reason_maker_left" : {
-      "comment" : "Shared with other networks (netshare_title): the reason on a share's line: ended, because who made or accepted it left the network or lost the role.",
+      "comment" : "Shared with other networks (netshare_title): the reason on a share's line: ended, because the person who made or accepted it left the network. Where they only lost the role it is paused: netshare_reason_maker_no_admin.",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "The person who set it up isn’t an admin any more"
+            "value" : "The person who set it up left your network"
+          }
+        }
+      }
+    },
+    "netshare_reason_maker_no_admin" : {
+      "comment" : "Shared with other networks (netshare_title): the reason on a share's line: paused, for a share that this network gives: it goes on by itself once that person is an admin again.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The person who made it isn’t an admin now"
           }
         }
       }

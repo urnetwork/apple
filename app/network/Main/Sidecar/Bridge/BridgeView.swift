@@ -11,6 +11,8 @@ import URnetworkSdk
 
 struct BridgeView: View {
     let onHarness: (BridgeScreen.Harness, BridgeScreen.Device?) -> Void
+    /// the shares with other networks, beginning one with the row of that key
+    let onNetworkShares: (_ targetKey: String) -> Void
 
     var body: some View {
         SidecarDetailScreen(
@@ -21,14 +23,20 @@ struct BridgeView: View {
             onCloseInner: { $0.closeEntry() }
         ) { screen, controller in
             FileLinksPage { links in
-                BridgeDevicesPage(screen: screen ?? BridgeScreen(), controller: controller, links: links)
+                BridgeDevicesPage(
+                    screen: screen ?? BridgeScreen(), controller: controller, links: links,
+                    onNetworkShares: { onNetworkShares("") }
+                )
             }
         } detail: { screen, controller in
-            BridgeEndpointsPage(screen: screen, controller: controller) { onHarness($0, screen.device) }
+            BridgeEndpointsPage(
+                screen: screen, controller: controller, onHarness: { onHarness($0, screen.device) },
+                onShare: { onNetworkShares($0) }
+            )
                 .bridgeActs(screen: screen, controller: controller, isShown: screen.entry == nil)
         } inner: { screen, controller in
             if let entry = screen.entry {
-                BridgeEntryPage(screen: screen, entry: entry, controller: controller)
+                BridgeEntryPage(screen: screen, entry: entry, controller: controller) { onNetworkShares(entry.id) }
                     .bridgeActs(screen: screen, controller: controller, isShown: true)
             }
         }
@@ -45,6 +53,7 @@ private struct BridgeDevicesPage: View {
     let screen: BridgeScreen
     let controller: BridgeController?
     let links: FileLinksGroup
+    let onNetworkShares: () -> Void
 
     @State private var query = ""
     /// the row that a tap made, which is brought into view once
@@ -71,7 +80,7 @@ private struct BridgeDevicesPage: View {
             onNewer: { controller?.loadEarlierDevices() },
             onAtNewest: { controller?.setAtStart(devices: $0) },
             goToRow: made,
-            tail: AnyView(links)
+            tail: AnyView(shared)
         ) { device in
             KitRow(
                 title: BridgeWords.name(of: device),
@@ -134,6 +143,18 @@ private struct BridgeDevicesPage: View {
             }
         }
         .sidecarSearch(query, in: controller) { controller?.searchDevices($0) }
+    }
+
+    /// What leaves the network's own devices: files to its people by link, and
+    /// devices to other networks.
+    @ViewBuilder
+    private var shared: some View {
+        links
+        KitSection {
+            KitGroup {
+                KitRow(title: sidecarText("netshare_title"), end: .go(), isWhole: true, action: onNetworkShares)
+            }
+        }
     }
 
     /// T3 once for each time that the core asks for it, with why one tap wasn't

@@ -13,6 +13,8 @@ struct BridgeEntryPage: View {
     let screen: BridgeScreen
     let entry: BridgeScreen.Entry
     let controller: BridgeController?
+    /// shares it with another network
+    let onShare: () -> Void
 
     @State private var isSignInOpen = false
     @State private var isLabeling = false
@@ -66,6 +68,11 @@ struct BridgeEntryPage: View {
             }
             if let rule = screen.rule {
                 BridgeRuleSection(entry: entry, rule: rule, controller: controller)
+            }
+            KitSection {
+                KitGroup {
+                    KitRow(title: sidecarText("netshare_share_this"), end: .go(), isWhole: true, action: onShare)
+                }
             }
             KitRequestEnd()
         }

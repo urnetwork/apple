@@ -1528,16 +1528,14 @@ class ConnectViewModel: ObservableObject {
     }
     
     private func addSelectedLocationListener() {
-        let listener = SelectedLocationListener { [weak self] selectedLocation in
-            
-            guard let self = self else {
-                print("SelectedLocationListener no self found")
-                return
-            }
-        
+        let generation = deviceListenerGeneration
+        let listener = SelectedLocationListener { [weak self] _ in
             DispatchQueue.main.async {
-                print("new selected location is: \(selectedLocation?.name ?? "none")")
-                self.selectedProvider = selectedLocation
+                guard let self, self.deviceListenerGeneration == generation else { return }
+                // two reports can get here in the other order, so the location
+                // is the controller's own now, not the report's. Its getter
+                // takes only its own state lock, never the device's
+                self.selectedProvider = self.connectViewController?.getSelectedLocation()
             }
         }
         selectedLocationListenerSub = connectViewController?.add(listener)

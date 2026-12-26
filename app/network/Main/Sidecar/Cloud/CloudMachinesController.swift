@@ -47,6 +47,27 @@ struct CloudMachinesScreen: SidecarScreenValue {
     var detailId: String? {
         openId.isEmpty || isUnfinishedOpen ? nil : openId
     }
+
+    /// What the page of the machine that is open has at its foot.
+    enum Foot {
+        case signIn, start, stop
+        /// its cloud's own page, and taking it off the list
+        case unchecked
+    }
+
+    var foot: Foot? {
+        if machine?.unchecked != nil { return .unchecked }
+        // a machine whose first read was refused is known by its id alone
+        if needsSignIn { return .signIn }
+        switch machine?.stateId {
+        case SdkSidecarCloudMachineStopped: return .start
+        case SdkSidecarCloudMachineRunning: return .stop
+        default: return nil
+        }
+    }
+
+    var offersDelete: Bool { machine != nil && machine?.unchecked == nil && !needsSignIn }
+    var offersSize: Bool { offersDelete && !sizeIds.isEmpty }
 }
 
 /// What the card of an unfinished machine says and offers. Only the machine
@@ -175,6 +196,9 @@ final class CloudMachinesController: SidecarScreenController {
     func deleteRemoved(_ machine: CloudMachine, withStore: Bool) {
         machines.deleteRemoved(machine.id, withStore: withStore)
     }
+    /// Takes one that only a removed device wrote down off the list, once the
+    /// person confirmed it. No cloud is asked.
+    func forget(_ machine: CloudMachine) { machines.forget(machine.id) }
     func dismissNotice() { machines.dismissNotice() }
 }
 

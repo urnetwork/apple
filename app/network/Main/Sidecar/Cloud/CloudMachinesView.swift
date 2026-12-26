@@ -71,15 +71,12 @@ private struct CloudMachineList: View {
                 KitRows(rows: screen.machines.filter { !$0.isUnfinished }) { machine in
                     KitRow(
                         title: CloudWords.kind(machine.kindId),
-                        supporting: KitRules.facts([
-                            CloudWords.name(machine.cloudId),
-                            machine.regionId.isEmpty ? nil : sidecarAddress(machine.regionId),
-                            machine.accountName.isEmpty ? nil : sidecarAddress(machine.accountName),
-                        ]),
-                        end: CloudWords.state(machine.stateId),
+                        supporting: CloudWords.about(machine),
+                        end: machine.unchecked == nil ? CloudWords.state(machine.stateId) : .go(),
                         isSelected: machine.id == besideId,
                         // the controller has one machine at a time
                         isEnabled: screen.actId.isEmpty || !screen.isUnfinishedOpen,
+                        isWhole: machine.unchecked != nil,
                         pill: ModelTierWords.pill(machine.tierId)
                     ) { open(machine) }
                 }
@@ -120,9 +117,10 @@ private struct CloudMachineList: View {
 
     /// One that isn't made yet goes on in its setup.
     private func open(_ machine: CloudMachine) {
-        switch machine.stateId {
-        case SdkSidecarCloudMachineCreating, SdkSidecarCloudMachineFailed: links.setup(machine.id, machine.kindId)
-        default: controller?.open(machine)
+        if machine.isInSetup {
+            links.setup(machine.id, machine.kindId)
+        } else {
+            controller?.open(machine)
         }
     }
 }
@@ -198,9 +196,10 @@ private struct CloudMachineNotice: View {
 
 private struct CloudMachinePage: View {
     private enum Sheet: String {
-        case size, disk, stop, resize, delete, removed
+        case size, disk, stop, resize, delete, removed, forget
     }
 
+    @Environment(\.openURL) private var openURL
     @State private var sheet: Sheet?
 
     let screen: CloudMachinesScreen
@@ -220,19 +219,24 @@ private struct CloudMachinePage: View {
         let machine = screen.machine
         KitScreen(
             title: machine.map { CloudWords.kind($0.kindId) } ?? sidecarText("cloud_machines_title"),
-            menu: machine == nil || screen.needsSignIn ? [] : [
+            menu: screen.offersDelete ? [
                 KitAction(label: String(localized: "Delete"), isDanger: true, isEnabled: isFree) { sheet = .delete },
-            ]
+            ] : []
         ) {
             if let notice = screen.notice {
                 CloudMachineNotice(notice: notice, cloudId: machine?.cloudId ?? "", controller: controller)
             }
-            if screen.needsSignIn {
+            if let unchecked = machine?.unchecked {
+                KitSection(title: sidecarText("cloud_unchecked_title")) {
+                    KitNote(text: CloudWords.unchecked(unchecked), tone: .caution)
+                }
+            }
+            if screen.foot == .signIn {
                 KitSection {
                     KitMessage(text: sidecarText("cloud_error_sign_in"), isInCard: true)
                 }
             }
-            if screen.canDeleteRemoved, machine != nil {
+            if screen.canDeleteRemoved, machine != nil, machine?.unchecked == nil {
                 KitSection {
                     CloudRemovedButton(isEnabled: isFree) { sheet = .removed }
                 }
@@ -255,26 +259,29 @@ private struct CloudMachinePage: View {
                         KitRow(
                             title: CloudWords.name(machine.cloudId),
                             supporting: machine.isTierOff ? sidecarText("model_tiers_enclave_off") : nil,
-                            end: CloudWords.state(machine.stateId),
+                            // what a removed device wrote says nothing of now
+                            end: machine.unchecked == nil ? CloudWords.state(machine.stateId) : .none,
                             isWhole: true,
                             pill: ModelTierWords.pill(machine.tierId)
                         )
                         KitFacts(facts: CloudWords.facts(machine, hasKind: false))
                     }
                 }
-                if let label = CloudWords.label(
-                    machine.kindId, cloudId: machine.cloudId, confidentialId: machine.confidentialId
-                ) {
-                    KitPageNote(label)
+                if machine.unchecked == nil {
+                    KitPageNote(CloudWords.label(
+                        machine.kindId, cloudId: machine.cloudId, confidentialId: machine.confidentialId
+                    ))
+                    KitPageNote(CloudWords.bills(machine.cloudId))
                 }
-                KitPageNote(CloudWords.bills(machine.cloudId))
-                if !screen.needsSignIn, !screen.sizeIds.isEmpty {
+                if screen.offersSize {
                     size(machine)
                 }
             }
         }
-        .kitFoot(isShown: foot != nil) {
-            if let foot {
+        .kitFoot(isShown: screen.foot != nil) {
+            if let unchecked = machine?.unchecked {
+                uncheckedFoot(unchecked)
+            } else if let foot {
                 KitButton(action: foot.action, weight: foot.weight, isFullWidth: true, isBusy: foot.isBusy)
             }
         }
@@ -323,32 +330,47 @@ private struct CloudMachinePage: View {
         let isBusy: Bool
     }
 
+    /// Nothing here can act on such a machine: its cloud's own page can, and the
+    /// list can let it go.
+    @ViewBuilder
+    private func uncheckedFoot(_ unchecked: CloudMachine.Unchecked) -> some View {
+        let forget = KitAction(label: sidecarText("cloud_forget"), isEnabled: isFree) { sheet = .forget }
+        let isForgetting = screen.actId == SdkSidecarCloudMachineActForget
+        if let console = unchecked.console {
+            KitButtonPair(
+                secondary: forget,
+                primary: KitAction(label: sidecarText("cloud_unchecked_console")) { openURL(console) },
+                isSecondaryBusy: isForgetting
+            )
+        } else {
+            KitButton(action: forget, weight: .secondary, isFullWidth: true, isBusy: isForgetting)
+        }
+    }
+
     private var foot: Foot? {
-        if screen.needsSignIn {
-            // a machine whose first read was refused is known by its id alone
+        switch screen.foot {
+        case .signIn:
             return Foot(
                 action: KitAction(
                     label: sidecarText("cloud_sign_in_here"), isEnabled: screen.canSignIn && controller != nil
                 ) { controller?.signInHere(machineId: screen.openId) },
                 isBusy: screen.actId == SdkSidecarCloudMachineActSignIn
             )
-        }
-        guard let machine = screen.machine else { return nil }
-        switch machine.stateId {
-        case SdkSidecarCloudMachineStopped:
+        case .start:
             return Foot(
                 action: KitAction(label: sidecarText("svc_start_action"), isEnabled: isFree) {
+                    guard let machine = screen.machine else { return }
                     controller?.start(machine)
                 },
                 isBusy: screen.actId == SdkSidecarCloudMachineActStart
             )
-        case SdkSidecarCloudMachineRunning:
+        case .stop:
             return Foot(
                 action: KitAction(label: sidecarText("bot_run_stop"), isEnabled: isFree) { sheet = .stop },
                 weight: .secondary,
                 isBusy: screen.actId == SdkSidecarCloudMachineActStop
             )
-        default:
+        case .unchecked, nil:
             return nil
         }
     }
@@ -409,6 +431,16 @@ private struct CloudMachinePage: View {
                 onMove: {
                     self.sheet = nil
                     links.moveStorage()
+                },
+                onCancel: { self.sheet = nil }
+            )
+        case .forget:
+            SidecarQuestion(
+                title: sidecarText("cloud_forget_ask"),
+                message: sidecarText("cloud_forget_means"),
+                confirm: KitAction(label: sidecarText("cloud_forget"), isDanger: true, isEnabled: isFree) {
+                    controller?.forget(machine)
+                    self.sheet = nil
                 },
                 onCancel: { self.sheet = nil }
             )

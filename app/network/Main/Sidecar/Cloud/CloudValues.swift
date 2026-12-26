@@ -38,6 +38,25 @@ struct CloudMachine: Identifiable {
     /// gets no new work
     let tierId: String
     let isTierOff: Bool
+    /// set where only a removed device wrote it down and nobody has checked it
+    /// since: its cloud, place and kind are that device's words, and nothing
+    /// here can act on it
+    var unchecked: Unchecked?
+
+    struct Unchecked: Equatable {
+        /// "" where none is known
+        var deviceName = ""
+        /// that device had taken it off its list, as after a delete
+        var isOffItsList = false
+        /// the cloud's own page of it, nil for none
+        var console: URL?
+    }
+
+    /// One that isn't made goes on in its setup. An unchecked one reads as
+    /// failed too, and has nothing to go on with.
+    var isInSetup: Bool {
+        unchecked == nil && [SdkSidecarCloudMachineCreating, SdkSidecarCloudMachineFailed].contains(stateId)
+    }
 }
 
 /// What the choices cost a month. A yes names the version it was shown with.
@@ -71,8 +90,20 @@ extension CloudMachine {
             confidentialId: machine.confidentialId, stateId: machine.stateId, reasonText: machine.reasonText,
             holdsStore: machine.holdsStore, monthlyMicros: machine.monthlyMicros, errorId: machine.errorId,
             errorText: machine.errorText, isUnfinished: machine.isUnfinished,
-            tierId: machine.tierId, isTierOff: machine.tierOff
+            tierId: machine.tierId, isTierOff: machine.tierOff,
+            unchecked: machine.isUnchecked ? Unchecked(
+                deviceName: machine.byDeviceName, isOffItsList: machine.byDeviceRemoved,
+                console: Unchecked.page(machine.consoleUrl)
+            ) : nil
         )
+    }
+}
+
+extension CloudMachine.Unchecked {
+    /// Only a page of the web is opened.
+    static func page(_ address: String) -> URL? {
+        guard let url = URL(string: address), url.scheme == "https", url.host?.isEmpty == false else { return nil }
+        return url
     }
 }
 

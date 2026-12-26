@@ -114,6 +114,28 @@ enum CloudWords {
         ].compactMap { $0 }
     }
 
+    /// Who wrote a machine down that nobody has checked, and what it may cost.
+    static func unchecked(_ unchecked: CloudMachine.Unchecked) -> String {
+        sidecarText(
+            unchecked.isOffItsList ? "cloud_unchecked_removed_line" : "cloud_unchecked_line",
+            unchecked.deviceName.isEmpty
+                ? sidecarText("settings_confirm_no_device") : sidecarName(unchecked.deviceName)
+        )
+    }
+
+    /// Under a machine's title in the list: where it is, after what is not
+    /// known of it.
+    static func about(_ machine: CloudMachine) -> String? {
+        let place = KitRules.facts([
+            name(machine.cloudId),
+            machine.regionId.isEmpty ? nil : sidecarAddress(machine.regionId),
+            machine.accountName.isEmpty ? nil : sidecarAddress(machine.accountName),
+        ])
+        guard let unchecked = machine.unchecked else { return place }
+        return [sidecarText("cloud_unchecked_title"), Self.unchecked(unchecked), place]
+            .compactMap { $0 }.joined(separator: "\n")
+    }
+
     static func state(_ stateId: String) -> KitEnd {
         switch stateId {
         case SdkSidecarCloudMachineRunning: return .status(.good, sidecarText("bot_run_tool_running"))
@@ -139,6 +161,7 @@ enum CloudWords {
         case SdkSidecarCloudErrorEvidence: return sidecarText("cloud_error_evidence")
         case SdkSidecarCloudErrorDenied: return sidecarText("cloud_error_denied")
         case SdkSidecarCloudErrorNoBrowser: return sidecarText("cloud_error_no_browser")
+        case SdkSidecarCloudErrorUnchecked: return sidecarText("cloud_unchecked_title")
         case SdkSidecarCloudErrorOtherAccount: return sidecarText("cloud_error_other_account")
         case SdkSidecarCloudErrorAccessRemoved: return sidecarText("cloud_error_access_removed", name(cloudId))
         default: return text.isEmpty ? sidecarText("storage_act_refused") : text
@@ -246,6 +269,7 @@ enum CloudWords {
         case SdkSidecarCloudMachineNoticeSignedIn: return sidecarText("cloud_notice_signed_in")
         case SdkSidecarCloudMachineNoticeResized: return sidecarText("cloud_notice_resized")
         case SdkSidecarCloudMachineNoticeDeleted: return sidecarText("cloud_notice_deleted")
+        case SdkSidecarCloudMachineNoticeForgotten: return sidecarText("cloud_forget_done")
         case SdkSidecarCloudMachineNoticeCheck: return sidecarText("storage_act_check")
         default: return error(notice.errorId, text: notice.text, cloudId: cloudId)
         }

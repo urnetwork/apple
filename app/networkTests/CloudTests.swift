@@ -180,6 +180,63 @@ struct CloudTests {
         #expect(card.note == sidecarText("cloud_error_other_account"))
     }
 
+    // MARK: one that only a removed device wrote down
+
+    private func unchecked(_ stateId: String = SdkSidecarCloudMachineFailed) -> CloudMachinesScreen {
+        var machine = enclave("c", isUnfinished: false)
+        machine.unchecked = .init(deviceName: "Old laptop", console: URL(string: "https://console.example.com/c"))
+        var screen = CloudMachinesScreen()
+        screen.machines = [machine]
+        screen.openId = "c"
+        screen.machine = machine
+        screen.sizeIds = ["small"]
+        return screen
+    }
+
+    @Test func nothingHereActsOnAMachineThatNobodyChecked() throws {
+        var screen = unchecked()
+        #expect(screen.detailId == "c")
+        // it reads as failed, and doesn't go on in the setup
+        #expect(screen.machine?.isInSetup == false)
+        #expect(enclave("d", isUnfinished: false).isInSetup)
+        for needsSignIn in [false, true] {
+            screen.needsSignIn = needsSignIn
+            #expect(screen.foot == .unchecked)
+            #expect(!screen.offersDelete)
+            #expect(!screen.offersSize)
+        }
+        let machine = try #require(screen.machine)
+        let about = try #require(CloudWords.about(machine))
+        #expect(about.contains(sidecarText("cloud_unchecked_title")))
+        #expect(about.contains("Old laptop"))
+    }
+
+    @Test func aMachineThatIsKnownKeepsItsActs() {
+        var screen = CloudMachinesScreen()
+        screen.openId = "b"
+        screen.machine = enclave("b", isUnfinished: false)
+        #expect(screen.offersDelete)
+        #expect(screen.foot == nil)
+        screen.needsSignIn = true
+        #expect(screen.foot == .signIn)
+        #expect(!screen.offersDelete)
+    }
+
+    /// The address is that of a page of the web, or there is none.
+    @Test func onlyAPageOfTheWebIsOpened() {
+        #expect(CloudMachine.Unchecked.page("https://console.example.com/x") != nil)
+        for address in ["", "http://console.example.com", "file:///etc/hosts", "https://", "app-settings:"] {
+            #expect(CloudMachine.Unchecked.page(address) == nil)
+        }
+    }
+
+    @Test func whatLeftTheListMayStillRun() {
+        let notice = CloudNotice(id: SdkSidecarCloudMachineNoticeForgotten, errorId: "", text: "")!
+        #expect(CloudWords.machineNotice(notice, cloudId: "") == sidecarText("cloud_forget_done"))
+        let words = CloudWords.unchecked(.init(isOffItsList: true))
+        #expect(words == sidecarText("cloud_unchecked_removed_line", sidecarText("settings_confirm_no_device")))
+    }
+
     @Test func aDeleteThatRunsOrHasNoAnswerIsSaidOnTheCard() {
         var screen = CloudMachinesScreen()
         screen.machines = [enclave()]

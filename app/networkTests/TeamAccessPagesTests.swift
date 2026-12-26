@@ -316,7 +316,13 @@ struct TeamAccessPagesTests {
     /// Whoever signs a person's recovery code reads whose it is, what it takes the
     /// place of, and when not to.
     @Test func aWaitingRecoveryCodeSaysWhenToSignIt() {
-        var change = waiting(signed: 0, of: 1, changeId: SdkSidecarTeamChangeRecoveryCode)
+        #expect(!TeamRulesWords.canSign(waiting(signed: 0, of: 1, changeId: SdkSidecarTeamChangeRecoveryCode)))
+        var change = waiting(
+            signed: 0, of: 1, changeId: SdkSidecarTeamChangeRecoveryCode,
+            subject: .init(
+                memberId: "m", email: "ada@example.com", isMe: false, deviceId: "", deviceName: "", isRecovery: false
+            )
+        )
         #expect(TeamRulesWords.title(change) == sidecarText("team_change_recovery_code"))
         #expect(TeamRulesWords.notes(change) == [
             sidecarText("team_change_recovery_code_first"), sidecarText("team_change_recovery_code_body"),
@@ -421,11 +427,11 @@ struct TeamAccessPagesTests {
 
     private func waiting(
         signed: Int64, of needed: Int64, changeId: String = SdkSidecarTeamChangeRoles, reasonId: String = "",
-        roles: [TeamRulesScreen.RoleChange] = [],
+        roles: [TeamRulesScreen.RoleChange] = [], subject: TeamRulesScreen.Subject? = nil,
         needsOwner: Bool = false, waitsForTime: Bool = false
     ) -> TeamRulesScreen.Waiting {
         .init(
-            id: "1", changeId: changeId, subject: nil, roleId: "", tags: [], isCompromised: false,
+            id: "1", changeId: changeId, subject: subject, roleId: "", tags: [], isCompromised: false,
             roles: roles, rightsBefore: [], rightsAfter: [], rights: [], roleName: "", needed: nil,
             signers: [], signedCount: signed, neededCount: needed, needsOwner: needsOwner,
             endsAt: nil, waitsForTime: waitsForTime, reasonId: reasonId

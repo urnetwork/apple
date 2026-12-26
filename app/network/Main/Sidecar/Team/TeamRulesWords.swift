@@ -425,9 +425,14 @@ enum TeamRulesWords {
             return TeamOwnRoleWords.isTold(before: change.rightsBefore, after: change.rightsAfter, change.rights)
         }
         guard change.rights.isEmpty, change.rightsBefore.isEmpty, change.rightsAfter.isEmpty else { return false }
-        // whose it is, until when, and by which key
-        return !change.isEnclave
-            || (change.subject != nil && change.enclaveEndsAt != nil && !change.enclaveKey.isEmpty)
+        switch change.changeId {
+        // whose code it is
+        case SdkSidecarTeamChangeRecoveryCode: return change.subject != nil
+        // whose agents work on it, until when, and by which key
+        case SdkSidecarTeamChangeEnclaveAdmit:
+            return change.subject != nil && change.enclaveEndsAt != nil && !change.enclaveKey.isEmpty
+        default: return true
+        }
     }
 
     static func canSign(_ change: TeamRulesScreen.Waiting) -> Bool {

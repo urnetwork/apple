@@ -99,6 +99,8 @@ enum TeamAuditWords {
         SdkSidecarTeamAuditRecordsRestored: "team_audit_records_restored",
         SdkSidecarTeamAuditCertificateChanged: "team_audit_certificate_changed",
         SdkSidecarTeamAuditCertificateDue: "team_audit_certificate_due",
+        SdkSidecarTeamAuditMailOff: "team_audit_mail_off",
+        SdkSidecarTeamAuditMailOn: "team_audit_mail_on",
         SdkSidecarTeamAuditMailRecordsChanged: "team_audit_mail_records_changed",
         SdkSidecarTeamAuditMailRecordsFault: "team_audit_mail_records_fault",
         SdkSidecarTeamAuditMailRecordsFixed: "team_audit_mail_records_fixed",

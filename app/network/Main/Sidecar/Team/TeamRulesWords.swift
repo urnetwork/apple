@@ -265,6 +265,7 @@ enum TeamRulesWords {
         case SdkSidecarTeamChangeDeviceRevoke: return sidecarText("team_change_device_revoke")
         case SdkSidecarTeamChangeSuspend: return sidecarText("team_change_suspend")
         case SdkSidecarTeamChangeUnsuspend: return sidecarText("team_change_unsuspend")
+        case SdkSidecarTeamChangeRecoveryCode: return sidecarText("team_change_recovery_code")
         default: return sidecarText("team_change_other")
         }
     }
@@ -336,8 +337,9 @@ enum TeamRulesWords {
 
     /// When it ends, and what it waits for beside signatures.
     static func notes(_ change: TeamRulesScreen.Waiting) -> [String] {
-        [
-            change.isCompromised ? sidecarText("team_change_compromised") : nil,
+        let about = change.changeId == SdkSidecarTeamChangeRecoveryCode
+            ? recoveryCode(change) : [change.isCompromised ? sidecarText("team_change_compromised") : nil]
+        let ends: [String?] = [
             change.waitsForTime
                 ? sidecarText(change.isOwnersRecovery ? "team_change_recovery_wait_owner" : "team_change_recovery_wait")
                 : nil,
@@ -347,7 +349,19 @@ enum TeamRulesWords {
             change.endsAt.map {
                 sidecarText("team_change_ends", $0.formatted(date: .abbreviated, time: .shortened))
             },
-        ].compactMap { $0 }
+        ]
+        return (about + ends).compactMap { $0 }
+    }
+
+    /// Of a recovery code that a person with rights by one of the Team's own
+    /// roles asked for: what it takes the place of, and when to sign it. The code
+    /// itself is nowhere here.
+    private static func recoveryCode(_ change: TeamRulesScreen.Waiting) -> [String?] {
+        [
+            sidecarText(change.isReplacing ? "team_change_recovery_code_replaces" : "team_change_recovery_code_first"),
+            change.isCompromised ? sidecarText("team_change_recovery_code_compromised") : nil,
+            sidecarText("team_change_recovery_code_body"),
+        ]
     }
 
     /// All that Sign agrees to: another one, or the same one changed, has to be

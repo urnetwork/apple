@@ -59,6 +59,14 @@ struct RestoreTests {
         }
     }
 
+    /// The old words don't help any more, so no field asks for them.
+    @Test func aNewCodeIsAllThatIsLeftToMake() {
+        let screen = RestoreScreen(stateId: SdkSidecarStorageRestoreNewCode, hasBegun: true)
+        #expect(screen.step == .newCode)
+        #expect(!screen.isOver)
+        #expect(!screen.takesExport)
+    }
+
     /// Known before anything is written, so no words are asked for.
     @Test func anExportThatCannotBeRestoredHereSaysWhy() {
         #expect(made.refusalId.isEmpty)

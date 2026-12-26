@@ -30,7 +30,7 @@ enum SetUpName {
     static let codeOff = "off"
     /// signed, and not known yet: the words stay on the page until it is
     static let codeUnknown = "unknown"
-    /// the other admins have to approve it
+    /// an Owner or admin has to approve it first
     static let codeApproval = "approval"
 
     // why a press changed nothing
@@ -76,6 +76,7 @@ struct SetUpScreen {
     var isCodeOnly = false
     /// an older code counts until the one shown here does
     var replacesCode = false
+    /// also while one waits for approval that was made earlier
     var canCreateCode = false
     /// the network's store is this device's own, which nothing brings back
     var hasOwnStore = false
@@ -140,6 +141,11 @@ extension SetUpScreen {
             + [sidecarText("set_up_not_yours")]
     }
 
+    /// Beside "Create a new code": what becomes of the one that waits.
+    var createNote: String? {
+        canCreateCode && codeId == SetUpName.codeApproval ? sidecarText("recovery_code_waits_replace") : nil
+    }
+
     /// What going without the words costs.
     var leavingLines: [String] {
         guard isCodeOnly else { return [sidecarText("set_up_later_text")] }
@@ -173,7 +179,7 @@ extension SetUpScreen {
         case SetUpName.codeOn:
             return sidecarText("recovery_code_active")
         case SetUpName.codeApproval:
-            return sidecarText("recovery_code_needs_admin")
+            return sidecarText("recovery_code_waits")
         case SetUpName.codeUnknown:
             return sidecarText("recovery_code_active_unknown")
         case SetUpName.codeOff:

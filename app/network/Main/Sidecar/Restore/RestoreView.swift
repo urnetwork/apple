@@ -57,6 +57,7 @@ struct RestoreView: View {
 
 private struct RestorePage: View {
     @EnvironmentObject private var host: SidecarHost
+    @Environment(\.sidecarEnter) private var enter
 
     let screen: RestoreScreen?
     let controller: RestoreController?
@@ -172,6 +173,17 @@ private struct RestorePage: View {
             KitSection(title: sidecarText("storage_restore_waiting")) { wait.line.map { KitPlainText(text: $0) } }
             KitSection { KitPlainText(text: sidecarText("storage_restore_meanwhile")) }
             KitPageNote(sidecarText("storage_restore_mail"))
+        case .newCode:
+            KitSection { KitPlainText(text: sidecarText("storage_restore_new_code")) }
+            if let enter {
+                KitSection {
+                    KitButton(
+                        action: KitAction(label: sidecarText("recovery_code_create_new")) { enter(.setUp) },
+                        weight: .primary,
+                        isFullWidth: true
+                    )
+                }
+            }
         }
     }
 
@@ -293,6 +305,8 @@ private struct RestorePage: View {
             return line
         case .waiting(let wait):
             return wait.line
+        case .newCode:
+            return sidecarText("storage_restore_new_code")
         default:
             return nil
         }

@@ -313,6 +313,25 @@ struct TeamAccessPagesTests {
         #expect(TeamRulesWords.asked(change) != asked)
     }
 
+    /// Whoever signs a person's recovery code reads whose it is, what it takes the
+    /// place of, and when not to.
+    @Test func aWaitingRecoveryCodeSaysWhenToSignIt() {
+        var change = waiting(signed: 0, of: 1, changeId: SdkSidecarTeamChangeRecoveryCode)
+        #expect(TeamRulesWords.title(change) == sidecarText("team_change_recovery_code"))
+        #expect(TeamRulesWords.notes(change) == [
+            sidecarText("team_change_recovery_code_first"), sidecarText("team_change_recovery_code_body"),
+        ])
+        #expect(TeamRulesWords.canSign(change))
+        let asked = TeamRulesWords.asked(change)
+        change.isReplacing = true
+        #expect(TeamRulesWords.asked(change) != asked)
+        change.isCompromised = true
+        #expect(TeamRulesWords.notes(change) == [
+            sidecarText("team_change_recovery_code_replaces"), sidecarText("team_change_recovery_code_compromised"),
+            sidecarText("team_change_recovery_code_body"),
+        ])
+    }
+
     /// Signed is not yet in force.
     @Test func onlyASignatureThatCompletesTheChangeIsSaidToHaveDoneIt() {
         #expect(TeamSignatureWords.outcome(SdkSidecarTeamSignatureDone, done: "done") == "done")
@@ -344,11 +363,12 @@ struct TeamAccessPagesTests {
     }
 
     private func waiting(
-        signed: Int64, of needed: Int64, reasonId: String = "", roles: [TeamRulesScreen.RoleChange] = [],
+        signed: Int64, of needed: Int64, changeId: String = SdkSidecarTeamChangeRoles, reasonId: String = "",
+        roles: [TeamRulesScreen.RoleChange] = [],
         needsOwner: Bool = false, waitsForTime: Bool = false
     ) -> TeamRulesScreen.Waiting {
         .init(
-            id: "1", changeId: SdkSidecarTeamChangeRoles, subject: nil, roleId: "", tags: [], isCompromised: false,
+            id: "1", changeId: changeId, subject: nil, roleId: "", tags: [], isCompromised: false,
             roles: roles, rightsBefore: [], rightsAfter: [], rights: [], roleName: "", needed: nil,
             signers: [], signedCount: signed, neededCount: needed, needsOwner: needsOwner,
             endsAt: nil, waitsForTime: waitsForTime, reasonId: reasonId

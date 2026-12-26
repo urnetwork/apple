@@ -159,6 +159,9 @@ private struct SetUpPage: View {
                     )
                 default:
                     if screen.canCreateCode {
+                        if let note = screen.createNote {
+                            KitPlainText(text: note)
+                        }
                         createCode(screen)
                     }
                     KitButton(
@@ -230,8 +233,8 @@ private struct SetUpPage: View {
                 label: screen.codeId == SetUpName.codeNone
                     ? sidecarText("recovery_code_create") : sidecarText("recovery_code_create_new")
             ) { controller?.createCode() },
-            // with a code that counts there is nothing to do here
-            weight: screen.codeId == SetUpName.codeOn ? .text : .primary,
+            // with a code that counts, or waits, there is nothing to do here
+            weight: [SetUpName.codeOn, SetUpName.codeApproval].contains(screen.codeId) ? .text : .primary,
             isFullWidth: true
         )
     }

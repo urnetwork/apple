@@ -67,6 +67,9 @@ struct RestoreScreen {
         /// the 12 words are entered again, and why
         case words(line: String)
         case waiting(RestoreWait)
+        /// restored, and only a new recovery code is left to make: the words of
+        /// the old one don't help any more
+        case newCode
     }
 
     var version: Int64 = 0
@@ -127,6 +130,8 @@ struct RestoreScreen {
             return .words(line: sidecarText("storage_restore_admitted_app"))
         case SdkSidecarStorageRestoreWaiting:
             return .waiting(wait)
+        case SdkSidecarStorageRestoreNewCode:
+            return .newCode
         default:
             return export.map(Step.offer) ?? .pick
         }

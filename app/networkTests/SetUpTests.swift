@@ -49,7 +49,7 @@ struct SetUpTests {
     @Test func theEndSaysWhetherTheCodeCounts() {
         for (code, id) in [
             ("on", "recovery_code_active"),
-            ("approval", "recovery_code_needs_admin"),
+            ("approval", "recovery_code_waits"),
             ("unknown", "recovery_code_active_unknown"),
             ("off", "recovery_code_not_active"),
             ("none", "only_device_hosted"),
@@ -64,8 +64,19 @@ struct SetUpTests {
         )
         #expect(
             SetUpScreen(stateId: "done", codeId: "approval", replacesCode: true).lines
-                == said("recovery_code_needs_admin", "recovery_code_old_until")
+                == said("recovery_code_waits", "recovery_code_old_until")
         )
+    }
+
+    /// One that waits for an Owner or admin is the page's own beginning too, and
+    /// another takes its place.
+    @Test func aCodeThatWaitsSaysWhatAnotherOneDoesToIt() {
+        let waiting = SetUpScreen(stateId: "done", codeId: "approval", canCreateCode: true)
+        #expect(waiting.createNote == sidecarText("recovery_code_waits_replace"))
+        // the one that was made just now
+        #expect(SetUpScreen(stateId: "done", codeId: "approval").createNote == nil)
+        #expect(SetUpScreen(stateId: "done", codeId: "on", canCreateCode: true).createNote == nil)
+        #expect(SetUpScreen(stateId: "done", codeId: "none", canCreateCode: true).createNote == nil)
     }
 
     @Test func leavingAsksWhereItTakesWordsAwayThatCount() {

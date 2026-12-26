@@ -226,7 +226,9 @@ struct TeamRulesScreen: SidecarScreenValue {
         /// a new person's role, and a new device's tags
         let roleId: String
         let tags: [String]
-        let isCompromised: Bool
+        var isCompromised: Bool
+        /// of a recovery code: the person has one now, which it takes the place of
+        var isReplacing = false
         let roles: [RoleChange]
         /// what a role of the Team's own may do before and after, what people
         /// gain and lose by it, and what it is called, "" where the policy has
@@ -506,6 +508,7 @@ final class TeamRulesController: SidecarScreenController, TeamRulesDrafting {
             roleId: change.roleId,
             tags: change.tags.map(sidecarStrings) ?? [],
             isCompromised: change.compromised,
+            isReplacing: change.replaces,
             roles: sidecarValues(change.roles?.len(), { change.roles?.get($0) }) {
                 .init(
                     person: $0.person.map(subject), before: $0.beforeRoleId, after: $0.afterRoleId,

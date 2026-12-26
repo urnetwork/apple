@@ -707,7 +707,7 @@ struct ConnectView_iOS: View {
             selectedWindowType: $deviceManager.selectedWindowType,
             fixedIpSize: $deviceManager.fixedIpSize,
             allowDirect: $deviceManager.allowDirect,
-            postQuantumEncryption: $deviceManager.postQuantumEncryption,
+            turnOffPostQuantum: { deviceManager.turnOffPostQuantum() },
             dailyBalanceByteCount: subscriptionBalanceViewModel.startBalanceByteCount,
             balanceFiguresLoad: subscriptionBalanceViewModel.balanceFiguresLoad,
             openStatsSheet: { sheet in

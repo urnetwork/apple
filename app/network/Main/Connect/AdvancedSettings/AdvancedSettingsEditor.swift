@@ -29,6 +29,7 @@
 //  - Fixed IP backup, in every mode (owner, 2026-12-08): the exit or place
 //    Fixed IP falls back to, picked from a search of the location list; its
 //    row picks as the sdk says (Fixed IP on, a unique IP off).
+//  - Post Quantum Encryption, on by default, where the sdk says its row shows.
 //  - Reset to defaults, and Done.
 //
 //  No rule lives here (connect CODESTYLE, "SDK"): the editor draws the sdk's
@@ -75,6 +76,9 @@ struct AdvancedSettingsEditor: View {
                         carrierSection(panel)
                         excludedLocationsSection(panel)
                         fixedIpBackupSection(panel)
+                        if panel.postQuantumEncryptionAvailable {
+                            postQuantumSection(panel)
+                        }
                     } else {
                         ProgressView()
                             .frame(maxWidth: .infinity)
@@ -401,6 +405,18 @@ struct AdvancedSettingsEditor: View {
         }
     }
 
+    /// One switch, which is its own title.
+    private func postQuantumSection(_ panel: AdvancedPanel) -> some View {
+        section(nil) {
+            switchRow(
+                Text("Post Quantum Encryption"),
+                note: nil,
+                isOn: panel.postQuantumEncryption,
+                set: { advancedSettingsStore.setPostQuantumEncryption($0) }
+            )
+        }
+    }
+
     private var bottomBar: some View {
         VStack(spacing: 0) {
             Divider()
@@ -425,26 +441,28 @@ struct AdvancedSettingsEditor: View {
 
     // MARK: parts
 
-    /// A card: its title, the Pro badge when the section needs Pro, then its
-    /// rows.
+    /// A card: its title when it has one, the Pro badge when the section
+    /// needs Pro, then its rows.
     private func section<Content: View>(
-        _ title: Text,
+        _ title: Text?,
         proBadge: Bool = false,
         @ViewBuilder content: () -> Content
     ) -> some View {
         VStack(alignment: .leading, spacing: 12) {
-            HStack(spacing: 8) {
-                title
-                    .font(themeManager.currentTheme.secondaryBodyFont)
-                    .foregroundColor(themeManager.currentTheme.textMutedColor)
-                if proBadge {
-                    Text("Pro")
-                        .font(.system(size: 11, weight: .semibold))
-                        .foregroundColor(.urReferralGoldInk)
-                        .padding(.horizontal, 7)
-                        .padding(.vertical, 2)
-                        .background(introProGold)
-                        .cornerRadius(8)
+            if let title {
+                HStack(spacing: 8) {
+                    title
+                        .font(themeManager.currentTheme.secondaryBodyFont)
+                        .foregroundColor(themeManager.currentTheme.textMutedColor)
+                    if proBadge {
+                        Text("Pro")
+                            .font(.system(size: 11, weight: .semibold))
+                            .foregroundColor(.urReferralGoldInk)
+                            .padding(.horizontal, 7)
+                            .padding(.vertical, 2)
+                            .background(introProGold)
+                            .cornerRadius(8)
+                    }
                 }
             }
             content()
@@ -509,10 +527,10 @@ struct AdvancedSettingsEditor: View {
         }
     }
 
-    /// A label over its note, and a switch.
+    /// A label, over its note when it has one, and a switch.
     private func switchRow(
         _ label: Text,
-        note: Text,
+        note: Text?,
         isOn: Bool,
         set: @escaping (Bool) -> Void
     ) -> some View {
@@ -521,10 +539,12 @@ struct AdvancedSettingsEditor: View {
                 label
                     .font(themeManager.currentTheme.bodyFont)
                     .foregroundColor(themeManager.currentTheme.textColor)
-                note
-                    .font(themeManager.currentTheme.secondaryBodyFont)
-                    .foregroundColor(themeManager.currentTheme.textMutedColor)
-                    .fixedSize(horizontal: false, vertical: true)
+                if let note {
+                    note
+                        .font(themeManager.currentTheme.secondaryBodyFont)
+                        .foregroundColor(themeManager.currentTheme.textMutedColor)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
             }
         }
         .toggleStyle(.switch)

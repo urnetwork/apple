@@ -84,6 +84,21 @@ enum BridgeWords {
         }
     }
 
+    /// The row that deletes it, nil for none. It waits for the person's own
+    /// approval; one they denied is as if it had not been asked.
+    static func deletion(of enclave: BridgeScreen.Enclave) -> (line: String?, isBusy: Bool)? {
+        switch enclave.deleteStepId {
+        case SdkSidecarBridgeStepWorking: return (sidecarText("bridge_enclave_delete_waits"), true)
+        case SdkSidecarBridgeStepFailed: return (sidecarText("something_went_wrong"), false)
+        default: return enclave.canDelete ? (nil, false) : nil
+        }
+    }
+
+    /// What is asked before, and what is lost.
+    static func deletionEffect(of enclave: BridgeScreen.Enclave) -> String {
+        sidecarText(enclave.deleteLosesWork ? "bridge_enclave_delete_body_work" : "bridge_enclave_delete_body")
+    }
+
     static func details(of enclave: BridgeScreen.Enclave) -> [KitFact] {
         [
             enclave.machine.isEmpty

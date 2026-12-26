@@ -3,8 +3,8 @@
 //  URnetwork
 //
 //  What a device offers (DESIGN-UI BR2), or everyone (BR3), by kind; and for
-//  this device what it tells the others. An enclave has its state and Stop
-//  there, and the harnesses on a device open in the Bot.
+//  this device what it tells the others. An enclave has its state, Stop and
+//  its deletion there, and the harnesses on a device open in the Bot.
 //
 
 import SwiftUI
@@ -76,7 +76,11 @@ struct BridgeEndpointsPage: View {
                     }
                 }
                 if let enclave = screen.enclave {
-                    BridgeEnclaveSection(enclave: enclave) { controller?.stop(enclave) }
+                    BridgeEnclaveSection(
+                        enclave: enclave,
+                        onStop: { controller?.stop(enclave) },
+                        onDelete: { controller?.deletion.ask(enclave) }
+                    )
                 }
                 BridgeHarnessesSection(harnesses: screen.harnesses, onOpen: onHarness)
                 if let device = screen.device {

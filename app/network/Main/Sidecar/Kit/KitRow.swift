@@ -72,6 +72,8 @@ struct KitRow<Leading: View>: View {
     let isEnabled: Bool
     let supportingLines: Int?
     let isWhole: Bool
+    /// the row is an act that can't be undone, such as a deletion
+    let isDanger: Bool
     /// more than one for a sentence that the row stands for, such as a question
     let titleLines: Int
     let pill: KitPill?
@@ -87,6 +89,7 @@ struct KitRow<Leading: View>: View {
         isEnabled: Bool = true,
         supportingLines: Int? = nil,
         isWhole: Bool = false,
+        isDanger: Bool = false,
         titleLines: Int = 1,
         pill: KitPill? = nil,
         action: (() -> Void)? = nil,
@@ -100,6 +103,7 @@ struct KitRow<Leading: View>: View {
         self.isEnabled = isEnabled
         self.supportingLines = supportingLines
         self.isWhole = isWhole
+        self.isDanger = isDanger
         self.titleLines = titleLines
         self.pill = pill
         self.action = action
@@ -213,11 +217,16 @@ struct KitRow<Leading: View>: View {
         .multilineTextAlignment(.leading)
     }
 
+    private var titleColor: Color {
+        guard isEnabled else { return themeManager.currentTheme.textMutedColor }
+        return isDanger ? themeManager.currentTheme.dangerColor : themeManager.currentTheme.textColor
+    }
+
     private var titleText: some View {
         Text(verbatim: title)
             .font(themeManager.currentTheme.kitBodyFont)
             // the supporting line, which says why, keeps its contrast
-            .foregroundColor(isEnabled ? themeManager.currentTheme.textColor : themeManager.currentTheme.textMutedColor)
+            .foregroundColor(titleColor)
             .lineLimit(
                 isWhole || end.isToggle ? nil : max(titleLines, KitRules.titleLines(fontScale: fontPercent / 100))
             )
@@ -294,6 +303,7 @@ extension KitRow where Leading == EmptyView {
         isEnabled: Bool = true,
         supportingLines: Int? = nil,
         isWhole: Bool = false,
+        isDanger: Bool = false,
         titleLines: Int = 1,
         pill: KitPill? = nil,
         action: (() -> Void)? = nil
@@ -307,6 +317,7 @@ extension KitRow where Leading == EmptyView {
             isEnabled: isEnabled,
             supportingLines: supportingLines,
             isWhole: isWhole,
+            isDanger: isDanger,
             titleLines: titleLines,
             pill: pill,
             action: action,

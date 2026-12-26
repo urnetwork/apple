@@ -72,7 +72,7 @@ struct BridgeScreen: SidecarScreenValue {
     /// The enclave that the open device is.
     struct Enclave: Identifiable {
         let id: String
-        /// what Stop names
+        /// what Stop and Delete name
         let version: Int64
         /// an SdkSidecarBridgeEnclave*
         let stateId: String
@@ -86,6 +86,11 @@ struct BridgeScreen: SidecarScreenValue {
         let canStop: Bool
         /// an SdkSidecarBridgeStep*
         let stopStepId: String
+        var canDelete = false
+        /// the same, never while Stop has one
+        var deleteStepId = ""
+        /// its machine goes with it, and what is on that
+        var deleteLosesWork = false
     }
 
     /// New enclave: what one tap would make, where one tap is enough.
@@ -265,6 +270,25 @@ struct BridgeScreen: SidecarScreenValue {
     }
 }
 
+/// Deleting an enclave, for the sdk's controller to do. The person approves the
+/// request that comes of it by its card, as every other.
+protocol BridgeDeleting: AnyObject {
+    func deleteEnclave(_ id: String?, version: Int64)
+    func confirmDeleteEnclave(_ id: String?)
+    func cancelDeleteEnclave(_ id: String?)
+}
+
+extension SdkSidecarBridgeViewController: BridgeDeleting {}
+
+/// What the page asks of it, for the enclave as it is shown.
+struct BridgeEnclaveDeletion {
+    let calls: BridgeDeleting
+
+    func ask(_ enclave: BridgeScreen.Enclave) { calls.deleteEnclave(enclave.id, version: enclave.version) }
+    func confirm(_ enclave: BridgeScreen.Enclave) { calls.confirmDeleteEnclave(enclave.id) }
+    func cancel(_ enclave: BridgeScreen.Enclave) { calls.cancelDeleteEnclave(enclave.id) }
+}
+
 final class BridgeController: SidecarScreenController {
     private let bridge: SdkSidecarBridgeViewController
 
@@ -388,6 +412,8 @@ final class BridgeController: SidecarScreenController {
     func stop(_ enclave: BridgeScreen.Enclave) { bridge.stopEnclave(enclave.id, version: enclave.version) }
     func confirmStop(_ enclave: BridgeScreen.Enclave) { bridge.confirmStopEnclave(enclave.id) }
     func cancelStop(_ enclave: BridgeScreen.Enclave) { bridge.cancelStopEnclave(enclave.id) }
+    /// It asks first as well, a failed one's too.
+    var deletion: BridgeEnclaveDeletion { BridgeEnclaveDeletion(calls: bridge) }
 
     /// Whether the form is still to open: a page that comes back doesn't open
     /// it again.
@@ -505,6 +531,9 @@ private extension BridgeScreen.Enclave {
         hourNanoUsd = enclave.hourNanoUsd
         canStop = enclave.canStop
         stopStepId = enclave.stopStepId
+        canDelete = enclave.canDelete
+        deleteStepId = enclave.deleteStepId
+        deleteLosesWork = enclave.deleteLosesWork
     }
 }
 

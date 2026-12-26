@@ -222,12 +222,14 @@ private struct BridgeActs: ViewModifier {
         case use(BridgeScreen.Use)
         case change(BridgeScreen.Change)
         case stop(BridgeScreen.Enclave)
+        case delete(BridgeScreen.Enclave)
 
         var id: String {
             switch self {
             case .use(let use): return "use \(use.id)"
             case .change(let change): return "change \(change.id)"
             case .stop(let enclave): return "stop \(enclave.id)"
+            case .delete(let enclave): return "delete \(enclave.id)"
             }
         }
     }
@@ -243,6 +245,9 @@ private struct BridgeActs: ViewModifier {
         }
         if let enclave = screen.enclave, enclave.stopStepId == SdkSidecarBridgeStepConfirm {
             return .stop(enclave)
+        }
+        if let enclave = screen.enclave, enclave.deleteStepId == SdkSidecarBridgeStepConfirm {
+            return .delete(enclave)
         }
         guard let change = screen.change else { return nil }
         switch change.stateId {
@@ -261,6 +266,7 @@ private struct BridgeActs: ViewModifier {
         case .use(let use): controller?.close(use)
         case .change(let change): controller?.close(change)
         case .stop(let enclave): controller?.cancelStop(enclave)
+        case .delete(let enclave): controller?.deletion.cancel(enclave)
         }
     }
 
@@ -281,6 +287,15 @@ private struct BridgeActs: ViewModifier {
                 message: sidecarText("bridge_enclave_stop_body"),
                 confirm: KitAction(label: sidecarText("bridge_enclave_stop"), isDanger: true) {
                     controller?.confirmStop(enclave)
+                },
+                onCancel: { close(asked) }
+            )
+        case .delete(let enclave):
+            SidecarQuestion(
+                title: sidecarText("bridge_enclave_delete_title"),
+                message: BridgeWords.deletionEffect(of: enclave),
+                confirm: KitAction(label: sidecarText("bridge_enclave_delete"), isDanger: true) {
+                    controller?.deletion.confirm(enclave)
                 },
                 onCancel: { close(asked) }
             )

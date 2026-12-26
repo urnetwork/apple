@@ -58,10 +58,11 @@ struct BridgeNewEnclaveFoot: View {
 }
 
 /// How the enclave stands, with Stop, its machine, who sells it and what an
-/// hour costs.
+/// hour costs, and at the end, by itself, its deletion.
 struct BridgeEnclaveSection: View {
     let enclave: BridgeScreen.Enclave
     let onStop: () -> Void
+    let onDelete: () -> Void
 
     var body: some View {
         KitSection(title: sidecarText("bridge_enclave"), note: BridgeWords.holder(enclave.holderId)) {
@@ -76,8 +77,20 @@ struct BridgeEnclaveSection: View {
                     isWhole: true
                 )
                 KitFacts(facts: BridgeWords.details(of: enclave))
+                if let deletion = BridgeWords.deletion(of: enclave) {
+                    KitRow(
+                        title: sidecarText("bridge_enclave_delete"),
+                        supporting: deletion.line,
+                        end: deletion.isBusy ? .busy : .none,
+                        isEnabled: deletion.isBusy || enclave.canDelete,
+                        isWhole: true,
+                        isDanger: true,
+                        action: deletion.isBusy ? nil : onDelete
+                    )
+                }
             }
         }
+        .kitOnChange(of: BridgeWords.deletion(of: enclave)?.line ?? "") { KitAnnouncement.say($0) }
     }
 
     private var end: KitEnd {

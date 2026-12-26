@@ -58,7 +58,7 @@ private struct NetworkSharesPage: View {
                 KitSection {
                     KitMessage(
                         text: sidecarText("netshare_selected_gone"),
-                        action: KitAction(label: sidecarText("got_it")) { controller?.select(nil) },
+                        action: KitAction(label: String(localized: "Got it")) { controller?.select(nil) },
                         isInCard: true
                     )
                 }
@@ -130,7 +130,7 @@ private struct NetworkSharesOutcome: View {
             let words = NetworkSharesWords.notice(notice)
             KitSection {
                 KitMessage(
-                    text: words, action: KitAction(label: sidecarText("got_it")) { controller?.dismissNotice() },
+                    text: words, action: KitAction(label: String(localized: "Got it")) { controller?.dismissNotice() },
                     isInCard: true
                 )
                 .onAppear { KitAnnouncement.say(words) }

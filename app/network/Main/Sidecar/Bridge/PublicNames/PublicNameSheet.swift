@@ -140,27 +140,63 @@ struct PublicNameSheet: View {
     }
 }
 
-/// It ends for everybody at once. Stopping needs no approval.
-struct PublicNameStopSheet: View {
+/// What ends at once for whoever uses a name: the name itself, or its link.
+enum PublicNameAct {
+    case stop
+    case newLink
+
+    func isOffered(for name: PublicNamesScreen.Name) -> Bool {
+        switch self {
+        case .stop: return name.canStop
+        case .newLink: return name.canNewLink
+        }
+    }
+
+    func title(_ name: PublicNamesScreen.Name) -> String {
+        switch self {
+        case .stop: return sidecarText("publish_name_stop_title", sidecarAddress(name.host))
+        case .newLink: return sidecarText("publish_name_new_link_title", sidecarAddress(name.host))
+        }
+    }
+
+    var line: String {
+        switch self {
+        case .stop: return sidecarText("publish_name_stop_line")
+        case .newLink: return sidecarText("publish_name_new_link_line")
+        }
+    }
+
+    var label: String {
+        switch self {
+        case .stop: return sidecarText("publish_name_stop")
+        case .newLink: return sidecarText("publish_name_new_link")
+        }
+    }
+}
+
+/// Asks before it: neither needs an approval, and neither can be taken back.
+struct PublicNameQuestionSheet: View {
     let name: PublicNamesScreen.Name
+    let act: PublicNameAct
     let controller: PublicNamesController?
     let onClose: () -> Void
 
     var body: some View {
-        KitSheet(
-            heading: sidecarText("publish_name_stop_title", sidecarAddress(name.host)), request: AnyHashable(name.id)
-        ) {
+        KitSheet(heading: act.title(name), request: AnyHashable("\(act):\(name.id)")) {
             KitSection {
-                KitPlainText(text: sidecarText("publish_name_stop_line"))
+                KitPlainText(text: act.line)
             }
         } foot: {
             KitButtonPair(
                 secondary: KitAction(label: String(localized: "Cancel"), run: onClose),
                 primary: KitAction(
-                    label: sidecarText("publish_name_stop"), isDanger: true,
-                    isEnabled: controller != nil && name.canStop, needsAll: true
+                    label: act.label, isDanger: act == .stop,
+                    isEnabled: controller != nil && act.isOffered(for: name), needsAll: true
                 ) {
-                    controller?.stop(name)
+                    switch act {
+                    case .stop: controller?.stop(name)
+                    case .newLink: controller?.newLink(name)
+                    }
                     onClose()
                 }
             )

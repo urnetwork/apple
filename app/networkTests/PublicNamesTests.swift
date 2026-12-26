@@ -11,10 +11,12 @@ import URnetworkSdk
 struct PublicNamesTests {
     private func name(
         _ stateId: String, url: String = "https://shop.example.test", endedId: String = "", service: String = "vite",
-        audienceId: String = SdkSidecarBridgeAudiencePublic, isWorking: Bool = false, errorId: String = ""
+        audienceId: String = SdkSidecarBridgeAudiencePublic, isWorking: Bool = false, errorId: String = "",
+        isUrlSecret: Bool = false, canNewLink: Bool = false
     ) -> PublicNamesScreen.Name {
         .init(
-            id: "n", host: "shop.example.test", url: url, port: 5173, service: service,
+            id: "n", host: "shop.example.test", url: TeamSecret(url), isUrlSecret: isUrlSecret, canNewLink: canNewLink,
+            port: 5173, service: service,
             audienceId: audienceId, until: Date(timeIntervalSince1970: 1_790_000_000),
             stateId: stateId, endedId: endedId, approvalId: "", canStop: true, canAgain: false, canForget: false,
             isWorking: isWorking, errorId: errorId
@@ -64,6 +66,29 @@ struct PublicNamesTests {
         let signed = name(state, url: "https://shop.example.test/?key=secret", audienceId: SdkSidecarBridgeAudienceLink)
         #expect(PublicNamesWords.address(signed) != nil)
         #expect(PublicNamesWords.facts(signed)?.contains("secret") == false)
+        #expect(!"\(signed)".contains("key=secret"))
+        #expect(!String(reflecting: signed).contains("key=secret"))
+        #expect(PublicNamesWords.isSecret(name(state, isUrlSecret: true)))
+    }
+
+    /// The name says what the link does, or that there is none yet.
+    @Test func aNameSaysWhetherItHasALink() {
+        let state = SdkSidecarPublishNameStateOpen, audienceId = SdkSidecarBridgeAudienceLink
+        let made = name(state, audienceId: audienceId, isUrlSecret: true, canNewLink: true)
+        #expect(PublicNamesWords.link(made) == sidecarText("publish_name_link_secret"))
+        let none = name(state, url: "", audienceId: audienceId, canNewLink: true)
+        #expect(PublicNamesWords.link(none) == sidecarText("publish_name_no_link"))
+        #expect(PublicNamesWords.address(none) == nil)
+        #expect(PublicNamesWords.link(name(state)) == nil)
+    }
+
+    /// Only the name that is asked about, and only while the sdk offers it.
+    @Test func aNewLinkIsAskedForWhereItIsOffered() {
+        let state = SdkSidecarPublishNameStateOpen
+        #expect(PublicNameAct.newLink.isOffered(for: name(state, canNewLink: true)))
+        #expect(!PublicNameAct.newLink.isOffered(for: name(state)))
+        #expect(PublicNameAct.stop.line != PublicNameAct.newLink.line)
+        #expect(PublicNameAct.newLink.title(name(state)).contains("shop.example.test"))
     }
 
     /// A stop that nobody confirmed isn't said to have worked.

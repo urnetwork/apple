@@ -61,18 +61,27 @@ enum PublicNamesWords {
         }
     }
 
-    /// What stopping it, or taking it off the list, came to, where that isn't
-    /// known.
+    /// What stopping it, taking it off the list or its new link came to, where
+    /// that isn't known.
     static func unsettled(_ name: PublicNamesScreen.Name) -> String? {
         name.isWorking ? nil : error(name.errorId)
     }
 
-    /// Whether its address lets in whoever has it, and so is a secret.
+    /// Whether its address lets in whoever has it, and so is a secret. So is
+    /// that of an audience which this app doesn't know.
     static func isSecret(_ name: PublicNamesScreen.Name) -> Bool {
-        ![
+        name.isUrlSecret || ![
             SdkSidecarBridgeAudienceMembers, SdkSidecarBridgeAudienceDevices, SdkSidecarBridgeAudienceAccounts,
             SdkSidecarBridgeAudienceInvited, SdkSidecarBridgeAudiencePublic,
         ].contains(name.audienceId)
+    }
+
+    /// What a link for whoever has it means, or that there is none yet.
+    static func link(_ name: PublicNamesScreen.Name) -> String? {
+        if name.isOpen, name.canNewLink, name.url == nil {
+            return sidecarText("publish_name_no_link")
+        }
+        return name.url != nil && name.isUrlSecret ? sidecarText("publish_name_link_secret") : nil
     }
 
     /// Which port and what runs on it, and who may open it.
@@ -89,7 +98,8 @@ enum PublicNamesWords {
 
     /// Its address, while it is open and one that a browser may be sent to.
     static func address(_ name: PublicNamesScreen.Name) -> URL? {
-        guard name.isOpen, let url = URL(string: name.url), url.scheme == "https", url.user == nil,
+        guard name.isOpen, let text = name.url?.text, let url = URL(string: text),
+              url.scheme == "https", url.user == nil,
               url.host?.lowercased() == name.host.lowercased() else { return nil }
         return url
     }

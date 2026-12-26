@@ -16,9 +16,13 @@ struct PublicNamesScreen: SidecarScreenValue {
         let id: String
         /// the whole name
         let host: String
-        /// what opens it, for Open and Copy alone: it can be a link that lets
-        /// in whoever has it. `host` is what is shown
-        let url: String
+        /// what opens it, for Open and Copy alone, nil unless it can be opened.
+        /// `host` is what is shown
+        let url: TeamSecret?
+        /// it is a link that lets in whoever has it
+        let isUrlSecret: Bool
+        /// another link can be made, also where there is none
+        let canNewLink: Bool
         let port: Int64
         /// what runs on the port, in its own words, "" for not known
         let service: String
@@ -34,9 +38,9 @@ struct PublicNamesScreen: SidecarScreenValue {
         let canStop: Bool
         let canAgain: Bool
         let canForget: Bool
-        /// it is being stopped, or taken off the list
+        /// it is being stopped or taken off the list, or its link is being made
         let isWorking: Bool
-        /// that didn't come through, an SdkSidecarPublishNameError*, "" for
+        /// that, or a new link, didn't come through, an SdkSidecarPublishNameError*, "" for
         /// none
         let errorId: String
 
@@ -122,7 +126,8 @@ final class PublicNamesController: SidecarScreenController {
         next.deviceName = snapshot.deviceName
         next.names = sidecarValues(snapshot.names?.len(), { snapshot.names?.get($0) }) {
             .init(
-                id: $0.key, host: $0.host, url: $0.url, port: $0.port, service: $0.service,
+                id: $0.key, host: $0.host, url: TeamSecret($0.url), isUrlSecret: $0.urlSecret,
+                canNewLink: $0.canNewLink, port: $0.port, service: $0.service,
                 audienceId: $0.audienceId, until: sidecarDate(millis: $0.untilMillis), stateId: $0.stateId,
                 endedId: $0.endedId, approvalId: $0.approvalId, canStop: $0.canStop, canAgain: $0.canAgain,
                 canForget: $0.canForget, isWorking: $0.working, errorId: $0.errorId
@@ -165,6 +170,8 @@ final class PublicNamesController: SidecarScreenController {
     func publish(_ form: PublicNamesScreen.Form) { names.publish(form.digest) }
 
     func stop(_ name: PublicNamesScreen.Name) { names.stopName(name.id) }
+    /// Another link for whoever has it. The one before ends at once.
+    func newLink(_ name: PublicNamesScreen.Name) { names.newLink(name.id) }
     /// One that ended leaves the list.
     func forget(_ name: PublicNamesScreen.Name) { names.forgetName(name.id) }
 }

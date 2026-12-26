@@ -595915,6 +595915,17 @@
         }
       }
     },
+    "publish_name_link_secret" : {
+      "comment" : "Public names in Bridge (BR6 in DESIGN-UI.md). A person gives a program on a port of their own computer a public web address, such as demo.acme.ur.network. Here whoever has a secret link may open it. Beside the buttons that open and copy the link, which itself is never shown.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Whoever has the link gets in. Share it only with people you trust."
+          }
+        }
+      }
+    },
     "publish_name_network_shown" : {
       "comment" : "Public names in Bridge (BR6 in DESIGN-UI.md). A person gives a program on a port of their own computer a public web address, such as demo.acme.ur.network. In the form, before a computer’s first certificate. Public lists of certificates name the network for good, and not the name that the person typed. network is a web address such as acme.ur.network.",
       "localizations" : {
@@ -595937,6 +595948,39 @@
         }
       }
     },
+    "publish_name_new_link" : {
+      "comment" : "Public names in Bridge (BR6 in DESIGN-UI.md). A person gives a program on a port of their own computer a public web address, such as demo.acme.ur.network. Here whoever has a secret link may open it. The button that makes another link; the one before stops working.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Make a new link"
+          }
+        }
+      }
+    },
+    "publish_name_new_link_line" : {
+      "comment" : "Public names in Bridge (BR6 in DESIGN-UI.md). A person gives a program on a port of their own computer a public web address, such as demo.acme.ur.network. Here whoever has a secret link may open it. Under the question publish_name_new_link_title.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The link you have now stops working at once, also for everyone who is using it."
+          }
+        }
+      }
+    },
+    "publish_name_new_link_title" : {
+      "comment" : "Public names in Bridge (BR6 in DESIGN-UI.md). A person gives a program on a port of their own computer a public web address, such as demo.acme.ur.network. Here whoever has a secret link may open it. The question before another link is made. name is the whole address.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Make a new link for %@?"
+          }
+        }
+      }
+    },
     "publish_name_next" : {
       "comment" : "Public names in Bridge (BR6 in DESIGN-UI.md). A person gives a program on a port of their own computer a public web address, such as demo.acme.ur.network. In the form, above the buttons: what happens after Publish. Pending approvals is the page approvals; use its own title there.",
       "localizations" : {
@@ -595955,6 +595999,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "An enclave’s ports can’t have public names."
+          }
+        }
+      }
+    },
+    "publish_name_no_link" : {
+      "comment" : "Public names in Bridge (BR6 in DESIGN-UI.md). A person gives a program on a port of their own computer a public web address, such as demo.acme.ur.network. Here whoever has a secret link may open it. The address is up and no link could be made, so nobody can open it until the person makes one with the button publish_name_new_link.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "There is no link yet, so nobody can open it."
           }
         }
       }

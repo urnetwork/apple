@@ -32,24 +32,24 @@ private struct PublicNamesPage: View {
     let controller: PublicNamesController?
     let openApprovals: () -> Void
 
-    /// the name that the person is asked about
-    @State private var stoppingId: String?
+    /// the name that the person is asked about, and what
+    @State private var asked: (nameId: String, act: PublicNameAct)?
 
     private enum Sheet {
         case form(PublicNamesScreen.Form)
-        case stop(PublicNamesScreen.Name)
+        case question(PublicNamesScreen.Name, PublicNameAct)
 
         var id: String {
             switch self {
             case .form: return "form"
-            case .stop(let name): return "stop:" + name.id
+            case .question(let name, let act): return "\(act):" + name.id
             }
         }
     }
 
     private var sheet: Sheet? {
-        if let name = screen.names.first(where: { $0.id == stoppingId && $0.canStop }) {
-            return .stop(name)
+        if let asked, let name = screen.names.first(where: { $0.id == asked.nameId && asked.act.isOffered(for: $0) }) {
+            return .question(name, asked.act)
         }
         return screen.form.map(Sheet.form)
     }
@@ -80,7 +80,7 @@ private struct PublicNamesPage: View {
                                 title: sidecarAddress(name.host),
                                 supporting: KitRules.facts([
                                     PublicNamesWords.unsettled(name), PublicNamesWords.state(name),
-                                    PublicNamesWords.facts(name),
+                                    PublicNamesWords.facts(name), PublicNamesWords.link(name),
                                 ]),
                                 end: end(of: name),
                                 isWhole: true
@@ -103,8 +103,8 @@ private struct PublicNamesPage: View {
             switch sheet {
             case .form(let form):
                 PublicNameSheet(form: form, controller: controller)
-            case .stop(let name):
-                PublicNameStopSheet(name: name, controller: controller) { stoppingId = nil }
+            case .question(let name, let act):
+                PublicNameQuestionSheet(name: name, act: act, controller: controller) { asked = nil }
             }
         }
     }
@@ -112,7 +112,7 @@ private struct PublicNamesPage: View {
     private func close(_ sheet: Sheet) {
         switch sheet {
         case .form: controller?.closeForm()
-        case .stop: stoppingId = nil
+        case .question: asked = nil
         }
     }
 
@@ -139,11 +139,17 @@ private struct PublicNamesPage: View {
             return .busy
         }
         var actions: [KitAction] = []
-        if let url = PublicNamesWords.address(name) {
-            actions.append(KitAction(label: String(localized: "Copy address")) {
-                KitCopy.copy(name.url, isSecret: PublicNamesWords.isSecret(name))
-            })
+        if let url = PublicNamesWords.address(name), let link = name.url {
+            let isSecret = PublicNamesWords.isSecret(name)
+            actions.append(KitAction(
+                label: isSecret ? String(localized: "Copy link") : String(localized: "Copy address")
+            ) { KitCopy.copy(link.text, isSecret: isSecret) })
             actions.append(KitAction(label: String(localized: "Open")) { openURL(url) })
+        }
+        if name.canNewLink {
+            actions.append(KitAction(label: sidecarText("publish_name_new_link"), isEnabled: controller != nil) {
+                asked = (name.id, .newLink)
+            })
         }
         if name.canAgain {
             actions.append(KitAction(label: sidecarText("publish_name_again"), isEnabled: controller != nil) {
@@ -153,7 +159,7 @@ private struct PublicNamesPage: View {
         if name.canStop {
             actions.append(KitAction(
                 label: sidecarText("publish_name_stop"), isDanger: true, isEnabled: controller != nil
-            ) { stoppingId = name.id })
+            ) { asked = (name.id, .stop) })
         }
         if name.canForget {
             actions.append(KitAction(label: sidecarText("publish_name_forget"), isEnabled: controller != nil) {

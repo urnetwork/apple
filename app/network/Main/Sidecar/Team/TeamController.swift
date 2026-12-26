@@ -71,10 +71,26 @@ struct TeamScreen: SidecarScreenValue {
         let isCurrent: Bool
     }
 
-    /// Going to another network.
+    /// One of the person's Teams that they can't go to now.
+    struct ClosedNetwork: Identifiable {
+        let id: String
+        /// written by a person
+        let name: String
+        let roleId: String
+        /// an SdkSidecarTeamClosed*, or one that a later server has
+        let reasonId: String
+        /// its Owner can ask to repair its sign-in
+        let canRepair: Bool
+    }
+
+    /// Going to another network, or asking to repair its sign-in.
     struct Switching {
         let networkId: String
         let isSending: Bool
+        /// the repair that was asked for is there to open, once
+        var opensRepair = false
+        /// refused, and its Owner can ask to repair its sign-in
+        var canRepair = false
         /// once done, given here alone
         let byJwt: TeamSecret?
         let refusal: TeamRefusal?
@@ -115,6 +131,7 @@ struct TeamScreen: SidecarScreenValue {
 
     var networksShown = KitShown.loading
     var networks: [Network] = []
+    var closedNetworks: [ClosedNetwork] = []
     var switching: Switching?
 
     /// The person may buy the Team's plan and its seats.
@@ -217,10 +234,21 @@ final class TeamController: SidecarScreenController {
                 isCurrent: $0.current
             )
         }
+        next.closedNetworks = sidecarValues(snapshot.networksClosed?.len(), { snapshot.networksClosed?.get($0) }) {
+            .init(
+                id: $0.networkId,
+                name: $0.name,
+                roleId: $0.roleId,
+                reasonId: $0.reasonId,
+                canRepair: $0.canRepair
+            )
+        }
         next.switching = snapshot.switching.map {
             .init(
                 networkId: $0.networkId,
                 isSending: $0.stateId == SdkSidecarTeamStepSending,
+                opensRepair: $0.stateId == SdkSidecarTeamStepRepair,
+                canRepair: $0.canRepair,
                 byJwt: TeamSecret($0.byJwt),
                 refusal: TeamRefusal(id: $0.errorId, message: $0.errorMessage)
             )
@@ -234,6 +262,9 @@ final class TeamController: SidecarScreenController {
     /// Reads the person's networks, each time their page shows.
     func openNetworks() { team.openNetworks() }
     func go(to network: TeamScreen.Network) { team.switchNetwork(network.id) }
+    /// Asks for the repair of a Team's own sign-in, with the person's own
+    /// sign-in here. They stay signed in where they are.
+    func repairSignIn(of networkId: String) { team.repairSign(in: networkId) }
     /// They stay in this network after all, and can choose again.
     func stayHere() { team.stayHere() }
 

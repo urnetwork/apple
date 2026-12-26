@@ -75,7 +75,7 @@ struct TeamLoginScreen: SidecarScreenValue, Equatable {
         case SdkTeamLoginErrorProviderGone:
             return String(localized: "Your Team no longer uses this sign-in. Sign in another way.")
         case SdkTeamLoginErrorExpired:
-            return String(localized: "That took too long. Try again.")
+            return String(localized: "This sign-in is no longer valid. Try again.")
         case SdkTeamLoginErrorOwnSignIn:
             return String(localized: "Sign in to your URnetwork account again.")
         case SdkTeamLoginErrorOtherAccount:

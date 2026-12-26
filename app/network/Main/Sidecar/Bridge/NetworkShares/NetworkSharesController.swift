@@ -223,7 +223,7 @@ final class NetworkSharesController: SidecarScreenController {
             list?.get(index).map {
                 .init(
                     id: $0.key, name: $0.name, deviceName: $0.deviceName, kindId: $0.kindId, address: $0.address,
-                    protocolName: $0.protocol_, ports: $0.ports, hereAddress: $0.hereAddress, isGone: $0.isGone,
+                    protocolName: $0.protocol, ports: $0.ports, hereAddress: $0.hereAddress, isGone: $0.isGone,
                     isOn: $0.isOn
                 )
             }

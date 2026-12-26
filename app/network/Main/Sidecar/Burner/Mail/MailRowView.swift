@@ -133,6 +133,66 @@ struct MailRowView: View {
     }
 }
 
+/// The mail that the mailbox can't take in for now, over the list and apart
+/// from it. This device has no such message yet, so none of it opens: each is
+/// text, with no act.
+struct MailWaiting: View {
+    @EnvironmentObject private var themeManager: ThemeManager
+
+    let rows: [MailRow]
+    let hasMore: Bool
+
+    var body: some View {
+        KitSection(title: sidecarText("burner_mail_waits")) {
+            KitPlainText(text: sidecarText("burner_mail_waits_note"))
+                .padding(.bottom, KitSpace.s)
+            ForEach(rows) { row in
+                message(row)
+            }
+            if hasMore {
+                KitNote(text: sidecarText("burner_mail_waits_more"))
+            }
+        }
+    }
+
+    private func message(_ row: MailRow) -> some View {
+        HStack(alignment: .top, spacing: KitSpace.m) {
+            SenderCircle(initial: row.senderInitial, color: row.senderColor)
+            VStack(alignment: .leading, spacing: KitSpace.hairline) {
+                HStack(spacing: KitSpace.s) {
+                    line(
+                        MailWords.sender(name: row.senderName, address: row.senderAddress),
+                        font: themeManager.currentTheme.kitBodyFont
+                    )
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    if let date = row.date {
+                        Text(verbatim: BurnerDay.time(date, day: ""))
+                            .font(themeManager.currentTheme.kitCaptionFont)
+                            .lineLimit(1)
+                    }
+                }
+                line(MailWords.subject(row.subject), font: themeManager.currentTheme.kitDetailFont)
+                if let facts = MailWords.waiting(row) {
+                    Text(verbatim: facts)
+                        .font(themeManager.currentTheme.kitCaptionFont)
+                }
+            }
+        }
+        .foregroundColor(themeManager.currentTheme.textMutedColor)
+        .padding(.horizontal, KitSpace.edge)
+        .padding(.vertical, KitSpace.m)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .accessibilityElement(children: .combine)
+    }
+
+    private func line(_ text: String, font: Font) -> some View {
+        Text(verbatim: text)
+            .font(font)
+            .lineLimit(1)
+            .burnerDirection(of: text)
+    }
+}
+
 /// A sender's initial, or a plain figure for one with no letter. The name
 /// beside it says it.
 struct SenderCircle: View {
@@ -221,6 +281,15 @@ enum MailWords {
         default:
             return nil
         }
+    }
+
+    /// What is known of a message that can't come in yet: the inbox it is for,
+    /// and its files.
+    static func waiting(_ row: MailRow) -> String? {
+        KitRules.facts([
+            row.inboxName.isEmpty ? nil : burnerAddress(row.inboxName),
+            row.attachmentCount == 0 ? nil : sidecarText("burner_attachments", row.attachmentCount),
+        ])
     }
 
     /// Why a message is in Spam, nil for one that isn't.

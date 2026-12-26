@@ -128,6 +128,11 @@ struct MailListScreen: SidecarScreenValue {
     var isPaused = false
     /// some of it can't be read on this device
     var isUnreadable = false
+    /// mail that the network's storage takes nothing of now. It is apart from
+    /// `mail`: none of it opens, and its ids go to no call
+    var waiting: [MailRow] = []
+    /// more waits than `waiting` names, also where it names none
+    var hasMoreWaiting = false
     /// nil in every other folder, and where Trash is emptied after its 30 days
     var trash: MailTrash?
     var notice: MailNotice?
@@ -168,6 +173,12 @@ struct MailTrash: Equatable {
     var unerasedWords: String? {
         unerasedCount <= 0 ? nil : sidecarText("burner_trash_unerased", unerasedCount)
     }
+}
+
+extension MailListScreen {
+    /// Nothing says so where none waits: a device that doesn't take the mail in
+    /// can't know.
+    var hasWaiting: Bool { !waiting.isEmpty || hasMoreWaiting }
 }
 
 final class MailListController: SidecarScreenController {
@@ -228,6 +239,8 @@ final class MailListController: SidecarScreenController {
         next.canEditInbox = snapshot.canEditInbox
         next.isPaused = snapshot.paused
         next.isUnreadable = snapshot.unreadable
+        next.waiting = burnerValues(snapshot.waiting?.len()) { snapshot.waiting?.get($0).map(MailRow.init) }
+        next.hasMoreWaiting = snapshot.waitingMore
         next.trash = snapshot.trash.map {
             MailTrash(state: $0.state, isElsewhere: $0.elsewhere, deviceName: $0.deviceName, unerasedCount: $0.unerasedCount)
         }

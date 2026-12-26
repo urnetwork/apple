@@ -187,6 +187,9 @@ private struct MailListPage: View {
                     .padding(.top, KitSpace.gap(.tight))
             }
         }
+        if let screen, screen.hasWaiting {
+            MailWaiting(rows: screen.waiting, hasMore: screen.hasMoreWaiting)
+        }
         KitRead(
             shown: shown,
             words: burnerReadWords(

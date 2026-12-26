@@ -178,6 +178,8 @@ private struct CalendarEvents: View {
                 )
             }
         }
+        // here an event is only read
+        KitPageNote(sidecarText("calendar_events_change_note"))
     }
 }
 

@@ -49324,7 +49324,7 @@
         "cs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Automaticky"
+            "value" : "Auto"
           }
         },
         "de" : {
@@ -49414,7 +49414,7 @@
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Automatisch"
+            "value" : "Auto"
           }
         },
         "pl" : {
@@ -49503,7 +49503,7 @@
         "cs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Automaticky se řídí světlým nebo tmavým nastavením vašeho zařízení."
+            "value" : "Auto se řídí světlým nebo tmavým nastavením vašeho zařízení."
           }
         },
         "de" : {
@@ -49593,7 +49593,7 @@
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Automatisch volgt de lichte of donkere instelling van je apparaat."
+            "value" : "Auto volgt de lichte of donkere instelling van je apparaat."
           }
         },
         "pl" : {
@@ -50219,7 +50219,7 @@
         "cs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Automaticky: pro členy Pro používá režim Automaticky poskytovatele Kvalita."
+            "value" : "Auto: pro členy Pro používá režim Auto poskytovatele Kvalita."
           }
         },
         "de" : {
@@ -50309,7 +50309,7 @@
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Automatisch: als Pro-lid gebruikt Automatisch Kwaliteitsproviders."
+            "value" : "Auto: als Pro-lid gebruikt Auto Kwaliteitsproviders."
           }
         },
         "pl" : {
@@ -88249,7 +88249,7 @@
         "cs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Režim připojení Automaticky, používá poskytovatele Kvalita. Přepnout na Rychlost."
+            "value" : "Režim připojení Auto, používá poskytovatele Kvalita. Přepnout na Rychlost."
           }
         },
         "de" : {
@@ -88339,7 +88339,7 @@
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Verbindingsmodus Automatisch, gebruikt Kwaliteitsproviders. Overschakelen naar Snelheid."
+            "value" : "Verbindingsmodus Auto, gebruikt Kwaliteitsproviders. Overschakelen naar Snelheid."
           }
         },
         "pl" : {
@@ -88428,7 +88428,7 @@
         "cs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Režim připojení Rychlost. Přepnout zpět na Automaticky, který používá Kvalitu."
+            "value" : "Režim připojení Rychlost. Přepnout zpět na režim Auto, který používá Kvalitu."
           }
         },
         "de" : {
@@ -88518,7 +88518,7 @@
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Verbindingsmodus Snelheid. Terug naar Automatisch, dat Kwaliteit gebruikt."
+            "value" : "Verbindingsmodus Snelheid. Terug naar Auto, dat Kwaliteit gebruikt."
           }
         },
         "pl" : {
@@ -278050,7 +278050,7 @@
         "cs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Rychlost: připojí se k více poskytovatelům pro nejrychlejší nastavení. Dalším klepnutím přepnete na Automaticky."
+            "value" : "Rychlost: připojí se k více poskytovatelům pro nejrychlejší nastavení. Dalším klepnutím přepnete na Auto."
           }
         },
         "de" : {
@@ -278140,7 +278140,7 @@
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Snelheid: maakt verbinding met meer providers voor de snelste opzet. Tik nogmaals voor Automatisch."
+            "value" : "Snelheid: maakt verbinding met meer providers voor de snelste opzet. Tik nogmaals voor Auto."
           }
         },
         "pl" : {
@@ -359583,7 +359583,7 @@
         "cs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Režimy Web a Streamování používají obě hodnoty. Režim Automaticky používá jen maximum."
+            "value" : "Režimy Web a Streamování používají obě hodnoty. Režim Auto používá jen maximum."
           }
         },
         "de" : {
@@ -359673,7 +359673,7 @@
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Web en Streamen gebruiken beide. Automatisch gebruikt alleen het maximum."
+            "value" : "Web en Streamen gebruiken beide. Auto gebruikt alleen het maximum."
           }
         },
         "pl" : {

@@ -1042,7 +1042,7 @@ private struct AccountNavLink: View {
                         .fill(isSelected ? themeManager.currentTheme.tintedBackgroundBase : Color.clear)
                         .overlay(
                             RoundedRectangle(cornerRadius: 10)
-                                .stroke(isSelected ? Color.urPink.opacity(0.35) : Color.clear)
+                                .stroke(isSelected ? Color.urPink : Color.clear)
                         )
                 )
                 

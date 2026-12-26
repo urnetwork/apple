@@ -224,6 +224,7 @@ struct OnboardingOfferSheet: View {
         .background(themeManager.currentTheme.backgroundColor)
         .environmentObject(IntroConnectorState())
         .animation(.easeIn(duration: 0.25), value: succeeded)
+        .onSheetClose(close)
         .onAppear {
             if outOfDataUpsell {
                 ClientEvents.shared.outOfDataUpsellShown(.welcome)
@@ -240,8 +241,10 @@ struct OnboardingOfferSheet: View {
         }
         #if DIRECT_DOWNLOAD
         .onDisappear {
-            // the success state describes one purchase
+            // the success state describes one purchase, and a checkout ends
+            // with the sheet
             cryptoInvoiceStore.resetPurchaseState()
+            subscriptionStore.resetPurchaseState()
         }
         #endif
     }

@@ -183,6 +183,28 @@ struct CryptoPayGatingTests {
         }
     }
 
+    // MARK: the method row
+
+    /// The payment methods are plain tabs, as on ur.io (owner, 2026-12-23): a
+    /// line under each and a thicker one under the choice, no box around them,
+    /// and they wrap rather than hide a way to pay. VoiceOver still hears the
+    /// row's name and the choice, and the tests still find it.
+    @Test func thePaymentMethodsArePlainTabsWithALineUnderTheChoice() throws {
+        let row = try Self.source("Shared/Views/CryptoPay/PaymentMethodRowView.swift")
+        let start = try #require(row.range(of: "private struct MethodTabButton"))
+        let end = try #require(row.range(of: "private struct MethodTabName", range: start.upperBound..<row.endIndex))
+        let tab = row[start.upperBound..<end.lowerBound]
+        #expect(!tab.contains("RoundedRectangle"), "a box around a tab")
+        #expect(!tab.contains(".stroke("), "a box around a tab")
+        #expect(tab.contains(".overlay(alignment: .bottom)"))
+        #expect(tab.contains(".fill(isSelected ? ThemePalette.accentMarkColor : themeManager.currentTheme.borderBaseColor)"))
+        #expect(tab.contains(".frame(height: isSelected ? 2 : 1)"))
+        #expect(tab.contains(".accessibilityAddTraits(isSelected ? AccessibilityTraits.isSelected : AccessibilityTraits())"))
+        #expect(!row.contains("ScrollView"), "a scrolling row hides a way to pay")
+        #expect(row.contains(".accessibilityLabel(\"Pay with\")"))
+        #expect(row.contains(".accessibilityIdentifier(\"acceptance.paymentMethod\")"))
+    }
+
     // MARK: the wiring
 
     /// A refused crypto start reaches the same guest gates as a refused card

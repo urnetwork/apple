@@ -89366,6 +89366,17 @@
         }
       }
     },
+    "approval_outcome_ended" : {
+      "comment" : "Pending approvals (PORTING-LOST-DEVICE.md, part G): after Approve on a request whose run had ended before. Nothing was signed or done.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The run had already ended. Nothing was done."
+          }
+        }
+      }
+    },
     "approval_outcome_not_here" : {
       "comment" : "Pending approvals: this device cannot record the decision, another can",
       "localizations" : {
@@ -90078,6 +90089,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "此裝置無法批准"
+          }
+        }
+      }
+    },
+    "approval_retired" : {
+      "comment" : "Pending approvals (PORTING-LOST-DEVICE.md, part G): on a request whose run has ended, in its row and over its buttons. It stays listed until it runs out, and approving it does nothing.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No longer waited for"
           }
         }
       }
@@ -336646,6 +336668,185 @@
         }
       }
     },
+    "cloud_error_other_account" : {
+      "comment" : "The person signed in to their own cloud to look at, finish or delete a machine there, but to another Google Cloud project or AWS account than the one the machine is in. The machine's own project or account is shown beside it.",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "لا يصل تسجيل الدخول هذا إلى المشروع أو الحساب الذي يوجد فيه هذا الجهاز. لم يتغيّر شيء. سجّل الدخول إلى المشروع أو الحساب الذي أُنشئ فيه."
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Toto přihlášení nemá přístup k projektu nebo účtu, ve kterém stroj je. Nic se nezměnilo. Přihlaste se k tomu, ve kterém vznikl."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Diese Anmeldung reicht nicht an das Projekt oder Konto, in dem die Maschine ist. Es wurde nichts geändert. Melde dich bei dem an, in dem sie erstellt wurde."
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Αυτή η σύνδεση δεν φτάνει στο έργο ή στον λογαριασμό όπου βρίσκεται το μηχάνημα. Δεν άλλαξε τίποτα. Συνδεθείτε σε εκείνον όπου δημιουργήθηκε."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "That sign-in doesn’t reach the project or account this machine is in. Nothing was changed. Sign in to the one it was made in."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ese inicio de sesión no llega al proyecto o la cuenta donde está esta máquina. No se cambió nada. Inicia sesión en donde se creó."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ese inicio de sesión no llega al proyecto o la cuenta donde está esta máquina. No se cambió nada. Inicia sesión en donde se creó."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ese inicio de sesión no llega al proyecto o la cuenta donde está esta máquina. No se cambió nada. Inicia sesión en donde se creó."
+          }
+        },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "این ورود به پروژه یا حسابی که این ماشین در آن است دسترسی ندارد. چیزی تغییر نکرد. به همان جایی وارد شوید که ماشین در آن ساخته شده است."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cette connexion n’atteint pas le projet ou le compte où se trouve cette machine. Rien n’a été modifié. Connectez-vous à celui où elle a été créée."
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ההתחברות הזו לא מגיעה לפרויקט או לחשבון שבו נמצאת המכונה. שום דבר לא השתנה. יש להתחבר לזה שבו היא נוצרה."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "यह साइन इन उस प्रोजेक्ट या खाते तक नहीं पहुँचता जिसमें यह मशीन है। कुछ भी नहीं बदला गया। उसी में साइन इन करें जिसमें इसे बनाया गया था।"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Login itu tidak menjangkau proyek atau akun tempat mesin ini berada. Tidak ada yang diubah. Masuk ke tempat mesin ini dibuat."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Questo accesso non raggiunge il progetto o l’account in cui si trova la macchina. Non è stato modificato nulla. Accedi a quello in cui è stata creata."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "このサインインでは、このマシンがあるプロジェクトやアカウントを利用できません。何も変更されていません。作成したプロジェクトまたはアカウントにサインインしてください。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이 로그인으로는 이 머신이 있는 프로젝트나 계정에 접근할 수 없습니다. 변경된 것은 없습니다. 머신을 만든 프로젝트나 계정으로 로그인하세요."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Met deze login kun je niet bij het project of account waarin deze machine staat. Er is niets gewijzigd. Log in bij het project of account waarin hij is gemaakt."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "To logowanie nie daje dostępu do projektu lub konta, w którym jest ta maszyna. Nic nie zmieniono. Zaloguj się do tego, w którym ją utworzono."
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esse início de sessão não chega ao projeto ou à conta onde está esta máquina. Nada foi alterado. Inicie sessão onde ela foi criada."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esse login não alcança o projeto ou a conta em que esta máquina está. Nada foi alterado. Entre onde ela foi criada."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esse início de sessão não chega ao projeto ou à conta onde está esta máquina. Nada foi alterado. Inicie sessão onde ela foi criada."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Этот вход не даёт доступа к проекту или аккаунту, в котором находится машина. Ничего не изменено. Войдите туда, где она была создана."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Den inloggningen når inte projektet eller kontot där maskinen finns. Inget har ändrats. Logga in där den skapades."
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "การลงชื่อเข้าใช้นั้นเข้าถึงโปรเจ็กต์หรือบัญชีที่เครื่องนี้อยู่ไม่ได้ ไม่มีอะไรเปลี่ยนแปลง โปรดลงชื่อเข้าใช้โปรเจ็กต์หรือบัญชีที่สร้างเครื่องนี้"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bu oturum, makinenin bulunduğu projeye veya hesaba erişemiyor. Hiçbir şey değiştirilmedi. Makinenin oluşturulduğu yerde oturum açın."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Цей вхід не дає доступу до проєкту або облікового запису, у якому ця машина. Нічого не змінено. Увійдіть туди, де її створено."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lần đăng nhập đó không truy cập được dự án hoặc tài khoản có máy này. Không có gì thay đổi. Hãy đăng nhập vào nơi máy được tạo."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "此次登录无法访问这台机器所在的项目或账户。未做任何更改。请登录创建它时所用的项目或账户。"
+          }
+        },
+        "zh-HK" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "此次登入無法存取這部機器所在的專案或帳戶。沒有任何變更。請登入建立它時所用的專案或帳戶。"
+          }
+        }
+      }
+    },
     "cloud_error_revoke_first" : {
       "comment" : "Deleting a cloud machine was refused: its device must be revoked first.",
       "localizations" : {
@@ -348919,180 +349120,180 @@
       }
     },
     "cloud_unfinished_line" : {
-      "comment" : "Under cloud_unfinished_title, beside a Delete button. cloud is the cloud's name, Google Cloud or AWS. enclave: a sealed, confidential machine in the person's own Google Cloud or AWS account (the word as in cloud_kind_agents_enclave).",
+      "comment" : "Under cloud_unfinished_title, beside a Delete button. it: the machine whose setup was cut off. cloud is the cloud's name, Google Cloud or AWS.",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "لا يمكن إكماله. وقد يكلّفك مالًا في حسابك لدى %@ إلى أن تحذفه."
+            "value" : "لم يكتمل إعداده. وقد يكلّفك مالًا في حسابك لدى %@ إلى أن تحذفه."
           }
         },
         "cs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Nelze ji dokončit. Dokud ji nesmažete, může ve vašem účtu %@ stát peníze."
+            "value" : "Jeho nastavení nebylo dokončeno. Dokud ho nesmažete, může ve vašem účtu %@ stát peníze."
           }
         },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Sie lässt sich nicht fertigstellen. Bis du sie löschst, kann sie in deinem %@-Konto Geld kosten."
+            "value" : "Ihre Einrichtung wurde nicht fertig. Bis du sie löschst, kann sie in deinem %@-Konto Geld kosten."
           }
         },
         "el" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Δεν μπορεί να ολοκληρωθεί. Μπορεί να χρεώνεται στον λογαριασμό σας στο %@ μέχρι να τον διαγράψετε."
+            "value" : "Η ρύθμισή του δεν ολοκληρώθηκε. Μπορεί να χρεώνεται στον λογαριασμό σας στο %@ μέχρι να το διαγράψετε."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "It can’t be finished. It may cost money in your %@ account until you delete it."
+            "value" : "Its setup didn’t finish. It may cost money in your %@ account until you delete it."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "No se puede terminar. Puede costar dinero en tu cuenta de %@ hasta que lo elimines."
+            "value" : "Su configuración no terminó. Puede costar dinero en tu cuenta de %@ hasta que la elimines."
           }
         },
         "es-419" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "No se puede terminar. Puede costar dinero en tu cuenta de %@ hasta que lo elimines."
+            "value" : "Su configuración no terminó. Puede costar dinero en tu cuenta de %@ hasta que la elimines."
           }
         },
         "es-MX" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "No se puede terminar. Puede costar dinero en tu cuenta de %@ hasta que lo elimines."
+            "value" : "Su configuración no terminó. Puede costar dinero en tu cuenta de %@ hasta que la elimines."
           }
         },
         "fa" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "نمی‌توان آن را تمام کرد. تا وقتی حذفش نکنید، ممکن است در حساب %@ شما هزینه داشته باشد."
+            "value" : "راه‌اندازی آن تمام نشد. تا وقتی حذفش نکنید، ممکن است در حساب %@ شما هزینه داشته باشد."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Elle ne peut pas être terminée. Elle peut coûter de l’argent sur votre compte %@ tant que vous ne la supprimez pas."
+            "value" : "Sa configuration n’a pas été terminée. Elle peut coûter de l’argent sur votre compte %@ tant que vous ne la supprimez pas."
           }
         },
         "he" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "אי אפשר להשלים אותה. היא עשויה לעלות כסף בחשבון %@ שלך עד שתימחק."
+            "value" : "ההגדרה שלה לא הושלמה. היא עשויה לעלות כסף בחשבון %@ שלך עד שתימחק."
           }
         },
         "hi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "इसे पूरा नहीं किया जा सकता। जब तक आप इसे हटाते नहीं, आपके %@ खाते में इसका खर्च लग सकता है।"
+            "value" : "इसका सेटअप पूरा नहीं हुआ। जब तक आप इसे हटाते नहीं, आपके %@ खाते में इसका खर्च लग सकता है।"
           }
         },
         "id" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Enklave ini tidak bisa diselesaikan. Selama belum dihapus, biayanya mungkin tetap berjalan di akun %@ Anda."
+            "value" : "Penyiapannya tidak selesai. Selama belum dihapus, biayanya mungkin tetap berjalan di akun %@ Anda."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Non può essere completata. Finché non la elimini, può avere un costo sul tuo account %@."
+            "value" : "La sua configurazione non è terminata. Finché non la elimini, può avere un costo sul tuo account %@."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "完成させることはできません。削除するまで、%@ アカウントで料金がかかることがあります。"
+            "value" : "設定が完了しませんでした。削除するまで、%@ アカウントで料金がかかることがあります。"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "완성할 수 없습니다. 삭제할 때까지 %@ 계정에서 비용이 발생할 수 있습니다."
+            "value" : "설정이 끝나지 않았습니다. 삭제할 때까지 %@ 계정에서 비용이 발생할 수 있습니다."
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Hij kan niet worden voltooid. Tot je hem verwijdert, kan hij geld kosten in je %@-account."
+            "value" : "Het instellen is niet voltooid. Tot je hem verwijdert, kan hij geld kosten in je %@-account."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Nie można jej dokończyć. Dopóki jej nie usuniesz, może generować koszty na Twoim koncie %@."
+            "value" : "Jej konfiguracja nie została ukończona. Dopóki jej nie usuniesz, może generować koszty na Twoim koncie %@."
           }
         },
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Não pode ser terminado. Pode custar dinheiro na sua conta %@ até o eliminar."
+            "value" : "A configuração dela não terminou. Pode custar dinheiro na sua conta %@ até a eliminar."
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ele não pode ser concluído. Pode custar dinheiro na sua conta %@ até você excluí-lo."
+            "value" : "A configuração dela não terminou. Pode custar dinheiro na sua conta %@ até você excluí-la."
           }
         },
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Não pode ser terminado. Pode custar dinheiro na sua conta %@ até o eliminar."
+            "value" : "A configuração dela não terminou. Pode custar dinheiro na sua conta %@ até a eliminar."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Его нельзя завершить. Пока вы его не удалите, он может стоить денег в вашем аккаунте %@."
+            "value" : "Её настройка не завершилась. Пока вы её не удалите, она может стоить денег в вашем аккаунте %@."
           }
         },
         "sv" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Den kan inte slutföras. Den kan kosta pengar på ditt %@-konto tills du tar bort den."
+            "value" : "Konfigurationen blev inte klar. Den kan kosta pengar på ditt %@-konto tills du tar bort den."
           }
         },
         "th" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "ทำต่อให้เสร็จไม่ได้ และอาจมีค่าใช้จ่ายในบัญชี %@ ของคุณจนกว่าคุณจะลบ"
+            "value" : "การตั้งค่าไม่เสร็จสมบูรณ์ และอาจมีค่าใช้จ่ายในบัญชี %@ ของคุณจนกว่าคุณจะลบ"
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tamamlanamaz. Siz silene kadar %@ hesabınızda ücret doğurabilir."
+            "value" : "Kurulumu tamamlanmadı. Siz silene kadar %@ hesabınızda ücret doğurabilir."
           }
         },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Його не можна завершити. Доки ви його не видалите, він може коштувати грошей у вашому обліковому записі %@."
+            "value" : "Її налаштування не завершилося. Доки ви її не видалите, вона може коштувати грошей у вашому обліковому записі %@."
           }
         },
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Không thể hoàn tất vùng bảo mật này. Nó có thể tốn tiền trong tài khoản %@ của bạn cho đến khi bạn xóa."
+            "value" : "Việc thiết lập máy này chưa hoàn tất. Máy có thể tốn tiền trong tài khoản %@ của bạn cho đến khi bạn xóa."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "它无法完成。在你删除之前，它可能会在你的 %@ 账户中产生费用。"
+            "value" : "它的设置没有完成。在你删除之前，它可能会在你的 %@ 账户中产生费用。"
           }
         },
         "zh-HK" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "它無法完成。在你刪除之前，它可能會在你的 %@ 帳戶中產生費用。"
+            "value" : "它的設定沒有完成。在你刪除之前，它可能會在你的 %@ 帳戶中產生費用。"
           }
         }
       }
@@ -349277,180 +349478,180 @@
       }
     },
     "cloud_unfinished_title" : {
-      "comment" : "The cloud computers' page and one line on Bot's first page: the app was closed while an enclave was being made, and what was made of it is still in the person's cloud. enclave: a sealed, confidential machine in the person's own Google Cloud or AWS account (the word as in cloud_kind_agents_enclave).",
+      "comment" : "The cloud computers' page and one line on Bot's first page: setting up a machine in the person's own cloud, a plain one or an enclave, was cut off, as when the app was closed, and what was made of it is still in the person's cloud. machine: the word as in cloud_machines_title.",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "بقيت بيئة معزولة غير مكتملة"
+            "value" : "بقي جهاز غير مكتمل"
           }
         },
         "cs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Zůstala nedokončená enkláva"
+            "value" : "Zůstal nedokončený stroj"
           }
         },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Eine unfertige Enklave ist übrig"
+            "value" : "Eine unfertige Maschine ist übrig"
           }
         },
         "el" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Έχει μείνει ένας ημιτελής θύλακας"
+            "value" : "Έχει μείνει ένα ημιτελές μηχάνημα"
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "An unfinished enclave is left"
+            "value" : "An unfinished machine is left"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Queda un enclave sin terminar"
+            "value" : "Queda una máquina sin terminar"
           }
         },
         "es-419" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Queda un enclave sin terminar"
+            "value" : "Queda una máquina sin terminar"
           }
         },
         "es-MX" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Queda un enclave sin terminar"
+            "value" : "Queda una máquina sin terminar"
           }
         },
         "fa" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "یک محفظهٔ ناتمام باقی مانده است"
+            "value" : "یک ماشین ناتمام باقی مانده است"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Il reste une enclave inachevée"
+            "value" : "Il reste une machine inachevée"
           }
         },
         "he" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "נשארה מובלעת לא גמורה"
+            "value" : "נשארה מכונה לא גמורה"
           }
         },
         "hi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "एक अधूरा एन्क्लेव बचा है"
+            "value" : "एक अधूरी मशीन बची है"
           }
         },
         "id" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ada enklave yang belum selesai"
+            "value" : "Ada mesin yang belum selesai"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "È rimasta un’enclave incompleta"
+            "value" : "È rimasta una macchina incompleta"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "未完成のエンクレーブが残っています"
+            "value" : "未完成のマシンが残っています"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "완성되지 않은 엔클레이브가 남아 있습니다"
+            "value" : "완성되지 않은 머신이 남아 있습니다"
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Er is een onvoltooide enclave over"
+            "value" : "Er is een onvoltooide machine over"
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Została nieukończona enklawa"
+            "value" : "Została nieukończona maszyna"
           }
         },
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ficou um enclave por terminar"
+            "value" : "Ficou uma máquina por terminar"
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Sobrou um enclave inacabado"
+            "value" : "Sobrou uma máquina inacabada"
           }
         },
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ficou um enclave por terminar"
+            "value" : "Ficou uma máquina por terminar"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Остался незавершённый анклав"
+            "value" : "Осталась незавершённая машина"
           }
         },
         "sv" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "En ofärdig enklav är kvar"
+            "value" : "En ofärdig maskin är kvar"
           }
         },
         "th" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "มีเอนเคลฟที่ยังไม่เสร็จค้างอยู่"
+            "value" : "มีเครื่องที่ยังไม่เสร็จค้างอยู่"
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tamamlanmamış bir enklav kaldı"
+            "value" : "Tamamlanmamış bir makine kaldı"
           }
         },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Залишився незавершений анклав"
+            "value" : "Залишилася незавершена машина"
           }
         },
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Còn lại một vùng bảo mật chưa hoàn tất"
+            "value" : "Còn lại một máy chưa hoàn tất"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "还留有一个未完成的飞地"
+            "value" : "还留有一台未完成的机器"
           }
         },
         "zh-HK" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "還留有一個未完成的安全飛地"
+            "value" : "還留有一部未完成的機器"
           }
         }
       }
@@ -489968,6 +490169,812 @@
         }
       }
     },
+    "old_versions_check_dates" : {
+      "comment" : "Old versions of files (old_versions_title, Account > Storage): when the old versions that would be deleted were made. Both are dates.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "From %1$@ to %2$@"
+          }
+        }
+      }
+    },
+    "old_versions_check_title" : {
+      "comment" : "Old versions of files (old_versions_title, Account > Storage): the title over what would be deleted. The name of the file or folder stands on a line of its own under it.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Delete old versions of"
+          }
+        }
+      }
+    },
+    "old_versions_checking" : {
+      "comment" : "Old versions of files (old_versions_title, Account > Storage): after the person chose a file or a folder.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Checking what this deletes. Nothing is deleted yet."
+          }
+        }
+      }
+    },
+    "old_versions_count" : {
+      "comment" : "Old versions of files (old_versions_title, Account > Storage): how many old versions a file or a folder has.",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+            "one" : {
+              "stringUnit" : {
+                "state" : "translated",
+                "value" : "%lld old version"
+              }
+            },
+            "other" : {
+              "stringUnit" : {
+                "state" : "translated",
+                "value" : "%lld old versions"
+              }
+            }
+            }
+          }
+        }
+      }
+    },
+    "old_versions_counting" : {
+      "comment" : "Old versions of files (old_versions_title, Account > Storage): while the old versions of a place are counted.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Counting old versions. This can take a few minutes."
+          }
+        }
+      }
+    },
+    "old_versions_delete" : {
+      "comment" : "Old versions of files (old_versions_title, Account > Storage): the button on a file or a folder, which first shows what would be deleted, and the last button of that page, which deletes them.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Delete old versions"
+          }
+        }
+      }
+    },
+    "old_versions_deletions" : {
+      "comment" : "Old versions of files (old_versions_title, Account > Storage): the title over the deletions that wait, run or are over.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deletions"
+          }
+        }
+      }
+    },
+    "old_versions_deletions_unread" : {
+      "comment" : "Old versions of files (old_versions_title, Account > Storage): under old_versions_deletions.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The deletions couldn’t be read, so one that waits may be missing."
+          }
+        }
+      }
+    },
+    "old_versions_done_now" : {
+      "comment" : "Old versions of files (old_versions_title, Account > Storage): after the person confirmed a deletion now.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The old versions are being deleted. The room is free in about a day."
+          }
+        }
+      }
+    },
+    "old_versions_done_small" : {
+      "comment" : "Old versions of files (old_versions_title, Account > Storage): after the person confirmed a deletion that small files are part of.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Small files (up to about 16 KB) aren’t deleted. They stay encrypted in storage, but can’t be opened from there."
+          }
+        }
+      }
+    },
+    "old_versions_done_week" : {
+      "comment" : "Old versions of files (old_versions_title, Account > Storage): after the person confirmed a deletion in 7 days. {date} is a date with a time.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The old versions will be deleted on %@. You can stop it until then."
+          }
+        }
+      }
+    },
+    "old_versions_dropping" : {
+      "comment" : "Old versions of files (old_versions_title, Account > Storage): marks a file, some of whose old versions a deletion already takes or will take.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Some are being deleted"
+          }
+        }
+      }
+    },
+    "old_versions_empty" : {
+      "comment" : "Old versions of files (old_versions_title, Account > Storage): a place or a folder without any.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No old versions here."
+          }
+        }
+      }
+    },
+    "old_versions_error_changed" : {
+      "comment" : "Old versions of files (old_versions_title, Account > Storage): why something wasn’t done: the check no longer holds.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The files changed since this was checked. Check them again."
+          }
+        }
+      }
+    },
+    "old_versions_error_failed" : {
+      "comment" : "Old versions of files (old_versions_title, Account > Storage): why something wasn’t done: any other reason.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "That didn’t work, and nothing changed. Try again."
+          }
+        }
+      }
+    },
+    "old_versions_error_gone" : {
+      "comment" : "Old versions of files (old_versions_title, Account > Storage): why something wasn’t done: the person wanted to stop a deletion.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This deletion no longer waits."
+          }
+        }
+      }
+    },
+    "old_versions_error_holder_offline" : {
+      "comment" : "Old versions of files (old_versions_title, Account > Storage): why something wasn’t done: one of the person’s own devices holds the network’s storage.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The device that holds your storage is offline. Try again when it’s back."
+          }
+        }
+      }
+    },
+    "old_versions_error_limit" : {
+      "comment" : "Old versions of files (old_versions_title, Account > Storage): why something wasn’t done: there is a limit for each day.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "That’s enough deletions or checks for today. Try again tomorrow."
+          }
+        }
+      }
+    },
+    "old_versions_error_locked" : {
+      "comment" : "Old versions of files (old_versions_title, Account > Storage): why something wasn’t done: an admin of the network turned deleting off.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "An admin keeps every version here, so nothing can be deleted."
+          }
+        }
+      }
+    },
+    "old_versions_error_not_allowed" : {
+      "comment" : "Old versions of files (old_versions_title, Account > Storage): why something wasn’t done: the person or the device has no right to.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "You can’t delete old versions here from this device."
+          }
+        }
+      }
+    },
+    "old_versions_error_nothing" : {
+      "comment" : "Old versions of files (old_versions_title, Account > Storage): why something wasn’t done: the file or folder has none.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "There are no old versions here that can be deleted."
+          }
+        }
+      }
+    },
+    "old_versions_error_storage_full" : {
+      "comment" : "Old versions of files (old_versions_title, Account > Storage): why something wasn’t done: the storage is full.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your storage is full, and deleting old versions of this file needs a little room itself. Start with files you deleted, small files or files over 8 MB, or get more storage."
+          }
+        }
+      }
+    },
+    "old_versions_error_too_large" : {
+      "comment" : "Old versions of files (old_versions_title, Account > Storage): why something wasn’t done: one deletion takes only so many.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This file has too many old versions to delete at once."
+          }
+        }
+      }
+    },
+    "old_versions_error_too_late" : {
+      "comment" : "Old versions of files (old_versions_title, Account > Storage): why something wasn’t done: the person wanted to stop a deletion that is about to run.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "It’s too late to stop this deletion."
+          }
+        }
+      }
+    },
+    "old_versions_error_typed" : {
+      "comment" : "Old versions of files (old_versions_title, Account > Storage): why something wasn’t done: the name typed under old_versions_type_name differs.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "What you typed isn’t the name shown."
+          }
+        }
+      }
+    },
+    "old_versions_error_unavailable" : {
+      "comment" : "Old versions of files (old_versions_title, Account > Storage): why something wasn’t done: the app isn’t ready.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Old versions can’t be reached on this device right now."
+          }
+        }
+      }
+    },
+    "old_versions_error_unfollowed" : {
+      "comment" : "Old versions of files (old_versions_title, Account > Storage): why something wasn’t done: the server and the device disagree on the history.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The history of this file can’t be followed to its beginning, so it can’t be deleted here."
+          }
+        }
+      }
+    },
+    "old_versions_error_unlock" : {
+      "comment" : "Old versions of files (old_versions_title, Account > Storage): why something wasn’t done: the browser’s passkey didn’t confirm it.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nothing was deleted or stopped: it wasn’t confirmed with your passkey."
+          }
+        }
+      }
+    },
+    "old_versions_error_unsure" : {
+      "comment" : "Old versions of files (old_versions_title, Account > Storage): why something wasn’t done: the connection broke after the person confirmed.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No answer came back. The list of deletions shows whether it worked."
+          }
+        }
+      }
+    },
+    "old_versions_files" : {
+      "comment" : "Old versions of files (old_versions_title, Account > Storage): in how many files the old versions are, beside old_versions_count.",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+            "one" : {
+              "stringUnit" : {
+                "state" : "translated",
+                "value" : "%lld file"
+              }
+            },
+            "other" : {
+              "stringUnit" : {
+                "state" : "translated",
+                "value" : "%lld files"
+              }
+            }
+            }
+          }
+        }
+      }
+    },
+    "old_versions_freed" : {
+      "comment" : "Old versions of files (old_versions_title, Account > Storage): a deletion that ran, and the room it made. {size} is a size such as 12 MB.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ freed"
+          }
+        }
+      }
+    },
+    "old_versions_frees" : {
+      "comment" : "Old versions of files (old_versions_title, Account > Storage): what the deletion frees, before the person agrees. {size} is a size such as 12 MB.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Makes about %@ of room, about a day after it runs."
+          }
+        }
+      }
+    },
+    "old_versions_frees_none" : {
+      "comment" : "Old versions of files (old_versions_title, Account > Storage): in place of old_versions_frees, where the deletion frees nothing.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This makes no room."
+          }
+        }
+      }
+    },
+    "old_versions_git" : {
+      "comment" : "Old versions of files (old_versions_title, Account > Storage): under the list of places, where the person has a git repository. Git LFS is a name and stays as it is.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Old versions in git repositories can’t be deleted here. They stay until the repository is deleted, large files kept with Git LFS included."
+          }
+        }
+      }
+    },
+    "old_versions_intro" : {
+      "comment" : "Old versions of files (old_versions_title, Account > Storage), at the top of the page.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Each time a file changes, the version before it is kept. Deleting old versions makes room. Your files stay as they are now."
+          }
+        }
+      }
+    },
+    "old_versions_kept" : {
+      "comment" : "Old versions of files (old_versions_title, Account > Storage): under old_versions_stays. {size} is a size such as 40 KB.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ stays in storage, but can’t be opened from there."
+          }
+        }
+      }
+    },
+    "old_versions_locked" : {
+      "comment" : "Old versions of files (old_versions_title, Account > Storage): in a place where an admin of the network turned deleting off.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "An admin keeps every version here, so nothing can be deleted."
+          }
+        }
+      }
+    },
+    "old_versions_more" : {
+      "comment" : "Old versions of files (old_versions_title, Account > Storage): after the names of the first files of a deletion: how many more files it takes.",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+            "one" : {
+              "stringUnit" : {
+                "state" : "translated",
+                "value" : "and %lld more"
+              }
+            },
+            "other" : {
+              "stringUnit" : {
+                "state" : "translated",
+                "value" : "and %lld more"
+              }
+            }
+            }
+          }
+        }
+      }
+    },
+    "old_versions_none" : {
+      "comment" : "Old versions of files (old_versions_title, Account > Storage): the page has nothing to list.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "There are no files here whose old versions you can delete."
+          }
+        }
+      }
+    },
+    "old_versions_partly" : {
+      "comment" : "Old versions of files (old_versions_title, Account > Storage): beside an error, where the deletion of a folder stopped halfway.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A part is already deleted, or waits to be. The list of deletions shows it."
+          }
+        }
+      }
+    },
+    "old_versions_places_unread" : {
+      "comment" : "Old versions of files (old_versions_title, Account > Storage): under the list of the places that keep files.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Some places couldn’t be read, so one may be missing."
+          }
+        }
+      }
+    },
+    "old_versions_removed" : {
+      "comment" : "Old versions of files (old_versions_title, Account > Storage): marks a file that the person already deleted, and whose old versions are still kept.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deleted file"
+          }
+        }
+      }
+    },
+    "old_versions_row_line" : {
+      "comment" : "Under the row old_versions_title on Account > Storage, which opens the page.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "See how much room they take, and delete them to make room"
+          }
+        }
+      }
+    },
+    "old_versions_shared" : {
+      "comment" : "Old versions of files (old_versions_title, Account > Storage): under old_versions_stays. {size} is a size such as 12 MB.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ is also used by versions that stay, so it isn’t freed."
+          }
+        }
+      }
+    },
+    "old_versions_state_done" : {
+      "comment" : "Old versions of files (old_versions_title, Account > Storage): how a deletion stands: it ran.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Done"
+          }
+        }
+      }
+    },
+    "old_versions_state_pending" : {
+      "comment" : "Old versions of files (old_versions_title, Account > Storage): how a deletion stands: it waits. {date} is a date with a time.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Runs on %@"
+          }
+        }
+      }
+    },
+    "old_versions_state_refused" : {
+      "comment" : "Old versions of files (old_versions_title, Account > Storage): how a deletion stands: the server didn’t accept it.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Refused. Nothing was deleted."
+          }
+        }
+      }
+    },
+    "old_versions_state_running" : {
+      "comment" : "Old versions of files (old_versions_title, Account > Storage): how a deletion stands: it is being carried out.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Running"
+          }
+        }
+      }
+    },
+    "old_versions_state_stopped" : {
+      "comment" : "Old versions of files (old_versions_title, Account > Storage): how a deletion stands: the person stopped it, and nothing was deleted.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stopped"
+          }
+        }
+      }
+    },
+    "old_versions_state_unsure" : {
+      "comment" : "Old versions of files (old_versions_title, Account > Storage): how a deletion stands: nobody knows whether it ran.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Its time has passed. We can’t tell yet whether it ran."
+          }
+        }
+      }
+    },
+    "old_versions_stays" : {
+      "comment" : "Old versions of files (old_versions_title, Account > Storage): the title over what the deletion doesn’t remove.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "What stays"
+          }
+        }
+      }
+    },
+    "old_versions_stays_full_copies" : {
+      "comment" : "Old versions of files (old_versions_title, Account > Storage): under old_versions_stays. One of the person’s devices keeps a copy of everything.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A device set to keep full copies keeps this content for now."
+          }
+        }
+      }
+    },
+    "old_versions_stays_may_full_copies" : {
+      "comment" : "Old versions of files (old_versions_title, Account > Storage): under old_versions_stays, where this device can’t tell whether there is such a device.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "If one of your devices keeps full copies, it keeps this content for now."
+          }
+        }
+      }
+    },
+    "old_versions_stays_offline_devices" : {
+      "comment" : "Old versions of files (old_versions_title, Account > Storage): under old_versions_stays.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A device that is offline can still open old versions it opened before."
+          }
+        }
+      }
+    },
+    "old_versions_stays_small_files" : {
+      "comment" : "Old versions of files (old_versions_title, Account > Storage): under old_versions_stays, before the person agrees. A key is a secret such as an API key.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Small files (up to about 16 KB) aren’t deleted. They stay encrypted in storage, but can’t be opened from there. If one held a password or a key, change it."
+          }
+        }
+      }
+    },
+    "old_versions_stays_undo_copies" : {
+      "comment" : "Old versions of files (old_versions_title, Account > Storage): under old_versions_stays. An agent is an AI agent that works on the person’s files.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Copies this device made for undoing an agent’s changes stay on it too."
+          }
+        }
+      }
+    },
+    "old_versions_stays_unknown" : {
+      "comment" : "Old versions of files (old_versions_title, Account > Storage): in the place of an error, where the button that deletes stays off, because something stays after the deletion that this version of the app has no text for.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This app can’t show everything that stays. Update it to delete here."
+          }
+        }
+      }
+    },
+    "old_versions_stop" : {
+      "comment" : "Old versions of files (old_versions_title, Account > Storage): the button on a deletion that waits. It asks old_versions_stop_title first.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stop it"
+          }
+        }
+      }
+    },
+    "old_versions_stop_line" : {
+      "comment" : "Old versions of files (old_versions_title, Account > Storage): under old_versions_stop_title.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Every old version it lists stays."
+          }
+        }
+      }
+    },
+    "old_versions_stop_title" : {
+      "comment" : "Old versions of files (old_versions_title, Account > Storage): the question after old_versions_stop.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stop this deletion?"
+          }
+        }
+      }
+    },
+    "old_versions_stop_yes" : {
+      "comment" : "Old versions of files (old_versions_title, Account > Storage): the button that answers old_versions_stop_title with yes.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stop the deletion"
+          }
+        }
+      }
+    },
+    "old_versions_title" : {
+      "comment" : "The title of a page, and its row on Account > Storage: the page where a person makes room by deleting versions of their files that newer ones replaced; the files stay as they are now.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Old versions of files"
+          }
+        }
+      }
+    },
+    "old_versions_total" : {
+      "comment" : "Old versions of files (old_versions_title, Account > Storage): the most room that old versions take, of a file, a folder or a place. {size} is a size such as 12 MB.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Up to %@"
+          }
+        }
+      }
+    },
+    "old_versions_type_name" : {
+      "comment" : "Old versions of files (old_versions_title, Account > Storage): the label of a field, before old versions are deleted. {name} is the name of the file or folder, as the person has to type it.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Type %@ to confirm"
+          }
+        }
+      }
+    },
+    "old_versions_type_word" : {
+      "comment" : "Old versions of files (old_versions_title, Account > Storage): the label of a second field, where the person chose old_versions_when_now. {word} is the English word now, in every language, as the person has to type it.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Type %@ to delete without waiting"
+          }
+        }
+      }
+    },
+    "old_versions_uncounted" : {
+      "comment" : "Old versions of files (old_versions_title, Account > Storage): above the list of files, where the old versions couldn’t be counted.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This history is too long to count here. You see the files as they are now, without sizes. Choose a file or a folder to check it."
+          }
+        }
+      }
+    },
+    "old_versions_unnamed" : {
+      "comment" : "Old versions of files (old_versions_title, Account > Storage): a place that keeps files, such as a Team’s notes, that nobody gave a name. {id} is the beginning of its number, as text.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Unnamed (%@)"
+          }
+        }
+      }
+    },
+    "old_versions_when" : {
+      "comment" : "Old versions of files (old_versions_title, Account > Storage): the title over the two choices old_versions_when_week and old_versions_when_now. Neither is chosen ahead.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "When"
+          }
+        }
+      }
+    },
+    "old_versions_when_now" : {
+      "comment" : "Old versions of files (old_versions_title, Account > Storage): a choice under old_versions_when.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Now. It can’t be stopped."
+          }
+        }
+      }
+    },
+    "old_versions_when_week" : {
+      "comment" : "Old versions of files (old_versions_title, Account > Storage): a choice under old_versions_when.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "In 7 days. You can stop it until then."
+          }
+        }
+      }
+    },
     "only_device_hosted" : {
       "comment" : "The page that sets up Burner, Bot and Storage on the first device of an account, in every app. Burner is a product's name, its email and password manager; Bot is a product's name, its coding agents. A warning, after Later, and on top of the Burner and Storage screens while the person has one device and no recovery code. A recovery code is 12 words to write down.",
       "localizations" : {
@@ -491754,6 +492761,105 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%@ 已沒有存取權限。"
+          }
+        }
+      }
+    },
+    "other_device_files_body" : {
+      "comment" : "Other devices, removing one that is lost or stolen, where files would no longer open: under other_device_files_title. The rows with how many follow. The device brought them in when its storage moved to our servers.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This device brought them in when its storage moved to us. If it was already lost or stolen then, nobody can open them any more, on any device. That can’t be undone."
+          }
+        }
+      }
+    },
+    "other_device_files_choose" : {
+      "comment" : "Other devices, removing one that is lost or stolen, where files would no longer open: the button back to the question when the person last had the device.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Choose another time"
+          }
+        }
+      }
+    },
+    "other_device_files_confirm" : {
+      "comment" : "Other devices, removing one that is lost or stolen, where files would no longer open: the button that removes the device all the same.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Remove it and lose these files"
+          }
+        }
+      }
+    },
+    "other_device_files_foreign" : {
+      "comment" : "Other devices, removing one that an alarm named, where files would no longer open: under the rows, in place of other_device_files_keep and its button. The device may have been let in by somebody else.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "If you didn’t add this device, these aren’t your files."
+          }
+        }
+      }
+    },
+    "other_device_files_keep" : {
+      "comment" : "Other devices, removing one that is lost or stolen, where files would no longer open: under the rows, before the button other_device_files_choose. {time} = a date and time, just after the move.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Did you still have it after the move? Then choose %@ or later, and all of them still open."
+          }
+        }
+      }
+    },
+    "other_device_files_other" : {
+      "comment" : "Other devices, removing one that is lost or stolen, where files would no longer open: a row, with how many stores of agents, programs and mail.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Agents, programs and mail"
+          }
+        }
+      }
+    },
+    "other_device_files_projects" : {
+      "comment" : "Other devices, removing one that is lost or stolen, where files would no longer open: a row, with how many projects.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Projects"
+          }
+        }
+      }
+    },
+    "other_device_files_title" : {
+      "comment" : "Other devices, removing one that is lost or stolen, where files would no longer open: the warning's title, above everything else the removal does.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "These files would no longer open"
+          }
+        }
+      }
+    },
+    "other_device_files_vaults" : {
+      "comment" : "Other devices, removing one that is lost or stolen, where files would no longer open: a row, with how many vaults of passwords.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vaults"
           }
         }
       }
@@ -721622,6 +722728,17 @@
         }
       }
     },
+    "team_audit_person_left" : {
+      "comment" : "Team, the audit log. What an event was, as the title of its row: a person left the Team by themselves.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Person left"
+          }
+        }
+      }
+    },
     "team_audit_person_removed" : {
       "comment" : "Team, the audit log. What an event was, as the title of its row.",
       "localizations" : {
@@ -727547,6 +728664,722 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "移除一部裝置"
+          }
+        }
+      }
+    },
+    "team_change_enclave_admit" : {
+      "comment" : "A change by the team’s admins that waits for another admin (TM7): its name in the list. A member started an enclave, a cloud computer that their agents work on, and in this team an Owner or admin has to let a member’s new devices in. Not the same as “Let a device in”: whoever reads this must see that it is a cloud computer.",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "السماح لحاسوب سحابي بالدخول"
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vpustit cloudový počítač"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Einen Cloud-Computer zulassen"
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Αποδοχή υπολογιστή στο cloud"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Let a cloud computer in"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Admitir un ordenador en la nube"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Admitir una computadora en la nube"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Admitir una computadora en la nube"
+          }
+        },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "راه دادن یک رایانهٔ ابری"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Admettre un ordinateur cloud"
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "הכנסת מחשב ענן"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "किसी क्लाउड कंप्यूटर को अंदर आने देना"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Izinkan komputer cloud masuk"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ammetti un computer nel cloud"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "クラウドコンピューターの参加"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "클라우드 컴퓨터 들이기"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Een cloudcomputer toelaten"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wpuszczenie komputera w chmurze"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Admitir um computador na nuvem"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Admitir um computador na nuvem"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Admitir um computador na nuvem"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Допуск облачного компьютера"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Släpp in en molndator"
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ให้คอมพิวเตอร์คลาวด์เข้ามา"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bir bulut bilgisayarı içeri alma"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Допуск хмарного комп’ютера"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cho một máy tính đám mây vào"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "让一台云端电脑加入"
+          }
+        },
+        "zh-HK" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "讓一部雲端電腦加入"
+          }
+        }
+      }
+    },
+    "team_change_enclave_admit_body" : {
+      "comment" : "A change by the team’s admins that waits for another admin (TM7), in the question before the signature, under the name of the person whose cloud computer it is. “It” is that cloud computer. It gets the same access to files, mail and other data as the person’s own devices, and none of the person’s rights to approve requests or to let in devices or people.",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "يعمل عليه وكلاء هذا الشخص. يمكنه قراءة وتغيير كل ما تستطيع أجهزة هذا الشخص قراءته وتغييره. ولا يمكنه الموافقة على أي شيء أو السماح لأي أحد بالدخول."
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pracují na něm agenti této osoby. Může číst a měnit všechno, co mohou číst a měnit vlastní zařízení této osoby. Nemůže nic schválit ani nikoho vpustit."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Agenten dieser Person arbeiten darauf. Er kann alles lesen und ändern, was die eigenen Geräte dieser Person lesen und ändern können. Er kann nichts genehmigen und niemanden zulassen."
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Σε αυτόν εργάζονται οι πράκτορες αυτού του ατόμου. Μπορεί να διαβάζει και να αλλάζει όλα όσα μπορούν και οι συσκευές του ίδιου του ατόμου. Δεν μπορεί να εγκρίνει τίποτα ούτε να αποδεχτεί κανέναν."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This person’s agents work on it. It can read and change everything that this person’s own devices can. It can’t approve anything or let anyone in."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Los agentes de esta persona trabajan en él. Puede leer y cambiar todo lo que pueden leer y cambiar los dispositivos de esta persona. No puede aprobar nada ni admitir a nadie."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Los agentes de esta persona trabajan en ella. Puede leer y cambiar todo lo que pueden leer y cambiar los dispositivos de esta persona. No puede aprobar nada ni admitir a nadie."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Los agentes de esta persona trabajan en ella. Puede leer y cambiar todo lo que pueden leer y cambiar los dispositivos de esta persona. No puede aprobar nada ni admitir a nadie."
+          }
+        },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "عامل‌های این شخص روی آن کار می‌کنند. می‌تواند هرچه را که دستگاه‌های خود این شخص می‌توانند بخوانند و تغییر دهند، بخواند و تغییر دهد. نمی‌تواند چیزی را تأیید کند یا کسی را راه دهد."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Les agents de cette personne y travaillent. Il peut lire et modifier tout ce que les appareils de cette personne peuvent lire et modifier. Il ne peut rien approuver ni admettre personne."
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "הסוכנים של האדם הזה עובדים עליו. הוא יכול לקרוא ולשנות את כל מה שהמכשירים של האדם הזה יכולים לקרוא ולשנות. הוא לא יכול לאשר שום דבר או להכניס אף אחד."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "इस पर इस व्यक्ति के एजेंट काम करते हैं। इस व्यक्ति के अपने डिवाइस जो कुछ पढ़ और बदल सकते हैं, यह भी वह सब पढ़ और बदल सकता है। यह कुछ भी मंज़ूर नहीं कर सकता और न ही किसी को अंदर आने दे सकता है।"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Agen milik orang ini bekerja di sana. Komputer ini dapat membaca dan mengubah semua yang dapat dibaca dan diubah oleh perangkat orang ini sendiri. Komputer ini tidak dapat menyetujui apa pun atau mengizinkan siapa pun masuk."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ci lavorano gli agenti di questa persona. Può leggere e modificare tutto ciò che possono leggere e modificare i dispositivi di questa persona. Non può approvare nulla né ammettere nessuno."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "この人のエージェントがこのコンピューターで作業します。この人自身のデバイスが読み取りや変更をできるものは、すべて読み取りも変更もできます。何かを承認したり、だれかを参加させたりすることはできません。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이 사람의 에이전트가 이 컴퓨터에서 작업합니다. 이 사람의 기기가 읽고 변경할 수 있는 것은 모두 읽고 변경할 수 있습니다. 무언가를 승인하거나 누군가를 들일 수는 없습니다."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "De agents van deze persoon werken erop. Hij kan alles lezen en wijzigen wat de eigen apparaten van deze persoon kunnen lezen en wijzigen. Hij kan niets goedkeuren en niemand toelaten."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pracują na nim agenci tej osoby. Może odczytywać i zmieniać wszystko, co mogą odczytywać i zmieniać własne urządzenia tej osoby. Nie może niczego zatwierdzić ani nikogo wpuścić."
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Os agentes desta pessoa trabalham nele. Pode ler e alterar tudo o que os dispositivos desta pessoa podem ler e alterar. Não pode aprovar nada nem admitir ninguém."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Os agentes desta pessoa trabalham nele. Ele pode ler e alterar tudo o que os dispositivos desta pessoa podem ler e alterar. Ele não pode aprovar nada nem admitir ninguém."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Os agentes desta pessoa trabalham nele. Pode ler e alterar tudo o que os dispositivos desta pessoa podem ler e alterar. Não pode aprovar nada nem admitir ninguém."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "На нём работают агенты этого человека. Он может читать и изменять всё, что могут читать и изменять собственные устройства этого человека. Он не может ничего одобрять и никого допускать."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Den här personens agenter arbetar på den. Den kan läsa och ändra allt som personens egna enheter kan läsa och ändra. Den kan inte godkänna något eller släppa in någon."
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "เอเจนต์ของบุคคลนี้ทำงานบนเครื่องนี้ เครื่องนี้อ่านและเปลี่ยนแปลงได้ทุกอย่างที่อุปกรณ์ของบุคคลนี้อ่านและเปลี่ยนแปลงได้ แต่อนุมัติสิ่งใดหรือให้ใครเข้ามาไม่ได้"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bu kişinin ajanları bu bilgisayarda çalışır. Bu kişinin kendi cihazlarının okuyup değiştirebildiği her şeyi okuyup değiştirebilir. Hiçbir şeyi onaylayamaz ve kimseyi içeri alamaz."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "На ньому працюють агенти цієї людини. Він може читати й змінювати все, що можуть читати й змінювати власні пристрої цієї людини. Він не може нічого схвалювати й нікого допускати."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Các tác nhân của người này làm việc trên máy đó. Máy có thể đọc và thay đổi mọi thứ mà thiết bị của chính người này có thể đọc và thay đổi. Máy không thể phê duyệt bất cứ điều gì hay cho ai vào."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "此人的智能体在这台电脑上工作。凡是此人自己的设备能读取和更改的内容，它都能读取和更改。它不能批准任何内容，也不能让任何人加入。"
+          }
+        },
+        "zh-HK" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "此人的智能體在這部電腦上工作。凡是此人自己的裝置能讀取和更改的內容，它都能讀取和更改。它不能批准任何內容，也不能讓任何人加入。"
+          }
+        }
+      }
+    },
+    "team_change_enclave_key" : {
+      "comment" : "A change by the team’s admins that waits for another admin (TM7), about a cloud computer: the label over 64 letters and digits, the fingerprint of that computer’s key. The person whose computer it is can compare them on their own device. “Its” is the cloud computer’s.",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "مفتاحه"
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jeho klíč"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sein Schlüssel"
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Το κλειδί του"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Its key"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Su clave"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Su clave"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Su clave"
+          }
+        },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "کلید آن"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sa clé"
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "המפתח שלו"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "इसकी कुंजी"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kuncinya"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La sua chiave"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "このコンピューターのキー"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이 컴퓨터의 키"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "De sleutel ervan"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jego klucz"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A chave dele"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A chave dele"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A chave dele"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Его ключ"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dess nyckel"
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "คีย์ของเครื่องนี้"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Anahtarı"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Його ключ"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Khóa của máy này"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "它的密钥"
+          }
+        },
+        "zh-HK" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "它的密鑰"
+          }
+        }
+      }
+    },
+    "team_change_enclave_until" : {
+      "comment" : "A change by the team’s admins that waits for another admin (TM7), about a cloud computer: the day and the time when its access ends by itself, once it is let in. Not the day when the waiting change is dropped, which “Ends by itself” says.",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "مسموح له بالدخول حتى %@"
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vpuštěn do %@"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zugelassen bis %@"
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Αποδεκτός έως %@"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Let in until %@"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Admitido hasta el %@"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Admitida hasta el %@"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Admitida hasta el %@"
+          }
+        },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "اجازهٔ ورود تا %@"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Admis jusqu’au %@"
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "מורשה להיכנס עד %@"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ तक अंदर रहने की अनुमति"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Diizinkan masuk hingga %@"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ammesso fino al %@"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@まで参加"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@까지 들임"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Toegelaten tot %@"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wpuszczony do %@"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Admitido até %@"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Admitido até %@"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Admitido até %@"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Допущен до %@"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Insläppt till %@"
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ให้เข้ามาได้ถึง %@"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "İçeride kalma sonu: %@"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Допущений до %@"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Được vào đến %@"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "加入有效期至 %@"
+          }
+        },
+        "zh-HK" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "加入有效期至 %@"
           }
         }
       }

@@ -135,7 +135,7 @@ enum NetworkSharesWords {
         case SdkSidecarNetworkShareActUse: return sidecarText("netshare_use")
         case SdkSidecarNetworkShareActEnd: return sidecarText("netshare_end")
         case SdkSidecarNetworkShareActWithdraw: return sidecarText("netshare_withdraw")
-        case SdkSidecarNetworkShareActRemove: return sidecarText("remove")
+        case SdkSidecarNetworkShareActRemove: return String(localized: "Remove")
         default: return nil
         }
     }

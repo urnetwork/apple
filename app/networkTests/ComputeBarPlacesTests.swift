@@ -25,26 +25,41 @@ struct ComputeBarPlacesTests {
         try String(contentsOf: appRoot.appendingPathComponent(path), encoding: .utf8)
     }
 
-    /// The Swift files of the app and the widgets that have `text` in their
-    /// code, comments aside.
-    private static func files(with text: String) throws -> Set<String> {
-        var found: Set<String> = []
+    /// The code of the app's and the widgets' Swift files by path, comments
+    /// aside, read once for all that is looked for.
+    private static let code: [String: String] = {
+        var code: [String: String] = [:]
         for folder in ["network", "widgets"] {
-            let root = appRoot.appendingPathComponent(folder)
-            let files = try #require(FileManager.default.enumerator(at: root, includingPropertiesForKeys: nil))
+            guard let files = FileManager.default.enumerator(
+                at: appRoot.appendingPathComponent(folder), includingPropertiesForKeys: nil
+            ) else { continue }
             for case let file as URL in files where file.pathExtension == "swift" {
-                let lines = try String(contentsOf: file, encoding: .utf8).split(separator: "\n")
-                if lines.contains(where: { line in
-                    let code = line.trimmingCharacters(in: .whitespaces)
-                    return !code.hasPrefix("//") && !code.hasPrefix("*")
-                        && code.range(of: "(?<![A-Za-z])" + NSRegularExpression.escapedPattern(for: text),
-                                      options: .regularExpression) != nil
-                }) {
-                    found.insert(String(file.path.dropFirst(appRoot.path.count + 1)))
-                }
+                let source = (try? String(contentsOf: file, encoding: .utf8)) ?? ""
+                code[String(file.path.dropFirst(appRoot.path.count + 1))] = source.split(separator: "\n")
+                    .filter { line in
+                        let start = line.drop(while: \.isWhitespace)
+                        return !start.hasPrefix("//") && !start.hasPrefix("*")
+                    }
+                    .joined(separator: "\n")
             }
         }
-        return found
+        return code
+    }()
+
+    /// The files that have `text` in their code, as a name of its own and not
+    /// as the end of a longer one.
+    private static func files(with text: String) throws -> Set<String> {
+        try #require(!code.isEmpty, "the sources weren't found under \(appRoot.path)")
+        return Set(code.filter { _, code in
+            var rest = code[...]
+            while let found = rest.range(of: text) {
+                if found.lowerBound == code.startIndex || !code[code.index(before: found.lowerBound)].isLetter {
+                    return true
+                }
+                rest = rest[found.upperBound...]
+            }
+            return false
+        }.keys)
     }
 
     /// A new page with the transfer bar has the compute bar by itself, and

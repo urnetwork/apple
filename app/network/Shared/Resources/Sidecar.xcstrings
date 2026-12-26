@@ -493324,6 +493324,29 @@
         }
       }
     },
+    "old_versions_unsent" : {
+      "comment" : "Old versions of files (old_versions_title, Account > Storage): before the person agrees, under what goes: these changes exist on this device alone, and they are deleted with the old versions. {count} is their number.",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+            "one" : {
+              "stringUnit" : {
+                "state" : "translated",
+                "value" : "%lld change to a deleted file that was made on this device and never got into your storage goes too. No other device has it."
+              }
+            },
+            "other" : {
+              "stringUnit" : {
+                "state" : "translated",
+                "value" : "%lld changes to deleted files that were made on this device and never got into your storage go too. No other device has them."
+              }
+            }
+            }
+          }
+        }
+      }
+    },
     "old_versions_when" : {
       "comment" : "Old versions of files (old_versions_title, Account > Storage): the title over the two choices old_versions_when_week and old_versions_when_now. Neither is chosen ahead.",
       "localizations" : {
@@ -649971,6 +649994,28 @@
         }
       }
     },
+    "storage_apart_keeps_own" : {
+      "comment" : "Account > Storage, under where the network’s data lives: this device had a storage of its own before its network had one, and nothing is lost. There is nothing to press.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This device keeps its own storage. Its files can’t move to your network’s storage yet, so your other devices don’t show them."
+          }
+        }
+      }
+    },
+    "storage_apart_outside" : {
+      "comment" : "Account > Storage, under where the network’s data lives: the network’s storage is on another device, which this one can’t join yet. Nothing is lost, and there is nothing to press.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This device keeps its own storage. It can’t join your network’s storage yet, so your other devices don’t show what you save here."
+          }
+        }
+      }
+    },
     "storage_aside_delete_body" : {
       "comment" : "Under \"Delete this storage for good?\". The storage is this device's own, from before its person went back to an older one. {date} is a day.",
       "localizations" : {
@@ -658026,6 +658071,17 @@
         }
       }
     },
+    "storage_import_erased" : {
+      "comment" : "Account > Storage, before a person brings an export of the network’s storage back, where its date isn’t known: things that were erased after it was made are in it, so they are there again.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "What was erased since the export was made comes back."
+          }
+        }
+      }
+    },
     "storage_included" : {
       "comment" : "On the Storage page: what is stored with URnetwork, and what the plan includes, such as 3.2 GB of 10 GB.",
       "localizations" : {
@@ -658380,6 +658436,28 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "儲存索引器"
+          }
+        }
+      }
+    },
+    "storage_keep_offline" : {
+      "comment" : "Account > Storage, a switch on a git repository: what this device has opened of it stays on this device.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Keep offline"
+          }
+        }
+      }
+    },
+    "storage_keep_offline_note" : {
+      "comment" : "Account > Storage, under storage_keep_offline.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "What you open from it stays on this device, so it opens while the device that holds your storage is away. Nothing is downloaded ahead."
           }
         }
       }
@@ -684729,6 +684807,61 @@
         }
       }
     },
+    "storage_not_open_disk_full" : {
+      "comment" : "Account > Storage, where the person’s storage is on this device and isn’t open: why. It is tried again by itself, and there is nothing to press.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your storage can’t open: this device has no room left. Make some room."
+          }
+        }
+      }
+    },
+    "storage_not_open_failed" : {
+      "comment" : "Account > Storage, where the person’s storage is on this device and isn’t open: why. It is tried again by itself, and there is nothing to press.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your storage couldn’t be opened on this device. We keep trying."
+          }
+        }
+      }
+    },
+    "storage_not_open_held" : {
+      "comment" : "Account > Storage, where the person’s storage is on this device and isn’t open: why. It is tried again by itself, and there is nothing to press.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Another program on this device has your storage open. Close it, then start this app again."
+          }
+        }
+      }
+    },
+    "storage_not_open_unreachable" : {
+      "comment" : "Account > Storage, where the person’s storage is on this device and isn’t open: why. It is tried again by itself, and there is nothing to press.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your storage stopped right after it opened. We try it again soon."
+          }
+        }
+      }
+    },
+    "storage_not_open_unsupported" : {
+      "comment" : "Account > Storage, where the person’s storage is on this device and isn’t open: why. It is tried again by itself, and there is nothing to press.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This device can’t keep your storage."
+          }
+        }
+      }
+    },
     "storage_old_delete_body" : {
       "comment" : "Under \"Delete this storage for good?\". The storage is what this same device kept before it lost its keys and started over.",
       "localizations" : {
@@ -692931,6 +693064,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "輸入你的 12 個單字"
+          }
+        }
+      }
+    },
+    "storage_restore_erased" : {
+      "comment" : "Restore from an export (Account > Storage), before the person confirms, right after storage_restore_made: things that were erased after the export was made are in it, so they are there again.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "What was erased since then comes back."
           }
         }
       }
@@ -856533,6 +856677,535 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "URnetwork 無法在此電腦上要求解鎖，因此無法在此處顯示。"
+          }
+        }
+      }
+    },
+    "unsent_compare" : {
+      "comment" : "Changes that aren’t in your storage (unsent_title, Account > Storage): a button on a file, which shows the text of its versions, one above the other.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Show what they say"
+          }
+        }
+      }
+    },
+    "unsent_delete_line" : {
+      "comment" : "Changes that aren’t in your storage (unsent_title, Account > Storage): under unsent_delete_title.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "It is only on this device and can’t be brought back."
+          }
+        }
+      }
+    },
+    "unsent_delete_title" : {
+      "comment" : "Changes that aren’t in your storage (unsent_title, Account > Storage): the question after delete, on a change that the storage refused.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Delete your version?"
+          }
+        }
+      }
+    },
+    "unsent_done_copy" : {
+      "comment" : "Changes that aren’t in your storage (unsent_title, Account > Storage): after bot_file_copy (Save mine as a copy). {name} is the new file’s name.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your version is now beside it, as %@."
+          }
+        }
+      }
+    },
+    "unsent_done_waits" : {
+      "comment" : "Changes that aren’t in your storage (unsent_title, Account > Storage): after a choice, where that device went away again.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your choice is sent once the device that holds your storage is back."
+          }
+        }
+      }
+    },
+    "unsent_error_failed" : {
+      "comment" : "Changes that aren’t in your storage (unsent_title, Account > Storage): what the person chose for a file didn’t work.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "That didn’t work. What you wrote is still here."
+          }
+        }
+      }
+    },
+    "unsent_error_folder" : {
+      "comment" : "Changes that aren’t in your storage (unsent_title, Account > Storage): unsent_save_both or unsent_save_one didn’t work.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "That folder isn’t there, or nothing can be saved in it."
+          }
+        }
+      }
+    },
+    "unsent_error_holder_offline" : {
+      "comment" : "Changes that aren’t in your storage (unsent_title, Account > Storage): what the person chose for a file didn’t work.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The device that holds your storage is offline. Nothing changed."
+          }
+        }
+      }
+    },
+    "unsent_error_moved" : {
+      "comment" : "Changes that aren’t in your storage (unsent_title, Account > Storage): what the person chose for a file didn’t work.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The file changed again. Look at both versions once more."
+          }
+        }
+      }
+    },
+    "unsent_error_unsure" : {
+      "comment" : "Changes that aren’t in your storage (unsent_title, Account > Storage): the answer to what the person chose was lost.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "We don’t know whether that worked. This list shows what is left."
+          }
+        }
+      }
+    },
+    "unsent_error_waits" : {
+      "comment" : "Changes that aren’t in your storage (unsent_title, Account > Storage): what the person chose for a file didn’t work.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A newer change of this file still waits to be sent. Choose once it is."
+          }
+        }
+      }
+    },
+    "unsent_forget" : {
+      "comment" : "Changes that aren’t in your storage (unsent_title, Account > Storage): the button in the place of delete, where the change made here was that a file was deleted and the storage refused it. The file stays.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Forget it"
+          }
+        }
+      }
+    },
+    "unsent_here" : {
+      "comment" : "Changes that aren’t in your storage (unsent_title, Account > Storage): the version of a file that was written on this device. {date} is a date with a time, {size} a size such as 12 KB.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This device, %1$@, %2$@"
+          }
+        }
+      }
+    },
+    "unsent_here_agent" : {
+      "comment" : "Changes that aren’t in your storage (unsent_title, Account > Storage): as unsent_here, where an AI agent that works for the person wrote it.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "An agent on this device, %1$@, %2$@"
+          }
+        }
+      }
+    },
+    "unsent_here_deleted" : {
+      "comment" : "Changes that aren’t in your storage (unsent_title, Account > Storage): the change made on this device was that the file was deleted. {date} is a date with a time.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deleted on this device, %@"
+          }
+        }
+      }
+    },
+    "unsent_here_deleted_agent" : {
+      "comment" : "Changes that aren’t in your storage (unsent_title, Account > Storage): as unsent_here_deleted, where an AI agent that works for the person did it.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deleted by an agent on this device, %@"
+          }
+        }
+      }
+    },
+    "unsent_intro" : {
+      "comment" : "Changes that aren’t in your storage (unsent_title, Account > Storage), at the top of the page.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "You made these while the device that holds your storage was away. What you wrote is only on this device, and stays until you decide."
+          }
+        }
+      }
+    },
+    "unsent_keep_back" : {
+      "comment" : "Changes that aren’t in your storage (unsent_title, Account > Storage): the button in the place of bot_file_keep (Keep mine), where the file was deleted on another device.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Put the file back"
+          }
+        }
+      }
+    },
+    "unsent_keep_deleted" : {
+      "comment" : "Changes that aren’t in your storage (unsent_title, Account > Storage): the button in the place of bot_file_keep (Keep mine), where the change made here was that the file was deleted.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Delete the file"
+          }
+        }
+      }
+    },
+    "unsent_keep_deleted_title" : {
+      "comment" : "Changes that aren’t in your storage (unsent_title, Account > Storage): the question after unsent_keep_deleted.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Delete the file?"
+          }
+        }
+      }
+    },
+    "unsent_keep_line" : {
+      "comment" : "Changes that aren’t in your storage (unsent_title, Account > Storage): under unsent_keep_title or unsent_keep_deleted_title.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The other version stays among the file’s old versions."
+          }
+        }
+      }
+    },
+    "unsent_keep_line_none" : {
+      "comment" : "Changes that aren’t in your storage (unsent_title, Account > Storage): in the place of unsent_keep_line, for a file whose old versions aren’t kept.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This file keeps no old versions, so the other version can’t be brought back."
+          }
+        }
+      }
+    },
+    "unsent_keep_title" : {
+      "comment" : "Changes that aren’t in your storage (unsent_title, Account > Storage): the question after bot_file_keep (Keep mine) or unsent_keep_back.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Keep your version?"
+          }
+        }
+      }
+    },
+    "unsent_none" : {
+      "comment" : "Changes that aren’t in your storage (unsent_title, Account > Storage): the list is empty.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "There’s nothing to decide."
+          }
+        }
+      }
+    },
+    "unsent_reason_changed" : {
+      "comment" : "Changes that aren’t in your storage (unsent_title, Account > Storage): why the change isn’t in the storage, under the file’s name.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This file changed on another device too."
+          }
+        }
+      }
+    },
+    "unsent_reason_failed" : {
+      "comment" : "Changes that aren’t in your storage (unsent_title, Account > Storage): why the change isn’t in the storage, under the file’s name.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "It couldn’t be sent, after several tries."
+          }
+        }
+      }
+    },
+    "unsent_reason_no_room" : {
+      "comment" : "Changes that aren’t in your storage (unsent_title, Account > Storage): why the change isn’t in the storage, under the file’s name.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The storage had no room for it."
+          }
+        }
+      }
+    },
+    "unsent_reason_not_allowed" : {
+      "comment" : "Changes that aren’t in your storage (unsent_title, Account > Storage): why the change isn’t in the storage, under the file’s name. A share ended, or a rule changed.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "You can’t save there any more."
+          }
+        }
+      }
+    },
+    "unsent_reason_not_storable" : {
+      "comment" : "Changes that aren’t in your storage (unsent_title, Account > Storage): why the change isn’t in the storage, under the file’s name.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The storage can’t hold a file with this name in this place."
+          }
+        }
+      }
+    },
+    "unsent_reason_refused" : {
+      "comment" : "Changes that aren’t in your storage (unsent_title, Account > Storage): why the change isn’t in the storage, under the file’s name. For any other reason.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The storage didn’t take it."
+          }
+        }
+      }
+    },
+    "unsent_reason_repository_gone" : {
+      "comment" : "Changes that aren’t in your storage (unsent_title, Account > Storage): why the change isn’t in the storage, under the file’s name. A repository is a git repository.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Its repository was deleted, or isn’t shared with you any more."
+          }
+        }
+      }
+    },
+    "unsent_row" : {
+      "comment" : "A row on Account > Storage, which opens unsent_title. It shows only while there are such changes.",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+            "one" : {
+              "stringUnit" : {
+                "state" : "translated",
+                "value" : "%lld change made here isn’t in your storage"
+              }
+            },
+            "other" : {
+              "stringUnit" : {
+                "state" : "translated",
+                "value" : "%lld changes made here aren’t in your storage"
+              }
+            }
+            }
+          }
+        }
+      }
+    },
+    "unsent_save_both" : {
+      "comment" : "Changes that aren’t in your storage (unsent_title, Account > Storage): a button, which writes both versions of a file into a folder that the person picks. Nothing changes in the storage.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Save both as files"
+          }
+        }
+      }
+    },
+    "unsent_save_one" : {
+      "comment" : "Changes that aren’t in your storage (unsent_title, Account > Storage): a button, which writes the version of this device into a folder that the person picks. Nothing changes in the storage.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Save as a file"
+          }
+        }
+      }
+    },
+    "unsent_saved" : {
+      "comment" : "Changes that aren’t in your storage (unsent_title, Account > Storage): after unsent_save_both or unsent_save_one. {folder} is the folder’s name.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Saved in %@"
+          }
+        }
+      }
+    },
+    "unsent_take_kept" : {
+      "comment" : "Changes that aren’t in your storage (unsent_title, Account > Storage): the button in the place of bot_file_take (Take theirs), where the change made here was that the file was deleted.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Keep the file"
+          }
+        }
+      }
+    },
+    "unsent_take_line" : {
+      "comment" : "Changes that aren’t in your storage (unsent_title, Account > Storage): under unsent_take_title.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your version is only on this device and can’t be brought back."
+          }
+        }
+      }
+    },
+    "unsent_take_title" : {
+      "comment" : "Changes that aren’t in your storage (unsent_title, Account > Storage): the question after bot_file_take (Take theirs).",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Take the other version?"
+          }
+        }
+      }
+    },
+    "unsent_take_unseen" : {
+      "comment" : "Changes that aren’t in your storage (unsent_title, Account > Storage): under unsent_take_title too, where the version in the storage couldn’t be read.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "You haven’t seen the other version: it can’t be read now."
+          }
+        }
+      }
+    },
+    "unsent_text_failed" : {
+      "comment" : "Changes that aren’t in your storage (unsent_title, Account > Storage): in the place of a version’s text.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This version couldn’t be read."
+          }
+        }
+      }
+    },
+    "unsent_text_other" : {
+      "comment" : "Changes that aren’t in your storage (unsent_title, Account > Storage): in the place of a version’s text, where it is no text or a long one.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This version can’t be shown here."
+          }
+        }
+      }
+    },
+    "unsent_there" : {
+      "comment" : "Changes that aren’t in your storage (unsent_title, Account > Storage): the version of a file that is in the storage. {device} is the name of the device that wrote it, or bot_sessions_another_device (Another device), {date} a date with a time.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@, %2$@"
+          }
+        }
+      }
+    },
+    "unsent_there_deleted" : {
+      "comment" : "Changes that aren’t in your storage (unsent_title, Account > Storage): in the storage the file was deleted. {device} is the name of the device that did it, {date} a date with a time.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deleted on %1$@, %2$@"
+          }
+        }
+      }
+    },
+    "unsent_there_deleted_unnamed" : {
+      "comment" : "Changes that aren’t in your storage (unsent_title, Account > Storage): as unsent_there_deleted, where the device has no name here.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deleted on another device, %@"
+          }
+        }
+      }
+    },
+    "unsent_there_offline" : {
+      "comment" : "Changes that aren’t in your storage (unsent_title, Account > Storage): in the place of the version in the storage.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The other version is on a device that is offline now."
+          }
+        }
+      }
+    },
+    "unsent_there_unread" : {
+      "comment" : "Changes that aren’t in your storage (unsent_title, Account > Storage): in the place of the version in the storage.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The other version can’t be read now."
+          }
+        }
+      }
+    },
+    "unsent_title" : {
+      "comment" : "The title of a page, opened from Account > Storage. While the device that holds the person’s storage was away they changed files on this device, and the storage couldn’t take those changes later: the file had changed on another device too, or the storage refused it. They stay on this device until the person decides.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Changes that aren’t in your storage"
           }
         }
       }

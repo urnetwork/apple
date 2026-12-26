@@ -27,7 +27,9 @@ import (
 //   - the sidecar's keychain store is made in one place, which hands it to the
 //     sdk: its calls block, and the sdk makes them off the main actor;
 //   - what a page does once a value changed, without the new value, reads the
-//     view that has the change.
+//     view that has the change;
+//   - the Mac's menu reads the Sidecar that the app itself runs, so it is whole
+//     on a Mac that has no ur.
 //
 // Run: GOWORK=off go test -count=1 -v test-sidecar-foundation_test.go
 // Without -v a test that had nothing beside it to compare with looks like one that passed.
@@ -420,5 +422,36 @@ func TestSidecarPagesReadTheViewThatHasTheChange(t *testing.T) {
 		for _, found := range old.FindAllString(source, -1) {
 			t.Errorf("%s: %s: kitOnChange runs the closure of the view that has the change", path, found)
 		}
+	}
+}
+
+// The Mac's menu shows the network's ports, the programs and what is left open from the Sidecar that the app runs
+// itself. ur's daemon isn't asked, whether it is there or not: a Mac without ur would show none of them, and one with
+// both would show the other's.
+func TestMacMenuReadsTheAppsOwnSidecar(t *testing.T) {
+	const store = "app/network/Shared/ViewModels/NetworkMenuStore.swift"
+	sources := sidecarFoundationSources(t)
+	if !regexp.MustCompile(`openNetworkMenuViewController\(\s*with: `).MatchString(sources[store]) {
+		t.Errorf("%s doesn't open the menu with the app's own Sidecar", store)
+	}
+	// both places that follow the sign-in hand over the Sidecar that is open for it
+	const app = "app/network/NetworkApp.swift"
+	follows := regexp.MustCompile(`networkMenuStore\.follow\(\s*api: [^)]*\)`).FindAllString(sources[app], -1)
+	if len(follows) == 0 {
+		t.Errorf("%s doesn't tell the menu of a sign-in", app)
+	}
+	for _, follow := range follows {
+		if !regexp.MustCompile(`ready: (sidecarShell\.host\.)?ready\)`).MatchString(follow) {
+			t.Errorf("%s: the menu isn't given the app's Sidecar: %s", app, follow)
+		}
+	}
+	for path, source := range sources {
+		if strings.Contains(source, "openNetworkMenuViewController(withDaemon") {
+			t.Errorf("%s: the menu asks ur's daemon", path)
+		}
+	}
+	menu := sidecarFoundationBeside(t, "sdk/sidecar_network_menu_programs.go")
+	if !strings.Contains(menu, "func (self *Api) OpenNetworkMenuViewControllerWithSidecar(") {
+		t.Error("the sdk beside this repository opens no menu with a Sidecar")
 	}
 }

@@ -135,7 +135,7 @@ struct FileLinkMakeSheet: View {
                     secret: controller?.madeLink() ?? ""
                 )
                 KitButton(
-                    action: KitAction(label: sidecarText("vless_copy_link"), isEnabled: controller != nil, run: copy),
+                    action: KitAction(label: String(localized: "Copy link"), isEnabled: controller != nil, run: copy),
                     isFullWidth: true
                 )
                 KitButton(action: KitAction(label: String(localized: "Done"), run: onClose), isFullWidth: true)

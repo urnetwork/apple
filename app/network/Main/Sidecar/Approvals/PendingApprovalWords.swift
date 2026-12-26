@@ -265,6 +265,7 @@ enum PendingApprovalWords {
             return PresenceWords.text(presenceId) ?? sidecarText("settings_approvals_presence")
         case SdkSidecarApprovalsOutcomeUnlock: return UnlockWords.outcome(unlockId)
         case SdkSidecarApprovalsOutcomeNotHere: return sidecarText("approval_outcome_not_here")
+        case SdkSidecarApprovalsOutcomeEnded: return sidecarText("approval_outcome_ended")
         // the removal's own page says it
         case SdkSidecarApprovalsOutcomeLosesFiles: return nil
         case SdkSidecarApprovalsOutcomeUnknown: return sidecarText("approval_outcome_unknown")

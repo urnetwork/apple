@@ -32,6 +32,10 @@ struct BotApprovalCard: View {
                     ApprovalRequest(approval: request)
                 }
             } acts: {
+                if approval.request?.isRetired == true {
+                    KitNote(text: sidecarText("approval_retired"), tone: .caution)
+                        .padding(.horizontal, -KitSpace.edge)
+                }
                 if let request = approval.request, !(request.reasons + request.instead).isEmpty {
                     // the margin that they bring is the card's already
                     VStack(alignment: .leading, spacing: KitSpace.s) {
@@ -102,13 +106,24 @@ struct BotApprovalCard: View {
         case SdkSidecarApprovalsOutcomeRefused:
             return approval.outcomeText.isEmpty ? sidecarText("something_went_wrong") : approval.outcomeText
         default:
-            return sidecarText("settings_approvals_recorded")
+            return BotApprovalWords.outcome(approval.outcomeId)
         }
     }
 }
 
 /// Where an approval that this device may not decide can be.
 enum BotApprovalWords {
+    /// What came of a decision that this device made. Only one that was recorded
+    /// says so: of an outcome that this build doesn't know, nobody can.
+    static func outcome(_ id: String) -> String {
+        switch id {
+        case SdkSidecarApprovalsOutcomeDone: return sidecarText("settings_approvals_recorded")
+        case SdkSidecarApprovalsOutcomeCosign: return sidecarText("approval_outcome_cosign")
+        case SdkSidecarApprovalsOutcomeEnded: return sidecarText("approval_outcome_ended")
+        default: return sidecarText("approval_outcome_unknown")
+        }
+    }
+
     /// With why this device can't sign the answer, an SdkSidecarPresenceKey*.
     /// That says to use another device, so that one is named only where it is
     /// known.

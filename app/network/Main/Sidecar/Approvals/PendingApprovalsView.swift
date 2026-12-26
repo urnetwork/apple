@@ -55,6 +55,7 @@ private struct PendingApprovalsList: View {
                     PendingApprovalWords.subject(row.subject),
                     row.deviceName,
                     row.at.map { sidecarWhen($0) },
+                    row.isRetired ? sidecarText("approval_retired") : nil,
                     row.isRefused ? sidecarText("approval_refused_here") : nil,
                 ]),
                 end: .go(),
@@ -187,6 +188,9 @@ private struct PendingApprovalPage: View {
             request: AnyHashable(approval.asked)
         ) {
             VStack(alignment: .leading, spacing: KitSpace.s) {
+                if approval.isRetired {
+                    KitNote(text: sidecarText("approval_retired"), tone: .caution)
+                }
                 if approval.offersApprove {
                     PendingApprovalWarnings(warnings: PendingApprovalWords.warnings(approval))
                 }

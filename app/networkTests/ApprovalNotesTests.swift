@@ -162,6 +162,35 @@ struct ApprovalNotesTests {
         #expect(words(["Studio"], "") == BotApprovalWords.elsewhere(["Studio"], hasMore: false))
     }
 
+    // MARK: a request that nobody waits for any more
+
+    /// It is marked, and stays the same request with the same decisions.
+    @Test func aRetiredRequestIsMarkedAndKeepsItsDecisions() {
+        let detail = SdkSidecarApprovalDetail()
+        detail.offersApprove = true
+        detail.canApprove = true
+        detail.canDeny = true
+        let waiting = PendingApproval(detail)
+        detail.retired = true
+        let retired = PendingApproval(detail)
+        #expect(!waiting.isRetired)
+        #expect(retired.isRetired)
+        #expect(retired.canApprove && retired.canDeny)
+        #expect(retired.asked == waiting.asked)
+        #expect(sidecarText("approval_retired") != "approval_retired")
+    }
+
+    /// Nothing was done, so neither page may say that it was recorded.
+    @Test func anApprovalOfItSaysThatNothingWasDone() {
+        let ended = sidecarText("approval_outcome_ended")
+        #expect(PendingApprovalWords.outcome(id: SdkSidecarApprovalsOutcomeEnded, text: "") == ended)
+        #expect(BotApprovalWords.outcome(SdkSidecarApprovalsOutcomeEnded) == ended)
+        #expect(BotApprovalWords.outcome(SdkSidecarApprovalsOutcomeDone) == sidecarText("settings_approvals_recorded"))
+        for id in [SdkSidecarApprovalsOutcomeCosign, SdkSidecarApprovalsOutcomeLosesFiles, "a newer outcome"] {
+            #expect(BotApprovalWords.outcome(id) != sidecarText("settings_approvals_recorded"))
+        }
+    }
+
     @Test func aCheckThatDidNotPassSaysWhy() {
         func words(_ presenceId: String) -> String? {
             PendingApprovalWords.outcome(id: SdkSidecarApprovalsOutcomePresence, text: "", presenceId: presenceId)

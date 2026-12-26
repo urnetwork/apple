@@ -22,6 +22,8 @@ struct PendingApprovalsScreen: SidecarScreenValue {
         /// this device takes no approval of it: it refuses it, or another of
         /// the person's devices decides it
         let isRefused: Bool
+        /// nobody waits for the answer any more
+        var isRetired = false
     }
 
     var version: Int64 = 0
@@ -119,6 +121,9 @@ struct PendingApproval {
     let canApprove: Bool
     let canDeny: Bool
     let canRevoke: Bool
+    /// The run that asked has ended, so an approval would do nothing. The
+    /// request stays the same one.
+    var isRetired = false
 
     /// All that it asks, without what the person sets on it: while this is the
     /// same it is the same request. What the device says of itself is no part
@@ -182,7 +187,8 @@ final class PendingApprovalsController: SidecarScreenController {
                         deviceName: $0.deviceName,
                         subject: $0.subject,
                         at: sidecarDate(millis: $0.atMillis),
-                        isRefused: $0.refused || !$0.elsewhereId.isEmpty
+                        isRefused: $0.refused || !$0.elsewhereId.isEmpty,
+                        isRetired: $0.retired
                     )
                 }
             }
@@ -281,6 +287,7 @@ extension PendingApproval {
         canApprove = detail.canApprove && reasons.isEmpty
         canDeny = detail.canDeny
         canRevoke = detail.canRevoke
+        isRetired = detail.retired
     }
 
     /// What a run asks, as its transcript has it: shown, never decided from

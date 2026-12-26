@@ -11,13 +11,7 @@ import URnetworkSdk
 
 struct TeamSignInScreen: SidecarScreenValue {
     /// the new token, or the client's secret that was typed
-    var holdsOnceGiven: Bool { sync?.secret != nil || form?.hasSecret == true }
-
-    struct Provider: Identifiable {
-        let id: String
-        let issuer: String
-        let clientId: String
-    }
+    var holdsOnceGiven: Bool { sync?.secret != nil || form?.hasSecret == true || change?.hasSecret == true }
 
     struct Form: Identifiable {
         let id: Int64
@@ -58,9 +52,19 @@ struct TeamSignInScreen: SidecarScreenValue {
 
     var version: Int64 = 0
     var shown = KitShown.loading
-    var providers: [Provider] = []
+    var providers: [TeamProvider] = []
     /// nil where it isn't known, which is never told as no
     var isRequired: Bool?
+    /// For how many days a sign-in through the provider gives access, nil where
+    /// the page doesn't say it: it isn't known, or the directory sync ends an
+    /// access at once.
+    var accessDays: Int64?
+    /// Whose access ended with a provider that the Team removed since. An empty
+    /// one is no word on whether everybody is back.
+    var late: [TeamLatePerson] = []
+    var hasMoreLate = false
+    /// why this person can't let anybody in, "" where they can
+    var lateReasonId = ""
     /// nil where it isn't known
     var isSyncOn: Bool?
     var syncUrl = ""
@@ -68,6 +72,7 @@ struct TeamSignInScreen: SidecarScreenValue {
     var changeReasonId = ""
     var form: Form?
     var sync: SyncChange?
+    var change: TeamProviderChange?
 }
 
 final class TeamSignInController: SidecarScreenController {
@@ -92,10 +97,12 @@ final class TeamSignInController: SidecarScreenController {
         var next = TeamSignInScreen()
         next.version = snapshot.version
         next.shown = KitShown(snapshot.read)
-        next.providers = sidecarValues(snapshot.providers?.len(), { snapshot.providers?.get($0) }) {
-            .init(id: $0.id_, issuer: $0.issuer, clientId: $0.clientId)
-        }
+        next.providers = TeamProvider.all(snapshot.providers)
         next.isRequired = snapshot.requiredKnown ? snapshot.required : nil
+        next.accessDays = snapshot.tellsDays ? snapshot.accessDays : nil
+        next.late = TeamLatePerson.all(snapshot.late)
+        next.hasMoreLate = snapshot.hasMoreLate
+        next.lateReasonId = snapshot.lateReasonId
         next.isSyncOn = snapshot.syncKnown ? snapshot.syncOn : nil
         next.syncUrl = snapshot.syncUrl
         next.changeReasonId = snapshot.changeReasonId
@@ -126,6 +133,7 @@ final class TeamSignInController: SidecarScreenController {
                 refusal: TeamRefusal(id: $0.errorId, message: $0.errorMessage)
             )
         }
+        next.change = snapshot.change.map { TeamProviderChange($0) }
         return next
     }
 
@@ -148,6 +156,18 @@ final class TeamSignInController: SidecarScreenController {
     func askTurnOff() { signIn.openTurnOff() }
     func confirm(_ sync: TeamSignInScreen.SyncChange) { signIn.confirmSync(sync.id) }
     func close(_ sync: TeamSignInScreen.SyncChange) { signIn.closeSync(sync.id) }
+
+    func askRenew(_ provider: TeamProvider) { signIn.openRenew(provider.id) }
+    func askRemove(_ provider: TeamProvider) { signIn.openRemove(provider.id) }
+    func askRequire(_ isRequired: Bool) { signIn.openRequire(isRequired) }
+    func choose(_ person: TeamLatePerson, isChosen: Bool) { signIn.chooseLate(person.id, chosen: isChosen) }
+    func askLetInChosen() { signIn.openReadmitChosen() }
+    func askLetInAll() { signIn.openReadmitAll() }
+    func set(_ change: TeamProviderChange, clientSecret: String) {
+        signIn.setNewSecret(change.id, clientSecret: clientSecret)
+    }
+    func confirm(_ change: TeamProviderChange) { signIn.confirmChange(change.id) }
+    func close(_ change: TeamProviderChange) { signIn.closeChange(change.id) }
 }
 
 /// The controller's listener, on an sdk thread.

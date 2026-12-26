@@ -17,7 +17,7 @@ struct TeamSignInView: View {
     }
 }
 
-private struct TeamSignInPage: View {
+struct TeamSignInPage: View {
     let screen: TeamSignInScreen
     let controller: TeamSignInController?
 
@@ -28,6 +28,7 @@ private struct TeamSignInPage: View {
                 onRetry: { controller?.refresh() }
             ) {
                 providers
+                late
                 if let isSyncOn = screen.isSyncOn {
                     sync(isOn: isSyncOn)
                 }
@@ -48,14 +49,35 @@ private struct TeamSignInPage: View {
         .sidecarSheet(screen.sync, id: { "\($0.id)" }, onClose: { screen.sync.map { controller?.close($0) } }) { sync in
             TeamSyncSheet(sync: sync, controller: controller)
         }
+        .sidecarSheet(shownChange, id: { "\($0.id)" }, onClose: { shownChange.map { controller?.close($0) } }) { change in
+            TeamProviderChangeSheet(
+                change: change,
+                setSecret: { controller?.set(change, clientSecret: $0) },
+                confirm: { controller?.confirm(change) },
+                close: { controller?.close(change) }
+            )
+        }
+        .kitOnChange(of: screen.change?.stateId ?? "") { _ in
+            // the switch shows it, so there is nothing to read first
+            if let change = screen.change, change.stateId == SdkSidecarTeamStepDone, change.done == nil {
+                controller?.close(change)
+            }
+        }
     }
+
+    /// The change that has something to ask or to say.
+    private var shownChange: TeamProviderChange? {
+        screen.change.flatMap { $0.stateId == SdkSidecarTeamStepDone && $0.done == nil ? nil : $0 }
+    }
+
+    private var canChange: Bool { screen.changeReasonId.isEmpty && controller != nil }
 
     private var canConnect: Bool {
         screen.shown.body == .content && screen.providers.isEmpty && screen.changeReasonId != SdkSidecarTeamNotRole
     }
 
     private var providers: some View {
-        KitSection(note: sidecarText("team_provider_note")) {
+        KitSection(note: Self.note(screen)) {
             KitGroup {
                 if screen.providers.isEmpty {
                     KitRow(title: sidecarText("team_provider_none"))
@@ -63,15 +85,95 @@ private struct TeamSignInPage: View {
                 ForEach(screen.providers) { provider in
                     KitRow(
                         title: sidecarAddress(provider.issuer),
-                        supporting: KitRules.facts([
-                            sidecarAddress(provider.clientId),
-                            screen.isRequired == true ? sidecarText("team_provider_required") : nil,
-                        ]),
+                        supporting: provider.facts(among: screen.providers.count, isRequired: screen.isRequired == true),
+                        isWhole: true
+                    )
+                    if canChange {
+                        if provider.canRenew {
+                            KitRow(
+                                title: sidecarText("team_provider_renew"), end: .go(),
+                                action: { controller?.askRenew(provider) }
+                            )
+                        }
+                        KitRow(
+                            title: sidecarText("team_provider_remove"), end: .go(),
+                            action: { controller?.askRemove(provider) }
+                        )
+                    }
+                }
+                if canChange, !screen.providers.isEmpty, let isRequired = screen.isRequired {
+                    KitRow(
+                        title: sidecarText("team_provider_require"),
+                        end: .toggle(isOn: isRequired) { controller?.askRequire($0) },
                         isWhole: true
                     )
                 }
             }
         }
+    }
+
+    /// What a provider means, and how long somebody who is turned off there
+    /// can still get in. The number is the server's.
+    static func note(_ screen: TeamSignInScreen) -> String {
+        [
+            sidecarText("team_provider_note"),
+            screen.accessDays.map { sidecarText("team_provider_days", $0) },
+        ].compactMap { $0 }.joined(separator: "\n")
+    }
+
+    /// Who is outside since their provider was removed. Its removal lets nobody
+    /// in, and nothing here says that everybody is back.
+    @ViewBuilder
+    private var late: some View {
+        if !screen.late.isEmpty {
+            KitSection(title: sidecarText("team_late_title"), note: Self.lateNote(screen)) {
+                KitPlainText(text: sidecarText("team_late_text"))
+                    .padding(.bottom, KitSpace.s)
+                KitGroup {
+                    ForEach(screen.late) { person in
+                        lateRow(person)
+                            .privacySensitive()
+                    }
+                    if screen.lateReasonId.isEmpty {
+                        if screen.late.contains(where: \.isChosen) {
+                            KitRow(title: sidecarText("team_late_let_in"), end: .go(), action: { controller?.askLetInChosen() })
+                        }
+                        let count = Self.canLetIn(screen)
+                        if 0 < count {
+                            KitRow(
+                                title: sidecarText("team_late_let_in_all", Int64(count)), end: .go(),
+                                action: { controller?.askLetInAll() }
+                            )
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    private func lateRow(_ person: TeamLatePerson) -> some View {
+        let isOpen = screen.lateReasonId.isEmpty && person.reasonId.isEmpty
+        let reason = screen.lateReasonId.isEmpty ? TeamWords.reason(person.reasonId) : nil
+        return KitRow(
+            title: TeamWords.person(person.email),
+            supporting: KitRules.facts(person.facts + [reason]),
+            end: isOpen ? .toggle(isOn: person.isChosen) { controller?.choose(person, isChosen: $0) } : .none,
+            isWhole: true
+        )
+    }
+
+    /// The rows with a switch, which is whom "all" lets in.
+    static func canLetIn(_ screen: TeamSignInScreen) -> Int {
+        guard screen.lateReasonId.isEmpty else { return 0 }
+        return screen.late.filter(\.reasonId.isEmpty).count
+    }
+
+    static func lateNote(_ screen: TeamSignInScreen) -> String? {
+        let lines = [
+            TeamWords.reason(screen.lateReasonId),
+            screen.hasMoreLate ? sidecarText("team_late_more") : nil,
+        ].compactMap { $0 }
+        return lines.isEmpty ? nil : lines.joined(separator: "\n")
     }
 
     private func sync(isOn: Bool) -> some View {

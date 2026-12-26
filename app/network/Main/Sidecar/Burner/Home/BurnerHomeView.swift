@@ -60,6 +60,8 @@ private struct BurnerHomePage: View {
                     )
                 }
             }
+            // of the logins and of the mail, which both begin here
+            RemovedDeletionsRow(isSelected: open.selected == .removedDeletions) { open(.removedDeletions) }
             KitRead(
                 shown: screen?.shown ?? .loading,
                 words: burnerReadWords(

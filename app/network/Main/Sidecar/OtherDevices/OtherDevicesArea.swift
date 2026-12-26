@@ -15,6 +15,8 @@ enum OtherDevicesRoute: Hashable {
     /// the removal that answers an alarm, by the alarm's id and its device's:
     /// it would lose files, which that page shows before it asks
     case alarm(alarmId: String, deviceKey: String)
+    /// what removed devices had deleted, for the person to say
+    case removedDeletions
 }
 
 struct OtherDevicesArea: View {
@@ -29,6 +31,8 @@ struct OtherDevicesArea: View {
             OtherDevicesView(open: open, alarm: .init(id: alarmId, deviceKey: deviceKey))
         case .approval(let approvalId, let sidecarId):
             DeviceApprovalView(approvalId: approvalId, sidecarId: sidecarId, open: open)
+        case .removedDeletions:
+            RemovedDeletionsView(onLeave: open.back)
         }
     }
 }

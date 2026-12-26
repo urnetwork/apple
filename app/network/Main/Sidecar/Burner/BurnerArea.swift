@@ -122,6 +122,8 @@ struct BurnerArea: View {
             RecordsView(open: open)
         case .recordsDomain(let domain):
             RecordsDomainView(domain: domain)
+        case .removedDeletions:
+            RemovedDeletionsView(onLeave: { open.close() })
         case .indexer:
             IndexerView(places: IndexerPlaces(
                 onPair: pair, onMove: openStorage, onCredits: openCredits, onCloud: openCloud

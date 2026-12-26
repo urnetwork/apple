@@ -43,6 +43,8 @@ enum BurnerRoute: SidecarRoute {
     case records
     /// one of them, with its Fix (B22)
     case recordsDomain(domain: String)
+    /// what removed devices had deleted, for the person to say
+    case removedDeletions
     /// B10 and B11
     case indexer
     /// a new message, from an inbox's address or "" for none

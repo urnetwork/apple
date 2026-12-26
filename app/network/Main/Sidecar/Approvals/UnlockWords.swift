@@ -33,4 +33,17 @@ enum UnlockWords {
         default: return sidecarText("approval_unlock_failed")
         }
     }
+
+    /// Why an act that needs the person's unlock wasn't done, where it is no
+    /// approval; nil where they closed the prompt themselves.
+    static func refusal(_ errorId: String) -> String? {
+        guard SdkSidecarUnlockKindOf(errorId) != SdkSidecarUnlockKindQuiet else { return nil }
+        switch errorId {
+        case SdkSidecarUnlockStillOpen: return sidecarText("unlock_still_open")
+        case SdkSidecarUnlockTooMany: return sidecarText("unlock_too_many")
+        case SdkSidecarUnlockNoDisplay: return sidecarText("unlock_no_display")
+        case SdkSidecarUnlockNotSetUp: return sidecarText("unlock_not_set_up")
+        default: return sidecarText("connections_refused")
+        }
+    }
 }

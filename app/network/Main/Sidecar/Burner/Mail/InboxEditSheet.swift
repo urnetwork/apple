@@ -118,9 +118,9 @@ private struct InboxEditForm: View {
 
     /// What the last Save or Delete came to.
     private var said: String? {
-        screen?.task.words(unknown: sidecarText("burner_group_write_unknown")) { _ in
+        screen?.task.words(unknown: sidecarText("burner_group_write_unknown")) { errorId in
             screen?.act == SdkSidecarMailInboxActDelete
-                ? sidecarText("burner_unavailable")
+                ? burnerRefusal(errorId)
                 : sidecarText("models_change_failed")
         }
     }

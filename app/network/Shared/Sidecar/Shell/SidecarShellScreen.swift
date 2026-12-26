@@ -22,6 +22,12 @@ struct SidecarShellScreen: SidecarScreenValue, Equatable {
         /// an agent works on one of the person's devices (Bot), or mail moves
         /// on this one (Burner)
         var isWorking = false
+        /// an agent on one of the person's devices waits for them (Bot): a dot
+        /// on the icon, which has no number
+        var needsYou = false
+
+        /// What the bar's own badge shows. Without a letter it is a dot.
+        var barBadge: String? { badge ?? (needsYou ? " " : nil) }
     }
 
     /// One row the sidecar adds to Settings, an SdkSidecarShellRow… name.

@@ -52,6 +52,24 @@ struct SidecarShellScreenTests {
         #expect(AccountOutsidePage.update.url?.query == nil)
     }
 
+    /// A dot has no number, and stands beside the word for work.
+    @Test func anAgentThatWaitsPutsADotAtBot() {
+        func tab(isWorking: Bool, needsYou: Bool) -> SidecarShellScreen.Tab {
+            .init(id: .bot, screenId: "", isWorking: isWorking, needsYou: needsYou)
+        }
+        #expect(tab(isWorking: false, needsYou: true).barBadge == " ")
+        #expect(tab(isWorking: true, needsYou: true).barBadge == " ")
+        #expect(tab(isWorking: true, needsYou: false).barBadge == nil)
+        #expect(tab(isWorking: false, needsYou: false).barBadge == nil)
+
+        let working = sidecarText("program_status_working"), needsYou = sidecarText("programs_group_needs_you")
+        let bot = MainNavigationTab.bot
+        #expect(bot.spokenName(isWorking: false, needsYou: false) == nil)
+        #expect(bot.spokenName(isWorking: false, needsYou: true) == "\(sidecarText("tab_bot")), \(needsYou)")
+        #expect(bot.spokenName(isWorking: true, needsYou: false) == "\(sidecarText("tab_bot")), \(working)")
+        #expect(bot.spokenName(isWorking: true, needsYou: true) == "\(sidecarText("tab_bot")), \(working), \(needsYou)")
+    }
+
     @Test func aBadgeIsItsCountWithAPlusWhereThereAreMore() {
         let locale = Locale(identifier: "en_US")
         #expect(SidecarShellScreen.badge(count: 3, over: false, locale: locale) == "3")

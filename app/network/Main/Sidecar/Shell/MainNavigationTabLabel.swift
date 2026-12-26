@@ -26,11 +26,20 @@ extension MainNavigationTab {
     }
 
     /// The title. A screen reader says with it that there is work, as the
-    /// icon shows by turning.
-    func title(isWorking: Bool) -> Text {
-        guard isWorking, self == .bot || self == .burner else { return title }
-        let name = sidecarText(self == .bot ? "tab_bot" : "tab_burner")
-        return title.accessibilityLabel(Text(verbatim: "\(name), \(sidecarText("program_status_working"))"))
+    /// icon shows by turning, and that an agent waits, as its dot shows.
+    func title(isWorking: Bool, needsYou: Bool) -> Text {
+        guard let name = spokenName(isWorking: isWorking, needsYou: needsYou) else { return title }
+        return title.accessibilityLabel(Text(verbatim: name))
+    }
+
+    /// nil where the title says it all.
+    func spokenName(isWorking: Bool, needsYou: Bool) -> String? {
+        guard isWorking || needsYou, self == .bot || self == .burner else { return nil }
+        return [
+            sidecarText(self == .bot ? "tab_bot" : "tab_burner"),
+            isWorking ? sidecarText("program_status_working") : nil,
+            needsYou ? sidecarText("programs_group_needs_you") : nil,
+        ].compactMap { $0 }.joined(separator: ", ")
     }
 
     /// `width` points wide on a screen with `scale` pixels to a point: the
@@ -44,3 +53,22 @@ extension MainNavigationTab {
         }
     }
 }
+
+#if os(macOS)
+/// The bar's badge without a number, on an icon in the sidebar, whose own
+/// badges are words after the title. The tab's name says it to a screen reader.
+struct MainNavigationTabDot: View {
+    @EnvironmentObject private var themeManager: ThemeManager
+
+    /// the icon's
+    let width: CGFloat
+
+    var body: some View {
+        Circle()
+            .fill(themeManager.currentTheme.dangerColor)
+            .frame(width: width * 0.36, height: width * 0.36)
+            .offset(x: width * 0.12, y: -width * 0.12)
+            .accessibilityHidden(true)
+    }
+}
+#endif

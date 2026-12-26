@@ -162,7 +162,8 @@ extension SidecarShellScreen {
                     id: id,
                     screenId: tab.screenId,
                     badge: tab.hasBadge ? Self.badge(count: tab.badgeCount, over: tab.badgeOver) : nil,
-                    isWorking: tab.working
+                    isWorking: tab.working,
+                    needsYou: tab.needsYou
                 ))
             }
         }

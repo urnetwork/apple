@@ -119,6 +119,11 @@ struct MainNavigationSplitView: View {
                         switch tab.id {
                         case .bot, .burner:
                             MovingTabIcon(tab: tab.id, isWorking: tab.isWorking && presentationActive, width: iconWidth)
+                                .overlay(alignment: .topTrailing) {
+                                    if tab.needsYou {
+                                        MainNavigationTabDot(width: iconWidth)
+                                    }
+                                }
                         case .connect, .account, .leaderboard, .support:
                             tab.id.image(isSelected: selectedTab == tab.id, width: iconWidth, scale: displayScale)
                                 .resizable()
@@ -126,7 +131,7 @@ struct MainNavigationSplitView: View {
                                 .frame(width: iconWidth, height: iconWidth)
                         }
 
-                        tab.id.title(isWorking: tab.isWorking)
+                        tab.id.title(isWorking: tab.isWorking, needsYou: tab.needsYou)
 
                     }
                     .foregroundColor(themeManager.currentTheme.textColor)

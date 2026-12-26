@@ -120,11 +120,11 @@ struct MainTabView: View {
                             movingTabIcons.image(tab.id, isSelected: selectedTab == tab.id)
                                 .renderingMode(.template)
 
-                            tab.id.title(isWorking: tab.isWorking)
+                            tab.id.title(isWorking: tab.isWorking, needsYou: tab.needsYou)
                         }
                         .foregroundColor(themeManager.currentTheme.textColor)
                     }
-                    .badge(tab.badge.map { Text(verbatim: $0) })
+                    .badge(tab.barBadge.map { Text(verbatim: $0) })
                     .tag(tab.id)
             }
 

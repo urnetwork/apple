@@ -110,6 +110,9 @@ struct OtherDevicesScreen: SidecarScreenValue {
     var outcomeKeptId = ""
     /// the settings that weren't kept, an SdkSidecarSetting* each
     var outcomeSetAgain: [String] = []
+    /// how many things removed devices may still open
+    var removedShown = KitShown.loading
+    var removedCount = 0
 }
 
 final class OtherDevicesController: SidecarScreenController {
@@ -137,6 +140,8 @@ final class OtherDevicesController: SidecarScreenController {
             next.outcomeName = snapshot.outcomeName
             next.outcomeKeptId = snapshot.outcomeKeptId
             next.outcomeSetAgain = snapshot.outcomeSetAgain.map(sidecarStrings) ?? []
+            next.removedShown = KitShown(snapshot.replacesRead)
+            next.removedCount = snapshot.replaces?.len() ?? 0
             if let revocation = snapshot.revocation {
                 guard let applied = Self.next(next.revocation, revocation) else { return false }
                 next.revocation = applied

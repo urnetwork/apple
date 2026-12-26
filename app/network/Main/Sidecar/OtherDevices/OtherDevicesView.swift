@@ -40,7 +40,8 @@ struct OtherDevicesView: View {
                     screen: screen ?? OtherDevicesScreen(),
                     controller: controller,
                     waiting: waiting ?? WaitingDevicesScreen(),
-                    waitingController: waitingController
+                    waitingController: waitingController,
+                    onConnectedServices: { open(.connectedServices(.home)) }
                 )
                 .onAppear {
                     show(waiting, waitingController)
@@ -81,6 +82,8 @@ private struct OtherDevicesList: View {
     let controller: OtherDevicesController?
     let waiting: WaitingDevicesScreen
     let waitingController: WaitingDevicesController?
+    /// where what removed devices may still open is seen to
+    let onConnectedServices: () -> Void
 
     var body: some View {
         let words = KitReadWords.page(
@@ -114,6 +117,19 @@ private struct OtherDevicesList: View {
                         ForEach(screen.outcomeSetAgain, id: \.self) { key in
                             KitRow(title: SettingsToConfirmWords.label(key), isWhole: true)
                         }
+                    }
+                }
+            }
+            if let line = OtherDevicesWords.removedAccess(screen) {
+                KitSection {
+                    KitGroup {
+                        KitRow(
+                            title: sidecarText("removed_access_title"),
+                            supporting: line,
+                            end: .go(screen.removedShown.body == .content ? screen.removedCount.formatted() : nil),
+                            isWhole: true,
+                            action: onConnectedServices
+                        )
                     }
                 }
             }
@@ -491,6 +507,13 @@ private struct RevokeKeepQuestion: View {
 }
 
 enum OtherDevicesWords {
+    /// Under the row that leads to what removed devices may still open; nil for
+    /// no row. It is there too where that couldn't be read.
+    static func removedAccess(_ screen: OtherDevicesScreen) -> String? {
+        screen.removedShown.body == .content
+            ? sidecarText("removed_access_intro") : RemovedAccessWords.missing(screen.removedShown)
+    }
+
     static func name(_ name: String) -> String {
         name.isEmpty ? sidecarText("remote_harnesses_unnamed") : name
     }

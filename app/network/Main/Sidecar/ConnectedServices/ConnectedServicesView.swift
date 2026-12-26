@@ -10,13 +10,19 @@ import SwiftUI
 import URnetworkSdk
 
 struct ConnectedServicesView: View {
+    /// sets the calendar of that key up again, in Calendars
+    let onSetAgain: (_ key: String) -> Void
+
     var body: some View {
         SidecarDetailScreen(
             open: ConnectedServicesController.init,
             // a service to connect, else the connection the page opened
             detailId: { screen, openKey in
                 screen.service.map { ConnectedServicesList.detailId(ofService: $0.id) }
-                    ?? openKey.flatMap { key in screen.rows.rows.contains { $0.id == key } ? key : nil }
+                    ?? openKey.flatMap { key in
+                        screen.rows.rows.contains { $0.id == key }
+                            || screen.removed.contains { RemovedAccessSection.detailId(of: $0) == key } ? key : nil
+                    }
             },
             onCloseDetail: { controller in
                 controller.cancelSignIn()
@@ -32,6 +38,11 @@ struct ConnectedServicesView: View {
                     controller?.closeService()
                     open(connection.id)
                 },
+                openRemoved: { entry in
+                    controller?.cancelSignIn()
+                    controller?.closeService()
+                    open(RemovedAccessSection.detailId(of: entry))
+                },
                 openService: { service in
                     controller?.cancelSignIn()
                     open(nil)
@@ -43,6 +54,8 @@ struct ConnectedServicesView: View {
                 ConnectServicePage(screen: screen, service: service, controller: controller)
             } else if let connection = screen.rows.rows.first(where: { $0.id == openKey }) {
                 ConnectionPage(screen: screen, connection: connection, controller: controller)
+            } else if let entry = screen.removed.first(where: { RemovedAccessSection.detailId(of: $0) == openKey }) {
+                RemovedAccessPage(screen: screen, entry: entry, controller: controller, onSetAgain: onSetAgain)
             }
         }
     }
@@ -55,6 +68,7 @@ private struct ConnectedServicesList: View {
     let screen: ConnectedServicesScreen
     let controller: ConnectedServicesController?
     let openConnection: (ConnectedServicesScreen.Connection) -> Void
+    let openRemoved: (RemovedAccess) -> Void
     let openService: (ConnectedServicesScreen.Service) -> Void
 
     static func detailId(ofService id: String) -> String {
@@ -93,6 +107,7 @@ private struct ConnectedServicesList: View {
                     }
                 }
             }
+            RemovedAccessSection(screen: screen, onOpen: openRemoved, onRetry: { controller?.refresh() })
             // connecting comes first where there is nothing connected
             if screen.shown.body == .content || screen.shown.body == .empty {
                 services
@@ -155,7 +170,7 @@ private struct ConnectionPage: View {
     var body: some View {
         KitScreen(title: connection.label) {
             KitOutcome(ConnectedServicesWords.notice(screen))
-            SignInQuestion(screen: screen)
+            ConnectedSignIn(screen: screen, controller: controller)
             KitPageNote(state)
             KitSection {
                 KitGroup { KitFacts(facts: facts) }
@@ -259,7 +274,7 @@ private struct ConnectServicePage: View {
         let isConnecting = screen.actId == SdkSidecarConnectionActConnect
         KitScreen(title: service.name) {
             KitOutcome(ConnectedServicesWords.notice(screen))
-            SignInQuestion(screen: screen)
+            ConnectedSignIn(screen: screen, controller: controller)
             KitPageNote(service.summary)
             KitSection(title: sidecarText("connections_features")) {
                 KitRows(rows: service.features) { feature in
@@ -290,9 +305,11 @@ private struct ConnectServicePage: View {
     }
 }
 
-/// What the service sees is read before the browser opens.
-private struct SignInQuestion: View {
+/// What the service sees is read before the browser opens, and where the
+/// person's own browser has the page, that it waits for them there.
+struct ConnectedSignIn: View {
     let screen: ConnectedServicesScreen
+    let controller: ConnectedServicesController?
 
     @State private var isReadingDisclosures = false
 
@@ -309,6 +326,16 @@ private struct SignInQuestion: View {
                         }]
                     )
                 }
+            } else if screen.signInPageId != SdkSidecarSignInPageNone {
+                KitSection {
+                    KitAttention(
+                        title: sidecarText("sign_in_finish_in_browser"),
+                        actions: [
+                            KitAction(label: String(localized: "Cancel")) { controller?.cancelSignIn() },
+                            KitAction(label: sidecarText("sign_in_open_page_again")) { controller?.openSignInPageAgain() },
+                        ]
+                    )
+                }
             }
         }
         .signedInSheet(isPresented: $isReadingDisclosures) {
@@ -317,7 +344,7 @@ private struct SignInQuestion: View {
     }
 }
 
-private struct SignInAnswers: View {
+struct SignInAnswers: View {
     let controller: ConnectedServicesController?
 
     var body: some View {
@@ -338,9 +365,22 @@ enum ConnectedServicesWords {
         case SdkSidecarConnectionNoticeFeaturesOff: return sidecarText("connections_features_off", name)
         case SdkSidecarConnectionNoticeDisconnected: return sidecarText("connections_disconnected", name)
         case SdkSidecarConnectionNoticeCheck: return sidecarText("connections_check")
-        default: break
+        case SdkSidecarConnectionNoticeReplaced: return sidecarText("removed_access_replaced", name)
+        case SdkSidecarConnectionNoticeReplacedOldStands: return sidecarText("removed_access_replaced_old_stands", name)
+        case SdkSidecarConnectionNoticeReplaceUnfinished:
+            // why comes under it, and nothing where the person left the sign-in
+            return [
+                sidecarText("removed_access_replace_unfinished", name),
+                screen.noticeErrorId.isEmpty ? nil : refusal(screen),
+            ].compactMap { $0 }.joined(separator: "\n")
+        default: return refusal(screen)
         }
+    }
+
+    private static func refusal(_ screen: ConnectedServicesScreen) -> String {
         switch screen.noticeErrorId {
+        case SdkSidecarConnectionErrorNotRevoked: return sidecarText("removed_access_not_ended")
+        case SdkSidecarConnectionErrorReplaced: return sidecarText("sign_in_replaced")
         case SdkSidecarConnectionErrorExpired: return sidecarText("connections_expired")
         case SdkSidecarConnectionErrorMaxCount: return sidecarText("connections_max")
         case SdkSidecarConnectionErrorChanged: return sidecarText("connections_changed")

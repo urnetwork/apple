@@ -67,6 +67,12 @@ struct ConnectedServicesScreen: SidecarScreenValue {
     /// to read before the sign-in goes on, "" for none
     var disclosureId = ""
     var ending: Ending?
+    /// an SdkSidecarSignInPage*: whether the person's own browser has the page
+    /// of the sign-in that runs
+    var signInPageId = ""
+    /// what removed devices may still open
+    var removedShown = KitShown.loading
+    var removed: [RemovedAccess] = []
     /// an SdkSidecarConnectionNotice*, with whose it is
     var noticeId = ""
     var noticeName = ""
@@ -117,6 +123,9 @@ final class ConnectedServicesController: SidecarScreenController {
                     isNotRevoked: $0.notRevoked
                 )
             }
+            next.signInPageId = snapshot.signInPageId
+            next.removedShown = KitShown(snapshot.replacesRead)
+            next.removed = RemovedAccess.all(snapshot.replaces)
             next.noticeId = snapshot.noticeId
             next.noticeName = snapshot.noticeName
             next.noticeErrorId = snapshot.noticeErrorId
@@ -156,6 +165,12 @@ final class ConnectedServicesController: SidecarScreenController {
     func reconnect(_ connection: ConnectedServicesScreen.Connection) { connections.reconnect(connection.id) }
     func continueSignIn() { connections.continueSignIn() }
     func cancelSignIn() { connections.cancelSignIn() }
+    func openSignInPageAgain() { connections.openSignInPageAgain() }
+    /// Ends the old sign-ins at the service and signs in again, once the person
+    /// said yes.
+    func replace(_ entry: RemovedAccess) { connections.replace(entry.id) }
+    /// The person's word that they saw to it, by their own press alone.
+    func dismiss(_ entry: RemovedAccess) { connections.dismissReplace(entry.id) }
     func askDisconnect(_ connection: ConnectedServicesScreen.Connection) { connections.askDisconnect(connection.id) }
     func keepConnection() { connections.keepConnection() }
     func disconnect(_ ending: ConnectedServicesScreen.Ending) {

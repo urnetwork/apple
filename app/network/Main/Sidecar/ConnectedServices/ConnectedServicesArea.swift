@@ -18,7 +18,7 @@ struct ConnectedServicesArea: View {
     var body: some View {
         switch route {
         case .home:
-            ConnectedServicesView()
+            ConnectedServicesView { open(.calendars(.setAgain(key: $0))) }
         }
     }
 }

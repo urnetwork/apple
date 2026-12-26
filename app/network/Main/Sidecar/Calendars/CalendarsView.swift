@@ -11,11 +11,25 @@ import URnetworkSdk
 
 struct CalendarsView: View {
     let open: SidecarAccountOpen
+    /// the page begins at setting up this one again
+    var setAgainKey = ""
+
+    @State private var isSetAgainOpened = false
 
     var body: some View {
         SidecarScreen(open: CalendarsController.init) { screen, controller in
             CalendarsPage(screen: screen ?? CalendarsScreen(), controller: controller, open: open)
+                .onAppear { setAgain(screen, controller) }
+                .kitOnChange(of: screen?.version) { _ in setAgain(screen, controller) }
         }
+    }
+
+    /// Once: whoever closes it is at the calendars.
+    private func setAgain(_ screen: CalendarsScreen?, _ controller: CalendarsController?) {
+        guard !isSetAgainOpened, let controller,
+              let calendar = screen?.calendars.first(where: { $0.id == setAgainKey }) else { return }
+        isSetAgainOpened = true
+        controller.setAgain(calendar)
     }
 }
 

@@ -83,6 +83,8 @@ struct OptimizeLineView: View {
                 .onHover { hovering in
                     hovered = hovering
                 }
+                // gone from under the pointer, it is not told that it left
+                .onDisappear { hovered = false }
                 .padding(.horizontal, -Self.sidePadding)
                 .modifier(OptimizeTooltip(shown: canTap))
                 .accessibilityElement(children: .ignore)

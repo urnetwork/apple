@@ -567,7 +567,7 @@ struct IntroductionView: View {
         .environmentObject(introConnector)
         .environment(\.introConnector, introConnector)
         .environment(\.introductionTotalSteps, offerEnabled ? introductionStepCount : introductionStepCount - 1)
-        .computeBalanceSheet(isPresented: $isPresentedComputeBalance, urApiService: api)
+        .computeBalanceSheet(isPresented: $isPresentedComputeBalance, urApiService: api, leaves: false)
         .onChange(of: routeState.path) { [previousPath = routeState.path] path in
             let inHeader = !path.isEmpty
             if introConnector.inHeader != inHeader {

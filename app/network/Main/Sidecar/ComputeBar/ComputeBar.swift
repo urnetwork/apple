@@ -2,8 +2,9 @@
 //  ComputeBar.swift
 //  URnetwork
 //
-//  The compute balance as every bar of it shows: what was used since the
-//  plan's renewal or in the last 30 days, what is set aside, and what is
+//  The compute balance as every bar of it shows: the storage that the plan
+//  includes, which is used before any of the balance, then what was used since
+//  the plan's renewal or in the last 30 days, what is set aside, and what is
 //  available. The sdk's controller makes every sum and share, and reads again
 //  with each read of the transfer balance. There is one for the app, which
 //  SidecarShell keeps on the sign-in, with a sidecar or without, so the bars
@@ -20,9 +21,10 @@ final class ComputeBar: ObservableObject {
     /// Nil before the controller first answers for this sign-in.
     @Published private(set) var screen: ComputeBarScreen?
 
-    /// What the bars draw now. Where the last answer was that there is no bar,
-    /// none shows while the next one is on its way: it would go again.
-    var drawn: ComputeBarScreen { screen ?? ComputeBarScreen(isShown: !wasHidden) }
+    /// What the bars draw now. While the next answer is on its way there is
+    /// what the last one had: no bar where there was none, and room for the
+    /// included storage where it had some, so that nothing moves.
+    var drawn: ComputeBarScreen { screen ?? settled(ComputeBarScreen()) }
 
     private let holder = SidecarScreenHolder<SdkApi, ComputeBarController> { ComputeBarController(api: $0) }
     private let widget: ComputeBarWidget
@@ -35,17 +37,24 @@ final class ComputeBar: ObservableObject {
     // what the controller is told, kept for the one that opens next
     private var sidecar: SdkSidecar?
 
-    /// The last answer was that this person has no bar, kept through a restart.
-    private var wasHidden: Bool {
-        get { defaults.bool(forKey: Self.hiddenKey) }
+    /// What the last answer had, kept through a restart.
+    private enum Last: String {
+        case bar
+        /// this person has no bar
+        case hidden
+        /// it began with the storage that the plan includes
+        case storage
+    }
+    private var last: Last {
+        get { defaults.string(forKey: Self.lastKey).flatMap(Last.init) ?? .bar }
         set {
-            if newValue != wasHidden {
-                defaults.set(newValue, forKey: Self.hiddenKey)
+            if newValue != last {
+                defaults.set(newValue.rawValue, forKey: Self.lastKey)
             }
         }
     }
     private let defaults: UserDefaults
-    private static let hiddenKey = "sidecar.compute-bar.hidden"
+    private static let lastKey = "sidecar.compute-bar.last"
 
     init(widget: ComputeBarWidget? = nil, defaults: UserDefaults = .standard) {
         self.defaults = defaults
@@ -64,7 +73,7 @@ final class ComputeBar: ObservableObject {
             if !self.person.isEmpty {
                 // the widgets don't keep one person's balance for the next
                 widget.clear()
-                wasHidden = false
+                last = .bar
             }
             self.person = person
         }
@@ -107,14 +116,17 @@ final class ComputeBar: ObservableObject {
         }
     }
 
-    /// The screen as it is drawn, which a read without an answer doesn't
-    /// change from no bar to one.
+    /// The screen as it is drawn: one without an answer keeps the last one's
+    /// form.
     func settled(_ screen: ComputeBarScreen) -> ComputeBarScreen {
         var settled = screen
-        if !screen.isShown || screen.hasAmounts {
-            wasHidden = !screen.isShown
-        } else if wasHidden {
-            settled.isShown = false
+        if !screen.isShown {
+            last = .hidden
+        } else if screen.hasAmounts {
+            last = screen.hasStorage ? .storage : .bar
+        } else {
+            settled.isShown = last != .hidden
+            settled.hasStorage = last == .storage
         }
         return settled
     }
@@ -134,13 +146,22 @@ struct ComputeBarScreen: SidecarScreenValue, Equatable {
     /// the first UTC day that the used part counts from
     var sinceDay = ""
 
+    /// The plan includes storage that this network can use: the bar and its
+    /// legend begin with it.
+    var hasStorage = false
+    /// can be above what is included, which the balance then pays for
+    var storageUsedByteCount: Int64 = 0
+    var storageIncludedByteCount: Int64 = 0
+
     var usedNanoUsd: Int64 = 0
     var setAsideNanoUsd: Int64 = 0
     /// below 0 for a balance that ran under
     var availableNanoUsd: Int64 = 0
 
-    // of `allPoints`; what is available is the rest of the track. All 0 for an
-    // empty bar
+    // of `allPoints`, in the bar's order; what is available is the rest of the
+    // track. All 0 for an empty bar
+    var storageUsedPoints: Int64 = 0
+    var storageLeftPoints: Int64 = 0
     var usedPoints: Int64 = 0
     var setAsidePoints: Int64 = 0
     var availablePoints: Int64 = 0
@@ -207,9 +228,14 @@ extension ComputeBarScreen {
             isShown: snapshot.shown,
             shown: KitShown(snapshot.read),
             sinceDay: snapshot.periodStartDay,
+            hasStorage: snapshot.storageShown,
+            storageUsedByteCount: snapshot.storageUsedByteCount,
+            storageIncludedByteCount: snapshot.storageIncludedByteCount,
             usedNanoUsd: snapshot.usedNanoUsd,
             setAsideNanoUsd: snapshot.setAsideNanoUsd,
             availableNanoUsd: snapshot.availableNanoUsd,
+            storageUsedPoints: snapshot.storageUsedPoints,
+            storageLeftPoints: snapshot.storageLeftPoints,
             usedPoints: snapshot.usedPoints,
             setAsidePoints: snapshot.setAsidePoints,
             availablePoints: snapshot.availablePoints
@@ -226,15 +252,28 @@ enum ComputeBarWords {
         screen.hasAmounts ? KitMoney.text(nanoUsd: screen.availableNanoUsd, form: .balance) : nil
     }
 
+    /// "3.2 GB of 10 GB", nil where no storage is included or it isn't known.
+    static func storage(_ screen: ComputeBarScreen) -> String? {
+        guard screen.hasStorage, screen.hasAmounts else { return nil }
+        return storage(used: screen.storageUsedByteCount, included: screen.storageIncludedByteCount)
+    }
+
+    /// The sizes are written as the Storage page writes them.
+    static func storage(used: Int64, included: Int64) -> String {
+        sidecarText("compute_storage_used_of", sidecarSize(used), sidecarSize(included))
+    }
+
     /// The whole bar for a screen reader: its name alone while the amounts
     /// aren't known.
     static func label(_ screen: ComputeBarScreen) -> String {
         guard screen.hasAmounts else { return name }
+        let used = KitMoney.text(nanoUsd: screen.usedNanoUsd, form: .balance)
+        let setAside = KitMoney.text(nanoUsd: screen.setAsideNanoUsd, form: .balance)
+        let available = KitMoney.text(nanoUsd: screen.availableNanoUsd, form: .balance)
+        guard screen.hasStorage else { return sidecarText("compute_bar_label", used, setAside, available) }
         return sidecarText(
-            "compute_bar_label",
-            KitMoney.text(nanoUsd: screen.usedNanoUsd, form: .balance),
-            KitMoney.text(nanoUsd: screen.setAsideNanoUsd, form: .balance),
-            KitMoney.text(nanoUsd: screen.availableNanoUsd, form: .balance)
+            "compute_bar_label_storage", sidecarSize(screen.storageUsedByteCount),
+            sidecarSize(screen.storageIncludedByteCount), used, setAside, available
         )
     }
 
@@ -291,6 +330,8 @@ extension WidgetComputeSnapshot {
             amount: amount,
             label: ComputeBarWords.label(screen),
             isBelowZero: screen.availableNanoUsd < 0,
+            storageUsedPoints: screen.storageUsedPoints,
+            storageLeftPoints: screen.storageLeftPoints,
             usedPoints: screen.usedPoints,
             setAsidePoints: screen.setAsidePoints,
             availablePoints: screen.availablePoints

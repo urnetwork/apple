@@ -2,8 +2,8 @@
 //  ComputeBalanceView.swift
 //  URnetwork
 //
-//  T7: what the network has for compute, what is set aside of it, the plan,
-//  and where it was spent. The card providers' questions come first. It sells
+//  T7: what the network has for compute, after the storage that the plan
+//  includes, what is set aside of it, the plan, and where it was spent. The card providers' questions come first. It sells
 //  nothing by itself: each payment is the plan sheets'.
 //
 
@@ -15,6 +15,8 @@ struct ComputeBalanceView: View {
 
     let onCharges: () -> Void
     let onCredits: () -> Void
+    /// opens Storage, nil where it can't open
+    let onStorage: (() -> Void)?
     /// opens the providers at one, "" for all of them
     let onProvider: (String) -> Void
 
@@ -24,7 +26,7 @@ struct ComputeBalanceView: View {
         SidecarScreen(on: .account { ComputeBalanceController($0, isBeta: isBeta) }) { screen, controller in
             ComputeBalancePage(
                 screen: screen ?? ComputeBalanceScreen(), controller: controller, onCharges: onCharges,
-                onCredits: onCredits, onProvider: onProvider
+                onCredits: onCredits, onStorage: onStorage, onProvider: onProvider
             )
         }
         // what may be sold is told as it opens
@@ -35,6 +37,7 @@ struct ComputeBalanceView: View {
 private struct ComputeBalancePage: View {
     @EnvironmentObject private var themeManager: ThemeManager
     @EnvironmentObject private var host: SidecarHost
+    @EnvironmentObject private var sidecarShell: SidecarShell
     @Environment(\.computePlans) private var plans
     @State private var isRedeeming = false
 
@@ -42,6 +45,7 @@ private struct ComputeBalancePage: View {
     let controller: ComputeBalanceController?
     let onCharges: () -> Void
     let onCredits: () -> Void
+    let onStorage: (() -> Void)?
     let onProvider: (String) -> Void
 
     private static let migrateCommand = "ur storage migrate"
@@ -128,6 +132,7 @@ private struct ComputeBalancePage: View {
 
     private var balance: some View {
         KitGroup {
+            ComputeBalanceBar(bar: sidecarShell.computeBar, onStorage: onStorage)
             // the balance and its figures are one thing
             VStack(alignment: .leading, spacing: 0) {
                 VStack(alignment: .leading, spacing: KitSpace.xs) {
@@ -222,6 +227,34 @@ private struct ComputeBalancePage: View {
                     }
                 }
             }
+        }
+    }
+}
+
+/// The bar that led here, from the app's one read of it, and what it begins
+/// with: the storage that the plan includes, which is used before the balance.
+private struct ComputeBalanceBar: View {
+    @ObservedObject var bar: ComputeBar
+
+    let onStorage: (() -> Void)?
+
+    var body: some View {
+        let screen = bar.drawn
+        // the balance under it is known: a bar that isn't would deny it
+        if screen.isShown, screen.isLoading || screen.hasAmounts {
+            ComputeBarParts(screen: screen)
+                .accessibilityElement(children: .ignore)
+                .accessibilityLabel(Text(verbatim: ComputeBarWords.label(screen)))
+                .padding(.horizontal, KitSpace.edge)
+                .padding(.vertical, KitSpace.m)
+        }
+        if screen.isShown, let words = ComputeBarWords.storage(screen) {
+            KitRow(
+                title: sidecarText("compute_storage_included"),
+                supporting: sidecarText("compute_storage_first"),
+                end: onStorage == nil ? .value(words) : .go(words),
+                action: onStorage
+            )
         }
     }
 }

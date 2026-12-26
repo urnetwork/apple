@@ -69,6 +69,11 @@ struct ComputeBarPlacesTests {
         #expect(transfer.upperBound < compute.lowerBound && compute.upperBound < referrals.lowerBound)
         // and nobody draws the one without the other
         #expect(try Self.files(with: "ComputeBarView(") == [bar])
+        // the page that a tap leads to begins with the bar's parts
+        #expect(try Self.files(with: "ComputeBarParts(") == [
+            "network/Main/Sidecar/ComputeBar/ComputeBarView.swift",
+            "network/Main/Sidecar/ComputeBalance/ComputeBalanceView.swift",
+        ])
     }
 
     @Test func everyTransferBarOfTheWidgetsHasTheComputeBarUnderIt() throws {
@@ -101,6 +106,8 @@ struct ComputeBarPlacesTests {
             #expect(source.contains("openCompute: { isPresentedComputeBalance = true }"), "\(path)")
             #expect(source.contains(".computeBalanceSheet(isPresented: $isPresentedComputeBalance"), "\(path)")
         }
+        // Account would open behind the introduction, and behind nothing else
+        #expect(try Self.files(with: "leaves: false") == ["network/Shared/Views/Introduction/IntroductionView.swift"])
         #expect(try Self.source("network/Main/Account/AccountNavStackView.swift")
             .contains("WidgetsView(openCompute: { viewModel.navigate(.sidecar(.computeBalance(.home))) })"))
     }

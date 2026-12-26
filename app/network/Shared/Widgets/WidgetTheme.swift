@@ -57,6 +57,8 @@ enum WidgetTheme {
 
     /// The compute balance bar's segments, as the app draws them. What is
     /// available is the transfer bar's gray.
+    static let computeStorage = urGreen
+    static let computeStorageLeft = Color(hex: 0x1B8308)
     static let computeUsed = urPink
     static let computeSetAside = urAmber
     /// A balance that ran under: the app's danger text on a dark ground.

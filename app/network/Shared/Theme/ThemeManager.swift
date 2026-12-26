@@ -681,6 +681,15 @@ enum ThemePalette {
         dark: Color(hex: 0x2A60FF),
         light: Color(hex: 0x2A60FF)
     )
+    /// The compute balance bar's first part, what is used of the storage the
+    /// plan includes: the brand green #87FB67 under the dark appearance, light
+    /// #185710. What is left of it is the dim green #1B8308 under both, so the
+    /// two read as one piece.
+    static let computeStorageColor = Color(
+        dark: Color(hex: 0x87FB67),
+        light: Color(hex: 0x185710)
+    )
+    static let computeStorageLeftColor = Color(hex: 0x1B8308)
     /// The compute balance bar's used part, a pink, so that nobody takes it
     /// for the transfer bar's blue: #ED8FFF under the dark appearance, light
     /// #C320D9.

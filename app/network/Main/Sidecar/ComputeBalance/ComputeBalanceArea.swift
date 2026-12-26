@@ -19,6 +19,9 @@ enum ComputeBalanceRoute: Hashable {
 struct ComputeBalanceArea: View {
     let route: ComputeBalanceRoute
     let open: SidecarAccountOpen
+    /// False over a screen that has to be finished first, such as the
+    /// introduction: a page elsewhere in the app would open behind it.
+    var leaves = true
 
     var body: some View {
         switch route {
@@ -26,6 +29,7 @@ struct ComputeBalanceArea: View {
             ComputeBalanceView(
                 onCharges: { open(.computeBalance(.charges)) },
                 onCredits: { open(.computeBalance(.credits)) },
+                onStorage: leaves ? { open(.storage(.home)) } : nil,
                 onProvider: { open(.models($0.isEmpty ? .providers : .provider($0))) }
             )
         case .charges:

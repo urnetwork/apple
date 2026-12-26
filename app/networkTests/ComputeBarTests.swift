@@ -29,6 +29,32 @@ struct ComputeBarTests {
         )
     }
 
+    /// With `used` of 10 GB of included storage before the money.
+    private static func stored(
+        _ used: Int64, points: (Int64, Int64), money: (Int64, Int64, Int64) = (1251, 1744, 5005),
+        available: Int64 = 12_400_000_000
+    ) -> ComputeBarScreen {
+        var screen = content(available: available, points: money)
+        screen.hasStorage = true
+        screen.storageUsedByteCount = used
+        screen.storageIncludedByteCount = 10_000_000_000
+        screen.storageUsedPoints = points.0
+        screen.storageLeftPoints = points.1
+        return screen
+    }
+
+    private static let storageUnused = stored(0, points: (0, 2000))
+    private static let storageUsed = stored(3_200_000_000, points: (640, 1360))
+    private static let storageFull = stored(10_000_000_000, points: (2000, 0))
+    private static let storageOver = stored(12_500_000_000, points: (2000, 0))
+    /// no money at all: the storage is the whole bar
+    private static let storageAlone: ComputeBarScreen = {
+        var screen = stored(3_200_000_000, points: (3200, 6800), money: (0, 0, 0), available: 0)
+        screen.usedNanoUsd = 0
+        screen.setAsideNanoUsd = 0
+        return screen
+    }()
+
     private static let loading = ComputeBarScreen(version: 1)
     private static let empty = ComputeBarScreen(version: 1, shown: KitShown(body: .empty))
     private static let failed = ComputeBarScreen(version: 1, shown: KitShown(body: .failed, canRetry: true))
@@ -60,6 +86,27 @@ struct ComputeBarTests {
             "compute_bar_label", Self.money(3_100_000_000), Self.money(4_320_000_000), Self.money(12_400_000_000)
         ))
         #expect(ComputeBarWords.since(Self.content())?.isEmpty == false)
+    }
+
+    @Test func theIncludedStorageIsSaidFirstAndNeverInDollars() {
+        for screen in [Self.storageUnused, Self.storageUsed, Self.storageFull, Self.storageOver, Self.storageAlone] {
+            let used = sidecarSize(screen.storageUsedByteCount), included = sidecarSize(10_000_000_000)
+            #expect(ComputeBarWords.storage(screen) == sidecarText("compute_storage_used_of", used, included))
+            #expect(ComputeBarWords.label(screen) == sidecarText(
+                "compute_bar_label_storage", used, included, Self.money(screen.usedNanoUsd),
+                Self.money(screen.setAsideNanoUsd), Self.money(screen.availableNanoUsd)
+            ))
+            // the amount stays the balance's
+            #expect(ComputeBarWords.amount(screen) == Self.money(screen.availableNanoUsd))
+        }
+        #expect(ComputeBarWords.amount(Self.storageAlone) == Self.money(0))
+        // none is included, or it isn't known: no size at all
+        var waiting = Self.loading
+        waiting.hasStorage = true
+        for screen in [Self.content(), Self.empty, waiting] {
+            #expect(ComputeBarWords.storage(screen) == nil)
+        }
+        #expect(ComputeBarWords.label(waiting) == ComputeBarWords.name)
     }
 
     @Test func theLastAmountsStayWhereALaterReadFailed() {
@@ -103,11 +150,20 @@ struct ComputeBarTests {
         for screen in [Self.content(), Self.empty, Self.failed, Self.belowZero] {
             #expect(abs(height(screen, scheme: scheme) - whileLoading) < 1)
         }
+        // nor with included storage, whose room was there before
+        var waiting = Self.loading
+        waiting.hasStorage = true
+        let withStorage = height(waiting, scheme: scheme)
+        for screen in [Self.storageUnused, Self.storageUsed, Self.storageFull, Self.storageOver, Self.storageAlone] {
+            #expect(abs(height(screen, scheme: scheme) - withStorage) < 1)
+        }
+        // in one line where that fits
+        #expect(abs(height(Self.storageUsed, scheme: scheme, width: 900) - height(Self.content(), scheme: scheme, width: 900)) < 1)
     }
 
     @Test func theLargestAmountAndTheLargestTextFit() {
         for size in [DynamicTypeSize.xSmall, .large, .accessibility1, .accessibility5] {
-            for screen in [Self.loading, Self.largest, Self.belowZero] {
+            for screen in [Self.loading, Self.largest, Self.belowZero, Self.storageOver] {
                 #expect(0 < height(screen, size: size))
             }
         }
@@ -153,6 +209,25 @@ struct ComputeBarTests {
         #expect(next.drawn.isShown)
     }
 
+    @Test func theRoomOfTheIncludedStorageIsThereWhileItIsAskedAgain() {
+        let defaults = Self.defaults()
+        let bar = ComputeBar(widget: Kept().widget(), defaults: defaults)
+        bar.follow(nil, id: nil, person: "one")
+        #expect(!bar.drawn.hasStorage && !bar.settled(Self.loading).hasStorage)
+        #expect(bar.settled(Self.storageUsed) == Self.storageUsed)
+        #expect(bar.drawn.hasStorage && bar.settled(Self.failed).hasStorage)
+        // after a restart too
+        let next = ComputeBar(widget: Kept().widget(), defaults: defaults)
+        next.follow(nil, id: nil, person: "one")
+        #expect(next.drawn.hasStorage && next.settled(Self.loading).hasStorage)
+        // the plan ended
+        #expect(!next.settled(Self.content()).hasStorage && !next.settled(Self.loading).hasStorage)
+        // and it is one person's
+        #expect(next.settled(Self.storageUsed).hasStorage)
+        next.follow(nil, id: nil, person: "two")
+        #expect(!next.drawn.hasStorage)
+    }
+
     @Test func aBarKeepsAStripUnderLargeText() {
         #expect(BalanceBarLayout.height(legend: 16) == BalanceBarLayout.height)
         #expect(BalanceBarLayout.height(legend: 60) == 60 + BalanceBarLayout.gap + BalanceBarLayout.leastBar)
@@ -165,6 +240,8 @@ struct ComputeBarTests {
         #expect(ComputeBalanceSheet.isHere(.computeBalance(.credits)))
         #expect(ComputeBalanceSheet.isHere(.models(.providers)))
         #expect(!ComputeBalanceSheet.isHere(.leaderboard))
+        // in Account, where a device without a sidecar can set one up
+        #expect(!ComputeBalanceSheet.isHere(.storage(.home)))
     }
 
     @Test func aWidgetsTapLandsOnThePageAndNotOnConnect() throws {
@@ -220,6 +297,7 @@ struct ComputeBarTests {
         #expect(snapshot.label == ComputeBarWords.label(Self.content()))
         #expect(!snapshot.isBelowZero)
         #expect([snapshot.usedPoints, snapshot.setAsidePoints, snapshot.availablePoints] == [1564, 2180, 6256])
+        #expect(snapshot.storageUsedPoints == 0 && snapshot.storageLeftPoints == 0)
         // it is written once
         widget.write(Self.content())
         #expect(kept.reloads == 1)
@@ -229,6 +307,9 @@ struct ComputeBarTests {
         #expect(kept.snapshot == snapshot && kept.reloads == 1)
         widget.write(Self.belowZero)
         #expect(kept.snapshot?.isBelowZero == true)
+        widget.write(Self.storageUsed)
+        #expect(kept.snapshot?.label == ComputeBarWords.label(Self.storageUsed))
+        #expect(kept.snapshot?.parts.map(\.points) == [640, 1360, 1251, 1744, 5005])
     }
 
     @Test func aWidgetHasNoBarWhereTheAppHasNone() {
@@ -260,30 +341,37 @@ struct ComputeBarTests {
 
     // MARK: what a widget draws
 
-    private static func stored(_ used: Int64, _ setAside: Int64, _ available: Int64) -> WidgetComputeSnapshot {
+    private static func written(
+        _ used: Int64, _ setAside: Int64, _ available: Int64, storage: (Int64, Int64) = (0, 0)
+    ) -> WidgetComputeSnapshot {
         WidgetComputeSnapshot(
-            name: "Compute balance", amount: "$12.40", label: "all three", isBelowZero: false, usedPoints: used,
-            setAsidePoints: setAside, availablePoints: available
+            name: "Compute balance", amount: "$12.40", label: "all three", isBelowZero: false,
+            storageUsedPoints: storage.0, storageLeftPoints: storage.1, usedPoints: used, setAsidePoints: setAside,
+            availablePoints: available
         )
     }
 
     @Test func aWidgetDrawsThePartsThatHaveAWidth() {
-        #expect(Self.stored(1564, 2180, 6256).parts.map(\.id) == [.used, .setAside, .available])
-        #expect(Self.stored(10_000, 0, 0).parts.map(\.points) == [WidgetComputeSnapshot.allPoints])
-        #expect(Self.stored(0, 0, 0).parts.isEmpty)
+        #expect(Self.written(1564, 2180, 6256).parts.map(\.id) == [.used, .setAside, .available])
+        #expect(Self.written(10_000, 0, 0).parts.map(\.points) == [WidgetComputeSnapshot.allPoints])
+        // the included storage first
+        #expect(Self.written(1251, 1744, 5005, storage: (640, 1360)).parts.map(\.id)
+            == [.storage, .storageLeft, .used, .setAside, .available])
+        #expect(Self.written(0, 0, 0, storage: (10_000, 0)).parts.map(\.id) == [.storage])
+        #expect(Self.written(0, 0, 0).parts.isEmpty)
     }
 
     @Test func theGalleryShowsABarOnlyToWhomTheAppDoes() throws {
         #expect(WidgetSnapshotSample.compute(like: nil) == nil)
-        let mine = Self.stored(1564, 2180, 6256)
+        let mine = Self.written(1564, 2180, 6256)
         #expect(WidgetSnapshotSample.compute(like: mine) == mine)
         // an empty bar shows nobody what it is for
-        let sample = try #require(WidgetSnapshotSample.compute(like: Self.stored(0, 0, 0)))
+        let sample = try #require(WidgetSnapshotSample.compute(like: Self.written(0, 0, 0)))
         #expect(sample.parts.map(\.points).reduce(0, +) == WidgetComputeSnapshot.allPoints)
     }
 
     @Test func aStoredBarReadsAsItWasWritten() throws {
-        let snapshot = Self.stored(1564, 2180, 6256)
+        let snapshot = Self.written(1564, 2180, 6256)
         let data = try WidgetSnapshotStore.encoder.encode(snapshot)
         #expect(try WidgetSnapshotStore.decoder.decode(WidgetComputeSnapshot.self, from: data) == snapshot)
     }

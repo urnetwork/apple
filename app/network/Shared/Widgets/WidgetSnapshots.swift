@@ -275,16 +275,20 @@ struct WidgetComputeSnapshot: Codable, Equatable {
     var name: String
     /// what is available, as money
     var amount: String
-    /// the three amounts for a screen reader
+    /// the storage that the plan includes and the three amounts, for a screen
+    /// reader
     var label: String
     var isBelowZero: Bool
+    /// of the storage that the plan includes, 0 for none
+    var storageUsedPoints: Int64
+    var storageLeftPoints: Int64
     var usedPoints: Int64
     var setAsidePoints: Int64
     var availablePoints: Int64
 
     /// A part that is drawn, in points of the whole.
     struct Part: Equatable, Identifiable {
-        enum Kind { case used, setAside, available }
+        enum Kind { case storage, storageLeft, used, setAside, available }
 
         let id: Kind
         let points: Int64
@@ -294,6 +298,8 @@ struct WidgetComputeSnapshot: Codable, Equatable {
     /// smallest one enough to be seen.
     var parts: [Part] {
         [
+            Part(id: .storage, points: storageUsedPoints),
+            Part(id: .storageLeft, points: storageLeftPoints),
             Part(id: .used, points: usedPoints),
             Part(id: .setAside, points: setAsidePoints),
             Part(id: .available, points: availablePoints),

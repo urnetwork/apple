@@ -43,8 +43,9 @@ struct BalanceBarView: View {
 }
 
 /// The compute balance under the transfer balance, as the app's ComputeBarView
-/// draws it: the same bar in dollars, with what is available. A widget draws it
-/// in a link to the compute balance's page.
+/// draws it: the same bar in dollars, after the storage that the plan includes,
+/// with what is available. A widget draws it in a link to the compute balance's
+/// page.
 struct WidgetComputeBarView: View {
 
     let compute: WidgetComputeSnapshot
@@ -103,6 +104,8 @@ struct WidgetComputeBar: View {
 
     private func color(_ kind: WidgetComputeSnapshot.Part.Kind) -> Color {
         switch kind {
+        case .storage: return WidgetTheme.computeStorage
+        case .storageLeft: return WidgetTheme.computeStorageLeft
         case .used: return WidgetTheme.computeUsed
         case .setAside: return WidgetTheme.computeSetAside
         case .available: return WidgetTheme.balanceAvailable

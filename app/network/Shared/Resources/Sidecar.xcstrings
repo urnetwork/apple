@@ -351480,6 +351480,17 @@
         }
       }
     },
+    "compute_bar_label_storage" : {
+      "comment" : "The compute balance bar (compute_bar_label) where the plan includes storage, which is then the bar's first part. What a screen reader says for the whole bar, which is one button. {storage} and {included} are sizes such as \"3.2 GB\" and \"10 GB\"; the others are dollar amounts such as \"$5.00\".",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Compute balance: %1$@ of %2$@ of included storage used. Then %3$@ used, %4$@ set aside, %5$@ available"
+          }
+        }
+      }
+    },
     "compute_breakdown_empty" : {
       "comment" : "The Bot tab's compute balance screen (T7 in DESIGN-UI.md), also opened from Account: the network's prepaid balance in US dollars that pays for AI models run by providers, enclaves (private servers the network runs) and web search; how it is topped up; and where it was spent. Under a breakdown heading with no rows in the window.",
       "localizations" : {
@@ -378927,6 +378938,28 @@
         }
       }
     },
+    "compute_storage_first" : {
+      "comment" : "The compute balance page, under the line of the included storage: the storage that the plan includes is used before the prepaid balance, and the balance pays only for what is stored above it.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This is used first. Your balance pays only for what’s stored above it."
+          }
+        }
+      }
+    },
+    "compute_storage_included" : {
+      "comment" : "The compute balance bar and the compute balance page: the name of the storage on URnetwork's servers that the network's plan includes, which is the first part of the bar and the first line of the page. The amount follows it (compute_storage_used_of).",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Included storage"
+          }
+        }
+      }
+    },
     "compute_storage_move_files" : {
       "comment" : "The suspended storage notice offers the existing local storage migration wizard. The command placeholder is a literal command to run on the user's computer.",
       "localizations" : {
@@ -379281,6 +379314,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "為保留儲存資料而預留"
+          }
+        }
+      }
+    },
+    "compute_storage_used_of" : {
+      "comment" : "The amount of the included storage (compute_storage_included), in the compute balance bar's legend and at the end of its line on the compute balance page: what is stored, of what the plan includes. Each placeholder is a size with its unit, such as \"3.2 GB\" and \"10 GB\".",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ of %2$@"
           }
         }
       }

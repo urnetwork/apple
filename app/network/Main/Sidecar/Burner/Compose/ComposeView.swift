@@ -493,6 +493,9 @@ private struct ComposeRefusedLines: View {
                             onAsk: { ask(row.domain) },
                             onWrite: { onWrite(row.domain) }
                         )
+                        // under the words: a text button has room of its own at its sides
+                        .padding(.leading, KitSpace.edge - KitSpace.s)
+                        .padding(.bottom, KitSpace.xs)
                     }
                 }
             }

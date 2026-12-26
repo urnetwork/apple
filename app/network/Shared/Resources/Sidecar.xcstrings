@@ -487560,6 +487560,17 @@
         }
       }
     },
+    "netshare_blocked_own_storage" : {
+      "comment" : "Shared with other networks (netshare_title): under the list, and as the answer to an act: this network keeps its storage on its own devices, and sharing with another network only works while URnetwork's servers hold it.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sharing with another network needs your storage with us for now."
+          }
+        }
+      }
+    },
     "netshare_blocked_plan" : {
       "comment" : "Shared with other networks (netshare_title): under the list, for a plan without it.",
       "localizations" : {
@@ -488073,6 +488084,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Your network can’t share right now"
+          }
+        }
+      }
+    },
+    "netshare_reason_own_storage" : {
+      "comment" : "Shared with other networks (netshare_title): the reason on a share's line: paused, because this network keeps its storage on its own devices now.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "It needs your storage with us for now"
           }
         }
       }

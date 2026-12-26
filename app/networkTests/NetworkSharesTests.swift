@@ -84,6 +84,17 @@ struct NetworkSharesTests {
         #expect(Set([given, taken, ended].compactMap { $0 }).count == 3)
     }
 
+    /// The network keeps its storage on its own devices: the page, a paused
+    /// share and a refused act each say so.
+    @Test func aNetworkWithItsOwnStorageSaysWhyNothingIsOffered() {
+        let words = sidecarText("netshare_blocked_own_storage")
+        #expect(NetworkSharesWords.blocked(SdkSidecarNetworkSharesBlockedOwnStorage) == words)
+        #expect(NetworkSharesWords.notice(.init(outcomeId: SdkSidecarNetworkShareOutcomeOwnStorage)) == words)
+        let paused = share(SdkSidecarNetworkShareStatePaused, reasonId: SdkSidecarNetworkShareReasonOwnStorage)
+        #expect(NetworkSharesWords.reason(paused) == sidecarText("netshare_reason_own_storage"))
+        #expect(NetworkSharesWords.blocked("newer") == nil)
+    }
+
     @Test func aTargetSaysHowItIsReached() throws {
         let facts = try #require(NetworkSharesWords.facts(Self.target))
         #expect(facts.contains("Studio"))

@@ -69,6 +69,7 @@ enum NetworkSharesWords {
         case SdkSidecarNetworkShareReasonTooLarge: return sidecarText("netshare_reason_too_large")
         case SdkSidecarNetworkShareReasonOwnPlan: return sidecarText("netshare_reason_own_plan")
         case SdkSidecarNetworkShareReasonOwnStanding: return sidecarText("netshare_reason_own_standing")
+        case SdkSidecarNetworkShareReasonOwnStorage: return sidecarText("netshare_reason_own_storage")
         case SdkSidecarNetworkShareReasonOtherNetwork: return sidecarText("netshare_reason_other_network")
         case SdkSidecarNetworkShareReasonRenewal:
             return sidecarText("netshare_reason_renewal", sidecarName(share.keyDeviceName))
@@ -201,6 +202,7 @@ enum NetworkSharesWords {
         case SdkSidecarNetworkSharesBlockedNotAdmin: return sidecarText("netshare_blocked_not_admin")
         case SdkSidecarNetworkSharesBlockedDevice: return sidecarText("netshare_blocked_device")
         case SdkSidecarNetworkSharesBlockedPlan: return sidecarText("netshare_blocked_plan")
+        case SdkSidecarNetworkSharesBlockedOwnStorage: return sidecarText("netshare_blocked_own_storage")
         case SdkSidecarNetworkSharesBlockedBetaOff: return sidecarText("coming_soon")
         default: return nil
         }
@@ -220,6 +222,7 @@ enum NetworkSharesWords {
         case SdkSidecarNetworkShareOutcomeNotAllowed: return sidecarText("team_reason_role")
         case SdkSidecarNetworkShareOutcomePlan: return sidecarText("netshare_blocked_plan")
         case SdkSidecarNetworkShareOutcomeStanding: return sidecarText("netshare_reason_own_standing")
+        case SdkSidecarNetworkShareOutcomeOwnStorage: return sidecarText("netshare_blocked_own_storage")
         case SdkSidecarNetworkShareOutcomeNoRoom: return sidecarText("netshare_look_no_room")
         case SdkSidecarNetworkShareOutcomeTooLarge: return sidecarText("netshare_look_too_large")
         case SdkSidecarNetworkShareOutcomeNoCode: return sidecarText("netshare_no_code")

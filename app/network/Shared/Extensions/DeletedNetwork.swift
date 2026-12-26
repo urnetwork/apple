@@ -27,15 +27,6 @@ extension DeviceManager {
         DeletingSignIn(device: device, networkId: parsedJwt?.networkId?.idStr)
     }
 
-    /// The person left the Team of `signIn`, as the server answered. Its
-    /// sign-in ends here, but never another one made since, and nothing else:
-    /// what this device keeps of the Team, its payout key and its spot's key
-    /// stay. False where that sign-in is over already.
-    func leaveTeam(_ signIn: DeletingSignIn) -> Bool {
-        guard let device = signIn.device, self.device === device else { return false }
-        return logout()
-    }
-
     /// The network `id` is gone, as the server answered. Its payout key goes
     /// from this device, on the store's queue, off the main actor, and the
     /// reminders about it; what the sidecar keeps of it; and then the sign-in,

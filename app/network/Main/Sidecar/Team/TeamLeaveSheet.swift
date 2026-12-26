@@ -136,7 +136,7 @@ private struct TeamLeavePage: View {
         let words = sidecarText("team_left", sidecarName(screen.networkName))
         controller?.confirm(screen) { networkId in
             DispatchQueue.main.async {
-                guard signIn.isOf(networkId), deviceManager.leaveTeam(signIn) else { return }
+                guard deviceManager.endSignIn(ofLeftTeam: networkId, signIn) else { return }
                 snackbarManager.showSnackbar(message: words)
             }
         }

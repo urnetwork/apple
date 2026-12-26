@@ -34,6 +34,8 @@ enum TeamRoute: Hashable {
     case oauthClients
     /// the devices that wait for an approval
     case waiting
+    /// the repositories that the Team's people show each other
+    case projects
     /// the identity provider and the directory sync
     case signIn
     case domains
@@ -76,6 +78,8 @@ struct TeamArea: View {
             TeamOauthClientsView()
         case .waiting:
             TeamWaitingView()
+        case .projects:
+            TeamProjectsView(open: open)
         case .signIn:
             TeamSignInView()
         case .domains:

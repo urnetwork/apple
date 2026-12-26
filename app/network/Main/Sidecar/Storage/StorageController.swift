@@ -81,6 +81,12 @@ struct StorageScreen: SidecarScreenValue {
     /// spoken of
     var backup: Backup?
     var isMissingKeys = false
+    /// why this device keeps its own storage, an SdkSidecarStorageApart*, "" for
+    /// none
+    var apartId = ""
+    /// why the storage on this device isn't open, an SdkSidecarStorageNotOpen*,
+    /// "" for one that is. It is tried again by itself
+    var notOpenId = ""
     var canPair = false
     var pairedCount: Int64 = 0
     var canExport = false
@@ -157,6 +163,8 @@ final class StorageController: SidecarScreenController {
                 fullHolderName: snapshot.fullHolderName,
                 backup: snapshot.backup.map { .init(isOn: $0.on, isApplied: $0.applied) },
                 isMissingKeys: snapshot.keysMissing,
+                apartId: snapshot.apartId,
+                notOpenId: snapshot.notOpenId,
                 canPair: snapshot.canPair,
                 pairedCount: snapshot.pairedCount,
                 canExport: snapshot.canExport,
@@ -195,6 +203,10 @@ final class StorageController: SidecarScreenController {
     /// began is finished.
     func makeRepository(_ name: String, isForTeam: Bool) { storage.makeRepository(name, forTeam: isForTeam) }
     func dismissRepositoryAnswer() { storage.dismissRepositoryAnswer() }
+    /// What this device opens of it stays here, also without a net.
+    func setKeptOffline(_ repository: StorageRepositories.Repository, _ isKept: Bool) {
+        storage.setRepositoryKeptOffline(repository.id, keep: isKept)
+    }
 }
 
 /// The folder an export writes to. The system lets this app into a folder of

@@ -24,6 +24,9 @@ struct StorageRepositories {
         /// making it was cut short, on this device or on `deviceName`
         let isUnfinished: Bool
         let deviceName: String
+        /// what this device has opened of it can be kept here, and is
+        var canKeepOffline = false
+        var keepsOffline = false
 
         /// The same name finishes it here.
         var canFinish: Bool { isUnfinished && deviceName.isEmpty }
@@ -63,7 +66,8 @@ extension StorageRepositories.Repository {
     init(_ repository: SdkSidecarStorageRepository) {
         self.init(
             id: repository.key, name: repository.name, address: repository.address, isForTeam: repository.forTeam,
-            accessId: repository.accessId, isUnfinished: repository.unfinished, deviceName: repository.deviceName
+            accessId: repository.accessId, isUnfinished: repository.unfinished, deviceName: repository.deviceName,
+            canKeepOffline: repository.canKeepOffline, keepsOffline: repository.keepsOffline
         )
     }
 }
@@ -126,6 +130,9 @@ enum StorageRepositoryWords {
 struct StorageRepositoriesGroup: View {
     let repositories: StorageRepositories
     let controller: StorageController?
+    /// the one whose page is open beside the list
+    let selectedId: String?
+    let onOpen: (StorageRepositories.Repository) -> Void
 
     @State private var isNaming = false
 
@@ -157,7 +164,13 @@ struct StorageRepositoriesGroup: View {
                 onRetry: { controller?.refresh() }
             ) {
                 KitRows(rows: repositories.rows) { repository in
-                    StorageRepositoryRow(repository: repository, onFinish: finish(repository))
+                    StorageRepositoryRow(
+                        repository: repository,
+                        onFinish: finish(repository),
+                        isSelected: repository.id == selectedId,
+                        // one that isn't made yet has nothing to open
+                        onOpen: repository.isUnfinished ? nil : { onOpen(repository) }
+                    )
                 }
             }
             if repositories.canMake {
@@ -185,14 +198,19 @@ struct StorageRepositoriesGroup: View {
     }
 }
 
-private struct StorageRepositoryRow: View {
+struct StorageRepositoryRow: View {
     let repository: StorageRepositories.Repository
     var onFinish: (() -> Void)?
+    var isSelected = false
+    var onOpen: (() -> Void)?
 
     var body: some View {
         let title = StorageRepositoryWords.title(repository)
         VStack(alignment: .leading, spacing: 0) {
-            KitRow(title: title, supporting: StorageRepositoryWords.row(repository), end: end)
+            KitRow(
+                title: title, supporting: StorageRepositoryWords.row(repository), end: end, isSelected: isSelected,
+                action: onOpen
+            )
             if !repository.address.isEmpty {
                 KitCode(text: repository.address)
                     .padding(.horizontal, KitSpace.edge)
@@ -217,7 +235,7 @@ private struct StorageRepositoryRow: View {
             })
         }
         switch actions.count {
-        case 0: return .none
+        case 0: return onOpen == nil ? .none : .go()
         case 1: return .act(actions[0])
         default: return .menu(actions, label: StorageRepositoryWords.title(repository))
         }

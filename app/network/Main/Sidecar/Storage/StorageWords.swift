@@ -21,6 +21,29 @@ enum StorageWords {
         }
     }
 
+    /// Why this device keeps its own storage; nil for none, and for a reason
+    /// that this build doesn't know. Nothing is lost by it.
+    static func apart(_ id: String) -> String? {
+        switch id {
+        case SdkSidecarStorageApartKeeps: return sidecarText("storage_apart_keeps_own")
+        case SdkSidecarStorageApartOutside: return sidecarText("storage_apart_outside")
+        default: return nil
+        }
+    }
+
+    /// Why the storage on this device isn't open; nil for one that is. It is
+    /// tried again by itself.
+    static func notOpen(_ id: String) -> String? {
+        switch id {
+        case SdkSidecarStorageNotOpenNone: return nil
+        case SdkSidecarStorageNotOpenUnsupported: return sidecarText("storage_not_open_unsupported")
+        case SdkSidecarStorageNotOpenHeld: return sidecarText("storage_not_open_held")
+        case SdkSidecarStorageNotOpenDiskFull: return sidecarText("storage_not_open_disk_full")
+        case SdkSidecarStorageNotOpenUnreachable: return sidecarText("storage_not_open_unreachable")
+        default: return sidecarText("storage_not_open_failed")
+        }
+    }
+
     /// Why the person's storage can't be used now, for the reason of a read or
     /// a review; nil for any other. `deviceName` is the one that its move
     /// waits for.

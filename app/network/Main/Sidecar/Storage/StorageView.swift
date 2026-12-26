@@ -11,9 +11,31 @@ import UniformTypeIdentifiers
 import URnetworkSdk
 
 /// What is open over the page.
-private enum StorageDetail: String {
+private enum StorageDetail: Equatable {
     case cap
     case export
+    /// a repository's own page, by its id
+    case repository(String)
+
+    private static let ofRepository = "repository:"
+
+    init?(key: String) {
+        switch key {
+        case "cap": self = .cap
+        case "export": self = .export
+        default:
+            guard key.hasPrefix(Self.ofRepository) else { return nil }
+            self = .repository(String(key.dropFirst(Self.ofRepository.count)))
+        }
+    }
+
+    var key: String {
+        switch self {
+        case .cap: return "cap"
+        case .export: return "export"
+        case .repository(let id): return Self.ofRepository + id
+        }
+    }
 }
 
 struct StorageView: View {
@@ -23,8 +45,9 @@ struct StorageView: View {
         SidecarDetailScreen(
             open: StorageController.init,
             detailId: { screen, openKey in
-                switch openKey.flatMap(StorageDetail.init) {
+                switch openKey.flatMap(StorageDetail.init(key:)) {
                 case .cap where screen.part != nil, .export where screen.canExport: return openKey
+                case .repository(let id) where screen.repository(id) != nil: return openKey
                 default: return nil
                 }
             }
@@ -32,14 +55,18 @@ struct StorageView: View {
             StoragePage(
                 screen: screen ?? StorageScreen(),
                 controller: controller,
-                openDetail: { openDetail($0.rawValue) },
+                openDetail: { openDetail($0.key) },
                 openPairing: { open(.storage(.pairing)) },
                 openMove: { open(.storage(.moveTo(.pro))) },
                 openMachines: { open(.cloud(.machines(machineId: ""))) },
                 openOldVersions: { open(.storage(.oldVersions)) }
             )
         } detail: { screen, openKey, controller in
-            switch openKey.flatMap(StorageDetail.init) {
+            switch openKey.flatMap(StorageDetail.init(key:)) {
+            case .repository(let id):
+                if let repository = screen.repository(id) {
+                    RepositoryPage(repository: repository, actId: screen.actId, controller: controller)
+                }
             case .cap:
                 if let part = screen.part {
                     StorageCapPage(
@@ -69,6 +96,11 @@ private struct StoragePage: View {
     let openMachines: () -> Void
     let openOldVersions: () -> Void
 
+    private var openRepositoryId: String? {
+        guard case .repository(let id) = besideId.flatMap(StorageDetail.init(key:)) else { return nil }
+        return id
+    }
+
     private func opensMachines(_ place: StorageScreen.Place) -> Bool {
         place.id == SdkSidecarStorageWhereCloudVm || place.id == SdkSidecarStorageWhereCloudEnclave
     }
@@ -78,6 +110,11 @@ private struct StoragePage: View {
         KitScreen(title: sidecarText("account_storage")) {
             SidecarWarningLine(place: .storage)
             StorageNotice(id: screen.noticeId, text: screen.noticeText) { controller?.dismissNotice() }
+            if let notOpen = StorageWords.notOpen(screen.notOpenId) {
+                KitSection {
+                    KitMessage(text: notOpen, isInCard: true)
+                }
+            }
             // over the read, which fails meanwhile
             if let moving = screen.moving {
                 KitSection {
@@ -114,6 +151,9 @@ private struct StoragePage: View {
                 }
             }
             if screen.shown.body == .content {
+                if let apart = StorageWords.apart(screen.apartId) {
+                    KitPageNote(apart)
+                }
                 ForEach(Array(StorageWords.about(screen).enumerated()), id: \.offset) { _, line in
                     KitPageNote(line)
                 }
@@ -132,7 +172,12 @@ private struct StoragePage: View {
                 }
             }
             if let repositories = screen.repositories {
-                StorageRepositoriesGroup(repositories: repositories, controller: controller)
+                StorageRepositoriesGroup(
+                    repositories: repositories,
+                    controller: controller,
+                    selectedId: openRepositoryId,
+                    onOpen: { openDetail(.repository($0.id)) }
+                )
             }
             if screen.shown.body == .content {
                 more
@@ -194,7 +239,7 @@ private struct StoragePage: View {
                 ? sidecarText("storage_size_and_room", used, sidecarSize(part.diskFreeByteCount))
                 : used,
             end: screen.actId == SdkSidecarStorageActCap ? .busy : .go(StorageWords.cap(part.capByteCount)),
-            isSelected: besideId == StorageDetail.cap.rawValue,
+            isSelected: besideId == StorageDetail.cap.key,
             action: { openDetail(.cap) }
         )
     }
@@ -219,7 +264,7 @@ private struct StoragePage: View {
                             title: sidecarText("programs_export"),
                             supporting: exportLine,
                             end: .go(),
-                            isSelected: besideId == StorageDetail.export.rawValue,
+                            isSelected: besideId == StorageDetail.export.key,
                             action: { openDetail(.export) }
                         )
                     }

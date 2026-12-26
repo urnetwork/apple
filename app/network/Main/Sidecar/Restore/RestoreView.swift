@@ -245,7 +245,14 @@ private struct RestorePage: View {
     @ViewBuilder
     private func offer(_ export: RestoreScreen.Export, _ screen: RestoreScreen) -> some View {
         KitSection {
-            KitPlainText(text: sidecarText("storage_restore_made", export.madeAt.map(Self.day) ?? ""))
+            VStack(alignment: .leading, spacing: KitSpace.s) {
+                if let madeAt = export.madeAt {
+                    KitPlainText(text: sidecarText("storage_restore_made", Self.day(madeAt)))
+                    KitPlainText(text: sidecarText("storage_restore_erased"))
+                } else {
+                    KitPlainText(text: sidecarText("storage_import_erased"))
+                }
+            }
         }
         KitSection(title: sidecarText("storage_restore_devices")) {
             KitGroup {

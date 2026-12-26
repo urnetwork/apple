@@ -7,7 +7,7 @@
 //  and comes back to it. The users of the transfer bar are listed here: a new
 //  one without the other bar fails.
 //
-//  Reads the Swift sources, and what the widgets draw; no device.
+//  Reads the Swift sources; no device.
 //
 
 import Foundation
@@ -103,36 +103,6 @@ struct ComputeBarPlacesTests {
         }
         #expect(try Self.source("network/Main/Account/AccountNavStackView.swift")
             .contains("WidgetsView(openCompute: { viewModel.navigate(.sidecar(.computeBalance(.home))) })"))
-    }
-
-    // MARK: what a widget draws
-
-    private static func snapshot(_ used: Int64, _ setAside: Int64, _ available: Int64) -> WidgetComputeSnapshot {
-        WidgetComputeSnapshot(
-            name: "Compute balance", amount: "$12.40", label: "all three", isBelowZero: false, usedPoints: used,
-            setAsidePoints: setAside, availablePoints: available
-        )
-    }
-
-    @Test func aWidgetDrawsThePartsThatHaveAWidth() {
-        #expect(Self.snapshot(1564, 2180, 6256).parts.map(\.id) == [.used, .setAside, .available])
-        #expect(Self.snapshot(10_000, 0, 0).parts.map(\.points) == [WidgetComputeSnapshot.allPoints])
-        #expect(Self.snapshot(0, 0, 0).parts.isEmpty)
-    }
-
-    @Test func theGalleryShowsABarOnlyToWhomTheAppDoes() throws {
-        #expect(WidgetSnapshotSample.compute(like: nil) == nil)
-        let mine = Self.snapshot(1564, 2180, 6256)
-        #expect(WidgetSnapshotSample.compute(like: mine) == mine)
-        // an empty bar shows nobody what it is for
-        let sample = try #require(WidgetSnapshotSample.compute(like: Self.snapshot(0, 0, 0)))
-        #expect(sample.parts.map(\.points).reduce(0, +) == WidgetComputeSnapshot.allPoints)
-    }
-
-    @Test func aStoredBarReadsAsItWasWritten() throws {
-        let snapshot = Self.snapshot(1564, 2180, 6256)
-        let data = try WidgetSnapshotStore.encoder.encode(snapshot)
-        #expect(try WidgetSnapshotStore.decoder.decode(WidgetComputeSnapshot.self, from: data) == snapshot)
     }
 
     @Test func aWidgetsLinkNamesThePage() {

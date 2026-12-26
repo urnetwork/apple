@@ -257,4 +257,34 @@ struct ComputeBarTests {
         bar.follow(nil, id: nil, person: "")
         #expect(kept.snapshot == nil)
     }
+
+    // MARK: what a widget draws
+
+    private static func stored(_ used: Int64, _ setAside: Int64, _ available: Int64) -> WidgetComputeSnapshot {
+        WidgetComputeSnapshot(
+            name: "Compute balance", amount: "$12.40", label: "all three", isBelowZero: false, usedPoints: used,
+            setAsidePoints: setAside, availablePoints: available
+        )
+    }
+
+    @Test func aWidgetDrawsThePartsThatHaveAWidth() {
+        #expect(Self.stored(1564, 2180, 6256).parts.map(\.id) == [.used, .setAside, .available])
+        #expect(Self.stored(10_000, 0, 0).parts.map(\.points) == [WidgetComputeSnapshot.allPoints])
+        #expect(Self.stored(0, 0, 0).parts.isEmpty)
+    }
+
+    @Test func theGalleryShowsABarOnlyToWhomTheAppDoes() throws {
+        #expect(WidgetSnapshotSample.compute(like: nil) == nil)
+        let mine = Self.stored(1564, 2180, 6256)
+        #expect(WidgetSnapshotSample.compute(like: mine) == mine)
+        // an empty bar shows nobody what it is for
+        let sample = try #require(WidgetSnapshotSample.compute(like: Self.stored(0, 0, 0)))
+        #expect(sample.parts.map(\.points).reduce(0, +) == WidgetComputeSnapshot.allPoints)
+    }
+
+    @Test func aStoredBarReadsAsItWasWritten() throws {
+        let snapshot = Self.stored(1564, 2180, 6256)
+        let data = try WidgetSnapshotStore.encoder.encode(snapshot)
+        #expect(try WidgetSnapshotStore.decoder.decode(WidgetComputeSnapshot.self, from: data) == snapshot)
+    }
 }

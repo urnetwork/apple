@@ -246,7 +246,7 @@ private struct NetworkShareCodeSheet: View {
     private var primary: KitAction {
         guard let offer else {
             return KitAction(
-                label: sidecarText("continue_txt"), isEnabled: !entry.isEmpty && !isReading && controller != nil
+                label: String(localized: "Continue"), isEnabled: !entry.isEmpty && !isReading && controller != nil
             ) { controller?.look(entry.text) }
         }
         return KitAction(label: sidecarText("netshare_accept"), isEnabled: controller != nil, needsAll: true) {

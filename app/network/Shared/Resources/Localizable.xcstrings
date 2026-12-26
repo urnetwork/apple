@@ -369,17 +369,6 @@
         }
       }
     },
-    "{team} confirmed your work account" : {
-      "comment" : "Sign-in through a Team’s own identity provider. The provider confirmed the person, and they have to sign in to their URnetwork account once, or make one. {team} is the Team’s name.",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@ confirmed your work account"
-          }
-        }
-      }
-    },
     "************" : {
       "comment" : "Used in Authenticate/CreateNetwork/CreateNetworkView.swift.",
       "shouldTranslate" : false
@@ -2709,6 +2698,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%@ 兒童，無廣告"
+          }
+        }
+      }
+    },
+    "%@ confirmed your work account" : {
+      "comment" : "Sign-in through a Team’s own identity provider. The provider confirmed the person, and they have to sign in to their URnetwork account once, or make one. {team} is the Team’s name.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ confirmed your work account"
           }
         }
       }
@@ -369520,7 +369520,7 @@
         }
       }
     },
-    "Waiting for an admin of {team}" : {
+    "Waiting for an admin of %@" : {
       "comment" : "Sign-in through a Team’s own identity provider. The person is known, and an admin of the Team has to let them in. {team} is its name.",
       "localizations" : {
         "en" : {

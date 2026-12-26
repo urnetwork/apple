@@ -614749,6 +614749,39 @@
         }
       }
     },
+    "sidecar_notice_approval" : {
+      "comment" : "A phone's notification while the app is closed: something an agent or another device asked for waits for the person's approval. It shows on a locked phone too, so it names nothing of the request.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "An approval waits for you"
+          }
+        }
+      }
+    },
+    "sidecar_notice_late" : {
+      "comment" : "Settings, under the switch for notifications: what holds where the phone doesn't let the app run in the background. Approvals are what waits for the person to approve.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "If your phone doesn't let URnetwork run in the background, you hear of approvals and new mail when you next open it."
+          }
+        }
+      }
+    },
+    "sidecar_notice_mail" : {
+      "comment" : "A phone's notification while the app is closed: a new message came to one of the person's addresses in Burner. It shows on a locked phone too, so it names no sender, subject or address.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "New mail in Burner"
+          }
+        }
+      }
+    },
     "sidecar_sign_in_again_body" : {
       "comment" : "The app's sidecar pages (Burner, Bot, Support, Storage), where only a new sign-in on this device brings them back (session_ended and person_unknown in sidecar/SidecarStatePresentation.kt). The question after \"Sign in\", before the app signs the person out; its buttons are Sign out and Cancel. The body: signing out also ends the VPN connection.",
       "localizations" : {

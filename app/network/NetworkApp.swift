@@ -465,8 +465,13 @@ struct NetworkApp: App {
         appDelegate.deviceManager = deviceManager
         appDelegate.sidecarHost = sidecarShell.host
         // every logout, the server's included, stops the account connecting
-        deviceManager.logoutStarted = { [weak connectViewModel, weak top200ClaimStore] device in
+        deviceManager.logoutStarted = { [weak connectViewModel, weak top200ClaimStore, host = sidecarShell.host] device in
             connectViewModel?.signOutStarted(device: device)
+            #if os(iOS)
+            // no push for the account reaches this phone from here on, and
+            // what its wakes showed goes
+            host.signOutStarted()
+            #endif
             // and ends its Top 200 claim here, with the claim's notification
             top200ClaimStore?.signedOut()
             #if os(iOS)

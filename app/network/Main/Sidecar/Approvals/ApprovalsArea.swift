@@ -10,6 +10,8 @@ import SwiftUI
 
 enum ApprovalsRoute: Hashable {
     case pending
+    /// the same page, at the approval that a notice named
+    case waiting(approvalId: String)
     case automatic
     case lasting
 }
@@ -22,6 +24,8 @@ struct ApprovalsArea: View {
         switch route {
         case .pending:
             PendingApprovalsView()
+        case .waiting(let approvalId):
+            PendingApprovalsView(approvalId: approvalId)
         case .automatic:
             AutoApprovalsView()
         case .lasting:

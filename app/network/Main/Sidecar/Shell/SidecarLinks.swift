@@ -76,11 +76,11 @@ final class SidecarNavigators: ObservableObject {
         guard !landing.screenIds.isEmpty else { return }
         switch landing.tab {
         case .burner:
-            burner.land(landing.screenIds, isOnce: landing.isOnce)
+            burner.land(landing.screenIds, itemId: landing.itemId, isOnce: landing.isOnce)
         case .bot:
-            bot.land(landing.screenIds, isOnce: landing.isOnce)
+            bot.land(landing.screenIds, itemId: landing.itemId, isOnce: landing.isOnce)
         case .support:
-            support.land(landing.screenIds, isOnce: landing.isOnce)
+            support.land(landing.screenIds, itemId: landing.itemId, isOnce: landing.isOnce)
         default:
             break
         }
@@ -101,6 +101,7 @@ extension View {
 private struct SidecarLinkLanding: ViewModifier {
     @EnvironmentObject private var deepLinkRouter: DeepLinkRouter
     @EnvironmentObject private var sidecarShell: SidecarShell
+    @ObservedObject private var noticeTaps = SidecarNoticeTaps.shared
 
     let navigators: SidecarNavigators
     let select: (MainNavigationTab, Bool) -> Void
@@ -112,6 +113,7 @@ private struct SidecarLinkLanding: ViewModifier {
             .onAppear {
                 landSection()
                 landComputeBalance()
+                landNotice()
             }
             .kitOnChange(of: deepLinkRouter.pendingSection) { _ in
                 landSection()
@@ -122,6 +124,10 @@ private struct SidecarLinkLanding: ViewModifier {
             .kitOnChange(of: sidecarShell.screen) { _ in
                 landSection()
                 landComputeBalance()
+                landNotice()
+            }
+            .kitOnChange(of: noticeTaps.link) { _ in
+                landNotice()
             }
             .onReceive(deepLinkRouter.$pendingSidecarLink) { link in
                 guard link != nil, let link = deepLinkRouter.consumeSidecarLink() else { return }
@@ -159,6 +165,13 @@ private struct SidecarLinkLanding: ViewModifier {
         land(sidecarShell.land(section: sectionId))
     }
 
+    /// A tapped notice of what waits: the approval or the mail. It may have
+    /// started the app, so it waits for the shell.
+    private func landNotice() {
+        guard noticeTaps.link != nil, sidecarShell.isSettled, let link = noticeTaps.consume() else { return }
+        land(sidecarShell.land(link))
+    }
+
     /// A widget's compute balance bar: its page, or where a link to any closed
     /// page goes. The widget can be of before the shell closed.
     private func landComputeBalance() {
@@ -177,7 +190,7 @@ private struct SidecarLinkLanding: ViewModifier {
             select(tab, landing.isTap)
         }
         if landing.tab == .account {
-            let paths = landing.screenIds.compactMap(AccountNavigationPath.init(screenId:))
+            let paths = landing.screenIds.compactMap { AccountNavigationPath(screenId: $0, itemId: landing.itemId) }
             if !paths.isEmpty {
                 deepLinkRouter.landAccount(paths)
             }

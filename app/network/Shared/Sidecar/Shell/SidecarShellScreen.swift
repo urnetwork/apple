@@ -129,7 +129,9 @@ struct SidecarShellLanding: Equatable {
     var isTap = false
     /// SdkSidecarShellScreen… names
     var screenIds: [String] = []
-    /// where the last screen already shows, it stays
+    /// what the last screen opens at, such as an approval's id; "" for none
+    var itemId = ""
+    /// where the last screen already shows, at the same item, it stays
     var isOnce = false
 }
 

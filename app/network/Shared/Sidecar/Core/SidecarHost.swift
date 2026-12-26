@@ -119,6 +119,33 @@ final class SidecarHost: ObservableObject {
     func stopSearchWindow() {
         connection.stopSearchWindow()
     }
+
+    /// Apple's push. `ended` runs once, when the app may sleep again.
+    func wake(_ hint: SidecarWakeHint, ended: @escaping @MainActor (SidecarWakeOutcome) -> Void) {
+        connection.wake(classId: hint.classId, version: hint.version, ended: ended)
+    }
+
+    /// The refresh task runs: the app looks by itself, as after a push.
+    func look(_ time: SidecarLookTime = SidecarLookTime()) {
+        guard time.isDue() else { return }
+        connection.wake(classId: SdkSidecarWakeClassLook, version: "") { outcome in
+            // one that couldn't look is made up for at the next task
+            if outcome != .unread {
+                time.note()
+            }
+        }
+    }
+
+    /// The phone's push token, which iOS gave.
+    func setPushToken(_ token: Data) {
+        connection.setPushToken(token)
+    }
+
+    /// Every sign-out begins here, a deleted account's too, before the
+    /// account's data goes.
+    func signOutStarted() {
+        connection.signOutStarted()
+    }
     #endif
 
     #if os(macOS)

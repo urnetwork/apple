@@ -10,7 +10,8 @@
 //  own container. Never the bridge, which is the VPN component's, and never
 //  the tunnel extension's memory.
 //
-//  A phone's pauses while the person is away for a moment, then closes. A
+//  A phone's pauses while the person is away for a moment, then closes, and a
+//  push or the refresh task opens it for a moment (SidecarWakes). A
 //  Mac's works for as long as the app runs, with a window or without. Each of
 //  the two Mac builds has a container and Keychain items of its own, and so
 //  does a ur the person installed: none of them sees another's.
@@ -110,6 +111,20 @@ final class SidecarAppConnection {
     private nonisolated static let sendSeconds: TimeInterval = 170
     /// what is kept back of iOS's time to stop in
     private nonisolated static let sendMarginSeconds: TimeInterval = 2
+
+    /// nil until the host opens
+    private var wakes: SidecarWakes?
+    private let notices = SidecarNotices()
+    private let firstUnlock = SidecarFirstUnlock()
+    private let push = SidecarPushRegistration(
+        register: { UIApplication.shared.registerForRemoteNotifications() },
+        unregister: { UIApplication.shared.unregisterForRemoteNotifications() }
+    )
+    /// the sign-in that is being signed out, whose sidecar may be open a moment
+    /// longer
+    private var leavingClientId = ""
+    /// iOS gives a push 30 seconds
+    private nonisolated static let wakeSeconds: TimeInterval = 25
     #else
     /// holds off App Nap and automatic termination while a sidecar is open;
     /// the Mac still sleeps when idle
@@ -197,6 +212,7 @@ final class SidecarAppConnection {
         tellForeground(host)
         if foreground {
             endSending()
+            followPush()
         } else {
             finishPausing()
             if isSending {
@@ -346,6 +362,7 @@ final class SidecarAppConnection {
         pathMonitor.start(queue: queue)
         use = SidecarUse { host.used() }
         #if os(iOS)
+        wakes = SidecarWakes(core: SidecarAppHostWakes(host), shade: notices)
         tellForeground(host)
         if 0 < searchMillis {
             // iOS started the app for it
@@ -365,11 +382,75 @@ final class SidecarAppConnection {
         if isForeground {
             // an app in front means the phone was unlocked since it started
             host.setUserUnlocked(true)
+            firstUnlock.note()
         }
         host.setForeground(isForeground)
         if isForeground {
+            // the open app shows what waits, and no wake shows more of it
+            notices.withdraw()
             queue.async { host.checkClock() }
+            // without notifications nothing wakes the closed app. The system's
+            // question for them counts as leaving, so its answer is read too.
+            // iOS has one switch for approvals and mail
+            Task { [notices] in
+                let mayNotify = await notices.mayNotify()
+                host.setNotificationsAllowed(mayNotify, mail: mayNotify)
+            }
         }
+    }
+
+    // MARK: a push, and the phone's own look
+
+    /// A push or the refresh task woke the app, which may be closed otherwise.
+    /// `ended` runs once, and then iOS may hold the app still again.
+    func wake(classId: String, version: String, ended: @escaping @MainActor (SidecarWakeOutcome) -> Void) {
+        // where nothing of a sidecar is kept, a push opens none
+        guard let host = host ?? (Self.hasState ? open() : nil), let wakes else {
+            ended(.unread)
+            return
+        }
+        if firstUnlock.isPast {
+            host.setUserUnlocked(true)
+        }
+        let time = SidecarWakeTime()
+        time.begin()
+        time.stop = wakes.wake(
+            classId: classId, version: version,
+            budgetMillis: Self.wakeBudgetMillis(remaining: UIApplication.shared.backgroundTimeRemaining)
+        ) { outcome in
+            time.end()
+            ended(outcome)
+        }
+    }
+
+    /// `remaining` is without end while iOS still counts the app as in front.
+    nonisolated static func wakeBudgetMillis(remaining: TimeInterval) -> Int64 {
+        Int64(max(0, min(wakeSeconds, remaining - sendMarginSeconds)) * 1000)
+    }
+
+    /// iOS's answer to `registerForRemoteNotifications`.
+    func setPushToken(_ token: Data) { push.take(token) }
+
+    /// The server is told the token by a sidecar that is open in front: a
+    /// closed app has none to change, and a wake sends nothing.
+    private func followPush() {
+        guard isForeground, leavingClientId.isEmpty || ready?.account.deviceClientId != leavingClientId else { return }
+        let sidecar = ready?.sidecar
+        push.follow(ready?.id) { token, answer in
+            sidecar?.setPushToken(SidecarPushRegistration.platform, token: token, callback: SidecarPushTokenPosted(answer))
+        }
+    }
+
+    /// The person signs out, or their account was deleted: before the
+    /// account's data goes, so that no push for them reaches this phone, also
+    /// where there is no network to tell the server.
+    func signOutStarted() {
+        leavingClientId = account?.deviceClientId ?? ""
+        push.leave()
+        wakes?.leave()
+        // an earlier run of the app may have shown them
+        notices.withdraw()
+        SidecarLookTime().forget()
     }
 
     /// iOS holds the app still some seconds after it leaves the screen. This
@@ -586,6 +667,9 @@ final class SidecarAppConnection {
         help = nextHelp
         #if os(macOS)
         holdAwake(state != .off && state != .notSignedIn)
+        #else
+        wakes?.follow(nextState, networkId: account?.networkId ?? "", clientId: account?.deviceClientId ?? "")
+        followPush()
         #endif
         onChange()
     }

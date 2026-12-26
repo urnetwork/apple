@@ -139,9 +139,14 @@ struct PendingApproval {
 final class PendingApprovalsController: SidecarScreenController {
     private let approvals: SdkSidecarApprovalsViewController
 
-    init?(_ source: SidecarSource) {
+    /// `approvalId` is the one that the page opens at, once it is read; "" for
+    /// the list. What waits no more opens nothing.
+    init?(_ source: SidecarSource, approvalId: String = "") {
         guard let approvals = source.sidecar.openApprovalsViewController(source.api) else { return nil }
         self.approvals = approvals
+        if !approvalId.isEmpty {
+            approvals.openApproval(approvalId)
+        }
     }
 
     func listen(_ changed: @escaping () -> Void) -> () -> Void {

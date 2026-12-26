@@ -26,10 +26,17 @@ protocol SidecarRoute: Hashable {
     /// The screen a link names (SidecarShellLanding.screenIds), or nil for one
     /// this area doesn't have.
     init?(screenId: String)
+
+    /// The same for a screen that opens at one item (SidecarShellLanding.itemId).
+    init?(screenId: String, itemId: String)
 }
 
 extension SidecarRoute {
     var pane: SidecarPane { .detail }
+
+    init?(screenId: String, itemId: String) {
+        self.init(screenId: screenId)
+    }
 }
 
 /// A path laid out in columns. The routes stay in the path's order, leading
@@ -94,14 +101,14 @@ final class SidecarNavigator<Route: SidecarRoute>: ObservableObject {
         set(Array(path[..<index]))
     }
 
-    /// A link's screens, over the home. `isOnce` keeps the path where its last
-    /// screen already shows.
-    func land(_ screenIds: [String], isOnce: Bool = false) {
+    /// A link's screens, over the home, the last one at `itemId`. `isOnce` keeps
+    /// the path where its last screen already shows.
+    func land(_ screenIds: [String], itemId: String = "", isOnce: Bool = false) {
         // a screen this area doesn't have ends the walk, so the person lands
         // on the last one it does
         var next: [Route] = []
         for screenId in screenIds {
-            guard let route = Route(screenId: screenId) else { break }
+            guard let route = Route(screenId: screenId, itemId: itemId) else { break }
             next.append(route)
         }
         if isOnce, let last = next.last, path.last == last {

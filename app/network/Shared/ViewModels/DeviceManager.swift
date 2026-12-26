@@ -785,6 +785,10 @@ class DeviceManager: ObservableObject {
 
     private var isLoadingFromDevice = false
 
+    // the profile was saved after the device being brought up may have read it
+    // (DeviceBringUp.run): the publish applies the saved one (publishDevice)
+    private var isPerformanceProfileNewerThanBringUp = false
+
     private func withDeviceStateLoad(_ load: () -> Void) {
         let wasLoadingFromDevice = isLoadingFromDevice
         isLoadingFromDevice = true
@@ -876,6 +880,7 @@ class DeviceManager: ObservableObject {
               ) else {
             return
         }
+        isPerformanceProfileNewerThanBringUp = true
         let plan = PerformanceProfilePropagationPlan(hasLiveDevice: device != nil)
         let performanceProfile = DeviceWorkValue(value: profile)
 
@@ -1203,6 +1208,8 @@ class DeviceManager: ObservableObject {
             markInitializedWithoutDevice()
             return nil
         }
+        // the bring-up reads every profile saved before this
+        isPerformanceProfileNewerThanBringUp = false
         let follow = DeviceBringUpFollow(
             follow: DeviceFollow(),
             vpnFollow: startupMode.allowsVPNProfileSystemAccess ? VPNDeviceFollow() : nil,
@@ -1310,7 +1317,13 @@ class DeviceManager: ObservableObject {
                 self.allowProvidingCell = provideNetworkMode == .All
             }
         }
-        applyPerformanceProfile(built.performanceProfile)
+        if isPerformanceProfileNewerThanBringUp {
+            // chosen while the device was brought up: the choice stays shown,
+            // and the device takes it
+            propagatePerformanceProfileToDevice()
+        } else {
+            applyPerformanceProfile(built.performanceProfile)
+        }
 
         self.deviceInitialized = true
         if startupMode.allowsVPNProfileSystemAccess {
@@ -2064,7 +2077,6 @@ private struct DeviceBringUp: @unchecked Sendable {
         let canShowRatingDialog = localState.getCanShowRatingDialog()
         let canPromptIntroFunnel = localState.getCanPromptIntroFunnel()
         let allowForeground = localState.getAllowForeground()
-        let performanceProfile = localState.getPerformanceProfile()
 
         let provideControlModeStr = localState.getProvideControlMode()
         let provideControlMode = ProvideControlMode(rawValue: provideControlModeStr)
@@ -2200,7 +2212,9 @@ private struct DeviceBringUp: @unchecked Sendable {
         device.setVpnInterfaceWhileOffline(vpnInterfaceWhileOffline)
         device.setBlockerEnabled(blockerEnabled)
 
-        if (performanceProfile != nil) {
+        // read as the device takes it, so a change saved while the device was
+        // built is in it
+        if let performanceProfile = localState.getPerformanceProfile() {
             device.setPerformanceProfile(performanceProfile)
         }
 

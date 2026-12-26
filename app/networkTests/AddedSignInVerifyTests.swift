@@ -17,8 +17,6 @@ final class AddedSignInVerifyTests: XCTestCase {
         init(_ now: Date) { self.now = now }
     }
 
-    private struct VerifyRefused: Error {}
-
     private final class FakeApi: MockUrApiService {
         var sendArgs: [SdkAuthVerifySendArgs] = []
         var verifyArgs: [SdkAuthVerifyArgs] = []
@@ -26,7 +24,7 @@ final class AddedSignInVerifyTests: XCTestCase {
         var sendAnswers: [(result: SdkAuthVerifySendResult?, err: Error?)] = []
         var verifyAccepts = true
         // the refusal authVerify throws when verifyAccepts is false
-        var verifyRefusal: Error = VerifyRefused()
+        var verifyRefusal: Error = VerifyRefusedError(kind: SdkVerifyRefusalKindCode)
 
         override func authVerifySend(_ args: SdkAuthVerifySendArgs) async -> (result: SdkAuthVerifySendResult?, err: Error?) {
             sendArgs.append(args)
@@ -169,13 +167,37 @@ final class AddedSignInVerifyTests: XCTestCase {
         XCTAssertFalse(verified)
         XCTAssertEqual(model.step, .enterCode(userAuth: "a@example.com"))
         XCTAssertEqual(model.otp, "", "the code is cleared so it can be typed again")
-        XCTAssertEqual(model.otpErrorMessage, AddedSignInVerifyModel.verifyErrorMessage)
+        XCTAssertEqual(model.otpErrorMessage, String(localized: "There was a problem authenticating your verification code."))
 
         api.verifyAccepts = true
         model.otp = "123456"
         let retried = await model.submit()
         XCTAssertTrue(retried)
         XCTAssertEqual(model.step, .verified)
+    }
+
+    // A code that was not checked says why, as the sign-in's verify screen
+    // does, and the code can be entered again.
+    func testAnUncheckedCodeSaysWhy() async {
+        for (kind, line) in [
+            (SdkVerifyRefusalKindTooManyTries, String(localized: "Too many tries. Please try again later.")),
+            (SdkVerifyRefusalKindUnreachable, String(localized: "Could not connect. Check your internet connection and try again.")),
+            (SdkVerifyRefusalKindBusy, String(localized: "The service is busy right now. Try again in a moment.")),
+            (SdkVerifyRefusalKindFailed, String(localized: "Something went wrong. Please try again later.")),
+        ] {
+            let api = FakeApi()
+            api.verifyAccepts = false
+            api.verifyRefusal = VerifyRefusedError(kind: kind)
+            let model = model(api, Clock(start))
+            _ = await model.methodAdded(.email, userAuth: "a@example.com")
+
+            model.otp = "654321"
+            let verified = await model.submit()
+
+            XCTAssertFalse(verified, kind)
+            XCTAssertEqual(model.otpErrorMessage, line, kind)
+            XCTAssertEqual(model.step, .enterCode(userAuth: "a@example.com"), kind)
+        }
     }
 
     // The verification mints a session, so the account's session cap can

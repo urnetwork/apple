@@ -165,7 +165,7 @@ private struct ModelTuningPage: View {
         }
         if screen.stateId != SdkSidecarTuningBetter {
             // while there is a tuning to go on with, that is the one to press
-            startButton(hasGoOn ? .secondary : .primary)
+            startButton(hasGoOn ? KitWeight.secondary : KitWeight.primary)
         }
     }
 

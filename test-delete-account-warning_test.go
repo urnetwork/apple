@@ -182,7 +182,7 @@ func TestDeleteAccountConfirmationDrawsTheWarning(t *testing.T) {
 		}
 	}
 	message := deleteWarningSection(t, "SettingsView.swift", view, "private var deleteAccountMessage: String {", "private func openCancelPage(")
-	if !strings.Contains(message, "var lines = viewModel.deleteAccountWarning.lines") {
+	if !strings.Contains(message, "var lines = viewModel.deleteAccountWarning.storageLines + viewModel.deleteAccountWarning.lines") {
 		t.Error("the confirmation's message is not the warning's")
 	}
 	page := deleteWarningSection(t, "SettingsView.swift", view, "private func openCancelPage(_ store: String) {", "private func copyToPasteboard(")

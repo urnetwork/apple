@@ -400,9 +400,10 @@ func TestTop200SpotKeyStaysInTheStore(t *testing.T) {
 	if callers != 1 {
 		t.Errorf("the spot's key is deleted in %d places, want the account's deletion alone", callers)
 	}
-	settings := oneTapSpotCode(t, "app/network/Main/Account/Settings/SettingsView.swift")
-	deletion := regexp.MustCompile(`BittensorLocalKeyStore\.queue\.async \{[^{}]*` + regexp.QuoteMeta(forget) + `networkId: networkId\) \}.*?deviceManager\.logout\(\)`)
-	if !deletion.MatchString(settings) {
+	// an account's and a Team's end go one way (TestBittensorKeySignOutAndAccountDeletion)
+	left := oneTapSpotCode(t, "app/network/Shared/Extensions/DeletedNetwork.swift")
+	deletion := regexp.MustCompile(`if signIn\.isOf\(id\) \{ BittensorLocalKeyStore\.queue\.async \{[^{}]*` + regexp.QuoteMeta(forget) + `networkId: id\) \}.*?self\.logout\(\)`)
+	if !deletion.MatchString(left) {
 		t.Error("the account's deletion does not delete the spot's key on the store's queue before its sign out")
 	}
 }

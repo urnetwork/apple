@@ -715,11 +715,12 @@ func TestBittensorKeyDecisionsStayInTheSdk(t *testing.T) {
 // warnings show what that read found.
 func TestBittensorKeySignOutAndAccountDeletion(t *testing.T) {
 	content := bittensorKeyRead(t, "app/network/ContentView.swift")
-	if !strings.Contains(content, "BittensorKeySignOut.shared.request(networkId: deviceManager.parsedJwt?.networkId?.idStr, signOut: leave, stays: stays)") || !strings.Contains(content, ".modifier(BittensorKeySignOutAlert())") {
+	signedIn := "let networkId = deviceManager.parsedJwt?.networkId?.idStr"
+	if !strings.Contains(content, signedIn) || !strings.Contains(content, "BittensorKeySignOut.shared.request(networkId: networkId, signOut: leave, stays: stays)") || !strings.Contains(content, ".modifier(BittensorKeySignOutAlert())") {
 		t.Error("the app's Sign out does not go through the warning")
 	}
 	app := bittensorKeyRead(t, "app/network/NetworkApp.swift")
-	if !strings.Contains(app, "BittensorKeySignOut.shared.request(networkId: deviceManager.parsedJwt?.networkId?.idStr)") {
+	if !strings.Contains(app, signedIn) || !strings.Contains(app, "BittensorKeySignOut.shared.request(networkId: networkId) {") {
 		t.Error("the Account menu's Sign out does not go through the warning")
 	}
 	sessions := bittensorKeyRead(t, "app/network/Main/Account/Sessions/SessionsView.swift")

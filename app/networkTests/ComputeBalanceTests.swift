@@ -77,7 +77,8 @@ struct ComputeBalanceTests {
     ) -> ComputeBalanceScreen.Credit {
         .init(
             id: "credit", version: 1, day: "2026-12-01", kindId: kindId, stateId: stateId, nanoUsd: 15_000_000_000,
-            leftNanoUsd: left, expireMillis: expireMillis, expiredNanoUsd: expired, refundedNanoUsd: refunded
+            leftNanoUsd: left, expireMillis: expireMillis, expiredNanoUsd: expired, refundedNanoUsd: refunded,
+            refundById: "", refundUntilMillis: 0
         )
     }
 

@@ -4,7 +4,8 @@
 //
 //  What was added to the compute balance, the newest first, by its day
 //  (DESIGN-UI T7): bought, from the plan, from a code, by support or by pay as
-//  you go, and what became of each.
+//  you go, and what became of each. A credit that its card or its store gives
+//  back opens the question or the store's page (ComputeRefundSheet).
 //
 
 import SwiftUI
@@ -26,6 +27,8 @@ private struct ComputeCreditsPage: View {
     let screen: ComputeBalanceScreen
     let controller: ComputeBalanceController?
 
+    @State private var store: ComputeRefundStore?
+
     var body: some View {
         let words = KitReadWords.page(
             empty: sidecarText("compute_credits_none"),
@@ -42,15 +45,24 @@ private struct ComputeCreditsPage: View {
             onNewer: { controller?.loadNewerCredits() },
             onAtNewest: { controller?.setCreditsAtNewest($0) }
         ) { credit in
+            let added = ComputeBalanceWords.added(credit)
+            let way = ComputeRefundWay(credit)
             KitRow(
                 title: ComputeBalanceWords.title(credit),
                 supporting: ComputeBalanceWords.credit(credit),
-                end: .value(ComputeBalanceWords.added(credit))
+                end: way == nil ? .value(added) : .go(added),
+                action: way?.opening(credit, acts: controller) { store = $0 }
             )
         } head: {
             KitRead(shown: screen.creditsShown, words: words, skeletonCount: 8, onRetry: { controller?.refresh() }) {}
                 .padding(.top, KitSpace.gap(.block))
         }
         .kitPage(title: sidecarText("compute_credits"))
+        .sidecarSheet(screen.refund, id: \.id, onClose: { controller?.closeRefund() }) {
+            ComputeRefundSheet(refund: $0, acts: controller)
+        }
+        .sidecarSheet(store, id: \.rawValue, onClose: { store = nil }) {
+            ComputeRefundStoreSheet(store: $0) { store = nil }
+        }
     }
 }

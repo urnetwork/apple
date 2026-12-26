@@ -123,6 +123,28 @@ struct ComputeBalanceScreen: SidecarScreenValue {
         /// what was left of it as it expired
         let expiredNanoUsd: Int64
         let refundedNanoUsd: Int64
+        /// who gives the rest of it back, an SdkSidecarComputeRefundBy*, ""
+        /// for nobody, and until when the card can be asked
+        let refundById: String
+        let refundUntilMillis: Int64
+    }
+
+    /// The question whether to give a credit back to its card, and what came
+    /// of it.
+    struct Refund: Identifiable {
+        /// the credit's
+        let id: String
+        /// names the amount that the person saw, "" while nothing can be sent
+        let revision: String
+        /// what would go back, and once it is done what did
+        let nanoUsd: Int64
+        /// what of the credit stays in the balance
+        let staysNanoUsd: Int64
+        /// what is left to spend after it, nil where the balance wasn't read
+        let afterNanoUsd: Int64?
+        /// an SdkSidecarComputeAction*, and why it failed
+        let stateId: String
+        let errorId: String
     }
 
     /// The terms of web search.
@@ -183,12 +205,14 @@ struct ComputeBalanceScreen: SidecarScreenValue {
     var charges = SidecarRows<Charge>()
     var creditsShown = KitShown.loading
     var credits = SidecarRows<Credit>()
+    /// nil for no question
+    var refund: Refund?
     /// nil with no text to accept
     var terms: Terms?
     var redeem = Redeem()
 }
 
-final class ComputeBalanceController: SidecarScreenController {
+final class ComputeBalanceController: SidecarScreenController, ComputeRefundActs {
     private let compute: SdkSidecarComputeViewController
 
     /// `isBeta` is whether a store's test build runs, which sells nothing.
@@ -256,6 +280,7 @@ final class ComputeBalanceController: SidecarScreenController {
                 expireMillis: snapshot.redeemedExpireMillis
             )
             next.creditsShown = KitShown(snapshot.creditRead)
+            next.refund = snapshot.refund.flatMap(ComputeBalanceScreen.Refund.init)
             // they are read only once their page shows
             let hasCredits = snapshot.creditList == nil || next.credits.apply(snapshot.creditList) { index in
                 snapshot.credits?.get(index).map(ComputeBalanceScreen.Credit.init)
@@ -286,6 +311,12 @@ final class ComputeBalanceController: SidecarScreenController {
     func loadOlderCredits() { compute.loadOlderCredits() }
     func loadNewerCredits() { compute.loadNewerCredits() }
     func setCreditsAtNewest(_ isAtNewest: Bool) { compute.setCreditsAtNewest(isAtNewest) }
+    /// Asks whether to give the credit back to its card.
+    func openRefund(_ creditId: String) { compute.openRefund(creditId) }
+    /// Gives it back, by the revision that was on the screen.
+    func sendRefund(_ revision: String) { compute.sendRefund(revision) }
+    /// Puts the question away. A refund that was sent goes on.
+    func closeRefund() { compute.closeRefund() }
     /// Redeems a code as it was typed. It is sent once.
     func redeem(_ code: String) { compute.redeem(code) }
     /// Takes back what the last acts said.
@@ -345,7 +376,19 @@ private extension ComputeBalanceScreen.Credit {
         self.init(
             id: row.key, version: row.version, day: row.day, kindId: row.kind, stateId: row.state,
             nanoUsd: row.amountNanoUsd, leftNanoUsd: row.leftNanoUsd, expireMillis: row.expireMillis,
-            expiredNanoUsd: row.expiredNanoUsd, refundedNanoUsd: row.refundedNanoUsd
+            expiredNanoUsd: row.expiredNanoUsd, refundedNanoUsd: row.refundedNanoUsd, refundById: row.refundBy,
+            refundUntilMillis: row.refundUntilMillis
+        )
+    }
+}
+
+private extension ComputeBalanceScreen.Refund {
+    init?(_ refund: SdkSidecarComputeRefund) {
+        guard refund.open else { return nil }
+        self.init(
+            id: refund.key, revision: refund.revision, nanoUsd: refund.amountNanoUsd,
+            staysNanoUsd: refund.staysNanoUsd, afterNanoUsd: refund.afterKnown ? refund.afterNanoUsd : nil,
+            stateId: refund.state, errorId: refund.errorId
         )
     }
 }

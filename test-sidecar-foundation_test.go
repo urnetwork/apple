@@ -29,7 +29,9 @@ import (
 //   - what a page does once a value changed, without the new value, reads the
 //     view that has the change;
 //   - the Mac's menu reads the Sidecar that the app itself runs, so it is whole
-//     on a Mac that has no ur.
+//     on a Mac that has no ur;
+//   - a Mac without ur signs in to a service, a cloud and a plan: the app opens
+//     the page, and may take its answer.
 //
 // Run: GOWORK=off go test -count=1 -v test-sidecar-foundation_test.go
 // Without -v a test that had nothing beside it to compare with looks like one that passed.
@@ -453,5 +455,34 @@ func TestMacMenuReadsTheAppsOwnSidecar(t *testing.T) {
 	menu := sidecarFoundationBeside(t, "sdk/sidecar_network_menu_programs.go")
 	if !strings.Contains(menu, "func (self *Api) OpenNetworkMenuViewControllerWithSidecar(") {
 		t.Error("the sdk beside this repository opens no menu with a Sidecar")
+	}
+}
+
+// A page to sign in to a service, a cloud or a plan is opened by the app on every system (SidecarConnectBrowser). On a Mac
+// its answer comes to the core inside the app, on 127.0.0.1, which the sandbox lets only an app do that may be connected to.
+// ur's daemon has no part in it, so there is no page opener to set (Sidecar.SetPageOpener).
+func TestMacSignsInWithoutUr(t *testing.T) {
+	connection := sidecarFoundationSources(t)["app/network/Shared/Sidecar/Core/SidecarAppConnection.swift"]
+	before, _, found := strings.Cut(connection, "host.setConnect(SidecarConnectBrowser())")
+	if !found {
+		t.Fatal("the app doesn't open the pages of a sign-in")
+	}
+	if strings.Count(before, "\n        #if ") != strings.Count(before, "\n        #endif") {
+		t.Error("the app opens the pages of a sign-in on some of its systems alone")
+	}
+	apps := 0
+	project := sidecarFoundationRead(t, "app/app.xcodeproj/project.pbxproj")
+	for _, settings := range regexp.MustCompile(`(?s)buildSettings = \{.*?\n\t\t\t\};`).FindAllString(project, -1) {
+		if !strings.Contains(settings, `"network/network-macOS`) {
+			continue
+		}
+		apps++
+		if strings.Contains(settings, "ENABLE_APP_SANDBOX = YES;") && !strings.Contains(settings, "ENABLE_INCOMING_NETWORK_CONNECTIONS = YES;") {
+			t.Error("a Mac app can't take a page's answer: its sandbox lets nothing connect to it")
+		}
+	}
+	// the App Store's and the direct one, each for Debug and Release
+	if apps != 4 {
+		t.Errorf("read %d configurations of the Mac apps, want 4", apps)
 	}
 }

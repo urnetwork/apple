@@ -73,6 +73,17 @@ struct NetworkSharesTests {
         #expect(NetworkSharesWords.due(share(SdkSidecarNetworkShareStateEnded, dueAt: due)) == nil)
     }
 
+    /// One that waits for its admin isn't one that is over.
+    @Test func aPauseForAnAdminSaysWhose() {
+        let reasonId = SdkSidecarNetworkShareReasonMakerLeft
+        let given = NetworkSharesWords.reason(share(SdkSidecarNetworkShareStatePaused, reasonId: reasonId))
+        let taken = NetworkSharesWords.reason(share(
+            SdkSidecarNetworkShareStatePaused, sideId: SdkSidecarNetworkShareSideTaken, reasonId: reasonId
+        ))
+        let ended = NetworkSharesWords.reason(share(SdkSidecarNetworkShareStateEnded, reasonId: reasonId))
+        #expect(Set([given, taken, ended].compactMap { $0 }).count == 3)
+    }
+
     @Test func aTargetSaysHowItIsReached() throws {
         let facts = try #require(NetworkSharesWords.facts(Self.target))
         #expect(facts.contains("Studio"))

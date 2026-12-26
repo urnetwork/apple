@@ -25,7 +25,7 @@ enum NetworkSharesWords {
     static func title(_ share: NetworkSharesScreen.Share) -> String { network(share.networkName) }
 
     static func id(_ share: NetworkSharesScreen.Share) -> String? {
-        share.networkId.isEmpty ? nil : sidecarAddress(share.networkId)
+        share.networkId.isEmpty ? nil : sidecarText("netshare_network_id", sidecarAddress(share.networkId))
     }
 
     /// In its row: where it stands, what is in it, and which network it is.
@@ -74,7 +74,14 @@ enum NetworkSharesWords {
             return sidecarText("netshare_reason_renewal", sidecarName(share.keyDeviceName))
         case SdkSidecarNetworkShareReasonTime: return sidecarText("netshare_reason_time")
         case SdkSidecarNetworkShareReasonEndedThere: return sidecarText("netshare_reason_ended_there")
-        case SdkSidecarNetworkShareReasonMakerLeft: return sidecarText("netshare_reason_maker_left")
+        case SdkSidecarNetworkShareReasonMakerLeft:
+            // a paused one goes on once they are an admin again
+            guard share.stateId == SdkSidecarNetworkShareStatePaused else {
+                return sidecarText("netshare_reason_maker_left")
+            }
+            return sidecarText(
+                share.isTaken ? "netshare_reason_accepter_no_admin" : "netshare_reason_maker_no_admin"
+            )
         case SdkSidecarNetworkShareReasonAddressesChanged: return sidecarText("netshare_reason_addresses_changed")
         case SdkSidecarNetworkShareReasonTargetsGone: return sidecarText("netshare_reason_targets_gone")
         default: return nil

@@ -70,6 +70,8 @@ struct AdvancedPanelSpeedRow: Identifiable, Equatable {
     let state: String
     let latencyMillis: Int?
     let speedMbps: Int?
+    // the test could measure no more: the provider may be faster
+    let speedAtLeast: Bool
     let slow: Bool
     // too old to answer the speed test: "Speed test not supported" in place
     // of its speed
@@ -340,6 +342,7 @@ final class AdvancedSettingsStore: ObservableObject {
                     state: row.state,
                     latencyMillis: row.hasLatency ? row.latencyMillis : nil,
                     speedMbps: row.hasSpeed ? row.speedMbps : nil,
+                    speedAtLeast: row.speedAtLeast,
                     slow: row.slow,
                     legacy: row.legacy,
                     removable: row.removable,

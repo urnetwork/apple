@@ -2,7 +2,8 @@
 //  CalendarsArea.swift
 //  URnetwork
 //
-//  The links that show a calendar elsewhere (DESIGN-UI B19; Settings).
+//  The calendars the person's agents may use, and what is in them (DESIGN-UI
+//  B18; Settings).
 //
 
 import SwiftUI
@@ -18,7 +19,7 @@ struct CalendarsArea: View {
     var body: some View {
         switch route {
         case .home:
-            SidecarComing(title: sidecarText("calendar_links_title"))
+            CalendarsView(open: open)
         }
     }
 }

@@ -279557,6 +279557,17 @@
         }
       }
     },
+    "burner_mail_turn_off_network_waiting" : {
+      "comment" : "Burner's settings (B21 in DESIGN-UI.md). Under the question 'Turn off mail for the whole network?', after what it does to the addresses: messages that somebody wrote and that no computer has sent yet. 'Outbox' is the page that lists them, and 'take them back' means that they are not sent. It promises nothing of when they go.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Messages that haven’t gone out yet stay in each person’s Outbox, where they can take them back."
+          }
+        }
+      }
+    },
     "burner_mail_turn_on_again" : {
       "comment" : "Burner's settings (B21 in DESIGN-UI.md), in the five-tab app. Burner, a product name, is the app's private email and password manager. A button, and the title of the question behind it, for an Owner or Admin, once mail was turned off for the whole network.",
       "localizations" : {
@@ -331007,6 +331018,589 @@
         }
       }
     },
+    "calendar_add" : {
+      "comment" : "A page of the person’s calendars that their AI agents may use (calendar_links_title). The button that begins to add one, and the title of the pages it leads through.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Add calendar"
+          }
+        }
+      }
+    },
+    "calendar_add_account_none" : {
+      "comment" : "Adding a calendar for the person’s AI agents to use (calendar_add). Where no Google or Microsoft account is connected that has its calendar on. Under it stands a button to Connected services (settings_connected_services); use the same words.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "First connect the account under Connected services, with its calendar turned on."
+          }
+        }
+      }
+    },
+    "calendar_add_account_title" : {
+      "comment" : "Adding a calendar for the person’s AI agents to use (calendar_add). Above the person’s connected Google or Microsoft accounts to choose from.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Which account?"
+          }
+        }
+      }
+    },
+    "calendar_add_address" : {
+      "comment" : "Adding a calendar for the person’s AI agents to use (calendar_add). Label of the field for a web address that shows a calendar. Whoever has the address can read the calendar.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Secret address"
+          }
+        }
+      }
+    },
+    "calendar_add_address_note" : {
+      "comment" : "Adding a calendar for the person’s AI agents to use (calendar_add). Under the field calendar_add_address.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your calendar’s settings show it. Whoever has it can read the calendar, so it’s kept like a password."
+          }
+        }
+      }
+    },
+    "calendar_add_checking" : {
+      "comment" : "Adding a calendar for the person’s AI agents to use (calendar_add). While the server is asked which calendars there are.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Looking for calendars"
+          }
+        }
+      }
+    },
+    "calendar_add_default" : {
+      "comment" : "A page of the person’s calendars that their AI agents may use (calendar_links_title). A switch while a calendar is added, and an action of one in the list: an agent’s new events go to it where the agent names no calendar.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Use for new events"
+          }
+        }
+      }
+    },
+    "calendar_add_error_address" : {
+      "comment" : "Adding a calendar for the person’s AI agents to use (calendar_add). An error.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No calendar was found there. Check the address."
+          }
+        }
+      }
+    },
+    "calendar_add_error_connection" : {
+      "comment" : "Adding a calendar for the person’s AI agents to use (calendar_add). An error. \"Connected services\" is settings_connected_services; use the same words.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The connection doesn’t work on this device. Check it under Connected services."
+          }
+        }
+      }
+    },
+    "calendar_add_error_failed" : {
+      "comment" : "Adding a calendar for the person’s AI agents to use (calendar_add). An error with no known reason. Nothing was added.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "That didn’t work. Try again."
+          }
+        }
+      }
+    },
+    "calendar_add_error_gone" : {
+      "comment" : "Adding a calendar for the person’s AI agents to use (calendar_add). An error, also for changing or removing a calendar.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This calendar isn’t there anymore."
+          }
+        }
+      }
+    },
+    "calendar_add_error_not_allowed" : {
+      "comment" : "Adding a calendar for the person’s AI agents to use (calendar_add). An error, also for changing or removing a calendar.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This device can’t change your calendars. Use another of your devices."
+          }
+        }
+      }
+    },
+    "calendar_add_error_rejected" : {
+      "comment" : "Adding a calendar for the person’s AI agents to use (calendar_add). An error.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The server didn’t accept the username or the password."
+          }
+        }
+      }
+    },
+    "calendar_add_error_rejected_address" : {
+      "comment" : "Adding a calendar for the person’s AI agents to use (calendar_add). An error, for a calendar by its address (calendar_add_form_ics).",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The server didn’t accept this address."
+          }
+        }
+      }
+    },
+    "calendar_add_error_too_large" : {
+      "comment" : "Adding a calendar for the person’s AI agents to use (calendar_add). An error.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This calendar is too large to read."
+          }
+        }
+      }
+    },
+    "calendar_add_error_unanswered" : {
+      "comment" : "Adding a calendar for the person’s AI agents to use (calendar_add). An error, also for changing or removing a calendar.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The server didn’t answer. Try again later."
+          }
+        }
+      }
+    },
+    "calendar_add_form_caldav" : {
+      "comment" : "Adding a calendar for the person’s AI agents to use (calendar_add). A kind of calendar, reached at its server with an app password. iCloud and Fastmail are product names.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "iCloud, Fastmail or another server"
+          }
+        }
+      }
+    },
+    "calendar_add_form_caldav_note" : {
+      "comment" : "Adding a calendar for the person’s AI agents to use (calendar_add). Second line under calendar_add_form_caldav. An app password is one that a provider makes for a single app.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "With an app password"
+          }
+        }
+      }
+    },
+    "calendar_add_form_google" : {
+      "comment" : "Adding a calendar for the person’s AI agents to use (calendar_add). A kind of calendar. A product name.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Google Calendar"
+          }
+        }
+      }
+    },
+    "calendar_add_form_ics" : {
+      "comment" : "Adding a calendar for the person’s AI agents to use (calendar_add). A kind of calendar: a web address that shows it and can’t change it. After it stands calendar_links_read_only.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Calendar by its address"
+          }
+        }
+      }
+    },
+    "calendar_add_form_microsoft" : {
+      "comment" : "Adding a calendar for the person’s AI agents to use (calendar_add). A kind of calendar, of a Microsoft account. A product name.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Outlook Calendar"
+          }
+        }
+      }
+    },
+    "calendar_add_form_title" : {
+      "comment" : "Adding a calendar for the person’s AI agents to use (calendar_add). First step: above the kinds of calendar to choose from.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "What kind of calendar?"
+          }
+        }
+      }
+    },
+    "calendar_add_found_title" : {
+      "comment" : "Adding a calendar for the person’s AI agents to use (calendar_add). Above the calendars that were found, to choose one of.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Which calendar?"
+          }
+        }
+      }
+    },
+    "calendar_add_full" : {
+      "comment" : "A page of the person’s calendars that their AI agents may use (calendar_links_title). In place of the button calendar_add once there are as many as there can be.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No more calendars can be added. Remove one first."
+          }
+        }
+      }
+    },
+    "calendar_add_hosts" : {
+      "comment" : "Adding a calendar for the person’s AI agents to use (calendar_add). A note before the calendar is added. {hosts} is one server’s name or more, with commas.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your devices will connect to %@."
+          }
+        }
+      }
+    },
+    "calendar_add_intro" : {
+      "comment" : "A page of the person’s calendars that their AI agents may use (calendar_links_title). One sentence at the top.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your agents can use the calendars you add here."
+          }
+        }
+      }
+    },
+    "calendar_add_key_confirm" : {
+      "comment" : "Adding a calendar for the person’s AI agents to use (calendar_add). The button that confirms the key (calendar_add_key_note).",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "They are the same"
+          }
+        }
+      }
+    },
+    "calendar_add_key_note" : {
+      "comment" : "Adding a calendar for the person’s AI agents to use (calendar_add). Under calendar_add_key_title. {host} is the server’s name.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Compare it with the key of %@. Go on only if they are the same."
+          }
+        }
+      }
+    },
+    "calendar_add_key_title" : {
+      "comment" : "Adding a calendar for the person’s AI agents to use (calendar_add). The server is one of the person’s own network. Its key stands below, as letters and digits.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Is this your server’s key?"
+          }
+        }
+      }
+    },
+    "calendar_add_name_becomes" : {
+      "comment" : "Adding a calendar for the person’s AI agents to use (calendar_add). Under the field for the name, where what was typed is changed a little, as \"Our Family\" becomes \"our-family\".",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "It will be called %@."
+          }
+        }
+      }
+    },
+    "calendar_add_name_invalid" : {
+      "comment" : "Adding a calendar for the person’s AI agents to use (calendar_add). Under the field for the name, as an error.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Use only the letters a to z, digits and dashes."
+          }
+        }
+      }
+    },
+    "calendar_add_name_note" : {
+      "comment" : "Adding a calendar for the person’s AI agents to use (calendar_add). Under the field for the calendar’s name.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your agents see this name. It can have the letters a to z, digits and dashes."
+          }
+        }
+      }
+    },
+    "calendar_add_name_taken" : {
+      "comment" : "Adding a calendar for the person’s AI agents to use (calendar_add). Under the field for the name, as an error.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Another calendar has this name."
+          }
+        }
+      }
+    },
+    "calendar_add_password" : {
+      "comment" : "Adding a calendar for the person’s AI agents to use (calendar_add). Label of the field for an app password, one that a provider makes for a single app.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "App password"
+          }
+        }
+      }
+    },
+    "calendar_add_password_note" : {
+      "comment" : "Adding a calendar for the person’s AI agents to use (calendar_add). Under the field calendar_add_password.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Make one in your account at the calendar’s provider. Don’t use the password you sign in with."
+          }
+        }
+      }
+    },
+    "calendar_add_reach_fastmail" : {
+      "comment" : "Adding a calendar for the person’s AI agents to use (calendar_add). A note before the calendar is added. \"Privacy & Security\" is the name Fastmail gives that page.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A Fastmail app password also opens your mail and contacts, unless you limited it to calendars. You can end it in Fastmail’s settings, under Privacy & Security."
+          }
+        }
+      }
+    },
+    "calendar_add_reach_icloud" : {
+      "comment" : "Adding a calendar for the person’s AI agents to use (calendar_add). A note before the calendar is added. \"Sign-In and Security\" is the name Apple gives that page.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This app password also opens your iCloud Mail and Contacts. You can end it at account.apple.com, under Sign-In and Security."
+          }
+        }
+      }
+    },
+    "calendar_add_reach_nextcloud" : {
+      "comment" : "Adding a calendar for the person’s AI agents to use (calendar_add). A note before the calendar is added. \"Security\" is the name Nextcloud gives that page.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This password also opens the files and contacts of your Nextcloud account. You can end it in Nextcloud’s settings, under Security."
+          }
+        }
+      }
+    },
+    "calendar_add_reach_other" : {
+      "comment" : "Adding a calendar for the person’s AI agents to use (calendar_add). A note before the calendar is added.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "An app password may open more of your account than its calendars. You can end it in your provider’s account settings."
+          }
+        }
+      }
+    },
+    "calendar_add_server" : {
+      "comment" : "Adding a calendar for the person’s AI agents to use (calendar_add). Label of the field for the calendar server’s name.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Server"
+          }
+        }
+      }
+    },
+    "calendar_add_server_note" : {
+      "comment" : "Adding a calendar for the person’s AI agents to use (calendar_add). Under the field calendar_add_server. The two names are not translated.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "For example caldav.icloud.com or caldav.fastmail.com"
+          }
+        }
+      }
+    },
+    "calendar_events_calendar" : {
+      "comment" : "Upcoming events of the person’s calendars, on the Calendars page. In an event’s details, before the name of the calendar it is in.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Calendar"
+          }
+        }
+      }
+    },
+    "calendar_events_declined" : {
+      "comment" : "Upcoming events of the person’s calendars, on the Calendars page. Said of an event to which the person answered that they don’t come.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Declined"
+          }
+        }
+      }
+    },
+    "calendar_events_empty" : {
+      "comment" : "Upcoming events of the person’s calendars, on the Calendars page. In place of the events. {count} is 30, 60 or 90.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No events in the next %undefined days"
+          }
+        }
+      }
+    },
+    "calendar_events_failed" : {
+      "comment" : "Upcoming events of the person’s calendars, on the Calendars page. In place of the events.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Couldn’t load events"
+          }
+        }
+      }
+    },
+    "calendar_events_later" : {
+      "comment" : "Upcoming events of the person’s calendars, on the Calendars page. The button under the last event.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Show more days"
+          }
+        }
+      }
+    },
+    "calendar_events_organizer" : {
+      "comment" : "Upcoming events of the person’s calendars, on the Calendars page. In an event’s details, before the person who invites to it.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Organizer"
+          }
+        }
+      }
+    },
+    "calendar_events_repeats" : {
+      "comment" : "Upcoming events of the person’s calendars, on the Calendars page. Said of an event that happens again and again.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Repeats"
+          }
+        }
+      }
+    },
+    "calendar_events_title" : {
+      "comment" : "Upcoming events of the person’s calendars, on the Calendars page. The title above them.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Upcoming events"
+          }
+        }
+      }
+    },
+    "calendar_events_truncated" : {
+      "comment" : "Upcoming events of the person’s calendars, on the Calendars page. Under the last event.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "There are more events than are shown here."
+          }
+        }
+      }
+    },
+    "calendar_events_unavailable" : {
+      "comment" : "Upcoming events of the person’s calendars, on the Calendars page. In place of the events, where the person looks at the page in a browser.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Events can’t be shown here."
+          }
+        }
+      }
+    },
+    "calendar_events_untitled" : {
+      "comment" : "Upcoming events of the person’s calendars, on the Calendars page. In place of an event’s title where it has none.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No title"
+          }
+        }
+      }
+    },
+    "calendar_events_when" : {
+      "comment" : "Upcoming events of the person’s calendars, on the Calendars page. In an event’s details, before its day and time.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "When"
+          }
+        }
+      }
+    },
     "calendar_links_default" : {
       "comment" : "Status shown on the actual default linked calendar in Android B18.",
       "localizations" : {
@@ -332256,6 +332850,116 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "可讀取及新增活動"
+          }
+        }
+      }
+    },
+    "calendar_notice_check" : {
+      "comment" : "A page of the person’s calendars that their AI agents may use (calendar_links_title). After adding, changing or removing a calendar, where it isn’t known whether that was done. {name} is the person’s name for it.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No answer came for %@. The list shows whether it was changed."
+          }
+        }
+      }
+    },
+    "calendar_notice_removed" : {
+      "comment" : "A page of the person’s calendars that their AI agents may use (calendar_links_title). Once a calendar was removed. {name} is the person’s name for it.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ was removed."
+          }
+        }
+      }
+    },
+    "calendar_notice_saved" : {
+      "comment" : "A page of the person’s calendars that their AI agents may use (calendar_links_title). Once a calendar was added. {name} is the person’s name for it.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ was added."
+          }
+        }
+      }
+    },
+    "calendar_remove_note" : {
+      "comment" : "A page of the person’s calendars that their AI agents may use (calendar_links_title). Under the question calendar_remove_title.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your agents can’t use it anymore. The calendar itself and its events stay as they are."
+          }
+        }
+      }
+    },
+    "calendar_remove_note_password" : {
+      "comment" : "A page of the person’s calendars that their AI agents may use (calendar_links_title). Under calendar_remove_note, for a calendar with an app password. {host} is the server’s name.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Its app password still works until you end it at %@."
+          }
+        }
+      }
+    },
+    "calendar_remove_title" : {
+      "comment" : "A page of the person’s calendars that their AI agents may use (calendar_links_title). The question before a calendar is removed. {name} is the person’s name for it.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Remove %@?"
+          }
+        }
+      }
+    },
+    "calendar_row_connection" : {
+      "comment" : "A page of the person’s calendars that their AI agents may use (calendar_links_title). Under a Google or Microsoft calendar whose events can’t be read.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The connection doesn’t work on this device"
+          }
+        }
+      }
+    },
+    "calendar_row_rejected" : {
+      "comment" : "A page of the person’s calendars that their AI agents may use (calendar_links_title). Under a calendar whose events can’t be read.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The server no longer accepts the password"
+          }
+        }
+      }
+    },
+    "calendar_row_set_again" : {
+      "comment" : "A page of the person’s calendars that their AI agents may use (calendar_links_title). An action of a calendar, chiefly one with calendar_row_rejected: the person enters its password again and its name stays.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Set up again"
+          }
+        }
+      }
+    },
+    "calendar_row_unreached" : {
+      "comment" : "A page of the person’s calendars that their AI agents may use (calendar_links_title). Under a calendar whose events couldn’t be read just now.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Couldn’t be reached"
           }
         }
       }

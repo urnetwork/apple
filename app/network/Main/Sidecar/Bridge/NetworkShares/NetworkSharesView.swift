@@ -102,6 +102,7 @@ private struct NetworkSharesPage: View {
                         supporting: NetworkSharesWords.row(share),
                         end: share.isActing ? .busy : .go(),
                         isSelected: besideId == share.id,
+                        isWhole: true,
                         action: { controller?.select(share) }
                     )
                 }
@@ -154,6 +155,9 @@ private struct NetworkSharePage: View {
                 }
             }
             KitSection {
+                if let id = NetworkSharesWords.id(share) {
+                    KitNote(text: id)
+                }
                 if let state = NetworkSharesWords.state(share) {
                     KitPlainText(text: state)
                 }

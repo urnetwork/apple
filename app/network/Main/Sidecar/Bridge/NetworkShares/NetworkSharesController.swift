@@ -36,8 +36,10 @@ struct NetworkSharesScreen: SidecarScreenValue {
         let sideId: String
         let stateId: String
         let reasonId: String
-        /// "" while nobody took it, or where it isn't known
+        /// what the server says it is called, "" while nobody took it, or where
+        /// it isn't known; the id stands beside it
         let networkName: String
+        let networkId: String
         let targets: [Target]
         /// nil while it isn't on
         let endsAt: Date?
@@ -57,6 +59,8 @@ struct NetworkSharesScreen: SidecarScreenValue {
 
     struct Draft: Equatable {
         let revision: Int64
+        /// what can be shared is still read
+        let isReading: Bool
         let candidates: [Target]
         let isLarge: Bool
         let query: String
@@ -81,6 +85,7 @@ struct NetworkSharesScreen: SidecarScreenValue {
         /// an SdkSidecarNetworkShareLook* value
         let stateId: String
         let networkName: String
+        let networkId: String
         let targets: [Target]
         let endsAt: Date?
         let isAccepting: Bool
@@ -101,7 +106,6 @@ struct NetworkSharesScreen: SidecarScreenValue {
     struct Notice: Equatable {
         /// an SdkSidecarNetworkShareOutcome* value
         let outcomeId: String
-        let networkName: String
     }
 
     var version: Int64 = 0
@@ -167,7 +171,7 @@ final class NetworkSharesController: SidecarScreenController {
         next.isSelectedGone = snapshot.selectedGone
         next.draft = snapshot.draft.map {
             .init(
-                revision: $0.revision, candidates: Self.targets($0.candidates),
+                revision: $0.revision, isReading: $0.isReading, candidates: Self.targets($0.candidates),
                 isLarge: $0.sizeId == SdkSidecarSizeLarge, query: $0.query, pickedCount: Int($0.pickedCount),
                 canMake: $0.canMake, isMaking: $0.isMaking
             )
@@ -177,7 +181,7 @@ final class NetworkSharesController: SidecarScreenController {
         }
         next.look = snapshot.look.map {
             .init(
-                revision: $0.revision, stateId: $0.stateId, networkName: $0.networkName,
+                revision: $0.revision, stateId: $0.stateId, networkName: $0.networkName, networkId: $0.networkId,
                 targets: Self.targets($0.targets), endsAt: sidecarDate(millis: $0.endsAtMillis),
                 isAccepting: $0.isAccepting
             )
@@ -193,7 +197,7 @@ final class NetworkSharesController: SidecarScreenController {
         }
         next.isWaiting = snapshot.waiting != nil
         next.notice = snapshot.notice.map {
-            .init(outcomeId: $0.outcomeId, networkName: $0.share?.networkName ?? "")
+            .init(outcomeId: $0.outcomeId)
         }
         return next
     }
@@ -205,7 +209,8 @@ final class NetworkSharesController: SidecarScreenController {
     private static func share(_ share: SdkSidecarNetworkShare) -> NetworkSharesScreen.Share {
         .init(
             id: share.key, version: share.version, sideId: share.sideId, stateId: share.stateId,
-            reasonId: share.reasonId, networkName: share.networkName, targets: targets(share.targets),
+            reasonId: share.reasonId, networkName: share.networkName, networkId: share.networkId,
+            targets: targets(share.targets),
             endsAt: sidecarDate(millis: share.endsAtMillis), inviteEndsAt: sidecarDate(millis: share.inviteEndsAtMillis),
             checkNumber: share.checkNumber, keyDeviceName: share.keyDeviceName,
             dueAt: sidecarDate(millis: share.dueAtMillis),

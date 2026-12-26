@@ -99,7 +99,9 @@ private struct NetworkShareDraftSheet: View {
                 }
             }
             KitSection {
-                if draft.candidates.isEmpty {
+                if draft.isReading, draft.candidates.isEmpty {
+                    KitSkeleton(count: 3)
+                } else if draft.candidates.isEmpty {
                     KitMessage(
                         text: sidecarText(draft.query.isEmpty ? "bridge_no_endpoints" : "bridge_no_matching"),
                         isInCard: true
@@ -202,7 +204,7 @@ private struct NetworkShareCodeSheet: View {
             if let offer {
                 KitSection {
                     KitPlainText(text: sidecarText(
-                        "netshare_look_from", NetworkSharesWords.network(offer.networkName)
+                        "netshare_look_from", NetworkSharesWords.network(offer.networkName, id: offer.networkId)
                     ))
                 }
                 NetworkShareTargets(targets: offer.targets)
@@ -269,7 +271,9 @@ private struct NetworkShareReviewSheet: View {
         KitSheet(heading: act, request: AnyHashable(review.revision)) {
             KitSection {
                 if !isTurningOn {
-                    KitPlainText(text: NetworkSharesWords.title(review.share))
+                    KitPlainText(text: NetworkSharesWords.network(
+                        review.share.networkName, id: review.share.networkId
+                    ))
                 }
                 if let question = NetworkSharesWords.question(review) {
                     KitPlainText(text: question)

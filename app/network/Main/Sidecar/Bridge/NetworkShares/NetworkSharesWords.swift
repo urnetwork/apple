@@ -16,11 +16,23 @@ enum NetworkSharesWords {
         name.isEmpty ? sidecarText("netshare_other_network") : sidecarName(name)
     }
 
+    /// A name can be anybody's, so the network's id stands beside it where
+    /// somebody decides.
+    static func network(_ name: String, id: String) -> String {
+        id.isEmpty ? network(name) : "\(network(name)) (\(sidecarAddress(id)))"
+    }
+
     static func title(_ share: NetworkSharesScreen.Share) -> String { network(share.networkName) }
 
-    /// In its row: where it stands, and what is in it.
+    static func id(_ share: NetworkSharesScreen.Share) -> String? {
+        share.networkId.isEmpty ? nil : sidecarAddress(share.networkId)
+    }
+
+    /// In its row: where it stands, what is in it, and which network it is.
     static func row(_ share: NetworkSharesScreen.Share) -> String? {
-        KitRules.facts([state(share), reason(share), targets(share.targets)])
+        let lines = [KitRules.facts([state(share), reason(share), targets(share.targets)]), id(share)]
+            .compactMap { $0 }
+        return lines.isEmpty ? nil : lines.joined(separator: "\n")
     }
 
     /// The first names, and how many more.
@@ -129,7 +141,9 @@ enum NetworkSharesWords {
     static func question(_ review: NetworkSharesScreen.Review) -> String? {
         switch review.actId {
         case SdkSidecarNetworkShareActTurnOn:
-            return sidecarText("netshare_turn_on_line", network(review.share.networkName))
+            return sidecarText(
+                "netshare_turn_on_line", network(review.share.networkName, id: review.share.networkId)
+            )
         case SdkSidecarNetworkShareActUse: return sidecarText("netshare_use_line")
         case SdkSidecarNetworkShareActEnd: return sidecarText("netshare_end_line")
         case SdkSidecarNetworkShareActWithdraw: return sidecarText("netshare_withdraw_line")

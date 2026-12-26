@@ -17,13 +17,15 @@ struct NetworkSharesTests {
         address: "10.1.0.4", protocolName: "tcp", ports: "443", hereAddress: "", isGone: false, isOn: false
     )
 
+    private static let networkId = "0198c3e1-7f7a-7c11-9f63-2b1f2f0c9a10"
+
     private func share(
         _ stateId: String, sideId: String = SdkSidecarNetworkShareSideGiven, reasonId: String = "",
         networkName: String = "Harbor", keyDeviceName: String = "", dueAt: Date? = nil
     ) -> NetworkSharesScreen.Share {
         .init(
             id: "s", version: 1, sideId: sideId, stateId: stateId, reasonId: reasonId, networkName: networkName,
-            targets: [Self.target], endsAt: Date(timeIntervalSince1970: 1_800_000_000),
+            networkId: Self.networkId, targets: [Self.target], endsAt: Date(timeIntervalSince1970: 1_800_000_000),
             inviteEndsAt: Date(timeIntervalSince1970: 1_700_000_000), checkNumber: "", keyDeviceName: keyDeviceName,
             dueAt: dueAt, actIds: [], isActing: false
         )
@@ -41,6 +43,20 @@ struct NetworkSharesTests {
         #expect(NetworkSharesWords.state(share("newer")) == nil)
         #expect(NetworkSharesWords.title(share("newer")).contains("Harbor"))
         #expect(NetworkSharesWords.title(share("invited", networkName: "")) == sidecarText("netshare_other_network"))
+    }
+
+    /// Anybody can call their network Harbor: its id stands wherever it is
+    /// listed, and in the question before it may reach something.
+    @Test func aNetworkIsNamedWithItsId() throws {
+        let accepted = share(SdkSidecarNetworkShareStateAccepted)
+        #expect(try #require(NetworkSharesWords.row(accepted)).contains(Self.networkId))
+        #expect(NetworkSharesWords.network("Harbor", id: Self.networkId).contains(Self.networkId))
+        let question = NetworkSharesWords.question(.init(
+            revision: 1, actId: SdkSidecarNetworkShareActTurnOn, share: accepted, lifetimeIds: [], lifetimeId: "",
+            isReading: false
+        ))
+        #expect(try #require(question).contains(Self.networkId))
+        #expect(NetworkSharesWords.network("Harbor", id: "") == NetworkSharesWords.network("Harbor"))
     }
 
     /// On for this device is not on for the network.

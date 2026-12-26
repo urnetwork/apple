@@ -3,8 +3,8 @@
 //  URnetwork
 //
 //  Where a file goes that the person shares or saves a copy of: the system's
-//  own sheet over the page, one at a time. Only the person's Share and Export
-//  lead here, after the warning. The sdk's worker waits for the answer, so
+//  own sheet over the page, or the one of a link for it, one at a time. Only
+//  the person's Share, Share by link and Export lead here, after the warning. The sdk's worker waits for the answer, so
 //  each is answered, by the page's going too.
 //
 
@@ -13,12 +13,22 @@ import UniformTypeIdentifiers
 import URnetworkSdk
 
 final class FileEditorPicker: ObservableObject {
+    /// What the person pressed.
+    enum Use {
+        case share
+        /// a link that people and devices of the network open it by
+        case link
+        case copy
+    }
+
     struct Request: Identifiable {
         let id: UUID
         let name: String
         let content: Data
         /// the copy that is shared, nil for one that is saved
         let shared: URL?
+        /// `shared` is for a link
+        var isLink = false
     }
 
     /// A request, and who waits for it.
@@ -38,13 +48,22 @@ final class FileEditorPicker: ObservableObject {
 
     private let lock = NSLock()
     private var waiting: Waiting?
+    /// for the request that comes next
+    private var nextUse = Use.share
+    var use: Use {
+        get { lock.withLock { nextUse } }
+        set { lock.withLock { nextUse = newValue } }
+    }
+    /// The link of the request is being made, so it counts as shared if the
+    /// page goes. The main thread's.
+    private var isLinkRunning = false
 
     /// The page is there to show a sheet over. The main thread's.
     var isShown = false {
         didSet {
             // nobody answers any more
             if !isShown, let id = lock.withLock({ waiting?.request.id }) {
-                finish(id, nil)
+                finish(id, isLinkRunning ? Self.link : nil)
             }
         }
     }
@@ -62,19 +81,31 @@ final class FileEditorPicker: ObservableObject {
         guard !Thread.isMainThread, let fileJson,
               let packet = try? JSONDecoder().decode(Packet.self, from: Data(fileJson.utf8)) else { return "" }
         let id = UUID()
+        let isLink = isShared && use == .link
         var shared: URL?
         if isShared {
-            guard let url = FileEditorShares.stage(packet.name, packet.content, id: id) else { return "" }
+            guard let url = isLink
+                ? FileLinkFiles.stage(packet.name, packet.content)
+                : FileEditorShares.stage(packet.name, packet.content, id: id) else { return "" }
             shared = url
         }
-        let next = Waiting(Request(id: id, name: packet.name, content: packet.content, shared: shared))
+        let next = Waiting(Request(
+            id: id, name: packet.name, content: packet.content, shared: shared, isLink: isLink
+        ))
+        // a link's copy goes with its sheet, or here where there never was one
+        let drop = {
+            FileEditorShares.delete(id)
+            if isLink, let shared {
+                FileLinkFiles.drop(shared)
+            }
+        }
         let isFirst: Bool = lock.withLock {
             guard waiting == nil else { return false }
             waiting = next
             return true
         }
         guard isFirst else {
-            FileEditorShares.delete(id)
+            drop()
             return ""
         }
         DispatchQueue.main.async { [weak self] in
@@ -84,7 +115,7 @@ final class FileEditorPicker: ObservableObject {
         }
         next.answered.wait()
         if next.destination.isEmpty {
-            FileEditorShares.delete(id)
+            drop()
         }
         return next.destination
     }
@@ -107,6 +138,19 @@ final class FileEditorPicker: ObservableObject {
 
     func cancel(_ request: Request) {
         finish(request.id, nil)
+    }
+
+    /// How far the link of `request` is, an SdkSidecarFileLinkStep*: one that
+    /// was made is a file that was shared.
+    func linked(_ request: Request, stepId: String) {
+        isLinkRunning = stepId == SdkSidecarFileLinkStepRuns
+        if stepId == SdkSidecarFileLinkStepDone {
+            finish(request.id, Self.link)
+        }
+    }
+
+    private static var link: Destination {
+        Destination(kind: "share", target: sidecarText("filelink_title"))
     }
 
     private struct Destination: Encodable {
@@ -230,8 +274,17 @@ private struct FileEditorPickerSheets: ViewModifier {
     @State private var saving: FileEditorPicker.Request?
     @State private var isSaving = false
 
+    /// what a link is made for, until its sheet is closed: the request is
+    /// answered as soon as the link is there
+    @State private var linking: Linking?
+
+    private struct Linking {
+        let request: FileEditorPicker.Request
+        let pick: FileLinkPick
+    }
+
     private var sharing: FileEditorPicker.Request? {
-        picker.request.flatMap { $0.shared == nil ? nil : $0 }
+        picker.request.flatMap { $0.shared == nil || $0.isLink ? nil : $0 }
     }
 
     func body(content: Content) -> some View {
@@ -239,6 +292,9 @@ private struct FileEditorPickerSheets: ViewModifier {
             .kitOnChange(of: picker.request?.id) { _ in
                 guard let request = picker.request, request.shared == nil else {
                     isSaving = false
+                    if let request = picker.request, request.isLink, let file = request.shared {
+                        linking = Linking(request: request, pick: FileLinkPick(copy: file))
+                    }
                     return
                 }
                 saving = request
@@ -256,6 +312,18 @@ private struct FileEditorPickerSheets: ViewModifier {
                     picker.cancel(saving)
                 }
             }
+            .signedInSheet(isPresented: Binding(
+                get: { linking != nil },
+                set: { isUp in
+                    if !isUp {
+                        endLinking()
+                    }
+                }
+            )) {
+                if let linking {
+                    FileEditorLinkSheet(request: linking.request, pick: linking.pick, picker: picker, onClose: endLinking)
+                }
+            }
             .onChange(of: isSaving) { isUp in
                 // the system doesn't say that its sheet was closed without a
                 // choice; one that was made is said by now
@@ -267,6 +335,13 @@ private struct FileEditorPickerSheets: ViewModifier {
                     }
                 }
             }
+    }
+
+    private func endLinking() {
+        guard let linking else { return }
+        self.linking = nil
+        picker.cancel(linking.request)
+        linking.pick.drop()
     }
 
     #if os(iOS)
@@ -297,6 +372,22 @@ private struct FileEditorPickerSheets: ViewModifier {
         }
     }
     #endif
+}
+
+/// A link for the page's file, with a controller of its own.
+private struct FileEditorLinkSheet: View {
+    let request: FileEditorPicker.Request
+    let pick: FileLinkPick
+    let picker: FileEditorPicker
+    let onClose: () -> Void
+
+    var body: some View {
+        SidecarScreen(open: FileLinksController.init) { screen, controller in
+            let screen = screen ?? FileLinksScreen()
+            FileLinkMakeSheet(screen: screen, controller: controller, pick: pick, onClose: onClose)
+                .kitOnChange(of: screen.makeStepId) { picker.linked(request, stepId: $0) }
+        }
+    }
 }
 
 #if os(iOS)

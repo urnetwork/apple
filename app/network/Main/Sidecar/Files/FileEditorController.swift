@@ -267,9 +267,10 @@ final class FileEditorController: SidecarScreenController {
     func findNext(_ words: String) { editor.find(words, advance: true) }
     func save(_ choice: Choice = .save) { editor.save(choice.rawValue) }
     /// Hands the saved file to the system's picker, once the person was warned.
-    func export(isShared: Bool) {
+    func export(as use: FileEditorPicker.Use) {
+        picker.use = use
         FileEditorHost.shared.isAsked(from: picker)
-        editor.export(isShared)
+        editor.export(use != .copy)
     }
     /// Leaves the file, and keeps what isn't saved as a draft unless it is
     /// discarded. The page goes once it is done.

@@ -487393,6 +487393,875 @@
         }
       }
     },
+    "netshare_accept" : {
+      "comment" : "Shared with other networks (netshare_title): the button that accepts what the code offers.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Accept"
+          }
+        }
+      }
+    },
+    "netshare_accept_line" : {
+      "comment" : "Shared with other networks (netshare_title): under that list, before the button Accept. {network} is the other network's name, or netshare_other_network.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Every admin and device of yours sees the share. %@ sees your network’s name. Nothing of yours is shared."
+          }
+        }
+      }
+    },
+    "netshare_blocked_device" : {
+      "comment" : "Shared with other networks (netshare_title): under the list, on a device that can't act for the network.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This device only shows shares. Use another device."
+          }
+        }
+      }
+    },
+    "netshare_blocked_not_admin" : {
+      "comment" : "Shared with other networks (netshare_title): under the list, for a person who is no admin of the network.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Only an admin can share with other networks."
+          }
+        }
+      }
+    },
+    "netshare_blocked_plan" : {
+      "comment" : "Shared with other networks (netshare_title): under the list, for a plan without it.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your plan doesn’t include sharing with other networks."
+          }
+        }
+      }
+    },
+    "netshare_check_line" : {
+      "comment" : "Shared with other networks (netshare_title): under the check number, in the question before a share is turned on.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Compare it with the other person first. If it differs, don’t turn it on."
+          }
+        }
+      }
+    },
+    "netshare_check_number" : {
+      "comment" : "Shared with other networks (netshare_title): the label of a row of digits that both people see and compare.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Check number"
+          }
+        }
+      }
+    },
+    "netshare_code" : {
+      "comment" : "Shared with other networks (netshare_title): the title over the new invite's code.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your code"
+          }
+        }
+      }
+    },
+    "netshare_code_field" : {
+      "comment" : "Shared with other networks (netshare_title): the field for that code.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Code from the other network"
+          }
+        }
+      }
+    },
+    "netshare_code_line" : {
+      "comment" : "Shared with other networks (netshare_title): under the new invite's code.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Give it to an admin of the other network. It’s shown only now, and works once."
+          }
+        }
+      }
+    },
+    "netshare_cut" : {
+      "comment" : "Shared with other networks (netshare_title): under the list, while it lacks some: there are more than it holds, or a part can't be read now.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Some shares aren’t shown"
+          }
+        }
+      }
+    },
+    "netshare_due" : {
+      "comment" : "Shared with other networks (netshare_title): a warning on a share that works: only that device can keep it going, and it hasn't been online. {date} is a date with its time. {device} is a device's name.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ends %1$@ unless %2$@ comes online"
+          }
+        }
+      }
+    },
+    "netshare_empty" : {
+      "comment" : "Shared with other networks (netshare_title): the page while there is no share in either direction.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nothing is shared with another network"
+          }
+        }
+      }
+    },
+    "netshare_end" : {
+      "comment" : "Shared with other networks (netshare_title): the button that ends a share for both networks, and the title of its question.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "End sharing"
+          }
+        }
+      }
+    },
+    "netshare_end_line" : {
+      "comment" : "Shared with other networks (netshare_title): the question before a share is ended.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "It ends on both sides, at once and for everybody. What was sent stays sent."
+          }
+        }
+      }
+    },
+    "netshare_enter_code" : {
+      "comment" : "Shared with other networks (netshare_title): the button for a person who got a code from another network, and the title of the sheet it opens.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Enter a code"
+          }
+        }
+      }
+    },
+    "netshare_given" : {
+      "comment" : "Shared with other networks (netshare_title): the heading over what this network shares with others.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "You share"
+          }
+        }
+      }
+    },
+    "netshare_here" : {
+      "comment" : "Shared with other networks (netshare_title): the label of the address at which this network's devices reach a target of another network.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "On this device"
+          }
+        }
+      }
+    },
+    "netshare_kind_device" : {
+      "comment" : "Shared with other networks (netshare_title): what a target is: one device with every port of it.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Device"
+          }
+        }
+      }
+    },
+    "netshare_kind_service" : {
+      "comment" : "Shared with other networks (netshare_title): what a target is: one service, a protocol and a port on a device.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Service"
+          }
+        }
+      }
+    },
+    "netshare_kind_subnet" : {
+      "comment" : "Shared with other networks (netshare_title): what a target is: a range of addresses that a device reaches.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Subnet"
+          }
+        }
+      }
+    },
+    "netshare_look_from" : {
+      "comment" : "Shared with other networks (netshare_title): over the list of what the entered code offers, before anything is accepted. {network} is the other network's name, or netshare_other_network.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ shares this with your network:"
+          }
+        }
+      }
+    },
+    "netshare_look_no_room" : {
+      "comment" : "Shared with other networks (netshare_title): the entered code's invite needs more free addresses than this network has. Nothing was accepted.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your network has no room for it. End a share you don’t need."
+          }
+        }
+      }
+    },
+    "netshare_look_own" : {
+      "comment" : "Shared with other networks (netshare_title): the entered code was made in this same network.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This code is from your own network."
+          }
+        }
+      }
+    },
+    "netshare_look_reading" : {
+      "comment" : "Shared with other networks (netshare_title): while the entered code's invite is read.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Looking…"
+          }
+        }
+      }
+    },
+    "netshare_look_too_large" : {
+      "comment" : "Shared with other networks (netshare_title): the entered code's invite has an address range that no network can take. Nothing was accepted.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A shared subnet is too large for your network. Ask for a smaller one."
+          }
+        }
+      }
+    },
+    "netshare_make_code" : {
+      "comment" : "Shared with other networks (netshare_title): the button that makes the invite for what was picked.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Make the code"
+          }
+        }
+      }
+    },
+    "netshare_no_code" : {
+      "comment" : "Shared with other networks (netshare_title): the entered code is wrong, used, withdrawn or too old.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This code doesn’t work. Ask for a new one."
+          }
+        }
+      }
+    },
+    "netshare_notice_accepted" : {
+      "comment" : "Shared with other networks (netshare_title): what came of the person's act, a short notice: a code's offer was accepted.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Accepted. The other network turns it on."
+          }
+        }
+      }
+    },
+    "netshare_notice_changed" : {
+      "comment" : "Shared with other networks (netshare_title): what came of the person's act, a short notice: nothing was done, because the share isn't what the person was shown.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "It changed since you saw it. Look again."
+          }
+        }
+      }
+    },
+    "netshare_notice_ended" : {
+      "comment" : "Shared with other networks (netshare_title): what came of the person's act, a short notice: a share was ended.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sharing ended"
+          }
+        }
+      }
+    },
+    "netshare_notice_invited" : {
+      "comment" : "Shared with other networks (netshare_title): what came of the person's act, a short notice: a code was made.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The invite is made"
+          }
+        }
+      }
+    },
+    "netshare_notice_not_confirmed" : {
+      "comment" : "Shared with other networks (netshare_title): what came of the person's act, a short notice: the person's key or passkey wasn't used.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Not confirmed. Nothing changed."
+          }
+        }
+      }
+    },
+    "netshare_notice_on" : {
+      "comment" : "Shared with other networks (netshare_title): what came of the person's act, a short notice: a share was turned on.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sharing is on"
+          }
+        }
+      }
+    },
+    "netshare_notice_removed" : {
+      "comment" : "Shared with other networks (netshare_title): what came of the person's act, a short notice: the line of a share that is over was removed.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Removed"
+          }
+        }
+      }
+    },
+    "netshare_notice_unsure" : {
+      "comment" : "Shared with other networks (netshare_title): what came of the person's act, a short notice: the connection ended before an answer.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No answer came. The list will show how it went."
+          }
+        }
+      }
+    },
+    "netshare_notice_using" : {
+      "comment" : "Shared with other networks (netshare_title): what came of the person's act, a short notice: this device may use a share.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This device can use it now"
+          }
+        }
+      }
+    },
+    "netshare_notice_withdrawn" : {
+      "comment" : "Shared with other networks (netshare_title): what came of the person's act, a short notice: an invite's code stopped working.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The invite is withdrawn"
+          }
+        }
+      }
+    },
+    "netshare_offline" : {
+      "comment" : "Shared with other networks (netshare_title): what came of the person's act, a short notice: there is no connection; also where a code can't be looked up.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "You are offline. Nothing changed."
+          }
+        }
+      }
+    },
+    "netshare_other_network" : {
+      "comment" : "Shared with other networks (netshare_title): stands for the other network's name where that isn't known yet, also as {network} in other texts.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The other network"
+          }
+        }
+      }
+    },
+    "netshare_pick" : {
+      "comment" : "Shared with other networks (netshare_title): the title over the list of devices, services and subnets to pick from.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "What do you share?"
+          }
+        }
+      }
+    },
+    "netshare_reason_addresses_changed" : {
+      "comment" : "Shared with other networks (netshare_title): the reason on a share's line: ended, because the network got another address block, so the shared addresses could mean other devices.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your network’s addresses changed. Share it again."
+          }
+        }
+      }
+    },
+    "netshare_reason_ended_there" : {
+      "comment" : "Shared with other networks (netshare_title): the reason on a share's line: ended by a person of the other network.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The other network ended it"
+          }
+        }
+      }
+    },
+    "netshare_reason_maker_left" : {
+      "comment" : "Shared with other networks (netshare_title): the reason on a share's line: ended, because who made or accepted it left the network or lost the role.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The person who set it up isn’t an admin any more"
+          }
+        }
+      }
+    },
+    "netshare_reason_no_room" : {
+      "comment" : "Shared with other networks (netshare_title): the reason on a share's line: refused, because the other network has no free addresses left for what was shared.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The other network has no room for it"
+          }
+        }
+      }
+    },
+    "netshare_reason_other_network" : {
+      "comment" : "Shared with other networks (netshare_title): the reason on a share's line: paused by something on the other side, which isn't told here.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The other network can’t share right now"
+          }
+        }
+      }
+    },
+    "netshare_reason_own_plan" : {
+      "comment" : "Shared with other networks (netshare_title): the reason on a share's line: paused, because this network's plan has no sharing with other networks now.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your plan doesn’t include it now"
+          }
+        }
+      }
+    },
+    "netshare_reason_own_standing" : {
+      "comment" : "Shared with other networks (netshare_title): the reason on a share's line: paused, because this network may not share outward now, for example after an unpaid bill.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your network can’t share right now"
+          }
+        }
+      }
+    },
+    "netshare_reason_renewal" : {
+      "comment" : "Shared with other networks (netshare_title): the reason on a share's line: paused, until that device is online: only it can keep the share going. {device} is a device's name. Sidecar is the product's name.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Open Sidecar on %@"
+          }
+        }
+      }
+    },
+    "netshare_reason_targets_gone" : {
+      "comment" : "Shared with other networks (netshare_title): the reason on a share's line: ended, because every shared device or service is gone.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "What was shared isn’t there any more"
+          }
+        }
+      }
+    },
+    "netshare_reason_time" : {
+      "comment" : "Shared with other networks (netshare_title): the reason on a share's line: ended, because the time that was chosen has run out.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Its time is over"
+          }
+        }
+      }
+    },
+    "netshare_reason_too_large" : {
+      "comment" : "Shared with other networks (netshare_title): the reason on a share's line: refused, because one of the shared address ranges is wider than any network can take.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A shared subnet is too large"
+          }
+        }
+      }
+    },
+    "netshare_remove_line" : {
+      "comment" : "Shared with other networks (netshare_title): the question before the line of a share that is over is removed.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "It only leaves this list."
+          }
+        }
+      }
+    },
+    "netshare_search" : {
+      "comment" : "Shared with other networks (netshare_title): the search field over that list.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Search devices and services"
+          }
+        }
+      }
+    },
+    "netshare_selected_gone" : {
+      "comment" : "Shared with other networks (netshare_title): on the page of one share that has gone from the list.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This share isn’t there any more"
+          }
+        }
+      }
+    },
+    "netshare_share" : {
+      "comment" : "Shared with other networks (netshare_title): the button that starts a new share.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Share something"
+          }
+        }
+      }
+    },
+    "netshare_share_this" : {
+      "comment" : "On the page of a device or a service: opens \"Shared with other networks\" with this one picked.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Share with another network"
+          }
+        }
+      }
+    },
+    "netshare_state_accepted" : {
+      "comment" : "Shared with other networks (netshare_title): a line of one share, where it stands: the other network entered the code; an admin here now checks it and turns it on. {network} is the other network's name, or netshare_other_network.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ accepted. Check and turn on"
+          }
+        }
+      }
+    },
+    "netshare_state_ended" : {
+      "comment" : "Shared with other networks (netshare_title): a line of one share, where it stands: it is over; the reason stands beside it.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ended"
+          }
+        }
+      }
+    },
+    "netshare_state_invited" : {
+      "comment" : "Shared with other networks (netshare_title): a line of one share, where it stands: the invite's code was made and nobody entered it. {date} is a date with its time.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Waiting for the other network. The code works until %@"
+          }
+        }
+      }
+    },
+    "netshare_state_invited_elsewhere" : {
+      "comment" : "Shared with other networks (netshare_title): a line of one share, where it stands: the invite was made on another device, the only one that can turn the share on.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Invited on another device. Turn it on there."
+          }
+        }
+      }
+    },
+    "netshare_state_on" : {
+      "comment" : "Shared with other networks (netshare_title): a line of one share, where it stands: it works. {date} is a date with its time.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "On until %@"
+          }
+        }
+      }
+    },
+    "netshare_state_on_here" : {
+      "comment" : "Shared with other networks (netshare_title): a line of one share, where it stands: this device may use what the other network shares. {date} is a date with its time.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "On for this device until %@"
+          }
+        }
+      }
+    },
+    "netshare_state_paused" : {
+      "comment" : "Shared with other networks (netshare_title): a line of one share, where it stands: it carries nothing now though nobody ended it; the reason stands beside it.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Paused"
+          }
+        }
+      }
+    },
+    "netshare_state_ready" : {
+      "comment" : "Shared with other networks (netshare_title): a line of one share, where it stands: the other network turned it on, and this device hasn't asked to use it.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Turned on. Not used on this device yet"
+          }
+        }
+      }
+    },
+    "netshare_state_refused" : {
+      "comment" : "Shared with other networks (netshare_title): a line of one share, where it stands: the other network could not take it; the reason stands beside it.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Refused"
+          }
+        }
+      }
+    },
+    "netshare_state_unfinished" : {
+      "comment" : "Shared with other networks (netshare_title): a line of one share, where it stands: accepting it here was cut off, and entering the same code again finishes it.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Not finished. Enter the code again."
+          }
+        }
+      }
+    },
+    "netshare_state_waiting" : {
+      "comment" : "Shared with other networks (netshare_title): a line of one share, where it stands: accepted here; an admin of the other network has to turn it on. {network} is the other network's name, or netshare_other_network.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Waiting for %@ to turn it on"
+          }
+        }
+      }
+    },
+    "netshare_taken" : {
+      "comment" : "Shared with other networks (netshare_title): the heading over what other networks share with this one.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Shared with you"
+          }
+        }
+      }
+    },
+    "netshare_target_gone" : {
+      "comment" : "Shared with other networks (netshare_title): on one target of a share that still works: this one doesn't.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Not there any more"
+          }
+        }
+      }
+    },
+    "netshare_targets" : {
+      "comment" : "Shared with other networks (netshare_title): the heading over a share's devices, services and subnets.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "What is shared"
+          }
+        }
+      }
+    },
+    "netshare_title" : {
+      "comment" : "Account > Bridge: the row, and the title of the page it opens: what this network shares with networks of other people, and what they share with it.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Shared with other networks"
+          }
+        }
+      }
+    },
+    "netshare_turn_on" : {
+      "comment" : "Shared with other networks (netshare_title): the button on a share the other network accepted, and the title of the question it opens.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Turn on"
+          }
+        }
+      }
+    },
+    "netshare_turn_on_line" : {
+      "comment" : "Shared with other networks (netshare_title): the question before a share is turned on, over the list of its targets. {network} is the other network's name, or netshare_other_network.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ can then reach:"
+          }
+        }
+      }
+    },
+    "netshare_use" : {
+      "comment" : "Shared with other networks (netshare_title): the button on a share that is turned on and that this device doesn't use yet, and the title of its question.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Use on this device"
+          }
+        }
+      }
+    },
+    "netshare_use_line" : {
+      "comment" : "Shared with other networks (netshare_title): the question before this device uses a share.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This device alone can then reach what is shared, for 30 days at most. The other network can’t reach this device."
+          }
+        }
+      }
+    },
+    "netshare_waiting_approval" : {
+      "comment" : "Shared with other networks (netshare_title): the act waits for an approval, which the button beside this opens.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This has to be approved first"
+          }
+        }
+      }
+    },
+    "netshare_withdraw" : {
+      "comment" : "Shared with other networks (netshare_title): the button that makes an invite's code stop working, and the title of its question.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Withdraw invite"
+          }
+        }
+      }
+    },
+    "netshare_withdraw_line" : {
+      "comment" : "Shared with other networks (netshare_title): the question before an invite is withdrawn.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The code stops working."
+          }
+        }
+      }
+    },
     "network_disclosures_ack" : {
       "comment" : "Android Settings, signed network disclosure review. Acknowledge for this network",
       "localizations" : {

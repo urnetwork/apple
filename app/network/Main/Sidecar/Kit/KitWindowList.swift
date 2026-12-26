@@ -54,6 +54,8 @@ struct KitWindowList<Row: SidecarRow, Head: View, RowContent: View>: View {
     let goToRow: KitWindowGoal?
     /// said under the last row, once there are no more
     let notes: [String]
+    /// what the page has under the rows, nil for nothing
+    let tail: AnyView?
     let head: Head
     let content: (Row) -> RowContent
 
@@ -72,6 +74,7 @@ struct KitWindowList<Row: SidecarRow, Head: View, RowContent: View>: View {
         goToNewest: Int = 0,
         goToRow: KitWindowGoal? = nil,
         notes: [String] = [],
+        tail: AnyView? = nil,
         @ViewBuilder content: @escaping (Row) -> RowContent,
         @ViewBuilder head: () -> Head
     ) {
@@ -87,6 +90,7 @@ struct KitWindowList<Row: SidecarRow, Head: View, RowContent: View>: View {
         self.goToNewest = goToNewest
         self.goToRow = goToRow
         self.notes = notes
+        self.tail = tail
         self.content = content
         self.head = head()
     }
@@ -145,6 +149,7 @@ struct KitWindowList<Row: SidecarRow, Head: View, RowContent: View>: View {
                         if !lastEnd.hasMore {
                             ForEach(notes, id: \.self) { KitPageNote($0) }
                         }
+                        tail
                         KitRequestEnd(isLast: !lastEnd.hasMore)
                         mark(.last)
                     }

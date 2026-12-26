@@ -170,10 +170,13 @@ private struct FileTextPage: View {
         }
         if screen.canExport {
             actions.append(KitAction(label: String(localized: "Share")) {
-                askToExport(String(localized: "Share"), isShared: true)
+                askToExport(String(localized: "Share"), as: .share)
+            })
+            actions.append(KitAction(label: sidecarText("filelink_make")) {
+                askToExport(sidecarText("filelink_make"), as: .link)
             })
             actions.append(KitAction(label: sidecarText("bot_file_export")) {
-                askToExport(sidecarText("bot_file_export"), isShared: false)
+                askToExport(sidecarText("bot_file_export"), as: .copy)
             })
         }
         if screen.canDiscard {
@@ -189,10 +192,10 @@ private struct FileTextPage: View {
     }
 
     /// Said before each copy that leaves: nothing of the sidecar's protects it.
-    private func askToExport(_ label: String, isShared: Bool) {
+    private func askToExport(_ label: String, as use: FileEditorPicker.Use) {
         asked = KitConfirmation(
             title: label, message: sidecarText("bot_file_warning"),
-            action: KitAction(label: label) { controller?.export(isShared: isShared) }
+            action: KitAction(label: label) { controller?.export(as: use) }
         )
     }
 

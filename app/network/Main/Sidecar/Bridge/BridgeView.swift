@@ -20,7 +20,9 @@ struct BridgeView: View {
             innerId: { $0.entry?.id },
             onCloseInner: { $0.closeEntry() }
         ) { screen, controller in
-            BridgeDevicesPage(screen: screen ?? BridgeScreen(), controller: controller)
+            FileLinksPage { links in
+                BridgeDevicesPage(screen: screen ?? BridgeScreen(), controller: controller, links: links)
+            }
         } detail: { screen, controller in
             BridgeEndpointsPage(screen: screen, controller: controller) { onHarness($0, screen.device) }
                 .bridgeActs(screen: screen, controller: controller, isShown: screen.entry == nil)
@@ -33,8 +35,8 @@ struct BridgeView: View {
     }
 }
 
-/// BR1: the network, each of its devices with what is on it, and a new enclave
-/// under them.
+/// BR1: the network, each of its devices with what is on it, the files shared
+/// by link, and a new enclave under them.
 private struct BridgeDevicesPage: View {
     @Environment(\.sidecarBesideId) private var besideId
     /// T3, where one tap isn't enough for a new enclave
@@ -42,6 +44,7 @@ private struct BridgeDevicesPage: View {
 
     let screen: BridgeScreen
     let controller: BridgeController?
+    let links: FileLinksGroup
 
     @State private var query = ""
     /// the row that a tap made, which is brought into view once
@@ -67,7 +70,8 @@ private struct BridgeDevicesPage: View {
             onOlder: { controller?.loadMoreDevices() },
             onNewer: { controller?.loadEarlierDevices() },
             onAtNewest: { controller?.setAtStart(devices: $0) },
-            goToRow: made
+            goToRow: made,
+            tail: AnyView(links)
         ) { device in
             KitRow(
                 title: BridgeWords.name(of: device),

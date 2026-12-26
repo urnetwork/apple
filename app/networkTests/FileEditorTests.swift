@@ -256,6 +256,47 @@ struct FileEditorPickerTests {
         #expect(!FileManager.default.fileExists(atPath: url.path))
     }
 
+    /// The file counts as shared once its link is there, and only then; a page
+    /// that goes while the link is made counts too.
+    @MainActor @Test(arguments: [
+        (SdkSidecarFileLinkStepDone, true, true), (SdkSidecarFileLinkStepRuns, false, true),
+        (SdkSidecarFileLinkStepFailed, false, false),
+    ])
+    func aLinkIsWrittenDownOnceItIsThere(stepId: String, isAnswered: Bool, isShared: Bool) async throws {
+        let picker = FileEditorPicker()
+        picker.isShown = true
+        picker.use = .link
+        let answer = Task.detached { picker.place(Self.packet("notes.txt"), isShared: true) }
+        while picker.request == nil { await Task.yield() }
+        let request = try #require(picker.request)
+        #expect(request.isLink)
+        let url = try #require(request.shared)
+        #expect(try Data(contentsOf: url) == Data("hi".utf8))
+        picker.linked(request, stepId: SdkSidecarFileLinkStepRuns)
+        #expect(picker.request != nil)
+        picker.linked(request, stepId: stepId)
+        #expect((picker.request == nil) == isAnswered)
+        picker.isShown = false
+        #expect(await answer.value.contains("\"kind\":\"share\"") == isShared)
+        // what no link took is gone
+        #expect(FileManager.default.fileExists(atPath: url.path) == isShared)
+        FileLinkFiles.drop(url)
+    }
+
+    /// Share after a link that was given up is a share.
+    @MainActor @Test func theNextShareIsNoLink() async throws {
+        let picker = FileEditorPicker()
+        picker.isShown = true
+        picker.use = .link
+        picker.use = .share
+        let answer = Task.detached { picker.place(Self.packet("notes.txt"), isShared: true) }
+        while picker.request == nil { await Task.yield() }
+        let request = try #require(picker.request)
+        #expect(!request.isLink)
+        picker.cancel(request)
+        #expect(await answer.value.isEmpty)
+    }
+
     @Test func aNameLeadsOutOfNoFolder() {
         for name in ["", ".", "..", "../secret", "a/b"] {
             #expect(FileEditorShares.stage(name, Data(), id: UUID()) == nil)

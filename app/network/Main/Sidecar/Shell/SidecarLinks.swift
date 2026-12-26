@@ -147,7 +147,10 @@ private struct SidecarLinkLanding: ViewModifier {
             .tellsOfPrograms()
             .tellsOfModelProviders()
             // what an earlier start shared or exported and left behind
-            .onAppear { FileEditorShares.cleanUp() }
+            .onAppear {
+                FileEditorShares.cleanUp()
+                FileLinkFiles.cleanUp()
+            }
     }
 
     private func landSection() {

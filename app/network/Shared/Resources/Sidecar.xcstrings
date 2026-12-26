@@ -209318,6 +209318,61 @@
         }
       }
     },
+    "bridge_enclave_delete" : {
+      "comment" : "Bridge (BR1 and BR2 in DESIGN-UI.md), the person's own private network: their devices and what runs on them. An enclave is a computer in the cloud whose memory is encrypted, where the person's agents keep working. The button and the row that delete an enclave, a rented computer for the person's agents.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Delete"
+          }
+        }
+      }
+    },
+    "bridge_enclave_delete_body" : {
+      "comment" : "Bridge (BR1 and BR2 in DESIGN-UI.md), the person's own private network: their devices and what runs on them. An enclave is a computer in the cloud whose memory is encrypted, where the person's agents keep working. Under the question before an enclave is deleted that failed or was stopped: its machine is gone already.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Its name and settings are deleted. This can’t be undone."
+          }
+        }
+      }
+    },
+    "bridge_enclave_delete_body_work" : {
+      "comment" : "Bridge (BR1 and BR2 in DESIGN-UI.md), the person's own private network: their devices and what runs on them. An enclave is a computer in the cloud whose memory is encrypted, where the person's agents keep working. Under the question before an enclave is deleted, while its machine is there. Push is git's word.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Its machine, name and settings are deleted, and work that your agents haven’t pushed to a repository is lost. This can’t be undone."
+          }
+        }
+      }
+    },
+    "bridge_enclave_delete_title" : {
+      "comment" : "Bridge (BR1 and BR2 in DESIGN-UI.md), the person's own private network: their devices and what runs on them. An enclave is a computer in the cloud whose memory is encrypted, where the person's agents keep working. The question before an enclave is deleted.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Delete this enclave?"
+          }
+        }
+      }
+    },
+    "bridge_enclave_delete_waits" : {
+      "comment" : "Bridge (BR1 and BR2 in DESIGN-UI.md), the person's own private network: their devices and what runs on them. An enclave is a computer in the cloud whose memory is encrypted, where the person's agents keep working. Under the row that deletes an enclave, while the request for the person's approval is open, on this device or on another of theirs.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "It’s deleted once you approve the request."
+          }
+        }
+      }
+    },
     "bridge_enclave_disclosure" : {
       "comment" : "Bridge (BR1 and BR2 in DESIGN-UI.md), the person's own private network: their devices and what runs on them. An enclave is a computer in the cloud whose memory is encrypted, where the person's agents keep working. New enclave opened the form with every choice, because the text in which the seller says what they can see changed. The line at the top of the form.",
       "localizations" : {
@@ -603853,6 +603908,3407 @@
         }
       }
     },
+    "removed_access_calendar_address" : {
+      "comment" : "Settings › Other devices and Settings › Connected services: the list of the accounts at services (such as Google or Microsoft) and of the calendars that a device could open before the person removed it from their network. Removing the device ended none of them. Under a calendar that is read by a secret web address, with no password.",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "يمكن لأي شخص لديه عنوانه أن يقرأه إلى أن تغيّر العنوان لدى مزوّد التقويم."
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kdo má jeho adresu, může ho číst, dokud adresu u poskytovatele kalendáře nezměníte."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wer seine Adresse hat, kann ihn lesen, bis du die Adresse beim Anbieter des Kalenders änderst."
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Όποιος έχει τη διεύθυνσή του μπορεί να το διαβάζει, μέχρι να αλλάξετε τη διεύθυνση στον πάροχο του ημερολογίου."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Anyone who has its address can still read it until you change the address at the calendar’s provider."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Quien tenga su dirección puede leerlo hasta que cambies la dirección en el proveedor del calendario."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Quien tenga su dirección puede leerlo hasta que cambies la dirección en el proveedor del calendario."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Quien tenga su dirección puede leerlo hasta que cambies la dirección en el proveedor del calendario."
+          }
+        },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "هر کس نشانی آن را داشته باشد می‌تواند آن را بخواند، تا وقتی که نشانی را نزد ارائه‌دهندهٔ تقویم عوض کنید."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Toute personne qui a son adresse peut le lire tant que vous n’avez pas changé l’adresse chez le fournisseur de l’agenda."
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "כל מי שיש לו הכתובת יכול לקרוא את היומן, עד שהכתובת תוחלף אצל ספק היומן."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "जिसके पास इसका पता है, वह इसे तब तक पढ़ सकता है जब तक आप कैलेंडर के प्रदाता पर पता न बदलें।"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Siapa pun yang punya alamatnya dapat membacanya sampai Anda mengganti alamat itu di penyedia kalender."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chi ha il suo indirizzo può leggerlo finché non cambi l’indirizzo presso il fornitore del calendario."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "カレンダーの提供元でアドレスを変更するまで、アドレスを知っている人は誰でも読むことができます。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "캘린더 제공업체에서 주소를 바꿀 때까지 주소를 가진 사람은 누구나 읽을 수 있습니다."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Iedereen die het adres heeft, kan de agenda lezen tot je het adres bij de aanbieder van de agenda wijzigt."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Każdy, kto ma jego adres, może go czytać, dopóki nie zmienisz adresu u dostawcy kalendarza."
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Quem tiver o endereço pode lê-lo até alterar o endereço no fornecedor do calendário."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Quem tiver o endereço pode lê-la até você mudar o endereço no provedor da agenda."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Quem tiver o endereço pode lê-lo até alterar o endereço no fornecedor do calendário."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Любой, у кого есть его адрес, может читать календарь, пока вы не смените адрес у поставщика календаря."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alla som har adressen kan läsa kalendern tills du byter adressen hos kalenderns leverantör."
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ทุกคนที่มีที่อยู่ของปฏิทินนี้ยังอ่านได้ จนกว่าคุณจะเปลี่ยนที่อยู่ที่ผู้ให้บริการปฏิทิน"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Siz takvimin sağlayıcısında adresi değiştirene kadar, adresi bilen herkes takvimi okuyabilir."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Будь-хто, хто має його адресу, може читати календар, доки ви не зміните адресу в постачальника календаря."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bất kỳ ai có địa chỉ của lịch vẫn đọc được cho đến khi bạn đổi địa chỉ tại nhà cung cấp lịch."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在你到日历提供商处更改地址之前，任何拥有该地址的人都能读取它。"
+          }
+        },
+        "zh-HK" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在你到日曆供應商處更改地址之前，任何擁有該地址的人都能讀取它。"
+          }
+        }
+      }
+    },
+    "removed_access_calendar_again" : {
+      "comment" : "Settings › Other devices and Settings › Connected services: the list of the accounts at services (such as Google or Microsoft) and of the calendars that a device could open before the person removed it from their network. Removing the device ended none of them. Under a calendar, after the line that says where the person ends its app password or changes its address. The button “Set up again” is beside it.",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "بعد ذلك، أعد إعداد هذا التقويم."
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Potom tento kalendář znovu nastavte."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Richte diesen Kalender danach neu ein."
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Μετά ρυθμίστε ξανά αυτό το ημερολόγιο."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "After that, set this calendar up again."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Después, vuelve a configurar este calendario."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Después, vuelve a configurar este calendario."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Después, vuelve a configurar este calendario."
+          }
+        },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "پس از آن، این تقویم را دوباره راه‌اندازی کنید."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ensuite, configurez de nouveau cet agenda."
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "לאחר מכן יש להגדיר שוב את היומן הזה."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "उसके बाद यह कैलेंडर फिर से सेट अप करें।"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Setelah itu, siapkan lagi kalender ini."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Poi configura di nuovo questo calendario."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "そのあと、このカレンダーをもう一度設定してください。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "그런 다음 이 캘린더를 다시 설정하세요."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stel deze agenda daarna opnieuw in."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Potem skonfiguruj ten kalendarz ponownie."
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Depois, configure de novo este calendário."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Depois, configure esta agenda de novo."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Depois, configure de novo este calendário."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "После этого настройте этот календарь заново."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Konfigurera sedan kalendern igen."
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "หลังจากนั้น ให้ตั้งค่าปฏิทินนี้อีกครั้ง"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ardından bu takvimi yeniden kurun."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Після цього налаштуйте цей календар знову."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sau đó, hãy thiết lập lại lịch này."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "之后，请重新设置此日历。"
+          }
+        },
+        "zh-HK" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "之後，請重新設定此日曆。"
+          }
+        }
+      }
+    },
+    "removed_access_devices" : {
+      "comment" : "Settings › Other devices and Settings › Connected services: the list of the accounts at services (such as Google or Microsoft) and of the calendars that a device could open before the person removed it from their network. Removing the device ended none of them. The label over the names of the removed devices, on the page of one entry.",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "الأجهزة التي أزلتها"
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Odebraná zařízení"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Entfernte Geräte"
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Συσκευές που καταργήσατε"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Removed devices"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dispositivos que quitaste"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dispositivos que quitaste"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dispositivos que quitaste"
+          }
+        },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "دستگاه‌های حذف‌شده"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Appareils retirés"
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "מכשירים שהוסרו"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "हटाए गए डिवाइस"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Perangkat yang dihapus"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dispositivi rimossi"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "削除したデバイス"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "제거한 기기"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Verwijderde apparaten"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Usunięte urządzenia"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dispositivos removidos"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dispositivos removidos"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dispositivos removidos"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Удалённые устройства"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Borttagna enheter"
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "อุปกรณ์ที่นำออกแล้ว"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kaldırılan cihazlar"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Вилучені пристрої"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Thiết bị đã gỡ"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已移除的设备"
+          }
+        },
+        "zh-HK" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已移除的裝置"
+          }
+        }
+      }
+    },
+    "removed_access_dismiss" : {
+      "comment" : "Settings › Other devices and Settings › Connected services: the list of the accounts at services (such as Google or Microsoft) and of the calendars that a device could open before the person removed it from their network. Removing the device ended none of them. A button at an entry: the person needs no reminder of it any more. It ends no access.",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "إزالة من هذه القائمة"
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Odebrat ze seznamu"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Von der Liste nehmen"
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Αφαίρεση από τη λίστα"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Take off this list"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Quitar de la lista"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Quitar de la lista"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Quitar de la lista"
+          }
+        },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "برداشتن از فهرست"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Retirer de la liste"
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "הסרה מהרשימה"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "सूची से हटाएँ"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hapus dari daftar"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Togli dall’elenco"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "リストから外す"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "목록에서 빼기"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Van de lijst halen"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Usuń z listy"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tirar da lista"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tirar da lista"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tirar da lista"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Убрать из списка"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ta bort från listan"
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "นำออกจากรายการ"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Listeden çıkar"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Прибрати зі списку"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bỏ khỏi danh sách"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "从列表中去掉"
+          }
+        },
+        "zh-HK" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "從清單中移走"
+          }
+        }
+      }
+    },
+    "removed_access_dismiss_body" : {
+      "comment" : "Settings › Other devices and Settings › Connected services: the list of the accounts at services (such as Google or Microsoft) and of the calendars that a device could open before the person removed it from their network. Removing the device ended none of them. The text of the question after “Take off this list”: it ends no access. “The device” is the one that was removed, which may be lost or stolen.",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "لا يستطيع URnetwork التحقق من انتهاء الوصول القديم. إن لم ينتهِ، فلا يزال بإمكان من لديه الجهاز استخدامه."
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "URnetwork nemůže ověřit, že starý přístup skončil. Pokud ne, může ho dál používat každý, kdo má to zařízení."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "URnetwork kann nicht prüfen, ob der alte Zugriff beendet ist. Wenn nicht, kann ihn jeder, der das Gerät hat, weiter nutzen."
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Το URnetwork δεν μπορεί να ελέγξει αν τερματίστηκε η παλιά πρόσβαση. Αν όχι, όποιος έχει τη συσκευή μπορεί ακόμη να τη χρησιμοποιεί."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "URnetwork can’t check that the old access ended. If it didn’t, whoever has the device can still use it."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "URnetwork no puede comprobar si terminó el acceso anterior. Si no terminó, quien tenga el dispositivo puede seguir usándolo."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "URnetwork no puede comprobar si terminó el acceso anterior. Si no terminó, quien tenga el dispositivo puede seguir usándolo."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "URnetwork no puede comprobar si terminó el acceso anterior. Si no terminó, quien tenga el dispositivo puede seguir usándolo."
+          }
+        },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "URnetwork نمی‌تواند بررسی کند که دسترسی قبلی پایان یافته است. اگر پایان نیافته باشد، هر کس دستگاه را دارد هنوز می‌تواند از آن استفاده کند."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "URnetwork ne peut pas vérifier que l’ancien accès a pris fin. Si ce n’est pas le cas, la personne qui a l’appareil peut encore l’utiliser."
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "URnetwork לא יכולה לבדוק שהגישה הישנה הסתיימה. אם לא, מי שמחזיק במכשיר עדיין יכול להשתמש בה."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "URnetwork जाँच नहीं सकता कि पुरानी पहुँच खत्म हुई या नहीं। अगर नहीं हुई, तो जिसके पास डिवाइस है वह अब भी उसका इस्तेमाल कर सकता है।"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "URnetwork tidak dapat memeriksa apakah akses lama sudah berakhir. Jika belum, siapa pun yang memegang perangkat itu masih dapat memakainya."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "URnetwork non può verificare che il vecchio accesso sia terminato. Se non lo è, chi ha il dispositivo può ancora usarlo."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "以前のアクセスが終了したかどうか、URnetwork では確認できません。終了していない場合、デバイスを持っている人がまだ利用できます。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "URnetwork는 이전 접근 권한이 종료되었는지 확인할 수 없습니다. 종료되지 않았다면 기기를 가진 사람이 아직 사용할 수 있습니다."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "URnetwork kan niet controleren of de oude toegang is beëindigd. Zo niet, dan kan wie het apparaat heeft die nog gebruiken."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "URnetwork nie może sprawdzić, czy stary dostęp się zakończył. Jeśli nie, każdy, kto ma to urządzenie, nadal może z niego korzystać."
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O URnetwork não consegue verificar se o acesso antigo terminou. Se não terminou, quem tiver o dispositivo ainda o pode usar."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O URnetwork não consegue verificar se o acesso antigo terminou. Se não terminou, quem estiver com o dispositivo ainda pode usá-lo."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O URnetwork não consegue verificar se o acesso antigo terminou. Se não terminou, quem tiver o dispositivo ainda o pode usar."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "URnetwork не может проверить, что прежний доступ прекращён. Если нет, тот, у кого находится устройство, всё ещё может им пользоваться."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "URnetwork kan inte kontrollera att den gamla åtkomsten har upphört. Om den inte har det kan den som har enheten fortfarande använda den."
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "URnetwork ตรวจสอบไม่ได้ว่าสิทธิ์เข้าถึงเดิมสิ้นสุดแล้วหรือไม่ หากยังไม่สิ้นสุด ผู้ที่มีอุปกรณ์อยู่ยังใช้ได้"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "URnetwork eski erişimin sona erip ermediğini kontrol edemez. Sona ermediyse cihaz kimdeyse onu hâlâ kullanabilir."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "URnetwork не може перевірити, чи завершився попередній доступ. Якщо ні, той, у кого пристрій, досі може ним користуватися."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "URnetwork không thể kiểm tra xem quyền truy cập cũ đã kết thúc chưa. Nếu chưa, người đang giữ thiết bị vẫn có thể dùng."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "URnetwork 无法检查旧的访问权限是否已终止。如果没有，持有该设备的人仍可使用。"
+          }
+        },
+        "zh-HK" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "URnetwork 無法檢查舊的存取權限是否已終止。如果沒有，持有該裝置的人仍可使用。"
+          }
+        }
+      }
+    },
+    "removed_access_dismiss_title" : {
+      "comment" : "Settings › Other devices and Settings › Connected services: the list of the accounts at services (such as Google or Microsoft) and of the calendars that a device could open before the person removed it from their network. Removing the device ended none of them. The question after “Take off this list”. {name} is the person’s own name for the account or the calendar.",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "هل تريد إزالة %@ من هذه القائمة؟"
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Odebrat %@ z tohoto seznamu?"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ von dieser Liste nehmen?"
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Αφαίρεση του %@ από αυτή τη λίστα;"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Take %@ off this list?"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "¿Quitar %@ de esta lista?"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "¿Quitar %@ de esta lista?"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "¿Quitar %@ de esta lista?"
+          }
+        },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ از این فهرست برداشته شود؟"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Retirer %@ de cette liste ?"
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "להסיר את %@ מהרשימה הזאת?"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ को इस सूची से हटाएँ?"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hapus %@ dari daftar ini?"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Togliere %@ da questo elenco?"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ をこのリストから外しますか？"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이 목록에서 %@을(를) 뺄까요?"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ van deze lijst halen?"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Usunąć %@ z tej listy?"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tirar %@ desta lista?"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tirar %@ desta lista?"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tirar %@ desta lista?"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Убрать %@ из этого списка?"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ta bort %@ från listan?"
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "นำ %@ ออกจากรายการนี้ไหม"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ bu listeden çıkarılsın mı?"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Прибрати %@ з цього списку?"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bỏ %@ khỏi danh sách này?"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "要从此列表中去掉 %@ 吗？"
+          }
+        },
+        "zh-HK" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "要從此清單中移走 %@ 嗎？"
+          }
+        }
+      }
+    },
+    "removed_access_elsewhere" : {
+      "comment" : "Settings › Other devices and Settings › Connected services: the list of the accounts at services (such as Google or Microsoft) and of the calendars that a device could open before the person removed it from their network. Removing the device ended none of them. Under an account at a service, where this app or this device can’t sign in to it.",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "استبدله في التطبيق على جهاز متصل بهذه الخدمة."
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nahraďte ho v aplikaci na zařízení, kde je tato služba připojená."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ersetze sie in der App auf einem Gerät, auf dem dieser Dienst verbunden ist."
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Αντικαταστήστε την στην εφαρμογή, σε συσκευή όπου είναι συνδεδεμένη αυτή η υπηρεσία."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Replace it in the app on a device where this service is connected."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sustitúyelo en la aplicación, en un dispositivo donde este servicio esté conectado."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reemplázalo en la aplicación, en un dispositivo donde este servicio esté conectado."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reemplázalo en la aplicación, en un dispositivo donde este servicio esté conectado."
+          }
+        },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "آن را در برنامه، روی دستگاهی که این سرویس در آن متصل است، جایگزین کنید."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Remplacez-la dans l’application, sur un appareil où ce service est connecté."
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "אפשר להחליף אותה באפליקציה, במכשיר שבו השירות הזה מחובר."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "इसे ऐप में उस डिवाइस पर बदलें जहाँ यह सेवा जुड़ी है।"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ganti di aplikasi pada perangkat tempat layanan ini terhubung."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sostituiscilo nell’app, su un dispositivo in cui questo servizio è collegato."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "このサービスに接続しているデバイスのアプリで置き換えてください。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이 서비스가 연결된 기기의 앱에서 교체하세요."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vervang hem in de app op een apparaat waarop deze dienst is gekoppeld."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zastąp je w aplikacji na urządzeniu, na którym ta usługa jest połączona."
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Substitua-o na aplicação, num dispositivo onde este serviço esteja ligado."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Substitua no app, em um dispositivo em que este serviço esteja conectado."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Substitua-o na aplicação, num dispositivo onde este serviço esteja ligado."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Замените его в приложении на устройстве, где этот сервис подключён."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ersätt den i appen på en enhet där tjänsten är ansluten."
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "แทนที่ได้ในแอปบนอุปกรณ์ที่เชื่อมต่อบริการนี้"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bu hizmetin bağlı olduğu bir cihazda, uygulamadan değiştirin."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Замініть його в застосунку на пристрої, де цей сервіс підключено."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hãy thay thế trong ứng dụng trên thiết bị đã kết nối dịch vụ này."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "请在已连接此服务的设备上，通过应用替换。"
+          }
+        },
+        "zh-HK" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "請在已連接此服務的裝置上，透過應用程式替換。"
+          }
+        }
+      }
+    },
+    "removed_access_failed" : {
+      "comment" : "Settings › Other devices and Settings › Connected services: the list of the accounts at services (such as Google or Microsoft) and of the calendars that a device could open before the person removed it from their network. Removing the device ended none of them. In place of the list, where it can’t be read. It does not mean that there is nothing.",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تعذّر التحقق مما لا تزال الأجهزة التي أزلتها قادرة على فتحه."
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nepodařilo se zjistit, co mohou odebraná zařízení stále otevřít."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Es ließ sich nicht prüfen, was entfernte Geräte noch öffnen können."
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Δεν ήταν δυνατός ο έλεγχος του τι μπορούν ακόμη να ανοίξουν οι συσκευές που καταργήσατε."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Couldn’t check what removed devices can still open."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No se pudo comprobar qué pueden abrir aún los dispositivos que quitaste."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No se pudo comprobar qué pueden abrir aún los dispositivos que quitaste."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No se pudo comprobar qué pueden abrir aún los dispositivos que quitaste."
+          }
+        },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "بررسی نشد که دستگاه‌های حذف‌شده هنوز چه چیزی را می‌توانند باز کنند."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Impossible de vérifier ce que les appareils retirés peuvent encore ouvrir."
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "לא ניתן היה לבדוק מה מכשירים שהוסרו עדיין יכולים לפתוח."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "यह जाँचा नहीं जा सका कि हटाए गए डिवाइस अब भी क्या खोल सकते हैं।"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tidak dapat memeriksa apa yang masih bisa dibuka oleh perangkat yang dihapus."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Impossibile verificare che cosa possono ancora aprire i dispositivi rimossi."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "削除したデバイスがまだ何を開けるかを確認できませんでした。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "제거한 기기가 아직 무엇을 열 수 있는지 확인하지 못했습니다."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kan niet controleren wat verwijderde apparaten nog kunnen openen."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nie udało się sprawdzić, co usunięte urządzenia mogą jeszcze otworzyć."
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Não foi possível verificar o que os dispositivos removidos ainda podem abrir."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Não foi possível verificar o que os dispositivos removidos ainda podem abrir."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Não foi possível verificar o que os dispositivos removidos ainda podem abrir."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Не удалось проверить, что ещё могут открыть удалённые устройства."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Det gick inte att kontrollera vad borttagna enheter fortfarande kan öppna."
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ตรวจสอบไม่ได้ว่าอุปกรณ์ที่นำออกแล้วยังเปิดอะไรได้บ้าง"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kaldırılan cihazların hâlâ neleri açabildiği kontrol edilemedi."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Не вдалося перевірити, що ще можуть відкрити вилучені пристрої."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Không kiểm tra được thiết bị đã gỡ còn mở được những gì."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "无法检查已移除的设备还能打开什么。"
+          }
+        },
+        "zh-HK" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "無法檢查已移除的裝置還能開啟甚麼。"
+          }
+        }
+      }
+    },
+    "removed_access_gone" : {
+      "comment" : "Settings › Other devices and Settings › Connected services: the list of the accounts at services (such as Google or Microsoft) and of the calendars that a device could open before the person removed it from their network. Removing the device ended none of them. Under a calendar that the person removed from the app since. A line after it says that its app password or its address still works.",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "لقد أزلت هذا التقويم من هنا، لكن جهازًا أزلته قد يظل قادرًا على فتحه."
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tento kalendář jste zde odebrali, ale odebrané zařízení ho může stále otevřít."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Du hast diesen Kalender hier entfernt, aber ein entferntes Gerät kann ihn vielleicht noch öffnen."
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Αφαιρέσατε αυτό το ημερολόγιο από εδώ, αλλά μια συσκευή που καταργήσατε ίσως μπορεί ακόμη να το ανοίξει."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "You removed this calendar here, but a removed device may still be able to open it."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Quitaste este calendario de aquí, pero un dispositivo que quitaste quizá aún pueda abrirlo."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Quitaste este calendario de aquí, pero un dispositivo que quitaste quizá aún pueda abrirlo."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Quitaste este calendario de aquí, pero un dispositivo que quitaste quizá aún pueda abrirlo."
+          }
+        },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "این تقویم را از اینجا حذف کرده‌اید، اما دستگاهی که حذف کرده‌اید شاید هنوز بتواند آن را باز کند."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vous avez retiré cet agenda d’ici, mais un appareil retiré peut peut-être encore l’ouvrir."
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "הסרת את היומן הזה מכאן, אבל ייתכן שמכשיר שהוסר עדיין יכול לפתוח אותו."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "आपने यह कैलेंडर यहाँ से हटा दिया है, पर हटाया गया कोई डिवाइस शायद इसे अब भी खोल सकता है।"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Anda sudah menghapus kalender ini di sini, tetapi perangkat yang dihapus mungkin masih dapat membukanya."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hai rimosso questo calendario da qui, ma un dispositivo rimosso potrebbe ancora aprirlo."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "このカレンダーはここから削除済みですが、削除したデバイスではまだ開ける可能性があります。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "여기에서 이 캘린더를 제거했지만 제거한 기기에서 아직 열 수 있을지도 모릅니다."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Je hebt deze agenda hier verwijderd, maar een verwijderd apparaat kan hem misschien nog openen."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ten kalendarz został stąd usunięty, ale usunięte urządzenie może nadal móc go otworzyć."
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Removeu este calendário daqui, mas um dispositivo removido pode ainda conseguir abri-lo."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Você removeu esta agenda daqui, mas um dispositivo removido talvez ainda consiga abri-la."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Removeu este calendário daqui, mas um dispositivo removido pode ainda conseguir abri-lo."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Вы удалили этот календарь отсюда, но удалённое устройство, возможно, ещё может его открыть."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Du har tagit bort kalendern här, men en borttagen enhet kan kanske fortfarande öppna den."
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "คุณนำปฏิทินนี้ออกจากที่นี่แล้ว แต่อุปกรณ์ที่นำออกแล้วอาจยังเปิดได้"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bu takvimi buradan kaldırdınız, ancak kaldırılan bir cihaz onu hâlâ açabiliyor olabilir."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ви вилучили цей календар звідси, але вилучений пристрій, можливо, ще може його відкрити."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bạn đã gỡ lịch này ở đây, nhưng thiết bị đã gỡ có thể vẫn mở được."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你已在此处移除此日历，但已移除的设备可能仍能打开它。"
+          }
+        },
+        "zh-HK" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你已在此處移除此日曆，但已移除的裝置可能仍能開啟它。"
+          }
+        }
+      }
+    },
+    "removed_access_held" : {
+      "comment" : "Settings › Other devices and Settings › Connected services: the list of the accounts at services (such as Google or Microsoft) and of the calendars that a device could open before the person removed it from their network. Removing the device ended none of them. On the page of one entry: it is known for certain that a removed device was signed in to it, or held the calendar’s password or address.",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "كان لجهاز أزلته وصول إلى هذا."
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Odebrané zařízení k tomu mělo přístup."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ein entferntes Gerät hatte hierauf Zugriff."
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Μια συσκευή που καταργήσατε είχε πρόσβαση εδώ."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A removed device had access to this."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un dispositivo que quitaste tenía acceso a esto."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un dispositivo que quitaste tenía acceso a esto."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un dispositivo que quitaste tenía acceso a esto."
+          }
+        },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "دستگاهی که حذف کرده‌اید به این دسترسی داشت."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un appareil retiré avait accès à ceci."
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "למכשיר שהוסר הייתה גישה לזה."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "हटाए गए एक डिवाइस की इस तक पहुँच थी।"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Perangkat yang dihapus punya akses ke ini."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un dispositivo rimosso aveva accesso a questo."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "削除したデバイスがこれにアクセスできました。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "제거한 기기가 여기에 접근할 수 있었습니다."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Een verwijderd apparaat had hier toegang toe."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Usunięte urządzenie miało do tego dostęp."
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Um dispositivo removido tinha acesso a isto."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Um dispositivo removido tinha acesso a isto."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Um dispositivo removido tinha acesso a isto."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "У удалённого устройства был к этому доступ."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "En borttagen enhet hade åtkomst till det här."
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "อุปกรณ์ที่นำออกแล้วเคยเข้าถึงรายการนี้ได้"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kaldırılan bir cihazın buna erişimi vardı."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Вилучений пристрій мав до цього доступ."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Một thiết bị đã gỡ từng có quyền truy cập mục này."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "有一台已移除的设备曾能访问此项。"
+          }
+        },
+        "zh-HK" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "有一部已移除的裝置曾能存取此項。"
+          }
+        }
+      }
+    },
+    "removed_access_intro" : {
+      "comment" : "Settings › Other devices and Settings › Connected services: the list of the accounts at services (such as Google or Microsoft) and of the calendars that a device could open before the person removed it from their network. Removing the device ended none of them. The line under the title.",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "إزالة جهاز لا تُنهي تسجيلات دخوله لدى الخدمات الأخرى. راجع كل واحد من هذه."
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Odebráním zařízení neskončí jeho přihlášení u jiných služeb. Zkontrolujte každou z těchto položek."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wenn du ein Gerät entfernst, enden seine Anmeldungen bei anderen Diensten nicht. Prüfe jeden dieser Einträge."
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Η κατάργηση μιας συσκευής δεν τερματίζει τις συνδέσεις της σε άλλες υπηρεσίες. Ελέγξτε κάθε στοιχείο."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Removing a device doesn’t end its sign-ins at other services. Check each of these."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Quitar un dispositivo no cierra sus sesiones en otros servicios. Revisa cada uno de estos."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Quitar un dispositivo no cierra sus sesiones en otros servicios. Revisa cada uno de estos."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Quitar un dispositivo no cierra sus sesiones en otros servicios. Revisa cada uno de estos."
+          }
+        },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "حذف یک دستگاه به ورودهای آن در سرویس‌های دیگر پایان نمی‌دهد. هر یک از این‌ها را بررسی کنید."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Retirer un appareil ne met pas fin à ses connexions auprès d’autres services. Vérifiez chacun de ces éléments."
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "הסרת מכשיר לא מסיימת את הכניסות שלו לשירותים אחרים. כדאי לבדוק כל אחד מאלה."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "डिवाइस हटाने से दूसरी सेवाओं पर उसके साइन-इन खत्म नहीं होते। इनमें से हर एक को जाँचें।"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Menghapus perangkat tidak mengakhiri loginnya di layanan lain. Periksa masing-masing."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rimuovere un dispositivo non termina i suoi accessi presso altri servizi. Controlla ognuno di questi."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "デバイスを削除しても、ほかのサービスでのログインは終了しません。1 件ずつ確認してください。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "기기를 제거해도 다른 서비스의 로그인은 종료되지 않습니다. 항목을 하나씩 확인하세요."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Als je een apparaat verwijdert, eindigen de aanmeldingen ervan bij andere diensten niet. Controleer elk van deze."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Usunięcie urządzenia nie kończy jego logowań w innych usługach. Sprawdź każdą z tych pozycji."
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Remover um dispositivo não termina os inícios de sessão dele noutros serviços. Verifique cada um destes."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Remover um dispositivo não encerra os logins dele em outros serviços. Verifique cada um destes."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Remover um dispositivo não termina os inícios de sessão dele noutros serviços. Verifique cada um destes."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Удаление устройства не завершает его входы в других сервисах. Проверьте каждый пункт."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "När du tar bort en enhet avslutas inte dess inloggningar hos andra tjänster. Kontrollera var och en av dessa."
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "การนำอุปกรณ์ออกไม่ได้สิ้นสุดการลงชื่อเข้าใช้ของอุปกรณ์นั้นที่บริการอื่น โปรดตรวจสอบทีละรายการ"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bir cihazı kaldırmak, onun diğer hizmetlerdeki oturumlarını sonlandırmaz. Bunların her birini kontrol edin."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Вилучення пристрою не завершує його входів в інших сервісах. Перевірте кожен пункт."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gỡ một thiết bị không kết thúc các lần đăng nhập của nó tại dịch vụ khác. Hãy kiểm tra từng mục."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "移除设备并不会结束它在其他服务上的登录。请逐项检查。"
+          }
+        },
+        "zh-HK" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "移除裝置並不會結束它在其他服務上的登入。請逐項檢查。"
+          }
+        }
+      }
+    },
+    "removed_access_maybe" : {
+      "comment" : "Settings › Other devices and Settings › Connected services: the list of the accounts at services (such as Google or Microsoft) and of the calendars that a device could open before the person removed it from their network. Removing the device ended none of them. On the page of one entry: it is not known for certain whether a removed device held it.",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ربما كان لجهاز أزلته وصول إلى هذا."
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Odebrané zařízení k tomu mohlo mít přístup."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ein entferntes Gerät hatte hierauf vielleicht Zugriff."
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Μια συσκευή που καταργήσατε ίσως είχε πρόσβαση εδώ."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A removed device may have had access to this."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un dispositivo que quitaste quizá tenía acceso a esto."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un dispositivo que quitaste quizá tenía acceso a esto."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un dispositivo que quitaste quizá tenía acceso a esto."
+          }
+        },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "دستگاهی که حذف کرده‌اید شاید به این دسترسی داشت."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un appareil retiré avait peut-être accès à ceci."
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ייתכן שלמכשיר שהוסר הייתה גישה לזה."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "हटाए गए एक डिवाइस की इस तक शायद पहुँच थी।"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Perangkat yang dihapus mungkin punya akses ke ini."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un dispositivo rimosso forse aveva accesso a questo."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "削除したデバイスがこれにアクセスできた可能性があります。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "제거한 기기가 여기에 접근할 수 있었을지도 모릅니다."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Een verwijderd apparaat had hier misschien toegang toe."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Usunięte urządzenie mogło mieć do tego dostęp."
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Um dispositivo removido pode ter tido acesso a isto."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Um dispositivo removido pode ter tido acesso a isto."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Um dispositivo removido pode ter tido acesso a isto."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "У удалённого устройства мог быть к этому доступ."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "En borttagen enhet kan ha haft åtkomst till det här."
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "อุปกรณ์ที่นำออกแล้วอาจเคยเข้าถึงรายการนี้ได้"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kaldırılan bir cihazın buna erişimi olmuş olabilir."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Вилучений пристрій міг мати до цього доступ."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Một thiết bị đã gỡ có thể từng có quyền truy cập mục này."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "可能有已移除的设备曾能访问此项。"
+          }
+        },
+        "zh-HK" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "可能有已移除的裝置曾能存取此項。"
+          }
+        }
+      }
+    },
+    "removed_access_not_ended" : {
+      "comment" : "Settings › Other devices and Settings › Connected services: the list of the accounts at services (such as Google or Microsoft) and of the calendars that a device could open before the person removed it from their network. Removing the device ended none of them. The notice where Replace stopped because the service did not confirm that each old sign-in ended.",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "لم تؤكد الخدمة انتهاء كل تسجيلات الدخول القديمة. أعد المحاولة، أو أزل URnetwork من حسابك هناك."
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Služba nepotvrdila, že skončila všechna stará přihlášení. Zkuste to znovu, nebo tam ve svém účtu odeberte URnetwork."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Der Dienst hat nicht bestätigt, dass alle alten Anmeldungen beendet sind. Versuche es noch einmal oder entferne URnetwork dort in deinem Konto."
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Η υπηρεσία δεν επιβεβαίωσε ότι τερματίστηκαν όλες οι παλιές συνδέσεις. Δοκιμάστε ξανά ή αφαιρέστε το URnetwork από τον λογαριασμό σας εκεί."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The service didn’t confirm that every old sign-in ended. Try again, or remove URnetwork in your account there."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El servicio no confirmó que se cerraran todas las sesiones anteriores. Inténtalo de nuevo o quita URnetwork en tu cuenta de allí."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El servicio no confirmó que se cerraran todas las sesiones anteriores. Inténtalo de nuevo o quita URnetwork en tu cuenta de allí."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El servicio no confirmó que se cerraran todas las sesiones anteriores. Inténtalo de nuevo o quita URnetwork en tu cuenta de allí."
+          }
+        },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "سرویس تأیید نکرد که همهٔ ورودهای قبلی پایان یافته‌اند. دوباره امتحان کنید، یا URnetwork را در حسابتان در آنجا حذف کنید."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le service n’a pas confirmé la fin de toutes les anciennes connexions. Réessayez, ou retirez URnetwork dans votre compte là-bas."
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "השירות לא אישר שכל הכניסות הישנות הסתיימו. אפשר לנסות שוב, או להסיר את URnetwork בחשבון שלך שם."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "सेवा ने पुष्टि नहीं की कि सभी पुराने साइन-इन खत्म हो गए। फिर से कोशिश करें, या वहाँ अपने खाते से URnetwork हटाएँ।"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Layanan tidak mengonfirmasi bahwa semua login lama sudah berakhir. Coba lagi, atau hapus URnetwork di akun Anda di sana."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Il servizio non ha confermato la fine di tutti i vecchi accessi. Riprova oppure rimuovi URnetwork nel tuo account lì."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "以前のログインがすべて終了したことを、サービスから確認できませんでした。もう一度試すか、そちらのアカウントで URnetwork を削除してください。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이전 로그인이 모두 종료되었다고 서비스에서 확인하지 않았습니다. 다시 시도하거나 그곳의 계정에서 URnetwork를 제거하세요."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "De dienst heeft niet bevestigd dat alle oude aanmeldingen zijn beëindigd. Probeer het opnieuw of verwijder URnetwork in je account daar."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Usługa nie potwierdziła, że wszystkie stare logowania zostały zakończone. Spróbuj ponownie albo usuń URnetwork na swoim koncie w tej usłudze."
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O serviço não confirmou que todos os inícios de sessão antigos terminaram. Tente de novo ou remova o URnetwork na sua conta nesse serviço."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O serviço não confirmou que todos os logins antigos foram encerrados. Tente de novo ou remova o URnetwork na sua conta nesse serviço."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O serviço não confirmou que todos os inícios de sessão antigos terminaram. Tente de novo ou remova o URnetwork na sua conta nesse serviço."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Сервис не подтвердил, что все прежние входы завершены. Попробуйте ещё раз или удалите URnetwork в своей учётной записи там."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tjänsten bekräftade inte att alla gamla inloggningar har avslutats. Försök igen eller ta bort URnetwork i ditt konto där."
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "บริการไม่ได้ยืนยันว่าการลงชื่อเข้าใช้เดิมสิ้นสุดทั้งหมดแล้ว ลองอีกครั้ง หรือนำ URnetwork ออกจากบัญชีของคุณที่นั่น"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hizmet, tüm eski oturumların sona erdiğini doğrulamadı. Yeniden deneyin veya oradaki hesabınızdan URnetwork’ü kaldırın."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Сервіс не підтвердив, що всі попередні входи завершено. Спробуйте ще раз або вилучіть URnetwork у своєму обліковому записі там."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dịch vụ không xác nhận rằng mọi lần đăng nhập cũ đã kết thúc. Hãy thử lại, hoặc gỡ URnetwork trong tài khoản của bạn tại đó."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "该服务未确认所有旧的登录都已结束。请重试，或在该服务的账户中移除 URnetwork。"
+          }
+        },
+        "zh-HK" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "該服務未確認所有舊的登入都已結束。請重試，或在該服務的帳戶中移除 URnetwork。"
+          }
+        }
+      }
+    },
+    "removed_access_page_first" : {
+      "comment" : "Settings › Other devices and Settings › Connected services: the list of the accounts at services (such as Google or Microsoft) and of the calendars that a device could open before the person removed it from their network. Removing the device ended none of them. Before Replace, and in the question after it, at a service such as Microsoft that lets nobody end one single sign-in. {company} is the service’s name. A button beside it opens the page there, and the button Replace signs in again.",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "لا يمكن لدى %@ إنهاء تسجيل دخول واحد فقط. أزل URnetwork أولًا من حسابك هناك، ثم سجّل الدخول هنا من جديد."
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ neumí ukončit jen jedno přihlášení. Nejdřív tam ve svém účtu odeberte URnetwork. Pak se zde znovu přihlaste."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bei %@ lässt sich keine einzelne Anmeldung beenden. Entferne zuerst URnetwork in deinem Konto dort. Melde dich dann hier neu an."
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Στην %@ δεν τερματίζεται μία μόνο σύνδεση. Αφαιρέστε πρώτα το URnetwork από τον λογαριασμό σας εκεί. Μετά συνδεθείτε ξανά εδώ."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ can’t end just one sign-in. First remove URnetwork in your account there. Then sign in again here."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ no permite cerrar una sola sesión. Primero quita URnetwork en tu cuenta de allí. Después vuelve a iniciar sesión aquí."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ no permite cerrar una sola sesión. Primero quita URnetwork en tu cuenta de allí. Después vuelve a iniciar sesión aquí."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ no permite cerrar una sola sesión. Primero quita URnetwork en tu cuenta de allí. Después vuelve a iniciar sesión aquí."
+          }
+        },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "در %@ نمی‌توان فقط به یک ورود پایان داد. نخست URnetwork را در حسابتان در آنجا حذف کنید. سپس اینجا دوباره وارد شوید."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ ne permet pas de mettre fin à une seule connexion. Retirez d’abord URnetwork dans votre compte là-bas. Reconnectez-vous ensuite ici."
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "אצל %@ אי אפשר לסיים כניסה אחת בלבד. קודם יש להסיר את URnetwork בחשבון שלך שם, ואז להיכנס שוב כאן."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ पर सिर्फ़ एक साइन-इन खत्म नहीं किया जा सकता। पहले वहाँ अपने खाते से URnetwork हटाएँ। फिर यहाँ दोबारा साइन इन करें।"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ tidak dapat mengakhiri satu login saja. Hapus dulu URnetwork di akun Anda di sana. Lalu masuk lagi di sini."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ non permette di terminare un solo accesso. Prima rimuovi URnetwork nel tuo account lì. Poi accedi di nuovo qui."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ では 1 つのログインだけを終了できません。先にそちらのアカウントで URnetwork を削除し、そのあとここでもう一度サインインしてください。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@에서는 로그인 하나만 종료할 수 없습니다. 먼저 그곳의 계정에서 URnetwork를 제거하세요. 그런 다음 여기에서 다시 로그인하세요."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bij %@ kun je niet één aanmelding beëindigen. Verwijder eerst URnetwork in je account daar. Meld je daarna hier opnieuw aan."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ nie pozwala zakończyć tylko jednego logowania. Najpierw usuń URnetwork na swoim koncie w tej usłudze. Potem zaloguj się tutaj ponownie."
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ não permite terminar um só início de sessão. Primeiro remova o URnetwork na sua conta nesse serviço. Depois inicie sessão de novo aqui."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ não permite encerrar um só login. Primeiro remova o URnetwork na sua conta nesse serviço. Depois entre de novo aqui."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ não permite terminar um só início de sessão. Primeiro remova o URnetwork na sua conta nesse serviço. Depois inicie sessão de novo aqui."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "В %@ нельзя завершить только один вход. Сначала удалите URnetwork в своей учётной записи там. Затем снова войдите здесь."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hos %@ går det inte att avsluta bara en inloggning. Ta först bort URnetwork i ditt konto där. Logga sedan in igen här."
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ ไม่สามารถสิ้นสุดการลงชื่อเข้าใช้เพียงรายการเดียว ก่อนอื่นให้นำ URnetwork ออกจากบัญชีของคุณที่นั่น แล้วลงชื่อเข้าใช้ที่นี่อีกครั้ง"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ tek bir oturumun sonlandırılmasına izin vermiyor. Önce oradaki hesabınızdan URnetwork’ü kaldırın. Sonra burada yeniden oturum açın."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "У %@ не можна завершити лише один вхід. Спершу вилучіть URnetwork у своєму обліковому записі там. Потім увійдіть тут знову."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ không cho phép kết thúc chỉ một lần đăng nhập. Trước tiên, hãy gỡ URnetwork trong tài khoản của bạn tại đó. Sau đó đăng nhập lại ở đây."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ 无法只结束一个登录。请先在该服务的账户中移除 URnetwork，然后在此处重新登录。"
+          }
+        },
+        "zh-HK" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ 無法只結束一個登入。請先在該服務的帳戶中移除 URnetwork，然後在此處重新登入。"
+          }
+        }
+      }
+    },
+    "removed_access_renewed" : {
+      "comment" : "Settings › Other devices and Settings › Connected services: the list of the accounts at services (such as Google or Microsoft) and of the calendars that a device could open before the person removed it from their network. Removing the device ended none of them. Under an account at a service: the person signed in to it again after the device was removed, which did not end the old sign-in.",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "سجّلت الدخول من جديد بعد ذلك، لكن تسجيل الدخول القديم قد يظل يعمل."
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Od té doby jste se znovu přihlásili, ale staré přihlášení může stále fungovat."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Du hast dich seitdem neu angemeldet, aber die alte Anmeldung funktioniert vielleicht noch."
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Συνδεθήκατε ξανά από τότε, αλλά η παλιά σύνδεση ίσως λειτουργεί ακόμη."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "You signed in again since, but the old sign-in may still work."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Has vuelto a iniciar sesión desde entonces, pero la sesión anterior quizá aún funcione."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Has vuelto a iniciar sesión desde entonces, pero la sesión anterior quizá aún funcione."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Has vuelto a iniciar sesión desde entonces, pero la sesión anterior quizá aún funcione."
+          }
+        },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "از آن زمان دوباره وارد شده‌اید، اما شاید ورود قبلی هنوز کار کند."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vous vous êtes reconnecté depuis, mais l’ancienne connexion fonctionne peut-être encore."
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "מאז נכנסת שוב, אבל ייתכן שהכניסה הישנה עדיין פועלת."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "आपने उसके बाद फिर से साइन इन किया है, पर पुराना साइन-इन शायद अब भी काम करता है।"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Anda sudah masuk lagi sejak itu, tetapi login lama mungkin masih berfungsi."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Da allora hai effettuato di nuovo l’accesso, ma quello vecchio potrebbe funzionare ancora."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "その後もう一度サインインしましたが、以前のログインがまだ有効な可能性があります。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "그 후 다시 로그인했지만 이전 로그인이 아직 작동할 수 있습니다."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Je hebt je sindsdien opnieuw aangemeld, maar de oude aanmelding werkt misschien nog."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Od tego czasu zalogowano się ponownie, ale stare logowanie może nadal działać."
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Iniciou sessão de novo desde então, mas o início de sessão antigo pode ainda funcionar."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Você entrou de novo desde então, mas o login antigo ainda pode funcionar."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Iniciou sessão de novo desde então, mas o início de sessão antigo pode ainda funcionar."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "С тех пор вы вошли снова, но прежний вход может ещё действовать."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Du har loggat in igen sedan dess, men den gamla inloggningen kan fortfarande fungera."
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "คุณลงชื่อเข้าใช้อีกครั้งหลังจากนั้นแล้ว แต่การลงชื่อเข้าใช้เดิมอาจยังใช้งานได้"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O zamandan beri yeniden oturum açtınız, ancak eski oturum hâlâ çalışıyor olabilir."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Відтоді ви ввійшли знову, але попередній вхід може ще діяти."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bạn đã đăng nhập lại kể từ đó, nhưng lần đăng nhập cũ có thể vẫn hoạt động."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "此后你已重新登录，但旧的登录可能仍然有效。"
+          }
+        },
+        "zh-HK" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "此後你已重新登入，但舊的登入可能仍然有效。"
+          }
+        }
+      }
+    },
+    "removed_access_replace_unfinished" : {
+      "comment" : "Settings › Other devices and Settings › Connected services: the list of the accounts at services (such as Google or Microsoft) and of the calendars that a device could open before the person removed it from their network. Removing the device ended none of them. The notice where Replace ended the old sign-ins and the person did not finish the new one. {name} is the person’s own name for the account.",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@: انتهت تسجيلات الدخول القديمة، لكنك لم تسجّل الدخول من جديد. لا يمكن لوكلائك استخدامه حتى تفعل ذلك."
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@: stará přihlášení skončila, ale znovu jste se nepřihlásili. Do té doby to vaši agenti nemohou používat."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@: Die alten Anmeldungen sind beendet, aber du hast dich nicht neu angemeldet. Bis dahin können deine Agenten es nicht nutzen."
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@: οι παλιές συνδέσεις τερματίστηκαν, αλλά δεν συνδεθήκατε ξανά. Μέχρι τότε οι πράκτορές σας δεν μπορούν να το χρησιμοποιούν."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@: the old sign-ins have ended, but you haven’t signed in again. Your agents can’t use it until you do."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@: las sesiones anteriores se han cerrado, pero no has vuelto a iniciar sesión. Hasta entonces, tus agentes no pueden usarlo."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@: las sesiones anteriores se han cerrado, pero no has vuelto a iniciar sesión. Hasta entonces, tus agentes no pueden usarlo."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@: las sesiones anteriores se han cerrado, pero no has vuelto a iniciar sesión. Hasta entonces, tus agentes no pueden usarlo."
+          }
+        },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@: ورودهای قبلی پایان یافت، اما دوباره وارد نشده‌اید. تا آن زمان عامل‌های شما نمی‌توانند از آن استفاده کنند."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ : les anciennes connexions ont pris fin, mais vous ne vous êtes pas reconnecté. D’ici là, vos agents ne peuvent pas l’utiliser."
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@: הכניסות הישנות הסתיימו, אבל לא נכנסת שוב. עד אז הסוכנים שלך לא יכולים להשתמש בו."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@: पुराने साइन-इन खत्म हो गए हैं, पर आपने फिर से साइन इन नहीं किया है। तब तक आपके एजेंट इसका इस्तेमाल नहीं कर सकते।"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@: login lama sudah berakhir, tetapi Anda belum masuk lagi. Sebelum itu, agen Anda tidak dapat memakainya."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@: i vecchi accessi sono terminati, ma non hai effettuato di nuovo l’accesso. Fino ad allora i tuoi agenti non possono usarlo."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@: 以前のログインは終了しましたが、まだサインインし直していません。それまでエージェントは使用できません。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@: 이전 로그인은 종료되었지만 아직 다시 로그인하지 않았습니다. 그때까지 에이전트가 사용할 수 없습니다."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@: de oude aanmeldingen zijn beëindigd, maar je hebt je niet opnieuw aangemeld. Tot dan kunnen je agents het niet gebruiken."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@: stare logowania zostały zakończone, ale nie zalogowano się ponownie. Do tego czasu Twoi agenci nie mogą z tego korzystać."
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@: os inícios de sessão antigos terminaram, mas não iniciou sessão de novo. Até lá, os seus agentes não o podem usar."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@: os logins antigos foram encerrados, mas você não entrou de novo. Até lá, seus agentes não podem usá-lo."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@: os inícios de sessão antigos terminaram, mas não iniciou sessão de novo. Até lá, os seus agentes não o podem usar."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@: прежние входы завершены, но вы не вошли снова. До этого ваши агенты не могут этим пользоваться."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@: de gamla inloggningarna har avslutats, men du har inte loggat in igen. Tills dess kan dina agenter inte använda den."
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@: การลงชื่อเข้าใช้เดิมสิ้นสุดแล้ว แต่คุณยังไม่ได้ลงชื่อเข้าใช้อีกครั้ง เอเจนต์ของคุณจะใช้ไม่ได้จนกว่าคุณจะลงชื่อเข้าใช้"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@: eski oturumlar sona erdi, ancak yeniden oturum açmadınız. O zamana kadar ajanlarınız bunu kullanamaz."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@: попередні входи завершено, але ви не ввійшли знову. До того часу ваші агенти не можуть цим користуватися."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@: các lần đăng nhập cũ đã kết thúc, nhưng bạn chưa đăng nhập lại. Cho đến lúc đó, tác nhân của bạn không dùng được."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@：旧的登录已结束，但你尚未重新登录。在此之前，你的智能体无法使用它。"
+          }
+        },
+        "zh-HK" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@：舊的登入已結束，但你尚未重新登入。在此之前，你的智能體無法使用它。"
+          }
+        }
+      }
+    },
+    "removed_access_replaced" : {
+      "comment" : "Settings › Other devices and Settings › Connected services: the list of the accounts at services (such as Google or Microsoft) and of the calendars that a device could open before the person removed it from their network. Removing the device ended none of them. The notice after Replace, where the service ended the old sign-ins. {name} is the person’s own name for the account.",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@: سجّلت الدخول من جديد، وانتهت تسجيلات الدخول القديمة."
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@: jste znovu přihlášeni a stará přihlášení skončila."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@: Du bist neu angemeldet, und die alten Anmeldungen sind beendet."
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@: συνδεθήκατε ξανά και οι παλιές συνδέσεις τερματίστηκαν."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@: you’re signed in again, and the old sign-ins have ended."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@: has vuelto a iniciar sesión y las sesiones anteriores se han cerrado."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@: has vuelto a iniciar sesión y las sesiones anteriores se han cerrado."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@: has vuelto a iniciar sesión y las sesiones anteriores se han cerrado."
+          }
+        },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@: دوباره وارد شدید و ورودهای قبلی پایان یافت."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ : vous êtes reconnecté, et les anciennes connexions ont pris fin."
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@: נכנסת שוב, והכניסות הישנות הסתיימו."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@: आपने फिर से साइन इन कर लिया है, और पुराने साइन-इन खत्म हो गए हैं।"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@: Anda sudah masuk lagi, dan login lama sudah berakhir."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@: hai effettuato di nuovo l’accesso e quelli vecchi sono terminati."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@: もう一度サインインしました。以前のログインは終了しました。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@: 다시 로그인했고 이전 로그인은 종료되었습니다."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@: je bent opnieuw aangemeld en de oude aanmeldingen zijn beëindigd."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@: zalogowano ponownie, a stare logowania zostały zakończone."
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@: iniciou sessão de novo e os inícios de sessão antigos terminaram."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@: você entrou de novo, e os logins antigos foram encerrados."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@: iniciou sessão de novo e os inícios de sessão antigos terminaram."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@: вы снова вошли, прежние входы завершены."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@: du är inloggad igen och de gamla inloggningarna har avslutats."
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@: คุณลงชื่อเข้าใช้อีกครั้งแล้ว และการลงชื่อเข้าใช้เดิมสิ้นสุดแล้ว"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@: yeniden oturum açtınız ve eski oturumlar sona erdi."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@: ви ввійшли знову, попередні входи завершено."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@: bạn đã đăng nhập lại và các lần đăng nhập cũ đã kết thúc."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@：你已重新登录，旧的登录已结束。"
+          }
+        },
+        "zh-HK" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@：你已重新登入，舊的登入已結束。"
+          }
+        }
+      }
+    },
+    "removed_access_replaced_old_stands" : {
+      "comment" : "Settings › Other devices and Settings › Connected services: the list of the accounts at services (such as Google or Microsoft) and of the calendars that a device could open before the person removed it from their network. Removing the device ended none of them. The notice after Replace at a service that ends no single sign-in, so that the old one may still work. {name} is the person’s own name for the account.",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@: سجّلت الدخول من جديد. إن لم تُزل URnetwork من حسابك هناك أولًا، فلا يزال تسجيل الدخول القديم يعمل. أزله هناك، ثم سجّل الدخول هنا مرة أخرى."
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@: jste znovu přihlášeni. Pokud jste tam ve svém účtu nejdřív neodebrali URnetwork, staré přihlášení stále funguje. Odeberte ho tam a pak se zde přihlaste ještě jednou."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@: Du bist neu angemeldet. Wenn du URnetwork dort nicht vorher aus deinem Konto entfernt hast, funktioniert die alte Anmeldung noch. Entferne es dort und melde dich hier noch einmal an."
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@: συνδεθήκατε ξανά. Αν δεν αφαιρέσατε πρώτα το URnetwork από τον λογαριασμό σας εκεί, η παλιά σύνδεση λειτουργεί ακόμη. Αφαιρέστε το εκεί και συνδεθείτε εδώ άλλη μία φορά."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@: you’re signed in again. If you didn’t remove URnetwork in your account there first, the old sign-in still works. Remove it there, then sign in here once more."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@: has vuelto a iniciar sesión. Si no quitaste antes URnetwork en tu cuenta de allí, la sesión anterior sigue funcionando. Quítalo allí e inicia sesión aquí una vez más."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@: has vuelto a iniciar sesión. Si no quitaste antes URnetwork en tu cuenta de allí, la sesión anterior sigue funcionando. Quítalo allí e inicia sesión aquí una vez más."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@: has vuelto a iniciar sesión. Si no quitaste antes URnetwork en tu cuenta de allí, la sesión anterior sigue funcionando. Quítalo allí e inicia sesión aquí una vez más."
+          }
+        },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@: دوباره وارد شدید. اگر پیش از آن URnetwork را در حسابتان در آنجا حذف نکرده باشید، ورود قبلی هنوز کار می‌کند. آن را آنجا حذف کنید و یک بار دیگر اینجا وارد شوید."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ : vous êtes reconnecté. Si vous n’avez pas d’abord retiré URnetwork dans votre compte là-bas, l’ancienne connexion fonctionne encore. Retirez-le là-bas, puis reconnectez-vous ici une nouvelle fois."
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@: נכנסת שוב. אם לא הסרת קודם את URnetwork בחשבון שלך שם, הכניסה הישנה עדיין פועלת. יש להסיר שם, ואז להיכנס כאן פעם נוספת."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@: आपने फिर से साइन इन कर लिया है। अगर आपने पहले वहाँ अपने खाते से URnetwork नहीं हटाया, तो पुराना साइन-इन अब भी काम करता है। उसे वहाँ हटाएँ, फिर यहाँ एक बार और साइन इन करें।"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@: Anda sudah masuk lagi. Jika Anda belum menghapus URnetwork di akun Anda di sana lebih dulu, login lama masih berfungsi. Hapus di sana, lalu masuk di sini sekali lagi."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@: hai effettuato di nuovo l’accesso. Se prima non hai rimosso URnetwork nel tuo account lì, il vecchio accesso funziona ancora. Rimuovilo lì, poi accedi qui un’altra volta."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@: もう一度サインインしました。先にそちらのアカウントで URnetwork を削除していない場合、以前のログインはまだ有効です。そちらで削除してから、ここでもう一度サインインしてください。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@: 다시 로그인했습니다. 먼저 그곳의 계정에서 URnetwork를 제거하지 않았다면 이전 로그인이 아직 작동합니다. 그곳에서 제거한 뒤 여기에서 한 번 더 로그인하세요."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@: je bent opnieuw aangemeld. Als je URnetwork niet eerst in je account daar hebt verwijderd, werkt de oude aanmelding nog. Verwijder het daar en meld je hier nog een keer aan."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@: zalogowano ponownie. Jeśli przedtem nie usunięto URnetwork na Twoim koncie w tej usłudze, stare logowanie nadal działa. Usuń go tam, a potem zaloguj się tutaj jeszcze raz."
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@: iniciou sessão de novo. Se não removeu primeiro o URnetwork na sua conta nesse serviço, o início de sessão antigo ainda funciona. Remova-o lá e inicie sessão aqui mais uma vez."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@: você entrou de novo. Se não removeu antes o URnetwork na sua conta nesse serviço, o login antigo ainda funciona. Remova lá e entre aqui mais uma vez."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@: iniciou sessão de novo. Se não removeu primeiro o URnetwork na sua conta nesse serviço, o início de sessão antigo ainda funciona. Remova-o lá e inicie sessão aqui mais uma vez."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@: вы снова вошли. Если вы сначала не удалили URnetwork в своей учётной записи там, прежний вход ещё действует. Удалите его там, а затем войдите здесь ещё раз."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@: du är inloggad igen. Om du inte först tog bort URnetwork i ditt konto där fungerar den gamla inloggningen fortfarande. Ta bort det där och logga sedan in här en gång till."
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@: คุณลงชื่อเข้าใช้อีกครั้งแล้ว หากคุณไม่ได้นำ URnetwork ออกจากบัญชีของคุณที่นั่นก่อน การลงชื่อเข้าใช้เดิมยังใช้งานได้ ให้นำออกที่นั่น แล้วลงชื่อเข้าใช้ที่นี่อีกครั้งหนึ่ง"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@: yeniden oturum açtınız. Önce oradaki hesabınızdan URnetwork’ü kaldırmadıysanız eski oturum hâlâ çalışır. Oradan kaldırın, sonra burada bir kez daha oturum açın."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@: ви ввійшли знову. Якщо ви спершу не вилучили URnetwork у своєму обліковому записі там, попередній вхід ще діє. Вилучіть його там, а потім увійдіть тут ще раз."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@: bạn đã đăng nhập lại. Nếu trước đó bạn chưa gỡ URnetwork trong tài khoản của mình tại đó, lần đăng nhập cũ vẫn hoạt động. Hãy gỡ tại đó, rồi đăng nhập ở đây một lần nữa."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@：你已重新登录。如果你没有先在该服务的账户中移除 URnetwork，旧的登录仍然有效。请在那里移除，然后在此处再登录一次。"
+          }
+        },
+        "zh-HK" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@：你已重新登入。如果你沒有先在該服務的帳戶中移除 URnetwork，舊的登入仍然有效。請在那裡移除，然後在此處再登入一次。"
+          }
+        }
+      }
+    },
+    "removed_access_title" : {
+      "comment" : "Settings › Other devices and Settings › Connected services: the list of the accounts at services (such as Google or Microsoft) and of the calendars that a device could open before the person removed it from their network. Removing the device ended none of them. The title of the list, and of the row in Other devices that opens it.",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "قد يظل للأجهزة التي أزلتها وصول"
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Odebraná zařízení mohou mít stále přístup"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Entfernte Geräte haben vielleicht noch Zugriff"
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Συσκευές που καταργήσατε ίσως έχουν ακόμη πρόσβαση"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Removed devices may still have access"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Los dispositivos que quitaste quizá aún tengan acceso"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Los dispositivos que quitaste quizá aún tengan acceso"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Los dispositivos que quitaste quizá aún tengan acceso"
+          }
+        },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "دستگاه‌هایی که حذف کرده‌اید شاید هنوز دسترسی داشته باشند"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Des appareils retirés ont peut-être encore accès"
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ייתכן שלמכשירים שהוסרו עדיין יש גישה"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "हटाए गए डिवाइस की पहुँच शायद अब भी है"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Perangkat yang dihapus mungkin masih punya akses"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "I dispositivi rimossi potrebbero avere ancora accesso"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "削除したデバイスがまだアクセスできる可能性があります"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "제거한 기기에 아직 접근 권한이 있을 수 있습니다"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Verwijderde apparaten hebben misschien nog toegang"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Usunięte urządzenia mogą nadal mieć dostęp"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Os dispositivos removidos podem ainda ter acesso"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dispositivos removidos podem ainda ter acesso"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Os dispositivos removidos podem ainda ter acesso"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "У удалённых устройств может оставаться доступ"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Borttagna enheter kan fortfarande ha åtkomst"
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "อุปกรณ์ที่นำออกแล้วอาจยังเข้าถึงได้"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kaldırılan cihazların erişimi sürüyor olabilir"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Вилучені пристрої можуть досі мати доступ"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Thiết bị đã gỡ có thể vẫn còn quyền truy cập"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已移除的设备可能仍有访问权限"
+          }
+        },
+        "zh-HK" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已移除的裝置可能仍有存取權限"
+          }
+        }
+      }
+    },
     "repo_access_add_only" : {
       "comment" : "A git repository's own page, the part about the team: whether the team sees it, and who has access to it. What a person may do there: put files in, and read none.",
       "localizations" : {
@@ -722739,6 +726195,17 @@
         }
       }
     },
+    "team_audit_person_let_back_in" : {
+      "comment" : "Team, the audit log. What an event was, as the title of its row.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Person let back in"
+          }
+        }
+      }
+    },
     "team_audit_person_removed" : {
       "comment" : "Team, the audit log. What an event was, as the title of its row.",
       "localizations" : {
@@ -723831,6 +727298,28 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "已加入身分提供者"
+          }
+        }
+      }
+    },
+    "team_audit_provider_removed" : {
+      "comment" : "Team, the audit log. What an event was, as the title of its row.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Identity provider removed"
+          }
+        }
+      }
+    },
+    "team_audit_provider_secret_changed" : {
+      "comment" : "Team, the audit log. What an event was, as the title of its row.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Identity provider’s client secret changed"
           }
         }
       }
@@ -725442,6 +728931,39 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "已變更角色"
+          }
+        }
+      }
+    },
+    "team_audit_sign_in_not_required" : {
+      "comment" : "Team, the audit log. What an event was, as the title of its row.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Other ways to sign in allowed"
+          }
+        }
+      }
+    },
+    "team_audit_sign_in_repaired" : {
+      "comment" : "Team, the audit log. What an event was, as the title of its row.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Owner opened the repair of the sign-in"
+          }
+        }
+      }
+    },
+    "team_audit_sign_in_required" : {
+      "comment" : "Team, the audit log. What an event was, as the title of its row.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Provider’s sign-in required"
           }
         }
       }
@@ -741735,6 +745257,129 @@
         }
       }
     },
+    "team_late_confirm" : {
+      "comment" : "Team, identity provider (TM8). The question, above the names and dates of the people.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Let these people back in?"
+          }
+        }
+      }
+    },
+    "team_late_done" : {
+      "comment" : "Team, identity provider (TM8). How many were let in.",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+            "one" : {
+              "stringUnit" : {
+                "state" : "translated",
+                "value" : "%lld person can use the Team again."
+              }
+            },
+            "other" : {
+              "stringUnit" : {
+                "state" : "translated",
+                "value" : "%lld people can use the Team again."
+              }
+            }
+            }
+          }
+        }
+      }
+    },
+    "team_late_effect" : {
+      "comment" : "Team, identity provider (TM8). Under the question.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "They can sign in their own way and use the Team again. The Team’s log keeps it."
+          }
+        }
+      }
+    },
+    "team_late_ended" : {
+      "comment" : "Team, identity provider (TM8). Beside one of these people. {date} is a day.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ended %@"
+          }
+        }
+      }
+    },
+    "team_late_let_in" : {
+      "comment" : "Team, identity provider (TM8). The button, once somebody is chosen.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Let back in"
+          }
+        }
+      }
+    },
+    "team_late_let_in_all" : {
+      "comment" : "Team, identity provider (TM8). The button for everyone who is listed.",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+            "one" : {
+              "stringUnit" : {
+                "state" : "translated",
+                "value" : "Let %lld person back in"
+              }
+            },
+            "other" : {
+              "stringUnit" : {
+                "state" : "translated",
+                "value" : "Let %lld people back in"
+              }
+            }
+            }
+          }
+        }
+      }
+    },
+    "team_late_more" : {
+      "comment" : "Team, identity provider (TM8). Under the list, where there are more people than it shows.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "There are more people than shown here. They’re listed once these are back in."
+          }
+        }
+      }
+    },
+    "team_late_text" : {
+      "comment" : "Team, identity provider (TM8). Under team_late_title. These people signed in through a provider that was removed.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "They signed in through a provider you removed. Choose whom to let back in."
+          }
+        }
+      }
+    },
+    "team_late_title" : {
+      "comment" : "Team, identity provider (TM8). Above the people who are outside.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Access ended"
+          }
+        }
+      }
+    },
     "team_leave_access" : {
       "comment" : "Team, the sheet that opens from the row 'Leave the Team' (DESIGN-UI.md, TM1): a person ends their own membership of a Team. What it does at once.",
       "localizations" : {
@@ -742299,6 +745944,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "切換網絡"
+          }
+        }
+      }
+    },
+    "team_networks_closed" : {
+      "comment" : "Team, the list of the person’s networks. Title over the Teams they belong to and can’t open now; each says why.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Closed to you for now"
           }
         }
       }
@@ -754475,6 +758131,51 @@
         }
       }
     },
+    "team_provider_days" : {
+      "comment" : "Team, identity provider (TM8). Under the provider, for a Team without directory sync. How long somebody who was turned off at the provider can keep access. The number comes from the server.",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+            "one" : {
+              "stringUnit" : {
+                "state" : "translated",
+                "value" : "Someone you turn off at your provider can keep access for up to %lld day. Remove them here too to end it now."
+              }
+            },
+            "other" : {
+              "stringUnit" : {
+                "state" : "translated",
+                "value" : "Someone you turn off at your provider can keep access for up to %lld days. Remove them here too to end it now."
+              }
+            }
+            }
+          }
+        }
+      }
+    },
+    "team_provider_error_gone" : {
+      "comment" : "Team, identity provider (TM8). The change was refused.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The provider is already removed."
+          }
+        }
+      }
+    },
+    "team_provider_error_own_sign_in" : {
+      "comment" : "Team, identity provider (TM8). The switch was refused: the Owner has not signed in through the provider.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sign in through your provider yourself first. Then you can require it."
+          }
+        }
+      }
+    },
     "team_provider_issuer" : {
       "comment" : "Team, identity provider (TM8). Label of the field for the provider's web address (the OpenID Connect issuer).",
       "localizations" : {
@@ -754833,6 +758534,28 @@
         }
       }
     },
+    "team_provider_not_require_effect" : {
+      "comment" : "Team, identity provider (TM8). Under the question.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "People can sign in to the Team their own way again."
+          }
+        }
+      }
+    },
+    "team_provider_not_require_title" : {
+      "comment" : "Team, identity provider (TM8). The question when the switch is turned off.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Allow other ways to sign in?"
+          }
+        }
+      }
+    },
     "team_provider_note" : {
       "comment" : "Team, identity provider (TM8). What the company's sign-in does not do.",
       "localizations" : {
@@ -755012,6 +758735,127 @@
         }
       }
     },
+    "team_provider_remove" : {
+      "comment" : "Team, identity provider (TM8). The action, and the button that confirms it.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Remove provider"
+          }
+        }
+      }
+    },
+    "team_provider_remove_effect" : {
+      "comment" : "Team, identity provider (TM8). Under the question. What happens to the people.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "People then sign in their own way. Those whose access has already ended stay out until you let them back in."
+          }
+        }
+      }
+    },
+    "team_provider_remove_ends_required" : {
+      "comment" : "Team, identity provider (TM8). Under the question, for the Team’s only provider while its sign-in is required.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Signing in through a provider is no longer required."
+          }
+        }
+      }
+    },
+    "team_provider_remove_title" : {
+      "comment" : "Team, identity provider (TM8). The question. {provider} is the provider’s address.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Remove %@?"
+          }
+        }
+      }
+    },
+    "team_provider_removed" : {
+      "comment" : "Team, identity provider (TM8). After the removal.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The provider is removed."
+          }
+        }
+      }
+    },
+    "team_provider_renew" : {
+      "comment" : "Team, identity provider (TM8). The action, and the title of its sheet: the provider gets a new client secret here, made at the provider.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Enter a new client secret"
+          }
+        }
+      }
+    },
+    "team_provider_renew_text" : {
+      "comment" : "Team, identity provider (TM8). In the sheet that takes the new secret.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Make the new secret at your provider first. The old one is replaced here."
+          }
+        }
+      }
+    },
+    "team_provider_renewed" : {
+      "comment" : "Team, identity provider (TM8). After the new secret was kept.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The new client secret is saved."
+          }
+        }
+      }
+    },
+    "team_provider_require" : {
+      "comment" : "Team, identity provider (TM8). The switch that allows only the provider’s sign-in.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Require this sign-in"
+          }
+        }
+      }
+    },
+    "team_provider_require_effect" : {
+      "comment" : "Team, identity provider (TM8). Under the question.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nobody can sign in to the Team another way. Sign in through the provider yourself first."
+          }
+        }
+      }
+    },
+    "team_provider_require_title" : {
+      "comment" : "Team, identity provider (TM8). The question when the switch is turned on.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Require your provider’s sign-in?"
+          }
+        }
+      }
+    },
     "team_provider_required" : {
       "comment" : "Team, identity provider (TM8). The team has turned every other way to sign in off.",
       "localizations" : {
@@ -755187,6 +759031,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "登入時必須使用"
+          }
+        }
+      }
+    },
+    "team_provider_used" : {
+      "comment" : "Team, identity provider (TM8). Beside the one provider of several that the Team’s people sign in with.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Used to sign in"
           }
         }
       }
@@ -758263,6 +762118,105 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "已移除。其存取權已終止。"
+          }
+        }
+      }
+    },
+    "team_repair_expired" : {
+      "comment" : "Team, identity provider (TM8), opened alone for an Owner whom the provider doesn’t let in. The page is over.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This page has ended. Sign in again to open a new one."
+          }
+        }
+      }
+    },
+    "team_repair_next_own" : {
+      "comment" : "Team, identity provider (TM8), opened alone for an Owner whom the provider doesn’t let in. After the provider was removed or other ways were allowed: a button follows that goes back to the sign-in.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Now sign in your own way."
+          }
+        }
+      }
+    },
+    "team_repair_next_team" : {
+      "comment" : "Team, identity provider (TM8), opened alone for an Owner whom the provider doesn’t let in. After a new secret was given: a button follows that signs in through the provider.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Now sign in through your Team again."
+          }
+        }
+      }
+    },
+    "team_repair_open" : {
+      "comment" : "Team, the list of the person’s networks. For an Owner whom the Team’s own identity provider keeps out: opens the page team_repair_title.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Repair the sign-in"
+          }
+        }
+      }
+    },
+    "team_repair_other_owner" : {
+      "comment" : "Team, identity provider (TM8), opened alone for an Owner whom the provider doesn’t let in. Why removing the provider and allowing other ways are not offered.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Another Owner can still sign in. Only they can remove the provider or allow other ways to sign in."
+          }
+        }
+      }
+    },
+    "team_repair_refused" : {
+      "comment" : "Team, identity provider (TM8), opened alone for an Owner whom the provider doesn’t let in. The page is over: the person is an Owner no longer.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "You can’t repair this Team’s sign-in."
+          }
+        }
+      }
+    },
+    "team_repair_title" : {
+      "comment" : "Team, identity provider (TM8), opened alone for an Owner whom the provider doesn’t let in. The title. {team} is the Team’s name.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Repair the sign-in of %@"
+          }
+        }
+      }
+    },
+    "team_repair_used" : {
+      "comment" : "Team, identity provider (TM8), opened alone for an Owner whom the provider doesn’t let in. One act was done already with this page.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "You did this already."
+          }
+        }
+      }
+    },
+    "team_repair_why" : {
+      "comment" : "Team, identity provider (TM8), opened alone for an Owner whom the provider doesn’t let in. The line on top that says why this page opened.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ takes only its provider’s sign-in, so yours didn’t work. As an Owner you can repair the provider here. The rest of the Team opens once you’re signed in."
           }
         }
       }

@@ -369,6 +369,17 @@
         }
       }
     },
+    "{team} confirmed your work account" : {
+      "comment" : "Sign-in through a Team’s own identity provider. The provider confirmed the person, and they have to sign in to their URnetwork account once, or make one. {team} is the Team’s name.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ confirmed your work account"
+          }
+        }
+      }
+    },
     "************" : {
       "comment" : "Used in Authenticate/CreateNetwork/CreateNetworkView.swift.",
       "shouldTranslate" : false
@@ -43222,6 +43233,17 @@
         }
       }
     },
+    "An admin has to let you in. Then sign in through your Team again." : {
+      "comment" : "Sign-in through a Team’s own identity provider. Under team_sso_waiting_title.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "An admin has to let you in. Then sign in through your Team again."
+          }
+        }
+      }
+    },
     "An exit no other device in your network uses." : {
       "comment" : "Advanced provider settings: the note under the Unique IP switch. 'Your network' is the user's account and its devices.",
       "localizations" : {
@@ -74721,6 +74743,17 @@
         }
       }
     },
+    "Choose your work account at the provider. This one has another address." : {
+      "comment" : "Sign-in through a Team’s own identity provider. The provider signed in an address that is on none of the Team’s domains.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Choose your work account at the provider. This one has another address."
+          }
+        }
+      }
+    },
     "Choosing your devices" : {
       "comment" : "Top 200 screen of the one-tap claim, title while URnetwork chooses the network's devices for the spot.",
       "localizations" : {
@@ -93961,6 +93994,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "繼續使用免費方案"
+          }
+        }
+      }
+    },
+    "Continue with your Team’s sign-in" : {
+      "comment" : "Sign-in through a Team’s own identity provider. The button beside the other ways to sign in, once the address typed belongs to a Team that has one.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Continue with your Team’s sign-in"
           }
         }
       }
@@ -148262,6 +148306,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "完成登入"
+          }
+        }
+      }
+    },
+    "Finish signing in in your browser." : {
+      "comment" : "Sign-in through a Team’s own identity provider. While the provider’s page is open in the browser.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Finish signing in in your browser."
           }
         }
       }
@@ -210813,6 +210868,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "現在"
+          }
+        }
+      }
+    },
+    "Now sign in to your URnetwork account, or create one. You do this once. After that, your Team’s sign-in is enough." : {
+      "comment" : "Sign-in through a Team’s own identity provider. Under team_sso_link_title, above the usual ways to sign in and to make an account.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Now sign in to your URnetwork account, or create one. You do this once. After that, your Team’s sign-in is enough."
           }
         }
       }
@@ -284093,6 +284159,28 @@
         }
       }
     },
+    "Sign in through your Team to open it" : {
+      "comment" : "Sign-in through a Team’s own identity provider. Beside a Team in the list of the person’s networks that opens only with its provider’s sign-in.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sign in through your Team to open it"
+          }
+        }
+      }
+    },
+    "Sign in to your URnetwork account again." : {
+      "comment" : "Sign-in through a Team’s own identity provider. While linking: the person’s own sign-in ended.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sign in to your URnetwork account again."
+          }
+        }
+      }
+    },
     "Sign in with Apple" : {
       "comment" : "Login stack: full-width Apple sign-in button on platforms that use the ur.io browser bridge",
       "localizations" : {
@@ -308682,6 +308770,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "一次轉換這麼多會令價格變動過大。請減少每次轉換的數量。"
+          }
+        }
+      }
+    },
+    "That took too long. Try again." : {
+      "comment" : "Sign-in through a Team’s own identity provider. It took too long, or the return was used already.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "That took too long. Try again."
           }
         }
       }
@@ -339415,6 +339514,17 @@
         }
       }
     },
+    "Too many tries. Wait a few minutes, then try again." : {
+      "comment" : "Sign-in through a Team’s own identity provider. Too many tries from here.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Too many tries. Wait a few minutes, then try again."
+          }
+        }
+      }
+    },
     "Too many unique exit changes. Try again later." : {
       "comment" : "Connect screen and Advanced provider settings: a status shown when Unique IP is on and the network refuses the device a new unique exit for now, because it changed exits (by changing location or asking for a new IP) too often. The device keeps the exit it has.",
       "localizations" : {
@@ -369410,6 +369520,17 @@
         }
       }
     },
+    "Waiting for an admin of {team}" : {
+      "comment" : "Sign-in through a Team’s own identity provider. The person is known, and an admin of the Team has to let them in. {team} is its name.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Waiting for an admin of %@"
+          }
+        }
+      }
+    },
     "Waiting for approval" : {
       "comment" : "Something waits for a person to approve it. Apple, Windows, Linux: the upgrade sheet, a purchase waiting for approval (Shared/Views/UpgradeSubscriptionSheet.swift). Android: the Support tab, the status of an agent's message that waits for the person's approval before it is sent.",
       "localizations" : {
@@ -394579,6 +394700,17 @@
         }
       }
     },
+    "You’re not in this Team. Ask an admin of the Team." : {
+      "comment" : "Sign-in through a Team’s own identity provider. The person is in the Team no longer.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "You’re not in this Team. Ask an admin of the Team."
+          }
+        }
+      }
+    },
     "You’re on the waitlist" : {
       "comment" : "The Burner and Bot beta (mmm/SIDECAR-BETA.md): a signed-in account asks to join, waits on one waitlist, and a daily job lets people in; Burner and Bot are product names, never translated. The beta card and Account › Beta while the account waits: the title.",
       "localizations" : {
@@ -397439,6 +397571,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "你的 %@ 錢包中沒有可用於簽名的帳戶。請在錢包中新增或連接一個帳戶，然後再試一次。"
+          }
+        }
+      }
+    },
+    "Your access ended. Sign in through your Team again." : {
+      "comment" : "Sign-in through a Team’s own identity provider. Beside a Team in the list of the person’s networks whose access ended because their last sign-in through the provider is too long ago.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your access ended. Sign in through your Team again."
           }
         }
       }
@@ -413268,6 +413411,50 @@
         }
       }
     },
+    "Your Team no longer uses this sign-in. Sign in another way." : {
+      "comment" : "Sign-in through a Team’s own identity provider. The Team removed the provider.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your Team no longer uses this sign-in. Sign in another way."
+          }
+        }
+      }
+    },
+    "Your Team signs in through its own provider. Enter your work email, then choose “Continue with your Team’s sign-in”." : {
+      "comment" : "Sign-in through a Team’s own identity provider. The person signed in their own way, and their Team takes only its provider’s sign-in. The button named here is team_sso_continue.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your Team signs in through its own provider. Enter your work email, then choose “Continue with your Team’s sign-in”."
+          }
+        }
+      }
+    },
+    "Your Team’s sign-in couldn’t be checked. Try again. If it happens again, tell an admin of your Team." : {
+      "comment" : "Sign-in through a Team’s own identity provider. What the provider said could not be checked.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your Team’s sign-in couldn’t be checked. Try again. If it happens again, tell an admin of your Team."
+          }
+        }
+      }
+    },
+    "Your Team’s sign-in doesn’t answer. Try again later." : {
+      "comment" : "Sign-in through a Team’s own identity provider. The provider doesn’t answer.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your Team’s sign-in doesn’t answer. Try again later."
+          }
+        }
+      }
+    },
     "Your top client contracts, flowing as they come and go." : {
       "comment" : "Description of the contracts widget in the widget gallery.",
       "localizations" : {
@@ -414159,6 +414346,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "你的 UR Pro 訂閱將於 %@ 續訂。"
+          }
+        }
+      }
+    },
+    "Your work account belongs to another URnetwork account. Sign in to that one, or ask an admin of your Team." : {
+      "comment" : "Sign-in through a Team’s own identity provider. The work account is linked to another URnetwork account.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your work account belongs to another URnetwork account. Sign in to that one, or ask an admin of your Team."
           }
         }
       }

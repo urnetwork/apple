@@ -142,6 +142,9 @@ private struct PendingApprovalPage: View {
                 id: screen.outcomeId, text: screen.outcomeText, presenceId: screen.outcomePresenceId,
                 unlockId: screen.outcomeUnlockId
             ))
+            if let wants = approval.access.flatMap(ApprovalAccessWords.wants) {
+                KitSection { KitPlainText(text: wants) }
+            }
             notes(approval.meanings)
             // before the lines, or they stand under all of what they are about
             if PendingApprovalWords.isTainted(approval) {
@@ -151,8 +154,16 @@ private struct PendingApprovalPage: View {
             notes(approval.warnings, tone: .caution)
             KitSection {
                 KitGroup {
-                    KitFacts(facts: [act] + PendingApprovalWords.about(approval))
-                    ApprovalLines(lines: approval.lines.filter { !PendingApprovalWords.isForSupport($0) })
+                    KitFacts(
+                        facts: [act] + PendingApprovalWords.about(approval)
+                            + (approval.access.map(ApprovalAccessWords.facts) ?? [])
+                    )
+                    ApprovalLines(lines: PendingApprovalWords.lines(approval))
+                }
+            }
+            if let access = approval.access {
+                ApprovalAccessTimes(access: access, offersChoice: approval.offersApprove, isEnabled: isIdle) {
+                    controller?.setHours($0, of: approval)
                 }
             }
             safety
@@ -202,6 +213,10 @@ private struct PendingApprovalPage: View {
                 }
                 if approval.offersApprove, !approval.unlockCode.isEmpty {
                     KitNote(text: UnlockWords.code(approval.unlockCode))
+                }
+                // directly over Approve, and never folded away
+                if approval.offersApprove, let access = approval.access {
+                    ApprovalAccessReplaces(access: access)
                 }
                 decisions
             }

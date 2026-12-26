@@ -110,6 +110,8 @@ struct PendingApproval {
     let lines: [ApprovalLine]
     /// what only support asks for
     let supportLines: [ApprovalLine]
+    /// what a teammate asks for, nil for every other item
+    var access: ApprovalAccess?
     let events: [Event]
     let oldDevices: [OldDevice]
     let asksPresence: Bool
@@ -140,7 +142,7 @@ struct PendingApproval {
             asked += [event.id.description, event.operationId, event.title]
             asked += event.warnings.flatMap(\.asked) + event.lines.flatMap(\.asked)
         }
-        return asked + oldDevices.map(\.id)
+        return asked + oldDevices.map(\.id) + (access?.asked ?? [])
     }
 }
 
@@ -212,6 +214,11 @@ final class PendingApprovalsController: SidecarScreenController {
         approvals.setEventOn(event.id, on: isOn)
     }
 
+    /// For how many hours a teammate gets it, 0 for as asked: never more.
+    func setHours(_ hours: Int64, of approval: PendingApproval) {
+        approvals.setAccessHours(approval.version, hours: hours)
+    }
+
     func approve(_ approval: PendingApproval) {
         approvals.decide(approval.version, decision: SdkSidecarDecisionApprove)
     }
@@ -261,6 +268,7 @@ extension PendingApproval {
         warnings = ApprovalNote.list(detail.warnings)
         lines = ApprovalLine.list(detail.fields)
         supportLines = ApprovalLine.list(detail.supportFields)
+        access = detail.access.map(ApprovalAccess.init)
         events = sidecarValues(detail.events?.len(), { detail.events?.get($0) }) {
             Event(
                 id: $0.index,

@@ -49,7 +49,9 @@ enum PendingApprovalWords {
     /// What this device knows of a request beside what it holds.
     static func about(_ approval: PendingApproval) -> [KitFact] {
         var facts: [KitFact] = []
-        if !approval.deviceName.isEmpty {
+        // a teammate's device stands with what they ask for
+        if !approval.deviceName.isEmpty,
+           !(approval.access?.isNamed == true && approval.access?.deviceName == approval.deviceName) {
             facts.append(KitFact(label: String(localized: "Device"), value: approval.deviceName))
         }
         if let at = approval.at {
@@ -64,6 +66,12 @@ enum PendingApprovalWords {
             ))
         }
         return facts
+    }
+
+    /// The lines of its card, without those that stand elsewhere on the page.
+    static func lines(_ approval: PendingApproval) -> [ApprovalLine] {
+        let lines = approval.lines.filter { !isForSupport($0) }
+        return approval.access.map { ApprovalAccessWords.lines($0, lines) } ?? lines
     }
 
     /// What a device that asks to be let in says of itself.

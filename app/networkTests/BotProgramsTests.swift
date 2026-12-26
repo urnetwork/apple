@@ -241,6 +241,36 @@ struct BotProgramsTests {
         #expect(!content.userInfo.values.contains { ($0 as? String)?.contains("member") == true })
     }
 
+    // MARK: the week's open work (T72)
+
+    /// It can be read on a locked screen: counts, and never a title.
+    @MainActor
+    @Test func theWeeksNoticeHasItsCountsAlone() {
+        let id = BotNoticeOwner.id(networkId: "network", memberId: "member")
+        let content = BotLeftOpenNotice.content(.init(key: "week", newCount: 3, waitingCount: 2), ownerId: id)
+        #expect(content.title == sidecarText("agent_prefs_digest"))
+        #expect(content.body.contains(sidecarText("bot_thr_weekly_new", 3)))
+        #expect(content.body.contains(sidecarText("bot_thr_weekly_waiting", 2)))
+        #expect(!content.userInfo.values.contains { ($0 as? String)?.contains("member") == true })
+        // a count of nothing isn't said
+        #expect(
+            BotLeftOpenNotice.body(.init(key: "week", newCount: 1, waitingCount: 0)) == sidecarText("bot_thr_weekly_new", 1)
+        )
+        #expect(
+            BotLeftOpenNotice.body(.init(key: "week", newCount: 0, waitingCount: 1))
+                == sidecarText("bot_thr_weekly_waiting", 1)
+        )
+    }
+
+    @MainActor
+    @Test func aTapOpensTheListOnce() {
+        let taps = BotLeftOpenTaps()
+        #expect(!taps.consume())
+        taps.tapped()
+        #expect(taps.consume())
+        #expect(!taps.consume())
+    }
+
     // MARK: a review
 
     @Test func eachWayAReviewStopsHasItsWords() {

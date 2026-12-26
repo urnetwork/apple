@@ -2,7 +2,7 @@
 //  BotNoticeOwner.swift
 //  URnetwork
 //
-//  Whose notifications of programs the system still shows. It keeps them while
+//  Whose notifications of the Bot the system still shows. It keeps them while
 //  the app is in the background and after it ended, so each one carries its
 //  member, and they go as that person signs out or is removed, or as another
 //  member is followed (DESIGN-UI T14).
@@ -10,9 +10,13 @@
 
 import CryptoKit
 import Foundation
+import UserNotifications
 
 @MainActor
 final class BotNoticeOwner {
+    /// what a notification has the member's id under
+    nonisolated static let key = "bot_notice_owner"
+
     private(set) var id = ""
 
     /// takes away what is shown, but for the member's to keep; "" keeps none
@@ -51,6 +55,21 @@ final class BotNoticeOwner {
             return [SidecarAppName.unavailablePersonUnknown, SidecarAppName.unavailableOtherSignIn].contains(code)
         default:
             return false
+        }
+    }
+
+    /// Takes away the notifications whose identifiers begin with `prefix`, but
+    /// for those of the member to keep; "" keeps none.
+    nonisolated static func withdraw(prefix: String, keeping ownerId: String) {
+        let center = UNUserNotificationCenter.current()
+        center.getDeliveredNotifications { delivered in
+            let identifiers = delivered.map(\.request).filter {
+                $0.identifier.hasPrefix(prefix)
+                    && (ownerId.isEmpty || $0.content.userInfo[key] as? String != ownerId)
+            }.map(\.identifier)
+            if !identifiers.isEmpty {
+                center.removeDeliveredNotifications(withIdentifiers: identifiers)
+            }
         }
     }
 

@@ -73,7 +73,6 @@ private final class BotProgramNoticesChanges: NSObject, SdkSidecarProgramNotices
 
 enum BotProgramNotice {
     private static let programKey = "bot_program_id"
-    private static let ownerKey = "bot_notice_owner"
     /// before the notice's own key, so that all of them can be told from the
     /// app's others
     private static let prefix = "network.ur.bot.program."
@@ -97,7 +96,7 @@ enum BotProgramNotice {
         content.body = ending(notice.reasonId)
         content.sound = .default
         content.userInfo[programKey] = notice.programId
-        content.userInfo[ownerKey] = ownerId
+        content.userInfo[BotNoticeOwner.key] = ownerId
         return content
     }
 
@@ -125,16 +124,7 @@ enum BotProgramNotice {
     /// They name the programs of whoever was signed in: all of them go, but
     /// for those of the member to keep.
     static func withdraw(keeping ownerId: String = "") {
-        let center = UNUserNotificationCenter.current()
-        center.getDeliveredNotifications { delivered in
-            let identifiers = delivered.map(\.request).filter {
-                $0.identifier.hasPrefix(prefix)
-                    && (ownerId.isEmpty || $0.content.userInfo[ownerKey] as? String != ownerId)
-            }.map(\.identifier)
-            if !identifiers.isEmpty {
-                center.removeDeliveredNotifications(withIdentifiers: identifiers)
-            }
-        }
+        BotNoticeOwner.withdraw(prefix: prefix, keeping: ownerId)
     }
 
     // MARK: the switch on a program's page

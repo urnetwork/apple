@@ -16,7 +16,8 @@ struct PublicNamesScreen: SidecarScreenValue {
         let id: String
         /// the whole name
         let host: String
-        /// opens only while the name is open
+        /// what opens it, for Open and Copy alone: it can be a link that lets
+        /// in whoever has it. `host` is what is shown
         let url: String
         let port: Int64
         /// what runs on the port, in its own words, "" for not known
@@ -33,7 +34,11 @@ struct PublicNamesScreen: SidecarScreenValue {
         let canStop: Bool
         let canAgain: Bool
         let canForget: Bool
+        /// it is being stopped, or taken off the list
         let isWorking: Bool
+        /// that didn't come through, an SdkSidecarPublishNameError*, "" for
+        /// none
+        let errorId: String
 
         var isOpen: Bool { stateId == SdkSidecarPublishNameStateOpen }
     }
@@ -109,7 +114,7 @@ final class PublicNamesController: SidecarScreenController {
     func close() { names.close() }
 
     func read(after held: PublicNamesScreen?) -> PublicNamesScreen? {
-        guard let snapshot = names.getSnapshotSince(held?.version ?? 0) else { return nil }
+        guard let snapshot = names.getSnapshot(), snapshot.version != held?.version else { return nil }
         var next = PublicNamesScreen()
         next.version = snapshot.version
         next.shown = KitShown(snapshot.read)
@@ -120,7 +125,7 @@ final class PublicNamesController: SidecarScreenController {
                 id: $0.key, host: $0.host, url: $0.url, port: $0.port, service: $0.service,
                 audienceId: $0.audienceId, until: sidecarDate(millis: $0.untilMillis), stateId: $0.stateId,
                 endedId: $0.endedId, approvalId: $0.approvalId, canStop: $0.canStop, canAgain: $0.canAgain,
-                canForget: $0.canForget, isWorking: $0.working
+                canForget: $0.canForget, isWorking: $0.working, errorId: $0.errorId
             )
         }
         next.form = snapshot.form.map { form in

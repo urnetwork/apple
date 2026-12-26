@@ -61,6 +61,20 @@ enum PublicNamesWords {
         }
     }
 
+    /// What stopping it, or taking it off the list, came to, where that isn't
+    /// known.
+    static func unsettled(_ name: PublicNamesScreen.Name) -> String? {
+        name.isWorking ? nil : error(name.errorId)
+    }
+
+    /// Whether its address lets in whoever has it, and so is a secret.
+    static func isSecret(_ name: PublicNamesScreen.Name) -> Bool {
+        ![
+            SdkSidecarBridgeAudienceMembers, SdkSidecarBridgeAudienceDevices, SdkSidecarBridgeAudienceAccounts,
+            SdkSidecarBridgeAudienceInvited, SdkSidecarBridgeAudiencePublic,
+        ].contains(name.audienceId)
+    }
+
     /// Which port and what runs on it, and who may open it.
     static func facts(_ name: PublicNamesScreen.Name) -> String? {
         KitRules.facts([port(name.port), service(name.service), audience(name.audienceId)])

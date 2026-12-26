@@ -10,13 +10,14 @@ import URnetworkSdk
 
 struct PublicNamesTests {
     private func name(
-        _ stateId: String, url: String = "https://shop.example.test", endedId: String = "", service: String = "vite"
+        _ stateId: String, url: String = "https://shop.example.test", endedId: String = "", service: String = "vite",
+        audienceId: String = SdkSidecarBridgeAudiencePublic, isWorking: Bool = false, errorId: String = ""
     ) -> PublicNamesScreen.Name {
         .init(
             id: "n", host: "shop.example.test", url: url, port: 5173, service: service,
-            audienceId: SdkSidecarBridgeAudiencePublic, until: Date(timeIntervalSince1970: 1_790_000_000),
+            audienceId: audienceId, until: Date(timeIntervalSince1970: 1_790_000_000),
             stateId: stateId, endedId: endedId, approvalId: "", canStop: true, canAgain: false, canForget: false,
-            isWorking: false
+            isWorking: isWorking, errorId: errorId
         )
     }
 
@@ -50,6 +51,27 @@ struct PublicNamesTests {
         ] {
             #expect(PublicNamesWords.address(name(SdkSidecarPublishNameStateOpen, url: url)) == nil)
         }
+    }
+
+    /// A link that lets in whoever has it is copied as a secret, and so is one
+    /// whose audience this build doesn't know.
+    @Test func aLinkForWhoeverHasItIsASecret() {
+        let state = SdkSidecarPublishNameStateOpen
+        #expect(PublicNamesWords.isSecret(name(state, audienceId: SdkSidecarBridgeAudienceLink)))
+        #expect(PublicNamesWords.isSecret(name(state, audienceId: "new")))
+        #expect(!PublicNamesWords.isSecret(name(state, audienceId: SdkSidecarBridgeAudiencePublic)))
+        // and never stands among what the row says
+        let signed = name(state, url: "https://shop.example.test/?key=secret", audienceId: SdkSidecarBridgeAudienceLink)
+        #expect(PublicNamesWords.address(signed) != nil)
+        #expect(PublicNamesWords.facts(signed)?.contains("secret") == false)
+    }
+
+    /// A stop that nobody confirmed isn't said to have worked.
+    @Test func aStopThatDidNotComeThroughSaysSo() {
+        let state = SdkSidecarPublishNameStateOpen, id = SdkSidecarPublishNameErrorNotReached
+        #expect(PublicNamesWords.unsettled(name(state, errorId: id)) != nil)
+        #expect(PublicNamesWords.unsettled(name(state, isWorking: true, errorId: id)) == nil)
+        #expect(PublicNamesWords.unsettled(name(state)) == nil)
     }
 
     @Test func eachStateSaysItsOwn() {

@@ -79,7 +79,8 @@ private struct PublicNamesPage: View {
                             KitRow(
                                 title: sidecarAddress(name.host),
                                 supporting: KitRules.facts([
-                                    PublicNamesWords.state(name), PublicNamesWords.facts(name),
+                                    PublicNamesWords.unsettled(name), PublicNamesWords.state(name),
+                                    PublicNamesWords.facts(name),
                                 ]),
                                 end: end(of: name),
                                 isWhole: true
@@ -139,7 +140,9 @@ private struct PublicNamesPage: View {
         }
         var actions: [KitAction] = []
         if let url = PublicNamesWords.address(name) {
-            actions.append(KitAction(label: String(localized: "Copy address")) { KitCopy.copy(name.url) })
+            actions.append(KitAction(label: String(localized: "Copy address")) {
+                KitCopy.copy(name.url, isSecret: PublicNamesWords.isSecret(name))
+            })
             actions.append(KitAction(label: String(localized: "Open")) { openURL(url) })
         }
         if name.canAgain {

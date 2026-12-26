@@ -121,8 +121,12 @@ extension AccountNavigationPath {
 
     /// The page of Account a link names (SidecarShellLanding.screenIds), or
     /// nil for one that isn't a page of it.
-    init?(screenId: String) {
+    init?(screenId: String, itemId: String = "") {
         switch screenId {
+        case SdkSidecarShellScreenApproval:
+            self = .sidecar(.approvals(.waiting(approvalId: itemId)))
+        case SdkSidecarShellScreenTeamProjects:
+            self = .sidecar(.team(.projects))
         case SdkSidecarShellScreenSettings:
             self = .settings
         case SdkSidecarShellScreenWidgets:

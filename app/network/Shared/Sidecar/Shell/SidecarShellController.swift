@@ -230,6 +230,7 @@ extension SidecarShellLanding {
             tab: MainNavigationTab(rawValue: landing.tabId),
             isTap: landing.tap,
             screenIds: landing.screenIds.map(sidecarStrings) ?? [],
+            itemId: landing.itemId,
             isOnce: landing.once
         )
     }

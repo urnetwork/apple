@@ -12,9 +12,17 @@ import SwiftUI
 struct PendingApprovalsView: View {
     let open: SidecarAccountOpen
 
+    @StateObject private var notice: PendingApprovalNotice
+
+    /// `approvalId` is the approval that the page opens at, "" for the list.
+    init(open: SidecarAccountOpen, approvalId: String = "") {
+        self.open = open
+        _notice = StateObject(wrappedValue: PendingApprovalNotice(approvalId))
+    }
+
     var body: some View {
         SidecarDetailScreen(
-            open: PendingApprovalsController.init,
+            open: { PendingApprovalsController($0, approvalId: notice.take()) },
             detailId: { $0.detail?.key },
             onCloseDetail: { $0.closeDetail() }
         ) { screen, controller in
@@ -29,6 +37,22 @@ struct PendingApprovalsView: View {
                     }
             }
         }
+    }
+}
+
+/// The approval that a tapped notice named, opened once: a page that opens on
+/// another sidecar later doesn't bring back what the person left.
+@MainActor
+private final class PendingApprovalNotice: ObservableObject {
+    private var approvalId: String
+
+    init(_ approvalId: String) {
+        self.approvalId = approvalId
+    }
+
+    func take() -> String {
+        defer { approvalId = "" }
+        return approvalId
     }
 }
 

@@ -49,6 +49,8 @@ final class BittensorKeyReminderTaps: ObservableObject {
 /// (BotProgramNotice), the week's open work, which opens its list
 /// (BotLeftOpenNotice), and of a model provider that charged past a budget
 /// (ModelProviderNotice); the others don't, as before there was a delegate.
+/// The notice of an approval or a mail that waits opens it, and shows only
+/// while the app is closed (SidecarNotices).
 final class AppNotificationDelegate: NSObject, UNUserNotificationCenterDelegate {
 
     static let shared = AppNotificationDelegate()
@@ -94,6 +96,14 @@ final class AppNotificationDelegate: NSObject, UNUserNotificationCenterDelegate 
                 ModelProviderTaps.shared.tapped(tap)
             }
         }
+        #if os(iOS)
+        if response.actionIdentifier == UNNotificationDefaultActionIdentifier,
+           let link = SidecarNotices.link(response.notification) {
+            Task { @MainActor in
+                SidecarNoticeTaps.shared.tapped(link)
+            }
+        }
+        #endif
         if response.actionIdentifier == UNNotificationDefaultActionIdentifier,
            let opened = LocalNotificationScheduler.Opened(userInfo: response.notification.request.content.userInfo),
            opened.kind == SdkLocalNotificationKindReengageReminder {
@@ -159,6 +169,10 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
     ) -> Bool {
         #if os(iOS)
         BGTaskScheduler.shared.register(forTaskWithIdentifier: "network.ur.update-tunnel", using: nil) { task in
+            // it asks iOS for a time of its own, so it isn't cut as the task ends
+            DispatchQueue.main.async {
+                MainActor.assumeIsolated { self.sidecarHost?.look() }
+            }
             guard let deviceManager = self.deviceManager else {
                 task.setTaskCompleted(success: false)
                 return
@@ -184,6 +198,33 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
         return true
     }
     
+    // MARK: pushes, which wake the closed app for its sidecar
+
+    func application(
+        _ application: UIApplication, didRegisterForRemoteNotificationsWithDeviceToken deviceToken: Data
+    ) {
+        sidecarHost?.setPushToken(deviceToken)
+    }
+
+    func application(
+        _ application: UIApplication, didFailToRegisterForRemoteNotificationsWithError error: any Error
+    ) {
+        // asked for again with the next sidecar. Until then the app looks by
+        // itself, from the refresh task
+        print("[push]no token: \(error.localizedDescription)")
+    }
+
+    func application(
+        _ application: UIApplication, didReceiveRemoteNotification userInfo: [AnyHashable: Any],
+        fetchCompletionHandler completionHandler: @escaping (UIBackgroundFetchResult) -> Void
+    ) {
+        guard let sidecarHost, let hint = SidecarWakeHint(userInfo: userInfo) else {
+            completionHandler(.noData)
+            return
+        }
+        sidecarHost.wake(hint) { completionHandler($0 == .found ? .newData : .noData) }
+    }
+
     func applicationDidReceiveMemoryWarning(_ application: UIApplication) {
         SdkFreeMemory()
     }

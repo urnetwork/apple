@@ -7,6 +7,8 @@
 //  message ever is.
 //
 
+import URnetworkSdk
+
 enum BurnerRoute: SidecarRoute {
     /// B3
     case allInboxes
@@ -67,9 +69,14 @@ enum BurnerRoute: SidecarRoute {
         }
     }
 
-    /// No link names a screen of Burner's yet: they open its home.
+    /// Only a link to one message names a screen of Burner's.
     init?(screenId: String) {
         nil
+    }
+
+    init?(screenId: String, itemId: String) {
+        guard screenId == SdkSidecarShellScreenMailMessage, !itemId.isEmpty else { return nil }
+        self = .message(id: itemId)
     }
 }
 

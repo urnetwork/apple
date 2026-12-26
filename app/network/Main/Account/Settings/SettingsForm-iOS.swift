@@ -496,6 +496,13 @@ struct SettingsForm_iOS: View {
                         .foregroundColor(themeManager.currentTheme.textColor)
                     
                 }
+                if canReceiveNotifications, sidecarShell.screen.isOpen {
+                    // approvals and mail reach a closed app by a push, or by
+                    // the app's own look, and iOS may let neither run
+                    Text(sidecarText("sidecar_notice_late"))
+                        .font(themeManager.currentTheme.secondaryBodyFont)
+                        .foregroundColor(themeManager.currentTheme.textMutedColor)
+                }
                 
                 /**
                  * Product updates; with no email login, the email field

@@ -180,6 +180,7 @@ private struct BotRemoteSessionPage: View {
             BotRequestCard(
                 request: BotRemoteWords.request(row, asked, in: screen, text: typed[asked.requestId] ?? ""),
                 controller: controller.map { BotRemoteAnswers(controller: $0, typed: $typed) },
+                onCredit: onCredit,
                 onDisclosure: {}
             )
         default:

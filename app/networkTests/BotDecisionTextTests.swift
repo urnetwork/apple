@@ -50,13 +50,13 @@ struct BotDecisionTextTests {
 
     @Test func anAnswerToChoose() {
         expectWhole { text in
-            BotRequestCard(request: request(SdkSidecarRunRequestSelect, option: text), controller: nil, onDisclosure: {})
+            BotRequestCard(request: request(SdkSidecarRunRequestSelect, option: text), controller: nil, onCredit: {}, onDisclosure: {})
         }
     }
 
     @Test func whatIsAsked() {
         expectWhole { text in
-            BotRequestCard(request: request(SdkSidecarRunRequestConfirm, message: text), controller: nil, onDisclosure: {})
+            BotRequestCard(request: request(SdkSidecarRunRequestConfirm, message: text), controller: nil, onCredit: {}, onDisclosure: {})
         }
     }
 
@@ -65,7 +65,7 @@ struct BotDecisionTextTests {
         func height(_ maybeCharged: Bool) -> CGFloat {
             var asked = request(SdkSidecarRunRequestSelect, option: "Retry")
             asked.maybeCharged = maybeCharged
-            return self.height(BotRequestCard(request: asked, controller: nil, onDisclosure: {}))
+            return self.height(BotRequestCard(request: asked, controller: nil, onCredit: {}, onDisclosure: {}))
         }
         let lineHeight = UIFont.preferredFont(forTextStyle: .footnote).lineHeight
         #expect(height(false) + 2 * lineHeight < height(true))

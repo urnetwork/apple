@@ -49,7 +49,8 @@ struct BotRunView: View {
                 pages: pages, room: room, opened: $opened, isWaiting: $isWaiting,
                 onPrivacy: { deepLinkRouter.open(.place(.account([.sidecar(.privacy(.privacy))]))) },
                 onAttached: { open(.attachedRuns(runId: $0)) },
-                onKey: { open(.account(.plans(.key($0)))) }
+                onKey: { open(.account(.plans(.key($0)))) },
+                onCredit: { open(.account(.computeBalance(.home))) }
             ) {
                 named(room)
             }
@@ -327,12 +328,13 @@ private struct BotRunCards<Under: View>: View {
     let onPrivacy: () -> Void
     let onAttached: (_ runId: String) -> Void
     let onKey: (_ keyId: String) -> Void
+    let onCredit: () -> Void
     let under: Under
 
     init(
         pages: BotRunPages, room: BotRoom, opened: Binding<BotRunOpened?>, isWaiting: Binding<Bool>,
         onPrivacy: @escaping () -> Void, onAttached: @escaping (String) -> Void,
-        onKey: @escaping (String) -> Void, @ViewBuilder under: () -> Under
+        onKey: @escaping (String) -> Void, onCredit: @escaping () -> Void, @ViewBuilder under: () -> Under
     ) {
         self.pages = pages
         thread = pages.thread
@@ -350,6 +352,7 @@ private struct BotRunCards<Under: View>: View {
         self.onPrivacy = onPrivacy
         self.onAttached = onAttached
         self.onKey = onKey
+        self.onCredit = onCredit
         self.under = under()
     }
 
@@ -384,7 +387,9 @@ private struct BotRunCards<Under: View>: View {
                     ForEach(waiting.elsewhere, id: \.approvalId) { BotApprovalElsewhere(approval: $0) }
                     BotStopAsking(stateId: thread.screen?.stopAskingId ?? "") { thread.controller?.stopAskingAway() }
                     ForEach(waiting.requests) { request in
-                        BotRequestCard(request: request, controller: requests.controller, onKey: onKey) {
+                        BotRequestCard(
+                            request: request, controller: requests.controller, onKey: onKey, onCredit: onCredit
+                        ) {
                             opened = .disclosure(requestId: request.id)
                         }
                     }

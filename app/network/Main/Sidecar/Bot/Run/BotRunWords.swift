@@ -10,6 +10,15 @@ import Foundation
 import URnetworkSdk
 
 enum BotRunWords {
+    /// The events that no calendar took, as the agent named them: the first
+    /// few, then how many more there were.
+    static func notAdded(_ events: BotThreadTool.NotAdded) -> [String] {
+        let titles = events.titles.prefix(3)
+        guard !titles.isEmpty else { return [] }
+        let more = events.count - titles.count
+        return titles.map { sidecarName($0) } + (0 < more ? [sidecarText("bridge_holds_more", Int64(more))] : [])
+    }
+
     // MARK: amounts and times
 
     static func price(_ nanoUsd: Int64) -> String {

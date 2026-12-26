@@ -27,6 +27,8 @@ struct BotThreadLinks {
     var plan: (() -> Void)?
     /// the models, for another try with a stronger one
     var models: (() -> Void)?
+    /// the calendars of Settings
+    var calendars: (() -> Void)?
     /// a row shows that names this disclosure
     var disclosure: (String) -> Void = { _ in }
 
@@ -381,6 +383,43 @@ private struct BotMailRead: View {
     }
 }
 
+/// The call ended well, and added nothing: it stands open, whatever of the call
+/// is folded. It says what that call came to, and nothing of the calendar now.
+private struct BotCalendarNotAdded: View {
+    @EnvironmentObject private var themeManager: ThemeManager
+
+    let notAdded: BotThreadTool.NotAdded
+    /// nil where the calendars can't be opened from here
+    let onCalendars: (() -> Void)?
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: KitSpace.s) {
+            Text(verbatim: sidecarText("calendar_not_added"))
+                .font(themeManager.currentTheme.kitBodyFont)
+                .foregroundColor(themeManager.currentTheme.textColor)
+            let events = BotRunWords.notAdded(notAdded)
+            if !events.isEmpty {
+                VStack(alignment: .leading, spacing: KitSpace.xs) {
+                    Text(verbatim: sidecarText("calendar_not_added_proposed"))
+                        .foregroundColor(themeManager.currentTheme.textMutedColor)
+                    ForEach(Array(events.enumerated()), id: \.offset) { _, line in
+                        Text(verbatim: line)
+                            .foregroundColor(themeManager.currentTheme.textColor)
+                    }
+                }
+                .font(themeManager.currentTheme.kitDetailFont)
+            }
+            if let onCalendars {
+                KitButton(action: KitAction(label: sidecarText("calendar_links_title"), run: onCalendars))
+            }
+        }
+        .multilineTextAlignment(.leading)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .padding(.horizontal, KitSpace.edge)
+        .padding(.bottom, KitSpace.m)
+    }
+}
+
 /// A call: its name, what it was called with, how it stands; under that the
 /// end of its output, or what an edit changed.
 private struct BotToolCard: View {
@@ -438,6 +477,9 @@ private struct BotToolCard: View {
             }
             .padding(.horizontal, KitSpace.edge)
             .padding(.vertical, KitSpace.m)
+            if let notAdded = tool.notAdded {
+                BotCalendarNotAdded(notAdded: notAdded, onCalendars: links.calendars)
+            }
             if let search = tool.search {
                 // what it found shows only with who saw it: its provider and
                 // its tier, or from an older core the words the person

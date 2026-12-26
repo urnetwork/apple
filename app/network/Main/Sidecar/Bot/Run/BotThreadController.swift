@@ -149,6 +149,13 @@ struct BotThreadTool {
         let subject: String
     }
 
+    /// Events that the call was to add and that no linked calendar took. The
+    /// titles are the agent's words, and there can be fewer than events.
+    struct NotAdded {
+        let count: Int
+        let titles: [String]
+    }
+
     let callId: String
     let name: String
     let summary: String
@@ -168,6 +175,7 @@ struct BotThreadTool {
     var needsId = ""
     var needsOf = ""
     var mail: Mail?
+    var notAdded: NotAdded?
 }
 
 struct BotThreadStatus {
@@ -547,6 +555,7 @@ private extension BotThreadTool {
         needsId = tool.needs
         needsOf = tool.needsOf
         mail = tool.mail.map { Mail(address: $0.address, sender: $0.sender, subject: $0.subject) }
+        notAdded = tool.calendarNotAdded.map { NotAdded(count: $0.count, titles: $0.titles.map(sidecarStrings) ?? []) }
     }
 }
 

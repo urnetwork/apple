@@ -124,6 +124,7 @@ struct BotRunView: View {
             leftOpen: { open(.leftOpen(agentId: pages.agentId, runId: pages.runId, itemId: $0)) },
             plan: openPlan,
             models: { open(.models) },
+            calendars: { open(.account(.calendars(.home))) },
             disclosure: { pages.requests.controller?.readDisclosure($0) }
         )
     }

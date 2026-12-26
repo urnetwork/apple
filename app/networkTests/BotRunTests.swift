@@ -31,6 +31,18 @@ struct BotRunTests {
         #expect(BotFold.lines("one\r\ntwo\r\nthree", 2, fromEnd: true) == "two\r\nthree")
     }
 
+    // MARK: events that no calendar took
+
+    @Test func theFirstEventsAreNamedAndTheRestCounted() {
+        let few = BotThreadTool.NotAdded(count: 2, titles: ["Dentist", "Lunch"])
+        #expect(BotRunWords.notAdded(few) == [sidecarName("Dentist"), sidecarName("Lunch")])
+        let many = BotThreadTool.NotAdded(count: 6, titles: ["a", "b", "c", "d"])
+        #expect(BotRunWords.notAdded(many)
+            == ["a", "b", "c"].map { sidecarName($0) } + [sidecarText("bridge_holds_more", Int64(3))])
+        // one whose fields made no sense has no name: nothing is made up for it
+        #expect(BotRunWords.notAdded(.init(count: 1, titles: [])).isEmpty)
+    }
+
     // MARK: rows of the transcript
 
     private func row(

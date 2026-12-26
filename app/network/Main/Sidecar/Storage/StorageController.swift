@@ -106,6 +106,11 @@ struct StorageScreen: SidecarScreenValue {
     var noticeText = ""
     /// nil where there are none to speak of
     var repositories: StorageRepositories?
+
+    /// One of them by its id, nil for one that is no longer there.
+    func repository(_ id: String) -> StorageRepositories.Repository? {
+        repositories?.rows.first { $0.id == id }
+    }
 }
 
 final class StorageController: SidecarScreenController {

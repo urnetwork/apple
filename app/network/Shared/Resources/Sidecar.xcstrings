@@ -225348,6 +225348,1617 @@
         }
       }
     },
+    "burner_allow_domain" : {
+      "comment" : "What became of an email the person sent from the Burner tab, in the five-tab app. Burner, a product name, is the app's private email and password manager. The placeholder {domain} is the part of an email address after the @, such as example.com. The email was held back because that domain’s mail server could not prove who it is. The button beside that line, and the title of the question behind it: the person lets their mail go there anyway, for 1, 7 or 30 days.",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "السماح بالإرسال إلى %@"
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Povolit odesílání na %@"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Senden an %@ zulassen"
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Να επιτρέπεται η αποστολή στο %@"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Allow sending to %@"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Permitir envíos a %@"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Permitir envíos a %@"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Permitir envíos a %@"
+          }
+        },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "اجازهٔ ارسال به %@"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Autoriser l’envoi à %@"
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "לאפשר שליחה אל %@"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ को भेजने की अनुमति दें"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Izinkan pengiriman ke %@"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Consenti l’invio a %@"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ への送信を許可"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@(으)로 보내기 허용"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Verzenden naar %@ toestaan"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zezwól na wysyłanie do %@"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Permitir o envio para %@"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Permitir envios para %@"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Permitir o envio para %@"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Разрешить отправку на %@"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tillåt att skicka till %@"
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "อนุญาตให้ส่งถึง %@"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ adresine göndermeye izin ver"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Дозволити надсилання на %@"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cho phép gửi đến %@"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "允许发送到 %@"
+          }
+        },
+        "zh-HK" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "允許傳送到 %@"
+          }
+        }
+      }
+    },
+    "burner_allow_domain_body" : {
+      "comment" : "What became of an email the person sent from the Burner tab, in the five-tab app. Burner, a product name, is the app's private email and password manager. The placeholder {domain} is the part of an email address after the @, such as example.com. The question behind “Allow sending to {domain}”, over the choice of 1, 7 or 30 days. An edge is one of URnetwork's own servers that mail passes through; URnetwork is a product name. The choice is this device’s alone and holds for every email it sends there, not for this one only.",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "لا يمكن التحقق من هوية خادم بريده، لذا قد يتمكن خادم حافة نشط من URnetwork من قراءة ما ترسله إلى هناك. ينطبق هذا على كل ما يرسله هذا الجهاز إلى %@ حتى تنتهي المدة. إلى متى؟"
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jeho poštovní server nelze ověřit, takže by aktivní okrajový server URnetwork mohl číst, co tam posíláte. Platí to pro všechno, co toto zařízení pošle na %@, dokud doba neskončí. Na jak dlouho?"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Der Mailserver lässt sich nicht authentifizieren, daher könnte ein aktiver Edge-Server von URnetwork lesen, was du dorthin sendest. Das gilt für alles, was dieses Gerät an %@ sendet, bis die Zeit abläuft. Für wie lange?"
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ο διακομιστής αλληλογραφίας του δεν μπορεί να πιστοποιηθεί, οπότε ένας ενεργός ακραίος διακομιστής του URnetwork θα μπορούσε να διαβάσει ό,τι στέλνετε εκεί. Ισχύει για ό,τι στέλνει αυτή η συσκευή στο %@ μέχρι να λήξει ο χρόνος. Για πόσο;"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Its mail server can’t be authenticated, so an active URnetwork edge could read what you send there. This covers everything this device sends to %@ until the time is up. For how long?"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Su servidor de correo no se puede autenticar, así que un servidor perimetral activo de URnetwork podría leer lo que envíes allí. Vale para todo lo que este dispositivo envíe a %@ hasta que termine el plazo. ¿Por cuánto tiempo?"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Su servidor de correo no se puede autenticar, así que un servidor perimetral activo de URnetwork podría leer lo que envíes allí. Vale para todo lo que este dispositivo envíe a %@ hasta que termine el plazo. ¿Por cuánto tiempo?"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Su servidor de correo no se puede autenticar, así que un servidor perimetral activo de URnetwork podría leer lo que envíes allí. Vale para todo lo que este dispositivo envíe a %@ hasta que termine el plazo. ¿Por cuánto tiempo?"
+          }
+        },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "هویت سرور ایمیل آن قابل تأیید نیست، پس یک سرور لبهٔ فعال URnetwork می‌تواند آنچه را به آنجا می‌فرستید بخواند. این برای همهٔ آنچه این دستگاه به %@ می‌فرستد تا پایان مدت برقرار است. برای چه مدت؟"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Son serveur de messagerie ne peut pas être authentifié, donc un serveur de périphérie actif d’URnetwork pourrait lire ce que vous y envoyez. Cela vaut pour tout ce que cet appareil envoie à %@ jusqu’à la fin du délai. Pour combien de temps ?"
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "אי אפשר לאמת את שרת הדואר שלו, ולכן שרת קצה פעיל של URnetwork יכול לקרוא את מה שנשלח לשם. זה חל על כל מה שהמכשיר הזה שולח אל %@ עד שהזמן נגמר. לכמה זמן?"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "उसके मेल सर्वर की पहचान जाँची नहीं जा सकती, इसलिए आप वहाँ जो भेजते हैं उसे URnetwork का कोई सक्रिय एज सर्वर पढ़ सकता है। यह समय पूरा होने तक इस डिवाइस से %@ को भेजे गए हर मेल पर लागू है। कितने समय के लिए?"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Server emailnya tidak dapat diautentikasi, sehingga server tepi URnetwork yang aktif bisa membaca apa yang Anda kirim ke sana. Ini berlaku untuk semua yang dikirim perangkat ini ke %@ sampai waktunya habis. Untuk berapa lama?"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Il suo server di posta non può essere autenticato, quindi un server perimetrale attivo di URnetwork potrebbe leggere ciò che invii lì. Vale per tutto ciò che questo dispositivo invia a %@ fino alla scadenza. Per quanto tempo?"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "メールサーバーを認証できないため、稼働中の URnetwork のエッジサーバーが送信内容を読める可能性があります。期限が切れるまで、このデバイスから %@ に送るすべてのメールに適用されます。期間を選んでください。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "메일 서버를 인증할 수 없어, 활성 상태의 URnetwork 에지 서버가 보내는 내용을 읽을 수 있습니다. 기간이 끝날 때까지 이 기기에서 %@(으)로 보내는 모든 메일에 적용됩니다. 얼마 동안 허용할까요?"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "De mailserver is niet te verifiëren, dus een actieve edgeserver van URnetwork zou kunnen lezen wat je daarheen stuurt. Dit geldt voor alles wat dit apparaat naar %@ stuurt tot de tijd om is. Voor hoelang?"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nie można uwierzytelnić jego serwera pocztowego, więc aktywny serwer brzegowy URnetwork mógłby odczytać to, co tam wysyłasz. Dotyczy to wszystkiego, co to urządzenie wyśle do %@, aż minie wybrany czas. Na jak długo?"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O servidor de correio não pode ser autenticado, por isso um servidor de periferia ativo da URnetwork poderia ler o que enviar para lá. Isto vale para tudo o que este dispositivo enviar para %@ até o prazo terminar. Durante quanto tempo?"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O servidor de e-mail não pode ser autenticado, então um servidor de borda ativo da URnetwork poderia ler o que você enviar para lá. Isso vale para tudo o que este dispositivo enviar para %@ até o prazo terminar. Por quanto tempo?"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O servidor de correio não pode ser autenticado, por isso um servidor de periferia ativo da URnetwork poderia ler o que enviar para lá. Isto vale para tudo o que este dispositivo enviar para %@ até o prazo terminar. Durante quanto tempo?"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Подлинность его почтового сервера нельзя проверить, и активный пограничный сервер URnetwork мог бы прочитать то, что вы туда отправляете. Это касается всего, что это устройство отправит на %@, пока не истечёт срок. На какой срок?"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "E-postservern kan inte autentiseras, så en aktiv edge-server hos URnetwork skulle kunna läsa det du skickar dit. Det gäller allt som den här enheten skickar till %@ tills tiden är ute. Hur länge?"
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ยืนยันตัวตนเซิร์ฟเวอร์อีเมลไม่ได้ เซิร์ฟเวอร์ขอบของ URnetwork ที่ทำงานอยู่จึงอาจอ่านสิ่งที่คุณส่งไปที่นั่นได้ มีผลกับทุกอย่างที่อุปกรณ์นี้ส่งถึง %@ จนกว่าจะหมดเวลา นานเท่าใด"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Posta sunucusu doğrulanamıyor, bu yüzden etkin bir URnetwork uç sunucusu oraya gönderdiklerinizi okuyabilir. Bu, süre dolana kadar bu cihazın %@ adresine gönderdiği her şey için geçerlidir. Ne kadar süreyle?"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Справжність його поштового сервера не можна перевірити, тож активний граничний сервер URnetwork міг би прочитати те, що ви туди надсилаєте. Це стосується всього, що цей пристрій надішле на %@, доки не мине термін. На який термін?"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Không xác thực được máy chủ thư của họ, nên một máy chủ biên đang hoạt động của URnetwork có thể đọc những gì bạn gửi đến đó. Điều này áp dụng cho mọi thư thiết bị này gửi đến %@ cho đến khi hết hạn. Trong bao lâu?"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "无法验证其邮件服务器的身份，因此活动的 URnetwork 边缘服务器可能读到你发送过去的内容。在到期之前，此设备发送到 %@ 的所有邮件都适用。要允许多久？"
+          }
+        },
+        "zh-HK" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "無法驗證其郵件伺服器的身分，因此活動中的 URnetwork 邊緣伺服器可能讀到你傳送過去的內容。在到期之前，此裝置傳送到 %@ 的所有郵件都適用。要允許多久？"
+          }
+        }
+      }
+    },
+    "burner_allow_domain_write" : {
+      "comment" : "What became of an email the person sent from the Burner tab, in the five-tab app. Burner, a product name, is the app's private email and password manager. The placeholder {domain} is the part of an email address after the @, such as example.com. Once the person allowed that domain, a button in place of “Allow sending to {domain}”: it opens the same email again, to the people at that domain only, for the person to look at and send.",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "الكتابة إلى %@ مجددًا"
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Napsat na %@ znovu"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Noch einmal an %@ schreiben"
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Νέα σύνταξη προς %@"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Write to %@ again"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Volver a escribir a %@"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Volver a escribir a %@"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Volver a escribir a %@"
+          }
+        },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "نوشتن دوباره به %@"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Écrire de nouveau à %@"
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "לכתוב שוב אל %@"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ को फिर से लिखें"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tulis lagi ke %@"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Scrivi di nuovo a %@"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ にもう一度書く"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@(으)로 다시 쓰기"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Opnieuw schrijven naar %@"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Napisz ponownie do %@"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Escrever novamente para %@"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Escrever novamente para %@"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Escrever novamente para %@"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Написать на %@ ещё раз"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Skriv till %@ igen"
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "เขียนถึง %@ อีกครั้ง"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ adresine yeniden yaz"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Написати на %@ ще раз"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Viết lại cho %@"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "再次写信到 %@"
+          }
+        },
+        "zh-HK" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "再次寫信到 %@"
+          }
+        }
+      }
+    },
+    "burner_allowed_domains" : {
+      "comment" : "Burner's settings (B21 in DESIGN-UI.md), in the five-tab app. Burner, a product name, is the app's private email and password manager. The title of a list: the parts of email addresses after the @, such as example.com, that the person lets this device send mail to although their mail servers can’t prove who they are.",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "النطاقات المسموح بها"
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Povolené domény"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zugelassene Domains"
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Επιτρεπόμενοι τομείς"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Allowed domains"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dominios permitidos"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dominios permitidos"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dominios permitidos"
+          }
+        },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "دامنه‌های مجاز"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Domaines autorisés"
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "דומיינים מורשים"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "अनुमत डोमेन"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Domain yang diizinkan"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Domini consentiti"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "許可したドメイン"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "허용한 도메인"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Toegestane domeinen"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dozwolone domeny"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Domínios permitidos"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Domínios permitidos"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Domínios permitidos"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Разрешённые домены"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tillåtna domäner"
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "โดเมนที่อนุญาต"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "İzin verilen alan adları"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Дозволені домени"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tên miền được phép"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "允许的域名"
+          }
+        },
+        "zh-HK" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "允許的網域"
+          }
+        }
+      }
+    },
+    "burner_allowed_domains_note" : {
+      "comment" : "Burner's settings (B21 in DESIGN-UI.md), in the five-tab app. Burner, a product name, is the app's private email and password manager. The line under the title “Allowed domains”. The list is this device’s alone; another device of the person has its own.",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "يرسل هذا الجهاز البريد إلى هذه النطاقات مع أنه لا يمكن التحقق من هوية خوادم بريدها."
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Toto zařízení na tyto domény posílá poštu, i když jejich poštovní servery nelze ověřit."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dieses Gerät sendet E-Mails an diese Domains, obwohl sich ihre Mailserver nicht authentifizieren lassen."
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Αυτή η συσκευή στέλνει αλληλογραφία σε αυτούς τους τομείς, παρόλο που οι διακομιστές αλληλογραφίας τους δεν μπορούν να πιστοποιηθούν."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This device sends mail to these domains although their mail servers can’t be authenticated."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Este dispositivo envía correo a estos dominios aunque sus servidores de correo no se pueden autenticar."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Este dispositivo envía correo a estos dominios aunque sus servidores de correo no se pueden autenticar."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Este dispositivo envía correo a estos dominios aunque sus servidores de correo no se pueden autenticar."
+          }
+        },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "این دستگاه به این دامنه‌ها ایمیل می‌فرستد، هرچند هویت سرورهای ایمیلشان قابل تأیید نیست."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cet appareil envoie du courrier à ces domaines bien que leurs serveurs de messagerie ne puissent pas être authentifiés."
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "המכשיר הזה שולח דואר לדומיינים האלה אף שאי אפשר לאמת את שרתי הדואר שלהם."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "यह डिवाइस इन डोमेन को मेल भेजता है, हालाँकि उनके मेल सर्वर की पहचान जाँची नहीं जा सकती।"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Perangkat ini mengirim email ke domain-domain ini meskipun server emailnya tidak dapat diautentikasi."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Questo dispositivo invia posta a questi domini anche se i loro server di posta non possono essere autenticati."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "このデバイスは、メールサーバーを認証できなくてもこれらのドメインにメールを送信します。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이 기기는 메일 서버를 인증할 수 없어도 이 도메인으로 메일을 보냅니다."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dit apparaat stuurt mail naar deze domeinen, ook al zijn hun mailservers niet te verifiëren."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "To urządzenie wysyła pocztę do tych domen, chociaż ich serwerów pocztowych nie można uwierzytelnić."
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Este dispositivo envia correio para estes domínios, embora os servidores de correio deles não possam ser autenticados."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Este dispositivo envia e-mails para estes domínios, embora os servidores de e-mail deles não possam ser autenticados."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Este dispositivo envia correio para estes domínios, embora os servidores de correio deles não possam ser autenticados."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Это устройство отправляет почту на эти домены, хотя подлинность их почтовых серверов нельзя проверить."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Den här enheten skickar e-post till de här domänerna trots att deras e-postservrar inte kan autentiseras."
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "อุปกรณ์นี้ส่งอีเมลถึงโดเมนเหล่านี้แม้ยืนยันตัวตนเซิร์ฟเวอร์อีเมลไม่ได้"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bu cihaz, posta sunucuları doğrulanamasa da bu alan adlarına e-posta gönderir."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Цей пристрій надсилає пошту на ці домени, хоча справжність їхніх поштових серверів не можна перевірити."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Thiết bị này gửi thư đến các tên miền này dù không xác thực được máy chủ thư của họ."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "尽管无法验证这些域名的邮件服务器的身份，此设备仍会向它们发送邮件。"
+          }
+        },
+        "zh-HK" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "儘管無法驗證這些網域的郵件伺服器的身分，此裝置仍會向它們傳送郵件。"
+          }
+        }
+      }
+    },
+    "burner_allowed_end" : {
+      "comment" : "Burner's settings (B21 in DESIGN-UI.md), in the five-tab app. Burner, a product name, is the app's private email and password manager. The button beside a domain in the list “Allowed domains”: from now on this device sends no more mail there unless its mail server can prove who it is.",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "إنهاء السماح"
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Už nepovolovat"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nicht mehr zulassen"
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Να μην επιτρέπεται πλέον"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stop allowing"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dejar de permitir"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dejar de permitir"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dejar de permitir"
+          }
+        },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "پایان اجازه"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ne plus autoriser"
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "להפסיק לאפשר"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "अनुमति बंद करें"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Berhenti mengizinkan"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Non consentire più"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "許可を終了"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "허용 끝내기"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Niet meer toestaan"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Przestań zezwalać"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deixar de permitir"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deixar de permitir"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deixar de permitir"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Больше не разрешать"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sluta tillåta"
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "เลิกอนุญาต"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "İzni bitir"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Більше не дозволяти"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ngừng cho phép"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "停止允许"
+          }
+        },
+        "zh-HK" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "停止允許"
+          }
+        }
+      }
+    },
+    "burner_allowed_full" : {
+      "comment" : "Burner's settings (B21 in DESIGN-UI.md), in the five-tab app. Burner, a product name, is the app's private email and password manager. Shown after the person tried to allow one more domain than the list “Allowed domains” holds.",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "لا يتسع هذا الجهاز لنطاقات مسموح بها أكثر. أنهِ السماح بأحدها أولًا."
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Víc povolených domén se do tohoto zařízení nevejde. Nejdřív některou přestaňte povolovat."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mehr zugelassene Domains passen nicht auf dieses Gerät. Lass zuerst eine nicht mehr zu."
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Αυτή η συσκευή δεν χωρά άλλους επιτρεπόμενους τομείς. Σταματήστε πρώτα να επιτρέπετε έναν."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This device can’t hold more allowed domains. Stop allowing one first."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "En este dispositivo no caben más dominios permitidos. Primero deja de permitir uno."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "En este dispositivo no caben más dominios permitidos. Primero deja de permitir uno."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "En este dispositivo no caben más dominios permitidos. Primero deja de permitir uno."
+          }
+        },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "این دستگاه جای دامنهٔ مجاز بیشتری ندارد. نخست اجازهٔ یکی را پایان دهید."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cet appareil ne peut pas garder plus de domaines autorisés. Cessez d’abord d’en autoriser un."
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "אין במכשיר הזה מקום לעוד דומיינים מורשים. קודם צריך להפסיק לאפשר אחד מהם."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "इस डिवाइस में और अनुमत डोमेन नहीं आ सकते। पहले किसी एक की अनुमति बंद करें।"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Perangkat ini tidak dapat menampung domain yang diizinkan lagi. Berhentilah mengizinkan salah satunya dahulu."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Questo dispositivo non può contenere altri domini consentiti. Prima revocane uno."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "このデバイスにはこれ以上許可したドメインを追加できません。先にどれか 1 つの許可を終了してください。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이 기기에는 허용한 도메인을 더 추가할 수 없습니다. 먼저 하나의 허용을 끝내세요."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Er passen niet meer toegestane domeinen op dit apparaat. Sta er eerst een niet meer toe."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Na tym urządzeniu nie zmieści się więcej dozwolonych domen. Najpierw przestań zezwalać na jedną z nich."
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Este dispositivo não comporta mais domínios permitidos. Primeiro deixe de permitir um."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Este dispositivo não comporta mais domínios permitidos. Primeiro deixe de permitir um."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Este dispositivo não comporta mais domínios permitidos. Primeiro deixe de permitir um."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "На этом устройстве больше нет места для разрешённых доменов. Сначала отмените разрешение для одного из них."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Den här enheten rymmer inte fler tillåtna domäner. Sluta tillåta en först."
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "อุปกรณ์นี้เก็บโดเมนที่อนุญาตเพิ่มไม่ได้แล้ว เลิกอนุญาตโดเมนหนึ่งก่อน"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bu cihaza daha fazla izin verilen alan adı sığmıyor. Önce birinin iznini bitirin."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "На цьому пристрої більше немає місця для дозволених доменів. Спершу скасуйте дозвіл для одного з них."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Thiết bị này không chứa thêm được tên miền được phép. Hãy ngừng cho phép một tên miền trước."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "此设备无法再保存更多允许的域名。请先停止允许其中一个。"
+          }
+        },
+        "zh-HK" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "此裝置無法再儲存更多允許的網域。請先停止允許其中一個。"
+          }
+        }
+      }
+    },
+    "burner_allowed_no_end" : {
+      "comment" : "Burner's settings (B21 in DESIGN-UI.md), in the five-tab app. Burner, a product name, is the app's private email and password manager. Under a domain in the list “Allowed domains” that was allowed without an end, which only the command line offers: it stays allowed until the person ends it.",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "مسموح به إلى أن تنهيه"
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Povoleno, dokud to neukončíte"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zugelassen, bis du es beendest"
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Επιτρέπεται μέχρι να το τερματίσετε"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Allowed until you end it"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Permitido hasta que lo termines"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Permitido hasta que lo termines"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Permitido hasta que lo termines"
+          }
+        },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "مجاز تا وقتی پایانش دهید"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Autorisé jusqu’à ce que vous y mettiez fin"
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "מותר עד לביטול שלך"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "जब तक आप बंद न करें, अनुमति है"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Diizinkan sampai Anda mengakhirinya"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Consentito finché non lo revochi"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "終了するまで許可"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "직접 끝낼 때까지 허용"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Toegestaan tot jij het beëindigt"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dozwolone, dopóki tego nie zakończysz"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Permitido até o terminar"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Permitido até você encerrar"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Permitido até o terminar"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Разрешено, пока вы не отмените"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tillåten tills du avslutar det"
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "อนุญาตจนกว่าคุณจะยกเลิก"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Siz bitirene kadar izinli"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Дозволено, доки ви не скасуєте"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Được phép cho đến khi bạn kết thúc"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "允许，直到你结束为止"
+          }
+        },
+        "zh-HK" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "允許，直到你結束為止"
+          }
+        }
+      }
+    },
+    "burner_allowed_until" : {
+      "comment" : "Burner's settings (B21 in DESIGN-UI.md), in the five-tab app. Burner, a product name, is the app's private email and password manager. Under a domain in the list “Allowed domains”: the day and time at which this device stops sending mail to it by itself.",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "مسموح به حتى %@"
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Povoleno do %@"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zugelassen bis %@"
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Επιτρέπεται έως %@"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Allowed until %@"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Permitido hasta el %@"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Permitido hasta el %@"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Permitido hasta el %@"
+          }
+        },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "مجاز تا %@"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Autorisé jusqu’au %@"
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "מותר עד %@"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ तक अनुमति है"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Diizinkan hingga %@"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Consentito fino al %@"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@まで許可"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@까지 허용"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Toegestaan tot %@"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dozwolone do %@"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Permitido até %@"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Permitido até %@"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Permitido até %@"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Разрешено до %@"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tillåten till %@"
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "อนุญาตถึง %@"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "İzin bitişi: %@"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Дозволено до %@"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Được phép đến %@"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "允许至 %@"
+          }
+        },
+        "zh-HK" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "允許至 %@"
+          }
+        }
+      }
+    },
     "burner_approval_creates" : {
       "comment" : "Burner address form. The requested personal email address will be created once it is approved. Only shown on devices supporting automatic completion.",
       "localizations" : {
@@ -277561,6 +279172,364 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "應用程式鎖定期間，郵件會暫停。"
+          }
+        }
+      }
+    },
+    "burner_mail_receive_here" : {
+      "comment" : "Burner's settings (B21 in DESIGN-UI.md), in the five-tab app. Burner, a product name, is the app's private email and password manager. Mail is on for the network, and the device that receives it is away and may be gone for good. The button that makes this device the one that receives. A question with the same words as its title stands behind it.",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "استقبال البريد هنا"
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Přijímat poštu zde"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "E-Mails hier empfangen"
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Λήψη αλληλογραφίας εδώ"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Receive mail here"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Recibir el correo aquí"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Recibir el correo aquí"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Recibir el correo aquí"
+          }
+        },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "دریافت ایمیل در اینجا"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Recevoir les e-mails ici"
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "קבלת דואר כאן"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "मेल यहाँ पाएँ"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Terima email di sini"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ricevi la posta qui"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ここでメールを受信"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "여기서 메일 받기"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "E-mail hier ontvangen"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Odbieraj pocztę tutaj"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Receber e-mail aqui"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Receber e-mail aqui"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Receber e-mail aqui"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Получать почту здесь"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ta emot e-post här"
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "รับอีเมลที่นี่"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "E-postayı burada al"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Отримувати пошту тут"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nhận thư tại đây"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在此接收邮件"
+          }
+        },
+        "zh-HK" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在此接收郵件"
+          }
+        }
+      }
+    },
+    "burner_mail_receive_here_ask" : {
+      "comment" : "Burner's settings (B21 in DESIGN-UI.md), in the five-tab app. Burner, a product name, is the app's private email and password manager. The question behind “Receive mail here”: another device of the network receives the mail and can’t be reached. Only the person can know whether it is gone for good. What it held stays on it: its mail and its addresses don’t move to this device.",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "جهاز آخر في شبكتك يستقبل بريدك، ولا يمكن الوصول إليه. إذا فقدته نهائيًا، فيمكن لهذا الجهاز أن يستقبل البريد من الآن فصاعدًا. لن ينتقل البريد والعناوين الموجودة على الجهاز القديم إلى هنا."
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vaši poštu přijímá jiné zařízení ve vaší síti a je nedostupné. Pokud o něj nadobro přijdete, může ji odteď přijímat toto zařízení. Pošta a adresy na starém zařízení se sem nepřenesou."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ein anderes Gerät in deinem Netzwerk empfängt deine E-Mails und ist nicht erreichbar. Wenn es endgültig weg ist, kann ab jetzt dieses Gerät empfangen. Die E-Mails und Adressen auf dem alten Gerät kommen nicht mit."
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Μια άλλη συσκευή στο δίκτυό σας λαμβάνει την αλληλογραφία σας και δεν είναι προσβάσιμη. Αν έχει χαθεί οριστικά, από εδώ και πέρα μπορεί να τη λαμβάνει αυτή η συσκευή. Η αλληλογραφία και οι διευθύνσεις της παλιάς συσκευής δεν μεταφέρονται."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Another device in your network receives your mail, and it can’t be reached. If it’s gone for good, this device can receive from now on. The mail and addresses on the old device don’t come along."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Otro dispositivo de tu red recibe tu correo y no está accesible. Si lo has perdido para siempre, este dispositivo puede recibirlo a partir de ahora. El correo y las direcciones del dispositivo antiguo no se trasladan."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Otro dispositivo de tu red recibe tu correo y no está accesible. Si lo perdiste para siempre, este dispositivo puede recibirlo a partir de ahora. El correo y las direcciones del dispositivo anterior no se trasladan."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Otro dispositivo de tu red recibe tu correo y no está accesible. Si lo perdiste para siempre, este dispositivo puede recibirlo a partir de ahora. El correo y las direcciones del dispositivo anterior no se trasladan."
+          }
+        },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "دستگاه دیگری در شبکه شما ایمیل‌هایتان را دریافت می‌کند و در دسترس نیست. اگر برای همیشه از دست رفته، این دستگاه می‌تواند از این پس دریافت کند. ایمیل‌ها و نشانی‌های دستگاه قدیمی به اینجا منتقل نمی‌شوند."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un autre appareil de votre réseau reçoit votre courrier et n’est pas joignable. S’il est définitivement perdu, cet appareil peut le recevoir désormais. Le courrier et les adresses de l’ancien appareil ne suivent pas."
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "מכשיר אחר ברשת שלך מקבל את הדואר שלך, ואי אפשר להגיע אליו. אם הוא אבד לתמיד, המכשיר הזה יכול לקבל את הדואר מעכשיו. הדואר והכתובות שבמכשיר הישן לא עוברים לכאן."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "आपके नेटवर्क का दूसरा डिवाइस आपका मेल पाता है और उस तक पहुँचा नहीं जा सकता। अगर वह हमेशा के लिए चला गया है, तो अब से यह डिवाइस मेल पा सकता है। पुराने डिवाइस का मेल और पते साथ नहीं आएँगे।"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Perangkat lain di jaringan Anda menerima email Anda dan tidak dapat dijangkau. Jika perangkat itu hilang selamanya, perangkat ini dapat menerima mulai sekarang. Email dan alamat di perangkat lama tidak ikut pindah."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un altro dispositivo della tua rete riceve la tua posta e non è raggiungibile. Se è perso per sempre, d’ora in poi può riceverla questo dispositivo. La posta e gli indirizzi del vecchio dispositivo non vengono trasferiti."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ネットワーク内の別のデバイスがメールを受信していますが、接続できません。そのデバイスがもう戻らない場合は、今後このデバイスで受信できます。古いデバイスにあるメールとアドレスは引き継がれません。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "네트워크의 다른 기기가 메일을 받고 있으며, 그 기기에 연결할 수 없습니다. 그 기기를 다시 쓸 수 없다면 이제부터 이 기기가 메일을 받을 수 있습니다. 이전 기기에 있는 메일과 주소는 옮겨지지 않습니다."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Een ander apparaat in je netwerk ontvangt je mail en is niet bereikbaar. Als het voorgoed weg is, kan dit apparaat voortaan ontvangen. De mail en adressen op het oude apparaat komen niet mee."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Twoją pocztę odbiera inne urządzenie w Twojej sieci i jest nieosiągalne. Jeśli przepadło na dobre, od teraz może ją odbierać to urządzenie. Poczta i adresy ze starego urządzenia nie zostaną przeniesione."
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Outro dispositivo da sua rede recebe o seu correio e não está acessível. Se o perdeu de vez, este dispositivo pode passar a recebê-lo a partir de agora. O correio e os endereços do dispositivo antigo não são transferidos."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Outro dispositivo da sua rede recebe seus e-mails e não está acessível. Se você o perdeu de vez, este dispositivo pode recebê-los a partir de agora. Os e-mails e endereços do dispositivo antigo não são transferidos."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Outro dispositivo da sua rede recebe o seu correio e não está acessível. Se o perdeu de vez, este dispositivo pode passar a recebê-lo a partir de agora. O correio e os endereços do dispositivo antigo não são transferidos."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Вашу почту принимает другое устройство в вашей сети, и оно недоступно. Если оно утрачено навсегда, теперь её может принимать это устройство. Почта и адреса на старом устройстве сюда не перейдут."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "En annan enhet i ditt nätverk tar emot din e-post och går inte att nå. Om den är borta för gott kan den här enheten ta emot från och med nu. E-posten och adresserna på den gamla enheten följer inte med."
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "อุปกรณ์อื่นในเครือข่ายของคุณเป็นเครื่องที่รับอีเมลของคุณ และติดต่อเครื่องนั้นไม่ได้ หากเครื่องนั้นหายไปถาวร อุปกรณ์นี้รับอีเมลแทนได้ตั้งแต่นี้ไป อีเมลและที่อยู่ในอุปกรณ์เก่าจะไม่ย้ายมาด้วย"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "E-postalarınızı ağınızdaki başka bir cihaz alıyor ve ona ulaşılamıyor. O cihaz tamamen elden çıktıysa bundan sonra bu cihaz alabilir. Eski cihazdaki e-postalar ve adresler buraya taşınmaz."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Вашу пошту приймає інший пристрій у вашій мережі, і він недоступний. Якщо його втрачено назавжди, відтепер її може приймати цей пристрій. Пошта й адреси на старому пристрої сюди не перейдуть."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Một thiết bị khác trong mạng của bạn nhận thư của bạn và hiện không liên lạc được. Nếu thiết bị đó mất hẳn, từ giờ thiết bị này có thể nhận thư. Thư và địa chỉ trên thiết bị cũ sẽ không được chuyển sang."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你的邮件由网络中的另一台设备接收，而它无法连接。如果它再也找不回来了，今后可以由此设备接收。旧设备上的邮件和地址不会转移过来。"
+          }
+        },
+        "zh-HK" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你的郵件由網絡中的另一部裝置接收，而它無法連線。如果它再也找不回來，今後可以由此裝置接收。舊裝置上的郵件和地址不會轉移過來。"
           }
         }
       }
@@ -355811,6 +357780,364 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "為進行中的工作預留"
+          }
+        }
+      }
+    },
+    "compute_hold" : {
+      "comment" : "The Bot tab's cloud computers (enclaves) and compute balance (T7 in DESIGN-UI.md), in the five-tab app. An operator of URnetwork stopped the network's use of paid compute, because of a suspected misuse or a complaint, say. The app never says or guesses why. On the card of each cloud computer that was stopped so, and over a session that ran on one, with the button “Contact support” in place of “Start”.",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "الحوسبة متوقفة مؤقتًا لهذه الشبكة. تم إيقاف حواسيبك السحابية، وما تمت مزامنته لا يزال موجودًا. تواصل مع الدعم."
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Výpočty jsou pro tuto síť pozastaveny. Vaše cloudové počítače byly zastaveny a vše, co se synchronizovalo, je stále na místě. Kontaktujte podporu."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Compute ist für dieses Netzwerk pausiert. Deine Cloud-Computer wurden gestoppt, und alles Synchronisierte ist noch da. Kontaktiere den Support."
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Η υπολογιστική ισχύς έχει διακοπεί προσωρινά για αυτό το δίκτυο. Οι υπολογιστές σας στο cloud σταμάτησαν και ό,τι συγχρονίστηκε υπάρχει ακόμη. Επικοινωνήστε με την υποστήριξη."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Compute is paused for this network. Your cloud computers were stopped, and what was synced is still there. Contact support."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El cómputo está en pausa para esta red. Tus ordenadores en la nube se han detenido y lo que se sincronizó sigue ahí. Contacta con soporte."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El cómputo está en pausa para esta red. Tus computadoras en la nube se detuvieron y lo que se sincronizó sigue ahí. Contacta a soporte."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El cómputo está en pausa para esta red. Tus computadoras en la nube se detuvieron y lo que se sincronizó sigue ahí. Contacta a soporte."
+          }
+        },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "محاسبات برای این شبکه موقتاً متوقف است. رایانه‌های ابری شما متوقف شدند و آنچه همگام شده همچنان موجود است. با پشتیبانی تماس بگیرید."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le calcul est suspendu pour ce réseau. Vos ordinateurs cloud ont été arrêtés, et ce qui a été synchronisé est toujours là. Contactez l’assistance."
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "המחשוב מושהה ברשת הזו. מחשבי הענן שלך נעצרו, ומה שסונכרן עדיין קיים. צרו קשר עם התמיכה."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "इस नेटवर्क के लिए कंप्यूट रुका हुआ है। आपके क्लाउड कंप्यूटर रोक दिए गए, और जो सिंक हुआ था वह अब भी मौजूद है। सहायता से संपर्क करें।"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Komputasi dijeda untuk jaringan ini. Komputer cloud Anda dihentikan, dan yang sudah disinkronkan masih ada. Hubungi dukungan."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Il calcolo è in pausa per questa rete. I tuoi computer nel cloud sono stati fermati e ciò che era sincronizzato c’è ancora. Contatta l’assistenza."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "このネットワークのコンピュートは一時停止中です。クラウドコンピューターは停止されましたが、同期済みのデータは残っています。サポートにお問い合わせください。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이 네트워크의 컴퓨팅이 일시 중지되었습니다. 클라우드 컴퓨터는 중지되었으며, 동기화된 내용은 그대로 있습니다. 고객 지원에 문의하세요."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Compute is gepauzeerd voor dit netwerk. Je cloudcomputers zijn gestopt, en wat gesynchroniseerd was, is er nog. Neem contact op met support."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Obliczenia są wstrzymane dla tej sieci. Twoje komputery w chmurze zostały zatrzymane, a to, co zsynchronizowano, nadal istnieje. Skontaktuj się z pomocą techniczną."
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A computação está em pausa para esta rede. Os seus computadores na nuvem foram parados e o que foi sincronizado continua lá. Contacte o suporte."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A computação está pausada para esta rede. Seus computadores na nuvem foram parados, e o que foi sincronizado continua lá. Entre em contato com o suporte."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A computação está em pausa para esta rede. Os seus computadores na nuvem foram parados e o que foi sincronizado continua lá. Contacte o suporte."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Вычисления для этой сети приостановлены. Ваши облачные компьютеры остановлены, а всё, что было синхронизировано, сохранилось. Свяжитесь с поддержкой."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Beräkning är pausad för det här nätverket. Dina molndatorer stoppades, och det som synkats finns kvar. Kontakta supporten."
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "การประมวลผลหยุดพักชั่วคราวสำหรับเครือข่ายนี้ คอมพิวเตอร์คลาวด์ของคุณถูกหยุดแล้ว และสิ่งที่ซิงค์ไว้ยังอยู่ ติดต่อฝ่ายสนับสนุน"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hesaplama bu ağ için duraklatıldı. Bulut bilgisayarlarınız durduruldu ve eşitlenen her şey hâlâ duruyor. Destek ekibine ulaşın."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Обчислення для цієї мережі призупинено. Ваші хмарні комп’ютери зупинено, а все синхронізоване збереглося. Зверніться до служби підтримки."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Điện toán đang tạm dừng với mạng này. Các máy tính đám mây của bạn đã bị dừng, và những gì đã đồng bộ vẫn còn. Hãy liên hệ bộ phận hỗ trợ."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "此网络的计算已暂停。你的云端计算机已停止，已同步的内容仍然保留。请联系支持。"
+          }
+        },
+        "zh-HK" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "此網絡的運算已暫停。你的雲端電腦已停止，已同步的內容仍然保留。請聯絡支援。"
+          }
+        }
+      }
+    },
+    "compute_hold_refused" : {
+      "comment" : "The Bot tab's cloud computers (enclaves) and compute balance (T7 in DESIGN-UI.md), in the five-tab app. An operator of URnetwork stopped the network's use of paid compute, because of a suspected misuse or a complaint, say. The app never says or guesses why. After the person tried to start a new cloud computer, or to use a paid model or web search: it was refused.",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "الحوسبة متوقفة مؤقتًا لهذه الشبكة. تواصل مع الدعم."
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Výpočty jsou pro tuto síť pozastaveny. Kontaktujte podporu."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Compute ist für dieses Netzwerk pausiert. Kontaktiere den Support."
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Η υπολογιστική ισχύς έχει διακοπεί προσωρινά για αυτό το δίκτυο. Επικοινωνήστε με την υποστήριξη."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Compute is paused for this network. Contact support."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El cómputo está en pausa para esta red. Contacta con soporte."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El cómputo está en pausa para esta red. Contacta a soporte."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El cómputo está en pausa para esta red. Contacta a soporte."
+          }
+        },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "محاسبات برای این شبکه موقتاً متوقف است. با پشتیبانی تماس بگیرید."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le calcul est suspendu pour ce réseau. Contactez l’assistance."
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "המחשוב מושהה ברשת הזו. צרו קשר עם התמיכה."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "इस नेटवर्क के लिए कंप्यूट रुका हुआ है। सहायता से संपर्क करें।"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Komputasi dijeda untuk jaringan ini. Hubungi dukungan."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Il calcolo è in pausa per questa rete. Contatta l’assistenza."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "このネットワークのコンピュートは一時停止中です。サポートにお問い合わせください。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이 네트워크의 컴퓨팅이 일시 중지되었습니다. 고객 지원에 문의하세요."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Compute is gepauzeerd voor dit netwerk. Neem contact op met support."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Obliczenia są wstrzymane dla tej sieci. Skontaktuj się z pomocą techniczną."
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A computação está em pausa para esta rede. Contacte o suporte."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A computação está pausada para esta rede. Entre em contato com o suporte."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A computação está em pausa para esta rede. Contacte o suporte."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Вычисления для этой сети приостановлены. Свяжитесь с поддержкой."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Beräkning är pausad för det här nätverket. Kontakta supporten."
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "การประมวลผลหยุดพักชั่วคราวสำหรับเครือข่ายนี้ ติดต่อฝ่ายสนับสนุน"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hesaplama bu ağ için duraklatıldı. Destek ekibine ulaşın."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Обчислення для цієї мережі призупинено. Зверніться до служби підтримки."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Điện toán đang tạm dừng với mạng này. Hãy liên hệ bộ phận hỗ trợ."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "此网络的计算已暂停。请联系支持。"
+          }
+        },
+        "zh-HK" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "此網絡的運算已暫停。請聯絡支援。"
           }
         }
       }

@@ -86,6 +86,8 @@ struct AdvancedSummaryChipView: View {
             return Text("\(count) regions excluded")
         case .fixedIpBackup:
             return Text("Fixed IP backup")
+        case .postQuantumOff:
+            return Text("Post-quantum off")
         }
     }
 }

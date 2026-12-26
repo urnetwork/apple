@@ -257,7 +257,7 @@ enum TunnelReengageReminders {
             )
         case SdkReengageHighlightPostQuantum:
             return NSString.localizedUserNotificationString(
-                forKey: "Post Quantum Encryption is ready to use. Turn it on in the connection options on the Connect screen.",
+                forKey: "Post Quantum Encryption is on by default. Find it under Advanced in the connection options on the Connect screen.",
                 arguments: nil
             )
         default:

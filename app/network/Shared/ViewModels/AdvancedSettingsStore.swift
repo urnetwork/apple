@@ -47,6 +47,7 @@ enum AdvancedSummaryChip: Hashable {
     case carrier(name: String)
     case excludedLocations(count: Int)
     case fixedIpBackup
+    case postQuantumOff
 }
 
 /// One carrier of the panel's Carrier list (AdvancedCarrier).
@@ -108,6 +109,9 @@ struct AdvancedPanel {
     // whether the backup row picks, and why not: an AdvancedRowReason* value
     let fixedIpBackupEnabled: Bool
     let fixedIpBackupReason: String
+    // and whether its row shows
+    let postQuantumEncryption: Bool
+    let postQuantumEncryptionAvailable: Bool
     // an ExitFilterStatus* value
     let exitFilterStatus: String
     let speedConnected: Bool
@@ -280,6 +284,10 @@ final class AdvancedSettingsStore: ObservableObject {
         controller?.setFixedIpBackup(location)
     }
 
+    func setPostQuantumEncryption(_ postQuantumEncryption: Bool) {
+        controller?.setPostQuantumEncryption(postQuantumEncryption)
+    }
+
     func resetToDefaults() {
         controller?.resetToDefaults()
     }
@@ -369,6 +377,8 @@ final class AdvancedSettingsStore: ObservableObject {
             fixedIpBackup: snapshot.fixedIpBackup,
             fixedIpBackupEnabled: snapshot.fixedIpBackupEnabled,
             fixedIpBackupReason: snapshot.fixedIpBackupReason,
+            postQuantumEncryption: snapshot.postQuantumEncryption,
+            postQuantumEncryptionAvailable: snapshot.postQuantumEncryptionAvailable,
             exitFilterStatus: snapshot.exitFilterStatus,
             speedConnected: snapshot.speedConnected,
             speedRunning: snapshot.speedRunning,
@@ -402,6 +412,8 @@ final class AdvancedSettingsStore: ObservableObject {
                 chips.append(.excludedLocations(count: item.count))
             case SdkAdvancedSummaryKindFixedIpBackup:
                 chips.append(.fixedIpBackup)
+            case SdkAdvancedSummaryKindPostQuantumOff:
+                chips.append(.postQuantumOff)
             default:
                 break
             }

@@ -84,9 +84,7 @@ private struct CategoryPage: View {
 
     /// What the last Pause, Resume or Burn came to.
     private var said: String? {
-        screen?.task.words(unknown: sidecarText("burner_category_write_unknown")) { _ in
-            sidecarText("burner_unavailable")
-        }
+        screen?.task.words(unknown: sidecarText("burner_category_write_unknown"), refused: burnerRefusal)
     }
 
     private var menu: [KitAction] {
@@ -155,9 +153,9 @@ private struct CategoryPage: View {
     /// What the last Put back came to, where the list doesn't say it: it wasn't
     /// done, or the login is back among the archived ones and gets no mail.
     private func returned(_ screen: CategoryScreen) -> String? {
-        let said = screen.trashTask.words(unknown: sidecarText("burner_category_write_unknown")) { _ in
-            sidecarText("burner_unavailable")
-        }
+        let said = screen.trashTask.words(
+            unknown: sidecarText("burner_category_write_unknown"), refused: burnerRefusal
+        )
         if let said {
             return said
         }
@@ -405,7 +403,7 @@ enum CategoryWords {
         case SdkSidecarMailErrorNotConsented:
             return sidecarText("burner_logins_not_consented")
         default:
-            return sidecarText("burner_unavailable")
+            return burnerRefusal(errorId)
         }
     }
 }

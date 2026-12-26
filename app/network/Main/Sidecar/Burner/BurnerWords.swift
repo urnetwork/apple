@@ -91,6 +91,13 @@ struct BurnerTask: Equatable {
     }
 }
 
+/// Why a change to mail wasn't done, where the page has nothing nearer to say.
+/// One that was refused isn't mail that can't be reached, and nobody is named:
+/// the id doesn't tell who refused it.
+func burnerRefusal(_ errorId: String) -> String {
+    errorId == "MAIL_REFUSED" ? sidecarText("storage_act_refused") : sidecarText("burner_unavailable")
+}
+
 /// When a thing was: "9 min. ago", as the shipped app says it.
 func burnerAgo(_ date: Date) -> String {
     date.formatted(.relative(presentation: .named, unitsStyle: .abbreviated))

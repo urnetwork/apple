@@ -238,9 +238,9 @@ private struct CategoryAddressSheet: View {
                     isFullWidth: true
                 )
             } else {
-                BurnerSaid(words: rotation.task.words(unknown: sidecarText("burner_category_write_unknown")) { _ in
-                    sidecarText("burner_unavailable")
-                }) {
+                BurnerSaid(words: rotation.task.words(
+                    unknown: sidecarText("burner_category_write_unknown"), refused: burnerRefusal
+                )) {
                     KitButtonPair(
                         secondary: KitAction(label: String(localized: "Cancel"), run: onClose),
                         primary: KitAction(

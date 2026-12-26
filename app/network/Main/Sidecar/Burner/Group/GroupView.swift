@@ -77,9 +77,7 @@ private struct GroupPage: View {
     }
 
     private var said: String? {
-        screen?.task.words(unknown: sidecarText("burner_group_write_unknown")) { _ in
-            sidecarText("burner_unavailable")
-        }
+        screen?.task.words(unknown: sidecarText("burner_group_write_unknown"), refused: burnerRefusal)
     }
 
     private var menu: [KitAction] {

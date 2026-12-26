@@ -118,6 +118,6 @@ enum SenderWords {
 
     /// What the last thing asked for came to.
     static func task(_ task: BurnerTask) -> String? {
-        task.words(unknown: sidecarText("burner_group_write_unknown")) { _ in sidecarText("burner_unavailable") }
+        task.words(unknown: sidecarText("burner_group_write_unknown"), refused: burnerRefusal)
     }
 }

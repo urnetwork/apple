@@ -141,7 +141,7 @@ private struct NewCategoryPage: View {
     private func foot(_ screen: NewCategoryScreen) -> some View {
         BurnerSaid(words: screen.task.words(unknown: sidecarText("burner_category_write_unknown")) { errorId in
             errorId == SdkSidecarMailErrorNotConsented
-                ? sidecarText("burner_logins_not_consented") : sidecarText("burner_unavailable")
+                ? sidecarText("burner_logins_not_consented") : burnerRefusal(errorId)
         }) {
             if let created = screen.created, !created.isLoginMissing {
                 KitButton(

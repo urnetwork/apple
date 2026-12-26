@@ -201,6 +201,11 @@ private struct AgentSettingsPage: View {
                             var next = screen.digest
                             next.isOn = isOn
                             controller?.setDigest(next)
+                            if isOn {
+                                // the system asks one time only. Where it shows
+                                // none, the Bot does
+                                Task { await BotProgramNotice.ask() }
+                            }
                         },
                         isWhole: true
                     )

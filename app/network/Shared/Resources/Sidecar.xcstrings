@@ -198528,6 +198528,52 @@
         }
       }
     },
+    "bot_thr_weekly_new" : {
+      "comment" : "In the weekly notice of open work, whose title is agent_prefs_digest (T72 in DESIGN-UI.md): how many items are new since the last one.",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+            "one" : {
+              "stringUnit" : {
+                "state" : "translated",
+                "value" : "%lld new"
+              }
+            },
+            "other" : {
+              "stringUnit" : {
+                "state" : "translated",
+                "value" : "%lld new"
+              }
+            }
+            }
+          }
+        }
+      }
+    },
+    "bot_thr_weekly_waiting" : {
+      "comment" : "In the weekly notice of open work, whose title is agent_prefs_digest (T72 in DESIGN-UI.md): how many items have waited for the person for more than a week.",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+            "one" : {
+              "stringUnit" : {
+                "state" : "translated",
+                "value" : "%lld waiting for over a week"
+              }
+            },
+            "other" : {
+              "stringUnit" : {
+                "state" : "translated",
+                "value" : "%lld waiting for over a week"
+              }
+            }
+            }
+          }
+        }
+      }
+    },
     "bot_thr_why" : {
       "comment" : "What the Bot left open, and finishing or dropping it (T35 to T37): the title of why something is still open.",
       "localizations" : {

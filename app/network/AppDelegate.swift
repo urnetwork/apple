@@ -46,7 +46,8 @@ final class BittensorKeyReminderTaps: ObservableObject {
 /// while the app is in front, since each fires once, at its time
 /// (TrialReminderNotice) or as the device joins (HotspotProxyJoinNotice), and
 /// that of a program that finished, which opens the program
-/// (BotProgramNotice), and of a model provider that charged past a budget
+/// (BotProgramNotice), the week's open work, which opens its list
+/// (BotLeftOpenNotice), and of a model provider that charged past a budget
 /// (ModelProviderNotice); the others don't, as before there was a delegate.
 final class AppNotificationDelegate: NSObject, UNUserNotificationCenterDelegate {
 
@@ -84,6 +85,10 @@ final class AppNotificationDelegate: NSObject, UNUserNotificationCenterDelegate 
             Task { @MainActor in
                 BotProgramTaps.shared.tapped(programId)
             }
+        } else if BotLeftOpenNotice.isOne(response.notification) {
+            Task { @MainActor in
+                BotLeftOpenTaps.shared.tapped()
+            }
         } else if let tap = ModelProviderNotice.tap(response) {
             Task { @MainActor in
                 ModelProviderTaps.shared.tapped(tap)
@@ -114,6 +119,7 @@ final class AppNotificationDelegate: NSObject, UNUserNotificationCenterDelegate 
             || DataPlanAlertNotice.isLowDataAlert(notification.request.content.userInfo)
             || Self.hotspotProxyLink(notification) != nil
             || BotProgramNotice.programId(notification) != nil
+            || BotLeftOpenNotice.isOne(notification)
             || ModelProviderNotice.providerId(notification) != nil
         completionHandler(shown ? [.banner, .list] : [])
     }

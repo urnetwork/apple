@@ -89,6 +89,8 @@ func TestOnlyTheOneSignOutEndsTheSignIn(t *testing.T) {
 			"Shared/ViewModels/DeviceManager.swift": 1,
 			// their account or Team is deleted, which they confirmed on a page of its own
 			"Shared/Extensions/DeletedNetwork.swift": 1,
+			// they left their Team, which they confirmed on a page of its own (TestATeamThatWasLeftEndsItsOwnSignInAlone)
+			"Shared/Extensions/LeftTeam.swift": 1,
 		}},
 		{"the end of one session at the server", `\.revokeSession\(`, map[string]int{"Main/Account/Sessions/SessionsStore.swift": 1}},
 		{"the sidecar's sign-out", `\.(signOut|deleteStorageAndSignOut|leaveStorageAndSignOut|signOutAndLeave)\(version\)`, map[string]int{
@@ -192,5 +194,32 @@ func TestADeletedNetworkIsErasedBeforeItsSignOut(t *testing.T) {
 	// and one that was deleted elsewhere is asked about where the app is signed out
 	if !strings.Contains(files["ContentView.swift"], "DeletedNetworkFirst { LoginNavigationView(") {
 		t.Error("the sign-in screen doesn't make way for the page of a deleted network")
+	}
+}
+
+// Who leaves a Team has lost it at the server, and is asked before that on a page that says what ends and what stays. Then
+// the sign-in it was confirmed in ends, no other one, and this device erases nothing: the Team is still there.
+func TestATeamThatWasLeftEndsItsOwnSignInAlone(t *testing.T) {
+	files := signOutWaysSources(t)
+	left := files["Shared/Extensions/LeftTeam.swift"]
+	if !strings.Contains(left, "guard signIn.isOf(id), let device = signIn.device, self.device === device else { return false } return logout()") {
+		t.Error("the sign-in that ends isn't held to the Team that was left and to the sign-in it was confirmed in")
+	}
+	for _, erases := range []string{"forgetNetwork", "eraseDeletedNetwork", "forget()", "withdraw()", "removeItem"} {
+		if strings.Contains(left, erases) {
+			t.Errorf("leaving a Team erases something here: %s", erases)
+		}
+	}
+	if calls := signOutWaysCalls(files, `\.endSignIn\(ofLeftTeam:`); len(calls) != 1 || calls["Main/Sidecar/Team/TeamLeaveSheet.swift"] != 1 {
+		t.Errorf("the sign-in of a left Team is ended by %v, want the leaving page alone", calls)
+	}
+	sheet := files["Main/Sidecar/Team/TeamLeaveSheet.swift"]
+	if !strings.Contains(sheet, "let signIn = deviceManager.deletingSignIn") ||
+		!strings.Contains(sheet, "controller?.confirm(screen) { networkId in DispatchQueue.main.async { guard deviceManager.endSignIn(ofLeftTeam: networkId, signIn) else { return }") {
+		t.Error("the sign-in ends before the server has answered that the person left")
+	}
+	// the sdk's controller says it once, after the server's yes
+	if !strings.Contains(files["Main/Sidecar/Team/TeamLeaveController.swift"], "leaving.confirm(screen.id, listener: TeamLeft(left))") {
+		t.Error("the page confirms something else than what it showed")
 	}
 }

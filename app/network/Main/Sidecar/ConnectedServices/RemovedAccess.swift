@@ -37,8 +37,10 @@ struct RemovedAccess: Identifiable, Equatable {
     var isGone = false
     /// it can be signed in to again from this device
     var canReplace = false
-    /// where the person removes URnetwork first, "" where Replace ends the old
-    /// sign-ins itself
+    /// Replace ends no old sign-in there: the person removes URnetwork at the
+    /// service first
+    var keepsOld = false
+    /// where they do, "" where that isn't known, also with `keepsOld`
     var pageUrl = ""
 
     var isConnection: Bool { kindId == SdkSidecarReplaceConnection }
@@ -71,6 +73,7 @@ struct RemovedAccess: Identifiable, Equatable {
                 isRenewed: $0.renewed,
                 isGone: $0.gone,
                 canReplace: $0.canReplace,
+                keepsOld: $0.keepsOld,
                 pageUrl: $0.pageUrl
             )
         }
@@ -137,7 +140,7 @@ enum RemovedAccessWords {
 
     /// What Replace does, or what the person does before it.
     static func replacing(_ entry: RemovedAccess) -> String {
-        sidecarText(entry.pageUrl.isEmpty ? "plans_replace_body" : "removed_access_page_first", sidecarName(entry.serviceName))
+        sidecarText(entry.keepsOld ? "removed_access_page_first" : "plans_replace_body", sidecarName(entry.serviceName))
     }
 
     static func page(_ address: String) -> URL? {

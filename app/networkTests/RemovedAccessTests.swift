@@ -66,7 +66,7 @@ struct RemovedAccessTests {
         #expect(RemovedAccessWords.lines(entry) == [
             text("removed_access_held"), .devices(sidecarText("remote_harnesses_unnamed")),
             text("other_device_gone"), text("removed_access_renewed"),
-            .text(sidecarText("plans_replace_body", "Google")),
+            .text(sidecarText("plans_replace_body", sidecarName("Google"))),
         ])
         #expect(entry.offersReplace)
         #expect(!entry.offersSetAgain)
@@ -74,14 +74,28 @@ struct RemovedAccessTests {
 
     /// A service that ends no single sign-in has the person do it first.
     @Test func whereTheServiceEndsNoneThePersonGoesThereFirst() {
-        let entry = connection { $0.pageUrl = "https://account.example/apps" }
-        let first = sidecarText("removed_access_page_first", "Google")
+        let entry = connection {
+            $0.keepsOld = true
+            $0.pageUrl = "https://account.example/apps"
+        }
+        let first = sidecarText("removed_access_page_first", sidecarName("Google"))
         #expect(RemovedAccessWords.lines(entry).last == .text(first))
         // the question before Replace says the same
         #expect(RemovedAccessWords.replacing(entry) == first)
         #expect(entry.page != nil)
         #expect(connection { $0.pageUrl = "http://account.example/apps" }.page == nil)
         #expect(connection().page == nil)
+    }
+
+    /// A person's own service can end no sign-in and name no page: nothing says
+    /// that Replace ends the old one.
+    @Test func aServiceWithoutAPageIsNotSaidToEndTheOldSignIn() {
+        let entry = connection { $0.keepsOld = true }
+        #expect(RemovedAccessWords.replacing(entry) == sidecarText("removed_access_page_first", sidecarName("Google")))
+        #expect(entry.page == nil)
+        // and a page alone is no word that it keeps it
+        let ends = connection { $0.pageUrl = "https://account.example/apps" }
+        #expect(RemovedAccessWords.replacing(ends) == sidecarText("plans_replace_body", sidecarName("Google")))
     }
 
     @Test func oneThatIsConnectedElsewhereHasNoReplaceHere() {

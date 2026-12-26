@@ -31,7 +31,7 @@ private struct RecordsPage: View {
 
     var body: some View {
         KitScreen(title: sidecarText("burner_settings")) {
-            if let said = screen.flatMap({ RecordsWords.task($0.task) }) {
+            if let said = screen.flatMap({ RecordsWords.task($0.task, others: $0.others) }) {
                 KitNote(text: said)
                     .padding(.top, KitSpace.gap(.tight))
             }
@@ -43,7 +43,11 @@ private struct RecordsPage: View {
                         isWhole: true
                     )
                     if let screen {
-                        here(screen)
+                        if screen.canReceiveHere || screen.isReceivingHere {
+                            receiveHere(screen)
+                        } else {
+                            here(screen)
+                        }
                     }
                     KitRow(
                         title: sidecarText("burner_indexer"),
@@ -70,6 +74,7 @@ private struct RecordsPage: View {
                     }
                 }
             }
+            MailAllowedSection(page: shown)
             if let screen, screen.canTurnOff || screen.isRunning(SdkSidecarMailRecordsActTurnOff) {
                 KitSection {
                     KitGroup {
@@ -115,6 +120,25 @@ private struct RecordsPage: View {
                 isEnabled: screen.canTurnOffHere || screen.canTurnOnHere || screen.isTurningHere
             )
         }
+    }
+
+    /// In that switch's place, where the device that has the mail doesn't
+    /// receive: the switch could only fail.
+    private func receiveHere(_ screen: RecordsScreen) -> some View {
+        let label = sidecarText("burner_mail_receive_here")
+        return KitRow(
+            title: label,
+            supporting: screen.hereState == SdkSidecarMailHereOff ? RecordsWords.here(screen) : nil,
+            end: screen.isReceivingHere ? .busy : .none,
+            isWhole: true,
+            action: screen.isReceivingHere ? nil : {
+                confirmation = KitConfirmation(
+                    title: label,
+                    message: sidecarText("burner_mail_receive_here_ask"),
+                    action: KitAction(label: label) { controller?.receiveHere() }
+                )
+            }
+        )
     }
 
     /// Mail off for everybody in the network.

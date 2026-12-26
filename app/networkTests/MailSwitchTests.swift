@@ -68,6 +68,30 @@ struct MailSwitchTests {
         ])
     }
 
+    @Test func aDeviceThatCantReceiveAfterAllSaysWhy() {
+        var refused = BurnerTask()
+        refused.state = SdkSidecarMailTaskRefused
+        refused.errorId = SdkSidecarMailErrorReceiveHere
+        #expect(
+            RecordsWords.task(refused, others: SdkSidecarMailOthersReceive)
+                == sidecarText("burner_mail_off_here_other_receives")
+        )
+        // who receives isn't known: nothing is guessed
+        #expect(RecordsWords.task(refused, others: SdkSidecarMailOthersUnknown) == sidecarText("burner_unavailable"))
+    }
+
+    @Test func theQuestionGoesOnceTheOtherDeviceIsBack() {
+        var gone = RecordsScreen()
+        gone.canReceiveHere = true
+        var back = gone
+        back.canReceiveHere = false
+        #expect(gone.asked != back.asked)
+        // while it is done the row stays, and can't be pressed again
+        back.act = SdkSidecarMailRecordsActReceiveHere
+        back.task.state = SdkSidecarMailTaskRunning
+        #expect(back.isReceivingHere)
+    }
+
     @Test func aDeviceThatWaitsSaysFromWhen() {
         var screen = RecordsScreen()
         screen.hereState = SdkSidecarMailHereOn

@@ -129,6 +129,9 @@ struct ComposeScreen: SidecarScreenValue, CustomStringConvertible {
         let replyCode: Int
         /// an active edge could read it
         let isReadable: Bool
+        /// its mail server only couldn't be authenticated, so the person may
+        /// allow the domain for some days. Nobody may allow another refusal
+        var canAllow = false
         var id: String { domain }
     }
 
@@ -348,7 +351,8 @@ final class ComposeController: SidecarScreenController {
                         cap: $0.cap.map(MailSize.init),
                         retryAt: sidecarDate(millis: $0.retryAtMillis),
                         replyCode: $0.replyCode,
-                        isReadable: $0.readable
+                        isReadable: $0.readable,
+                        canAllow: $0.canAllow
                     )
                 }
             },
@@ -394,6 +398,9 @@ final class ComposeController: SidecarScreenController {
     func cancelSend() { compose.cancelSend() }
     /// The page is a form again, for those who never said whether they took it.
     func sendAgain() { compose.sendAgain() }
+    /// The same to that domain's people alone, once the person allowed it: a
+    /// form that they look at and send.
+    func write(toAllowed domain: String) { compose.send(toAllowed: domain) }
     func retryOutcomes() { compose.retryOutcomes() }
 }
 

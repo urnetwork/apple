@@ -139,10 +139,14 @@ enum RecordsWords {
         ownDomains.isEmpty ? nil : ownDomains.map(burnerAddress).formatted(.list(type: .and))
     }
 
-    /// What the last act came to, nil for nothing to say.
-    static func task(_ task: BurnerTask) -> String? {
+    /// What the last act came to, nil for nothing to say. `others` is whether
+    /// another device receives, an SdkSidecarMailOthers* value.
+    static func task(_ task: BurnerTask, others: String = "") -> String? {
         task.words(unknown: sidecarText("burner_group_write_unknown")) { errorId in
             switch errorId {
+            case SdkSidecarMailErrorReceiveHere where others == SdkSidecarMailOthersReceive:
+                // the other device is there after all, and nothing was changed
+                return sidecarText("burner_mail_off_here_other_receives")
             case SdkSidecarMailErrorRecordsChanged:
                 return sidecarText("burner_records_changed")
             case SdkSidecarMailErrorRecordsRole:

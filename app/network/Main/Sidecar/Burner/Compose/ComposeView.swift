@@ -155,7 +155,11 @@ private struct ComposePage: View {
     private var other: some View {
         let shown = screen?.shown ?? .loading
         if let sent = screen?.sent {
-            ComposeSentLines(sent: sent) { controller?.retryOutcomes() }
+            ComposeSentLines(
+                sent: sent,
+                onRetry: { controller?.retryOutcomes() },
+                onWrite: { controller?.write(toAllowed: $0) }
+            )
         } else if let stands {
             KitSection {
                 KitMessage(text: stands)
@@ -385,6 +389,8 @@ private struct ComposeFoot: View {
 private struct ComposeSentLines: View {
     let sent: ComposeScreen.Sent
     let onRetry: () -> Void
+    /// writes to the people of a domain again, once it is allowed
+    let onWrite: (_ domain: String) -> Void
 
     var body: some View {
         KitSection {
@@ -398,15 +404,15 @@ private struct ComposeSentLines: View {
         KitSection {
             switch sent.shown.body {
             case .content:
-                KitRows(rows: sent.domains) { row in
-                    let said = ComposeWords.outcome(row)
-                    ComposeOutcomeRow(
-                        recipients: row.recipients.isEmpty ? [row.domain] : row.recipients,
-                        words: said.words,
-                        tone: said.tone,
-                        // the label stays with the message (DESIGN.md I-11)
-                        isReadable: row.isReadable
-                    )
+                if sent.domains.contains(where: \.canAllow) {
+                    SidecarScreen(isPart: true, open: MailAllowedController.init) { allowed, controller in
+                        ComposeRefusedLines(
+                            domains: sent.domains, allowed: allowed ?? MailAllowedScreen(), controller: controller,
+                            onWrite: onWrite
+                        )
+                    }
+                } else {
+                    KitRows(rows: sent.domains) { ComposeDomainLine(row: $0) }
                 }
                 // the Mac goes on in its menu bar, and asks before it quits
                 #if os(iOS)
@@ -438,6 +444,73 @@ private struct ComposeSentLines: View {
                 }
             }
         }
+    }
+}
+
+private struct ComposeDomainLine: View {
+    let row: ComposeScreen.SentDomain
+
+    var body: some View {
+        let said = ComposeWords.outcome(row)
+        ComposeOutcomeRow(
+            recipients: row.recipients.isEmpty ? [row.domain] : row.recipients,
+            words: said.words,
+            tone: said.tone,
+            // the label stays with the message (DESIGN.md I-11)
+            isReadable: row.isReadable
+        )
+    }
+}
+
+/// The domains of a message that wasn't sent to one whose mail server can't be
+/// authenticated: there the person may allow it for some days, and then write
+/// to its people again.
+private struct ComposeRefusedLines: View {
+    let domains: [ComposeScreen.SentDomain]
+    let allowed: MailAllowedScreen
+    let controller: MailAllowedController?
+    let onWrite: (_ domain: String) -> Void
+
+    /// the domain that the person is asked about, "" for none, and for how many
+    /// days. They outlive the way to the approval and back
+    @State private var asking = ""
+    @State private var days = MailAllowedController.markedDays
+
+    /// None once the domain is allowed.
+    private var asked: String? {
+        domains.first { $0.canAllow && $0.domain == asking && !allowed.allows($0.domain) }?.domain
+    }
+
+    var body: some View {
+        VStack(spacing: 0) {
+            KitRows(rows: domains) { row in
+                VStack(alignment: .leading, spacing: 0) {
+                    ComposeDomainLine(row: row)
+                    if row.canAllow {
+                        MailAllowAct(
+                            domain: row.domain,
+                            isAllowed: allowed.allows(row.domain),
+                            onAsk: { ask(row.domain) },
+                            onWrite: { onWrite(row.domain) }
+                        )
+                    }
+                }
+            }
+        }
+        // another controller knows nothing yet of the domain that is asked about
+        .kitOnChange(of: controller.map { ObjectIdentifier($0) }) { _ in
+            if !asking.isEmpty {
+                controller?.ask(asking)
+            }
+        }
+        .burnerSheet(asked, onClose: { asking = "" }) { domain in
+            MailAllowSheet(domain: domain, screen: allowed, controller: controller, days: $days)
+        }
+    }
+
+    private func ask(_ domain: String) {
+        asking = domain
+        controller?.ask(domain)
     }
 }
 

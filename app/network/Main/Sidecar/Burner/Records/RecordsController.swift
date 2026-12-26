@@ -184,6 +184,9 @@ struct RecordsScreen: SidecarScreenValue {
     var others = ""
     var canTurnOffHere = false
     var canTurnOnHere = false
+    /// the device that has the mail doesn't receive now, and this one can in its
+    /// place once the person confirmed that it is gone for good
+    var canReceiveHere = false
     /// when mail starts to come in here, nil for nothing to wait for
     var startsAt: Date?
     var receiverName = ""
@@ -203,11 +206,12 @@ struct RecordsScreen: SidecarScreenValue {
     var isTurningHere: Bool {
         isRunning(SdkSidecarMailRecordsActHereOff) || isRunning(SdkSidecarMailRecordsActHereOn)
     }
+    var isReceivingHere: Bool { isRunning(SdkSidecarMailRecordsActReceiveHere) }
 
     /// All that a question about the mail says. One that was asked before any
     /// of it changed isn't answered any more.
     var asked: [String] {
-        [mailState, "\(isTurnedOff)", hereState, others, unfinished?.id ?? "", unfinished?.device ?? ""] + ownDomains
+        [mailState, "\(isTurnedOff)", hereState, others, "\(canReceiveHere)", unfinished?.id ?? "", unfinished?.device ?? ""] + ownDomains
     }
 }
 
@@ -254,6 +258,7 @@ final class RecordsController: SidecarScreenController {
         next.others = snapshot.others
         next.canTurnOffHere = snapshot.canTurnOffHere
         next.canTurnOnHere = snapshot.canTurnOnHere
+        next.canReceiveHere = snapshot.canReceiveHere
         next.startsAt = sidecarDate(millis: snapshot.startsAtMillis)
         next.receiverName = snapshot.receiver?.name ?? ""
         next.isChecking = snapshot.checking
@@ -355,6 +360,9 @@ final class RecordsController: SidecarScreenController {
     func turnOff() { records.turnOffMail() }
     /// On this device alone.
     func turnOnHere() { records.turnOnHere() }
+    /// In the place of a device that is gone for good, whose mail and addresses
+    /// don't come along.
+    func receiveHere() { records.receiveHere() }
     func turnOffHere() { records.turnOffHere() }
     /// This device in the place of the one that `id` is of.
     func startAgain(_ id: String) { records.startAgain(id) }

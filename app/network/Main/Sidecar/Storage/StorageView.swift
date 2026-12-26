@@ -35,7 +35,8 @@ struct StorageView: View {
                 openDetail: { openDetail($0.rawValue) },
                 openPairing: { open(.storage(.pairing)) },
                 openMove: { open(.storage(.moveTo(.pro))) },
-                openMachines: { open(.cloud(.machines(machineId: ""))) }
+                openMachines: { open(.cloud(.machines(machineId: ""))) },
+                openOldVersions: { open(.storage(.oldVersions)) }
             )
         } detail: { screen, openKey, controller in
             switch openKey.flatMap(StorageDetail.init) {
@@ -66,6 +67,7 @@ private struct StoragePage: View {
     let openMove: () -> Void
     /// the machines in the person's own cloud (CL10)
     let openMachines: () -> Void
+    let openOldVersions: () -> Void
 
     private func opensMachines(_ place: StorageScreen.Place) -> Bool {
         place.id == SdkSidecarStorageWhereCloudVm || place.id == SdkSidecarStorageWhereCloudEnclave
@@ -116,6 +118,18 @@ private struct StoragePage: View {
                     KitPageNote(line)
                 }
                 thisDevice
+            }
+            // on every device, and whatever could be read
+            KitSection {
+                KitGroup {
+                    KitRow(
+                        title: sidecarText("old_versions_title"),
+                        supporting: sidecarText("old_versions_row_line"),
+                        end: .go(),
+                        isWhole: true,
+                        action: openOldVersions
+                    )
+                }
             }
             if let repositories = screen.repositories {
                 StorageRepositoriesGroup(repositories: repositories, controller: controller)

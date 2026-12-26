@@ -2,7 +2,7 @@
 //  StorageArea.swift
 //  URnetwork
 //
-//  Where the network's data lives, and moving it (DESIGN-UI ST2 to ST18).
+//  Where the network's data lives, and moving it (DESIGN-UI ST2 to ST19).
 //
 
 import SwiftUI
@@ -16,6 +16,9 @@ enum StorageRoute: Hashable {
     /// moving the storage to our servers for a plan: from the purchase of a
     /// Team, which needs it there first, and from this area's own first page
     case moveTo(StorageMovePlan)
+    /// old versions of files, and deleting them. Nothing leads there with a file
+    /// or a time chosen
+    case oldVersions
 }
 
 /// What a storage moves to our servers for.
@@ -38,6 +41,8 @@ struct StorageArea: View {
             StorageMoveView(plan: nil, open: open)
         case .moveTo(let plan):
             StorageMoveView(plan: plan, open: open)
+        case .oldVersions:
+            OldVersionsView()
         }
     }
 }

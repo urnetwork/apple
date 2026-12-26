@@ -20,6 +20,8 @@ struct BridgeEndpointsPage: View {
     let onShare: (_ deviceId: String) -> Void
     /// the public names of that computer's ports
     let onPublicNames: (_ deviceId: String) -> Void
+    /// a message to Support, which the person writes and sends
+    let onSupport: () -> Void
 
     private var isEveryone: Bool { screen.endpointsDeviceId.isEmpty }
 
@@ -76,6 +78,16 @@ struct BridgeEndpointsPage: View {
                     }
                 }
                 if let enclave = screen.enclave {
+                    if enclave.isHeld {
+                        // why there is a hold nobody is told, so the app doesn't guess
+                        KitSection {
+                            KitMessage(
+                                text: sidecarText("compute_hold"),
+                                action: KitAction(label: sidecarText("storage_move_support"), run: onSupport),
+                                isInCard: true
+                            )
+                        }
+                    }
                     BridgeEnclaveSection(
                         enclave: enclave,
                         onStop: { controller?.stop(enclave) },

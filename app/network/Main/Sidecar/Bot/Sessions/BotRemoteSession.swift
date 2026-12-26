@@ -54,6 +54,8 @@ enum BotRemoteWords {
     enum Help {
         case retry
         case credit
+        /// only Support can say more
+        case support
     }
 
     /// Why the session isn't followed; nil for a reason that this build has no
@@ -64,6 +66,7 @@ enum BotRemoteWords {
         case SdkSidecarThreadLinkNotAnswering: return sidecarText("sidecar_thread_link_not_answering", holder)
         case SdkSidecarThreadLinkStopped: return sidecarText("sidecar_thread_link_stopped", holder)
         case SdkSidecarThreadLinkStoppedCredit: return sidecarText("sidecar_thread_link_stopped_credit", holder)
+        case SdkSidecarThreadLinkStoppedHold: return sidecarText("compute_hold")
         case SdkSidecarThreadLinkSessionEnded: return sidecarText("sidecar_thread_link_ended", holder)
         case SdkSidecarThreadLinkDenied, SdkSidecarReadNotAllowed:
             return sidecarText("sidecar_thread_link_denied", holder)
@@ -74,6 +77,7 @@ enum BotRemoteWords {
     static func help(_ errorId: String) -> Help? {
         switch errorId {
         case SdkSidecarThreadLinkStoppedCredit: return .credit
+        case SdkSidecarThreadLinkStoppedHold: return .support
         case SdkSidecarThreadLinkSessionEnded, SdkSidecarThreadLinkDenied, SdkSidecarReadNotAllowed: return nil
         default:
             // a setting of the network, or what this computer can't do, is the

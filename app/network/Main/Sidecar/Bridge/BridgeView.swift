@@ -16,6 +16,8 @@ struct BridgeView: View {
     /// the public names of a computer's ports, beginning one for that port, 0
     /// for none
     let onPublicNames: (_ deviceId: String, _ port: Int64) -> Void
+    /// a message to Support, for a computer that a hold stopped
+    let onSupport: () -> Void
 
     var body: some View {
         SidecarDetailScreen(
@@ -35,7 +37,8 @@ struct BridgeView: View {
             BridgeEndpointsPage(
                 screen: screen, controller: controller, onHarness: { onHarness($0, screen.device) },
                 onShare: { onNetworkShares($0) },
-                onPublicNames: { onPublicNames($0, 0) }
+                onPublicNames: { onPublicNames($0, 0) },
+                onSupport: onSupport
             )
                 .bridgeActs(screen: screen, controller: controller, isShown: screen.entry == nil)
         } inner: { screen, controller in

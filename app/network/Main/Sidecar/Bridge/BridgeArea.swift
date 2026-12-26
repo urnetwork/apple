@@ -30,7 +30,8 @@ struct BridgeArea: View {
             BridgeView(
                 onHarness: openHarness,
                 onNetworkShares: { open(.bridge(.networkShares(targetKey: $0))) },
-                onPublicNames: { open(.bridge(.publicNames(deviceId: $0, port: $1))) }
+                onPublicNames: { open(.bridge(.publicNames(deviceId: $0, port: $1))) },
+                onSupport: { deepLinkRouter.open(.place(.support([]))) }
             )
         case .networkShares(let targetKey):
             NetworkSharesView(targetKey: targetKey) { open(.approvals(.pending)) }

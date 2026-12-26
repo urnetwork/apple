@@ -31,6 +31,8 @@ enum TuningWords {
         case SdkSidecarTuningOldDevice: return sidecarText("tuning_old_device", holder)
         case SdkSidecarThreadLinkNotAnswering: return sidecarText("sidecar_thread_link_not_answering", holder)
         case SdkSidecarThreadLinkStopped: return sidecarText("sidecar_thread_link_stopped", holder)
+        case SdkSidecarThreadLinkStoppedCredit: return sidecarText("sidecar_thread_link_stopped_credit", holder)
+        case SdkSidecarThreadLinkStoppedHold: return sidecarText("compute_hold")
         case SdkSidecarThreadLinkDenied: return sidecarText("bot_run_denied")
         default: return nil
         }

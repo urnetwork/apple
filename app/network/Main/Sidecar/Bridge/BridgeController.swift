@@ -91,6 +91,13 @@ struct BridgeScreen: SidecarScreenValue {
         var deleteStepId = ""
         /// its machine goes with it, and what is on that
         var deleteLosesWork = false
+        /// why it is stopped or stopping, an SdkSidecarBridgeStop* value, ""
+        /// where nothing says it
+        var stopCause = ""
+
+        /// A hold on the network's compute stopped it: nothing that the person
+        /// does starts it.
+        var isHeld: Bool { stopCause == SdkSidecarBridgeStopHold }
     }
 
     /// New enclave: what one tap would make, where one tap is enough.
@@ -534,6 +541,7 @@ private extension BridgeScreen.Enclave {
         canDelete = enclave.canDelete
         deleteStepId = enclave.deleteStepId
         deleteLosesWork = enclave.deleteLosesWork
+        stopCause = enclave.stopCause
     }
 }
 

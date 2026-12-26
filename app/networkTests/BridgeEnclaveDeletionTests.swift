@@ -33,6 +33,19 @@ struct BridgeEnclaveDeletionTests {
         #expect(BridgeWords.deletion(of: failed) != nil)
     }
 
+    @Test func onlyAHoldOffersSupport() {
+        #expect(enclave { $0.stopCause = SdkSidecarBridgeStopHold }.isHeld)
+        let others = [
+            "", SdkSidecarBridgeStopPerson, SdkSidecarBridgeStopRun, SdkSidecarBridgeStopBalance, SdkSidecarBridgeStopLoss,
+        ]
+        for cause in others {
+            #expect(!enclave { $0.stopCause = cause }.isHeld)
+        }
+        #expect(BotRemoteWords.link(SdkSidecarThreadLinkStoppedHold, holder: "box") == sidecarText("compute_hold"))
+        #expect(BotRemoteWords.help(SdkSidecarThreadLinkStoppedHold) == .support)
+        #expect(BotRemoteWords.help(SdkSidecarThreadLinkStoppedCredit) == .credit)
+    }
+
     @Test func eachStepSaysWhereItStands() throws {
         let working = try #require(BridgeWords.deletion(of: enclave {
             $0.canDelete = false

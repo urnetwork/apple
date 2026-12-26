@@ -17,11 +17,14 @@ struct BotRemoteSessionView: View {
     let onLeave: () -> Void
     /// the balance that an enclave runs on
     let onCredit: () -> Void
+    /// a message to Support, where a hold stopped the enclave
+    let onSupport: () -> Void
 
     var body: some View {
         SidecarScreen(open: { BotThreadController($0, session: session) }) { screen, controller in
             BotRemoteSessionPage(
-                session: session, screen: screen, controller: controller, onLeave: onLeave, onCredit: onCredit
+                session: session, screen: screen, controller: controller, onLeave: onLeave, onCredit: onCredit,
+                onSupport: onSupport
             )
             #if os(iOS)
             // its own bar stands there, and leaves it
@@ -49,6 +52,7 @@ private struct BotRemoteSessionPage: View {
     let controller: BotThreadController?
     let onLeave: () -> Void
     let onCredit: () -> Void
+    let onSupport: () -> Void
 
     var body: some View {
         BotConversation { room in
@@ -163,6 +167,7 @@ private struct BotRemoteSessionPage: View {
         switch BotRemoteWords.help(errorId) {
         case .retry: return KitAction(label: String(localized: "Retry")) { controller?.refresh() }
         case .credit: return KitAction(label: sidecarText("compute_add_credit"), run: onCredit)
+        case .support: return KitAction(label: sidecarText("storage_move_support"), run: onSupport)
         case nil: return nil
         }
     }

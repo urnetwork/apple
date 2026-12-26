@@ -88,7 +88,8 @@ struct BotArea: View {
             )
         case .remoteSession(let session):
             BotRemoteSessionView(
-                session: session, onLeave: open.close, onCredit: { open(.account(.computeBalance(.home))) }
+                session: session, onLeave: open.close, onCredit: { open(.account(.computeBalance(.home))) },
+                onSupport: { deepLinkRouter.open(.place(.support([]))) }
             )
         case .harnesses(let openId):
             BotHarnessesView(openId: openId) { open(.skills) }

@@ -216,6 +216,10 @@ struct OldVersionsTests {
         // files that this device can't name are only counted
         #expect(OldVersionsWords.facts(deletion { $0.morePathCount = 4 }) == sidecarText("old_versions_files", Int64(4)))
         #expect(OldVersionsWords.facts(deletion { _ in }) == nil)
+        // its files can't be named here: the row still says of what it is
+        let unnamed = deletion { $0.stateId = SdkSidecarOldVersionsStateRunning }
+        #expect(OldVersionsWords.title(unnamed) == sidecarText("old_versions_title"))
+        #expect(OldVersionsWords.supporting(unnamed) == sidecarText("old_versions_state_running"))
         let failed = deletion { $0.errorId = SdkSidecarOldVersionsErrorTooLate }
         #expect(OldVersionsWords.facts(failed) == sidecarText("old_versions_error_too_late"))
     }

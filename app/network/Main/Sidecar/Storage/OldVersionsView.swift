@@ -166,8 +166,8 @@ private struct OldVersionsFolder: View {
             KitSection(title: sidecarText("old_versions_deletions")) {
                 KitRows(rows: screen.deletions) { deletion in
                     KitRow(
-                        title: OldVersionsWords.state(deletion),
-                        supporting: OldVersionsWords.facts(deletion),
+                        title: OldVersionsWords.title(deletion),
+                        supporting: OldVersionsWords.supporting(deletion),
                         end: deletion.isStopping
                             ? .busy
                             : deletion.canStop

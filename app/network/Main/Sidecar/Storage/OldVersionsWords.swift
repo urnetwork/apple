@@ -128,6 +128,18 @@ enum OldVersionsWords {
         }
     }
 
+    /// Over a deletion: how it stands, or what it is where this device can't
+    /// name its files.
+    static func title(_ deletion: OldVersionsScreen.Deletion) -> String {
+        deletion.paths.isEmpty ? sidecarText("old_versions_title") : state(deletion)
+    }
+
+    /// Under it.
+    static func supporting(_ deletion: OldVersionsScreen.Deletion) -> String? {
+        guard deletion.paths.isEmpty else { return facts(deletion) }
+        return [state(deletion), facts(deletion)].compactMap { $0 }.joined(separator: "\n")
+    }
+
     /// Its first files, how many more, and what came of it.
     static func facts(_ deletion: OldVersionsScreen.Deletion) -> String? {
         let more = deletion.morePathCount

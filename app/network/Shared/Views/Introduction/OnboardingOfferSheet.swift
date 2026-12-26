@@ -224,6 +224,7 @@ struct OnboardingOfferSheet: View {
         .background(themeManager.currentTheme.backgroundColor)
         .environmentObject(IntroConnectorState())
         .animation(.easeIn(duration: 0.25), value: succeeded)
+        .closesForTeamPlan(subscriptionManager.proSaleGate, close: close)
         .onAppear {
             if outOfDataUpsell {
                 ClientEvents.shared.outOfDataUpsellShown(.welcome)

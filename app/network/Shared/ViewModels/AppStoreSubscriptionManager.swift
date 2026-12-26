@@ -164,6 +164,8 @@ class AppStoreSubscriptionManager: ObservableObject {
     /// Runs when the server says a purchase that awaited its credit has it
     /// (MainView: the confirmation poll ends at the next read).
     var onPurchaseCredited: (() -> Void)?
+    /// Asked right before each of the App Store's sheets for Pro.
+    let proSaleGate = ProSaleGate()
 
     /**
      * Bumped for every transaction the process-scoped
@@ -420,6 +422,14 @@ class AppStoreSubscriptionManager: ObservableObject {
             onSuccess()
         }
 
+        // the sheet sells Pro, and no server is asked before it takes the money
+        guard maySellPro() else {
+            ClientEvents.shared.endPurchase(attempt) { $0.fail(Self.teamHasOwnPlan, storeId: "") }
+            self.onPurchaseSuccess = nil
+            await setIsPurchasing(false)
+            return
+        }
+
         #if os(iOS)
         UIPasteboard.general.string = redeemCode
         #elseif os(macOS)
@@ -501,6 +511,28 @@ class AppStoreSubscriptionManager: ObservableObject {
         #endif
     }
 
+    /// Why a purchase ended before the App Store opened, on the events.
+    private static let teamHasOwnPlan = "team_has_own_plan"
+
+    private static var notReadyLine: String {
+        String(localized: "Your account isn't ready for purchases. Please restart the app and try again.")
+    }
+
+    /// Whether the App Store may open a sheet that sells Pro now. For a Team its
+    /// own plan opens instead, or, in an app without that page, the sheet says
+    /// that nothing can be bought.
+    func maySellPro() -> Bool {
+        switch proSaleGate.ask() {
+        case .sells:
+            return true
+        case .teamPlan:
+            return false
+        case .notReady:
+            self.purchaseError = Self.notReadyLine
+            return false
+        }
+    }
+
     func purchase(product: Product, onSuccess: @escaping (() -> Void)) async throws {
         guard !isPurchasing else { return }
 
@@ -546,12 +578,21 @@ class AppStoreSubscriptionManager: ObservableObject {
              */
             guard let networkUUID = await PurchaseAccount.ready({ self.signedInNetworkUUID() }) else {
                 ClientEvents.shared.endPurchase(attempt) { $0.fail("network_not_found", storeId: "") }
-                self.purchaseError = String(localized: "Your account isn't ready for purchases. Please restart the app and try again.")
+                self.purchaseError = Self.notReadyLine
                 await setIsPurchasing(false)
                 return
             }
 
             purchaseOptions.insert(.appAccountToken(networkUUID))
+
+            // asked last, after every wait: the App Store takes the money
+            // before the server hears of the purchase
+            guard maySellPro() else {
+                ClientEvents.shared.endPurchase(attempt) { $0.fail(Self.teamHasOwnPlan, storeId: "") }
+                self.onPurchaseSuccess = nil
+                await setIsPurchasing(false)
+                return
+            }
 
             let result = try await product.purchase(options: purchaseOptions)
 

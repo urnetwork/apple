@@ -45,8 +45,12 @@ class AppStoreSubscriptionManager: ObservableObject {
     var signedInNetworkId: () -> SdkId? = { nil }
     var accountIsPro: () -> Bool = { false }
     var onPurchaseCredited: (() -> Void)?
+    let proSaleGate = ProSaleGate()
 
     func purchaseCreditSeen() {}
+
+    /// Nothing is sold here (see the file header): no sheet to stop.
+    func maySellPro() -> Bool { true }
 
     init(networkId: SdkId?) {}
 

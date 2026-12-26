@@ -340,6 +340,9 @@ protocol SubscriptionStateTracking: AnyObject {
     /// The button that sells Pro beside the plan now, nil for none. `shownPlan`
     /// is the plan the app shows (SdkShownPlan*).
     func buyProOffer(shownPlan: String) -> BuyProOffer?
+    /// False for a Team, whose own plan takes the place of Pro. Asked right
+    /// before anything that takes money for Pro opens.
+    func canBuyPro() -> Bool
     /// The key of the line under the button that buys a plan now
     /// (SdkBuyProNote*), "" for none; `card`: it is paid for by card.
     func planNote(yearly: Bool, card: Bool) -> String
@@ -403,6 +406,10 @@ final class SubscriptionStateTracker: SubscriptionStateTracking {
         return BuyProOffer(tracker.getBuyProOffer(shownPlan))
     }
 
+    func canBuyPro() -> Bool {
+        tracker?.canBuyPro() ?? false
+    }
+
     func planNote(yearly: Bool, card: Bool) -> String {
         tracker?.getPlanNote(yearly, card: card) ?? ""
     }
@@ -445,6 +452,9 @@ final class NoSubscriptionState: SubscriptionStateTracking {
     func closeOtherPlanNotice() {}
 
     func buyProOffer(shownPlan: String) -> BuyProOffer? { .unread(shownPlan: shownPlan) }
+
+    /// Nobody can say, so nothing is sold.
+    func canBuyPro() -> Bool { false }
 
     func planNote(yearly: Bool, card: Bool) -> String { "" }
 

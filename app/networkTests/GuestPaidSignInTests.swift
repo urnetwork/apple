@@ -24,6 +24,7 @@ private final class GuestSubscriptionState: SubscriptionStateTracking {
     func refresh() {}
     func closeOtherPlanNotice() {}
     func buyProOffer(shownPlan: String) -> BuyProOffer? { nil }
+    func canBuyPro() -> Bool { true }
     func planNote(yearly: Bool, card: Bool) -> String { "" }
 
     func putOffGuestSignIn() {

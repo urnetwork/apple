@@ -44,6 +44,8 @@ struct MainView: View {
     @EnvironmentObject var themeManager: ThemeManager
     @EnvironmentObject var deviceManager: DeviceManager
     @EnvironmentObject var snackbarManager: UrSnackbarManager
+    @EnvironmentObject private var deepLinkRouter: DeepLinkRouter
+    @EnvironmentObject private var sidecarShell: SidecarShell
     @Environment(\.presentationActive) private var presentationActive
     
     init(
@@ -139,6 +141,14 @@ struct MainView: View {
         stripe.accountIsPro = { [weak deviceManager] in deviceManager?.isPro ?? false }
         appStore.onPurchaseCredited = { [weak balance] in balance?.purchaseCredited() }
         stripe.onPurchaseCredited = { [weak balance] in balance?.purchaseCredited() }
+        // the App Store sells no Pro to a Team: its own plan's page opens
+        // instead, which a closed shell hasn't got
+        appStore.proSaleGate.canBuyPro = { [weak balance] in balance?.canBuyPro() ?? false }
+        appStore.proSaleGate.openTeamPlan = { [weak deepLinkRouter, weak sidecarShell] in
+            guard let deepLinkRouter, sidecarShell?.screen.isOpen == true else { return false }
+            deepLinkRouter.open(.place(.account([.sidecar(.team(.plan))])))
+            return true
+        }
         // a sign out of a guest that has paid asks first
         balance.onAsksBeforeSignOut = { [weak deviceManager] asks in
             GuestPaidSignOut.shared.read(networkId: deviceManager?.parsedJwt?.networkId?.idStr, asks: asks)

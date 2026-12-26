@@ -442,6 +442,12 @@ class SubscriptionBalanceViewModel: ObservableObject {
         subscriptionState.buyProOffer(shownPlan: shownPlan.sdkPlan)
     }
 
+    /// Whether the network can buy Pro at all: not a Team. For the last
+    /// question before a payment opens (ProSaleGate).
+    func canBuyPro() -> Bool {
+        subscriptionState.canBuyPro()
+    }
+
     /// The line under the button that buys a plan, nil for none: a plan bought
     /// while there is paid time left starts when that ends.
     func planNote(_ plan: PaymentOption, card: Bool) -> String? {

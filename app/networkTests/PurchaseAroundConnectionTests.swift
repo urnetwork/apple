@@ -56,10 +56,13 @@ struct PurchaseAroundConnectionTests {
     final class FakeStore: SubscriptionStore {
         let events: Events
         var whileOpen: (() async -> Void)?
+        var sellsPro = true
 
         init(events: Events) {
             self.events = events
         }
+
+        func maySellPro() -> Bool { sellsPro }
 
         func purchase(plan: PaymentOption, onSuccess: @escaping () -> Void) async {
             events.append("store \(plan)")
@@ -537,9 +540,12 @@ struct PurchaseAroundConnectionTests {
             for drops in [true, false] {
                 let flow = Self.flow(status: .connected, rpcUp: true)
                 flow.model.purchaseDropsConnection = drops
+                let appStore = AppStoreSubscriptionManager(networkId: nil)
+                // no Team, whose tap goes no further than the question
+                appStore.proSaleGate.canBuyPro = { true }
                 let store = makeSubscriptionStore(
                     for: distribution,
-                    appStore: AppStoreSubscriptionManager(networkId: nil),
+                    appStore: appStore,
                     stripe: StripeSubscriptionStore(client: StripeSubscriptionStoreTests.FakeClient(), openExternal: { _ in false }),
                     connection: flow.model
                 )
@@ -552,6 +558,17 @@ struct PurchaseAroundConnectionTests {
                 #expect(flow.events.all == expected, "\(distribution) drops \(drops)")
             }
         }
+    }
+
+    /// A Team buys no Pro: nobody is asked to drop the connection for it, and
+    /// the store isn't reached.
+    @Test func aTeamsTapLeavesTheConnection() async {
+        let flow = Self.flow(status: .connected, rpcUp: true)
+        flow.store.sellsPro = false
+        await flow.buy()
+        await flow.buying.redeemOffer(Self.offer, onSuccess: {})
+        await flow.model.connectCommandsSettled()
+        #expect(flow.events.all.isEmpty)
     }
 
     /// Everything but the purchases reads through to the store behind it.

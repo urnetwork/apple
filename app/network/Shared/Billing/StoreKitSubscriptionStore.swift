@@ -44,6 +44,8 @@ final class StoreKitSubscriptionStore: SubscriptionStore {
         plan == .monthly ? manager.monthlySubscription : manager.yearlySubscription
     }
 
+    func maySellPro() -> Bool { manager.maySellPro() }
+
     func purchase(plan: PaymentOption, onSuccess: @escaping () -> Void) async {
         guard let product = product(for: plan) else {
             manager.reportProductsUnavailable()

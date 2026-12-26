@@ -69,6 +69,7 @@ private final class BalanceSubscriptionState: SubscriptionStateTracking {
 
     func buyProOffer(shownPlan: String) -> BuyProOffer? { nil }
 
+    func canBuyPro() -> Bool { true }
     func planNote(yearly: Bool, card: Bool) -> String { "" }
 
     let asksBeforeSignOut = false

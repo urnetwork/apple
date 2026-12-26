@@ -432,6 +432,9 @@ struct ConnectView_iOS: View {
                         }
                     )
                 }
+                .closesForTeamPlan(subscriptionManager.proSaleGate) {
+                    connectViewModel.isPresentedUpgradeSheet = false
+                }
             }
             
             .onChange(of: connectViewModel.connectionStatus) { _ in

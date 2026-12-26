@@ -873,6 +873,9 @@ struct AccountRootView: View {
                     }
                 )
             }
+            .closesForTeamPlan(subscriptionManager.proSaleGate) {
+                viewModel.isPresentedUpgradeSheet = false
+            }
         }
         #if DIRECT_DOWNLOAD
         // a monthly card plan to yearly, for the difference now

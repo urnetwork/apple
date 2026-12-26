@@ -34,6 +34,8 @@ private final class OfferingSubscriptionState: SubscriptionStateTracking {
         return offer
     }
 
+    func canBuyPro() -> Bool { true }
+
     func planNote(yearly: Bool, card: Bool) -> String {
         notesAsked.append([yearly, card])
         return note

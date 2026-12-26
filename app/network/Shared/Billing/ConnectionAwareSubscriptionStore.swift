@@ -31,8 +31,12 @@ final class ConnectionAwareSubscriptionStore: SubscriptionStore {
         self.connection = connection
     }
 
+    func maySellPro() -> Bool { store.maySellPro() }
+
     func purchase(plan: PaymentOption, onSuccess: @escaping () -> Void) async {
         let store = self.store
+        // a Team buys no Pro: its connection isn't dropped for it either
+        guard store.maySellPro() else { return }
         await connection.purchaseAroundConnection {
             await store.purchase(plan: plan, onSuccess: onSuccess)
         }
@@ -40,6 +44,7 @@ final class ConnectionAwareSubscriptionStore: SubscriptionStore {
 
     func redeemOffer(_ offer: PlanOffer, onSuccess: @escaping () -> Void) async {
         let store = self.store
+        guard store.maySellPro() else { return }
         await connection.purchaseAroundConnection {
             await store.redeemOffer(offer, onSuccess: onSuccess)
         }

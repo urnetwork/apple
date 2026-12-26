@@ -30,6 +30,10 @@ protocol SubscriptionStore: AnyObject {
 
     // MARK: purchase
 
+    /// Whether this store may sell Pro to the network now. Where it may not, the
+    /// Team's plan opened instead or `purchaseError` says why. The store asks
+    /// again right before its own sheet; this is for what comes before that.
+    func maySellPro() -> Bool
     /// Buys the plan. `onSuccess` runs when the store took the payment: the
     /// caller starts the confirmation poll (the server only believes the
     /// store's webhook). Errors surface through `purchaseError`.
@@ -66,6 +70,9 @@ protocol SubscriptionStore: AnyObject {
 }
 
 extension SubscriptionStore {
+    /// A store that takes no money before the server agreed.
+    func maySellPro() -> Bool { true }
+
     /// Whether the purchase the store took is confirmed, for the success
     /// screen's words and the celebration.
     func purchaseConfirmed(isPro: Bool) -> Bool {

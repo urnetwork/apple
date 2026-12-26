@@ -161,18 +161,16 @@ struct OptimizeLineView: View {
     }
 }
 
-/// The Mac's tooltip, only while the line can be tapped: what it does.
+/// The Mac's tooltip, only while the line can be tapped: what it does. With no
+/// branch over the button, which stays the same one, with its focus, as a tap
+/// starts the run.
 private struct OptimizeTooltip: ViewModifier {
 
     let shown: Bool
 
     func body(content: Content) -> some View {
         #if os(macOS)
-        if shown {
-            content.help(Text("Tests the connected providers and removes slow ones."))
-        } else {
-            content.help(Text(verbatim: ""))
-        }
+        content.help(shown ? Text("Tests the connected providers and removes slow ones.") : Text(verbatim: ""))
         #else
         content
         #endif

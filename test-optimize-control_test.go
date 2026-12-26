@@ -240,6 +240,16 @@ func TestOptimizeLineOnlyDraws(t *testing.T) {
 			t.Errorf("OptimizeLineView lost %q", want)
 		}
 	}
+	// one button in every state: a branch over it would make another one when
+	// the tap starts the run, and lose the keyboard's focus, the screen
+	// reader's place and the pointer
+	tooltip := optimizeDeclaration(t, view, "private struct OptimizeTooltip: ViewModifier {")
+	if strings.Contains(tooltip, "else {") {
+		t.Errorf("the tooltip gives the button two identities:\n%s", tooltip)
+	}
+	if got := strings.Count(view, "Button(action: tap)"); got != 1 {
+		t.Errorf("the line has %d buttons, want one", got)
+	}
 	ring := optimizeDeclaration(t,
 		optimizeCode(optimizeRead(t, "app/network/Main/Connect/AdvancedSettings/AdvancedSettingsEditor.swift")),
 		"struct AdvancedSpeedCheckRing: View {")

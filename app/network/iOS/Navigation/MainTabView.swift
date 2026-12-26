@@ -143,11 +143,6 @@ struct MainTabView: View {
                 selectedTab = .connect
             }
         }
-        // a widget's compute balance bar: the page, on Account
-        .onReceive(deepLinkRouter.$pendingComputeBalance) { pending in
-            guard pending, deepLinkRouter.consumeComputeBalance() else { return }
-            selectedTab = .account
-        }
         // an onboarding email's link: the connect tab, Account > Widgets, the
         // offer on its own, or Support with the one-tap answer filled in
         .onReceive(deepLinkRouter.$pendingOnboarding) { destination in

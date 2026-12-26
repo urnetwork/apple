@@ -128,6 +128,11 @@ struct AccountNavStackView: View {
             guard paths != nil, let paths = deepLinkRouter.consumeAccountLanding() else { return }
             viewModel.land(paths)
         }
+        .onReceive(sidecarShell.computeBar.$isOn) { isOn in
+            if !isOn {
+                viewModel.leaveComputeBalance()
+            }
+        }
         // an onboarding email's widgets link lands on Account > Widgets, a
         // Top 200 sign link on Account > Sign fleet binding
         .onReceive(deepLinkRouter.$pendingAccountPath) { path in

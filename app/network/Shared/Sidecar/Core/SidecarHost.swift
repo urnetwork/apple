@@ -42,7 +42,7 @@ final class SidecarHost: ObservableObject {
         }
     )
     /// the sign-in now, whether or not the shell is open for it
-    @Published private var signedIn: Account?
+    private weak var signedInDevice: SdkDeviceRemote?
 
     private let connection = SidecarAppConnection()
 
@@ -55,8 +55,8 @@ final class SidecarHost: ObservableObject {
     /// The sign-in, nil signed out, and whether `shell`, the sdk's, is open
     /// for it.
     func setAccount(_ account: Account?, isGateOpen: Bool, shell: SdkSidecarShellViewController?) {
-        if signedIn?.device !== account?.device {
-            signedIn = account
+        if signedInDevice !== account?.device {
+            signedInDevice = account?.device
             // it was another one's question
             signOut.forget()
         }
@@ -163,16 +163,16 @@ final class SidecarHost: ObservableObject {
         return (api, AnyHashable(ObjectIdentifier(account.device)))
     }
 
-    /// What a page of the account opens on, nil signed out: the sidecar, or
-    /// the sign-in alone where none runs, the shell open or not. One that is
-    /// on its way is waited for: a page that changed its controller for it
-    /// would lose what it shows.
+    /// What a page of the account opens on, nil while the shell is closed: the
+    /// sidecar, or the sign-in alone where none runs. One that is on its way is
+    /// waited for: a page that changed its controller for it would lose what
+    /// it shows.
     var accountSource: (source: SidecarAccountSource, id: AnyHashable)? {
         if let ready, let source = Self.source(of: ready) {
             return (.sidecar(source), AnyHashable(ready.id))
         }
-        guard !state.isWorking, let signedIn, let api = signedIn.device.getNetworkSpace()?.getApi() else { return nil }
-        return (.signIn(api), AnyHashable(ObjectIdentifier(signedIn.device)))
+        guard !state.isWorking, let signIn else { return nil }
+        return (.signIn(signIn.api), signIn.id)
     }
 
     private func publish() {

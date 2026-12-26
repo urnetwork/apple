@@ -116,6 +116,14 @@ final class SidecarShell: ObservableObject {
         land("open_" + sectionId)
     }
 
+    /// Whether the compute balance is there for the sign-in held now, for a link
+    /// to it; nil before that is known.
+    func hasComputeBalance() -> Bool? {
+        guard isSettled else { return nil }
+        followOpen()
+        return computeBar.isOn
+    }
+
     /// Where the survey is: a tab of its own, or Settings while the
     /// conversation has its tab.
     func landSurvey() -> SidecarShellLanding? {
@@ -168,6 +176,7 @@ final class SidecarShell: ObservableObject {
             .compactMap { $0?.idStr }
             .joined(separator: " ")
         computeBar.follow(device == nil ? nil : api, id: signIn, person: person)
+        followOpen()
         holder.controller?.refreshAvailability()
         host.signInChanged()
         check()
@@ -181,11 +190,20 @@ final class SidecarShell: ObservableObject {
             screen = next
         }
         accountList.setPreview(next.isPreview)
+        followOpen()
         if isFirst {
             // its controller has just opened, and heard nothing yet
             holder.controller?.setForeground(isForeground)
         }
         check()
+    }
+
+    /// The compute balance is there while the shell is open, and for nobody
+    /// else. A preview isn't open. Exact, so a sign-in that ends takes it along
+    /// before the tabs follow.
+    private func followOpen() {
+        let controller = device == nil ? nil : holder.controller
+        computeBar.setOn(controller?.isOpen ?? false, isKnown: controller?.isSettled ?? false)
     }
 
     /// Asks whether the shell is open for the sign-in held now, exactly, and
@@ -205,6 +223,8 @@ final class SidecarShell: ObservableObject {
             betaStateId: beta?.device === device ? beta?.stateId : nil
         ) { [weak self] clientId, isOpen in
             guard let self, self.checkCount == id else { return }
+            // early access was told just now
+            self.followOpen()
             self.host.setAccount(
                 clientId.isEmpty ? nil : SidecarHost.Account(
                     networkId: networkId, deviceClientId: clientId, device: device),

@@ -56,6 +56,10 @@ struct ComputeBarTests {
     }()
 
     private static let loading = ComputeBarScreen(version: 1)
+    /// what the controller says while it is off, too
+    private static let unavailable = ComputeBarScreen(
+        version: 1, isShown: false, shown: KitShown(body: .unavailable)
+    )
     private static let empty = ComputeBarScreen(version: 1, shown: KitShown(body: .empty))
     private static let failed = ComputeBarScreen(version: 1, shown: KitShown(body: .failed, canRetry: true))
     private static let belowZero = content(setAside: 0, available: -1_200_000_000, points: (10_000, 0, 0))
@@ -121,6 +125,81 @@ struct ComputeBarTests {
         #expect(!Self.failed.offersRetry(transferOffersRetry: true))
         #expect(!Self.loading.offersRetry(transferOffersRetry: false))
         #expect(!ComputeBarScreen(version: 1, shown: KitShown(body: .failed)).offersRetry(transferOffersRetry: false))
+    }
+
+    // MARK: only while the shell is open
+
+    @Test func thereIsNoBarBeforeTheShellIsOpen() {
+        let kept = Kept()
+        let bar = ComputeBar(widget: kept.widget(), defaults: Self.defaults())
+        bar.follow(nil, id: nil, person: "one")
+        kept.widget().write(Self.content())
+        // the app has just started: there is no answer yet, and the widgets stay
+        #expect(!bar.isOn && !bar.drawn.isShown)
+        bar.setOn(false, isKnown: false)
+        bar.take(Self.unavailable)
+        #expect(!bar.drawn.isShown && kept.snapshot != nil)
+        // closed, or a preview: not open either
+        bar.setOn(false, isKnown: true)
+        #expect(!bar.drawn.isShown && kept.snapshot == nil)
+        #expect(height(bar.drawn) < height(Self.loading))
+        // nothing is written of it while it is off
+        bar.take(Self.content())
+        #expect(!bar.drawn.isShown && kept.snapshot == nil)
+    }
+
+    @Test func theBarComesAndGoesWithTheShell() {
+        let kept = Kept()
+        let defaults = Self.defaults()
+        let bar = ComputeBar(widget: kept.widget(), defaults: defaults)
+        bar.follow(nil, id: nil, person: "one")
+        bar.setOn(false, isKnown: true)
+        bar.take(Self.unavailable)
+        bar.setOn(true, isKnown: true)
+        #expect(bar.drawn.isShown && bar.drawn.isLoading)
+        bar.take(Self.loading)
+        #expect(bar.drawn.isShown && bar.drawn.isLoading)
+        bar.take(Self.storageUsed)
+        #expect(bar.drawn == Self.storageUsed && kept.snapshot != nil)
+        // off while it is drawn: at once, with no room and nothing kept
+        bar.setOn(false, isKnown: true)
+        #expect(!bar.drawn.isShown && kept.snapshot == nil)
+        bar.take(Self.unavailable)
+        // and on again, as for the first time
+        bar.setOn(true, isKnown: true)
+        #expect(bar.drawn.isShown && bar.drawn.isLoading && !bar.drawn.hasStorage)
+        bar.take(Self.loading)
+        #expect(bar.drawn.isShown && !bar.drawn.hasStorage)
+    }
+
+    @Test func aControllerThatHasJustOpenedAnswersNothingYet() {
+        let kept = Kept()
+        let bar = ComputeBar(widget: kept.widget(), defaults: Self.defaults())
+        bar.follow(nil, id: nil, person: "one")
+        bar.setOn(true, isKnown: true)
+        bar.take(Self.unavailable)
+        bar.take(Self.storageUsed)
+        // the next one of the same person, which starts off
+        bar.take(nil)
+        bar.take(Self.unavailable)
+        #expect(bar.drawn.isShown && bar.drawn.isLoading && bar.drawn.hasStorage)
+        #expect(kept.snapshot != nil && kept.reloads == 1)
+        // what it says next counts
+        bar.take(Self.unavailable)
+        #expect(!bar.drawn.isShown && kept.snapshot == nil)
+    }
+
+    @Test func thePageGoesWithTheBar() {
+        let account = AccountNavStackView.ViewModel()
+        account.land([.widgets, .sidecar(.computeBalance(.home)), .sidecar(.computeBalance(.credits))])
+        account.leaveComputeBalance()
+        #expect(account.navigationPath == [.widgets])
+        account.land([.sidecar(.computeBalance(.home)), .sidecar(.storage(.home))])
+        account.leaveComputeBalance()
+        #expect(account.navigationPath.isEmpty)
+        account.land([.settings])
+        account.leaveComputeBalance()
+        #expect(account.navigationPath == [.settings])
     }
 
     // MARK: the drawing
@@ -192,14 +271,15 @@ struct ComputeBarTests {
         let defaults = Self.defaults()
         let bar = ComputeBar(widget: Kept().widget(), defaults: defaults)
         bar.follow(nil, id: nil, person: "one")
+        bar.setOn(true, isKnown: true)
         #expect(bar.drawn.isShown && bar.settled(Self.loading).isShown)
-        var hidden = ComputeBarScreen(version: 1, shown: KitShown(body: .unavailable))
-        hidden.isShown = false
+        let hidden = Self.unavailable
         #expect(!bar.settled(hidden).isShown)
         #expect(!bar.settled(Self.loading).isShown && !bar.settled(Self.failed).isShown)
         // after a restart too
         let next = ComputeBar(widget: Kept().widget(), defaults: defaults)
         next.follow(nil, id: nil, person: "one")
+        next.setOn(true, isKnown: true)
         #expect(!next.drawn.isShown)
         // until the answer is another
         #expect(next.settled(Self.empty).isShown && next.settled(Self.loading).isShown)
@@ -213,12 +293,14 @@ struct ComputeBarTests {
         let defaults = Self.defaults()
         let bar = ComputeBar(widget: Kept().widget(), defaults: defaults)
         bar.follow(nil, id: nil, person: "one")
+        bar.setOn(true, isKnown: true)
         #expect(!bar.drawn.hasStorage && !bar.settled(Self.loading).hasStorage)
         #expect(bar.settled(Self.storageUsed) == Self.storageUsed)
         #expect(bar.drawn.hasStorage && bar.settled(Self.failed).hasStorage)
         // after a restart too
         let next = ComputeBar(widget: Kept().widget(), defaults: defaults)
         next.follow(nil, id: nil, person: "one")
+        next.setOn(true, isKnown: true)
         #expect(next.drawn.hasStorage && next.settled(Self.loading).hasStorage)
         // the plan ended
         #expect(!next.settled(Self.content()).hasStorage && !next.settled(Self.loading).hasStorage)
@@ -244,16 +326,19 @@ struct ComputeBarTests {
         #expect(!ComputeBalanceSheet.isHere(.storage(.home)))
     }
 
-    @Test func aWidgetsTapLandsOnThePageAndNotOnConnect() throws {
+    @Test func aWidgetsTapWaitsForTheShell() throws {
         let destination = try #require(WidgetDestination(url: WidgetDestination.compute.url))
         #expect(destination == .compute)
         let router = DeepLinkRouter()
         router.open(destination)
         // the connect view would take it
         #expect(router.pending == nil)
+        #expect(router.pendingComputeBalance)
+        // signed out, or just started: it isn't known whether the page is there
+        #expect(SidecarShell().hasComputeBalance() == nil)
         #expect(router.consumeComputeBalance())
-        #expect(router.consumeAccountLanding() == [.sidecar(.computeBalance(.home))])
         #expect(!router.consumeComputeBalance())
+        // where it leads is the shell's to say
         #expect(router.consumeAccountLanding() == nil)
     }
 
@@ -316,8 +401,7 @@ struct ComputeBarTests {
         let kept = Kept()
         let widget = kept.widget()
         widget.write(Self.content())
-        var hidden = Self.content()
-        hidden.isShown = false
+        let hidden = ComputeBarScreen(version: 2, isShown: false, shown: KitShown(body: .notAllowed))
         widget.write(hidden)
         #expect(kept.snapshot == nil && kept.reloads == 2)
         widget.write(hidden)

@@ -118,7 +118,9 @@ enum SidecarPageOpen<Controller> {
         switch self {
         case .sidecar:
             return host.ready == nil && !host.state.isWorking
-        case .signIn, .account, .opened:
+        case .account:
+            return host.accountSource == nil && !host.state.isWorking
+        case .signIn, .opened:
             return false
         }
     }

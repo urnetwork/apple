@@ -108,6 +108,13 @@ struct SidecarAccountPage: View {
 
 extension AccountNavigationPath {
 
+    var isComputeBalance: Bool {
+        if case .sidecar(.computeBalance) = self {
+            return true
+        }
+        return false
+    }
+
     /// The page of Account a link names (SidecarShellLanding.screenIds), or
     /// nil for one that isn't a page of it.
     init?(screenId: String) {

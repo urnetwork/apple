@@ -109,12 +109,19 @@ private struct SidecarLinkLanding: ViewModifier {
         content
             // a link to a section, once the tabs are known: it may have come
             // before the sign-in, or before the sdk's shell settled
-            .onAppear(perform: landSection)
+            .onAppear {
+                landSection()
+                landComputeBalance()
+            }
             .kitOnChange(of: deepLinkRouter.pendingSection) { _ in
                 landSection()
             }
+            .kitOnChange(of: deepLinkRouter.pendingComputeBalance) { _ in
+                landComputeBalance()
+            }
             .kitOnChange(of: sidecarShell.screen) { _ in
                 landSection()
+                landComputeBalance()
             }
             .onReceive(deepLinkRouter.$pendingSidecarLink) { link in
                 guard link != nil, let link = deepLinkRouter.consumeSidecarLink() else { return }
@@ -147,6 +154,18 @@ private struct SidecarLinkLanding: ViewModifier {
         guard deepLinkRouter.pendingSection != nil, sidecarShell.isSettled,
               let sectionId = deepLinkRouter.consumeSection() else { return }
         land(sidecarShell.land(section: sectionId))
+    }
+
+    /// A widget's compute balance bar: its page, or where a link to any closed
+    /// page goes. The widget can be of before the shell closed.
+    private func landComputeBalance() {
+        guard deepLinkRouter.pendingComputeBalance, let isThere = sidecarShell.hasComputeBalance(),
+              deepLinkRouter.consumeComputeBalance() else { return }
+        if isThere {
+            open(.account([.sidecar(.computeBalance(.home))]))
+        } else {
+            land(sidecarShell.land("connect"))
+        }
     }
 
     private func land(_ landing: SidecarShellLanding?) {

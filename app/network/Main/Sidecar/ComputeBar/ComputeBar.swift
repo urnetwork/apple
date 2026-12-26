@@ -8,7 +8,9 @@
 //  available. The sdk's controller makes every sum and share, and reads again
 //  with each read of the transfer balance. There is one for the app, which
 //  SidecarShell keeps on the sign-in, with a sidecar or without, so the bars
-//  of every window say the same. The widgets' bar is written from it.
+//  of every window say the same. It is on while the shell is open, and
+//  otherwise there is no compute balance anywhere. The widgets' bar is written
+//  from it.
 //
 
 import Combine
@@ -18,13 +20,20 @@ import URnetworkSdk
 @MainActor
 final class ComputeBar: ObservableObject {
 
-    /// Nil before the controller first answers for this sign-in.
+    /// Nil before the controller first answers for this sign-in, and while it
+    /// is off.
     @Published private(set) var screen: ComputeBarScreen?
 
-    /// What the bars draw now. While the next answer is on its way there is
-    /// what the last one had: no bar where there was none, and room for the
-    /// included storage where it had some, so that nothing moves.
-    var drawn: ComputeBarScreen { screen ?? settled(ComputeBarScreen()) }
+    /// The compute balance is there for this account: its bars and its page.
+    @Published private(set) var isOn = false
+
+    /// What the bars draw now: nothing, and no room for it, while it is off.
+    /// While the next answer is on its way there is what the last one had: no
+    /// bar where there was none, and room for the included storage where it
+    /// had some, so that nothing moves.
+    var drawn: ComputeBarScreen {
+        isOn ? screen ?? settled(ComputeBarScreen()) : ComputeBarScreen(isShown: false)
+    }
 
     private let holder = SidecarScreenHolder<SdkApi, ComputeBarController> { ComputeBarController(api: $0) }
     private let widget: ComputeBarWidget
@@ -34,6 +43,10 @@ final class ComputeBar: ObservableObject {
     private var id: AnyHashable?
     private var person = ""
     private var isForeground = true
+    /// the controller that is open knows whether it is on
+    private var isTold = false
+    /// it is off, and nothing is kept of when it was on
+    private var isForgotten = false
     // what the controller is told, kept for the one that opens next
     private var sidecar: SdkSidecar?
 
@@ -72,14 +85,35 @@ final class ComputeBar: ObservableObject {
         if person != self.person {
             if !self.person.isEmpty {
                 // the widgets don't keep one person's balance for the next
-                widget.clear()
-                last = .bar
+                forget()
             }
             self.person = person
         }
         self.api = api
         self.id = id
         follow()
+    }
+
+    /// Whether the shell is open for this account, which alone decides whether
+    /// there is a compute balance. `isKnown` is false while the shell has no
+    /// answer yet, as each start of the app begins: there is no bar then, but
+    /// what the widgets show stays.
+    func setOn(_ isOn: Bool, isKnown: Bool) {
+        if isOn != self.isOn {
+            self.isOn = isOn
+            if let controller = holder.controller, isTold {
+                controller.setOn(isOn)
+            }
+            if isOn {
+                isForgotten = false
+            } else {
+                screen = nil
+            }
+        }
+        if !isOn, isKnown, !isForgotten {
+            forget()
+            isForgotten = true
+        }
     }
 
     /// The sidecar tells of a charge on this device. None before it closes.
@@ -103,24 +137,37 @@ final class ComputeBar: ObservableObject {
         holder.follow(api, id: id, isShown: isForeground)
     }
 
-    private func take(_ next: ComputeBarScreen?) {
-        let isFirst = screen == nil && next != nil
-        let next = next.map { settled($0) }
-        screen = next
-        if isFirst {
-            // its controller has just opened, and was told nothing yet
+    private func forget() {
+        widget.clear()
+        last = .bar
+    }
+
+    /// The controller's next screen. What it says while it is off, or before it
+    /// is told that it is on, is that there is no bar, which is no answer.
+    func take(_ next: ComputeBarScreen?) {
+        guard let next else {
+            isTold = false
+            screen = nil
+            return
+        }
+        guard isTold else {
+            // it has just opened
+            isTold = true
             holder.controller?.attach(sidecar)
+            holder.controller?.setOn(isOn)
+            return
         }
-        if let next {
-            widget.write(next)
-        }
+        guard isOn else { return }
+        let drawn = settled(next)
+        screen = drawn
+        widget.write(drawn)
     }
 
     /// The screen as it is drawn: one without an answer keeps the last one's
     /// form.
     func settled(_ screen: ComputeBarScreen) -> ComputeBarScreen {
         var settled = screen
-        if !screen.isShown {
+        if screen.hasNoBar {
             last = .hidden
         } else if screen.hasAmounts {
             last = screen.hasStorage ? .storage : .bar
@@ -140,7 +187,8 @@ struct ComputeBarScreen: SidecarScreenValue, Equatable {
 
     var version: Int64 = 0
     /// False where the server has no compute, or this person may not see what
-    /// the network spends: there is no bar then, and no room for one.
+    /// the network spends, and before the controller is told that it is on:
+    /// there is no bar then, and no room for one.
     var isShown = true
     var shown = KitShown.loading
     /// the first UTC day that the used part counts from
@@ -171,6 +219,9 @@ struct ComputeBarScreen: SidecarScreenValue, Equatable {
     var hasAmounts: Bool { shown.body == .content || shown.body == .empty }
 
     var isLoading: Bool { shown.body == .skeleton }
+
+    /// The answer is that this person has no bar.
+    var hasNoBar: Bool { shown.body == .unavailable || shown.body == .notAllowed }
 
     /// A Retry of the bar's own, where the transfer bar above it has none.
     func offersRetry(transferOffersRetry: Bool) -> Bool {
@@ -204,6 +255,7 @@ final class ComputeBarController: SidecarScreenController {
 
     // MARK: what the app tells it
 
+    func setOn(_ isOn: Bool) { bar.setOn(isOn) }
     func attach(_ sidecar: SdkSidecar?) { bar.attach(sidecar) }
     func refresh() { bar.refresh() }
 }
@@ -304,7 +356,7 @@ final class ComputeBarWidget {
     }
 
     func write(_ screen: ComputeBarScreen) {
-        guard screen.isShown else {
+        guard !screen.hasNoBar else {
             clear()
             return
         }

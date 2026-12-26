@@ -127,6 +127,44 @@ struct ComputeBarPlacesTests {
             .contains("WidgetsView(openCompute: { viewModel.navigate(.sidecar(.computeBalance(.home))) })"))
     }
 
+    // MARK: only while the shell is open
+
+    /// One place says whether there is a compute balance, and it asks the
+    /// sdk's shell: a preview isn't open.
+    @Test func theShellAloneTurnsItOn() throws {
+        let shell = "network/Shared/Sidecar/Shell/SidecarShell.swift"
+        #expect(try Self.files(with: "computeBar.setOn(") == [shell])
+        #expect(try Self.source(shell).contains("computeBar.setOn(controller?.isOpen ?? false, isKnown:"))
+    }
+
+    /// Every way to the page: a new one is added here once it is known that a
+    /// closed shell doesn't have it.
+    @Test func everyWayToThePageNeedsAnOpenShell() throws {
+        #expect(try Self.files(with: "computeBalance(.home)") == [
+            // from the bar, which isn't there otherwise
+            "network/Main/Account/AccountRootView.swift",
+            "network/Main/Account/AccountNavStackView.swift",
+            "network/Main/Sidecar/ComputeBar/ComputeBalanceSheet.swift",
+            // the row, in the sdk's list of an open shell
+            "network/Main/Sidecar/Shell/SidecarAccountRows.swift",
+            // from a widget, asked of the shell
+            "network/Main/Sidecar/Shell/SidecarLinks.swift",
+            // from Burner's, the Bot's and Storage's own pages
+            "network/Main/Sidecar/Burner/BurnerArea.swift",
+            "network/Main/Sidecar/Bot/BotArea.swift",
+            "network/Main/Sidecar/Bot/Run/BotRunView.swift",
+            "network/Main/Sidecar/Storage/StorageMoveView.swift",
+        ])
+        #expect(try Self.source("network/Main/Sidecar/Shell/SidecarLinks.swift")
+            .contains("let isThere = sidecarShell.hasComputeBalance()"))
+        // and it goes as the shell closes
+        for path in [
+            "network/Main/Account/AccountNavStackView.swift", "network/Main/Sidecar/ComputeBar/ComputeBalanceSheet.swift",
+        ] {
+            #expect(try Self.source(path).contains(".onReceive(sidecarShell.computeBar.$isOn)"), "\(path)")
+        }
+    }
+
     @Test func aWidgetsLinkNamesThePage() {
         #expect(WidgetDestination(url: WidgetDestination.compute.url) == .compute)
     }

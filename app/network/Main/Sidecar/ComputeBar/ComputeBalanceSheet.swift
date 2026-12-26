@@ -21,6 +21,7 @@ extension View {
 }
 
 private struct ComputeBalancePresenting: ViewModifier {
+    @EnvironmentObject private var sidecarShell: SidecarShell
     @Environment(\.computePlans) private var plans
 
     @Binding var isPresented: Bool
@@ -33,6 +34,12 @@ private struct ComputeBalancePresenting: ViewModifier {
             #if os(macOS)
             .frame(minWidth: 560, minHeight: 640)
             #endif
+        }
+        // it goes with the bar that opened it
+        .onReceive(sidecarShell.computeBar.$isOn) { isOn in
+            if !isOn, isPresented {
+                isPresented = false
+            }
         }
     }
 

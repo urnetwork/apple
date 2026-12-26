@@ -100,16 +100,25 @@ enum NetworkSharesWords {
 
     // MARK: a target
 
+    /// Its own name; one without any goes by its device, and its address stands
+    /// under it.
     static func name(_ target: NetworkSharesScreen.Target) -> String {
-        target.name.isEmpty ? kind(target.kindId) ?? sidecarAddress(target.address) : sidecarName(target.name)
+        if !target.name.isEmpty {
+            return sidecarName(target.name)
+        }
+        if !target.deviceName.isEmpty {
+            return sidecarName(target.deviceName)
+        }
+        return kind(target.kindId) ?? sidecarAddress(target.address)
     }
 
     /// What it is, on which device, and how it is reached.
     static func facts(_ target: NetworkSharesScreen.Target) -> String? {
         KitRules.facts([
             target.isGone ? sidecarText("netshare_target_gone") : nil,
-            target.name.isEmpty ? nil : kind(target.kindId),
-            target.deviceName.isEmpty || target.deviceName == target.name ? nil : sidecarName(target.deviceName),
+            target.name.isEmpty && target.deviceName.isEmpty ? nil : kind(target.kindId),
+            target.name.isEmpty || target.deviceName.isEmpty || target.deviceName == target.name
+                ? nil : sidecarName(target.deviceName),
             target.address.isEmpty ? nil : sidecarAddress(target.address),
             target.protocolName.isEmpty ? nil : sidecarAddress(
                 target.ports.isEmpty

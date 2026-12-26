@@ -91,6 +91,18 @@ struct NetworkSharesTests {
         #expect(facts.contains("TCP 443"))
     }
 
+    /// One without a name of its own goes by its device, said once.
+    @Test func aTargetWithoutANameGoesByItsDevice() throws {
+        let target = NetworkSharesScreen.Target(
+            id: "t", name: "", deviceName: "Studio", kindId: SdkSidecarNetworkShareKindService,
+            address: "10.1.0.4", protocolName: "tcp", ports: "443", hereAddress: "", isGone: false, isOn: false
+        )
+        #expect(NetworkSharesWords.name(target).contains("Studio"))
+        let facts = try #require(NetworkSharesWords.facts(target))
+        #expect(!facts.contains("Studio"))
+        #expect(facts.contains("TCP 443"))
+    }
+
     /// Ending and withdrawing are red, and only a yes that opens something
     /// asks for more.
     @Test func eachActIsAQuestionOfItsOwn() {

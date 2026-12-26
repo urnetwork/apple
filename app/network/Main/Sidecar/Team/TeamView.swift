@@ -57,6 +57,8 @@ private struct TeamPage: View {
     let controller: TeamController?
     let open: SidecarAccountOpen
 
+    @State private var isLeaving = false
+
     private static let servicesUrl = URL(string: "https://ur.io/services")
 
     var body: some View {
@@ -84,15 +86,25 @@ private struct TeamPage: View {
                         }
                     }
                 }
-                if screen.canDelete {
+                if screen.canLeave || screen.canDelete {
                     KitSection {
                         KitGroup {
-                            KitRow(
-                                title: sidecarText("team_delete_action"),
-                                supporting: TeamWords.reason(screen.deleteReasonId),
-                                isEnabled: screen.deleteReasonId.isEmpty && controller != nil,
-                                action: { controller?.askDeletion() }
-                            )
+                            if screen.canLeave {
+                                KitRow(
+                                    title: sidecarText("team_leave_action"),
+                                    supporting: TeamWords.reason(screen.leaveReasonId),
+                                    isEnabled: screen.leaveReasonId.isEmpty && controller != nil,
+                                    action: { isLeaving = true }
+                                )
+                            }
+                            if screen.canDelete {
+                                KitRow(
+                                    title: sidecarText("team_delete_action"),
+                                    supporting: TeamWords.reason(screen.deleteReasonId),
+                                    isEnabled: screen.deleteReasonId.isEmpty && controller != nil,
+                                    action: { controller?.askDeletion() }
+                                )
+                            }
                         }
                     }
                 }
@@ -136,6 +148,9 @@ private struct TeamPage: View {
             screen.deletion, id: { "\($0.id)" }, onClose: { screen.deletion.map { controller?.close($0) } }
         ) { deletion in
             TeamDeletionSheet(deletion: deletion, controller: controller)
+        }
+        .signedInSheet(isPresented: $isLeaving) {
+            TeamLeaveSheet { isLeaving = false }
         }
     }
 

@@ -104,6 +104,9 @@ struct TeamScreen: SidecarScreenValue {
     var addReasonId = ""
     var canJoin = false
     var hasServices = false
+    /// Every member of a Team may, and why not right now, "" where they can.
+    var canLeave = false
+    var leaveReasonId = ""
     var canDelete = false
     var deleteReasonId = ""
     var deletion: Deletion?
@@ -186,6 +189,8 @@ final class TeamController: SidecarScreenController {
         next.addReasonId = snapshot.addReasonId
         next.canJoin = snapshot.showJoin
         next.hasServices = snapshot.showServices
+        next.canLeave = snapshot.showLeave
+        next.leaveReasonId = snapshot.leaveReasonId
         next.canDelete = snapshot.showDelete
         next.deleteReasonId = snapshot.deleteReasonId
         next.deletion = snapshot.deletion.map {

@@ -736248,6 +736248,216 @@
         }
       }
     },
+    "team_leave_access" : {
+      "comment" : "Team, the sheet that opens from the row 'Leave the Team' (DESIGN-UI.md, TM1): a person ends their own membership of a Team. What it does at once.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your access ends now, on all your devices. Your own account stays."
+          }
+        }
+      }
+    },
+    "team_leave_action" : {
+      "comment" : "Team, a row on the Team's page and the button that does it: a person ends their own membership of a Team. It is not the deletion of the Team, which team_delete_action names.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Leave the Team"
+          }
+        }
+      }
+    },
+    "team_leave_check_again" : {
+      "comment" : "Team, the sheet that opens from the row 'Leave the Team' (DESIGN-UI.md, TM1): a person ends their own membership of a Team. The button after the answer was lost: it only looks whether the person is still in the Team, and doesn't leave again.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Check again"
+          }
+        }
+      }
+    },
+    "team_leave_error_admins_unsigned" : {
+      "comment" : "Team, the sheet that opens from the row 'Leave the Team' (DESIGN-UI.md, TM1): a person ends their own membership of a Team. Why it can't be done. 'Confirm that' is what the other admins' devices do on the Team's page.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "An admin who left or was removed still counts in this Team. Ask the other admins to confirm that first. Then you can leave."
+          }
+        }
+      }
+    },
+    "team_leave_error_changed" : {
+      "comment" : "Team, the sheet that opens from the row 'Leave the Team' (DESIGN-UI.md, TM1): a person ends their own membership of a Team. It wasn't done.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The Team or your place in it changed. You are still in the Team. Please look again."
+          }
+        }
+      }
+    },
+    "team_leave_error_failed" : {
+      "comment" : "Team, the sheet that opens from the row 'Leave the Team' (DESIGN-UI.md, TM1): a person ends their own membership of a Team. It wasn't done, for a reason that has no words of its own.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "It did not work. You are still in the Team."
+          }
+        }
+      }
+    },
+    "team_leave_error_last_owner" : {
+      "comment" : "Team, the sheet that opens from the row 'Leave the Team' (DESIGN-UI.md, TM1): a person ends their own membership of a Team. Why it can't be done.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "You are the Team’s last Owner. Make somebody else an Owner first, or delete the Team."
+          }
+        }
+      }
+    },
+    "team_leave_error_offline" : {
+      "comment" : "Team, the sheet that opens from the row 'Leave the Team' (DESIGN-UI.md, TM1): a person ends their own membership of a Team. It wasn't done.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "You are offline. Nothing was sent, and you are still in the Team."
+          }
+        }
+      }
+    },
+    "team_leave_error_too_few_admins" : {
+      "comment" : "Team, the sheet that opens from the row 'Leave the Team' (DESIGN-UI.md, TM1): a person ends their own membership of a Team. Why it can't be done. Changes of a Team's admins need the signatures of a set number of admins.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Without you, too few admins are left to change the Team’s admins. Let somebody else become an Owner or Admin first, or lower the number of signatures."
+          }
+        }
+      }
+    },
+    "team_leave_error_unknown" : {
+      "comment" : "Team, the sheet that opens from the row 'Leave the Team' (DESIGN-UI.md, TM1): a person ends their own membership of a Team. Nobody knows yet whether it was done. The button under it is team_leave_check_again.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The answer was lost. Check again to see whether you left."
+          }
+        }
+      }
+    },
+    "team_leave_keeps" : {
+      "comment" : "Team, the sheet that opens from the row 'Leave the Team' (DESIGN-UI.md, TM1): a person ends their own membership of a Team. What stays with the Team. 'Agents' are AI agents.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The Team keeps its files, mail and agents, also those you made."
+          }
+        }
+      }
+    },
+    "team_leave_key_warning" : {
+      "comment" : "Team, the sheet that opens from the row 'Leave the Team' (DESIGN-UI.md, TM1): a person ends their own membership of a Team. Only where this device holds the key that the Team is paid with and nobody has saved it. Beside it stands the button bittensor_key_back_up_first.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This device has the Team’s Bittensor key, and it isn’t saved. Once you leave, you can’t get to it here any more."
+          }
+        }
+      }
+    },
+    "team_leave_keys_change" : {
+      "comment" : "Team, the sheet that opens from the row 'Leave the Team' (DESIGN-UI.md, TM1): a person ends their own membership of a Team. The Team's encryption keys are not changed yet when the person has left: an admin's device does that later.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The Team’s keys change once an admin confirms that you left."
+          }
+        }
+      }
+    },
+    "team_leave_return" : {
+      "comment" : "Team, the sheet that opens from the row 'Leave the Team' (DESIGN-UI.md, TM1): a person ends their own membership of a Team. The person can't come back by themselves.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Only an invite brings you back."
+          }
+        }
+      }
+    },
+    "team_leave_signs" : {
+      "comment" : "Team, the sheet that opens from the row 'Leave the Team' (DESIGN-UI.md, TM1): a person ends their own membership of a Team. Only for an Owner or Admin, whose devices sign changes of the Team's rules and people.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "You no longer sign changes for this Team."
+          }
+        }
+      }
+    },
+    "team_leave_title" : {
+      "comment" : "Team, the sheet that opens from the row 'Leave the Team' (DESIGN-UI.md, TM1): a person ends their own membership of a Team. Its title. {team} is the Team's name, as a person wrote it.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Leave %@?"
+          }
+        }
+      }
+    },
+    "team_leave_waiting" : {
+      "comment" : "Team, the sheet that opens from the row 'Leave the Team' (DESIGN-UI.md, TM1): a person ends their own membership of a Team. Only for an Owner or Admin: how many changes of the Team wait for their signature.",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+            "one" : {
+              "stringUnit" : {
+                "state" : "translated",
+                "value" : "%lld change waits for your signature. Another admin has to sign it."
+              }
+            },
+            "other" : {
+              "stringUnit" : {
+                "state" : "translated",
+                "value" : "%lld changes wait for your signature. Another admin has to sign them."
+              }
+            }
+            }
+          }
+        }
+      }
+    },
+    "team_left" : {
+      "comment" : "The page where a person signs in, right after they left a Team, which signed this device out. {team} is the Team's name, as a person wrote it.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "You left %@."
+          }
+        }
+      }
+    },
     "team_mdm_profile" : {
       "comment" : "Android Team TM2 managed device enrollment",
       "localizations" : {

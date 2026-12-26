@@ -34,6 +34,11 @@
   system extension (splittunnel/splittunnel-direct.entitlements, which also
   lists the portal steps for that extension's own App ID and profile).
   "URnetwork Download" already grants it.
+  associated-domains lets a link to one of the app's sections on ur.io open the
+  app (SidecarSectionLink). ur.io's apple-app-site-association says which ones.
+  "URnetwork Download" grants it once the App ID has the Associated Domains
+  capability and the profile was made again after that: an older copy of the
+  profile fails the archive.
   The second keychain group is the one exception to the product family: it holds
   the payout key (BittensorLocalKeyStore), and the App Store build names the same
   one, so both builds see the same key. "URnetwork Download" grants the team's
@@ -47,6 +52,10 @@
 	<key>com.apple.security.application-groups</key>
 	<array>
 		<string>6BGU69Q742.group.com.bringyour.urnetwork</string>
+	</array>
+	<key>com.apple.developer.associated-domains</key>
+	<array>
+		<string>applinks:ur.io</string>
 	</array>
 	<key>com.apple.developer.networking.networkextension</key>
 	<array>

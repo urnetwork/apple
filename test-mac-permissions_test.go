@@ -25,6 +25,9 @@ import (
 //   - the two network settings: the app connects out, and accepts connections
 //     from the person's own devices and for the local proxy; the tunnel does
 //     both, and the split tunnel only connects out.
+//
+// associated-domains is Apple's to grant: links to ur.io alone may open the
+// app, and only at a section (test-section-links_test.go).
 func TestMacAppsHoldExactlyThesePermissions(t *testing.T) {
 	const (
 		bookmarks = "com.apple.security.files.bookmarks.app-scope"
@@ -33,6 +36,7 @@ func TestMacAppsHoldExactlyThesePermissions(t *testing.T) {
 		install   = "com.apple.developer.system-extension.install"
 		vpn       = "com.apple.developer.networking.vpn.api"
 		sustained = "com.apple.developer.sustained-execution"
+		domains   = "com.apple.developer.associated-domains"
 		keychain  = "keychain-access-groups"
 
 		forMac = "CODE_SIGN_ENTITLEMENTS[sdk=macosx*]"
@@ -64,6 +68,7 @@ func TestMacAppsHoldExactlyThesePermissions(t *testing.T) {
 				"aps-environment":                     "development",
 				"com.apple.developer.aps-environment": "development",
 				"com.apple.developer.applesignin":     []any{"Default"},
+				domains:                               []any{"applinks:ur.io"},
 				"com.apple.developer.kernel.increased-memory-limit": true,
 				vpn:       []any{"allow-vpn"},
 				sustained: true,
@@ -91,6 +96,7 @@ func TestMacAppsHoldExactlyThesePermissions(t *testing.T) {
 			target: "URnetworkDirect", setting: only, file: "network/network-macOS-direct.entitlements", settings: app,
 			entitlements: map[string]any{
 				bookmarks: true,
+				domains:   []any{"applinks:ur.io"},
 				groups:    directGroup,
 				extension: []any{"packet-tunnel-provider-systemextension", "dns-settings", "app-proxy-provider-systemextension"},
 				install:   true,

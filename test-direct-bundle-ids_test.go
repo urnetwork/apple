@@ -350,9 +350,16 @@ func TestDirectEntitlementsAndSysextPlistAgree(t *testing.T) {
 			t.Fatalf("direct app carries %s, which the Developer ID profile does not grant", key)
 		}
 	}
+	// ur.io's links to the app's sections, and no other domain
+	// (test-section-links_test.go). The profile grants it since the App ID has
+	// the Associated Domains capability
+	if domains := stringList(app["com.apple.developer.associated-domains"]); len(domains) != 1 || domains[0] != "applinks:ur.io" {
+		t.Fatalf("direct app associated-domains = %v, want [applinks:ur.io]", domains)
+	}
 	for key := range app {
 		switch key {
 		case "com.apple.security.application-groups",
+			"com.apple.developer.associated-domains",
 			"com.apple.developer.networking.networkextension",
 			"com.apple.developer.system-extension.install",
 			"keychain-access-groups":

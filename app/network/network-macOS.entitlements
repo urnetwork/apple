@@ -27,6 +27,9 @@
   configuration. The network.ur App ID already has the Network Extensions and
   System Extension capabilities, so its profiles grant both (see
   splittunnel/splittunnel.entitlements for the extension's own App ID).
+  associated-domains lets a link to one of the app's sections on ur.io open the
+  app (SidecarSectionLink). ur.io's apple-app-site-association says which ones.
+  The App ID needs the Associated Domains capability.
   bookmarks.app-scope keeps the folders the person picks for their agents after
   the app quits (PickedFolders). The sandbox enforces it, and no profile grants
   it.
@@ -44,6 +47,10 @@
 	<key>com.apple.developer.applesignin</key>
 	<array>
 		<string>Default</string>
+	</array>
+	<key>com.apple.developer.associated-domains</key>
+	<array>
+		<string>applinks:ur.io</string>
 	</array>
 	<key>com.apple.developer.aps-environment</key>
 	<string>development</string>

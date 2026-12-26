@@ -24,6 +24,7 @@ enum GitSheet: Hashable {
     case addRepository
     case repository(String)
     case repositoryKey(String)
+    case repositoryCloud(String)
     case removeRepository(String)
     case addHost
     case host(String)
@@ -41,7 +42,7 @@ enum GitSheet: Hashable {
         switch opened {
         case .key(let id), .replaceKey(let id), .removeKey(let id):
             return screen.keys.contains { $0.id == id } ? opened : nil
-        case .repository(let id), .repositoryKey(let id), .removeRepository(let id):
+        case .repository(let id), .repositoryKey(let id), .repositoryCloud(let id), .removeRepository(let id):
             return screen.repositories.contains { $0.id == id } ? opened : nil
         case .host(let id), .removeHost(let id):
             return screen.hosts.contains { $0.id == id } ? opened : nil
@@ -111,7 +112,29 @@ struct GitSheetView: View {
             )
         case .repository(let id):
             if let repository = repository(id) {
-                GitRepositoryDetail(repository: repository, screen: screen, onOpen: onOpen, onClose: onClose)
+                GitRepositoryDetail(
+                    repository: repository, screen: screen, onOpen: onOpen, onClose: onClose,
+                    // letting them in asks first, ending it doesn't
+                    onCloud: {
+                        if $0 {
+                            onOpen(.repositoryCloud(id))
+                        } else {
+                            controller?.set(repository, isForCloud: false)
+                        }
+                    }
+                )
+            }
+        case .repositoryCloud(let id):
+            if let repository = repository(id) {
+                SidecarQuestion(
+                    title: sidecarText("approval_act_git_repository_use"),
+                    message: sidecarText("approval_note_does_git_cloud") + "\n" + sidecarAddress(repository.id),
+                    confirm: KitAction(label: sidecarText("turn_on"), isEnabled: !screen.isActing) {
+                        onOpen(.repository(id))
+                        controller?.set(repository, isForCloud: true)
+                    },
+                    onCancel: { onOpen(.repository(id)) }
+                )
             }
         case .repositoryKey(let id):
             if let repository = repository(id) {
@@ -507,6 +530,14 @@ private struct GitRepositoryDetail: View {
     let screen: GitScreen
     let onOpen: (GitSheet?) -> Void
     let onClose: () -> Void
+    let onCloud: (Bool) -> Void
+
+    /// Nil where they may not, and that can't be changed here.
+    private var cloud: KitEnd? {
+        if screen.actId == SdkSidecarGitActSetRepositoryCloud, screen.actKey == repository.id { return .busy }
+        guard screen.canChange else { return repository.isForCloud ? KitEnd.none : nil }
+        return .toggle(isOn: repository.isForCloud, onChange: onCloud)
+    }
 
     var body: some View {
         let canChoose = screen.canChange && screen.keys.contains { !$0.isUnread }
@@ -525,11 +556,18 @@ private struct GitRepositoryDetail: View {
                         end: canChoose ? .go() : .none,
                         action: canChoose ? { onOpen(.repositoryKey(repository.id)) } : nil
                     )
+                    if let cloud {
+                        KitRow(
+                            title: sidecarText("approvals_lasting_cloud"), end: cloud, isEnabled: !screen.isActing,
+                            isWhole: true
+                        )
+                    }
                     if let allowedAt = repository.allowedAt {
                         KitFacts(facts: [KitFact(label: sidecarText("git_added_at"), value: sidecarWhen(allowedAt))])
                     }
                 }
             }
+            GitFormNotice(notice: screen.notice)
         } foot: {
             GitDetailFoot(
                 acts: screen.canChange ? [

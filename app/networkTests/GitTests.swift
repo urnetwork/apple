@@ -78,6 +78,7 @@ struct GitTests {
             (.removeHost("git.example"), .removeHost("x")),
             (.repository("git.example/a/b"), .repository("x")),
             (.repositoryKey("git.example/a/b"), .repositoryKey("x")),
+            (.repositoryCloud("git.example/a/b"), .repositoryCloud("x")),
             (.removeRepository("git.example/a/b"), .removeRepository("x")),
         ] {
             #expect(GitSheet.shown(in: screen, opened: here) == here)

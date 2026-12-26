@@ -69,6 +69,8 @@ struct GitScreen: SidecarScreenValue {
         var allowedAt: Date?
         /// why it doesn't open here, an SdkSidecarGitRefused*
         var blockedId = ""
+        /// agents on the person's cloud computers may use it too
+        var isForCloud = false
     }
 
     /// What adding a repository or a host waits for.
@@ -177,6 +179,11 @@ final class GitController: SidecarScreenController {
         git.setRepositoryKey(repository.id, key: key.id)
     }
     func remove(_ repository: GitScreen.Repository) { git.removeRepository(repository.id) }
+    /// Lets the person's agents on their cloud computers use it too, or not any
+    /// more.
+    func set(_ repository: GitScreen.Repository, isForCloud: Bool) {
+        git.setRepositoryCloudComputers(repository.id, allowed: isForCloud)
+    }
     func allowOwnConnection(_ ask: GitScreen.Ask) { git.allowOwnConnection(ask.hostName) }
     /// The one that was on the screen: another one that came since isn't
     /// agreed to.
@@ -224,7 +231,8 @@ private extension GitScreen {
         repositories = sidecarValues(snapshot.repositories?.len(), { snapshot.repositories?.get($0) }) {
             Repository(
                 id: $0.name, address: $0.address, hostName: $0.hostName, keyId: $0.keyKey, keyName: $0.keyName,
-                allowedAt: sidecarDate(millis: $0.allowedAtMillis), blockedId: $0.blockedId
+                allowedAt: sidecarDate(millis: $0.allowedAtMillis), blockedId: $0.blockedId,
+                isForCloud: $0.cloudComputers
             )
         }
         unreadCount = snapshot.unreadCount

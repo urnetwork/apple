@@ -577,6 +577,7 @@ func TestAdvancedStoreFollowsTheDevice(t *testing.T) {
 		"state: row.state,",
 		"latencyMillis: row.hasLatency ? row.latencyMillis : nil,",
 		"speedMbps: row.hasSpeed ? row.speedMbps : nil,",
+		"speedAtLeast: row.speedAtLeast,",
 		"slow: row.slow,",
 		"removable: row.removable,",
 		"indicator: row.indicator,",
@@ -664,7 +665,7 @@ func TestSpeedCheckListIsLive(t *testing.T) {
 		`Text(verbatim: row.place.isEmpty ? String(localized: "Location unknown") : row.place)`,
 		"Text(verbatim: lineText)",
 		"if row.state == SdkProviderSpeedStateNoAnswer { return String(localized: \"No answer\") }",
-		"return Self.metricsText(latencyMillis: row.latencyMillis, speedMbps: row.speedMbps, slow: row.slow, legacy: row.legacy)")
+		"return Self.metricsText(latencyMillis: row.latencyMillis, speedMbps: row.speedMbps, speedAtLeast: row.speedAtLeast, slow: row.slow, legacy: row.legacy)")
 }
 
 // Support inbox 10222: a provider removed on the Provider Locations screen came
@@ -722,9 +723,9 @@ func TestSpeedCheckRowLayout(t *testing.T) {
 		"case SdkProviderSpeedToneFaint: return themeManager.currentTheme.textFaintColor",
 		"default: return themeManager.currentTheme.textMutedColor")
 	advancedInOrder(t, "the metrics line's text", row,
-		"static func metricsText(latencyMillis: Int?, speedMbps: Int?, slow: Bool, legacy: Bool) -> String {",
+		"static func metricsText(latencyMillis: Int?, speedMbps: Int?, speedAtLeast: Bool, slow: Bool, legacy: Bool) -> String {",
 		`let latency = latencyMillis.map { String(localized: "\($0) ms") } ?? pendingText("%lld ms")`,
-		`let speed = legacy ? String(localized: "Speed test not supported") : speedMbps.map { String(localized: "\($0) Mbps") } ?? pendingText("%lld Mbps")`,
+		`let speed = legacy ? String(localized: "Speed test not supported") : speedMbps.map { speedAtLeast ? String(localized: "\($0) Mbps or more") : String(localized: "\($0) Mbps") } ?? pendingText("%lld Mbps")`,
 		`if slow { parts.append(String(localized: "Slow", table: "Advanced")) }`,
 		`return parts.joined(separator: " · ")`,
 		"static func pendingText(_ formatKey: String) -> String {",

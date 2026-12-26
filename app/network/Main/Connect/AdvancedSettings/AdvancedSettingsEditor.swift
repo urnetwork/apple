@@ -633,7 +633,7 @@ struct AdvancedSpeedCheckRowView: View {
         if row.state == SdkProviderSpeedStateNoAnswer {
             return String(localized: "No answer")
         }
-        return Self.metricsText(latencyMillis: row.latencyMillis, speedMbps: row.speedMbps, slow: row.slow, legacy: row.legacy)
+        return Self.metricsText(latencyMillis: row.latencyMillis, speedMbps: row.speedMbps, speedAtLeast: row.speedAtLeast, slow: row.slow, legacy: row.legacy)
     }
 
     /// The sdk's tone of the line: the secondary text, the faint text, or the
@@ -650,14 +650,15 @@ struct AdvancedSpeedCheckRowView: View {
     }
 
     /// "42 ms · 24 Mbps" in the app's language, a value not yet measured "—"
-    /// with its unit kept, "Speed test not supported" in place of a legacy
+    /// with its unit kept, "10 Mbps or more" when the test could measure no
+    /// more, "Speed test not supported" in place of a legacy
     /// provider's speed, and "· Slow" after a slow provider's (the Advanced
     /// table's).
-    static func metricsText(latencyMillis: Int?, speedMbps: Int?, slow: Bool, legacy: Bool) -> String {
+    static func metricsText(latencyMillis: Int?, speedMbps: Int?, speedAtLeast: Bool, slow: Bool, legacy: Bool) -> String {
         let latency = latencyMillis.map { String(localized: "\($0) ms") } ?? pendingText("%lld ms")
         let speed = legacy
             ? String(localized: "Speed test not supported")
-            : speedMbps.map { String(localized: "\($0) Mbps") } ?? pendingText("%lld Mbps")
+            : speedMbps.map { speedAtLeast ? String(localized: "\($0) Mbps or more") : String(localized: "\($0) Mbps") } ?? pendingText("%lld Mbps")
         var parts = [latency, speed]
         if slow {
             parts.append(String(localized: "Slow", table: "Advanced"))

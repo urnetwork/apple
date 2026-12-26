@@ -104,7 +104,8 @@ struct PurchaseFlowWiringTests {
     @Test func nothingBuysPastTheFlow() throws {
         let allowed: [String: Set<String>] = [
             "subscriptionManager.purchase(": ["Main/Connect/ConnectView-iOS.swift"],
-            "subscriptionManager.redeemOffer(": [],
+            // the same view's sheet keeps the welcome offer (47814396)
+            "subscriptionManager.redeemOffer(": ["Main/Connect/ConnectView-iOS.swift"],
             "stripeSubscriptionStore.purchase(": [],
             "stripeSubscriptionStore.redeemOffer(": [],
             "StoreKitSubscriptionStore(": ["Shared/Billing/SubscriptionStore.swift"],

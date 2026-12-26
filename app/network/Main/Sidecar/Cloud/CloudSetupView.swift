@@ -113,7 +113,7 @@ private struct CloudSetupPage: View {
                 KitPageNote(note)
             }
         }
-        .kitFoot(isShown: CloudSetupFoot.isShown(screen)) {
+        .kitFoot(isShown: screen.foot != nil) {
             CloudSetupFoot(screen: screen, controller: controller, links: links)
         }
         // Back goes a step back until the first
@@ -422,40 +422,28 @@ private struct CloudSetupFoot: View {
     let controller: CloudSetupController?
     let links: CloudSetupLinks
 
-    static func isShown(_ screen: CloudSetupScreen) -> Bool {
-        switch screen.stepId {
-        case SdkSidecarCloudSetupAccount:
-            return screen.projects == nil || screen.actId == SdkSidecarCloudSetupActSignIn
-        case SdkSidecarCloudSetupMaking:
-            return screen.machine?.stateId == SdkSidecarCloudMachineFailed
-        case SdkSidecarCloudSetupKind, SdkSidecarCloudSetupPlace, SdkSidecarCloudSetupDone:
-            return true
-        default:
-            return false
-        }
-    }
-
     var body: some View {
-        switch screen.stepId {
-        case SdkSidecarCloudSetupAccount: account
-        case SdkSidecarCloudSetupKind:
+        switch screen.foot {
+        case .waiting:
+            KitButton(
+                action: KitAction(label: String(localized: "Cancel")) { controller?.cancelSignIn() },
+                weight: .secondary, isFullWidth: true
+            )
+        case .account: account
+        case .kind:
             button(KitAction(
                 label: String(localized: "Continue"), isEnabled: !screen.choice.kindId.isEmpty
             ) { controller?.next() })
-        case SdkSidecarCloudSetupPlace: place
-        case SdkSidecarCloudSetupMaking: failed
-        default: done
+        case .place: place
+        case .failed(let canTryAgain): failed(canTryAgain: canTryAgain)
+        case .done: done
+        case nil: EmptyView()
         }
     }
 
     @ViewBuilder
     private var account: some View {
-        if screen.actId == SdkSidecarCloudSetupActSignIn {
-            KitButton(
-                action: KitAction(label: String(localized: "Cancel")) { controller?.cancelSignIn() },
-                weight: .secondary, isFullWidth: true
-            )
-        } else if screen.accountName.isEmpty {
+        if screen.accountName.isEmpty {
             button(KitAction(label: sidecarText("cloud_step_account"), isEnabled: screen.canSignIn) {
                 controller?.signIn()
             })
@@ -488,13 +476,13 @@ private struct CloudSetupFoot: View {
     }
 
     @ViewBuilder
-    private var failed: some View {
+    private func failed(canTryAgain: Bool) -> some View {
         let delete = KitAction(label: sidecarText("cloud_delete_made"), isDanger: true) { controller?.deleteMade() }
         let isDeleting = screen.actId == SdkSidecarCloudSetupActDelete
-        if screen.canTryAgain {
+        if canTryAgain {
             KitButtonPair(
                 secondary: delete,
-                primary: KitAction(label: String(localized: "Try again")) { controller?.tryAgain() },
+                primary: KitAction(label: CloudWords.tryAgain(screen)) { controller?.tryAgain() },
                 isSecondaryBusy: isDeleting
             )
         } else {

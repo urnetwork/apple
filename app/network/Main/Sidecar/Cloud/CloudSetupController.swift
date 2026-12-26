@@ -76,11 +76,39 @@ struct CloudSetupScreen: SidecarScreenValue {
     var isWaitingForConsole = false
     var isWaitingForApproval = false
     var canTryAgain = false
+    /// Try again and Delete what was made open Google's sign-in first, and go
+    /// on by themselves then
+    var signsInFirst = false
     var notice: CloudNotice?
     /// the page of who can read the work comes first
     var needsTiers = false
 
     var offer: Offer? { offers.first { $0.id == choice.cloudId } }
+
+    /// What the page has at its foot.
+    enum Foot: Equatable {
+        /// Google's page is open: the way out of it
+        case waiting
+        case account, kind, place
+        /// a making that failed, with Try again where it can
+        case failed(canTryAgain: Bool)
+        case done
+    }
+
+    var foot: Foot? {
+        switch stepId {
+        case SdkSidecarCloudSetupAccount:
+            if actId == SdkSidecarCloudSetupActSignIn { return .waiting }
+            return projects == nil ? .account : nil
+        case SdkSidecarCloudSetupMaking:
+            if actId == SdkSidecarCloudSetupActSignIn { return .waiting }
+            return machine?.stateId == SdkSidecarCloudMachineFailed ? .failed(canTryAgain: canTryAgain) : nil
+        case SdkSidecarCloudSetupKind: return .kind
+        case SdkSidecarCloudSetupPlace: return .place
+        case SdkSidecarCloudSetupDone: return .done
+        default: return nil
+        }
+    }
 }
 
 final class CloudSetupController: SidecarScreenController {
@@ -148,6 +176,7 @@ final class CloudSetupController: SidecarScreenController {
                 isWaitingForConsole: snapshot.waitsForConsole,
                 isWaitingForApproval: snapshot.waitsForApproval,
                 canTryAgain: snapshot.canTryAgain,
+                signsInFirst: snapshot.signsInFirst,
                 notice: CloudNotice(
                     id: snapshot.noticeId, errorId: snapshot.noticeErrorId, text: snapshot.noticeText
                 ),

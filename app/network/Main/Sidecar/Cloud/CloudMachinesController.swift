@@ -91,12 +91,13 @@ struct CloudUnfinished {
         // notice still has it
         let isRefusedForSignIn = [SdkSidecarCloudErrorSignIn, SdkSidecarCloudErrorAccessRemoved]
             .contains(notice?.errorId ?? "")
-        // that sign-in was to another project: `note` says so, and it is asked
-        // for again
-        let isOtherAccount = notice?.errorId == SdkSidecarCloudErrorOtherAccount
+        // Google ended that sign-in, or it was to another project: `note` says
+        // so, and it is asked for again
+        let isAskedAgain = [SdkSidecarCloudErrorSignInEnded, SdkSidecarCloudErrorOtherAccount]
+            .contains(notice?.errorId ?? "")
         let isDeleting = isOpen && screen.actId == SdkSidecarCloudMachineActDelete
         let cloud = CloudWords.name(machine.cloudId)
-        asksSignIn = isOpen && !isDeleting && (screen.needsSignIn || isRefusedForSignIn || isOtherAccount)
+        asksSignIn = isOpen && !isDeleting && (screen.needsSignIn || isRefusedForSignIn || isAskedAgain)
         canDeleteRemoved = isOpen && screen.canDeleteRemoved
         isBusy = isDeleting || (isOpen && screen.actId == SdkSidecarCloudMachineActSignIn)
         line = asksSignIn ? sidecarText("cloud_unfinished_signin", cloud) : sidecarText("cloud_unfinished_line", cloud)

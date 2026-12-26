@@ -180,6 +180,59 @@ struct CloudTests {
         #expect(card.note == sidecarText("cloud_error_other_account"))
     }
 
+    /// Google ended the sign-in meanwhile: the card says that nothing was lost,
+    /// and asks for a new one.
+    @Test func aSignInThatGoogleEndedIsSaidAndAskedForAgain() {
+        var screen = CloudMachinesScreen()
+        screen.machines = [enclave()]
+        screen.openId = "a"
+        screen.notice = CloudNotice(
+            id: SdkSidecarCloudMachineNoticeRefused, errorId: SdkSidecarCloudErrorSignInEnded, text: "The core's English."
+        )
+        let card = CloudUnfinished(enclave(), in: screen)
+        #expect(card.asksSignIn)
+        #expect(card.note == sidecarText("cloud_error_sign_in_ended"))
+        for (id, key) in [
+            (SdkSidecarCloudErrorSignInEnded, "cloud_error_sign_in_ended"),
+            (SdkSidecarCloudErrorOtherAccount, "cloud_error_other_account"),
+        ] {
+            #expect(CloudWords.error(id, text: "The core's English.", cloudId: SdkSidecarCloudGoogle) == sidecarText(key))
+        }
+    }
+
+    // MARK: a making that failed
+
+    @Test func theWayOnSaysThatGooglesPageComesFirst() {
+        var screen = CloudSetupScreen()
+        #expect(CloudWords.tryAgain(screen) == String(localized: "Try again"))
+        screen.signsInFirst = true
+        #expect(CloudWords.tryAgain(screen) == sidecarText("cloud_step_account"))
+    }
+
+    @Test func aFailedMakingWaitsForGooglesPageAsTheFirstStepDoes() {
+        var screen = CloudSetupScreen()
+        screen.stepId = SdkSidecarCloudSetupMaking
+        #expect(screen.foot == nil)
+        screen.machine = enclave()
+        #expect(screen.foot == .failed(canTryAgain: false))
+        // one that was denied has Delete alone, whatever comes first
+        screen.signsInFirst = true
+        #expect(screen.foot == .failed(canTryAgain: false))
+        screen.canTryAgain = true
+        #expect(screen.foot == .failed(canTryAgain: true))
+        screen.actId = SdkSidecarCloudSetupActDelete
+        #expect(screen.foot == .failed(canTryAgain: true))
+        screen.actId = SdkSidecarCloudSetupActSignIn
+        #expect(screen.foot == .waiting)
+        // the first step is as it was
+        screen.stepId = SdkSidecarCloudSetupAccount
+        #expect(screen.foot == .waiting)
+        screen.actId = ""
+        #expect(screen.foot == .account)
+        screen.projects = []
+        #expect(screen.foot == nil)
+    }
+
     // MARK: one that only a removed device wrote down
 
     private func unchecked(_ stateId: String = SdkSidecarCloudMachineFailed) -> CloudMachinesScreen {

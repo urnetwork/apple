@@ -9,6 +9,11 @@ import Foundation
 import URnetworkSdk
 
 enum CloudWords {
+    /// The way on from a making that failed.
+    static func tryAgain(_ screen: CloudSetupScreen) -> String {
+        screen.signsInFirst ? sidecarText("cloud_step_account") : String(localized: "Try again")
+    }
+
     static func isAws(_ cloudId: String) -> Bool { cloudId == SdkSidecarCloudAmazon }
 
     static func name(_ cloudId: String) -> String {
@@ -154,6 +159,7 @@ enum CloudWords {
         switch errorId {
         case SdkSidecarCloudErrorNotOffered: return sidecarText("cloud_error_not_offered")
         case SdkSidecarCloudErrorSignIn: return sidecarText("cloud_error_sign_in")
+        case SdkSidecarCloudErrorSignInEnded: return sidecarText("cloud_error_sign_in_ended")
         case SdkSidecarCloudErrorHoldsStore: return sidecarText("cloud_error_holds_store")
         case SdkSidecarCloudErrorEnroll: return sidecarText("cloud_error_enroll")
         case SdkSidecarCloudErrorConsole: return sidecarText("cloud_error_console")

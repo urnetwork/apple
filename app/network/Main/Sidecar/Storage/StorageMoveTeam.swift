@@ -195,6 +195,24 @@ struct StorageMoveLeftRows: View {
     }
 }
 
+/// The devices to turn on before going on without the one that is lost.
+struct StorageMoveTurnOnRows: View {
+    let move: StorageMoveScreen.Move
+
+    var body: some View {
+        KitSection { KitPlainText(text: sidecarText("storage_move_turn_on_first")) }
+        KitSection {
+            KitGroup {
+                ForEach(move.turnOn) { device in
+                    KitRow(
+                        title: StorageMoveWords.name(device), supporting: StorageMoveWords.facts(device), isWhole: true
+                    )
+                }
+            }
+        }
+    }
+}
+
 /// Going on without the device: what was only there is gone. Where it brought
 /// something that can't be kept, that is named and asked once more. Waiting
 /// comes first, and the other waits until all of it was on the screen.

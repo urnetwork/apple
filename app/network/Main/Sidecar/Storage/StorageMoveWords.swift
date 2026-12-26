@@ -398,6 +398,11 @@ enum StorageMoveWords {
         )
     }
 
+    /// What the device's own lock asks: with folders to give up, how many.
+    static func lostPrompt(_ move: StorageMoveScreen.Move) -> String {
+        move.left.isEmpty ? lost(move).title : sidecarText("storage_move_left_prompt", Int64(move.left.count))
+    }
+
     /// Over the folders that can't be kept.
     static func leftTitle(_ move: StorageMoveScreen.Move) -> String {
         sidecarText("storage_move_left_title", doneBy(move))
@@ -410,6 +415,25 @@ enum StorageMoveWords {
     /// Why it can't.
     static func reason(_ left: StorageMoveScreen.Move.Left, in move: StorageMoveScreen.Move) -> String {
         left.isKeyless ? sidecarText("storage_move_left_keyless", doneBy(move)) : sidecarText("storage_move_left_broken")
+    }
+
+    /// Why going on without the device did nothing yet, which no notice says;
+    /// nil for no reason.
+    static func lostStop(_ move: StorageMoveScreen.Move) -> String? {
+        move.turnOn.isEmpty
+            ? move.left.isEmpty ? nil : leftTitle(move)
+            : sidecarText("storage_move_turn_on_first")
+    }
+
+    static func name(_ turnOn: StorageMoveScreen.Move.TurnOn) -> String { device(turnOn.name) }
+
+    /// When our servers last heard from it, where that is known, and that a
+    /// phone has to have the app open.
+    static func facts(_ turnOn: StorageMoveScreen.Move.TurnOn) -> String? {
+        KitRules.facts([
+            turnOn.heardAt.map { sidecarText("storage_move_heard", sidecarWhen($0)) },
+            turnOn.isPhone ? sidecarText("storage_move_turn_on_phone") : nil,
+        ])
     }
 
     // MARK: notes

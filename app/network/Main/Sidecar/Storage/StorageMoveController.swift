@@ -37,6 +37,16 @@ struct StorageMoveScreen: SidecarScreenValue {
             let isKeyless: Bool
         }
 
+        /// A device that may still have the keys of what the lost one brought.
+        struct TurnOn: Identifiable, Hashable {
+            let id: String
+            /// "" where nobody here knows it
+            let name: String
+            let isPhone: Bool
+            /// nil for not known
+            let heardAt: Date?
+        }
+
         let key: String
         /// an SdkSidecarStorageMoveStep*
         let stepId: String
@@ -102,6 +112,9 @@ struct StorageMoveScreen: SidecarScreenValue {
         /// what the lost device brought that can't be kept, which the next yes
         /// gives up too
         var left: [Left] = []
+        /// the devices that have to be on for a while, or be removed, before
+        /// anything is given up. No yes helps before that
+        var turnOn: [TurnOn] = []
         /// what stays on the device because it couldn't be read or compared
         var keptByteCount: Int64 = 0
         /// what the plan keeps without credit, what the storage above it costs
@@ -359,6 +372,9 @@ private extension StorageMoveScreen.Move {
         readerNames = move.readerNames.map(sidecarStrings) ?? []
         left = sidecarValues(move.left?.len(), { move.left?.get($0) }) {
             .init(id: $0.key, name: $0.name, isKeyless: $0.keyless)
+        }
+        turnOn = sidecarValues(move.turnOn?.len(), { move.turnOn?.get($0) }) {
+            .init(id: $0.key, name: $0.name, isPhone: $0.phone, heardAt: sidecarDate(millis: $0.heardAtMillis))
         }
         keptByteCount = move.keptByteCount
         includedByteCount = move.includedByteCount

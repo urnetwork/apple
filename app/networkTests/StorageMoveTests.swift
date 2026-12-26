@@ -540,6 +540,32 @@ struct StorageMoveTests {
         #expect(StorageMoveWords.reason(second.left[0], in: second).contains("Pocket"))
         #expect(StorageMoveWords.reason(second.left[1], in: second) == sidecarText("storage_move_left_broken"))
         #expect(StorageMoveWords.name(second.left[1]).contains("8"))
+        // the lock says how many are given up
+        #expect(StorageMoveWords.lostPrompt(first) == StorageMoveWords.lost(first).title)
+        #expect(StorageMoveWords.lostPrompt(second).contains("2"))
+    }
+
+    /// Which devices may still have the keys is said by name, and the question
+    /// stays the first one: giving nothing up is no second yes.
+    @Test func theDevicesToTurnOnAreNamed() {
+        let turnOn: [StorageMoveScreen.Move.TurnOn] = [
+            .init(id: "1", name: "Den", isPhone: false, heardAt: Date(timeIntervalSinceNow: -3600)),
+            .init(id: "2", name: "", isPhone: true, heardAt: nil),
+        ]
+        #expect(StorageMoveWords.name(turnOn[0]).contains("Den"))
+        #expect(StorageMoveWords.facts(turnOn[0]) != nil)
+        #expect(!StorageMoveWords.name(turnOn[1]).contains("\u{2068}\u{2069}"))
+        // a phone that is on isn't enough
+        #expect(StorageMoveWords.facts(turnOn[1]) == sidecarText("storage_move_turn_on_phone"))
+        let first = move {
+            $0.stepId = SdkSidecarStorageMoveStepLost
+            $0.elsewhere()
+        }
+        var asked = first
+        asked.turnOn = turnOn
+        #expect(StorageMoveWords.lost(asked) == StorageMoveWords.lost(first))
+        #expect(StorageMoveWords.lostStop(first) == nil)
+        #expect(StorageMoveWords.lostStop(asked) == sidecarText("storage_move_turn_on_first"))
     }
 
     /// What is gone stays gone: the press waits until all of it was read.

@@ -157,7 +157,7 @@ private struct StorageMovePage: View {
                 move: move, isBusy: screen.actId == SdkSidecarStorageMoveActGoOnWithout,
                 isEnabled: isIdle && !lock.isAsking, onWait: { isLostAsked = false },
                 onGoOn: {
-                    lock.ask(StorageMoveWords.lost(move).title, on: host) { controller?.goOnWithoutDevice(move) }
+                    lock.ask(StorageMoveWords.lostPrompt(move), on: host) { controller?.goOnWithoutDevice(move) }
                 }
             )
         }
@@ -170,6 +170,11 @@ private struct StorageMovePage: View {
         .onChange(of: screen.move.flatMap(StorageMoveWords.waits)) { waits in
             if let waits {
                 KitAnnouncement.say(waits)
+            }
+        }
+        .onChange(of: screen.move.flatMap(StorageMoveWords.lostStop)) { stop in
+            if let stop {
+                KitAnnouncement.say(stop)
             }
         }
     }
@@ -251,6 +256,9 @@ private struct StorageMovePage: View {
         if let blocked = StorageMoveWords.blocked(move) {
             KitPageNote(blocked)
         } else {
+            if !move.turnOn.isEmpty {
+                StorageMoveTurnOnRows(move: move)
+            }
             if !move.left.isEmpty {
                 KitSection(title: StorageMoveWords.leftTitle(move)) { StorageMoveLeftRows(move: move) }
             }

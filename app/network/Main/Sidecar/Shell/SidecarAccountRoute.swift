@@ -121,6 +121,10 @@ extension AccountNavigationPath {
         switch screenId {
         case SdkSidecarShellScreenApproval:
             self = .sidecar(.approvals(.waiting(approvalId: itemId)))
+        case SdkSidecarShellScreenTeamProjects:
+            // Team, whose row opens the repositories, until this app has their
+            // page
+            self = .sidecar(.team(.home))
         case SdkSidecarShellScreenSettings:
             self = .settings
         case SdkSidecarShellScreenWidgets:

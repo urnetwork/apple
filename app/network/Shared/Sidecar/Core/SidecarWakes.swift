@@ -38,6 +38,7 @@ struct SidecarWaitingNotice: Equatable {
     var text: String? {
         switch kindId {
         case SdkSidecarWakeNoticeApproval: return sidecarText("sidecar_notice_approval")
+        case SdkSidecarWakeNoticeAnswer: return sidecarText("sidecar_notice_answer")
         case SdkSidecarWakeNoticeMail: return sidecarText("sidecar_notice_mail")
         default: return nil
         }

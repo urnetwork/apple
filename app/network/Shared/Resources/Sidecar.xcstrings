@@ -614749,6 +614749,17 @@
         }
       }
     },
+    "sidecar_notice_answer" : {
+      "comment" : "A phone's notification while the app is closed: a teammate answered the person's own request for access to something of the team's. It shows on a locked phone too, so it names neither the answer, nor the person, nor what was asked for.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your request was answered"
+          }
+        }
+      }
+    },
     "sidecar_notice_approval" : {
       "comment" : "A phone's notification while the app is closed: something an agent or another device asked for waits for the person's approval. It shows on a locked phone too, so it names nothing of the request.",
       "localizations" : {

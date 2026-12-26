@@ -228,6 +228,10 @@ struct SidecarWakesTests {
         for (notice, text, link) in [
             (Self.approval("id-one"), "An approval waits for you", "approval:id-one"),
             (
+                SidecarWaitingNotice(key: "answer-3d", kindId: SdkSidecarWakeNoticeAnswer, targetId: "id-three"),
+                "Your request was answered", "answer:id-three"
+            ),
+            (
                 SidecarWaitingNotice(key: "mail-2e", kindId: SdkSidecarWakeNoticeMail, targetId: "202612/id-two"),
                 "New mail in Burner", "mail:202612/id-two"
             ),
@@ -329,6 +333,7 @@ struct SidecarWakesTests {
             AccountNavigationPath(screenId: SdkSidecarShellScreenApproval, itemId: "one")
                 == .sidecar(.approvals(.waiting(approvalId: "one")))
         )
+        #expect(AccountNavigationPath(screenId: SdkSidecarShellScreenTeamProjects, itemId: "one") == .sidecar(.team(.home)))
         let burner = SidecarNavigator<BurnerRoute>()
         burner.land([SdkSidecarShellScreenMailMessage], itemId: "202612/two", isOnce: true)
         #expect(burner.path == [.message(id: "202612/two")])

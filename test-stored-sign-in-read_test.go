@@ -16,11 +16,10 @@ import (
 // The startup's read of the stored authentication and the manager's read of
 // the stored jwt run on the device work queue (StoredSignInRead.swift), not
 // on the main actor, where each waited on the local state's auth lock through
-// a write's sync to disk (test-main-actor-device-io_test.go). What the startup
-// decides from its read must not change with where it runs: an empty store
-// shows the sign-in screen, a saved session brings its device up with its
-// client credential, and a store that cannot be read, or a sign-in without its
-// client credential, keeps the session and can be retried.
+// a write's sync to disk (test-main-actor-device-io_test.go). A saved session
+// brings its device up with its client credential, a store without one shows
+// the sign-in screen, and a store that cannot be read keeps the session and
+// can be retried.
 //
 // The production readers run against a synthetic URnetworkSdk
 // (tests/native/stored-sign-in) with the sdk's stored sign-in in memory; no
@@ -115,11 +114,13 @@ func runStoredSignInScenario(t *testing.T, scenario string, checks int) {
 	t.Log(strings.TrimSpace(output))
 }
 
-// The startup decides from its read off the main actor as it decided on it:
-// sign in on an empty store, the device's client credential from a saved
-// session, and a kept, retryable session on an unreadable store or one
-// without its client credential.
-func TestStoredAuthenticationReadDecidesTheStartupAsBefore(t *testing.T) {
+// The startup decides from its read: the device's client credential from a
+// saved session, a kept, retryable session on an unreadable store, and sign in
+// on a store without a client credential. A sign-in that ended before its
+// client was stored, as when the app was closed meanwhile, left such a store.
+// The startup offered only a retry for it, which read the same store again, so
+// the app could not be used until it was installed again.
+func TestStoredAuthenticationReadDecidesTheStartup(t *testing.T) {
 	runStoredSignInScenario(t, "startup", 8)
 }
 

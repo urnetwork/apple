@@ -511,6 +511,10 @@ class DeviceManager: ObservableObject {
     /// (signOutStarted). A logout with no device has nothing to stop, and
     /// no device change would end the sign out.
     var logoutStarted: (@MainActor (SdkDeviceRemote) -> Void)?
+    /// Runs as any logout begins, before `logoutStarted` and also with no
+    /// device: what the phone keeps for the person who leaves goes, as its
+    /// push token does.
+    var accountLeaves: (@MainActor () -> Void)?
 
     /// Why the server signed this app out, when the device's logout gave a
     /// cause that has a notice: the sign-in screen shows it once, until the
@@ -3519,6 +3523,7 @@ extension DeviceManager {
         retireDeviceAuthCallbacks()
         // the account's sign-in notice belongs to the sign-in this ends
         accountSignInNotice = nil
+        accountLeaves?()
         if let device = owner.device { logoutStarted?(device) }
         #if os(macOS)
         // the app's provider closes its device, lets the client go and wipes

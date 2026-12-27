@@ -23,18 +23,46 @@ struct ManageSubscriptionTests {
         #expect(manageSubscriptionAction(platform: .iOS, distribution: .appStore, hasAppStoreSubscription: false, isPro: false) == nil)
     }
 
-    /// Inbox 561: a Pro plan billed by Stripe or Google Play cannot be managed
-    /// through StoreKit, so the App Store builds open ur.io's Manage
-    /// Subscription, signed in with a one-time code.
-    @Test func aProPlanBilledElsewhereIsManagedOnTheWeb() {
-        #expect(manageSubscriptionAction(platform: .iOS, distribution: .appStore, hasAppStoreSubscription: false, isPro: true) == .manageOnWeb)
-        #expect(manageSubscriptionAction(platform: .macOS, distribution: .appStore, hasAppStoreSubscription: false, isPro: true) == .manageOnWeb)
-        // an App Store subscription is still managed through Apple
-        #expect(manageSubscriptionAction(platform: .iOS, distribution: .appStore, hasAppStoreSubscription: true, isPro: true) == .storeKitSheet)
-        #expect(
-            manageSubscriptionAction(platform: .macOS, distribution: .appStore, hasAppStoreSubscription: true, isPro: true)
-                == .openURL(appStoreSubscriptionsURL)
-        )
+    /// A Pro plan that another store bills can't be managed through StoreKit,
+    /// and an App Store build leads to no other billing (owner, 2026-12-27): it
+    /// opens nothing, and the plan row says where the plan is changed.
+    @Test func aProPlanBilledElsewhereOpensNothingInAnAppStoreBuild() {
+        for storeClass in ["stripe", "google", "other"] {
+            for platform in [ManageSubscriptionPlatform.iOS, .macOS] {
+                #expect(
+                    manageSubscriptionAction(platform: platform, distribution: .appStore, hasAppStoreSubscription: false, isPro: true, storeClass: storeClass) == nil,
+                    "\(platform) \(storeClass)"
+                )
+            }
+            let line = planBilledElsewhereLine(distribution: .appStore, isPro: true, storeClass: storeClass)
+            #expect(line == sidecarText("compute_plan_change_there"), "\(storeClass)")
+            #expect(planBilledElsewhereLine(distribution: .appStore, isPro: false, storeClass: storeClass) == nil)
+            // the direct build opens the portal instead
+            #expect(planBilledElsewhereLine(distribution: .direct, isPro: true, storeClass: storeClass) == nil)
+        }
+        #expect(!billedElsewhereText.isEmpty)
+        #expect(!billedElsewhereText.contains("ur.io"))
+        #expect(!billedElsewhereText.contains("http"))
+        // nothing bills a crypto year or a gift, and an unknown store isn't named
+        for storeClass in ["", "apple", "crypto", "gift"] {
+            #expect(planBilledElsewhereLine(distribution: .appStore, isPro: true, storeClass: storeClass) == nil, "\(storeClass)")
+        }
+        #expect(!BillingDistribution.appStore.leadsToOtherBilling)
+        #expect(BillingDistribution.direct.leadsToOtherBilling)
+    }
+
+    /// The App Store's own plan keeps Apple's page, whichever Apple ID bought it.
+    @Test func anAppStorePlanIsManagedThroughApple() {
+        for hasAppStoreSubscription in [true, false] {
+            #expect(
+                manageSubscriptionAction(platform: .iOS, distribution: .appStore, hasAppStoreSubscription: hasAppStoreSubscription, isPro: true, storeClass: "apple")
+                    == .storeKitSheet
+            )
+            #expect(
+                manageSubscriptionAction(platform: .macOS, distribution: .appStore, hasAppStoreSubscription: hasAppStoreSubscription, isPro: true, storeClass: "apple")
+                    == .openURL(appStoreSubscriptionsURL)
+            )
+        }
     }
 
     @Test func theDirectDownloadBuildOpensTheStripePortalForAProNetwork() {
@@ -123,21 +151,23 @@ struct ManageSubscriptionTests {
             manageSubscriptionAction(platform: .macOS, distribution: .appStore, hasAppStoreSubscription: true, isPro: true, storeClass: storeClass)
                 == .openURL(appStoreSubscriptionsURL)
         )
-        // bought with another Apple ID: still billing, managed on the web
-        #expect(manageSubscriptionAction(platform: .iOS, distribution: .appStore, hasAppStoreSubscription: false, isPro: true, storeClass: storeClass) == .manageOnWeb)
+        // bought with another Apple ID: still Apple's
+        #expect(manageSubscriptionAction(platform: .iOS, distribution: .appStore, hasAppStoreSubscription: false, isPro: true, storeClass: storeClass) == .storeKitSheet)
         #expect(giftPlanLine(isPro: true, storeClass: storeClass) == nil)
     }
 
-    @Test func aCardOrPlaySubscriptionPlusAGiftKeepsManage() {
+    @Test func aCardOrPlaySubscriptionPlusAGiftIsStillDescribed() {
         let stripe = planStoreClass(current: "gift", active: ["gift", "stripe"])
         #expect(stripe == "stripe")
-        #expect(manageSubscriptionAction(platform: .iOS, distribution: .appStore, hasAppStoreSubscription: false, isPro: true, storeClass: stripe) == .manageOnWeb)
+        #expect(manageSubscriptionAction(platform: .iOS, distribution: .appStore, hasAppStoreSubscription: false, isPro: true, storeClass: stripe) == nil)
+        #expect(planBilledElsewhereLine(distribution: .appStore, isPro: true, storeClass: stripe) == billedElsewhereText)
         #expect(manageSubscriptionAction(platform: .macOS, distribution: .direct, hasAppStoreSubscription: false, isPro: true, storeClass: stripe) == .stripePortal)
         #expect(giftPlanLine(isPro: true, storeClass: stripe) == nil)
 
         let play = planStoreClass(current: "gift", active: ["google", "gift"])
         #expect(play == "google")
-        #expect(manageSubscriptionAction(platform: .iOS, distribution: .appStore, hasAppStoreSubscription: false, isPro: true, storeClass: play) == .manageOnWeb)
+        #expect(manageSubscriptionAction(platform: .iOS, distribution: .appStore, hasAppStoreSubscription: false, isPro: true, storeClass: play) == nil)
+        #expect(planBilledElsewhereLine(distribution: .appStore, isPro: true, storeClass: play) == billedElsewhereText)
         #expect(giftPlanLine(isPro: true, storeClass: play) == nil)
     }
 
@@ -173,8 +203,8 @@ struct ManageSubscriptionTests {
             #expect(giftPlanLine(isPro: true, storeClass: storeClass) == nil, "\(storeClass)")
         }
         #expect(giftPlanLine(isPro: false, storeClass: "gift") == nil)
-        // every other Pro plan keeps its manage control
-        #expect(manageSubscriptionAction(platform: .iOS, distribution: .appStore, hasAppStoreSubscription: false, isPro: true, storeClass: "stripe") == .manageOnWeb)
+        // every other Pro plan keeps its own place
+        #expect(planBilledElsewhereLine(distribution: .appStore, isPro: true, storeClass: "stripe") == billedElsewhereText)
         #expect(manageSubscriptionAction(platform: .macOS, distribution: .direct, hasAppStoreSubscription: false, isPro: true, storeClass: "stripe") == .stripePortal)
     }
 
@@ -191,6 +221,7 @@ struct ManageSubscriptionTests {
     @Test func theDefaultDistributionIsTheBuilds() {
         // without DIRECT_DOWNLOAD the App Store rules apply
         #expect(BillingDistribution.current == .appStore)
-        #expect(manageSubscriptionAction(platform: .macOS, hasAppStoreSubscription: false, isPro: true) == .manageOnWeb)
+        #expect(manageSubscriptionAction(platform: .macOS, hasAppStoreSubscription: false, isPro: true, storeClass: "stripe") == nil)
+        #expect(planBilledElsewhereLine(isPro: true, storeClass: "stripe") == billedElsewhereText)
     }
 }

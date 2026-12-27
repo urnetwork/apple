@@ -223,10 +223,11 @@ struct AccountRootView: View {
 
                         /**
                          * An App Store subscription can only be changed or cancelled
-                         * through Apple; this hands off to it. A Pro plan billed
-                         * elsewhere opens ur.io's Manage Subscription (see
-                         * ManageSubscription). A redeemed gift year has nothing
-                         * to manage: its place says the gift doesn't renew.
+                         * through Apple; this hands off to it. In an App Store
+                         * build the place of a Pro plan billed elsewhere says
+                         * so, and opens nothing (see ManageSubscription). A
+                         * redeemed gift year has nothing to manage: its place
+                         * says the gift doesn't renew.
                          */
                         if let manageAction = manageSubscriptionAction(
                             platform: .current,
@@ -256,26 +257,6 @@ struct AccountRootView: View {
                                                 snackbarManager.showSnackbar(message: StripeBillingError.failureText(error, failed: String(localized: "Couldn't open the subscription portal. Please try again.")))
                                             }
                                         }
-                                    case .manageOnWeb:
-                                        // a Pro plan this Apple ID does not bill
-                                        // (Stripe, Google Play): ur.io's Manage
-                                        // Subscription, signed in with a one-time
-                                        // code (one use, five minutes)
-                                        Task {
-                                            do {
-                                                let result = try await urApiService.createAuthCode()
-                                                guard let url = manageSubscriptionOnWebURL(authCode: result.authCode) else {
-                                                    throw URLError(.badURL)
-                                                }
-                                                openURL(url)
-                                            } catch {
-                                                // the code's create needs the network
-                                                // credential too: busy or sign in again
-                                                // by the sdk's kind of its error, else
-                                                // the row's own line
-                                                snackbarManager.showSnackbar(message: apiFailureText(error, failed: String(localized: "Couldn't open the subscription portal. Please try again.")))
-                                            }
-                                        }
                                     }
                                 }) {
                                     Text("Manage subscription")
@@ -295,6 +276,20 @@ struct AccountRootView: View {
                                     .foregroundColor(themeManager.currentTheme.textMutedColor)
                                     .multilineTextAlignment(.trailing)
                                     .fixedSize(horizontal: false, vertical: true)
+                            }
+                        } else if subscriptionBalanceViewModel.paymentPastDue == nil, let elsewhereLine = planBilledElsewhereLine(
+                            isPro: isPro,
+                            storeClass: subscriptionBalanceViewModel.currentSubscriptionStoreClass
+                        ) {
+                            // the payment failed notice below says it itself
+                            HStack {
+                                Spacer()
+                                Text(verbatim: elsewhereLine)
+                                    .font(themeManager.currentTheme.secondaryBodyFont)
+                                    .foregroundColor(themeManager.currentTheme.textMutedColor)
+                                    .multilineTextAlignment(.trailing)
+                                    .fixedSize(horizontal: false, vertical: true)
+                                    .accessibilityIdentifier("acceptance.account.billedElsewhere")
                             }
                         }
 

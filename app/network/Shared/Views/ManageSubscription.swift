@@ -7,16 +7,17 @@
 //  StoreKit manage-subscriptions sheet on iOS, and the App Store account's
 //  subscriptions page on macOS (the sheet is not available there). That is
 //  offered whenever this Apple ID holds an App Store subscription, whether or
-//  not it is the one the signed-in network is using.
+//  not it is the one the signed-in network is using, and for a network whose
+//  plan the App Store bills.
 //
 //  A Pro plan billed elsewhere (Stripe on the web, Google Play) cannot be
-//  managed through StoreKit, so the App Store builds open ur.io's Manage
-//  Subscription in the browser, signed in with a one-time auth code
-//  (support inbox 561). ur.io removes the code from the address bar on
-//  arrival and asks before it switches a browser signed in to another network.
+//  managed through StoreKit, and an App Store build leads to no other billing
+//  (BillingDistribution.leadsToOtherBilling): its plan row says that the plan
+//  is billed somewhere else (planBilledElsewhereLine), and opens nothing.
 //
 
 import Foundation
+import URnetworkSdk
 
 enum ManageSubscriptionPlatform: Equatable {
     case iOS
@@ -39,17 +40,14 @@ enum ManageSubscriptionAction: Equatable {
     /// The Stripe customer portal (POST /stripe/customer-portal), opened in
     /// the browser: the direct-download build's plans are billed by Stripe.
     case stripePortal
-    /// ur.io's Manage Subscription in the browser, signed in with a one-time
-    /// auth code (see manageSubscriptionOnWebURL): a Pro plan this Apple ID
-    /// does not bill.
-    case manageOnWeb
 }
 
 /// The App Store account's subscriptions page (Apple's own URL).
 let appStoreSubscriptionsURL = URL(string: "https://apps.apple.com/account/subscriptions")!
 
 /// ur.io's Manage Subscription, which manages every billing store (Stripe,
-/// Google Play, the App Store) for the signed-in network.
+/// Google Play, the App Store) for the signed-in network. The direct-download
+/// build's "Update payment method" opens it.
 let manageSubscriptionOnWebBaseURL = URL(string: "https://ur.io/app/subscription")!
 
 /// The Manage Subscription link carrying a one-time auth code (POST
@@ -75,8 +73,8 @@ func manageSubscriptionOnWebURL(authCode: String) -> URL? {
 
 /// The manage-subscription action for this platform and distribution, or nil
 /// when there is nothing to manage. On the App Store builds: this Apple ID's
-/// App Store subscription through Apple, else a Pro plan billed elsewhere on
-/// ur.io. On the direct-download build: the network's Pro plan in the Stripe
+/// App Store subscription, or the network's App Store plan, through Apple, and
+/// nothing else. On the direct-download build: the network's Pro plan in the Stripe
 /// portal (StoreKit is never consulted), except a one-time crypto year
 /// (`storeClass` "crypto", ClassifySubscriptionStore), which never renews and
 /// has nothing to manage. Nothing to manage on the network for a redeemed
@@ -94,8 +92,8 @@ func manageSubscriptionAction(
     if distribution == .direct {
         return isPro && !subscriptionStoreIsCrypto(storeClass) && !subscriptionStoreIsGift(storeClass) ? .stripePortal : nil
     }
-    guard hasAppStoreSubscription else {
-        return isPro && !subscriptionStoreIsGift(storeClass) ? .manageOnWeb : nil
+    guard hasAppStoreSubscription || (isPro && storeClass == SdkSubscriptionStoreApple) else {
+        return nil
     }
     switch platform {
     case .iOS:
@@ -103,6 +101,31 @@ func manageSubscriptionAction(
     case .macOS:
         return .openURL(appStoreSubscriptionsURL)
     }
+}
+
+/// The plan row's line where "Manage subscription" would be in an App Store
+/// build, for a Pro plan that another store bills: it is changed there, and the
+/// line names no address. nil for every other plan, and while the store isn't
+/// known. A crypto year or a gift is billed by no one.
+func planBilledElsewhereLine(
+    distribution: BillingDistribution = .current,
+    isPro: Bool,
+    storeClass: String
+) -> String? {
+    guard isPro, !distribution.leadsToOtherBilling else {
+        return nil
+    }
+    switch storeClass {
+    case "", SdkSubscriptionStoreApple, SdkSubscriptionStoreCrypto, SdkSubscriptionStoreGift:
+        return nil
+    default:
+        return billedElsewhereText
+    }
+}
+
+/// Where a plan is changed that this build may not lead to.
+var billedElsewhereText: String {
+    sidecarText("compute_plan_change_there")
 }
 
 /// Whether the current subscription is a redeemed gift code's year of Pro

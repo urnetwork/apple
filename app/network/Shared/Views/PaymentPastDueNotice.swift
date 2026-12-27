@@ -8,7 +8,8 @@
 //  payment" when the invoice has a page, else "Update payment method", which
 //  opens ur.io's Manage Subscription in the browser. In the plan area like
 //  the crypto renewal notice, never a dialog or a system notification, and
-//  in every build. Nothing here touches the connection.
+//  in every build; an App Store build has the words alone, with no action and
+//  no address. Nothing here touches the connection.
 //
 
 import SwiftUI
@@ -29,6 +30,7 @@ struct PaymentPastDueNotice: View {
     /// Pay with crypto: the plan card's upgrade sheet, whose method row sells
     /// the yearly plan for a coin.
     let openUpgradeSheet: () -> Void
+    var distribution: BillingDistribution = .current
 
     /// A tap is still making its code, so another tap waits for it.
     @State private var isOpening = false
@@ -40,32 +42,45 @@ struct PaymentPastDueNotice: View {
                 .foregroundColor(themeManager.currentTheme.textColor)
                 .fixedSize(horizontal: false, vertical: true)
 
-            if let retryUrl = pastDue.retryUrl {
-                // the failing invoice's page, where the same or another card
-                // pays it at once
-                Button(action: {
-                    openURL(retryUrl)
-                }) {
-                    Text("Retry payment")
-                        .font(themeManager.currentTheme.secondaryBodyFont)
-                }
-                .accessibilityIdentifier("acceptance.paymentPastDue.retryPayment")
-
-                updatePaymentMethodButton(primary: false)
+            if distribution.leadsToOtherBilling {
+                actions
             } else {
-                updatePaymentMethodButton(primary: true)
-            }
-
-            if pastDue.cryptoOffered {
-                Button(action: payWithCrypto) {
-                    Text("Pay with crypto")
-                        .font(themeManager.currentTheme.secondaryBodyFont)
-                        .foregroundColor(themeManager.currentTheme.textMutedColor)
-                }
-                .accessibilityIdentifier("acceptance.paymentPastDue.payWithCrypto")
+                Text(verbatim: billedElsewhereText)
+                    .font(themeManager.currentTheme.secondaryBodyFont)
+                    .foregroundColor(themeManager.currentTheme.textMutedColor)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .accessibilityIdentifier("acceptance.paymentPastDue.billedElsewhere")
             }
         }
         .padding(.vertical, 8)
+    }
+
+    @ViewBuilder
+    private var actions: some View {
+        if let retryUrl = pastDue.retryUrl {
+            // the failing invoice's page, where the same or another card
+            // pays it at once
+            Button(action: {
+                openURL(retryUrl)
+            }) {
+                Text("Retry payment")
+                    .font(themeManager.currentTheme.secondaryBodyFont)
+            }
+            .accessibilityIdentifier("acceptance.paymentPastDue.retryPayment")
+
+            updatePaymentMethodButton(primary: false)
+        } else {
+            updatePaymentMethodButton(primary: true)
+        }
+
+        if pastDue.cryptoOffered {
+            Button(action: payWithCrypto) {
+                Text("Pay with crypto")
+                    .font(themeManager.currentTheme.secondaryBodyFont)
+                    .foregroundColor(themeManager.currentTheme.textMutedColor)
+            }
+            .accessibilityIdentifier("acceptance.paymentPastDue.payWithCrypto")
+        }
     }
 
     /// ur.io's Manage Subscription, signed in with a one-time code. A

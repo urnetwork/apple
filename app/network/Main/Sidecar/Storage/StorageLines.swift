@@ -124,9 +124,11 @@ extension StoragePlanEnd {
 }
 
 enum StorageLineWords {
-    /// What a line says, nil for one that this build has no words for. `to` is
-    /// where the move that it is of goes.
-    static func text(_ line: StorageLine, to: StorageMoveScreen.Place? = nil) -> String? {
+    /// What a line says, nil for one that this build has no words for. `from` and
+    /// `to` are where the move that it is of comes from and goes.
+    static func text(
+        _ line: StorageLine, from: StorageMoveScreen.Place? = nil, to: StorageMoveScreen.Place? = nil
+    ) -> String? {
         if plain.contains(line.wordId) {
             return sidecarText(line.wordId)
         }
@@ -142,10 +144,12 @@ enum StorageLineWords {
         if ofTime.contains(line.wordId) {
             return sidecarText(line.wordId, StorageTimeLeft(millis: line.millis)?.words ?? "")
         }
-        return ofMore(line, to: to)
+        return ofMore(line, from: from, to: to)
     }
 
-    private static func ofMore(_ line: StorageLine, to: StorageMoveScreen.Place?) -> String? {
+    private static func ofMore(
+        _ line: StorageLine, from: StorageMoveScreen.Place?, to: StorageMoveScreen.Place?
+    ) -> String? {
         let size = sidecarSize(line.byteCount)
         let total = sidecarSize(line.totalByteCount)
         let device = StorageMoveWords.device(line.name)
@@ -158,6 +162,11 @@ enum StorageLineWords {
         case "storage_move_blocked_device_pro":
             return sidecarText("storage_move_blocked_device_pro", device, button(line.buttonWordId) ?? "")
         case "storage_move_closed": return sidecarText("storage_move_closed", sidecarName(line.name))
+        case "storage_move_freeing":
+            // a copy whose place isn't known goes all the same
+            guard let from else { return sidecarText("storage_move_clearing") }
+            return sidecarText("storage_move_freeing", sidecarName(line.name), StorageMoveWords.place(from))
+        case "storage_move_freeing_here": return sidecarText("storage_move_freeing_here", sidecarName(line.name))
         case "storage_move_now": return sidecarText("storage_move_now", sidecarName(line.name))
         case "storage_move_device_progress": return sidecarText("storage_move_device_progress", size, total)
         case "storage_move_done": return StorageMoveWords.done(size, to: to)

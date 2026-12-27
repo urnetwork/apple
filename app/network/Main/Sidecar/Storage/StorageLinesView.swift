@@ -13,7 +13,8 @@ import URnetworkSdk
 /// together.
 struct StorageLinesView: View {
     let lines: [StorageLine]
-    /// where the move that they are of goes
+    /// where the move that they are of comes from and goes
+    var from: StorageMoveScreen.Place?
     var to: StorageMoveScreen.Place?
     /// the words that the page's bar says already
     var barWordId = ""
@@ -30,11 +31,14 @@ struct StorageLinesView: View {
     }
 
     /// Those that have words, in their order.
-    static func parts(_ lines: [StorageLine], to: StorageMoveScreen.Place? = nil, barWordId: String = "") -> [Part] {
+    static func parts(
+        _ lines: [StorageLine], from: StorageMoveScreen.Place? = nil, to: StorageMoveScreen.Place? = nil,
+        barWordId: String = ""
+    ) -> [Part] {
         var parts: [Part] = []
         for (index, line) in lines.enumerated() {
             let isInBar = line.toneId == SdkSidecarStorageLineToneTitle && line.wordId == barWordId
-            guard !isInBar, let text = StorageLineWords.text(line, to: to), !text.isEmpty else { continue }
+            guard !isInBar, let text = StorageLineWords.text(line, from: from, to: to), !text.isEmpty else { continue }
             let goesOn = parts.last.map { isRunning($0.line) && isRunning(line) } ?? false
             parts.append(Part(id: index, line: line, text: text, goesOn: goesOn, isFirst: parts.isEmpty))
         }
@@ -50,7 +54,7 @@ struct StorageLinesView: View {
     }
 
     var body: some View {
-        ForEach(Self.parts(lines, to: to, barWordId: barWordId)) { part in
+        ForEach(Self.parts(lines, from: from, to: to, barWordId: barWordId)) { part in
             if part.goesOn {
                 StorageLineView(line: part.line, text: part.text)
                     .padding(.top, KitSpace.s)

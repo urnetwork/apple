@@ -123,6 +123,12 @@ struct ComputePaygoPage {
         _ stateId: String, blockNanoUsd: Int64, addedNanoUsd: Int64, capNanoUsd: Int64
     ) -> String? {
         switch stateId {
+        case SdkSidecarComputePaygoOn where blockNanoUsd == 0:
+            // a store's build isn't told what a block costs
+            return sidecarText(
+                "site_compute_paygo_usage", KitMoney.text(nanoUsd: addedNanoUsd, form: .balance),
+                KitMoney.text(nanoUsd: capNanoUsd, form: .balance)
+            )
         case SdkSidecarComputePaygoOn:
             return sidecarText(
                 "compute_paygo_state", KitMoney.text(nanoUsd: blockNanoUsd, form: .balance),

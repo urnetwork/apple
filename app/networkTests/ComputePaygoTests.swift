@@ -89,6 +89,11 @@ struct ComputePaygoTests {
                 == sidecarText("site_compute_paygo_failed"))
             #expect(row("", showsOff: showsOff) == nil)
         }
+        // in a store's build it says what was added alone, without what a block costs
+        #expect(ComputeBalanceWords.paygo(
+            .init(stateId: Self.on, blockNanoUsd: 0, addedNanoUsd: 20_000_000_000, capNanoUsd: 100_000_000_000),
+            showsOff: false
+        ) == sidecarText("site_compute_paygo_usage", dollars(20), dollars(100)))
         #expect(row(Self.off, showsOff: true) == String(localized: "Off"))
         // a store's build has no row of it then
         #expect(row(Self.off, showsOff: false) == nil)

@@ -410515,6 +410515,17 @@
         }
       }
     },
+    "compute_pay_plan_paid" : {
+      "comment" : "The compute plan sheets (T63 to T67 in DESIGN-UI.md): why nothing was charged. A plan for the same account was just paid for on another payment page, on another device or by another member, so a second plan wasn’t sold. That plan shows on this sheet once its payment is recorded, within a minute. A line above says that nothing was charged.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A plan for this account was just paid for on another page, so a second one wasn’t sold. It shows here in a moment."
+          }
+        }
+      }
+    },
     "compute_pay_store_busy" : {
       "comment" : "The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: why nothing was charged: the app store has an earlier purchase that isn't finished.",
       "localizations" : {
@@ -789868,7 +789879,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "URnetwork still has your mail, sessions and files. No day is set for deleting them, and we’ll email you before one is."
+            "value" : "URnetwork still has what you stored. No day is set for deleting it, and we’ll email you before one is."
           }
         }
       }
@@ -789879,7 +789890,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "URnetwork keeps your mail, sessions and files until %@. Then they’re deleted for good."
+            "value" : "URnetwork keeps what you stored until %@. Then it’s deleted for good."
           }
         }
       }
@@ -789934,7 +789945,18 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "The last day has come. URnetwork can delete your mail, sessions and files at any moment."
+            "value" : "The last day has come. URnetwork can delete what you stored at any moment."
+          }
+        }
+      }
+    },
+    "storage_end_what" : {
+      "comment" : "The card after a plan’s end: what goes once the day has come, and what stays. Under storage_end_kept, storage_end_held or storage_end_today.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "That’s your files and mail, your agents’ sessions and notes, and the passwords and keys you saved. Your account, devices and settings stay."
           }
         }
       }
@@ -793198,6 +793220,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Bring them in"
+          }
+        }
+      }
+    },
+    "storage_join_bring_stayed" : {
+      "comment" : "Account > Storage > Bring this device's files in: a button beside something that stayed on this device, which tries again to bring it into the network's storage. Who could read it there is asked again",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bring it too"
           }
         }
       }
@@ -841219,6 +841252,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Your network’s rules don’t allow it."
+          }
+        }
+      }
+    },
+    "storage_stays_unfinished" : {
+      "comment" : "Why something didn't come into the network's storage. It is whole where it was.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Another device never finished it here."
           }
         }
       }

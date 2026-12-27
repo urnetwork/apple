@@ -747,6 +747,16 @@ enum ThemePalette {
         dark: Color(hex: 0x101010),
         light: Color.white
     )
+    /// What is drawn on a person's picture or page is part of their file, so it
+    /// is the same under both appearances: "#RRGGBB", as the file will have it.
+    static func fileInkColor(_ hex: String) -> Color {
+        Color(hex: UInt32(hex.dropFirst(), radix: 16) ?? 0x101010)
+    }
+    /// The paper that a name is drawn on, and the frame of a part of a picture.
+    static let filePaperColor = Color.white
+    /// Over what a cut leaves out, and in the place of what is blurred.
+    static let fileVeilColor = Color.black.opacity(0.5)
+    static let fileCoverColor = Color.gray
     /// The welcome and purchase cards' pale yellow (#EFF7BB, the dark
     /// UrLightYellow) under both appearances, under their dark ink.
     static let paleYellowCardColor = Color(hex: 0xEFF7BB)

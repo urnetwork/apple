@@ -126788,7 +126788,7 @@
       }
     },
     "Each connected device or proxy uses a slot of your plan. Remove one you no longer use to free its slot." : {
-      "comment" : "Device list: the line above the list. A slot is one of the plan's concurrent connections (2 on the free plan); a connected device or hosted proxy takes one.",
+      "comment" : "Device list: the line above the list. A slot is one of the plan's concurrent connections (4 on the free plan); a connected device or hosted proxy takes one.",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -404035,7 +404035,7 @@
       }
     },
     "Your free plan connects %lld devices at once. Upgrade to UR Pro to connect more, or disconnect URnetwork on another device." : {
-      "comment" : "Body under client_limit_reached at the device-limit gate, in the app and in the local notification, for an account on the free plan: it already has as many devices connected at once as the free plan allows, so this device cannot connect. Also shown when a sign-in on a new device is refused for the same limit. Replaces client_limit_upgrade_message there (English approved by the owner 2026-12-21). {count} is the free plan's connected-device limit (pro.yml concurrent_clients, today 2). UR Pro allows more; Get Pro is the button beside it. Keep UR Pro and URnetwork as they are.",
+      "comment" : "Body under client_limit_reached at the device-limit gate, in the app and in the local notification, for an account on the free plan: it already has as many devices connected at once as the free plan allows, so this device cannot connect. Also shown when a sign-in on a new device is refused for the same limit. Replaces client_limit_upgrade_message there (English approved by the owner 2026-12-21). {count} is the free plan's connected-device limit (pro.yml concurrent_clients, today 4). UR Pro allows more; Get Pro is the button beside it. Keep UR Pro and URnetwork as they are.",
       "localizations" : {
         "ar" : {
           "variations" : {

@@ -120,11 +120,18 @@ private struct FileTextPage: View {
         VStack(alignment: .leading, spacing: KitSpace.s) {
             // what was not done says that the changes are kept too
             KitNote(text: FileEditorWords.problem(screen) ?? FileEditorWords.stands(screen, file))
-            FileEditorField(
-                text: text, isEditable: screen.isEditable, match: FileEditorMatch(screen), label: file.name,
-                typing: typing
-            )
-            .frame(maxWidth: .infinity, maxHeight: .infinity)
+            if let document = screen.document, document.canShowSource, let controller {
+                FileSourceSwitch(isText: document.isText, desk: controller.desk) { typing.flush() }
+            }
+            if let document = screen.document, !document.isText, let controller {
+                FileDocumentPage(desk: controller.desk, screen: screen, file: file, document: document)
+            } else {
+                FileEditorField(
+                    text: text, isEditable: screen.isEditable, match: FileEditorMatch(screen), label: file.name,
+                    typing: typing
+                )
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
+            }
             if isFinding {
                 FileFindRow(screen: screen, controller: controller)
             }
@@ -150,9 +157,15 @@ private struct FileTextPage: View {
         typing.send = { [weak controller] in controller?.edit($0, revision: $1, cursor: $2) }
     }
 
+    /// Save of a picture that can't be written in its own kind names the new file.
+    private var saveLabel: String {
+        if let name = screen.document?.picture?.savesAs, !name.isEmpty { return sidecarText("file_doc_save_as", name) }
+        return screen.waiter.isEmpty ? String(localized: "Save") : sidecarText("bot_file_save_now")
+    }
+
     private var save: KitAction {
         KitAction(
-            label: screen.waiter.isEmpty ? String(localized: "Save") : sidecarText("bot_file_save_now"),
+            label: saveLabel,
             isEnabled: screen.canSave
         ) {
             typing.flush()
@@ -167,6 +180,12 @@ private struct FileTextPage: View {
             actions.append(KitAction(
                 label: sidecarText("go_app_build"), isEnabled: !screen.isDirty && !screen.isBusy
             ) { onBuild() })
+        }
+        if let document = screen.document, document.canOpenElsewhere, document.showsId != SdkFileDocumentShowsFacts {
+            actions.append(KitAction(label: sidecarText("file_doc_elsewhere"), isEnabled: !screen.isBusy) {
+                typing.flush()
+                controller?.desk.openElsewhere()
+            })
         }
         if screen.canExport {
             actions.append(KitAction(label: String(localized: "Share")) {
@@ -308,7 +327,7 @@ private struct FileConflictPage: View {
     var body: some View {
         KitScreen(
             title: sidecarText("bot_file_conflict"),
-            primary: KitAction(label: sidecarText("bot_file_resolve"), isEnabled: !screen.isBusy) {
+            primary: !conflict.canResolve ? nil : KitAction(label: sidecarText("bot_file_resolve"), isEnabled: !screen.isBusy) {
                 controller?.save(.resolve)
             },
             isBusy: screen.isBusy

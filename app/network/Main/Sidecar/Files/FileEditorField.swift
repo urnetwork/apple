@@ -85,7 +85,7 @@ private final class FileEditorLayout {
 
 /// Hears each change of the field's text. Both platforms' text says the range
 /// alone.
-private final class FileEditorHearing: NSObject, NSTextStorageDelegate {
+final class FileEditorHearing: NSObject, NSTextStorageDelegate {
     /// the sdk's own text is being put in
     var isTaking = false
     var changed: (_ start: Int, _ had: Int, _ new: NSString) -> Void = { _, _, _ in }
@@ -105,7 +105,7 @@ private final class FileEditorHearing: NSObject, NSTextStorageDelegate {
 #if os(iOS)
 import UIKit
 
-private typealias FileEditorEditActions = NSTextStorage.EditActions
+typealias FileEditorEditActions = NSTextStorage.EditActions
 
 private struct FileEditorTextField: UIViewRepresentable {
     let text: FileEditorScreen.Text
@@ -282,7 +282,7 @@ private final class FileEditorNumbers: UIView {
 #elseif os(macOS)
 import AppKit
 
-private typealias FileEditorEditActions = NSTextStorageEditActions
+typealias FileEditorEditActions = NSTextStorageEditActions
 
 private struct FileEditorTextField: NSViewRepresentable {
     let text: FileEditorScreen.Text

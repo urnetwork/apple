@@ -62,6 +62,8 @@ enum FillWords {
             return fillText("fill_no_site")
         case FillkitStateUnsupported:
             return page.site.isEmpty ? fillText("fill_passkey_unsupported") : fillText("fill_passkey_unsupported_by", page.site)
+        case FillkitStateApprovalKey:
+            return fillText("fill_passkey_approval", page.site)
         case FillkitStateReady:
             return fillText("fill_ready_body")
         default:

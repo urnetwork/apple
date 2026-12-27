@@ -107,14 +107,16 @@ func manageSubscriptionAction(
 /// build, for a Pro plan that another store bills: it is changed there, and the
 /// line names no address. nil for every other plan, and while the store isn't
 /// known. A crypto year, a gift, and Pro that we granted by hand or that was
-/// paid once by x402 are billed by no one. `store` is the plan's own
+/// paid once by x402 are billed by no one. Pro that a Compute plan includes names
+/// no store ("compute_tier"), the App Store may bill it too, and that plan's own
+/// page says where it is billed. `store` is the plan's own
 /// (SubscriptionBalanceViewModel.currentSubscriptionStore).
 func planBilledElsewhereLine(
     distribution: BillingDistribution = .current,
     isPro: Bool,
     store: String
 ) -> String? {
-    guard isPro, !distribution.leadsToOtherBilling, !["manual", "x402"].contains(store.lowercased()) else {
+    guard isPro, !distribution.leadsToOtherBilling, !["manual", "x402", "compute_tier"].contains(store.lowercased()) else {
         return nil
     }
     switch CryptoPaymentSdk.storeClass(store) {

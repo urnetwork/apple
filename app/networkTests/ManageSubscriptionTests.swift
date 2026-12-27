@@ -45,7 +45,7 @@ struct ManageSubscriptionTests {
         #expect(!billedElsewhereText.contains("http"))
         // nothing bills a crypto year, a gift or Pro that we granted, and an
         // unknown store isn't named
-        for store in ["", "apple", "apple_family", "solana", "monero", "gift", "manual", "x402"] {
+        for store in ["", "apple", "apple_family", "solana", "monero", "gift", "manual", "x402", "compute_tier"] {
             #expect(planBilledElsewhereLine(distribution: .appStore, isPro: true, store: store) == nil, "\(store)")
         }
         #expect(!BillingDistribution.appStore.leadsToOtherBilling)

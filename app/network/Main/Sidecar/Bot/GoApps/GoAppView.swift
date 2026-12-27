@@ -210,7 +210,9 @@ private struct GoAppPage: View {
                     GoAppBuildLine(build: screen.build)
                 }
                 if screen.canRunOn {
-                    KitRow(title: sidecarText("go_app_run_on"), end: .go()) { controller?.openPlaces(true) }
+                    KitRow(title: GoAppWords.runOn(runsHere: screen.runsHere), end: .go()) {
+                        controller?.openPlaces(true)
+                    }
                 }
             }
         }

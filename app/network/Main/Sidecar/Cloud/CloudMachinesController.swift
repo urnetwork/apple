@@ -37,14 +37,15 @@ struct CloudMachinesScreen: SidecarScreenValue {
     /// privacy tiers, and goes on by itself once that is accepted
     var needsTiers = false
     var notice: CloudNotice?
-    /// what the last delete left at the cloud
+    /// what the machine that was deleted left in the cloud
     var left = CloudLeft()
-    /// the machine that is open costs nothing any more, and its delete waits
+    /// the machine that is open costs nothing any more, and the rest of it can
+    /// be deleted. `finishSignsIn`: that begins with Google's page
     var canFinishDelete = false
-    /// that opens Google's page first, one press for both
     var finishSignsIn = false
-    /// the sign-in waits for the link in AWS's console
-    var canPasteLink = false
+    /// AWS's console waits for the person, who can hand in its link
+    var canHandInLink = false
+    /// an SdkSidecarCloudError* of the link that was handed in, "" for none
     var linkErrorId = ""
 
     /// An unfinished machine is dealt with on its card in the list.
@@ -60,9 +61,9 @@ struct CloudMachinesScreen: SidecarScreenValue {
     /// What the page of the machine that is open has at its foot.
     enum Foot {
         case signIn, start, stop
-        /// the sign-in's page is open: the way out of it
+        /// the cloud's page is open: the way out of it
         case waiting
-        /// what cost money is deleted, and the free rest waits
+        /// what an earlier delete left, which is free
         case finishDelete
         /// its cloud's own page, and taking it off the list
         case unchecked
@@ -70,8 +71,9 @@ struct CloudMachinesScreen: SidecarScreenValue {
 
     var foot: Foot? {
         if machine?.unchecked != nil { return .unchecked }
-        if isSigningIn { return .waiting }
-        if isEmptied { return .finishDelete }
+        if actId == SdkSidecarCloudMachineActSignIn { return .waiting }
+        // the one press signs in as well
+        if machine?.isEmptied == true { return .finishDelete }
         // a machine whose first read was refused is known by its id alone
         if needsSignIn { return .signIn }
         switch machine?.stateId {
@@ -81,14 +83,7 @@ struct CloudMachinesScreen: SidecarScreenValue {
         }
     }
 
-    /// The machine and its disk are deleted: nothing of it can be started,
-    /// changed or priced.
-    var isEmptied: Bool { machine?.stateId == SdkSidecarCloudMachineEmptied }
-
-    /// Closing the browser's page doesn't end the wait for AWS's console.
-    var isSigningIn: Bool { actId == SdkSidecarCloudMachineActSignIn && canPasteLink }
-
-    var offersDelete: Bool { machine != nil && machine?.unchecked == nil && !needsSignIn && !isEmptied }
+    var offersDelete: Bool { machine != nil && machine?.unchecked == nil && machine?.isEmptied != true && !needsSignIn }
     var offersSize: Bool { offersDelete && !sizeIds.isEmpty }
 }
 
@@ -109,17 +104,12 @@ struct CloudUnfinished {
     init(_ machine: CloudMachine, in screen: CloudMachinesScreen) {
         let isOpen = screen.openId == machine.id
         let notice = isOpen ? screen.notice : nil
-        // the read after a refused delete may succeed, and then only the
-        // notice still has it
-        let isRefusedForSignIn = [SdkSidecarCloudErrorSignIn, SdkSidecarCloudErrorAccessRemoved]
-            .contains(notice?.errorId ?? "")
-        // Google ended that sign-in, or it was to another project: `note` says
-        // so, and it is asked for again
-        let isAskedAgain = [SdkSidecarCloudErrorSignInEnded, SdkSidecarCloudErrorOtherAccount]
-            .contains(notice?.errorId ?? "")
+        // `line` has these words already. That a sign-in ended or was to another
+        // project is said beside it
+        let isSaid = [SdkSidecarCloudErrorSignIn, SdkSidecarCloudErrorAccessRemoved].contains(notice?.errorId ?? "")
         let isDeleting = isOpen && screen.actId == SdkSidecarCloudMachineActDelete
         let cloud = CloudWords.name(machine.cloudId)
-        asksSignIn = isOpen && !isDeleting && (screen.needsSignIn || isRefusedForSignIn || isAskedAgain)
+        asksSignIn = isOpen && !isDeleting && screen.needsSignIn
         canDeleteRemoved = isOpen && screen.canDeleteRemoved
         isBusy = isDeleting || (isOpen && screen.actId == SdkSidecarCloudMachineActSignIn)
         line = asksSignIn ? sidecarText("cloud_unfinished_signin", cloud) : sidecarText("cloud_unfinished_line", cloud)
@@ -128,7 +118,7 @@ struct CloudUnfinished {
             machine.regionId.isEmpty ? nil : sidecarAddress(machine.regionId),
             machine.accountName.isEmpty ? nil : sidecarAddress(machine.accountName),
         ])
-        note = isRefusedForSignIn ? nil : notice.map { CloudWords.machineNotice($0, cloudId: machine.cloudId) }
+        note = isSaid ? nil : notice.map { CloudWords.machineNotice($0, cloudId: machine.cloudId) }
     }
 }
 
@@ -186,11 +176,12 @@ final class CloudMachinesController: SidecarScreenController {
                     id: snapshot.noticeId, errorId: snapshot.noticeErrorId, text: snapshot.noticeText
                 ),
                 left: CloudLeft(
-                    parts: CloudPart.values(snapshot.left), hasIndexer: snapshot.leftIndexer, cloudId: snapshot.leftCloudId
+                    parts: CloudPart.all(snapshot.left), cloudId: snapshot.leftCloudId,
+                    isIndexerLeft: snapshot.leftIndexer
                 ),
                 canFinishDelete: snapshot.canFinishDelete,
                 finishSignsIn: snapshot.finishSignsIn,
-                canPasteLink: snapshot.canPasteLink,
+                canHandInLink: snapshot.canPasteLink,
                 linkErrorId: snapshot.linkErrorId
             )
             return true
@@ -206,11 +197,8 @@ final class CloudMachinesController: SidecarScreenController {
     func setSize(_ sizeId: String, diskGib: Int64) { machines.setSize(sizeId, diskGib: diskGib) }
     func signInHere(machineId: String) { machines.sign(inHere: machineId) }
     func cancelSignIn() { machines.cancelSignIn() }
-    func openSignInPageAgain() { machines.openSignInPageAgain() }
-    /// The link that AWS's console shows. Never logged.
-    func setConsoleLink(_ link: String) { machines.setConsoleLink(link) }
-    /// Deletes the free rest. Nothing that costs money or holds data is left.
-    func finishDelete(_ machine: CloudMachine) { machines.finishDelete(machine.id) }
+    /// The link of AWS's console, from the person's own hand.
+    func handIn(link: String) { machines.setConsoleLink(link) }
     func start(_ machine: CloudMachine) { machines.startMachine(machine.id) }
     /// Not now, where a start waits for the page of the privacy tiers.
     func cancelStart() { machines.cancelStart() }
@@ -227,6 +215,8 @@ final class CloudMachinesController: SidecarScreenController {
         machines.open(machine.id)
         machines.delete(machine.id, withStore: withStore)
     }
+    /// The rest of a delete, which costs nothing and holds nothing.
+    func finishDelete(_ machine: CloudMachine) { machines.finishDelete(machine.id) }
     /// Takes one off the record that the person deleted in the cloud's own
     /// console. Only where `canDeleteRemoved` offers it.
     func deleteRemoved(_ machine: CloudMachine, withStore: Bool) {

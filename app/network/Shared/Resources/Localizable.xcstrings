@@ -164649,6 +164649,17 @@
         }
       }
     },
+    "If you clear this browser’s data, all of it is gone. A phone or a computer keeps it safer." : {
+      "comment" : "The move page, before the yes, in a browser: clearing the browser’s data deletes the storage.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "If you clear this browser’s data, all of it is gone. A phone or a computer keeps it safer."
+          }
+        }
+      }
+    },
     "If you lose this device before saving your recovery phrase, your SN25α can't be reached." : {
       "comment" : "Earnings screen: the warning banner under Back up your key, which stays until the phrase is saved.",
       "localizations" : {

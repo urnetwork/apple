@@ -81465,6 +81465,17 @@
         }
       }
     },
+    "approval_note_check_marked" : {
+      "comment" : "Pending approvals, and the card of a request in a run: a warning above the buttons Deny and Approve. This device can approve routine requests by itself (automatic approvals); this one it left to the person. One of the reasons why: under Automatic approvals the person said of an earlier request in this run, or of an earlier one that went to the same place, “This should have been asked”. “It” is the request.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "You said that requests like this one should come to you."
+          }
+        }
+      }
+    },
     "approval_note_check_member" : {
       "comment" : "Pending approvals, and the card of a request in a run: a warning above the buttons Deny and Approve. This device can approve routine requests by itself (automatic approvals); this one it left to the person. One of the reasons why. “It” is the request. Another member = somebody else in the person’s network.",
       "localizations" : {
@@ -349324,6 +349335,39 @@
         }
       }
     },
+    "burner_spam_by_model" : {
+      "comment" : "The Spam folder and a message in it, in Burner (B20 in DESIGN-UI.md). Why an email is there: the AI model that the person chose said so. The placeholder is the model's name.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ found it"
+          }
+        }
+      }
+    },
+    "burner_spam_by_model_plain" : {
+      "comment" : "The Spam folder and a message in it, in Burner (B20 in DESIGN-UI.md). The same where the model's name isn't known.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your spam model found it"
+          }
+        }
+      }
+    },
+    "burner_spam_failed" : {
+      "comment" : "Burner, Mail tools, Spam (B18 in DESIGN-UI.md). Burner, a product name, is the app's private email and password manager. A change didn't work.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "That didn’t work. Try again."
+          }
+        }
+      }
+    },
     "burner_spam_filter" : {
       "comment" : "The Spam folder of an inbox in the Burner tab (B20 in DESIGN-UI.md), in the five-tab app. Burner, a product name, is the app's private email and password manager. Why an email is there: the person's own spam filter, and how sure it was. The placeholder is a percentage, such as 97%.",
       "localizations" : {
@@ -349682,6 +349726,248 @@
         }
       }
     },
+    "burner_spam_model" : {
+      "comment" : "Burner, Mail tools, Spam (B18 in DESIGN-UI.md). Burner, a product name, is the app's private email and password manager. Above the choices of what reads new mail for spam.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Look for spam with"
+          }
+        }
+      }
+    },
+    "burner_spam_model_ask_line" : {
+      "comment" : "Burner, Mail tools, Spam (B18 in DESIGN-UI.md). Burner, a product name, is the app's private email and password manager. Under that question, after the line on who can read it.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "It gets the sender, the subject and the start of each new email, on all of your devices. It’s paid from your compute balance or your key, for at most 500 emails a day."
+          }
+        }
+      }
+    },
+    "burner_spam_model_ask_title" : {
+      "comment" : "Burner, Mail tools, Spam (B18 in DESIGN-UI.md). Burner, a product name, is the app's private email and password manager. Asks before an AI model that isn't on the device is chosen. The placeholder is the model's name.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Use %@ to look for spam?"
+          }
+        }
+      }
+    },
+    "burner_spam_model_device" : {
+      "comment" : "Burner, Mail tools, Spam (B18 in DESIGN-UI.md). Burner, a product name, is the app's private email and password manager. A choice: the AI model on this device. Each of the person's devices uses its own.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This device’s model"
+          }
+        }
+      }
+    },
+    "burner_spam_model_device_line" : {
+      "comment" : "Burner, Mail tools, Spam (B18 in DESIGN-UI.md). Burner, a product name, is the app's private email and password manager. Under the choice of the device's own AI model.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nothing leaves the device."
+          }
+        }
+      }
+    },
+    "burner_spam_model_filter" : {
+      "comment" : "Burner, Mail tools, Spam (B18 in DESIGN-UI.md). Burner, a product name, is the app's private email and password manager. A choice: the person's own spam filter, and no AI model.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your filter alone"
+          }
+        }
+      }
+    },
+    "burner_spam_model_key_line" : {
+      "comment" : "Burner, Mail tools, Spam (B18 in DESIGN-UI.md). Burner, a product name, is the app's private email and password manager. Under the choice of an AI model of a company, paid with the person's own key of that company. The placeholder is its name.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ can read the mail it gets. Paid with your own key."
+          }
+        }
+      }
+    },
+    "burner_spam_model_line" : {
+      "comment" : "Burner, Mail tools, Spam (B18 in DESIGN-UI.md). Burner, a product name, is the app's private email and password manager. Under that title.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your filter always runs. A model also reads new mail that your filter lets through. It never reads mail with sign-in codes, from your contacts, or from people you wrote to lately."
+          }
+        }
+      }
+    },
+    "burner_spam_model_provider_line" : {
+      "comment" : "Burner, Mail tools, Spam (B18 in DESIGN-UI.md). Burner, a product name, is the app's private email and password manager. Under the choice of an AI model of a company, whose name is the placeholder.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ can read the mail it gets."
+          }
+        }
+      }
+    },
+    "burner_spam_model_sealed_line" : {
+      "comment" : "Burner, Mail tools, Spam (B18 in DESIGN-UI.md). Burner, a product name, is the app's private email and password manager. Under the choice of an AI model that runs in a sealed machine.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Runs in a sealed machine. Nobody else can read your mail."
+          }
+        }
+      }
+    },
+    "burner_spam_model_use" : {
+      "comment" : "Burner, Mail tools, Spam (B18 in DESIGN-UI.md). Burner, a product name, is the app's private email and password manager. The button that chooses the model.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Use it"
+          }
+        }
+      }
+    },
+    "burner_spam_offline" : {
+      "comment" : "Burner, Mail tools, Spam (B18 in DESIGN-UI.md). Burner, a product name, is the app's private email and password manager. A change didn't work: there is no connection.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "You’re offline. Nothing changed."
+          }
+        }
+      }
+    },
+    "burner_spam_report" : {
+      "comment" : "Burner, Mail tools, Spam (B18 in DESIGN-UI.md). Burner, a product name, is the app's private email and password manager. A switch. Spam that was sent through URnetwork is reported to URnetwork.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Report spam to URnetwork"
+          }
+        }
+      }
+    },
+    "burner_spam_report_agree" : {
+      "comment" : "Burner, Mail tools, Spam (B18 in DESIGN-UI.md). Burner, a product name, is the app's private email and password manager. The button beside that line.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Agree"
+          }
+        }
+      }
+    },
+    "burner_spam_report_ask" : {
+      "comment" : "The Spam folder and a message in it, in Burner (B20 in DESIGN-UI.md). The title of the question before the first report, shown with what a report sends.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Report this spam to URnetwork?"
+          }
+        }
+      }
+    },
+    "burner_spam_report_no" : {
+      "comment" : "The Spam folder and a message in it, in Burner (B20 in DESIGN-UI.md). Answers that question: no spam is reported.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Don’t report"
+          }
+        }
+      }
+    },
+    "burner_spam_report_notice" : {
+      "comment" : "Burner, Mail tools, Spam (B18 in DESIGN-UI.md). Burner, a product name, is the app's private email and password manager. Under the switch, and the question that shows before the first report. Say exactly this: it is what the report does.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "When you report spam that was sent through URnetwork, this device sends URnetwork the message’s headers, never its text or attachments. Headers name the sender, the subject, your address and the servers the message passed through. URnetwork uses them only to find the network that sent the message, then deletes them, your address included. The report is not linked to your account. Reporting is on at first; you can turn it off here."
+          }
+        }
+      }
+    },
+    "burner_spam_report_provider" : {
+      "comment" : "Burner, Mail tools, Spam (B18 in DESIGN-UI.md). Burner, a product name, is the app's private email and password manager. A switch. Other spam is reported to the company that sent it for the sender.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Report other spam to the sender’s provider"
+          }
+        }
+      }
+    },
+    "burner_spam_report_provider_line" : {
+      "comment" : "Burner, Mail tools, Spam (B18 in DESIGN-UI.md). Burner, a product name, is the app's private email and password manager. Under that switch.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The provider gets the whole message and your address. You approve each report before it goes."
+          }
+        }
+      }
+    },
+    "burner_spam_report_wait" : {
+      "comment" : "Burner, Mail tools, Spam (B18 in DESIGN-UI.md). Burner, a product name, is the app's private email and password manager. Under the switch while the person hasn't agreed to what a report sends: nothing goes out before.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nothing is sent before you agree."
+          }
+        }
+      }
+    },
+    "burner_spam_report_yes" : {
+      "comment" : "The Spam folder and a message in it, in Burner (B20 in DESIGN-UI.md). Answers that question: this message and later spam are reported.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Report spam"
+          }
+        }
+      }
+    },
+    "burner_spam_reported" : {
+      "comment" : "The Spam folder and a message in it, in Burner (B20 in DESIGN-UI.md). On an email that URnetwork was told of.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reported to URnetwork"
+          }
+        }
+      }
+    },
     "burner_spam_sender" : {
       "comment" : "The Spam folder of an inbox in the Burner tab (B20 in DESIGN-UI.md), in the five-tab app. Burner, a product name, is the app's private email and password manager. Why an email is there: a check of whether the sender is who they say they are failed.",
       "localizations" : {
@@ -349857,6 +350143,94 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "寄件人檢查未通過"
+          }
+        }
+      }
+    },
+    "burner_spam_title" : {
+      "comment" : "Burner, Mail tools, Spam (B18 in DESIGN-UI.md). Burner, a product name, is the app's private email and password manager. The row in Mail tools and the title of its page.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Spam"
+          }
+        }
+      }
+    },
+    "burner_spam_why_day_limit" : {
+      "comment" : "Burner, Mail tools, Spam (B18 in DESIGN-UI.md). Burner, a product name, is the app's private email and password manager. Under a choice: the model is asked about a limited number of emails a day.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "It has read as many emails as it may today. It goes on tomorrow."
+          }
+        }
+      }
+    },
+    "burner_spam_why_disclosure" : {
+      "comment" : "Burner, Mail tools, Spam (B18 in DESIGN-UI.md). Burner, a product name, is the app's private email and password manager. Under a choice: the person has to read and accept who can read what this model gets. With a button that opens it.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "First accept who can read your mail."
+          }
+        }
+      }
+    },
+    "burner_spam_why_model_not_ready" : {
+      "comment" : "Burner, Mail tools, Spam (B18 in DESIGN-UI.md). Burner, a product name, is the app's private email and password manager. Under the choice of the device's own model. With a button to download one.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This device’s model isn’t downloaded."
+          }
+        }
+      }
+    },
+    "burner_spam_why_no_balance" : {
+      "comment" : "Burner, Mail tools, Spam (B18 in DESIGN-UI.md). Burner, a product name, is the app's private email and password manager. Under a choice.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The balance or limit it’s paid from is used up."
+          }
+        }
+      }
+    },
+    "burner_spam_why_no_model" : {
+      "comment" : "Burner, Mail tools, Spam (B18 in DESIGN-UI.md). Burner, a product name, is the app's private email and password manager. Under the choice of the device's own model.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This device can’t run a model. Your other devices use theirs."
+          }
+        }
+      }
+    },
+    "burner_spam_why_not_allowed" : {
+      "comment" : "Burner, Mail tools, Spam (B18 in DESIGN-UI.md). Burner, a product name, is the app's private email and password manager. Under a choice.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your settings or your team’s don’t allow this model."
+          }
+        }
+      }
+    },
+    "burner_spam_why_not_reached" : {
+      "comment" : "Burner, Mail tools, Spam (B18 in DESIGN-UI.md). Burner, a product name, is the app's private email and password manager. Under a choice.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This model can’t be reached now. It’s asked again by itself."
           }
         }
       }
@@ -410690,6 +411064,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "已付款。這宗購買屬於另一個網絡，會計入該網絡。"
+          }
+        }
+      }
+    },
+    "compute_pay_plan_paid" : {
+      "comment" : "The compute plan sheets (T63 to T67 in DESIGN-UI.md): why nothing was charged. A plan for the same account was just paid for on another payment page, on another device or by another member, so a second plan wasn’t sold. That plan shows on this sheet once its payment is recorded, within a minute. A line above says that nothing was charged.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A plan for this account was just paid for on another page, so a second one wasn’t sold. It shows here in a moment."
           }
         }
       }
@@ -510904,61 +511289,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "首次在這裡建置時會下載一次建置工具：%@。"
-          }
-        }
-      }
-    },
-    "go_app_tools_kept_device" : {
-      "comment" : "Go apps (T73 in DESIGN-UI.md): small programs a person writes in the Go language, builds in the app and runs on their own devices. \"Go\" is the name of the language; keep it. On the Storage page, under the row “Go compiler” with its size, beside the button Delete, only in the Android app that downloaded the compiler.",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "It builds your Go apps. If you delete it, the next build asks to download it again."
-          }
-        }
-      }
-    },
-    "go_app_tools_no_space" : {
-      "comment" : "Go apps (T73 in DESIGN-UI.md): small programs a person writes in the Go language, builds in the app and runs on their own devices. \"Go\" is the name of the language; keep it. Under a build that failed: the Go compiler, which the first build downloads, didn’t fit on the device. size is what is still to come, such as “42 MB”.",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "The Go compiler needs %@ of free space on this device."
-          }
-        }
-      }
-    },
-    "go_app_tools_offline" : {
-      "comment" : "Go apps (T73 in DESIGN-UI.md): small programs a person writes in the Go language, builds in the app and runs on their own devices. \"Go\" is the name of the language; keep it. Under a build that failed: the Go compiler, which the first build downloads, didn’t come. The button Build stands beside it.",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "The Go compiler couldn’t be downloaded. Check the connection and build again: the download goes on where it stopped."
-          }
-        }
-      }
-    },
-    "go_app_tools_outside" : {
-      "comment" : "Go apps (T73 in DESIGN-UI.md): small programs a person writes in the Go language, builds in the app and runs on their own devices. \"Go\" is the name of the language; keep it. In the question “Download the build tools?”, only in the Android app from F-Droid or from a downloaded APK file, which comes without the compiler. F-Droid is a store that checks its apps; it must be clear that it doesn’t check this download. size is such as “42 MB”. The buttons are Not now and Download.",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "This gets the Go compiler from URnetwork: %@. F-Droid doesn’t check this download."
-          }
-        }
-      }
-    },
-    "go_app_tools_wrong" : {
-      "comment" : "Go apps (T73 in DESIGN-UI.md): small programs a person writes in the Go language, builds in the app and runs on their own devices. \"Go\" is the name of the language; keep it. Under a build that failed: what was downloaded isn’t the file that this app expects. The button Build stands beside it.",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "What was downloaded isn’t the Go compiler that this app expects, so it was deleted. Build again to download it once more."
           }
         }
       }
@@ -623753,180 +624083,12 @@
       }
     },
     "plans_error_not_ended" : {
-      "comment" : "Account > Plans (A6 and T61 in DESIGN-UI.md), where a person connects the AI subscriptions they already have with other companies, such as ChatGPT and Grok: after Disconnect, when the company still has the login on record. {company} is the company's name, such as OpenAI.",
+      "comment" : "Account > Plans (A6 and T61 in DESIGN-UI.md), where a person connects the AI subscriptions they already have with other companies, such as ChatGPT and Grok: after Disconnect, when the login was removed from this device and the company could not be reached or refused to end it, so that it still has the login on record. The account's settings are the ones at that company. {company} is the company's name, such as OpenAI.",
       "localizations" : {
-        "ar" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "لا يزال تسجيل الدخول هذا لدى %@. افصله مرة أخرى."
-          }
-        },
-        "cs" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@ toto přihlášení stále má. Odpojte ho znovu."
-          }
-        },
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@ hat diese Anmeldung noch. Trenne sie erneut."
-          }
-        },
-        "el" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Η %@ έχει ακόμη αυτή τη σύνδεση. Αποσυνδέστε ξανά."
-          }
-        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ still has this login. Disconnect again."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@ aún conserva este inicio de sesión. Desconecta de nuevo."
-          }
-        },
-        "es-419" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@ aún conserva este inicio de sesión. Desconecta de nuevo."
-          }
-        },
-        "es-MX" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@ aún conserva este inicio de sesión. Desconecta de nuevo."
-          }
-        },
-        "fa" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@ هنوز این ورود را دارد. دوباره قطع کنید."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@ a toujours cette connexion. Déconnectez à nouveau."
-          }
-        },
-        "he" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "ההתחברות הזו עדיין קיימת אצל %@. יש לנתק שוב."
-          }
-        },
-        "hi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@ के पास यह लॉगिन अब भी है। फिर से डिस्कनेक्ट करें।"
-          }
-        },
-        "id" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@ masih menyimpan login ini. Putuskan lagi."
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@ ha ancora questo accesso. Scollega di nuovo."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "このログインはまだ %@ に残っています。もう一度接続を解除してください。"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@에 이 로그인이 아직 남아 있습니다. 다시 연결 해제하세요."
-          }
-        },
-        "nl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@ heeft deze aanmelding nog. Verbreek de verbinding opnieuw."
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@ nadal ma to logowanie. Rozłącz ponownie."
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "A %@ ainda tem este início de sessão. Desligue novamente."
-          }
-        },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "A %@ ainda tem este login. Desconecte de novo."
-          }
-        },
-        "pt-PT" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "A %@ ainda tem este início de sessão. Desligue novamente."
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "У %@ этот вход ещё есть. Отключите снова."
-          }
-        },
-        "sv" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@ har fortfarande den här inloggningen. Koppla från igen."
-          }
-        },
-        "th" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@ ยังมีการเข้าสู่ระบบนี้อยู่ ยกเลิกการเชื่อมต่ออีกครั้ง"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Bu oturum %@ tarafında hâlâ açık. Bağlantıyı yeniden kesin."
-          }
-        },
-        "uk" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "У %@ цей вхід ще є. Від’єднайте знову."
-          }
-        },
-        "vi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@ vẫn còn phiên đăng nhập này. Hãy ngắt kết nối lại."
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@ 仍保留此登录。请再次断开。"
-          }
-        },
-        "zh-HK" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@ 仍保留此登入。請再次中斷連接。"
+            "value" : "The login is gone from this device, but %@ couldn’t be told. Also remove URnetwork in that account’s settings."
           }
         }
       }
@@ -656350,6 +656512,17 @@
         }
       }
     },
+    "programs_import_runs_apart" : {
+      "comment" : "A program’s page (T14 in DESIGN-UI.md), of a program that is a skill installed from a repository. A quiet line under the button programs_open_import. An enclave is a remote computer of the person’s own that only runs agents, as in programs_place_enclave.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "It runs in an enclave of its own, apart from your other programs."
+          }
+        }
+      }
+    },
     "programs_import_unreadable" : {
       "comment" : "The Bot tab's programs screens (T13 to T18, T25 and T27 in DESIGN-UI.md): saved sets of AI agents, tools and limits that the member starts, schedules, reviews and shares. The chosen file is damaged, of another kind, or made by a newer version of the app.",
       "localizations" : {
@@ -661541,6 +661714,17 @@
         }
       }
     },
+    "programs_open_import" : {
+      "comment" : "A program’s page (T14 in DESIGN-UI.md), of a program that is a skill installed from a repository. Such a program runs in an enclave of its own and isn’t started with a form; the button stands where the others have Run, and opens the page where the person talks to it.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Open and talk to it"
+          }
+        }
+      }
+    },
     "programs_open_problems" : {
       "comment" : "A program run reports a broken task or environment. Label for Open problems.",
       "localizations" : {
@@ -662432,6 +662616,185 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "安全飛地"
+          }
+        }
+      }
+    },
+    "programs_place_this_device" : {
+      "comment" : "Android Bot Programs (T13 in DESIGN-UI.md), the list of every program the person's agents run; a program is a set of agents with a goal and a schedule, keep it as in bot_programs_title. On a program's row, where its agents run: the device in hand. Also a choice in the form of a new run (programs_run_where).",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "هذا الجهاز"
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Toto zařízení"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dieses Gerät"
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Αυτή η συσκευή"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This device"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Este dispositivo"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Este dispositivo"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Este dispositivo"
+          }
+        },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "این دستگاه"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cet appareil"
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "המכשיר הזה"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "यह डिवाइस"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Perangkat ini"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Questo dispositivo"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "このデバイス"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이 기기"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dit apparaat"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "To urządzenie"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Este dispositivo"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Este dispositivo"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Este dispositivo"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Это устройство"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Den här enheten"
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "อุปกรณ์นี้"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bu cihaz"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Цей пристрій"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Thiết bị này"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "此设备"
+          }
+        },
+        "zh-HK" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "此裝置"
           }
         }
       }
@@ -669986,6 +670349,182 @@
         }
       }
     },
+    "programs_run_refused_budget" : {
+      "comment" : "A program’s page (T14 in DESIGN-UI.md), the form of a new run. The run didn’t start; this says why, above the form’s button, and a button or a marked field says what to do. An agent of the program asks for a larger budget than the person allows an agent. agent is its name.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ asks for a larger budget than you allow an agent."
+          }
+        }
+      }
+    },
+    "programs_run_refused_changed" : {
+      "comment" : "A program’s page (T14 in DESIGN-UI.md), the form of a new run. The run didn’t start; this says why, above the form’s button, and a button or a marked field says what to do. The program was changed, for example on another device, between the moment the person saw it and the start. The page shows the new version now.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The program was changed meanwhile. Look at it again, then start it."
+          }
+        }
+      }
+    },
+    "programs_run_refused_disclosure" : {
+      "comment" : "A program’s page (T14 in DESIGN-UI.md), the form of a new run. The run didn’t start; this says why, above the form’s button, and a button or a marked field says what to do. Before a model or a kind of computer is used the first time, the person reads and accepts a text that says who can see what is sent. The button under it, programs_run_way_disclosure, opens that text.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "First read who can see what this run sends, and accept it."
+          }
+        }
+      }
+    },
+    "programs_run_refused_due" : {
+      "comment" : "A program’s page (T14 in DESIGN-UI.md), the form of a new run. The run didn’t start; this says why, above the form’s button, and a button or a marked field says what to do. The person chose a time that the run must end by, and it passed before the run started. The field is marked.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The time that it must end by has passed. Choose a later one."
+          }
+        }
+      }
+    },
+    "programs_run_refused_failed" : {
+      "comment" : "A program’s page (T14 in DESIGN-UI.md), the form of a new run. The run didn’t start; this says why, above the form’s button, and a button or a marked field says what to do. Any other reason.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The run didn’t start. Try again."
+          }
+        }
+      }
+    },
+    "programs_run_refused_import" : {
+      "comment" : "A program’s page (T14 in DESIGN-UI.md), the form of a new run. The run didn’t start; this says why, above the form’s button, and a button or a marked field says what to do. The program is a skill that was installed from a repository and runs in an enclave of its own. It isn’t run with a form: the person talks to it on its page, which the button programs_run_way_import opens.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This program is a skill that runs apart from your others. You talk to it on its own page."
+          }
+        }
+      }
+    },
+    "programs_run_refused_input" : {
+      "comment" : "A program’s page (T14 in DESIGN-UI.md), the form of a new run. The run didn’t start; this says why, above the form’s button, and a button or a marked field says what to do. What the person gave for one of the things the program asks for can’t be used. The field is marked. input is that thing’s name as the program has it, such as “week”; keep the quotes of your language around it.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Check “%@”: the program can’t use what stands there."
+          }
+        }
+      }
+    },
+    "programs_run_refused_model" : {
+      "comment" : "A program’s page (T14 in DESIGN-UI.md), the form of a new run. The run didn’t start; this says why, above the form’s button, and a button or a marked field says what to do. The person’s own rules for models, or their plan, don’t allow the model that an agent is to use. agent is the agent’s name, model the model’s.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your rules or your plan don’t let %1$@ use %2$@."
+          }
+        }
+      }
+    },
+    "programs_run_refused_nothing" : {
+      "comment" : "A program’s page (T14 in DESIGN-UI.md), the form of a new run. The run didn’t start; this says why, above the form’s button, and a button or a marked field says what to do. The program’s agents are told nothing and it asks for nothing.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This program doesn’t say what its agents should do, so there is nothing to run."
+          }
+        }
+      }
+    },
+    "programs_run_refused_place" : {
+      "comment" : "A program’s page (T14 in DESIGN-UI.md), the form of a new run. The run didn’t start; this says why, above the form’s button, and a button or a marked field says what to do. The person chose one of their enclaves for the run, and it doesn’t answer. Nothing was started. place is the enclave’s name.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ can’t be reached now, so nothing was started. Choose another place, or start that enclave."
+          }
+        }
+      }
+    },
+    "programs_run_refused_place_of_skill" : {
+      "comment" : "A program’s page (T14 in DESIGN-UI.md), the form of a new run. The run didn’t start; this says why, above the form’s button, and a button or a marked field says what to do. The person chose an enclave that a skill they installed has for itself. No other program runs there. place is the enclave’s name.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ belongs to a skill and runs nothing else. Choose another place."
+          }
+        }
+      }
+    },
+    "programs_run_refused_profile" : {
+      "comment" : "A program’s page (T14 in DESIGN-UI.md), the form of a new run. The run didn’t start; this says why, above the form’s button, and a button or a marked field says what to do. One of the program’s agents is made to run in an enclave, a remote computer of the person’s own that only runs agents (as in programs_place_enclave). agent is its name.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ runs only in an enclave, not on this device."
+          }
+        }
+      }
+    },
+    "programs_run_refused_profile_here" : {
+      "comment" : "A program’s page (T14 in DESIGN-UI.md), the form of a new run. The run didn’t start; this says why, above the form’s button, and a button or a marked field says what to do. The person chose an enclave for the run, and one of the program’s agents is made for the person’s own devices. agent is its name.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ runs only on one of your own devices, not in an enclave."
+          }
+        }
+      }
+    },
+    "programs_run_refused_tier" : {
+      "comment" : "A program’s page (T14 in DESIGN-UI.md), the form of a new run. The run didn’t start; this says why, above the form’s button, and a button or a marked field says what to do. The person turned off, in their settings, the kind of computer that the chosen enclave runs on. place is the enclave’s name.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "You turned off the kind of computer that %@ runs on. Choose another place."
+          }
+        }
+      }
+    },
+    "programs_run_refused_tools" : {
+      "comment" : "A program’s page (T14 in DESIGN-UI.md), the form of a new run. The run didn’t start; this says why, above the form’s button, and a button or a marked field says what to do. An agent of the program asks for tools that it isn’t allowed, or for more of them than its model takes. agent is the agent’s name, model the model’s.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ asks for tools that it can’t have here, or for more than %2$@ can take."
+          }
+        }
+      }
+    },
+    "programs_run_refused_unsure" : {
+      "comment" : "A program’s page (T14 in DESIGN-UI.md), the form of a new run. The run didn’t start; this says why, above the form’s button, and a button or a marked field says what to do. The run was asked for and the answer was lost, so nobody knows whether it started. A second start could run it twice. Its runs are listed on the same page.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The answer didn’t come. It may have started, so look at its runs before you start it again."
+          }
+        }
+      }
+    },
     "programs_run_untrusted" : {
       "comment" : "The Bot tab's programs screens (T13 to T18, T25 and T27 in DESIGN-UI.md): saved sets of AI agents, tools and limits that the member starts, schedules, reviews and shares. Before the first run of a program from someone else: every action that reaches outside, such as sending a message, waits for the member's approval.",
       "localizations" : {
@@ -670161,6 +670700,83 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "你尚未信任它，因此每次外部操作都會先要求批准。"
+          }
+        }
+      }
+    },
+    "programs_run_way_budget" : {
+      "comment" : "A program’s page (T14 in DESIGN-UI.md), the form of a new run. The button under programs_run_refused_budget: it opens the page of the person’s budgets.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "See your budgets"
+          }
+        }
+      }
+    },
+    "programs_run_way_disclosure" : {
+      "comment" : "A program’s page (T14 in DESIGN-UI.md), the form of a new run. The button under programs_run_refused_disclosure: it opens the text to read and accept.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Read it"
+          }
+        }
+      }
+    },
+    "programs_run_way_enclave" : {
+      "comment" : "A program’s page (T14 in DESIGN-UI.md), the form of a new run. The button under programs_run_refused_profile, for a person who has no enclave that answers: it opens the page that creates one.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Create an enclave"
+          }
+        }
+      }
+    },
+    "programs_run_way_import" : {
+      "comment" : "A program’s page (T14 in DESIGN-UI.md), the form of a new run. The button under programs_run_refused_import: it opens the skill’s own page, where the person talks to it.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Open its page"
+          }
+        }
+      }
+    },
+    "programs_run_way_model" : {
+      "comment" : "A program’s page (T14 in DESIGN-UI.md), the form of a new run. The button under programs_run_refused_model and programs_run_refused_tools: it opens the choice of the program’s model.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Choose another model"
+          }
+        }
+      }
+    },
+    "programs_run_way_models" : {
+      "comment" : "A program’s page (T14 in DESIGN-UI.md), the form of a new run. The button under programs_run_refused_model and programs_run_refused_tools, where the model isn’t one that the program’s page can change: it opens the settings with the person’s own rules for models.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "See your rules for models"
+          }
+        }
+      }
+    },
+    "programs_run_where" : {
+      "comment" : "A program’s page (T14 in DESIGN-UI.md), the form of a new run. The title of a choice, shown only to a person with an enclave that answers: this device (programs_place_this_device) or one of their enclaves by its name.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Where it runs"
           }
         }
       }
@@ -712693,7 +713309,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Copy or type a login in any program"
+            "value" : "Use a login in any program"
           }
         }
       }
@@ -734669,6 +735285,138 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "無法載入這段文字。你閱讀之前，無法接受。"
+          }
+        }
+      }
+    },
+    "run_act_failed_not_sent" : {
+      "comment" : "A session of an AI agent that goes on, in the Bot tab or on another device (T25 in DESIGN-UI.md). Stop this job or Take back did nothing: the device where the session runs wasn't reached.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The other device wasn’t reached. Nothing changed."
+          }
+        }
+      }
+    },
+    "run_act_failed_older" : {
+      "comment" : "A session of an AI agent that goes on, in the Bot tab or on another device (T25 in DESIGN-UI.md). Stop this job or Take back did nothing: the device where the session runs has an older version.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Update URnetwork on the other device first."
+          }
+        }
+      }
+    },
+    "run_act_failed_refused_job" : {
+      "comment" : "A session of an AI agent that goes on, in the Bot tab or on another device (T25 in DESIGN-UI.md). Stop this job did nothing.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This job has ended or can’t be stopped."
+          }
+        }
+      }
+    },
+    "run_act_failed_refused_message" : {
+      "comment" : "A session of an AI agent that goes on, in the Bot tab or on another device (T25 in DESIGN-UI.md). Take back did nothing.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This message can’t be taken back."
+          }
+        }
+      }
+    },
+    "run_act_failed_taken" : {
+      "comment" : "A session of an AI agent that goes on, in the Bot tab or on another device (T25 in DESIGN-UI.md). Take back did nothing.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The agent has read this message already."
+          }
+        }
+      }
+    },
+    "run_act_failed_unsure" : {
+      "comment" : "A session of an AI agent that goes on, in the Bot tab or on another device (T25 in DESIGN-UI.md). Stop this job or Take back was sent, and no answer came.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No answer came. The session shows what happened."
+          }
+        }
+      }
+    },
+    "run_act_queued" : {
+      "comment" : "A session of an AI agent that goes on, in the Bot tab or on another device (T25 in DESIGN-UI.md). Above the messages that the person or others sent and that the AI agent hasn't been given.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Waiting to be read"
+          }
+        }
+      }
+    },
+    "run_act_queued_follow_up" : {
+      "comment" : "A session of an AI agent that goes on, in the Bot tab or on another device (T25 in DESIGN-UI.md). Under a message that waits: the agent gets it when it has no other work.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Read when the agent is done"
+          }
+        }
+      }
+    },
+    "run_act_queued_steer" : {
+      "comment" : "A session of an AI agent that goes on, in the Bot tab or on another device (T25 in DESIGN-UI.md). Under a message that waits: the agent gets it after the step it is at.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Read after this step"
+          }
+        }
+      }
+    },
+    "run_act_stop_job" : {
+      "comment" : "A session of an AI agent that goes on, in the Bot tab or on another device (T25 in DESIGN-UI.md). On the row of one job of the agent, such as a command that runs in the background: stops this job alone.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stop this job"
+          }
+        }
+      }
+    },
+    "run_act_stopping" : {
+      "comment" : "A session of an AI agent that goes on, in the Bot tab or on another device (T25 in DESIGN-UI.md). On the row of a job that the person told to stop, until it has.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stopping…"
+          }
+        }
+      }
+    },
+    "run_act_take_back" : {
+      "comment" : "A session of an AI agent that goes on, in the Bot tab or on another device (T25 in DESIGN-UI.md). Button on a message of the person's own that the agent hasn't been given: it leaves the queue and its text is in the message field again.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Take back"
           }
         }
       }
@@ -789648,7 +790396,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "URnetwork still has your mail, sessions and files. No day is set for deleting them, and we’ll email you before one is."
+            "value" : "URnetwork still has what you stored. No day is set for deleting it, and we’ll email you before one is."
           }
         }
       }
@@ -789659,7 +790407,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "URnetwork keeps your mail, sessions and files until %@. Then they’re deleted for good."
+            "value" : "URnetwork keeps what you stored until %@. Then it’s deleted for good."
           }
         }
       }
@@ -789714,7 +790462,18 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "The last day has come. URnetwork can delete your mail, sessions and files at any moment."
+            "value" : "The last day has come. URnetwork can delete what you stored at any moment."
+          }
+        }
+      }
+    },
+    "storage_end_what" : {
+      "comment" : "The card after a plan’s end: what goes once the day has come, and what stays. Under storage_end_kept, storage_end_held or storage_end_today.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "That’s your files and mail, your agents’ sessions and notes, and the passwords and keys you saved. Your account, devices and settings stay."
           }
         }
       }
@@ -791911,17 +792670,6 @@
         }
       }
     },
-    "storage_home_offer_browser" : {
-      "comment" : "The move page, before the yes, in a browser: clearing the browser’s data deletes the storage.",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "If you clear this browser’s data, all of it is gone. A phone or a computer keeps it safer."
-          }
-        }
-      }
-    },
     "storage_home_offer_one_copy" : {
       "comment" : "The move page, before the yes: what it means that one device holds everything.",
       "localizations" : {
@@ -792989,6 +793737,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Bring them in"
+          }
+        }
+      }
+    },
+    "storage_join_bring_stayed" : {
+      "comment" : "Account > Storage > Bring this device's files in: a button beside something that stayed on this device, which tries again to bring it into the network's storage. Who could read it there is asked again",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bring it too"
           }
         }
       }
@@ -841010,6 +841769,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Your network’s rules don’t allow it."
+          }
+        }
+      }
+    },
+    "storage_stays_unfinished" : {
+      "comment" : "Why something didn't come into the network's storage. It is whole where it was.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Another device never finished it here."
           }
         }
       }
@@ -905244,6 +906014,160 @@
         }
       }
     },
+    "team_invitation_accepted" : {
+      "comment" : "Join a Team (TM2 in DESIGN-UI.md): what an invitation is for, before the person uses their sign-in for it. They joined with it before. Join adds the device they are at.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "You’ve accepted this invitation. Joining again adds this device."
+          }
+        }
+      }
+    },
+    "team_invitation_already_member" : {
+      "comment" : "Join a Team (TM2 in DESIGN-UI.md): what an invitation is for, before the person uses their sign-in for it. They are in the team.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "You’re in this team already."
+          }
+        }
+      }
+    },
+    "team_invitation_expired" : {
+      "comment" : "Join a Team (TM2 in DESIGN-UI.md): what an invitation is for, before the person uses their sign-in for it. Its time is over.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This invitation has ended. Ask for a new one."
+          }
+        }
+      }
+    },
+    "team_invitation_failed" : {
+      "comment" : "Join a Team (TM2 in DESIGN-UI.md): what an invitation is for, before the person uses their sign-in for it. It couldn't be read. With a button to try again.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Couldn’t read the invitation."
+          }
+        }
+      }
+    },
+    "team_invitation_from" : {
+      "comment" : "Join a Team (TM2 in DESIGN-UI.md): what an invitation is for, before the person uses their sign-in for it. The email address of the person who made it.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Invited by %@"
+          }
+        }
+      }
+    },
+    "team_invitation_invalid" : {
+      "comment" : "Join a Team (TM2 in DESIGN-UI.md): what an invitation is for, before the person uses their sign-in for it. The link is wrong, was taken back or was never one.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This invitation doesn’t exist any more, or the link isn’t whole. Ask for a new one."
+          }
+        }
+      }
+    },
+    "team_invitation_inviter_sign_in" : {
+      "comment" : "Join a Team (TM2 in DESIGN-UI.md): what an invitation is for, before the person uses their sign-in for it. The invitation stands once the person who made it has signed in again.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The person who invited you has to sign in again first."
+          }
+        }
+      }
+    },
+    "team_invitation_keys_used" : {
+      "comment" : "Join a Team (TM2 in DESIGN-UI.md): what an invitation is for, before the person uses their sign-in for it. It added as many devices as one invitation can.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This invitation was used on too many devices. Ask for a new one."
+          }
+        }
+      }
+    },
+    "team_invitation_limited" : {
+      "comment" : "Join a Team (TM2 in DESIGN-UI.md): what an invitation is for, before the person uses their sign-in for it. It was read too often in a short time.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Too many tries. Wait a few minutes and try again."
+          }
+        }
+      }
+    },
+    "team_invitation_name_changed" : {
+      "comment" : "Join a Team (TM2 in DESIGN-UI.md): what an invitation is for, before the person uses their sign-in for it. A warning: the team's name belonged to another network shortly before, so it may not be the team that the person expects.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This name changed hands on %@. Make sure that it’s the team you mean."
+          }
+        }
+      }
+    },
+    "team_invitation_other_email" : {
+      "comment" : "Join a Team (TM2 in DESIGN-UI.md): what an invitation is for, before the person uses their sign-in for it. The person's sign-in has another email address than the invitation.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This invitation is for another email address. Sign in with the one it was sent to."
+          }
+        }
+      }
+    },
+    "team_invitation_reading" : {
+      "comment" : "Join a Team (TM2 in DESIGN-UI.md): what an invitation is for, before the person uses their sign-in for it. While it is read.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reading the invitation…"
+          }
+        }
+      }
+    },
+    "team_invitation_to" : {
+      "comment" : "Join a Team (TM2 in DESIGN-UI.md): what an invitation is for, before the person uses their sign-in for it. The team's name.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "You’re invited to %@"
+          }
+        }
+      }
+    },
+    "team_invitation_until" : {
+      "comment" : "Join a Team (TM2 in DESIGN-UI.md): what an invitation is for, before the person uses their sign-in for it. The last day it can be used, as a date.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Until %@"
+          }
+        }
+      }
+    },
     "team_invite_by" : {
       "comment" : "Team, Open invitations (TM2): under an invitation, who made it. {name} is a colleague's email address.",
       "localizations" : {
@@ -915655,7 +916579,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Hand _domainkey of your domain to our name servers. We keep every later key up to date."
+            "value" : "Hand the name below to our name servers once. We keep every later key up to date."
           }
         }
       }
@@ -1052991,12 +1053915,12 @@
       }
     },
     "work_notice_paused_os" : {
-      "comment" : "A phone's notification about sessions that go on after the person left the app. It shows on a locked phone too. The phone gives the app no time in the background, or took it back.",
+      "comment" : "A phone's notification about sessions that go on after the person left the app. It shows on a locked phone too. The phone gives the app no time in the background or took it back, or the person stopped it in the iPhone's own notice.",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Your session is paused because the phone lets no app run on now. Open the app to go on."
+            "value" : "Your session is paused. Open the app to go on."
           }
         }
       }

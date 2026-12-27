@@ -209,6 +209,7 @@ extension SidecarMigrationBar {
             destinationName: bar.destinationName,
             skippedRepoNames: bar.skippedRepoNames.map(sidecarStrings) ?? [],
             daysLeft: bar.daysLeft,
+            lines: StorageLine.all(bar.lines),
             action: Action(rawValue: bar.actionId),
             screenId: bar.screenId
         )

@@ -9,6 +9,7 @@
 //
 
 import SwiftUI
+import UniformTypeIdentifiers
 import URnetworkSdk
 
 struct StorageBringBackView: View {
@@ -55,7 +56,7 @@ private struct StorageBringBackPage: View {
             }
         }
         .kitFoot(isShown: isChoice) { bring }
-        .fileImporter(isPresented: $isChoosing, allowedContentTypes: [.folder]) { chosen in
+        .fileImporter(isPresented: $isChoosing, allowedContentTypes: StorageBringBackWords.kinds) { chosen in
             switch chosen {
             case .success(let folder):
                 isUnpicked = false
@@ -91,7 +92,7 @@ private struct StorageBringBackPage: View {
              SdkSidecarStorageBringBackBringing:
             KitSection {
                 StorageBroughtBar(
-                    progress: screen.progress, holderName: "", activity: StorageBringBackWords.line(screen) ?? ""
+                    progress: screen.progress, holderName: screen.holderName, activity: StorageBringBackWords.line(screen) ?? ""
                 )
             }
             if screen.can.cancel || screen.actId == SdkSidecarStorageBringBackActCancel {
@@ -200,6 +201,9 @@ private struct StorageBringBackPage: View {
 }
 
 enum StorageBringBackWords {
+    /// What can be picked: a folder, or the one file of a takeout or an export.
+    static var kinds: [UTType] { [.folder, .zip] + [UTType(filenameExtension: "tar")].compactMap { $0 } }
+
 
     /// What the state says; nil for one that its buttons say.
     static func line(_ screen: StorageBringBackScreen) -> String? {

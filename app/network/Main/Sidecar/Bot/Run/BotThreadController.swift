@@ -166,6 +166,8 @@ struct BotThreadTool {
     struct NotAdded {
         let count: Int
         let titles: [String]
+        /// what opens their card, "" where none can be added by hand
+        var offer = ""
     }
 
     let callId: String
@@ -572,7 +574,9 @@ private extension BotThreadTool {
         needsId = tool.needs
         needsOf = tool.needsOf
         mail = tool.mail.map { Mail(address: $0.address, sender: $0.sender, subject: $0.subject) }
-        notAdded = tool.calendarNotAdded.map { NotAdded(count: $0.count, titles: $0.titles.map(sidecarStrings) ?? []) }
+        notAdded = tool.calendarNotAdded.map { 
+            NotAdded(count: $0.count, titles: $0.titles.map(sidecarStrings) ?? [], offer: $0.offer)
+        }
     }
 }
 

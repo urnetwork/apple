@@ -48,9 +48,9 @@ private struct BotProgramBody: View {
             content(now: clock.date)
         }
         .kitPage(title: screen?.page?.program.name ?? sidecarText("bot_programs_title"), menu: menu)
-        .kitFoot(isShown: screen?.page.map { $0.canStop || $0.canRun } ?? false) { foot }
+        .kitFoot(isShown: screen?.page.map { $0.canStop || $0.canRun || !$0.importName.isEmpty } ?? false) { foot }
         .kitConfirmation($asked)
-        .modifier(BotProgramSheets(screen: screen, controller: controller))
+        .modifier(BotProgramSheets(programId: programId, screen: screen, controller: controller, links: links))
         .signedInSheet(isPresented: $isDrawingShown) { drawing }
         .signedInSheet(isPresented: $isChoosingRefineModel, onDismiss: {
             // its review opens over the page, once the list has gone from it
@@ -164,7 +164,19 @@ private struct BotProgramBody: View {
     @ViewBuilder
     private var foot: some View {
         if let screen, let page = screen.page {
-            if page.canStop {
+            if !page.importName.isEmpty {
+                // where it is talked to, stopped and started again
+                VStack(alignment: .leading, spacing: KitSpace.s) {
+                    KitButton(
+                        action: KitAction(label: sidecarText("programs_open_import")) {
+                            links.open(.programPage(.skillImport(page.importName)))
+                        },
+                        weight: .primary,
+                        isFullWidth: true
+                    )
+                    KitPlainNote(text: sidecarText("programs_import_runs_apart"))
+                }
+            } else if page.canStop {
                 KitButton(
                     action: KitAction(label: sidecarText("bot_run_stop"), isDanger: true) {
                         asked = BotProgramWords.stop(page.program) { controller?.stopProgram() }

@@ -138,6 +138,9 @@ struct BotProgramScreen: SidecarScreenValue {
         let isUpdateProposal: Bool
         let canSetDrafts: Bool
         let isPartial: Bool
+        /// the skill's import that it is, which runs in a room of its own and is
+        /// talked to on its own page; "" for every other program
+        let importName: String
     }
 
     struct Run: SidecarRow {
@@ -183,9 +186,35 @@ struct BotProgramScreen: SidecarScreenValue {
         let inputs: [Input]
         let dueAt: Date?
         let isDueFit: Bool
+        /// it can be given a time that it must end by
+        let hasDue: Bool
+        /// where it can start, empty for no choice, and the chosen one's id
+        let places: [Place]
+        let placeId: String
         /// it has instructions nobody here has read
         let isUntrusted: Bool
         let canStart: Bool
+
+        struct Place: Identifiable {
+            /// "" for this device
+            let id: String
+            let name: String
+            let isThisDevice: Bool
+        }
+    }
+
+    /// Why a run didn't start, and what helps. The names are other people's and
+    /// programs' words.
+    struct Refusal: Equatable {
+        /// an SdkSidecarProgramRunRefused*
+        let reasonId: String
+        var agent = ""
+        var input = ""
+        var model = ""
+        var place = ""
+        /// an SdkSidecarProgramRunWay*, "" for none but starting it again
+        var wayId = ""
+        var disclosureId = ""
     }
 
     /// What one agent is told, whole.
@@ -217,6 +246,8 @@ struct BotProgramScreen: SidecarScreenValue {
     /// an SdkSidecarProgramSheet*
     var sheetId = SdkSidecarProgramSheetNone
     var form: Form?
+    /// of the last start, nil for none
+    var refusal: Refusal?
     var review = BotReview()
     /// what each agent is told, nil until it is read
     var told: [Told]?
@@ -261,6 +292,12 @@ final class BotProgramController: SidecarScreenController {
             next.failedId = snapshot.failed
             next.sheetId = snapshot.sheet
             next.form = snapshot.form.map(BotProgramScreen.Form.init)
+            next.refusal = snapshot.refusal.map {
+                .init(
+                    reasonId: $0.reasonId, agent: $0.agent, input: $0.input, model: $0.model, place: $0.place,
+                    wayId: $0.wayId, disclosureId: $0.disclosureId
+                )
+            }
             next.review = BotReview(snapshot.review)
             next.told = snapshot.trust.map { list in
                 sidecarValues(list.len(), list.get) {
@@ -304,6 +341,8 @@ final class BotProgramController: SidecarScreenController {
     func setInput(_ name: String, _ value: String) { program.setInput(name, value: value) }
     /// Nil for the program's own deadline.
     func setDue(_ at: Date?) { program.setDueAtMillis(at.map { Int64($0.timeIntervalSince1970 * 1000) } ?? 0) }
+    /// Where it starts, "" for this device.
+    func pickPlace(_ place: BotProgramScreen.Form.Place) { program.pickPlace(place.id) }
     func startRun() { program.startRun() }
     func reviewTrust() { program.reviewTrust() }
     func reviewRefine(_ isOn: Bool, model: String) { program.reviewRefine(isOn, model: model) }
@@ -386,7 +425,8 @@ private extension BotProgramScreen.Page {
             updateVersion: page.updateVersion,
             isUpdateProposal: page.updateIsProposal,
             canSetDrafts: page.canSetDrafts,
-            isPartial: page.partial
+            isPartial: page.partial,
+            importName: page.importName
         )
     }
 }
@@ -429,6 +469,11 @@ private extension BotProgramScreen.Form {
             },
             dueAt: sidecarDate(millis: form.dueAtMillis),
             isDueFit: form.dueFits,
+            hasDue: form.canRunBy,
+            places: sidecarValues(form.places?.len(), { form.places?.get($0) }) {
+                .init(id: $0.key, name: $0.name, isThisDevice: $0.this)
+            },
+            placeId: form.placeKey,
             isUntrusted: form.untrusted,
             canStart: form.canStart
         )

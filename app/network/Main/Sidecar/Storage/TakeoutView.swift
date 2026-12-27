@@ -48,9 +48,6 @@ private struct TakeoutPage: View {
 
     @State private var isChoosingFolder = false
     @State private var choosing = Choosing.begin
-    /// the picked folder that the copy begins in once it was looked at, "" for
-    /// none
-    @State private var pickedPath = ""
     @State private var word = ""
     /// the phone asks for its unlock
     @State private var isUnlocking = false
@@ -58,7 +55,7 @@ private struct TakeoutPage: View {
     @State private var showsAllLeft = false
     @State private var showsAllMissing = false
 
-    private var isWaiting: Bool { !pickedPath.isEmpty || isUnlocking || screen.isReadingPlace || !screen.actId.isEmpty }
+    private var isWaiting: Bool { isUnlocking || screen.beginsItself || screen.isReadingPlace || !screen.actId.isEmpty }
     private var isIdle: Bool { controller != nil && !isWaiting }
     /// typed where it is asked for. The core says whether it is the word
     private var hasWord: Bool { screen.askedWord.isEmpty || !typedWord.isEmpty }
@@ -96,7 +93,6 @@ private struct TakeoutPage: View {
                 picked(folder)
             }
         }
-        .kitOnChange(of: screen.version) { _ in beginIfReady() }
         .kitOnChange(of: screen.stage) { stage in
             if stage == .done {
                 KitAnnouncement.say(TakeoutWords.ended(screen))
@@ -355,25 +351,12 @@ private struct TakeoutPage: View {
         wasNotUnlocked = false
         switch choosing {
         case .begin:
-            pickedPath = controller.choose(folder)
-            beginIfReady()
+            // opened now: the unlock may take a while
+            let place = TakeoutFolder.shared.offer(folder)
+            let hasLogins = screen.hasLogins
+            unlocked { controller.begin(at: place, logins: hasLogins, word: typedWord) }
         case .goOn:
             unlocked { controller.goOn(in: folder, word: typedWord) }
-        }
-    }
-
-    /// The person pressed the button and picked the folder: the copy begins as
-    /// soon as it is known that the folder does.
-    private func beginIfReady() {
-        guard !pickedPath.isEmpty, let controller else { return }
-        switch screen.picked(pickedPath) {
-        case .waits:
-            return
-        case .refused:
-            pickedPath = ""
-        case .begins:
-            pickedPath = ""
-            unlocked { controller.begin(word: typedWord) }
         }
     }
 

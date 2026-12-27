@@ -105,7 +105,7 @@ struct ComputePlanSheet: View {
                 if let enclaveWhy, let launch = screen.launch, launch.stateId != SdkSidecarComputeLaunchStarted {
                     KitPageNote(enclaveWhy)
                 }
-                ComputePlanBody(screen: screen, controller: controller, onCloud: openCloud)
+                ComputePlanBody(screen: screen, controller: controller, onCloud: openCloud, onPaygo: openPaygo)
             } foot: {
                 ComputePlanFoot(screen: screen, controller: controller)
             }
@@ -121,6 +121,12 @@ struct ComputePlanSheet: View {
             .sidecar(.cloud(.setup(purposeId: purposeId, machineId: ""))),
         ])))
     }
+
+    /// Pay as you go's own page, where its limit is raised.
+    private func openPaygo() {
+        controller?.dismiss()
+        deepLinkRouter.open(.place(.account([.sidecar(.computeBalance(.paygo))])))
+    }
 }
 
 /// A sheet's inside, without its foot.
@@ -128,6 +134,7 @@ struct ComputePlanBody: View {
     let screen: ComputePlansScreen
     let controller: ComputePlansController?
     let onCloud: () -> Void
+    let onPaygo: () -> Void
 
     var body: some View {
         if let storage = screen.storage {
@@ -151,12 +158,14 @@ struct ComputePlanBody: View {
             ComputeOtherRenewals(screen: screen, controller: controller)
         }
         ComputeManageFailed(screen: screen)
-        #if DIRECT_DOWNLOAD
-        // a store's build links to no payment elsewhere
         if screen.raisesCap, screen.canBuy {
-            ComputeRaiseCap()
+            // pay as you go reached its limit
+            KitSection {
+                KitGroup {
+                    KitRow(title: sidecarText("compute_paygo_raise"), end: .go(), isWhole: true, action: onPaygo)
+                }
+            }
         }
-        #endif
     }
 
     private var isDone: Bool { screen.purchase.stateId == SdkSidecarComputePurchaseDone }

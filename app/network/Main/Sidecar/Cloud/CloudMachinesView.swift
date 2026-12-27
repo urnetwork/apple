@@ -58,11 +58,13 @@ private struct CloudMachineList: View {
                     onRemoved: { removed = machine }
                 )
             }
-            if screen.openId.isEmpty, let notice = screen.notice {
-                CloudMachineNotice(notice: notice, cloudId: screen.left.cloudId, controller: controller)
+            if screen.canHandInLink, screen.isUnfinishedOpen {
+                CloudMachineConsoleWait(screen: screen, controller: controller)
             }
-            if screen.openId.isEmpty {
-                CloudLeftGroup(left: screen.left)
+            if screen.openId.isEmpty, let notice = screen.notice {
+                CloudMachineNotice(
+                    notice: notice, cloudId: screen.left.cloudId, controller: controller, left: screen.left
+                )
             }
             KitRead(
                 shown: screen.shown,
@@ -185,15 +187,34 @@ private struct CloudMachineNotice: View {
     let notice: CloudNotice
     let cloudId: String
     let controller: CloudMachinesController?
+    var left = CloudLeft()
 
     var body: some View {
         KitSection {
             KitMessage(
                 text: CloudWords.machineNotice(notice, cloudId: cloudId),
-                action: KitAction(label: sidecarText("dismiss")) { controller?.dismissNotice() },
+                // what may go on costing money goes with the page alone
+                action: left.isEmpty
+                    ? KitAction(label: sidecarText("dismiss")) { controller?.dismissNotice() } : nil,
                 isInCard: true
             )
         }
+        CloudLeftGroup(left: left)
+    }
+}
+
+/// AWS's page is open for the sign-in to a machine there.
+private struct CloudMachineConsoleWait: View {
+    let screen: CloudMachinesScreen
+    let controller: CloudMachinesController?
+
+    var body: some View {
+        CloudConsoleWait(
+            canHandIn: screen.canHandInLink, errorId: screen.linkErrorId,
+            // the page of a machine has it at its foot
+            actions: screen.isUnfinishedOpen
+                ? [KitAction(label: String(localized: "Cancel")) { controller?.cancelSignIn() }] : []
+        ) { controller?.handIn(link: $0) }
     }
 }
 
@@ -227,26 +248,18 @@ private struct CloudMachinePage: View {
             ] : []
         ) {
             if let notice = screen.notice {
-                CloudMachineNotice(
-                    notice: notice, cloudId: machine?.cloudId ?? screen.left.cloudId, controller: controller
-                )
-            }
-            CloudLeftGroup(left: screen.left)
-            if screen.isSigningIn {
-                KitSection {
-                    KitAttention(
-                        title: sidecarText("cloud_waits_console"), message: sidecarText("cloud_waits_console_line"),
-                        actions: [KitAction(label: sidecarText("cloud_console_open_again")) {
-                            controller?.openSignInPageAgain()
-                        }]
-                    )
-                }
-                CloudLinkHandIn(errorId: screen.linkErrorId) { controller?.setConsoleLink($0) }
+                CloudMachineNotice(notice: notice, cloudId: machine?.cloudId ?? "", controller: controller)
             }
             if let unchecked = machine?.unchecked {
                 KitSection(title: sidecarText("cloud_unchecked_title")) {
                     KitNote(text: CloudWords.unchecked(unchecked), tone: .caution)
                 }
+            }
+            if screen.canHandInLink {
+                CloudMachineConsoleWait(screen: screen, controller: controller)
+            }
+            if machine?.isEmptied == true {
+                KitPageNote(sidecarText("cloud_emptied_line", CloudWords.name(machine?.cloudId ?? "")))
             }
             if screen.foot == .signIn {
                 KitSection {
@@ -275,27 +288,25 @@ private struct CloudMachinePage: View {
                     KitGroup {
                         KitRow(
                             title: CloudWords.name(machine.cloudId),
-                            supporting: about(machine),
+                            supporting: machine.isTierOff ? sidecarText("model_tiers_enclave_off") : nil,
                             // what a removed device wrote says nothing of now
-                            end: machine.unchecked == nil ? CloudWords.state(machine.stateId) : .none,
+                            end: machine.unchecked == nil && !machine.isEmptied
+                                ? CloudWords.state(machine.stateId) : .none,
                             isWhole: true,
                             pill: ModelTierWords.pill(machine.tierId)
                         )
                         KitFacts(facts: CloudWords.facts(machine, hasKind: false))
                     }
                 }
-                if machine.unchecked == nil {
+                CloudPartsGroup(parts: machine.parts, cloudId: machine.cloudId)
+                if machine.unchecked == nil, !machine.isEmptied {
                     KitPageNote(CloudWords.label(
                         machine.kindId, cloudId: machine.cloudId, confidentialId: machine.confidentialId
                     ))
                     KitPageNote(CloudWords.bills(machine.cloudId))
                 }
-                CloudPartsGroup(parts: machine.parts, cloudId: machine.cloudId)
                 if screen.offersSize {
                     size(machine)
-                }
-                if screen.isEmptied, screen.finishSignsIn {
-                    KitPageNote(sidecarText("cloud_emptied_google_line"))
                 }
             }
         }
@@ -303,7 +314,12 @@ private struct CloudMachinePage: View {
             if let unchecked = machine?.unchecked {
                 uncheckedFoot(unchecked)
             } else if let foot {
-                KitButton(action: foot.action, weight: foot.weight, isFullWidth: true, isBusy: foot.isBusy)
+                VStack(alignment: .leading, spacing: KitSpace.m) {
+                    if screen.finishSignsIn {
+                        KitNote(text: sidecarText("cloud_emptied_google_line"))
+                    }
+                    KitButton(action: foot.action, weight: foot.weight, isFullWidth: true, isBusy: foot.isBusy)
+                }
             }
         }
         .sidecarSheet(sheet, id: \.rawValue, onClose: { sheet = nil }) { sheet in
@@ -311,11 +327,6 @@ private struct CloudMachinePage: View {
                 self.sheet(sheet, of: machine)
             }
         }
-    }
-
-    private func about(_ machine: CloudMachine) -> String? {
-        if screen.isEmptied { return sidecarText("cloud_emptied_line", CloudWords.name(machine.cloudId)) }
-        return machine.isTierOff ? sidecarText("model_tiers_enclave_off") : nil
     }
 
     /// The size and the disk to change to, with the price of that, and the
@@ -380,7 +391,22 @@ private struct CloudMachinePage: View {
                 action: KitAction(
                     label: sidecarText("cloud_sign_in_here"), isEnabled: screen.canSignIn && controller != nil
                 ) { controller?.signInHere(machineId: screen.openId) },
-                isBusy: screen.actId == SdkSidecarCloudMachineActSignIn
+                isBusy: false
+            )
+        case .waiting:
+            return Foot(
+                action: KitAction(label: String(localized: "Cancel")) { controller?.cancelSignIn() },
+                weight: .secondary, isBusy: false
+            )
+        case .finishDelete:
+            return Foot(
+                action: KitAction(
+                    label: sidecarText("cloud_finish_delete"), isEnabled: screen.canFinishDelete && controller != nil
+                ) {
+                    guard let machine = screen.machine else { return }
+                    controller?.finishDelete(machine)
+                },
+                isBusy: screen.actId == SdkSidecarCloudMachineActDelete
             )
         case .start:
             return Foot(
@@ -395,23 +421,6 @@ private struct CloudMachinePage: View {
                 action: KitAction(label: sidecarText("bot_run_stop"), isEnabled: isFree) { sheet = .stop },
                 weight: .secondary,
                 isBusy: screen.actId == SdkSidecarCloudMachineActStop
-            )
-        case .waiting:
-            return Foot(
-                action: KitAction(label: String(localized: "Cancel")) { controller?.cancelSignIn() },
-                weight: .secondary, isBusy: false
-            )
-        case .finishDelete:
-            // no question before it: nothing that costs money or holds data is
-            // left
-            return Foot(
-                action: KitAction(
-                    label: sidecarText("cloud_finish_delete"), isEnabled: screen.canFinishDelete && controller != nil
-                ) {
-                    guard let machine = screen.machine else { return }
-                    controller?.finishDelete(machine)
-                },
-                isBusy: !screen.actId.isEmpty
             )
         case .unchecked, nil:
             return nil
@@ -572,7 +581,8 @@ private struct CloudDeleteSheet: View {
                     text: machine.holdsStore ? sidecarText("cloud_error_holds_store") : sidecarText("cloud_delete_means")
                 )
                 if machine.endsIndexer {
-                    KitNote(text: sidecarText("cloud_delete_ends_indexer"), tone: .caution)
+                    KitPlainText(text: sidecarText("cloud_delete_ends_indexer"))
+                        .padding(.top, KitSpace.gap(.tight))
                 }
             }
             if machine.holdsStore {

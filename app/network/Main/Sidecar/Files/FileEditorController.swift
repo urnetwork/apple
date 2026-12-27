@@ -95,6 +95,8 @@ struct FileEditorScreen: SidecarScreenValue {
     struct Conflict {
         let change: FileEditorLastChange
         let lines: [BotDiffLine]
+        /// the two can be put together line by line; else one of them stays, or both
+        var canResolve = true
     }
 
     /// The text of one revision. It is held here alone, never where a screen's
@@ -104,6 +106,8 @@ struct FileEditorScreen: SidecarScreenValue {
         let text: String
         /// in UTF-16
         let cursor: Int
+
+        static let empty = Text(revision: 0, text: "", cursor: 0)
     }
 
     var version: Int64 = 0
@@ -124,6 +128,8 @@ struct FileEditorScreen: SidecarScreenValue {
     /// where was looked, or could not be
     var coverage: [String] = []
     var file: File?
+    /// nil for a file that is text and nothing more
+    var document: FileDocument?
     var conflict: Conflict?
     /// a file's alone
     var text: Text?
@@ -159,6 +165,9 @@ final class FileEditorController: SidecarScreenController {
         case resolve
     }
 
+    /// where the person works on the file. Everything that changes it goes there,
+    /// in the order that it was done
+    let desk: FileDocumentDesk
     private let editor: SdkFileEditorViewController
     private let target: FileEditorTarget
     private let picker: FileEditorPicker
@@ -169,7 +178,9 @@ final class FileEditorController: SidecarScreenController {
     init?(_ source: SidecarSource, target: FileEditorTarget, picker: FileEditorPicker) {
         guard let editor = source.sidecar.openFileEditorViewController(source.api) else { return nil }
         source.sidecar.setFileHost(FileEditorHost.shared)
+        if let folder = FileEditorHost.elsewhere { editor.setElsewhereFolder(folder.path) }
         self.editor = editor
+        desk = FileDocumentDesk(editor)
         self.target = target
         self.picker = picker
     }
@@ -196,6 +207,8 @@ final class FileEditorController: SidecarScreenController {
     /// It keeps what was typed as a draft first.
     func stop() {
         isRunning = false
+        // what was typed last is in it
+        desk.finish()
         editor.stop()
     }
 
@@ -221,6 +234,7 @@ final class FileEditorController: SidecarScreenController {
         next.deletedCount = Int(view.deletedCount)
         next.coverage = view.coverage.map(sidecarStrings) ?? []
         next.file = view.file.map(FileEditorScreen.File.init)
+        next.document = view.document.map(FileDocument.init)
         next.conflict = view.conflict.map(FileEditorScreen.Conflict.init)
         if next.file != nil {
             // a file alone has a text, and its revision is read with the text
@@ -259,23 +273,29 @@ final class FileEditorController: SidecarScreenController {
     /// Opens a file that is listed, or one of the person's drafts of it.
     func choose(_ card: FileEditorCard, draftId: String = "") { editor.choose(card.id, draftId: draftId) }
     func edit(_ edit: FileEditorEdit, revision: Int64, cursor: Int) {
-        editor.editRange(revision, start: edit.start, end: edit.end, text: edit.text, cursor: cursor)
+        desk.act { $0.editRange(revision, start: edit.start, end: edit.end, text: edit.text, cursor: cursor) }
     }
-    func undo() { editor.history(false) }
-    func redo() { editor.history(true) }
-    func find(_ words: String) { editor.find(words, advance: false) }
-    func findNext(_ words: String) { editor.find(words, advance: true) }
-    func save(_ choice: Choice = .save) { editor.save(choice.rawValue) }
+    func undo() { work { $0.history(false) } }
+    func redo() { work { $0.history(true) } }
+    func find(_ words: String) { work { $0.find(words, advance: false) } }
+    func findNext(_ words: String) { work { $0.find(words, advance: true) } }
+    func save(_ choice: Choice = .save) { work { $0.save(choice.rawValue) } }
     /// Hands the saved file to the system's picker, once the person was warned.
     func export(as use: FileEditorPicker.Use) {
         picker.use = use
         FileEditorHost.shared.isAsked(from: picker)
-        editor.export(use != .copy)
+        work { $0.export(use != .copy) }
     }
     /// Leaves the file, and keeps what isn't saved as a draft unless it is
     /// discarded. The page goes once it is done.
-    func leave(isDiscarded: Bool = false) { editor.back(isDiscarded) }
-    func checkpoint() { editor.checkpoint() }
+    func leave(isDiscarded: Bool = false) { work { $0.back(isDiscarded) } }
+    func checkpoint() { work { $0.checkpoint() } }
+
+    /// After what was typed in a cell or a field and stands only here.
+    private func work(_ run: @escaping (SdkFileEditorViewController) -> Void) {
+        desk.putDraft()
+        desk.act(run)
+    }
 }
 
 /// The controller's listener, on an sdk thread.
@@ -341,7 +361,7 @@ private extension FileEditorScreen.Conflict {
                 byId: conflict.changedById, writer: conflict.writer, device: conflict.writerDevice,
                 atMillis: conflict.changedAtMillis
             ),
-            lines: conflict.changes.map(BotDiffLine.all) ?? []
+            lines: conflict.changes.map(BotDiffLine.all) ?? [], canResolve: conflict.canResolve
         )
     }
 }

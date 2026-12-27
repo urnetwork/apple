@@ -100,7 +100,9 @@ enum CloudWords {
     /// Where a machine is, how big, and about what it costs. A page whose
     /// title says the kind leaves it out.
     static func facts(_ machine: CloudMachine, hasKind: Bool = true) -> [KitFact] {
-        [
+        // an emptied machine has neither a size nor a price
+        let isThere = !machine.isEmptied
+        return [
             hasKind ? KitFact(label: name(machine.cloudId), value: kind(machine.kindId)) : nil,
             machine.accountName.isEmpty ? nil : KitFact(
                 label: isAws(machine.cloudId) ? String(localized: "Account") : sidecarText("cloud_project"),
@@ -109,13 +111,13 @@ enum CloudWords {
             machine.regionId.isEmpty ? nil : KitFact(
                 label: sidecarText("cloud_region"), value: sidecarAddress(machine.regionId)
             ),
-            machine.sizeId.isEmpty ? nil : KitFact(
+            machine.sizeId.isEmpty || !isThere ? nil : KitFact(
                 label: sidecarText("storage_move_size"),
                 value: KitRules.facts([
                     size(machine.sizeId), machine.diskGib == 0 ? nil : disk(machine.diskGib),
                 ]) ?? ""
             ),
-            machine.monthlyMicros == 0 ? nil : KitFact(
+            machine.monthlyMicros == 0 || !isThere ? nil : KitFact(
                 label: sidecarText("cloud_cost"), value: month(micros: machine.monthlyMicros)
             ),
         ].compactMap { $0 }
@@ -160,10 +162,8 @@ enum CloudWords {
     /// the cloud's own.
     static func error(_ errorId: String, text: String, cloudId: String) -> String {
         switch errorId {
-        case SdkSidecarCloudErrorNotOffered: return sidecarText("cloud_error_not_offered")
         case SdkSidecarCloudErrorNotReleased: return sidecarText("cloud_setup_test_version")
-        case SdkSidecarCloudErrorLeft: return sidecarText("cloud_error_left", name(cloudId))
-        case SdkSidecarSaveNotConfirmed: return sidecarText("cloud_error_not_confirmed")
+        case SdkSidecarCloudErrorNotOffered: return sidecarText("cloud_error_not_offered")
         case SdkSidecarCloudErrorSignIn: return sidecarText("cloud_error_sign_in")
         case SdkSidecarCloudErrorSignInEnded: return sidecarText("cloud_error_sign_in_ended")
         case SdkSidecarCloudErrorDeviceLimit: return sidecarText("cloud_error_device_limit")
@@ -177,11 +177,56 @@ enum CloudWords {
         case SdkSidecarCloudErrorUnchecked: return sidecarText("cloud_unchecked_title")
         case SdkSidecarCloudErrorOtherAccount: return sidecarText("cloud_error_other_account")
         case SdkSidecarCloudErrorAccessRemoved: return sidecarText("cloud_error_access_removed", name(cloudId))
+        case SdkSidecarCloudErrorLeft: return sidecarText("cloud_error_left", name(cloudId))
+        case SdkSidecarCloudErrorConsoleLink: return sidecarText("cloud_error_console_link")
+        case SdkSidecarSaveNotConfirmed: return sidecarText("cloud_error_not_confirmed")
         default: return text.isEmpty ? sidecarText("storage_act_refused") : text
         }
     }
 
+    // MARK: what a machine consists of
+
+    /// A kind that this build doesn't know goes by its name in the cloud.
+    static func part(_ part: CloudPart) -> String {
+        switch part.kindId {
+        case SdkSidecarCloudPartVm: return sidecarText("cloud_part_vm")
+        case SdkSidecarCloudPartDisk: return sidecarText("cloud_part_disk")
+        case SdkSidecarCloudPartBootDisk: return sidecarText("cloud_part_boot_disk")
+        case SdkSidecarCloudPartAddress: return sidecarText("cloud_part_address")
+        case SdkSidecarCloudPartAccess: return sidecarText("cloud_part_access")
+        case SdkSidecarCloudPartStack: return sidecarText("cloud_part_stack")
+        case SdkSidecarCloudPartNetwork: return sidecarText("cloud_part_network")
+        default: return sidecarAddress(part.name)
+        }
+    }
+
+    /// Nil for a part that is free or gone.
+    static func costs(_ part: CloudPart) -> String? {
+        part.costs && part.stateId != SdkSidecarCloudPartGone ? sidecarText("cloud_part_costs") : nil
+    }
+
+    /// What a part that a delete left there may cost.
+    static func left(_ part: CloudPart) -> String {
+        if part.costs { return sidecarText("cloud_left_costs") }
+        return part.stateId == SdkSidecarCloudPartMaybe
+            ? sidecarText("cloud_left_maybe") : sidecarText("cloud_left_free")
+    }
+
+    /// Under a part's title: its name, and what it may cost where that is no
+    /// warning, which stands on its own.
+    static func leftFacts(_ part: CloudPart) -> String? {
+        let facts = [part.name.isEmpty ? nil : sidecarAddress(part.name), part.costs ? nil : left(part)]
+            .compactMap { $0 }
+        return facts.isEmpty ? nil : facts.joined(separator: "\n")
+    }
+
     // MARK: the setup
+
+    /// Why no cloud can be chosen here.
+    static func missing(_ missingId: String) -> String {
+        missingId == SdkSidecarCloudMissingTestVersion
+            ? sidecarText("cloud_setup_test_version") : sidecarText("cloud_setup_not_here")
+    }
 
     static func title(step stepId: String) -> String {
         switch stepId {
@@ -241,7 +286,8 @@ enum CloudWords {
     static func price(_ screen: CloudSetupScreen) -> String {
         let cloud = name(screen.choice.cloudId)
         if let price = screen.price {
-            if price.monthlyMicros == 0 { return sidecarText("cloud_price_look", cloud) }
+            // never "about $0": the cloud gave none
+            if price.monthlyMicros == 0 { return sidecarText("cloud_price_unread") }
             let month = money(micros: price.monthlyMicros)
             return screen.accountName.isEmpty
                 ? sidecarText("cloud_price_about", month, cloud)
@@ -255,27 +301,23 @@ enum CloudWords {
             ? sidecarText("cloud_price_needs_region") : sidecarText("cloud_price_reading")
     }
 
-    /// What the price is made of, only what costs something.
-    static func parts(of price: CloudPrice) -> [KitFact] {
+    /// What the whole price is the sum of.
+    static func prices(_ price: CloudPrice) -> [KitFact] {
         [
-            (sidecarText("cloud_part_vm"), price.machineMicros),
-            (sidecarText("cloud_disk"), price.diskMicros),
+            (sidecarText("cloud_part_vm"), price.machineMicros), (sidecarText("cloud_disk"), price.diskMicros),
             (sidecarText("cloud_price_boot_disk"), price.bootDiskMicros),
             (sidecarText("cloud_price_address"), price.addressMicros),
-        ].compactMap { label, micros in
-            0 < micros ? KitFact(label: label, value: month(micros: micros)) : nil
-        }
+        ].filter { 0 < $0.1 }.map { KitFact(label: $0.0, value: month(micros: $0.1)) }
     }
 
-    /// Of which day the cloud's prices are, nil where it was asked now.
-    static func pricesDate(_ price: CloudPrice, cloudId: String) -> String? {
-        guard let day = try? Date(price.pricesDate, strategy: Date.ISO8601FormatStyle().year().month().day()) else {
-            return nil
+    /// How old the cloud's prices are, nil where it was asked now.
+    static func priceDay(_ price: CloudPrice, cloudId: String) -> String? {
+        price.pricesDay.map {
+            // a day of the calendar is the same one everywhere
+            sidecarText("cloud_price_date", name(cloudId), $0.formatted(
+                Date.FormatStyle(date: .abbreviated, time: .omitted, timeZone: .gmt)
+            ))
         }
-        // the day alone, wherever the person is
-        var style = Date.FormatStyle(date: .long, time: .omitted)
-        style.timeZone = TimeZone(secondsFromGMT: 0) ?? style.timeZone
-        return sidecarText("cloud_price_date", name(cloudId), day.formatted(style))
     }
 
     static func make(_ makeId: String) -> String {

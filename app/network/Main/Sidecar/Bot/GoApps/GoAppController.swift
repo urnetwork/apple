@@ -225,7 +225,11 @@ struct GoAppScreen: SidecarScreenValue {
         var places: [Place] = []
         /// what the picked device may publish then too
         var hosts: [String] = []
+        /// what the file asks for, nil for one that has run before
+        var review: Review?
         var canRunOn = false
+        /// it runs here, and goes on here too
+        var runsHere = false
         /// its data stays on this device
         var isDataHere = false
         var canMoveData = false
@@ -267,6 +271,8 @@ struct GoAppScreen: SidecarScreenValue {
     var canRun = false
     var canStop = false
     var canRunOn = false
+    /// it runs on this device, and not elsewhere alone
+    var runsHere = false
     var build = Build()
     var file: File?
     var sources: [Source] = []
@@ -408,6 +414,7 @@ private extension GoAppScreen {
         canRun = snapshot.canRun
         canStop = snapshot.canStop
         canRunOn = snapshot.canRunOn
+        runsHere = snapshot.runsHere
         build = snapshot.build.map(Build.init) ?? Build()
         file = snapshot.file.map {
             File(
@@ -565,7 +572,9 @@ private extension GoAppScreen.Places {
             )
         }
         hosts = places.hosts.map(sidecarStrings) ?? []
+        review = places.review.map(GoAppScreen.Review.init)
         canRunOn = places.canRunOn
+        runsHere = places.runsHere
         isDataHere = places.dataHere
         canMoveData = places.canMoveData
     }

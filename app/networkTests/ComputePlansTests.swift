@@ -2,8 +2,8 @@
 //  ComputePlansTests.swift
 //  networkTests
 //
-//  What the plan sheets say of a payment, what the store is asked and what is
-//  kept over a restart (DESIGN-UI T63 to T68).
+//  What the plan sheets say of a payment and what the store is asked
+//  (DESIGN-UI T63 to T68).
 //
 
 import Foundation
@@ -170,23 +170,15 @@ struct ComputePlansTests {
         #expect(ComputePlanWords.reason("") == nil)
     }
 
-    // MARK: what is kept
+    // MARK: a payment that the device can't keep
 
-    @Test func whatIsKeptIsEachPersonsOwn() throws {
-        let folder = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString, isDirectory: true)
-        defer { try? FileManager.default.removeItem(at: folder) }
-        let kept = ComputePlansKept(folder: folder)
-        let value = ComputePlansKept.Value(state: "a payment on its way", suggestionId: "next")
-        kept.set(value, of: "one")
-        #expect(kept.value(of: "one") == value)
-        #expect(kept.value(of: "two") == .init())
-        // and it is there for the next start
-        #expect(ComputePlansKept(folder: folder).value(of: "one") == value)
-        // nobody signed in keeps nothing, and no file names its person
-        kept.set(value, of: "")
-        let names = try FileManager.default.contentsOfDirectory(atPath: folder.path)
-        #expect(names.count == 1)
-        #expect(names.allSatisfy { !$0.contains("one") })
+    /// It isn't begun, and the person hears why under "nothing was charged".
+    @Test func aDeviceThatCannotKeepAPaymentSaysSo() {
+        #expect(ComputePlanWords.error(SdkSidecarComputeErrorNotKept) == sidecarText("compute_pay_not_kept"))
+    }
+
+    @Test func aPlanThatWasJustPaidForElsewhereIsSaid() {
+        #expect(ComputePlanWords.error(SdkSidecarComputeErrorPlanPaid) == sidecarText("compute_pay_plan_paid"))
     }
 
     @Test func whatWasAskedOpensOnceAndOnlySoon() {

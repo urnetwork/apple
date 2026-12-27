@@ -1215,6 +1215,8 @@
 				INFOPLIST_KEY_CFBundleDisplayName = URnetwork;
 				INFOPLIST_KEY_ITSAppUsesNonExemptEncryption = NO;
 				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.utilities";
+				"INFOPLIST_KEY_NSCalendarsUsageDescription[sdk=iphoneos*]" = "Calendar access is needed to add an event that you choose.";
+				"INFOPLIST_KEY_NSCalendarsUsageDescription[sdk=iphonesimulator*]" = "Calendar access is needed to add an event that you choose.";
 				"INFOPLIST_KEY_NSCameraUsageDescription[sdk=iphoneos*]" = "Camera access is needed to scan a code.";
 				"INFOPLIST_KEY_NSCameraUsageDescription[sdk=iphonesimulator*]" = "Camera access is needed to scan a code.";
 				"INFOPLIST_KEY_UIApplicationSceneManifest_Generation[sdk=iphoneos*]" = NO;
@@ -1300,6 +1302,8 @@
 				INFOPLIST_KEY_CFBundleDisplayName = URnetwork;
 				INFOPLIST_KEY_ITSAppUsesNonExemptEncryption = NO;
 				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.utilities";
+				"INFOPLIST_KEY_NSCalendarsUsageDescription[sdk=iphoneos*]" = "Calendar access is needed to add an event that you choose.";
+				"INFOPLIST_KEY_NSCalendarsUsageDescription[sdk=iphonesimulator*]" = "Calendar access is needed to add an event that you choose.";
 				"INFOPLIST_KEY_NSCameraUsageDescription[sdk=iphoneos*]" = "Camera access is needed to scan a code.";
 				"INFOPLIST_KEY_NSCameraUsageDescription[sdk=iphonesimulator*]" = "Camera access is needed to scan a code.";
 				"INFOPLIST_KEY_UIApplicationSceneManifest_Generation[sdk=iphoneos*]" = NO;
@@ -1858,6 +1862,8 @@
 				INFOPLIST_KEY_CFBundleDisplayName = URnetwork;
 				INFOPLIST_KEY_ITSAppUsesNonExemptEncryption = NO;
 				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.utilities";
+				"INFOPLIST_KEY_NSCalendarsUsageDescription[sdk=iphoneos*]" = "Calendar access is needed to add an event that you choose.";
+				"INFOPLIST_KEY_NSCalendarsUsageDescription[sdk=iphonesimulator*]" = "Calendar access is needed to add an event that you choose.";
 				"INFOPLIST_KEY_NSCameraUsageDescription[sdk=iphoneos*]" = "Camera access is needed to scan a code.";
 				"INFOPLIST_KEY_NSCameraUsageDescription[sdk=iphonesimulator*]" = "Camera access is needed to scan a code.";
 				"INFOPLIST_KEY_UIApplicationSceneManifest_Generation[sdk=iphoneos*]" = NO;
@@ -1939,6 +1945,8 @@
 				INFOPLIST_KEY_CFBundleDisplayName = URnetwork;
 				INFOPLIST_KEY_ITSAppUsesNonExemptEncryption = NO;
 				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.utilities";
+				"INFOPLIST_KEY_NSCalendarsUsageDescription[sdk=iphoneos*]" = "Calendar access is needed to add an event that you choose.";
+				"INFOPLIST_KEY_NSCalendarsUsageDescription[sdk=iphonesimulator*]" = "Calendar access is needed to add an event that you choose.";
 				"INFOPLIST_KEY_NSCameraUsageDescription[sdk=iphoneos*]" = "Camera access is needed to scan a code.";
 				"INFOPLIST_KEY_NSCameraUsageDescription[sdk=iphonesimulator*]" = "Camera access is needed to scan a code.";
 				"INFOPLIST_KEY_UIApplicationSceneManifest_Generation[sdk=iphoneos*]" = NO;

@@ -45,6 +45,9 @@ private struct GoAppLogPage: View {
                     if screen.canSearch {
                         KitSearch(text: $query, label: sidecarText("go_app_log_search"))
                     }
+                    if let asOf = GoAppWords.log(asOf: screen.asOf, deviceName: deviceName) {
+                        KitNote(text: asOf)
+                    }
                     KitRead(
                         shown: screen.shown, words: words, skeletonCount: 8, onRetry: { controller?.refresh() }
                     ) {}
@@ -102,6 +105,10 @@ struct GoAppLogTail: View {
     var body: some View {
         let lines = screen?.tail ?? []
         if !lines.isEmpty {
+            if let asOf = GoAppWords.log(asOf: screen?.asOf, deviceName: deviceName) {
+                KitNote(text: asOf)
+                    .padding(.bottom, KitSpace.s)
+            }
             KitGroup {
                 VStack(alignment: .leading, spacing: 0) {
                     ForEach(lines) { GoAppLogLine(line: $0) }

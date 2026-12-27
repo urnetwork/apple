@@ -13,9 +13,11 @@ enum StorageRoute: Hashable {
     case pairing
     /// moving stores, which the migration bar opens
     case move
-    /// moving the storage to our servers for a plan: from the purchase of a
-    /// Team, which needs it there first, and from this area's own first page
-    case moveTo(StorageMovePlan)
+    /// moving the storage as the person asks: to our servers for a plan, from the
+    /// purchase of a Team, which needs it there first, or to a device of theirs
+    case moveTo(StorageMoveLook)
+    /// a sealed copy in a folder of the person's
+    case export
     /// old versions of files, and deleting them. Nothing leads there with a file
     /// or a time chosen
     case oldVersions
@@ -30,12 +32,19 @@ enum StorageRoute: Hashable {
     case bringBack
     /// further devices that keep everything
     case copies
+    /// who may change files in which folders of one repository
+    case folders(key: String, name: String)
 }
 
-/// What a storage moves to our servers for.
-enum StorageMovePlan: Hashable {
+/// What the page of a move is opened for.
+enum StorageMoveLook: Hashable {
+    /// to our servers, for a plan
     case team
     case pro
+    /// from our servers to this device
+    case home
+    /// from one device of the person's to another
+    case device
 }
 
 struct StorageArea: View {
@@ -49,9 +58,11 @@ struct StorageArea: View {
         case .pairing:
             StoragePairingView()
         case .move:
-            StorageMoveView(plan: nil, open: open)
-        case .moveTo(let plan):
-            StorageMoveView(plan: plan, open: open)
+            StorageMoveView(look: nil, open: open)
+        case .moveTo(let look):
+            StorageMoveView(look: look, open: open)
+        case .export:
+            StorageExportView()
         case .oldVersions:
             OldVersionsView()
         case .unsentChanges:
@@ -64,6 +75,8 @@ struct StorageArea: View {
             StorageBringBackView()
         case .copies:
             StorageCopiesView()
+        case .folders(let key, let name):
+            RepositoryFoldersView(key: key, name: name)
         }
     }
 }

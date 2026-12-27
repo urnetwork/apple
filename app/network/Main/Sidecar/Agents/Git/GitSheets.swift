@@ -532,10 +532,8 @@ private struct GitRepositoryDetail: View {
     let onClose: () -> Void
     let onCloud: (Bool) -> Void
 
-    /// Nil where they may not, and that can't be changed here.
-    private var cloud: KitEnd? {
+    private var cloud: KitEnd {
         if screen.actId == SdkSidecarGitActSetRepositoryCloud, screen.actKey == repository.id { return .busy }
-        guard screen.canChange else { return repository.isForCloud ? KitEnd.none : nil }
         return .toggle(isOn: repository.isForCloud, onChange: onCloud)
     }
 
@@ -556,15 +554,17 @@ private struct GitRepositoryDetail: View {
                         end: canChoose ? .go() : .none,
                         action: canChoose ? { onOpen(.repositoryKey(repository.id)) } : nil
                     )
-                    if let cloud {
-                        KitRow(
-                            title: sidecarText("approvals_lasting_cloud"), end: cloud, isEnabled: !screen.isActing,
-                            isWhole: true
-                        )
-                    }
                     if let allowedAt = repository.allowedAt {
                         KitFacts(facts: [KitFact(label: sidecarText("git_added_at"), value: sidecarWhen(allowedAt))])
                     }
+                }
+            }
+            KitSection(note: sidecarText("git_repository_cloud_note")) {
+                KitGroup {
+                    KitRow(
+                        title: sidecarText("git_repository_cloud"), end: cloud,
+                        isEnabled: screen.canChange && !screen.isActing, isWhole: true
+                    )
                 }
             }
             GitFormNotice(notice: screen.notice)

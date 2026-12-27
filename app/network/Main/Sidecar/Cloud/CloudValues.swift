@@ -42,10 +42,14 @@ struct CloudMachine: Identifiable {
     /// since: its cloud, place and kind are that device's words, and nothing
     /// here can act on it
     var unchecked: Unchecked?
-    /// what it consists of at its cloud, empty where that isn't known
+    /// what it consists of in the cloud, empty where that isn't known
     var parts: [CloudPart] = []
-    /// the network has no mail computer after its delete
+    /// the network is without an indexer once it is deleted
     var endsIndexer = false
+
+    /// Nothing of it costs money or holds data any more, and its delete waits
+    /// for the rest.
+    var isEmptied: Bool { stateId == SdkSidecarCloudMachineEmptied }
 
     struct Unchecked: Equatable {
         /// "" where none is known
@@ -68,13 +72,13 @@ struct CloudPrice {
     let version: Int64
     let monthlyMicros: Int64
     let confidentialId: String
-    /// what the sum is of, each 0 where the cloud gave no price
+    /// what `monthlyMicros` is the sum of, 0 for no price
     var machineMicros: Int64 = 0
     var diskMicros: Int64 = 0
     var bootDiskMicros: Int64 = 0
     var addressMicros: Int64 = 0
-    /// the day of the cloud's prices, as 2026-12-24, "" where it was asked now
-    var pricesDate = ""
+    /// the day of the cloud's prices, nil where the cloud was asked now
+    var pricesDay: Date?
 }
 
 /// How the last act went.
@@ -106,7 +110,7 @@ extension CloudMachine {
                 deviceName: machine.byDeviceName, isOffItsList: machine.byDeviceRemoved,
                 console: Unchecked.page(machine.consoleUrl)
             ) : nil,
-            parts: CloudPart.values(machine.parts), endsIndexer: machine.endsIndexer
+            parts: CloudPart.all(machine.parts), endsIndexer: machine.endsIndexer
         )
     }
 }
@@ -123,8 +127,13 @@ extension CloudPrice {
     init(_ price: SdkSidecarCloudPrice) {
         self.init(
             version: price.version, monthlyMicros: price.monthlyMicros, confidentialId: price.confidentialId,
-            machineMicros: price.machineMicros, diskMicros: price.diskMicros,
-            bootDiskMicros: price.bootDiskMicros, addressMicros: price.addressMicros, pricesDate: price.pricesDate
+            machineMicros: price.machineMicros, diskMicros: price.diskMicros, bootDiskMicros: price.bootDiskMicros,
+            addressMicros: price.addressMicros, pricesDay: Self.day(price.pricesDate)
         )
+    }
+
+    /// A day of the calendar, written as 2026-12-24.
+    static func day(_ text: String) -> Date? {
+        try? Date(text, strategy: .iso8601.year().month().day())
     }
 }

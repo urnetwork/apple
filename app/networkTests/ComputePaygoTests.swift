@@ -265,7 +265,7 @@ struct ComputePaygoTests {
 
     // MARK: coming and going
 
-    @Test func comingBackReadsAgainAndLeavingOnlyCloses() {
+    @Test func comingOpensItOnceAndLeavingOnlyCloses() {
         let acts = Acts()
         ComputePaygoVisit.shown(paygo { $0.isOpen = false }, acts: acts)
         #expect(acts.made == ["open"])
@@ -273,13 +273,7 @@ struct ComputePaygoTests {
         #expect(acts.made == ["open"])
 
         acts.made = []
-        ComputePaygoVisit.returned(paygo(), acts: acts)
-        #expect(acts.made == ["refresh"])
-        ComputePaygoVisit.returned(paygo { $0.isOpen = false }, acts: acts)
-        #expect(acts.made == ["refresh"])
-
         // whatever is on its way
-        acts.made = []
         ComputePaygoVisit.left(acts: acts)
         #expect(acts.made == ["close"])
     }

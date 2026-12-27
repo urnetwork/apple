@@ -83,28 +83,24 @@ private struct CloudSetupPage: View {
             if let notice = screen.notice {
                 KitSection {
                     KitMessage(
-                        text: CloudWords.setupNotice(
-                            notice, cloudId: screen.left.cloudId.isEmpty ? screen.choice.cloudId : screen.left.cloudId
-                        ),
-                        action: KitAction(label: sidecarText("dismiss")) { controller?.dismissNotice() },
+                        text: CloudWords.setupNotice(notice, cloudId: screen.choice.cloudId),
+                        // what may go on costing money goes with the page alone
+                        action: screen.left.isEmpty
+                            ? KitAction(label: sidecarText("dismiss")) { controller?.dismissNotice() } : nil,
                         isInCard: true
                     )
                 }
+                CloudLeftGroup(left: screen.left)
             }
-            CloudLeftGroup(left: screen.left)
             // a machine that is made is shown whatever became of the list of
             // clouds
             if isMade {
                 CloudMaking(screen: screen, controller: controller, links: links)
-            } else if screen.isTestVersion {
-                KitSection {
-                    KitMessage(text: sidecarText("cloud_setup_test_version"))
-                }
             } else {
                 KitRead(
                     shown: screen.shown,
                     words: .page(
-                        empty: sidecarText("cloud_setup_unavailable"),
+                        empty: CloudWords.missing(screen.missingId),
                         failed: sidecarText("cloud_setup_unavailable"),
                         notAllowed: sidecarText("cloud_setup_not_here")
                     ),
@@ -305,11 +301,8 @@ private struct CloudPlaceStep: View {
         }
         .sidecarSheet(pick, id: \.rawValue, onClose: { pick = nil }) { sheet($0) }
         if let price = screen.price {
-            let parts = CloudWords.parts(of: price)
-            if !parts.isEmpty {
-                KitSection(title: sidecarText("cloud_cost")) {
-                    KitGroup { KitFacts(facts: parts) }
-                }
+            KitSection(title: sidecarText("cloud_cost")) {
+                KitGroup { KitFacts(facts: CloudWords.prices(price)) }
             }
         }
     }
@@ -382,17 +375,12 @@ private struct CloudMaking: View {
     var body: some View {
         if let machine = screen.machine {
             if screen.isWaitingForConsole {
-                KitSection {
-                    KitAttention(
-                        title: sidecarText("cloud_waits_console"), message: sidecarText("cloud_waits_console_line"),
-                        actions: [KitAction(label: sidecarText("cloud_console_open_again"), isEnabled: controller != nil) {
-                            controller?.openConsoleAgain()
-                        }]
-                    )
-                }
-                if screen.canPasteLink {
-                    CloudLinkHandIn(errorId: screen.linkErrorId) { controller?.setConsoleLink($0) }
-                }
+                CloudConsoleWait(
+                    canHandIn: screen.canHandInLink, errorId: screen.linkErrorId,
+                    actions: [KitAction(label: sidecarText("cloud_console_open_again")) {
+                        controller?.openConsoleAgain()
+                    }]
+                ) { controller?.handIn(link: $0) }
             }
             if screen.isWaitingForApproval {
                 KitSection {
@@ -476,8 +464,8 @@ private struct CloudSetupFoot: View {
     private var place: some View {
         VStack(alignment: .leading, spacing: KitSpace.m) {
             KitNote(text: CloudWords.price(screen))
-            if let price = screen.price {
-                KitPageNote(CloudWords.pricesDate(price, cloudId: screen.choice.cloudId))
+            if let day = screen.price.flatMap({ CloudWords.priceDay($0, cloudId: screen.choice.cloudId) }) {
+                KitNote(text: day)
             }
             if screen.price == nil, screen.priceShown.canRetry {
                 KitButton(

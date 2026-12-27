@@ -80,15 +80,16 @@ struct CloudSetupScreen: SidecarScreenValue {
     /// on by themselves then
     var signsInFirst = false
     var notice: CloudNotice?
+    /// an SdkSidecarCloudMissing* id of why there is no offer
+    var missingId = ""
+    /// the person can hand in the link of AWS's console
+    var canHandInLink = false
+    /// an SdkSidecarCloudError* of the link that was handed in, "" for none
+    var linkErrorId = ""
+    /// what Delete what was made left in the cloud
+    var left = CloudLeft()
     /// the page of who can read the work comes first
     var needsTiers = false
-    /// a build that isn't a release can set up no cloud
-    var isTestVersion = false
-    /// AWS's console waits for the person, who can hand in its link themselves
-    var canPasteLink = false
-    var linkErrorId = ""
-    /// what Delete what was made left at the cloud
-    var left = CloudLeft()
 
     var offer: Offer? { offers.first { $0.id == choice.cloudId } }
 
@@ -187,11 +188,11 @@ final class CloudSetupController: SidecarScreenController {
                 notice: CloudNotice(
                     id: snapshot.noticeId, errorId: snapshot.noticeErrorId, text: snapshot.noticeText
                 ),
-                needsTiers: snapshot.needsTiers,
-                isTestVersion: snapshot.missingId == SdkSidecarCloudMissingTestVersion,
-                canPasteLink: snapshot.canPasteLink,
+                missingId: snapshot.missingId,
+                canHandInLink: snapshot.canPasteLink,
                 linkErrorId: snapshot.linkErrorId,
-                left: CloudLeft(parts: CloudPart.values(snapshot.left), cloudId: snapshot.leftCloudId)
+                left: CloudLeft(parts: CloudPart.all(snapshot.left), cloudId: snapshot.leftCloudId),
+                needsTiers: snapshot.needsTiers
             )
             return true
         }
@@ -205,8 +206,8 @@ final class CloudSetupController: SidecarScreenController {
     func signIn() { setup.signIn() }
     func cancelSignIn() { setup.cancelSignIn() }
     func openConsoleAgain() { setup.openConsoleAgain() }
-    /// The link that AWS's console shows. Never logged.
-    func setConsoleLink(_ link: String) { setup.setConsoleLink(link) }
+    /// The link of AWS's console, from the person's own hand.
+    func handIn(link: String) { setup.setConsoleLink(link) }
     func searchProjects(_ text: String) { setup.searchProjects(text) }
     func choose(_ project: CloudSetupScreen.Project) { setup.chooseProject(project.id) }
     func chooseKind(_ kindId: String) { setup.chooseKind(kindId) }

@@ -202,6 +202,71 @@ struct ComputePlansScreen: SidecarScreenValue {
         var errorId = ""
     }
 
+    /// Another monthly plan, on the page that T7 opens.
+    struct Change {
+        /// the balance's page has the row that opens it
+        var isOffered = false
+        var isOpen = false
+        /// an SdkSidecarComputeChange*, "" until it was read
+        var stateId = ""
+        /// the plan in force, and when the month that was paid for ends
+        var plan: ChangePlan?
+        var endMillis: Int64 = 0
+        /// the plan that starts at the renewal, nil for none
+        var next: ChangePlan?
+        var nextMillis: Int64 = 0
+        /// an SdkSidecarComputeChange*: here, or the place where it is changed
+        var whereId = ""
+        /// the market whose page can be opened for it, "" for none
+        var manageMarketId = ""
+        /// what is pressed is asked once the person signed in to the account again
+        var signsInToAccountFirst = false
+        var rows: [ChangeRow] = []
+        var ask = ChangeAsk()
+    }
+
+    struct ChangePlan {
+        let id: String
+        let name: String
+        let monthNanoUsd: Int64
+        /// as the store writes it, "" for ours
+        let storePrice: String
+        let credits: Int64
+    }
+
+    struct ChangeRow {
+        let plan: ChangePlan
+        var isCurrent = false
+        var isNext = false
+        /// it can start today, and what that charges at most
+        var canStartNow = false
+        var nowNanoUsd: Int64 = 0
+        /// what a change from the renewal does, an SdkSidecarComputeChange*, ""
+        /// where there is none
+        var atRenewalId = ""
+        /// an SdkSidecarComputeReason*
+        var reasonId = ""
+    }
+
+    /// The question to change it from the renewal.
+    struct ChangeAsk {
+        /// an SdkSidecarComputeChange*, "" for no question
+        var kindId = ""
+        /// names what the person saw, "" while nothing can be sent
+        var revision = ""
+        /// an SdkSidecarComputeChangeLine*
+        var lineId = ""
+        /// the plan in force, the one that then renews, and the one that waited
+        /// and starts no more
+        var from: ChangePlan?
+        var to: ChangePlan?
+        var leaves: ChangePlan?
+        var startMillis: Int64 = 0
+        /// an SdkSidecarComputeAction*, and why it failed
+        var stateId = ""
+        var errorId = ""
+    }
+
     /// What only an app can do.
     struct Handoff: Identifiable {
         let id: Int64
@@ -353,12 +418,11 @@ struct ComputePlansScreen: SidecarScreenValue {
     /// the cheapest first
     var sellers: [Seller] = []
     var storage: StorageCost?
-    /// an SdkSidecarComputeSuggestion*, which the app keeps
+    /// an SdkSidecarComputeSuggestion*
     var suggestionId = ""
     var paygo = Paygo()
+    var change = Change()
     var handoffs: [Handoff] = []
-    /// what the app keeps for the next start, and never reads
-    var savedState = ""
 
     func plan(_ id: String) -> Plan? {
         plans.first { $0.id == id }
@@ -372,14 +436,12 @@ final class ComputePlansController: SidecarScreenController {
     /// the network's, to report a store's purchase with
     private let api: SdkApi
 
-    /// `kept` is what this person's sheets were left with.
-    init?(_ source: SidecarAccountSource, isBeta: Bool, kept: ComputePlansKept.Value) {
+    /// What this person's sheets were left with is there by itself.
+    init?(_ source: SidecarAccountSource, isBeta: Bool) {
         let opened: SdkSidecarComputePlansViewController?
         switch source {
         case .sidecar(let source):
             opened = source.sidecar.openComputePlansViewController(source.api)
-            // the texts to accept before an enclave starts are in the app's language
-            source.sidecar.setDisclosureLocale(SidecarHost.languageTag)
         case .signIn(let api):
             // it starts no enclave
             opened = api.openSidecarComputePlansViewController()
@@ -388,10 +450,6 @@ final class ComputePlansController: SidecarScreenController {
         self.plans = plans
         api = source.api
         plans.setBuild(AppClientInfo.buildDistribution, beta: isBeta)
-        plans.setSuggestion(kept.suggestionId)
-        if !kept.state.isEmpty {
-            plans.restoreState(kept.state)
-        }
     }
 
     func listen(_ changed: @escaping () -> Void) -> () -> Void {
@@ -404,15 +462,8 @@ final class ComputePlansController: SidecarScreenController {
     func close() { plans.close() }
 
     func read(after held: ComputePlansScreen?) -> ComputePlansScreen? {
-        plans.getSnapshotSince(held?.version ?? 0).map { ComputePlansScreen($0, savedState: plans.savedState()) }
+        plans.getSnapshotSince(held?.version ?? 0).map(ComputePlansScreen.init)
     }
-
-    // MARK: what the app knows
-
-    func setGuest(_ guestId: String) { plans.setGuest(guestId) }
-    func setProStore(_ store: String) { plans.setProStore(store) }
-    /// When UR Pro renews in a store, 0 where it doesn't.
-    func setProRenewal(_ store: String, millis: Int64) { plans.setProRenewal(store, renewMillis: millis) }
 
     // MARK: what the person does. Each returns at once
 
@@ -427,6 +478,8 @@ final class ComputePlansController: SidecarScreenController {
     /// was chosen stays.
     func cancelStart() { plans.cancelStart() }
     func refresh() { plans.refresh() }
+    /// The person came back, from the page where they pay or from anywhere else.
+    func returned() { plans.returned() }
     /// Does what the button said as it was shown. What it stands for having
     /// moved, nothing is bought and the new offer shows.
     func proceed(_ button: ComputePlansScreen.Button) { plans.proceed(button.offerId) }
@@ -462,6 +515,16 @@ extension ComputePlansController: ComputePaygoActs {
     func sendPaygo(_ revision: String) { plans.sendPaygo(revision) }
     func openPaygoWeb() { plans.openPaygoWeb() }
     func openBilling() { plans.openBilling() }
+}
+
+// MARK: another plan
+
+extension ComputePlansController: ComputeChangeActs {
+    func openChange() { plans.openChange() }
+    func closeChange() { plans.closeChange() }
+    func askChange(_ planId: String) { plans.askChange(planId) }
+    func sendChange(_ revision: String) { plans.sendChange(revision) }
+    func openPlan(_ planId: String) { plans.openPlan(planId) }
 }
 
 // MARK: the handoffs
@@ -500,7 +563,7 @@ private final class ComputePlansChanges: NSObject, SdkSidecarComputePlansListene
 // MARK: from the sdk's values
 
 private extension ComputePlansScreen {
-    init(_ snapshot: SdkSidecarComputePlansSnapshot, savedState: String) {
+    init(_ snapshot: SdkSidecarComputePlansSnapshot) {
         version = snapshot.version
         shown = KitShown(snapshot.read)
         sheetId = snapshot.sheet
@@ -568,10 +631,10 @@ private extension ComputePlansScreen {
         )
         suggestionId = snapshot.suggestion
         paygo = snapshot.paygo.map(Paygo.init) ?? Paygo()
+        change = snapshot.change.map(Change.init) ?? Change()
         handoffs = sidecarValues(snapshot.handoffs?.len(), { snapshot.handoffs?.get($0) }) {
             Handoff($0)
         }
-        self.savedState = savedState
     }
 }
 
@@ -615,6 +678,48 @@ private extension ComputePlansScreen.PaygoAsk {
                 SdkSidecarComputePaygoCap: ask.capText,
             ],
             limitId: ask.limitId, limitReasonId: ask.limitReasonId, limitNanoUsd: ask.limitNanoUsd,
+            stateId: ask.state, errorId: ask.errorId
+        )
+    }
+}
+
+private extension ComputePlansScreen.ChangePlan {
+    init(_ plan: SdkSidecarComputeChangePlan) {
+        self.init(
+            id: plan.plan, name: plan.name, monthNanoUsd: plan.monthNanoUsd, storePrice: plan.storePrice,
+            credits: plan.computeCredits
+        )
+    }
+}
+
+private extension ComputePlansScreen.Change {
+    init(_ change: SdkSidecarComputeChange) {
+        self.init(
+            isOffered: change.shows, isOpen: change.open, stateId: change.state,
+            plan: change.plan.map(ComputePlansScreen.ChangePlan.init), endMillis: change.endMillis,
+            next: change.next.map(ComputePlansScreen.ChangePlan.init), nextMillis: change.nextMillis,
+            whereId: change.whereId, manageMarketId: change.manageMarket,
+            signsInToAccountFirst: change.accountSignInFirst,
+            rows: sidecarValues(change.rows?.len(), { change.rows?.get($0) }) { row in
+                row.plan.map {
+                    ComputePlansScreen.ChangeRow(
+                        plan: ComputePlansScreen.ChangePlan($0), isCurrent: row.current, isNext: row.next,
+                        canStartNow: row.canNow, nowNanoUsd: row.nowNanoUsd, atRenewalId: row.atRenewalId,
+                        reasonId: row.reasonId
+                    )
+                }
+            }.compactMap { $0 },
+            ask: change.ask.map(ComputePlansScreen.ChangeAsk.init) ?? ComputePlansScreen.ChangeAsk()
+        )
+    }
+}
+
+private extension ComputePlansScreen.ChangeAsk {
+    init(_ ask: SdkSidecarComputeChangeAsk) {
+        self.init(
+            kindId: ask.kind, revision: ask.revision, lineId: ask.lineId,
+            from: ask.from.map(ComputePlansScreen.ChangePlan.init), to: ask.to.map(ComputePlansScreen.ChangePlan.init),
+            leaves: ask.leaves.map(ComputePlansScreen.ChangePlan.init), startMillis: ask.startMillis,
             stateId: ask.state, errorId: ask.errorId
         )
     }

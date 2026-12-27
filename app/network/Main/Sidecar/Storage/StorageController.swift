@@ -65,6 +65,14 @@ struct StorageScreen: SidecarScreenValue {
         let holderName: String
     }
 
+    /// This device's own files on their way into the network's storage.
+    struct Join: Equatable {
+        /// an SdkSidecarStorageJoin* and an SdkSidecarStorageHolder*
+        let stateId: String
+        let holderKindId: String
+        let holderName: String
+    }
+
     var version: Int64 = 0
     var shown = KitShown.loading
     /// nil when the storage doesn't say enough of it
@@ -85,8 +93,8 @@ struct StorageScreen: SidecarScreenValue {
     var backup: Backup?
     var isMissingKeys = false
     /// this device has a storage of its own beside its network's: where bringing
-    /// it in stands, an SdkSidecarStorageJoin*, "" for none
-    var joinStateId = ""
+    /// it in stands, nil for none
+    var join: Join?
     /// why the storage on this device isn't open, an SdkSidecarStorageNotOpen*,
     /// "" for one that is. It is tried again by itself
     var notOpenId = ""
@@ -103,6 +111,12 @@ struct StorageScreen: SidecarScreenValue {
     var copyCount: Int64 = 0
     /// the plan keeps the storage with us too, and it isn't there yet
     var canMoveToHosted = false
+    /// it can come from our servers to this device, or go to another device
+    var canMoveHome = false
+    var canMoveToDevice = false
+    /// what our servers do with it now that the plan has ended, nil for a plan
+    /// that runs
+    var planEnd: StoragePlanEnd?
     /// what is with us, and what of it the plan includes, 0 for not known
     var hostedByteCount: Int64 = 0
     var includedByteCount: Int64 = 0
@@ -180,7 +194,10 @@ final class StorageController: SidecarScreenController {
                 fullHolderName: snapshot.fullHolderName,
                 backup: snapshot.backup.map { .init(isOn: $0.on, isApplied: $0.applied) },
                 isMissingKeys: snapshot.keysMissing,
-                joinStateId: snapshot.joinStateId,
+                join: snapshot.joinStateId.isEmpty ? nil : .init(
+                    stateId: snapshot.joinStateId, holderKindId: snapshot.joinHolderKindId,
+                    holderName: snapshot.joinHolderName
+                ),
                 notOpenId: snapshot.notOpenId,
                 unsentCount: snapshot.conflictCount,
                 canPair: snapshot.canPair,
@@ -190,6 +207,9 @@ final class StorageController: SidecarScreenController {
                 canKeepCopies: snapshot.canKeepCopies,
                 copyCount: snapshot.copyCount,
                 canMoveToHosted: snapshot.canMoveToHosted,
+                canMoveHome: snapshot.canMoveHome,
+                canMoveToDevice: snapshot.canMoveToDevice,
+                planEnd: snapshot.planEnd.map { StoragePlanEnd($0) },
                 hostedByteCount: snapshot.hostedByteCount,
                 includedByteCount: snapshot.includedByteCount,
                 exportWaitsForName: snapshot.exportWaitsForName,

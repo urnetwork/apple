@@ -30,6 +30,25 @@ struct StorageCopiesScreen: SidecarScreenValue {
         let canRemove: Bool
     }
 
+    /// Asked before a copy takes the place of a holder that is lost: what the
+    /// copy doesn't have is gone with that device.
+    struct TakeOver: Equatable {
+        /// a yes counts for what this version said, and for nothing else
+        let version: Int64
+        let key: String
+        let deviceName: String
+        let oldName: String
+        /// nil for a copy that was never finished
+        let currentAt: Date?
+        /// the repositories that aren't in the copy are counted
+        let isMissingKnown: Bool
+        let missingCount: Int64
+        let missingNames: [String]
+        /// beside those that are named
+        let moreCount: Int64
+        let canConfirm: Bool
+    }
+
     var version: Int64 = 0
     var shown = KitShown.loading
     /// the network keeps its own storage
@@ -42,6 +61,8 @@ struct StorageCopiesScreen: SidecarScreenValue {
     /// an SdkSidecarStorageTakeOver*
     var takeOverId = ""
     var takeOverName = ""
+    /// nil while nothing is asked
+    var question: TakeOver?
     var progress = StorageBrought.Progress()
     /// an SdkSidecarStorageCopyAction*, and the row it is for
     var actId = ""
@@ -87,6 +108,14 @@ final class StorageCopiesController: SidecarScreenController {
                 },
                 takeOverId: snapshot.takeOverId,
                 takeOverName: snapshot.takeOverName,
+                question: snapshot.takeOverQuestion.map {
+                    StorageCopiesScreen.TakeOver(
+                        version: $0.questionVersion, key: $0.key, deviceName: $0.deviceName, oldName: $0.oldName,
+                        currentAt: sidecarDate(millis: $0.currentAtMillis), isMissingKnown: $0.missingKnown,
+                        missingCount: $0.missingCount, missingNames: $0.missingNames.map(sidecarStrings) ?? [],
+                        moreCount: $0.moreCount, canConfirm: $0.canConfirm
+                    )
+                },
                 progress: StorageBrought.Progress(
                     doneByteCount: snapshot.doneByteCount, totalByteCount: snapshot.totalByteCount,
                     waitsId: snapshot.waitsId
@@ -106,9 +135,12 @@ final class StorageCopiesController: SidecarScreenController {
     func keep(on row: StorageCopiesScreen.Row) { copies.add(row.id) }
     /// Once the person said yes to it: the device deletes its copy.
     func remove(_ row: StorageCopiesScreen.Row) { copies.remove(row.id) }
-    /// Once the person said yes to it: the lost holder can't come back into the
-    /// storage.
-    func takeOver(_ row: StorageCopiesScreen.Row) { copies.takeOver(row.id) }
+    /// The question first: nothing is done by this.
+    func askTakeOver(_ row: StorageCopiesScreen.Row) { copies.askTakeOver(row.id) }
+    func cancelTakeOver() { copies.cancelTakeOver() }
+    /// The person's yes to the question as it was drawn: the lost holder can't
+    /// come back into the storage. To an older one it does nothing.
+    func confirm(_ question: StorageCopiesScreen.TakeOver) { copies.confirmTakeOver(question.version) }
     func dismissNotice() { copies.dismissNotice() }
 }
 

@@ -15,19 +15,6 @@ struct TakeoutTests {
 
     // MARK: when it begins
 
-    /// What was said of the folder before must not begin a copy in this one.
-    @Test func aCopyBeginsOnlyInTheFolderThatWasPicked() {
-        var screen = TakeoutScreen()
-        screen.place = "/a/first"
-        screen.canBegin = true
-        #expect(screen.picked("/a/second") == .waits)
-        screen.place = "/a/second"
-        screen.isReadingPlace = true
-        #expect(screen.picked("/a/second") == .waits)
-        screen.isReadingPlace = false
-        #expect(screen.picked("/a/second") == .begins)
-    }
-
     /// A computer that can't ask for its unlock says so once a folder is picked.
     @Test func theFolderIsNotAskedForAgainWhereOnlyTheWordWasMissing() {
         var screen = TakeoutScreen()
@@ -41,21 +28,17 @@ struct TakeoutTests {
         #expect(!screen.goesOnWithWord)
     }
 
-    @Test func aFolderWithoutRoomBeginsNothing() {
+    @Test func aFolderWithoutRoomSaysHowMuchIsMissing() {
         var screen = TakeoutScreen()
         screen.place = "/a/folder"
         // nothing is known of it yet
-        #expect(screen.picked("/a/folder") == .waits)
+        #expect(TakeoutWords.room(screen) == nil)
         screen.freeByteCount = 10
         screen.needByteCount = 100
-        #expect(screen.picked("/a/folder") == .refused)
         #expect(TakeoutWords.room(screen) == sidecarText("takeout_no_room", sidecarSize(100), sidecarSize(10)))
         screen.freeByteCount = 1_000
         screen.hasRoom = true
         #expect(TakeoutWords.room(screen) == sidecarText("takeout_needs", sidecarSize(100), sidecarSize(1_000)))
-        screen.canBegin = false
-        screen.errorId = "folder"
-        #expect(screen.picked("/a/folder") == .refused)
     }
 
     // MARK: the words

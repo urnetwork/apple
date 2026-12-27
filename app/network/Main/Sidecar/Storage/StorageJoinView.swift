@@ -47,7 +47,11 @@ private struct StorageJoinPage: View {
                 ForEach(Array(StorageJoinWords.names(screen).enumerated()), id: \.offset) { _, line in
                     KitPageNote(line)
                 }
-                StorageBroughtStays(stays: screen.stays)
+                StorageBroughtStays(
+                    stays: screen.stays,
+                    busyKey: screen.actId == SdkSidecarStorageJoinActBring ? screen.actKey : "",
+                    onBring: isIdle ? { controller?.bring($0) } : nil
+                )
             }
         }
         .kitFoot(isShown: screen.canAnswer || isAnswering) { answers }
@@ -152,7 +156,7 @@ private struct StorageJoinPage: View {
 
     private var primary: KitAction? {
         switch screen.stateId {
-        case SdkSidecarStorageJoinDone:
+        case SdkSidecarStorageJoinDone, SdkSidecarStorageJoinDoneSome:
             return KitAction(label: String(localized: "Done"), isEnabled: isIdle) { controller?.done() }
         case SdkSidecarStorageJoinDeclined:
             return KitAction(label: sidecarText("storage_join_ask_again"), isEnabled: isIdle) { controller?.askAgain() }
@@ -174,16 +178,23 @@ enum StorageJoinWords {
 
     /// What the state says, over the number and the bar.
     static func lines(_ screen: StorageJoinScreen) -> [String] {
-        let holder = sidecarName(screen.holderName)
-        let about = screen.holderKindId == SdkSidecarStorageHolderHosted
+        lines(StorageScreen.Join(
+            stateId: screen.stateId, holderKindId: screen.holderKindId, holderName: screen.holderName
+        ))
+    }
+
+    private static func lines(_ join: StorageScreen.Join) -> [String] {
+        let holder = sidecarName(join.holderName)
+        let about = join.holderKindId == SdkSidecarStorageHolderHosted
             ? sidecarText("storage_join_about_hosted") : sidecarText("storage_join_about", holder)
-        switch screen.stateId {
+        switch join.stateId {
         case SdkSidecarStorageJoinAway: return [sidecarText("storage_join_away", holder)]
         case SdkSidecarStorageJoinCompare: return [about, sidecarText("storage_join_compare", holder)]
         case SdkSidecarStorageJoinAsk: return [about]
         case SdkSidecarStorageJoinLetIn: return [sidecarText("storage_join_let_in", holder)]
-        case SdkSidecarStorageJoinDone:
-            return [sidecarText(screen.stays.isEmpty ? "storage_join_done" : "storage_join_done_some")]
+        case SdkSidecarStorageJoinDone: return [sidecarText("storage_join_done")]
+        // the page lists what stayed on this device
+        case SdkSidecarStorageJoinDoneSome: return [sidecarText("storage_join_done_some")]
         case SdkSidecarStorageJoinDeclined: return [sidecarText("storage_join_declined")]
         default: return []
         }
@@ -191,7 +202,9 @@ enum StorageJoinWords {
 
     /// The names that change, before the yes and after it.
     static func names(_ screen: StorageJoinScreen) -> [String] {
-        let isBrought = screen.stateId == SdkSidecarStorageJoinBringing || screen.stateId == SdkSidecarStorageJoinDone
+        let isBrought = [
+            SdkSidecarStorageJoinBringing, SdkSidecarStorageJoinDone, SdkSidecarStorageJoinDoneSome,
+        ].contains(screen.stateId)
         return screen.names.map {
             isBrought
                 ? sidecarText("storage_join_name_is", sidecarName($0.name), sidecarName($0.asName))
@@ -201,7 +214,7 @@ enum StorageJoinWords {
 
     static func reader(_ reader: StorageJoinScreen.Reader) -> String {
         let people = reader.peopleNames.map(sidecarName)
-        let name = sidecarName(reader.name)
+        let name = sidecarName(StorageBroughtWords.title(reader.name, kindId: reader.kindId))
         return reader.moreCount == 0
             ? sidecarText("storage_join_readers", people.formatted(.list(type: .and)), name)
             : sidecarText(
@@ -209,14 +222,12 @@ enum StorageJoinWords {
             )
     }
 
-    /// What the row in Storage says under its title; nil for a state whose line
-    /// needs more than the state.
-    static func row(_ stateId: String) -> String? {
-        switch stateId {
+    /// What the row in Storage says under its title, in one line.
+    static func row(_ join: StorageScreen.Join) -> String? {
+        switch join.stateId {
         case SdkSidecarStorageJoinLooking: return sidecarText("storage_join_looking")
         case SdkSidecarStorageJoinBringing: return sidecarText("storage_join_bringing")
-        case SdkSidecarStorageJoinDeclined: return sidecarText("storage_join_declined")
-        default: return nil
+        default: return lines(join).first
         }
     }
 }

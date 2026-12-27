@@ -25,11 +25,15 @@ enum StorageBrought {
     }
 
     struct Stay: Equatable {
+        /// what bringing it names, "" where the page can't
+        var key = ""
         let kindId: String
         /// "" for a kind that there is one of
         let name: String
         /// an SdkSidecarStorageStays*
         let reasonId: String
+        /// it can come along after all
+        var canBring = false
     }
 
     struct Progress: Equatable {
@@ -52,7 +56,9 @@ extension StorageBrought {
     }
 
     static func stays(_ list: SdkSidecarStorageStayedRowList?) -> [Stay] {
-        sidecarValues(list?.len(), { list?.get($0) }) { Stay(kindId: $0.kindId, name: $0.name, reasonId: $0.reasonId) }
+        sidecarValues(list?.len(), { list?.get($0) }) {
+            Stay(key: $0.key, kindId: $0.kindId, name: $0.name, reasonId: $0.reasonId, canBring: $0.canBring)
+        }
     }
 }
 
@@ -62,11 +68,10 @@ enum StorageBroughtWords {
     static func part(_ part: StorageBrought.Part) -> String? {
         switch part.id {
         case SdkSidecarStorageBroughtRepositories: return sidecarText("storage_brought_repositories", part.count)
-        case SdkSidecarStorageBroughtMail: return sidecarText("storage_brought_mail", part.count)
-        case SdkSidecarStorageBroughtAddresses: return sidecarText("storage_brought_addresses", part.count)
+        case SdkSidecarStorageBroughtMail: return sidecarText("storage_brought_mail")
+        case SdkSidecarStorageBroughtAddresses: return sidecarText("storage_brought_addresses")
         case SdkSidecarStorageBroughtVault: return sidecarText("storage_brought_vault")
-        case SdkSidecarStorageBroughtAgents: return sidecarText("storage_brought_agents", part.count)
-        case SdkSidecarStorageBroughtPrograms: return sidecarText("storage_brought_programs", part.count)
+        case SdkSidecarStorageBroughtAgents: return sidecarText("storage_brought_agents")
         case SdkSidecarStorageBroughtSettings: return sidecarText("storage_brought_settings")
         default: return nil
         }
@@ -85,7 +90,9 @@ enum StorageBroughtWords {
         case SdkSidecarStorageStaysReaders: return sidecarText("storage_stays_readers")
         case SdkSidecarStorageStaysRules: return sidecarText("storage_stays_rules")
         case SdkSidecarStorageStaysDiffers: return sidecarText("storage_stays_differs")
+        case SdkSidecarStorageStaysAccess: return sidecarText("storage_stays_access")
         case SdkSidecarStorageStaysLeftOut: return sidecarText("storage_stays_left_out")
+        case SdkSidecarStorageStaysUnfinished: return sidecarText("storage_stays_unfinished")
         default: return nil
         }
     }
@@ -140,6 +147,10 @@ struct StorageBroughtBar: View {
 /// What stays out, and why.
 struct StorageBroughtStays: View {
     let stays: [StorageBrought.Stay]
+    /// the one that is on its way, "" for none
+    var busyKey = ""
+    /// brings one of them after all, nil while nothing can be asked for
+    var onBring: ((StorageBrought.Stay) -> Void)?
 
     var body: some View {
         if !stays.isEmpty {
@@ -149,11 +160,20 @@ struct StorageBroughtStays: View {
                         KitRow(
                             title: StorageBroughtWords.title(stay.name, kindId: stay.kindId),
                             supporting: StorageBroughtWords.stays(stay.reasonId),
+                            end: end(stay),
                             isWhole: true
                         )
                     }
                 }
             }
         }
+    }
+
+    private func end(_ stay: StorageBrought.Stay) -> KitEnd {
+        guard stay.canBring else { return .none }
+        if stay.key == busyKey { return .busy }
+        return .act(KitAction(label: sidecarText("storage_join_bring_stayed"), isEnabled: onBring != nil) {
+            onBring?(stay)
+        })
     }
 }

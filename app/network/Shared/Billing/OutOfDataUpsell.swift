@@ -8,8 +8,8 @@
 //  views and the notices read them.
 //
 //  - D1: a build sold through the App Store never links out to buy data. It
-//    offers Redeem Balance Code with the plain where-to-buy line
-//    (balance_code_where_to_buy). The direct-download Mac build (Developer
+//    offers Redeem Balance Code, and doesn't say where codes are sold (owner,
+//    2026-12-27). The direct-download Mac build (Developer
 //    ID, DIRECT_DOWNLOAD) sells outside the store, so it also gets Buy data,
 //    which opens ur.io/buy-data.
 //  - D2: a network without Pro is offered Pro first: the welcome offer, which
@@ -124,8 +124,7 @@ let buyDataURL = URL(string: "https://ur.io/buy-data")!
 extension BillingDistribution {
 
     /// Buy data's link: the direct download only. The App Store builds never
-    /// show a button or a link that buys data outside the store (D1); they
-    /// say where codes come from in plain text instead.
+    /// show a button or a link that buys data outside the store (D1).
     var buyDataLink: URL? {
         switch self {
         case .appStore:

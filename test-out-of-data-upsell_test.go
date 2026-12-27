@@ -15,8 +15,8 @@ import (
 // cannot be compiled here without the sdk framework, so this reads the
 // sources with the comments blanked, and the generated string catalog:
 //   - D1: only the direct-download build (DIRECT_DOWNLOAD, the URnetworkDirect
-//     target) links to https://ur.io/buy-data; a store build says where codes
-//     come from in plain text and links nowhere;
+//     target) links to https://ur.io/buy-data and says where codes are sold;
+//     a store build does neither (owner, 2026-12-27);
 //   - D2/D3: a refused start routes through the out-of-data upsell, which
 //     issues the welcome offer with surface out_of_data, and data packs on Pro;
 //   - D4: the alerts' notifications never ask for permission, and the
@@ -182,10 +182,17 @@ func TestBuyDataLinksOnlyFromTheDirectDownload(t *testing.T) {
 		`Text("You'll be disconnected so the page can load.")`,
 		`text: "Redeem Balance Code",`,
 		"} else {",
-		`text: "Redeem Balance Code",`,
-		`Text("Don't have a code? Data codes can be purchased at ur.io and emailed to you.")`)
-	// the store builds' line is plain text: no link anywhere in the sheet
-	upsellScanNone(t, "DataPackSheet.packs", packs, "https://", "Link(", "](http")
+		`text: "Redeem Balance Code",`)
+	// no link anywhere in the sheet, and nothing on where codes are sold
+	upsellScanNone(t, "DataPackSheet.packs", packs, "https://", "Link(", "](http", "purchased at")
+	// the redeem sheet says it where the build may lead to other billing alone
+	redeem := upsellScanSwift(t, "network/Shared/Views/RedeemBalanceCodeSheet/RedeemBalanceCodeSheet.swift")
+	const sold = `Text("Don't have a code? Data codes can be purchased at ur.io and emailed to you.")`
+	place := upsellScanBlock(t, "RedeemBalanceCodeSheet", redeem, "if BillingDistribution.current.leadsToOtherBilling {")
+	if strings.Count(redeem, sold) != 1 || strings.Count(place, sold) != 1 {
+		t.Error("RedeemBalanceCodeSheet.swift says where codes are sold in a store build")
+	}
+	upsellScanInOrder(t, "BillingDistribution", distribution, "var leadsToOtherBilling: Bool { self == .direct }")
 
 	// SPEC D3 addendum: a requested connection is dropped before the page
 	// opens, and the sheet says so; ur.io is never exempted from the tunnel

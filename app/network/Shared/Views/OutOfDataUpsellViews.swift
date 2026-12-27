@@ -185,9 +185,9 @@ struct DataPlanAlertBanner: View {
 
 /**
  * Pro used its plan's data (D3): data packs. The direct-download Mac build
- * sells them on ur.io (Buy data); the App Store builds redeem a code and say,
- * in plain text with no link, where codes come from (D1). Redeem Balance Code
- * opens the code entry in place, and a redeemed code is confirmed here.
+ * sells them on ur.io (Buy data); the App Store builds redeem a code, and
+ * don't say where codes are sold (D1). Redeem Balance Code opens the code
+ * entry in place, and a redeemed code is confirmed here.
  */
 struct DataPackSheet: View {
 
@@ -337,17 +337,6 @@ struct DataPackSheet: View {
                     action: redeem,
                     accessibilityIdentifier: "acceptance.outOfData.redeem"
                 )
-
-                Spacer().frame(height: 12)
-
-                // Deliberately PLAIN TEXT: no link, no button. A store build
-                // never steers a user to a purchase outside the store, but
-                // nothing stops it saying where codes come from
-                Text("Don't have a code? Data codes can be purchased at ur.io and emailed to you.")
-                    .font(themeManager.currentTheme.secondaryBodyFont)
-                    .foregroundColor(themeManager.currentTheme.textMutedColor)
-                    .fixedSize(horizontal: false, vertical: true)
-                    .accessibilityIdentifier("acceptance.outOfData.whereToBuy")
             }
 
             Spacer(minLength: 24)

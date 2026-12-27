@@ -12,24 +12,42 @@ struct PublicNamesTests {
     private func name(
         _ stateId: String, url: String = "https://shop.example.test", endedId: String = "", service: String = "vite",
         audienceId: String = SdkSidecarBridgeAudiencePublic, isWorking: Bool = false, errorId: String = "",
-        isUrlSecret: Bool = false, canNewLink: Bool = false
+        isUrlSecret: Bool = false, canNewLink: Bool = false, errorUntil: Date? = nil,
+        own: PublicNamesScreen.Own? = nil
     ) -> PublicNamesScreen.Name {
         .init(
             id: "n", host: "shop.example.test", url: TeamSecret(url), isUrlSecret: isUrlSecret, canNewLink: canNewLink,
             port: 5173, service: service,
             audienceId: audienceId, until: Date(timeIntervalSince1970: 1_790_000_000),
             stateId: stateId, endedId: endedId, approvalId: "", canStop: true, canAgain: false, canForget: false,
-            isWorking: isWorking, errorId: errorId
+            isWorking: isWorking, errorId: errorId, errorUntil: errorUntil, own: own
+        )
+    }
+
+    private func own(
+        _ stateId: String, wayId: String = SdkSidecarPublishNameWayAddress, found: [String] = [],
+        problemId: String = "", canAllow: Bool = false
+    ) -> PublicNamesScreen.Own {
+        .init(
+            alsoHost: "shop.kim.example.test", stateId: stateId, problemId: problemId, wayId: wayId,
+            records: [
+                SdkSidecarPublishNameRecordCaa, SdkSidecarPublishNameRecordAddress,
+                SdkSidecarPublishNameRecordCaaDomain,
+            ].map { .init(useId: $0, type: "CAA", name: "shop", value: "v", isFound: found.contains($0)) },
+            checkedAt: nil, canAllow: canAllow, canCheck: true
         )
     }
 
     private func form(
         audienceId: String = SdkSidecarBridgeAudienceMembers, isForStrangers: Bool = false, host: String = "shop",
-        digest: String = "d", stepId: String = "", errorId: String = ""
+        digest: String = "d", stepId: String = "", errorId: String = "", domains: [String] = [],
+        domainsReasonId: String = "", domain: String = "", wayId: String = "", termsUrl: String = "",
+        termsVersion: String = ""
     ) -> PublicNamesScreen.Form {
         .init(
-            digest: digest, portText: "5173", isPortFixed: true, portErrorId: "", service: "vite", name: "shop",
-            host: host, nameErrorId: "", audienceIds: [], audienceId: audienceId, durationsMillis: [],
+            digest: digest, portText: "5173", isPortFixed: true, portErrorId: "", service: "vite",
+            domains: domains, domainsReasonId: domainsReasonId, domain: domain, wayIds: [], wayId: wayId,
+            alsoHost: "", termsUrl: termsUrl, termsVersion: termsVersion, name: "shop", host: host, nameErrorId: "", audienceIds: [], audienceId: audienceId, durationsMillis: [],
             durationMillis: 3_600_000, isForStrangers: isForStrangers, networkHost: "example.test",
             showsNetwork: true, isReading: false, canPublish: true, stepId: stepId, errorId: errorId
         )
@@ -143,6 +161,114 @@ struct PublicNamesTests {
         #expect(PublicNamesWords.outcome(form(stepId: SdkSidecarPublishNameStepWorking)) == nil)
         #expect(PublicNamesWords.outcome(form(stepId: SdkSidecarPublishNameStepFailed)) != nil)
         #expect(PublicNamesWords.outcome(form(stepId: SdkSidecarPublishNameStepChanged)) != nil)
+    }
+
+    // MARK: an address on a domain of the network's own
+
+    /// The way that lets somebody else get certificates is a caution, and the terms
+    /// are named with what opens them.
+    @Test func anOwnAddressSaysWhatItsWayAndItsTermsMean() throws {
+        let alias = form(
+            host: "www.example.test", domains: ["example.test"], domain: "example.test",
+            wayId: SdkSidecarPublishNameWayAlias, termsUrl: "https://ca.example.test/terms", termsVersion: "v2"
+        )
+        let note = try #require(PublicNamesWords.wayNote(alias))
+        #expect(note.tone == .caution)
+        #expect(note.text == sidecarText("publish_name_way_alias_note", "www.example.test"))
+        #expect(PublicNamesWords.next(alias) == sidecarText("publish_name_own_next"))
+        let terms = try #require(PublicNamesWords.terms(alias))
+        #expect(terms.url.absoluteString == "https://ca.example.test/terms")
+        #expect(terms.label.contains("ca.example.test") && terms.label.contains("v2"))
+        let address = form(host: "www.example.test", domain: "example.test", wayId: SdkSidecarPublishNameWayAddress)
+        #expect(PublicNamesWords.wayNote(address)?.tone == nil)
+        #expect(PublicNamesWords.wayNote(address)?.text
+            == sidecarText("publish_name_way_address_note", "www.example.test"))
+        // a name of ours has neither
+        #expect(PublicNamesWords.wayNote(form()) == nil)
+        #expect(PublicNamesWords.next(form()) == sidecarText("publish_name_next"))
+        for url in ["", "http://ca.example.test", "javascript:alert(1)", "https://kim@ca.example.test"] {
+            #expect(PublicNamesWords.terms(form(termsUrl: url)) == nil)
+        }
+    }
+
+    @Test func withNoDomainTheSheetSaysWhy() {
+        let none = form(domainsReasonId: SdkSidecarPublishNameDomainsNone)
+        #expect(PublicNamesWords.addsDomain(none))
+        #expect(PublicNamesWords.noDomains(none) == nil)
+        for id in [SdkSidecarPublishNameDomainsRole, SdkSidecarPublishNameDomainsUnread] {
+            #expect(!PublicNamesWords.addsDomain(form(domainsReasonId: id)))
+            #expect(PublicNamesWords.noDomains(form(domainsReasonId: id)) != nil)
+        }
+        for id in ["", SdkSidecarPublishNameDomainsReading] {
+            #expect(!PublicNamesWords.addsDomain(form(domainsReasonId: id)))
+            #expect(PublicNamesWords.noDomains(form(domainsReasonId: id)) == nil)
+        }
+        #expect(!PublicNamesWords.addsDomain(form(domains: ["example.test"])))
+    }
+
+    /// Another domain, way or terms is another request.
+    @Test func whatAnOwnAddressIsAskedWithIsPartOfTheYes() {
+        let asked = PublicNamesWords.asked(form(domain: "example.test", wayId: SdkSidecarPublishNameWayAddress))
+        for other in [
+            form(wayId: SdkSidecarPublishNameWayAddress),
+            form(domain: "example.test", wayId: SdkSidecarPublishNameWayAlias),
+            form(domain: "example.test", wayId: SdkSidecarPublishNameWayAddress, termsUrl: "https://ca.example.test"),
+            form(domain: "example.test", wayId: SdkSidecarPublishNameWayAddress, termsVersion: "v2"),
+        ] {
+            #expect(PublicNamesWords.asked(other) != asked)
+        }
+    }
+
+    /// The CAA record goes first, with the way that needs it.
+    @Test func theRecordsSayWhichComesFirst() {
+        let opening = SdkSidecarPublishNameStateOpening, records = SdkSidecarPublishNameOwnRecords
+        let first = sidecarText("publish_name_own_records_first"), all = sidecarText("publish_name_own_records")
+        #expect(PublicNamesWords.state(name(opening, own: own(records))) == first)
+        let address = own(records, found: [SdkSidecarPublishNameRecordAddress])
+        #expect(PublicNamesWords.state(name(opening, own: address)) == first)
+        for id in [SdkSidecarPublishNameRecordCaa, SdkSidecarPublishNameRecordCaaDomain] {
+            #expect(PublicNamesWords.state(name(opening, own: own(records, found: [id]))) == all)
+        }
+        #expect(PublicNamesWords.state(name(opening, own: own(records, wayId: SdkSidecarPublishNameWayAlias))) == all)
+        // a name of ours looks as before, and an own one is up only once it is open
+        #expect(PublicNamesWords.state(name(opening)) == sidecarText("publish_name_opening"))
+        let notYet = name(opening, own: own(SdkSidecarPublishNameOwnOpen))
+        #expect(PublicNamesWords.state(notYet) == sidecarText("publish_name_opening"))
+        #expect(PublicNamesWords.address(notYet) == nil)
+    }
+
+    /// Whoever adds the address may not have chosen how it is led here.
+    @Test func addingAnAddressSaysWhatItAllows() {
+        let opening = SdkSidecarPublishNameStateOpening, unallowed = SdkSidecarPublishNameOwnUnallowed
+        let alias = own(unallowed, wayId: SdkSidecarPublishNameWayAlias, canAllow: true)
+        #expect(PublicNamesWords.allowing(name(opening, own: alias))
+            == sidecarText("publish_name_way_alias_note", "shop.example.test"))
+        #expect(PublicNamesWords.needsRole(alias) == nil)
+        #expect(PublicNamesWords.allowing(name(opening, own: own(unallowed, canAllow: true))) == nil)
+        #expect(PublicNamesWords.needsRole(own(unallowed)) == sidecarText("publish_name_error_role"))
+        #expect(PublicNamesWords.needsRole(own(SdkSidecarPublishNameOwnChecking)) == nil)
+    }
+
+    @Test func eachRefusalOfAnAddressSaysItsOwn() {
+        let state = SdkSidecarPublishNameStateOpening
+        let ids = [
+            SdkSidecarPublishNameErrorOwnTaken, SdkSidecarPublishNameErrorOwnNone, SdkSidecarPublishNameErrorRole,
+            SdkSidecarPublishNameErrorSignIn, SdkSidecarPublishNameErrorEntries,
+            SdkSidecarPublishNameErrorFirstDays, SdkSidecarPublishNameErrorRestricted,
+            SdkSidecarPublishNameErrorMapped, SdkSidecarPublishNameErrorRefused, SdkSidecarPublishNameErrorFailed,
+        ]
+        let until = Date(timeIntervalSince1970: 1_790_000_000)
+        let said = ids.compactMap { PublicNamesWords.unsettled(name(state, errorId: $0, errorUntil: until)) }
+        #expect(Set(said).count == ids.count)
+        // never without its time
+        #expect(PublicNamesWords.error(SdkSidecarPublishNameErrorFirstDays)
+            == PublicNamesWords.error(SdkSidecarPublishNameErrorFailed))
+        let problems = [
+            SdkSidecarPublishNameOwnProblemTerms, SdkSidecarPublishNameOwnProblemAccount,
+            SdkSidecarPublishNameOwnProblemAdmin, SdkSidecarPublishNameOwnProblemCaa,
+        ]
+        #expect(Set(problems.compactMap { PublicNamesWords.problem(own("", problemId: $0)) }).count == problems.count)
+        #expect(PublicNamesWords.problem(own("")) == nil)
     }
 
     /// Who can open it is always said, also where this build has no word.

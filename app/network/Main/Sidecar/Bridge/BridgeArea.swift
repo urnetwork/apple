@@ -36,7 +36,10 @@ struct BridgeArea: View {
         case .networkShares(let targetKey):
             NetworkSharesView(targetKey: targetKey) { open(.approvals(.pending)) }
         case .publicNames(let deviceId, let port):
-            PublicNamesView(deviceId: deviceId, port: port) { open(.approvals(.pending)) }
+            PublicNamesView(
+                deviceId: deviceId, port: port, openApprovals: { open(.approvals(.pending)) },
+                openDomains: { open(.team(.domains)) }
+            )
         }
     }
 

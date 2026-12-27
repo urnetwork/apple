@@ -6,6 +6,8 @@
 //  another, as the sdk's controller has them
 //  (sidecar_publish_name_view_controller.go). That computer checks the port,
 //  asks for the approval, opens the name and ends it. This app does none of it.
+//  A name can be an address on a domain of the network's own, whose DNS records
+//  the person sets.
 //
 
 import Foundation
@@ -43,8 +45,43 @@ struct PublicNamesScreen: SidecarScreenValue {
         /// that, or a new link, didn't come through, an SdkSidecarPublishNameError*, "" for
         /// none
         let errorId: String
+        /// until when, where that is said with it
+        let errorUntil: Date?
+        /// what an address on a domain of the network's own has besides, nil for a
+        /// name of ours
+        let own: Own?
 
         var isOpen: Bool { stateId == SdkSidecarPublishNameStateOpen }
+    }
+
+    /// An address on a domain of the network's own, which `host` is then.
+    struct Own {
+        /// the name of ours, which opens it too
+        let alsoHost: String
+        /// an SdkSidecarPublishNameOwn*, "" for one that asks or has ended
+        let stateId: String
+        /// why it waits longer, an SdkSidecarPublishNameOwnProblem*, "" for none
+        let problemId: String
+        /// an SdkSidecarPublishNameWay*
+        let wayId: String
+        let records: [Record]
+        let checkedAt: Date?
+        /// the address can be added to the network's zone, which with one way says
+        /// yes to more than the address
+        let canAllow: Bool
+        let canCheck: Bool
+    }
+
+    /// One to set where the domain's DNS is, copied as it is.
+    struct Record: Identifiable {
+        /// an SdkSidecarPublishNameRecord*
+        let useId: String
+        let type: String
+        let name: String
+        let value: String
+        let isFound: Bool
+
+        var id: [String] { [useId, type, name, value] }
     }
 
     /// The sheet, as far as it is filled in.
@@ -57,6 +94,23 @@ struct PublicNamesScreen: SidecarScreenValue {
         /// an SdkSidecarPublishNameError*, "" for none
         let portErrorId: String
         let service: String
+        /// the domains of the network's own that can be chosen, and why there are
+        /// none, an SdkSidecarPublishNameDomains*, "" for nothing to say
+        let domains: [String]
+        let domainsReasonId: String
+        /// the one chosen, "" for a name of ours
+        let domain: String
+        /// with a domain: how it is led here, SdkSidecarPublishNameWay*, and the one
+        /// chosen
+        let wayIds: [String]
+        let wayId: String
+        /// with a domain: the name of ours, which opens it too
+        let alsoHost: String
+        /// with a domain: the terms that Publish agrees to, "" for none, and what
+        /// their author calls this version of them
+        let termsUrl: String
+        let termsVersion: String
+        /// with a domain it is what stands before it, "" for the domain itself
         let name: String
         /// the whole name as it will be
         let host: String
@@ -130,13 +184,18 @@ final class PublicNamesController: SidecarScreenController {
                 canNewLink: $0.canNewLink, port: $0.port, service: $0.service,
                 audienceId: $0.audienceId, until: sidecarDate(millis: $0.untilMillis), stateId: $0.stateId,
                 endedId: $0.endedId, approvalId: $0.approvalId, canStop: $0.canStop, canAgain: $0.canAgain,
-                canForget: $0.canForget, isWorking: $0.working, errorId: $0.errorId
+                canForget: $0.canForget, isWorking: $0.working, errorId: $0.errorId,
+                errorUntil: sidecarDate(millis: $0.untilErrorMillis), own: $0.own ? PublicNamesScreen.Own($0) : nil
             )
         }
         next.form = snapshot.form.map { form in
             .init(
                 digest: form.digest, portText: form.portText, isPortFixed: form.portFixed,
-                portErrorId: form.portErrorId, service: form.service, name: form.name, host: form.host,
+                portErrorId: form.portErrorId, service: form.service,
+                domains: form.domains.map(sidecarStrings) ?? [], domainsReasonId: form.domainsReasonId,
+                domain: form.domain, wayIds: form.recordWayIds.map(sidecarStrings) ?? [], wayId: form.recordWayId,
+                alsoHost: form.alsoHost, termsUrl: form.termsUrl, termsVersion: form.termsVersion,
+                name: form.name, host: form.host,
                 nameErrorId: form.nameErrorId,
                 audienceIds: burnerValues(form.audienceIds?.len()) { form.audienceIds?.get($0) },
                 audienceId: form.audienceId,
@@ -161,6 +220,10 @@ final class PublicNamesController: SidecarScreenController {
 
     func setPort(_ text: String) { names.setPort(text) }
     func setName(_ text: String) { names.setName(text) }
+    /// One of the network's own domains, "" for a name of ours. The name begins anew.
+    func set(domain: String) { names.setDomain(domain) }
+    /// How a domain's DNS leads here.
+    func set(wayId: String) { names.setRecordWay(wayId) }
     func set(audienceId: String, durationMillis: Int64) {
         names.setChoice(audienceId, durationMillis: durationMillis)
     }
@@ -172,8 +235,26 @@ final class PublicNamesController: SidecarScreenController {
     func stop(_ name: PublicNamesScreen.Name) { names.stopName(name.id) }
     /// Another link for whoever has it. The one before ends at once.
     func newLink(_ name: PublicNamesScreen.Name) { names.newLink(name.id) }
-    /// One that ended leaves the list.
+    /// Adds its address to the network's zone. The press accepts what stands over the
+    /// button: nothing else calls this.
+    func allowHost(_ name: PublicNamesScreen.Name) { names.allowHost(name.id) }
+    /// Looks for its DNS records now.
+    func checkRecords(_ name: PublicNamesScreen.Name) { names.checkRecords(name.id) }
+    /// One that ended leaves the list. An address on an own domain also leaves the
+    /// network's zone, or the name stays and says why it couldn't.
     func forget(_ name: PublicNamesScreen.Name) { names.forgetName(name.id) }
+}
+
+private extension PublicNamesScreen.Own {
+    init(_ name: SdkSidecarPublishedName) {
+        self.init(
+            alsoHost: name.alsoHost, stateId: name.ownStateId, problemId: name.ownProblemId, wayId: name.recordWayId,
+            records: sidecarValues(name.records?.len(), { name.records?.get($0) }) {
+                .init(useId: $0.useId, type: $0.type, name: $0.name, value: $0.value, isFound: $0.found)
+            },
+            checkedAt: sidecarDate(millis: name.checkedMillis), canAllow: name.canAllow, canCheck: name.canCheck
+        )
+    }
 }
 
 /// On an sdk thread.

@@ -10,8 +10,12 @@ import SwiftUI
 import URnetworkSdk
 
 struct PublicNameSheet: View {
+    @Environment(\.openURL) private var openURL
+
     let form: PublicNamesScreen.Form
     let controller: PublicNamesController?
+    /// the page that adds a domain of the network's own
+    let openDomains: () -> Void
 
     @State private var port: String
     @State private var name: String
@@ -19,14 +23,16 @@ struct PublicNameSheet: View {
     @State private var hasTypedPort = false
     @State private var hasTypedName = false
 
-    init(form: PublicNamesScreen.Form, controller: PublicNamesController?) {
+    init(form: PublicNamesScreen.Form, controller: PublicNamesController?, openDomains: @escaping () -> Void) {
         self.form = form
         self.controller = controller
+        self.openDomains = openDomains
         _port = State(initialValue: form.portText)
         _name = State(initialValue: form.name)
     }
 
     private var isIdle: Bool { controller != nil && !form.isWorking }
+    private var isOwn: Bool { !form.domain.isEmpty }
 
     var body: some View {
         KitSheet(heading: sidecarText("publish_name_give"), request: PublicNamesWords.asked(form)) {
@@ -53,6 +59,7 @@ struct PublicNameSheet: View {
                     }
                 }
             }
+            domain
             KitSection {
                 TeamField(
                     label: sidecarText("publish_name_field"), text: typedName, kind: .address,
@@ -61,6 +68,12 @@ struct PublicNameSheet: View {
                 if !form.host.isEmpty {
                     KitNote(text: sidecarAddress(form.host))
                 }
+                if isOwn, !form.alsoHost.isEmpty {
+                    KitNote(text: sidecarText("publish_name_also", sidecarAddress(form.alsoHost)))
+                }
+            }
+            if isOwn {
+                way
             }
             KitSection(title: sidecarText("go_app_publish_who")) {
                 KitChoice(
@@ -90,8 +103,11 @@ struct PublicNameSheet: View {
                     KitNote(text: sidecarText("publish_name_network_shown", sidecarAddress(form.networkHost)))
                 }
             }
+            if isOwn {
+                shown
+            }
             KitSection {
-                KitNote(text: sidecarText("publish_name_next"))
+                KitNote(text: PublicNamesWords.next(form))
             }
         } foot: {
             VStack(alignment: .leading, spacing: KitSpace.s) {
@@ -117,6 +133,95 @@ struct PublicNameSheet: View {
         .kitOnChange(of: form.name) { text in
             if !hasTypedName {
                 name = text
+            }
+        }
+    }
+
+    /// A name of ours, or one of the network's own domains.
+    @ViewBuilder
+    private var domain: some View {
+        if !form.domains.isEmpty {
+            KitSection(title: sidecarText("publish_name_domain")) {
+                KitChoice(
+                    label: sidecarText("publish_name_domain"),
+                    options: [KitOption(id: "", label: sidecarAddress(form.networkHost), isEnabled: isIdle)]
+                        + form.domains.map { KitOption(id: $0, label: sidecarAddress($0), isEnabled: isIdle) },
+                    selected: form.domain
+                ) {
+                    // the name begins anew with it
+                    hasTypedName = false
+                    controller?.set(domain: $0)
+                }
+            }
+        } else if PublicNamesWords.addsDomain(form) {
+            KitSection {
+                KitGroup {
+                    KitRow(
+                        title: sidecarText("publish_name_domain_add"),
+                        end: .go(),
+                        isEnabled: isIdle,
+                        action: {
+                            controller?.closeForm()
+                            openDomains()
+                        }
+                    )
+                }
+            }
+        } else if let reason = PublicNamesWords.noDomains(form) {
+            KitSection {
+                KitNote(text: reason)
+                if form.domainsReasonId == SdkSidecarPublishNameDomainsUnread {
+                    KitButton(
+                        action: KitAction(label: String(localized: "Retry"), isEnabled: isIdle) {
+                            controller?.refresh()
+                        },
+                        weight: .text
+                    )
+                }
+            }
+        }
+    }
+
+    /// How the domain's DNS leads here, and who can get certificates then. The note
+    /// always shows: with one of the two it is a caution.
+    private var way: some View {
+        KitSection(title: sidecarText("publish_name_way")) {
+            if 1 < form.wayIds.count {
+                KitChoice(
+                    label: sidecarText("publish_name_way"),
+                    options: form.wayIds.map {
+                        KitOption(id: $0, label: PublicNamesWords.way($0), isEnabled: isIdle)
+                    },
+                    selected: form.wayId
+                ) { controller?.set(wayId: $0) }
+            } else {
+                KitGroup {
+                    KitRow(title: PublicNamesWords.way(form.wayId), isWhole: true)
+                }
+            }
+            if let note = PublicNamesWords.wayNote(form) {
+                KitNote(text: note.text, tone: note.tone)
+            }
+        }
+    }
+
+    /// What of an own address stays public for good, and whose terms Publish agrees
+    /// to. Only the person agrees to them.
+    @ViewBuilder
+    private var shown: some View {
+        if !form.host.isEmpty {
+            KitSection {
+                KitNote(text: sidecarText("publish_name_own_shown", sidecarAddress(form.host)))
+            }
+        }
+        if !form.termsUrl.isEmpty {
+            KitSection {
+                KitNote(text: sidecarText("publish_name_own_terms"))
+                if let terms = PublicNamesWords.terms(form) {
+                    KitButton(action: KitAction(label: terms.label) { openURL(terms.url) }, weight: .text)
+                } else {
+                    KitNote(text: sidecarAddress(form.termsUrl))
+                }
             }
         }
     }

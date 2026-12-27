@@ -34,9 +34,68 @@ enum PublicNamesWords {
     static func state(_ name: PublicNamesScreen.Name) -> String? {
         switch name.stateId {
         case SdkSidecarPublishNameStateAsking: return sidecarText("publish_name_asking")
-        case SdkSidecarPublishNameStateOpening: return sidecarText("publish_name_opening")
+        case SdkSidecarPublishNameStateOpening:
+            return name.own.map(opening) ?? sidecarText("publish_name_opening")
         case SdkSidecarPublishNameStateOpen: return name.until.map { sidecarText("bot_thr_until", until($0)) }
         case SdkSidecarPublishNameStateEnded: return ended(name.endedId)
+        default: return nil
+        }
+    }
+
+    /// What an address on an own domain waits for.
+    private static func opening(_ own: PublicNamesScreen.Own) -> String {
+        switch own.stateId {
+        case SdkSidecarPublishNameOwnRecords:
+            return sidecarText(needsCaaFirst(own) ? "publish_name_own_records_first" : "publish_name_own_records")
+        case SdkSidecarPublishNameOwnUnallowed: return sidecarText("publish_name_own_unallowed")
+        case SdkSidecarPublishNameOwnChecking: return sidecarText("publish_name_own_checking")
+        case SdkSidecarPublishNameOwnRefused: return sidecarText("publish_name_own_refused")
+        // its certificate is on the way, or a state of a newer sdk
+        default: return sidecarText("publish_name_opening")
+        }
+    }
+
+    /// This way the address is added only once a CAA record was seen.
+    private static func needsCaaFirst(_ own: PublicNamesScreen.Own) -> Bool {
+        let caa = [SdkSidecarPublishNameRecordCaa, SdkSidecarPublishNameRecordCaaDomain]
+        return own.wayId == SdkSidecarPublishNameWayAddress
+            && !own.records.contains { caa.contains($0.useId) && $0.isFound }
+    }
+
+    /// Why an address on an own domain waits longer than its state says.
+    static func problem(_ own: PublicNamesScreen.Own) -> String? {
+        switch own.problemId {
+        case SdkSidecarPublishNameOwnProblemTerms: return sidecarText("publish_name_own_problem_terms")
+        case SdkSidecarPublishNameOwnProblemAccount: return sidecarText("publish_name_own_problem_account")
+        case SdkSidecarPublishNameOwnProblemAdmin: return sidecarText("publish_name_own_problem_admin")
+        case SdkSidecarPublishNameOwnProblemCaa: return sidecarText("publish_name_own_problem_caa")
+        default: return nil
+        }
+    }
+
+    /// What adding the address allows besides, over the button that adds it. Whoever
+    /// presses may not be the one who chose this way.
+    static func allowing(_ name: PublicNamesScreen.Name) -> String? {
+        guard let own = name.own, own.canAllow, own.wayId == SdkSidecarPublishNameWayAlias else { return nil }
+        return sidecarText("publish_name_way_alias_note", sidecarAddress(name.host))
+    }
+
+    /// Only somebody else can add it, nil where the person can.
+    static func needsRole(_ own: PublicNamesScreen.Own) -> String? {
+        own.stateId == SdkSidecarPublishNameOwnUnallowed && !own.canAllow ? sidecarText("publish_name_error_role") : nil
+    }
+
+    /// The records are what the person has to do now, so they aren't folded away.
+    static func showsRecords(_ own: PublicNamesScreen.Own) -> Bool {
+        [SdkSidecarPublishNameOwnRecords, SdkSidecarPublishNameOwnChecking, SdkSidecarPublishNameOwnRefused]
+            .contains(own.stateId) || own.problemId == SdkSidecarPublishNameOwnProblemCaa
+    }
+
+    /// Why one is needed, beside what leads visitors to the page.
+    static func use(_ record: PublicNamesScreen.Record) -> String? {
+        switch record.useId {
+        case SdkSidecarPublishNameRecordCaa: return sidecarText("publish_name_own_record_caa")
+        case SdkSidecarPublishNameRecordCaaDomain: return sidecarText("publish_name_own_record_caa_domain")
         default: return nil
         }
     }
@@ -64,7 +123,7 @@ enum PublicNamesWords {
     /// What stopping it, taking it off the list or its new link came to, where
     /// that isn't known.
     static func unsettled(_ name: PublicNamesScreen.Name) -> String? {
-        name.isWorking ? nil : error(name.errorId)
+        name.isWorking ? nil : error(name.errorId, until: name.errorUntil)
     }
 
     /// Whether its address lets in whoever has it, and so is a secret. So is
@@ -110,7 +169,8 @@ enum PublicNamesWords {
         id == SdkSidecarPublishNameErrorInvalid ? sidecarText("publish_name_error_port_number") : error(id)
     }
 
-    static func error(_ id: String) -> String? {
+    /// `until` is when an address can be added again, where the id says one.
+    static func error(_ id: String, until: Date? = nil) -> String? {
         switch id {
         case "": return nil
         case SdkSidecarPublishNameErrorInvalid: return sidecarText("publish_name_error_invalid")
@@ -120,8 +180,66 @@ enum PublicNamesWords {
         case SdkSidecarPublishNameErrorRules: return sidecarText("publish_name_error_rules")
         case SdkSidecarPublishNameErrorLimit: return sidecarText("publish_name_error_limit")
         case SdkSidecarPublishNameErrorNotReached: return sidecarText("publish_name_error_not_reached")
+        case SdkSidecarPublishNameErrorOwnTaken: return sidecarText("publish_name_error_own_taken")
+        case SdkSidecarPublishNameErrorOwnNone: return sidecarText("publish_name_error_own_none")
+        case SdkSidecarPublishNameErrorRole: return sidecarText("publish_name_error_role")
+        case SdkSidecarPublishNameErrorSignIn: return sidecarText("publish_name_error_sign_in")
+        case SdkSidecarPublishNameErrorEntries: return sidecarText("publish_name_error_entries")
+        case SdkSidecarPublishNameErrorFirstDays:
+            guard let until else { return sidecarText("publish_name_error_failed") }
+            return sidecarText("publish_name_error_first_days", Self.until(until))
+        case SdkSidecarPublishNameErrorRestricted: return sidecarText("publish_name_error_restricted")
+        case SdkSidecarPublishNameErrorMapped: return sidecarText("publish_name_error_mapped")
+        case SdkSidecarPublishNameErrorRefused: return sidecarText("publish_name_error_address_refused")
         default: return sidecarText("publish_name_error_failed")
         }
+    }
+
+    /// What the person does after Publish, and how long the name is there.
+    static func next(_ form: PublicNamesScreen.Form) -> String {
+        sidecarText(form.domain.isEmpty ? "publish_name_next" : "publish_name_own_next")
+    }
+
+    /// The network has no domain yet, and the person can add one.
+    static func addsDomain(_ form: PublicNamesScreen.Form) -> Bool {
+        form.domains.isEmpty && form.domainsReasonId == SdkSidecarPublishNameDomainsNone
+    }
+
+    /// Why no domain can be chosen, nil where nothing is to say.
+    static func noDomains(_ form: PublicNamesScreen.Form) -> String? {
+        switch form.domainsReasonId {
+        case SdkSidecarPublishNameDomainsRole: return sidecarText("publish_name_domain_role")
+        case SdkSidecarPublishNameDomainsUnread: return sidecarText("publish_name_domain_unread")
+        default: return nil
+        }
+    }
+
+    static func way(_ id: String) -> String {
+        switch id {
+        case SdkSidecarPublishNameWayAddress: return sidecarText("publish_name_way_address")
+        case SdkSidecarPublishNameWayAlias: return sidecarText("publish_name_way_alias")
+        default: return id
+        }
+    }
+
+    /// Who can get certificates with the way that is chosen, nil until the whole name
+    /// is known, without which nothing can be published.
+    static func wayNote(_ form: PublicNamesScreen.Form) -> (text: String, tone: KitTone?)? {
+        guard !form.domain.isEmpty, !form.host.isEmpty else { return nil }
+        let host = sidecarAddress(form.host)
+        switch form.wayId {
+        case SdkSidecarPublishNameWayAddress: return (sidecarText("publish_name_way_address_note", host), nil)
+        case SdkSidecarPublishNameWayAlias: return (sidecarText("publish_name_way_alias_note", host), .caution)
+        default: return nil
+        }
+    }
+
+    /// The terms that Publish agrees to: a page for the browser, and whose and which
+    /// they are. Nil for an address that a browser isn't sent to.
+    static func terms(_ form: PublicNamesScreen.Form) -> (url: URL, label: String)? {
+        guard let url = URL(string: form.termsUrl), url.scheme == "https", url.user == nil,
+              let host = url.host, !host.isEmpty else { return nil }
+        return (url, KitRules.facts([sidecarAddress(host), form.termsVersion]) ?? host)
     }
 
     /// What became of Publish, nil while nothing did.
@@ -138,6 +256,7 @@ enum PublicNamesWords {
         AnyHashable([
             form.digest, form.portText, form.service, form.host, form.audienceId, "\(form.durationMillis)",
             "\(form.isForStrangers)", form.showsNetwork ? form.networkHost : "",
+            form.domain, form.wayId, form.alsoHost, form.termsUrl, form.termsVersion,
         ])
     }
 }

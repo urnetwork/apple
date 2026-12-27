@@ -122,5 +122,10 @@ struct TeamPagesTests {
         #expect(TeamRefusal(id: SdkSidecarUnlockTooMany, message: "")?.words == sidecarText("unlock_too_many"))
         #expect(TeamRefusal(id: SdkSidecarUnlockNoDisplay, message: "")?.words == sidecarText("unlock_no_display"))
         #expect(TeamRefusal(id: "a newer one", message: "")?.words == sidecarText("storage_act_refused"))
+        // a key that lets devices in asks for the approval key first
+        let unlocked = TeamRefusal(
+            id: SdkSidecarTeamErrorPresence, message: "the core's", presenceId: SdkSidecarPresenceKeyRefused
+        )
+        #expect(unlocked?.words == sidecarText("approval_key_refused"))
     }
 }

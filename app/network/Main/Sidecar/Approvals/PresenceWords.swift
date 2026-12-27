@@ -25,6 +25,7 @@ enum PresenceWords {
         case SdkSidecarPresenceActRevokeDevice: return sidecarText("approval_key_reason_revoke")
         case SdkSidecarPresenceActPairDevice: return sidecarText("storage_pair_start")
         case SdkSidecarPresenceActUnpairDevice: return sidecarText("storage_pair_unpair")
+        case SdkSidecarPresenceActAuthKey: return sidecarText("team_key_lets_in")
         case SdkSidecarPresenceActAddKey: return sidecarText("private_add_key")
         case SdkSidecarPresenceActRemoveKey: return sidecarText("approval_key_remove")
         default: return sidecarText("approval_key_reason_change")

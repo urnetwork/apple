@@ -258,7 +258,7 @@ private extension TeamAddScreen.Form {
         sendReasonId = form.sendReasonId
         secret = TeamSecret(form.secret)
         clientId = form.clientId
-        refusal = TeamRefusal(id: form.errorId, message: form.errorMessage)
+        refusal = TeamRefusal(id: form.errorId, message: form.errorMessage, presenceId: form.presenceId)
     }
 }
 

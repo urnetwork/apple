@@ -35,6 +35,7 @@ final class SetUpController: SidecarScreenController {
             stateId: snapshot.stateId,
             codeId: snapshot.codeId,
             errorId: snapshot.errorId,
+            limit: LimitWords.text(snapshot.limit),
             isOffline: snapshot.offline,
             // none where they went since the snapshot
             words: snapshot.hasWords ? setUp.words().map(sidecarStrings).flatMap(SetUpWords.init) : nil,

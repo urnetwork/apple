@@ -69,6 +69,8 @@ struct SetUpScreen {
     var codeId = ""
     /// a SetUpName error, "" for none
     var errorId = ""
+    /// the limit of the network that stopped it, in words, nil for none
+    var limit: String?
     var isOffline = false
     /// while the page shows them
     var words: SetUpWords?
@@ -160,6 +162,7 @@ extension SetUpScreen {
 
     /// Why the last press changed nothing, nil for nothing to say.
     var error: String? {
+        if let limit { return limit }
         switch errorId {
         case "":
             return nil

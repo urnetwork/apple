@@ -22,7 +22,6 @@ enum BotRunRefusalWords {
         case SdkSidecarProgramRunRefusedModel: return sidecarText("programs_run_refused_model", agent, model)
         case SdkSidecarProgramRunRefusedDisclosure: return sidecarText("programs_run_refused_disclosure")
         case SdkSidecarProgramRunRefusedTools: return sidecarText("programs_run_refused_tools", agent, model)
-        case SdkSidecarProgramRunRefusedBudget: return sidecarText("programs_run_refused_budget", agent)
         case SdkSidecarProgramRunRefusedImport: return sidecarText("programs_run_refused_import")
         case SdkSidecarProgramRunRefusedDue: return sidecarText("programs_run_refused_due")
         case SdkSidecarProgramRunRefusedPlace: return sidecarText("programs_run_refused_place", place)
@@ -43,7 +42,6 @@ enum BotRunRefusalWords {
         /// the program's models, or the person's own rules for models
         case model
         case models
-        case budget
         case enclave
         case skillImport
 
@@ -53,7 +51,6 @@ enum BotRunRefusalWords {
             switch wayId {
             case SdkSidecarProgramRunWayModel: self = .model
             case SdkSidecarProgramRunWayModels: self = .models
-            case SdkSidecarProgramRunWayBudget: self = .budget
             case SdkSidecarProgramRunWayEnclave: self = .enclave
             case SdkSidecarProgramRunWayImport: self = .skillImport
             default: return nil
@@ -64,7 +61,6 @@ enum BotRunRefusalWords {
             switch self {
             case .model: return sidecarText("programs_run_way_model")
             case .models: return sidecarText("programs_run_way_models")
-            case .budget: return sidecarText("programs_run_way_budget")
             case .enclave: return sidecarText("programs_run_way_enclave")
             case .skillImport: return sidecarText("programs_run_way_import")
             }

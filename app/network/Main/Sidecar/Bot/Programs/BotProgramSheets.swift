@@ -52,7 +52,6 @@ struct BotProgramSheets: ViewModifier {
             return
         case .model: route = .programPage(.model(programId: programId))
         case .models: route = .account(.models(.models))
-        case .budget: route = .account(.approvals(.lasting))
         case .skillImport: route = .programPage(.skillImport(importName))
         }
         controller?.closeSheet()

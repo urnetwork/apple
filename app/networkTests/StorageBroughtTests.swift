@@ -182,6 +182,18 @@ struct StorageBroughtTests {
         #expect(StorageCopiesWords.row(copy(SdkSidecarStorageCopyAhead)) == sidecarText("storage_copy_ahead"))
     }
 
+    /// Its changes may be nowhere else: the question says so, and asking alone
+    /// deletes nothing.
+    @Test func deletingACopyAsksFirstAndSaysWhatIsLost() {
+        var deletions = 0
+        let question = StorageCopiesWords.deletion(of: copy(SdkSidecarStorageCopyAhead)) { deletions += 1 }
+        #expect(question.title.contains("desk"))
+        #expect(question.message == sidecarText("storage_copy_delete_body"))
+        #expect(question.action.isDanger && deletions == 0)
+        question.action.run()
+        #expect(deletions == 1)
+    }
+
     /// The question names both devices and the last moment that isn't lost, with
     /// its time on another day too.
     @Test func takingOverSaysWhatIsLost() {

@@ -144,6 +144,9 @@ final class StorageCopiesController: SidecarScreenController {
     func keep(on row: StorageCopiesScreen.Row) { copies.add(row.id) }
     /// Once the person said yes to it: the device deletes its copy.
     func remove(_ row: StorageCopiesScreen.Row) { copies.remove(row.id) }
+    /// Once the person said yes to it: this device deletes its copy with the
+    /// changes that the network's storage doesn't have.
+    func delete(_ row: StorageCopiesScreen.Row) { copies.delete(row.id) }
     /// The question first: nothing is done by this.
     func askTakeOver(_ row: StorageCopiesScreen.Row) { copies.askTakeOver(row.id) }
     func cancelTakeOver() { copies.cancelTakeOver() }

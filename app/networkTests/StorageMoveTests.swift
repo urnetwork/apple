@@ -28,7 +28,7 @@ struct StorageMoveTests {
             waitsForCount: facts.waitsForCount, phaseId: facts.phaseId, trashNames: facts.trashNames,
             reconnectNames: facts.reconnectNames, keptByteCount: facts.keptByteCount,
             includedByteCount: facts.includedByteCount, monthNanoUsd: facts.monthNanoUsd,
-            needNanoUsd: 2_500_000_001, supportId: facts.supportId, hasLostChanges: facts.hasLostChanges,
+            needNanoUsd: 2_510_000_000, supportId: facts.supportId, hasLostChanges: facts.hasLostChanges,
             graceEndsAt: nil,
             canStart: facts.canStart, canPause: false, canResume: false, notHereId: facts.notHereId,
             reasonId: facts.reasonId, errorId: facts.errorId, errorText: facts.errorText
@@ -275,9 +275,8 @@ struct StorageMoveTests {
         #expect(StorageMoveWords.activity(move()) == nil)
         // what is left to send
         #expect(words[1].contains(sidecarSize(3_000_000)))
-        // up to the cent: with less it would go on waiting
+        // what is missing, as the sdk rounded it
         #expect(words[4].contains("2.51"))
-        #expect(StorageMoveWords.missing(nanoUsd: 2_500_000_000) == StorageMoveWords.missing(nanoUsd: 2_490_000_001))
         // the sessions beside the first are counted
         let sessions = StorageMoveWords.activity(move {
             $0.waitsForId = SdkSidecarStorageMoveWaitsForSession

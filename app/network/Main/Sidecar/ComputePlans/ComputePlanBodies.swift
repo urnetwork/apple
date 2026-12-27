@@ -457,22 +457,3 @@ struct ComputeStorageCost: View {
         }
     }
 }
-
-#if DIRECT_DOWNLOAD
-/// Pay as you go reached its limit, which is raised on the web.
-struct ComputeRaiseCap: View {
-    @Environment(\.openURL) private var openURL
-
-    var body: some View {
-        KitSection {
-            KitGroup {
-                KitRow(title: sidecarText("compute_tier_raise"), end: .go(), isWhole: true) {
-                    if let page = URL(string: "https://ur.io/app/account/compute") {
-                        openURL(page)
-                    }
-                }
-            }
-        }
-    }
-}
-#endif

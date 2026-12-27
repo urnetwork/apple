@@ -126,7 +126,7 @@ enum StorageMoveWords {
                 ? sidecarText("storage_move_wait_room_there", doneBy(move)) : sidecarText("storage_move_wait_room")
         case SdkSidecarStorageMoveWaitsForServer: return sidecarText("storage_move_wait_server")
         case SdkSidecarStorageMoveWaitsForCredit:
-            return sidecarText("storage_move_wait_credit", missing(nanoUsd: move.needNanoUsd))
+            return sidecarText("storage_move_wait_credit", KitMoney.text(nanoUsd: move.needNanoUsd, form: .balance))
         case SdkSidecarStorageMoveWaitsForPayment: return sidecarText("storage_move_wait_payment")
         case SdkSidecarStorageMoveWaitsForApproval: return sidecarText("storage_move_wait_approval")
         case SdkSidecarStorageMoveWaitsForSession:
@@ -136,12 +136,6 @@ enum StorageMoveWords {
                 : sidecarText("storage_move_wait_session", name)
         default: return nil
         }
-    }
-
-    /// Up to the next cent: with less than this it would go on waiting.
-    static func missing(nanoUsd: Int64) -> String {
-        let cent: Int64 = 10_000_000
-        return KitMoney.text(nanoUsd: (nanoUsd + cent - 1) / cent * cent, form: .balance)
     }
 
     /// Why it stopped. The core's own words are English, so a move to our

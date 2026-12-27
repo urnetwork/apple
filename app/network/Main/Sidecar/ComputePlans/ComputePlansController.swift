@@ -401,13 +401,6 @@ final class ComputePlansController: SidecarScreenController {
         plans.getSnapshotSince(held?.version ?? 0).map(ComputePlansScreen.init)
     }
 
-    // MARK: what the app knows
-
-    func setGuest(_ guestId: String) { plans.setGuest(guestId) }
-    func setProStore(_ store: String) { plans.setProStore(store) }
-    /// When UR Pro renews in a store, 0 where it doesn't.
-    func setProRenewal(_ store: String, millis: Int64) { plans.setProRenewal(store, renewMillis: millis) }
-
     // MARK: what the person does. Each returns at once
 
     /// Opens a sheet, or with "" the one that `actionId` needs.

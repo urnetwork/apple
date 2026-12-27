@@ -49,11 +49,8 @@ final class ComputePlans: ObservableObject {
     private var following: AnyCancellable?
 
     private var person = ""
-    /// the controller that was told what the app knows
+    /// the controller that was given what waited for one
     private weak var told: ComputePlansController?
-    private var guestId = SdkSidecarComputeGuestUnknown
-    private var proStore = ""
-    private var proRenewals: [String: Int64] = [:]
     /// one that ended while no controller was open: a mail app with the code
     /// closes the sidecar
     private var endedSignIn: ComputeSignInStep?
@@ -93,9 +90,6 @@ final class ComputePlans: ObservableObject {
             signIn = nil
             endedSignIn = nil
             asked = ComputeAsked()
-            guestId = SdkSidecarComputeGuestUnknown
-            proStore = ""
-            proRenewals = [:]
         }
         let ready = person.isEmpty ? nil : source.map { Source(account: $0, person: person, isBeta: isBeta) }
         holder.follow(ready, id: id.map { AnyHashable([$0, AnyHashable(person), AnyHashable(isBeta)]) }, isShown: isActive)
@@ -109,29 +103,6 @@ final class ComputePlans: ObservableObject {
         }
         return GuestAccount.isGuest(guestModeClaim: claim, serverGuest: balance.isGuest)
             ? SdkSidecarComputeGuestYes : SdkSidecarComputeGuestNo
-    }
-
-    func setGuest(_ next: String) {
-        guard next != guestId else { return }
-        guestId = next
-        controller?.setGuest(next)
-    }
-
-    /// The store that renews UR Pro, "" for none.
-    func setProStore(_ store: String) {
-        guard store != proStore else { return }
-        proStore = store
-        controller?.setProStore(store)
-    }
-
-    /// When UR Pro renews, by its store. A store that isn't here doesn't renew
-    /// it.
-    func setProRenewals(_ renewals: [String: Int64]) {
-        guard renewals != proRenewals else { return }
-        let ended = proRenewals.keys.filter { renewals[$0] == nil }
-        proRenewals = renewals
-        ended.forEach { controller?.setProRenewal($0, millis: 0) }
-        renewals.forEach { controller?.setProRenewal($0.key, millis: $0.value) }
     }
 
     // MARK: what a page asks
@@ -214,9 +185,6 @@ final class ComputePlans: ObservableObject {
     }
 
     private func begin(_ controller: ComputePlansController) {
-        controller.setGuest(guestId)
-        controller.setProStore(proStore)
-        proRenewals.forEach { controller.setProRenewal($0.key, millis: $0.value) }
         if let endedSignIn {
             self.endedSignIn = nil
             controller.done(0, kindId: endedSignIn.kindId, outcomeId: endedSignIn.outcomeId)
@@ -359,9 +327,6 @@ private struct ComputePlansHost: ViewModifier {
             .modifier(ComputePlansPresenting(plans: plans, urApiService: urApiService))
             .onAppear { follow(followed) }
             .onChange(of: followed) { follow($0) }
-            .onChange(of: guestId) { plans.setGuest($0) }
-            .onChange(of: balance.currentSubscriptionStoreClass) { plans.setProStore($0) }
-            .task(id: "\(person) \(balance.currentSubscriptionStoreClass)") { await readRenewals() }
             .onChange(of: plans.screen?.purchase.stateId == SdkSidecarComputePurchaseDone) { isDone in
                 if isDone {
                     // the rest of the app learns of the plan
@@ -385,33 +350,11 @@ private struct ComputePlansHost: ViewModifier {
         )
     }
 
-    private var guestId: String {
-        ComputePlans.guestId(claim: deviceManager.parsedJwt?.guestMode, balance: balance)
-    }
-
     private func follow(_ followed: Followed) {
         plans.follow(
             host.accountSource?.source, id: followed.sourceId, person: followed.person, isBeta: followed.isBeta,
             isActive: followed.isActive,
             app: .init(openURL: openURL, balance: balance, connect: connect)
         )
-        plans.setGuest(guestId)
-        plans.setProStore(balance.currentSubscriptionStoreClass)
-    }
-
-    private func readRenewals() async {
-        guard !person.isEmpty, !balance.currentSubscriptionStoreClass.isEmpty else {
-            plans.setProRenewals([:])
-            return
-        }
-        // a read that failed says nothing
-        guard let windows = await ProWindowReading.read(api: api), !Task.isCancelled else { return }
-        var renewals: [String: Int64] = [:]
-        for window in windows where window.renews {
-            if let end = window.end {
-                renewals[window.storeClass] = Int64(end.timeIntervalSince1970 * 1000)
-            }
-        }
-        plans.setProRenewals(renewals)
     }
 }

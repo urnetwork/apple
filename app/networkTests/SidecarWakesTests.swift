@@ -217,9 +217,9 @@ struct SidecarWakesTests {
         stop()
         #expect(app.core.stopCount == 1)
 
-        #expect(SidecarAppConnection.wakeBudgetMillis(remaining: .greatestFiniteMagnitude) == 25_000)
-        #expect(SidecarAppConnection.wakeBudgetMillis(remaining: 12) == 10_000)
-        #expect(SidecarAppConnection.wakeBudgetMillis(remaining: 1) == 0)
+        #expect(SidecarAppConnection.budgetMillis(SdkSidecarAppWindowWake, remaining: .greatestFiniteMagnitude) == 25_000)
+        #expect(SidecarAppConnection.budgetMillis(SdkSidecarAppWindowWake, remaining: 12) == 10_000)
+        #expect(SidecarAppConnection.budgetMillis(SdkSidecarAppWindowWake, remaining: 1) == 0)
     }
 
     // MARK: the words

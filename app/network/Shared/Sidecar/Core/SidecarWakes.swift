@@ -303,9 +303,7 @@ final class SidecarWakeTime {
 /// is on and isn't opened.
 struct SidecarLookTime {
     private static let key = "sidecar_look_time"
-    /// iOS runs the refresh task when it likes, so twice for each day that a
-    /// look is due in
-    static let interval: TimeInterval = 12 * 60 * 60
+    static var interval: TimeInterval { TimeInterval(SdkSidecarAppLookIphoneMillis) / 1000 }
 
     var defaults = UserDefaults.standard
 

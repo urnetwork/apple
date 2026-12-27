@@ -11,15 +11,16 @@
 import Foundation
 import ImageIO
 import UniformTypeIdentifiers
+import URnetworkSdk
 
-/// How a picture is made before it goes to support. The sdk checks every file
-/// against its own bounds (DESIGN-COMPUTE 28.7, 28.14); these keep it small.
+/// How a picture is made before it goes to support, within the sdk's bounds
+/// (DESIGN-COMPUTE 28.7, 28.14).
 struct SupportPictureSettings {
     /// one picture's bytes as sent
-    var maxByteCount = 2 * 1024 * 1024
+    var maxByteCount = Int(SdkSidecarSupportPictureMaxByteCount)
     /// its longest side as sent, in pixels: a tall phone screen's own, so its
     /// text stays readable
-    var maxEdge = 3_200
+    var maxEdge = Int(SdkSidecarSupportPictureMaxEdgePixelCount)
     /// the qualities tried in order where the PNG is past `maxByteCount`
     var jpegQualities = [0.92, 0.80, 0.65]
     /// a thumbnail's longest side, in pixels

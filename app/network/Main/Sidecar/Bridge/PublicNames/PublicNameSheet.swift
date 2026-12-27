@@ -88,7 +88,7 @@ struct PublicNameSheet: View {
                 KitChoice(
                     label: sidecarText("go_app_publish_long"),
                     options: form.durationsMillis.map {
-                        KitOption(id: $0, label: BotWorkWords.duration(seconds: $0 / 1000), isEnabled: isIdle)
+                        KitOption(id: $0, label: PublicNamesWords.duration($0), isEnabled: isIdle)
                     },
                     selected: form.durationMillis
                 ) { controller?.set(audienceId: form.audienceId, durationMillis: $0) }

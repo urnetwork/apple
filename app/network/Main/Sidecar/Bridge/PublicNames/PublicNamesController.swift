@@ -30,7 +30,9 @@ struct PublicNamesScreen: SidecarScreenValue {
         let service: String
         /// an SdkSidecarBridgeAudience*
         let audienceId: String
+        /// nil for not known, and for one that has no end of its own (`isUntilEnded`)
         let until: Date?
+        var isUntilEnded = false
         /// an SdkSidecarPublishNameState*
         let stateId: String
         /// an SdkSidecarPublishNameEnded*, "" while it hasn't ended
@@ -184,7 +186,8 @@ final class PublicNamesController: SidecarScreenController {
             .init(
                 id: $0.key, host: $0.host, url: TeamSecret($0.url), isUrlSecret: $0.urlSecret,
                 canNewLink: $0.canNewLink, port: $0.port, service: $0.service,
-                audienceId: $0.audienceId, until: sidecarDate(millis: $0.untilMillis), stateId: $0.stateId,
+                audienceId: $0.audienceId, until: sidecarDate(millis: $0.untilMillis),
+                isUntilEnded: $0.untilEnded, stateId: $0.stateId,
                 endedId: $0.endedId, limit: $0.limit.map(LimitLine.init), approvalId: $0.approvalId,
                 canStop: $0.canStop, canAgain: $0.canAgain, canForget: $0.canForget, isWorking: $0.working, errorId: $0.errorId,
                 errorUntil: sidecarDate(millis: $0.untilErrorMillis), own: $0.own ? PublicNamesScreen.Own($0) : nil

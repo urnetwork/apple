@@ -36,7 +36,9 @@ enum PublicNamesWords {
         case SdkSidecarPublishNameStateAsking: return sidecarText("publish_name_asking")
         case SdkSidecarPublishNameStateOpening:
             return name.own.map(opening) ?? sidecarText("publish_name_opening")
-        case SdkSidecarPublishNameStateOpen: return name.until.map { sidecarText("bot_thr_until", until($0)) }
+        case SdkSidecarPublishNameStateOpen:
+            return name.isUntilEnded
+                ? sidecarText("publish_name_open_until_ended") : name.until.map { sidecarText("bot_thr_until", until($0)) }
         case SdkSidecarPublishNameStateEnded: return name.limit?.text ?? ended(name.endedId)
         default: return nil
         }
@@ -212,6 +214,12 @@ enum PublicNamesWords {
         case SdkSidecarPublishNameDomainsUnread: return sidecarText("publish_name_domain_unread")
         default: return nil
         }
+    }
+
+    /// How long a name stays. The one without an end is no number of days.
+    static func duration(_ millis: Int64) -> String {
+        millis == SdkSidecarPublishNameUntilEndedMillis
+            ? sidecarText("publish_name_until_ended") : BotWorkWords.duration(seconds: millis / 1000)
     }
 
     static func way(_ id: String) -> String {

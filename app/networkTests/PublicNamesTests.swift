@@ -131,6 +131,16 @@ struct PublicNamesTests {
         #expect(PublicNamesWords.state(limited) == "plain")
     }
 
+    /// One without an end says so, which a time that isn't known doesn't.
+    @Test func aNameThatStaysUntilItIsEndedSaysSo() {
+        var staying = name(SdkSidecarPublishNameStateOpen)
+        staying.isUntilEnded = true
+        #expect(PublicNamesWords.state(staying) == sidecarText("publish_name_open_until_ended"))
+        #expect(PublicNamesWords.state(name(SdkSidecarPublishNameStateOpen)) != PublicNamesWords.state(staying))
+        #expect(PublicNamesWords.duration(SdkSidecarPublishNameUntilEndedMillis) == sidecarText("publish_name_until_ended"))
+        #expect(PublicNamesWords.duration(86_400_000) == BotWorkWords.duration(seconds: 86_400))
+    }
+
     @Test func eachEndSaysWhy() {
         let ids = [
             SdkSidecarPublishNameEndedRestarted, SdkSidecarPublishNameEndedTime, SdkSidecarPublishNameEndedStopped,

@@ -150,7 +150,7 @@ struct SettingsView: View {
                     }
                 }
                 // a copy to keep. Deleting doesn't wait for it
-                if !viewModel.deleteAccountWarning.storageLines.isEmpty {
+                if viewModel.deleteAccountWarning.offersTakeout {
                     Button {
                         navigate(.sidecar(.storage(.takeout)))
                     } label: {
@@ -316,7 +316,7 @@ struct SettingsView: View {
                     }
                 }
                 // a copy to keep. Deleting doesn't wait for it
-                if !viewModel.deleteAccountWarning.storageLines.isEmpty {
+                if viewModel.deleteAccountWarning.offersTakeout {
                     Button {
                         navigate(.sidecar(.storage(.takeout)))
                     } label: {

@@ -28,6 +28,17 @@ struct TakeoutScreen: SidecarScreenValue {
         var count: Int64 = 0
     }
 
+    /// What belongs in the copy and can't be read.
+    struct Missing: Equatable {
+        /// as a part's id
+        let partId: String
+        /// as the person knows it, "" for the whole part
+        var name = ""
+        /// about how much of it, 0 for not known
+        var count: Int64 = 0
+        var byteCount: Int64 = 0
+    }
+
     struct Done: Equatable {
         var placeName = ""
         /// the whole path of the copy's folder on a Mac, "" on a phone
@@ -55,6 +66,11 @@ struct TakeoutScreen: SidecarScreenValue {
     var offersLogins = false
     var hasLogins = false
     var left: [Left] = []
+    /// what a copy made now goes without, or what the one that is done went
+    /// without: the first ones, whole parts before the rest
+    var missing: [Missing] = []
+    /// of all of it
+    var missingCount: Int64 = 0
     var asksDeviceUnlock = false
     /// what the person types on a computer that can't ask for its unlock, ""
     /// for nothing
@@ -113,6 +129,9 @@ extension TakeoutScreen {
     /// The folder is picked and only the word was missing, which a computer says
     /// once it was asked to begin: the folder isn't asked for again.
     var goesOnWithWord: Bool { !askedWord.isEmpty && !place.isEmpty && canBegin }
+
+    /// A copy can end and not be whole. Then nothing says that it is ready.
+    var isWhole: Bool { missingCount <= 0 && missing.isEmpty }
 
     /// How much of it is copied, nil while the whole isn't known.
     var share: Double? {
@@ -292,6 +311,10 @@ private extension TakeoutScreen {
         offersLogins = snapshot.canLogins
         hasLogins = snapshot.logins
         left = sidecarValues(snapshot.left?.len(), { snapshot.left?.get($0) }) { Left(id: $0.leftId, count: $0.count) }
+        missing = sidecarValues(snapshot.missing?.len(), { snapshot.missing?.get($0) }) {
+            Missing(partId: $0.partId, name: $0.name, count: $0.count, byteCount: $0.byteCount)
+        }
+        missingCount = snapshot.missingCount
         asksDeviceUnlock = snapshot.asksDeviceUnlock
         askedWord = snapshot.asksWord
         partByteCount = snapshot.partByteCount

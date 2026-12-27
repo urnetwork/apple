@@ -83,6 +83,27 @@ struct TakeoutTests {
         #expect(TakeoutWords.error("no_room") == sidecarText("takeout_error_no_room"))
     }
 
+    /// Whoever deletes their account after it must not take it for whole.
+    @Test func aCopyThatIsNotWholeNeverSaysThatItIsReady() {
+        var screen = TakeoutScreen()
+        screen.stateId = SdkSidecarTakeoutStateDone
+        screen.done = TakeoutScreen.Done()
+        #expect(TakeoutWords.done(screen) == sidecarText("takeout_done"))
+        #expect(TakeoutWords.more(screen) == nil)
+        screen.missingCount = 3
+        #expect(TakeoutWords.done(screen) == sidecarText("takeout_missing_done"))
+        #expect(TakeoutWords.row(screen) == sidecarText("takeout_missing_done"))
+        #expect(TakeoutWords.more(screen) == sidecarText("takeout_missing_more", Int64(3)))
+        // the lines name what they can, one that a newer sdk names too
+        screen.missing = [
+            .init(partId: "mail"), .init(partId: "a newer part", name: "Plans"), .init(partId: "a newer part"),
+        ]
+        #expect(screen.missing.map(TakeoutWords.missing) == [sidecarText("takeout_part_mail"), sidecarName("Plans"), nil])
+        #expect(TakeoutWords.more(screen) == sidecarText("takeout_missing_more", Int64(1)))
+        #expect(TakeoutWords.missing(.init(partId: "repositories", name: "site"))
+            == sidecarText("takeout_missing_named", sidecarText("takeout_part_repositories"), sidecarName("site")))
+    }
+
     @Test func anotherFolderIsOfferedWhereOnlyThatHelps() {
         var screen = TakeoutScreen()
         for (errorId, needsFolder) in [("folder_gone", true), ("folder_other", true), ("network", false), ("", false)] {

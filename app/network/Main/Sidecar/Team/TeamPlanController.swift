@@ -18,6 +18,7 @@ struct TeamPlanScreen: SidecarScreenValue {
         let id: String
         let isChosen: Bool
         /// how many seats the first price is for
+        /// 0 where a store bills the first seats, and only further ones are sold
         let firstSeats: Int64
         /// the store's own words, "" where no store sells it here
         let storePrice: String

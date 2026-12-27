@@ -260,6 +260,7 @@ enum TeamRulesWords {
     static let titles: [String: String] = [
         SdkSidecarTeamChangeRoles: "team_change_roles",
         SdkSidecarTeamChangeRoleRights: "team_change_role_rights",
+        SdkSidecarTeamChangeRoleFollow: "team_change_role_follow",
         SdkSidecarTeamChangeMemberAdmit: "team_change_member_admit",
         SdkSidecarTeamChangeMemberRemove: "team_remove",
         SdkSidecarTeamChangeDeviceAdmit: "team_change_device_admit",
@@ -282,7 +283,18 @@ enum TeamRulesWords {
             // of several people the page names each
             ?? (change.roles.count == 1 ? change.roles[0].person.map(subject) : nil)
             ?? (change.rights.count == 1 ? TeamWords.person(change.rights[0].email) : nil)
+            ?? follows(change)
         return KitRules.facts([whom, signatures(change)])
+    }
+
+    /// Which group a role follows from then on, or that it follows none. Nil for
+    /// every other change.
+    static func follows(_ change: TeamRulesScreen.Waiting) -> String? {
+        guard change.changeId == SdkSidecarTeamChangeRoleFollow else { return nil }
+        let role = change.roleName.isEmpty ? TeamWords.role(change.roleId) : sidecarName(change.roleName)
+        return change.isFollowing
+            ? sidecarText("team_change_role_follow_to", role, sidecarName(change.followGroup))
+            : sidecarText("team_change_role_follow_none", role)
     }
 
     static func signatures(_ change: TeamRulesScreen.Waiting) -> String {
@@ -308,11 +320,12 @@ enum TeamRulesWords {
                 value: KitRules.facts([Self.subject(subject), Self.facts(subject)]) ?? ""
             ))
         }
-        if !change.roleId.isEmpty {
-            facts.append(KitFact(label: sidecarText("team_change_role"), value: TeamWords.role(change.roleId)))
-        }
-        if !change.roleName.isEmpty {
+        if let follows = follows(change) {
+            facts.append(KitFact(label: sidecarText("team_change_role"), value: follows))
+        } else if !change.roleName.isEmpty {
             facts.append(KitFact(label: sidecarText("team_change_role"), value: sidecarName(change.roleName)))
+        } else if !change.roleId.isEmpty {
+            facts.append(KitFact(label: sidecarText("team_change_role"), value: TeamWords.role(change.roleId)))
         }
         if !change.tags.isEmpty {
             facts.append(KitFact(

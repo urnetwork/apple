@@ -233,6 +233,10 @@ struct TeamRulesScreen: SidecarScreenValue {
         let rightsAfter: [String]
         let rights: [TeamOwnRoleScreen.Move]
         let roleName: String
+        /// of a role that follows a group: whether it does from then on, and
+        /// which, as the provider calls it
+        var isFollowing = false
+        var followGroup = ""
         /// how many admins a change takes, nil where that stays
         let needed: (before: Int64, after: Int64)?
         let signers: [Subject]
@@ -472,12 +476,7 @@ final class TeamRulesController: SidecarScreenController, TeamRulesDrafting {
             gains: effects(change.gains),
             loses: effects(change.loses),
             moreEffectCount: change.moreEffectCount,
-            warnings: sidecarValues(change.warnings?.len(), { change.warnings?.get($0) }) {
-                .init(
-                    id: $0.warningId, isHard: $0.hard, subjects: subjects($0.subjects),
-                    subjectCount: $0.subjectCount, parts: TeamRulePart.all($0.parts)
-                )
-            },
+            warnings: warnings(change.warnings),
             needsUnderstood: change.needsUnderstood,
             isUnderstood: change.understood,
             canConfirm: change.canConfirm,
@@ -494,6 +493,16 @@ final class TeamRulesController: SidecarScreenController, TeamRulesDrafting {
             },
             departed: change.departed.map(sidecarStrings) ?? []
         )
+    }
+
+    /// The sheet of a role that follows a group has the same.
+    static func warnings(_ list: SdkSidecarTeamRulesWarningList?) -> [TeamRulesScreen.Warning] {
+        sidecarValues(list?.len(), { list?.get($0) }) {
+            .init(
+                id: $0.warningId, isHard: $0.hard, subjects: subjects($0.subjects),
+                subjectCount: $0.subjectCount, parts: TeamRulePart.all($0.parts)
+            )
+        }
     }
 
     private static func effects(_ list: SdkSidecarTeamRulesEffectList?) -> [TeamRulesScreen.Effect] {
@@ -534,6 +543,8 @@ final class TeamRulesController: SidecarScreenController, TeamRulesDrafting {
             rightsAfter: change.rightsAfter.map(sidecarStrings) ?? [],
             rights: TeamOwnRoleController.moves(change.people),
             roleName: change.roleName,
+            isFollowing: change.follows,
+            followGroup: change.followGroup,
             needed: change.neededBefore == change.neededAfter ? nil : (change.neededBefore, change.neededAfter),
             signers: sidecarValues(change.signers?.len(), { change.signers?.get($0) }, subject),
             signedCount: change.signedCount,

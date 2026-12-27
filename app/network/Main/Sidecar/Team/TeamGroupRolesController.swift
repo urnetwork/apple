@@ -58,8 +58,19 @@ struct TeamGroupRolesScreen: SidecarScreenValue {
         let neededCount: Int64
         /// it is done, and waits for the other Owners and Admins
         let isWaiting: Bool
+        /// it is done, signed on this device, and whether it arrived isn't known
+        var isPending = false
+        /// what to think of twice, as on the rules' sheet, and the yes that the
+        /// hard ones take
+        var warnings: [TeamRulesScreen.Warning] = []
+        var needsUnderstood = false
+        var isUnderstood = false
         let canSend: Bool
-        let refusal: TeamRefusal?
+        var errorId = ""
+        /// the server's words
+        var errorMessage = ""
+        /// an SdkSidecarPresenceKey*, "" where it isn't known
+        var presenceId = ""
 
         var isSending: Bool { stateId == SdkSidecarTeamStepSending }
         var isDone: Bool { stateId == SdkSidecarTeamStepDone }
@@ -67,6 +78,7 @@ struct TeamGroupRolesScreen: SidecarScreenValue {
         /// what a yes agrees to: another of it takes the press anew
         var asked: [String] {
             [actId, group, role?.id ?? "", neededCount.description] + people.flatMap { [$0.id, $0.role?.id ?? ""] }
+                + warnings.map(TeamRulesReviewWords.warning)
         }
     }
 
@@ -125,7 +137,10 @@ final class TeamGroupRolesController: SidecarScreenController {
                     role: change.role.map { TeamRulesScreen.Choice($0) }, isManaging: change.manages,
                     lackCount: change.lackCount, besideCount: change.besideCount,
                     people: Self.people(change.people), neededCount: change.neededCount, isWaiting: change.waits,
-                    canSend: change.canSend, refusal: TeamRefusal(id: change.errorId, message: change.errorMessage)
+                    isPending: change.pending, warnings: TeamRulesController.warnings(change.warnings),
+                    needsUnderstood: change.needsUnderstood, isUnderstood: change.understood,
+                    canSend: change.canSend, errorId: change.errorId, errorMessage: change.errorMessage,
+                    presenceId: change.presenceId
                 )
             }
             return next.groups.apply(snapshot.list) { index in
@@ -157,6 +172,9 @@ final class TeamGroupRolesController: SidecarScreenController {
     func chooseAll() { groups.chooseAll(true) }
     func askGive() { groups.openGive() }
     func askTake(_ person: TeamGroupRolesScreen.Person) { groups.openTake(person.id) }
+    func understand(_ change: TeamGroupRolesScreen.Change, isUnderstood: Bool) {
+        groups.setChangeUnderstood(change.id, understood: isUnderstood)
+    }
     func confirm(_ change: TeamGroupRolesScreen.Change) { groups.confirmChange(change.id) }
     func close(_ change: TeamGroupRolesScreen.Change) { groups.closeChange(change.id) }
 }

@@ -21,7 +21,7 @@ struct TeamGroupRolesTests {
         .init(
             id: 1, actId: actId, stateId: SdkSidecarTeamStepConfirm, group: "Engineering", role: nil,
             isManaging: isManaging, lackCount: lackCount, besideCount: besideCount, people: people,
-            neededCount: neededCount, isWaiting: false, canSend: true, refusal: nil
+            neededCount: neededCount, isWaiting: false, canSend: true
         )
     }
 
@@ -30,6 +30,26 @@ struct TeamGroupRolesTests {
             SdkSidecarTeamGroupFollow, SdkSidecarTeamGroupUnfollow, SdkSidecarTeamGroupGive, SdkSidecarTeamGroupTake,
         ]
         #expect(Set(ids.map { TeamGroupRolesWords.title(change($0)) }).count == ids.count)
+    }
+
+    /// The core's own words for a refusal are for its log. The server's are told.
+    @Test func aRefusalSaysWhatHelps() {
+        var refused = change(SdkSidecarTeamGroupFollow)
+        #expect(TeamGroupRolesWords.refusal(refused) == nil)
+        refused.errorId = SdkSidecarTeamGroupErrorPolicy
+        #expect(TeamGroupRolesWords.refusal(refused) == sidecarText("team_groups_error_policy"))
+        refused.errorId = SdkSidecarTeamErrorPresence
+        #expect(TeamGroupRolesWords.refusal(refused) == sidecarText("approval_key_failed"))
+        refused.errorId = SdkSidecarTeamErrorRole
+        #expect(TeamGroupRolesWords.refusal(refused) == sidecarText("team_reason_role"))
+    }
+
+    /// Another warning is another question: a yes to the first doesn't count.
+    @Test func anotherWarningIsAnotherQuestion() {
+        let plain = change(SdkSidecarTeamGroupFollow)
+        var warned = plain
+        warned.warnings = [.init(id: SdkSidecarTeamRulesWarnYou, isHard: true, subjects: [], subjectCount: 0, parts: [])]
+        #expect(plain.asked != warned.asked)
     }
 
     /// What a yes brings with it is said, and only where it holds.

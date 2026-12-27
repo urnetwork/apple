@@ -108,9 +108,10 @@ struct TeamRulesReviewPage: View {
     @ViewBuilder
     private var about: some View {
         KitPageNote(change.changeId == SdkSidecarTeamRulesStart ? sidecarText("team_rules_start_about") : nil)
-        if !change.warnings.isEmpty || change.needsUnderstood {
-            warnings
-        }
+        TeamRulesWarnings(
+            warnings: change.warnings, needsUnderstood: change.needsUnderstood, isUnderstood: change.isUnderstood,
+            onUnderstand: isSaving ? nil : drafting.map { drafting in { drafting.understand(change, isUnderstood: $0) } }
+        )
         effects("team_rules_gains", change.gains)
         effects("team_rules_loses", change.loses)
         KitPageNote(
@@ -139,34 +140,6 @@ struct TeamRulesReviewPage: View {
         TeamRulesOthersChanges(change: change)
     }
 
-    /// The hard ones first, over the one switch that is for them.
-    private var warnings: some View {
-        Group {
-            let hard = change.warnings.filter(\.isHard)
-            KitSection {
-                KitGroup {
-                    ForEach(Array(hard.enumerated()), id: \.offset) { _, warning in
-                        KitRow(title: TeamRulesReviewWords.warning(warning), isWhole: true)
-                    }
-                    if change.needsUnderstood {
-                        KitRow(
-                            title: sidecarText("bot_run_understand"),
-                            end: .toggle(isOn: change.isUnderstood) {
-                                drafting?.understand(change, isUnderstood: $0)
-                            },
-                            isEnabled: !isSaving && drafting != nil,
-                            isWhole: true
-                        )
-                    }
-                }
-            }
-            let others = change.warnings.filter { !$0.isHard }
-            ForEach(Array(others.enumerated()), id: \.offset) { _, warning in
-                KitPageNote(TeamRulesReviewWords.warning(warning))
-            }
-        }
-    }
-
     @ViewBuilder
     private func effects(_ title: String, _ effects: [TeamRulesScreen.Effect]) -> some View {
         if !effects.isEmpty {
@@ -181,6 +154,40 @@ struct TeamRulesReviewPage: View {
                     }
                 }
             }
+        }
+    }
+}
+
+/// What to think of twice before a change of the Team's rules: the hard ones
+/// first, over the one switch that is for them.
+struct TeamRulesWarnings: View {
+    let warnings: [TeamRulesScreen.Warning]
+    let needsUnderstood: Bool
+    let isUnderstood: Bool
+    /// nil while it can't be answered
+    let onUnderstand: ((Bool) -> Void)?
+
+    var body: some View {
+        let hard = warnings.filter(\.isHard)
+        if !hard.isEmpty || needsUnderstood {
+            KitSection {
+                KitGroup {
+                    ForEach(Array(hard.enumerated()), id: \.offset) { _, warning in
+                        KitRow(title: TeamRulesReviewWords.warning(warning), isWhole: true)
+                    }
+                    if needsUnderstood {
+                        KitRow(
+                            title: sidecarText("bot_run_understand"),
+                            end: .toggle(isOn: isUnderstood) { onUnderstand?($0) },
+                            isEnabled: onUnderstand != nil,
+                            isWhole: true
+                        )
+                    }
+                }
+            }
+        }
+        ForEach(Array(warnings.filter { !$0.isHard }.enumerated()), id: \.offset) { _, warning in
+            KitPageNote(TeamRulesReviewWords.warning(warning))
         }
     }
 }

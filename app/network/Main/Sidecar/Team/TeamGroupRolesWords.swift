@@ -86,6 +86,17 @@ enum TeamGroupRolesWords {
         ].compactMap { $0 }
     }
 
+    /// Why it wasn't done, nil for nothing.
+    static func refusal(_ change: TeamGroupRolesScreen.Change) -> String? {
+        switch change.errorId {
+        case "": return nil
+        case SdkSidecarTeamGroupErrorPolicy: return sidecarText("team_groups_error_policy")
+        default:
+            return change.errorMessage.isEmpty
+                ? TeamSignatureWords.refusal(change.errorId, presenceId: change.presenceId) : change.errorMessage
+        }
+    }
+
     /// The button of the question.
     static func act(_ change: TeamGroupRolesScreen.Change) -> String {
         switch change.actId {

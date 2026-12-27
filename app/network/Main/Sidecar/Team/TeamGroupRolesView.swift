@@ -229,7 +229,7 @@ private struct TeamGroupChangeSheet: View {
     var body: some View {
         KitSheet(heading: TeamGroupRolesWords.title(change), request: AnyHashable(change.asked)) {
             if change.isDone {
-                KitSection { KitPlainText(text: sidecarText("team_groups_waits")) }
+                KitSection { KitPlainText(text: sidecarText(change.isPending ? "team_sign_pending" : "team_groups_waits")) }
             } else {
                 KitSection {
                     ForEach(TeamGroupRolesWords.effects(change), id: \.self) { KitPlainText(text: $0) }
@@ -249,7 +249,13 @@ private struct TeamGroupChangeSheet: View {
                     }
                     .privacySensitive()
                 }
-                KitOutcome(change.refusal?.words)
+                TeamRulesWarnings(
+                    warnings: change.warnings, needsUnderstood: change.needsUnderstood,
+                    isUnderstood: change.isUnderstood,
+                    onUnderstand: change.isSending
+                        ? nil : controller.map { controller in { controller.understand(change, isUnderstood: $0) } }
+                )
+                KitOutcome(TeamGroupRolesWords.refusal(change))
             }
         } foot: {
             if change.isDone || change.stateId == SdkSidecarTeamStepFailed {
@@ -275,10 +281,10 @@ private struct TeamGroupChangeSheet: View {
         .kitOnChange(of: change.stateId) { _ in closeWhereNothingIsToSay() }
     }
 
-    /// The page behind shows what was done. Only one that waits for others says
-    /// so first.
+    /// The page behind shows what was done. Only one that waits for others, or
+    /// that may not have arrived, says so first.
     private func closeWhereNothingIsToSay() {
-        if change.isDone, !change.isWaiting {
+        if change.isDone, !change.isWaiting, !change.isPending {
             controller?.close(change)
         }
     }

@@ -103,6 +103,7 @@ struct BotPagesTests {
     // MARK: a notice's title
 
     @Test func aNoticeIsTitledByWhatItIsAbout() {
+        #expect(DisclosureText.subject(ofId: "search:brave") == sidecarText("compute_service_web_search"))
         #expect(DisclosureText.subject(ofId: "search:parallel") == sidecarText("compute_service_web_search"))
         #expect(DisclosureText.subject(ofId: "support:urnetwork") == sidecarText("support_urnetwork"))
         // no name is made up

@@ -139,9 +139,18 @@ struct BotThreadTool {
         let results: [Found]
         let nanoUsd: Int64
         let disclosureId: String
-        /// who was asked and an SdkSidecarModelTier*, "" of an older core
+        /// who answered and an SdkSidecarModelTier*, "" of an older core
         var providerName = ""
         var tierId = ""
+        /// who was asked before that, the first one first
+        var passedOver: [Passed] = []
+    }
+
+    /// A company that a search left for the next. It may have read the search too.
+    struct Passed {
+        let providerName: String
+        /// an SdkSidecarThreadSearchPassed*
+        let reasonId: String
     }
 
     /// An email that the call read. All of it is other people's text.
@@ -553,7 +562,10 @@ private extension BotThreadTool {
                     Found(title: $0.title, url: $0.url, site: $0.site, excerpt: $0.excerpt)
                 },
                 nanoUsd: search.nanoUsd, disclosureId: search.disclosureId, providerName: search.providerName,
-                tierId: search.tierId
+                tierId: search.tierId,
+                passedOver: sidecarValues(search.passedOver?.len(), { search.passedOver?.get($0) }) {
+                    Passed(providerName: $0.providerName, reasonId: $0.reasonId)
+                }
             )
         }
         parkedOutcomeId = tool.parkedOutcome

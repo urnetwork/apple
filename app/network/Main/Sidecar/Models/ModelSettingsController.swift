@@ -47,6 +47,19 @@ struct ModelSettingsScreen: SidecarScreenValue {
         let shares: [CacheShare]
     }
 
+    /// Who web searches may go to.
+    struct SearchEngine: Identifiable, Equatable {
+        /// an SdkSidecarModelSearchEngine*, or a company that a newer app chose
+        let id: String
+        /// the company's own, "" for the automatic choice
+        var name = ""
+        /// the least a search costs, an exact decimal number of dollars, "" for not
+        /// known
+        var usdPerSearch = ""
+        /// why it can't be chosen, an SdkSidecarModelSearchEngine*, "" where it can
+        var stateId = ""
+    }
+
     /// How much of a model's input came from a cache.
     struct CacheShare: Identifiable {
         let name: String
@@ -171,6 +184,10 @@ struct ModelSettingsScreen: SidecarScreenValue {
     var tiersOffCount = 0
     /// nil where the longer cache can't be chosen
     var cache: Cache?
+    /// the one that is chosen, and the choices, none of which show where there is
+    /// nothing to choose
+    var searchEngineId = ""
+    var searchEngines: [SearchEngine] = []
     var allowsEvery = true
     var allowedCount = 0
     var allowing: Allowing?
@@ -259,6 +276,10 @@ final class ModelSettingsController: SidecarScreenController {
                     )
                 }
             )
+            next.searchEngineId = snapshot.searchEngine
+            next.searchEngines = sidecarValues(snapshot.searchEngines?.len(), { snapshot.searchEngines?.get($0) }) {
+                .init(id: $0.id_, name: $0.name, usdPerSearch: $0.usdPerSearch, stateId: $0.stateId)
+            }
             next.allowsEvery = snapshot.allowsEvery
             next.allowedCount = snapshot.allowedCount
             next.residency = snapshot.residency.map(ModelSettingsScreen.Residency.init)
@@ -314,6 +335,7 @@ final class ModelSettingsController: SidecarScreenController {
     /// own.
     func setDefault(_ model: String, effort: String) { settings.setDefault(model, effort: effort) }
     func setCacheLonger(_ modeId: String) { settings.setCacheLonger(modeId) }
+    func setSearchEngine(_ engineId: String) { settings.setSearchEngine(engineId) }
 
     func setResidencyRule(_ ruleId: String) { settings.setResidencyRule(ruleId) }
     func setResidencyPlace(_ place: String, isOn: Bool) { settings.setResidencyPlace(place, on: isOn) }

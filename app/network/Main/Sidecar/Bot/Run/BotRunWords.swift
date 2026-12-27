@@ -247,6 +247,20 @@ enum BotRunWords {
         }
     }
 
+    /// Why a search went on to the company that answered it, and that the first one
+    /// may have read it too.
+    static func passed(_ passed: BotThreadTool.Passed, to providerName: String) -> String {
+        let id: String
+        switch passed.reasonId {
+        case SdkSidecarThreadSearchPassedRefused: id = "thread_search_passed_refused"
+        case SdkSidecarThreadSearchPassedRateLimited: id = "thread_search_passed_busy"
+        case SdkSidecarThreadSearchPassedPrice, SdkSidecarThreadSearchPassedPayee: id = "thread_search_passed_payment"
+        case SdkSidecarThreadSearchPassedClosed: id = "thread_search_passed_closed"
+        default: id = "thread_search_passed_unavailable"
+        }
+        return sidecarText(id, sidecarName(passed.providerName), sidecarName(providerName))
+    }
+
     /// What became of a parked call.
     static func parkedOutcome(_ outcomeId: String) -> String? {
         switch outcomeId {

@@ -118,6 +118,7 @@ struct SettingsToConfirmTests {
             SdkSidecarSettingModelsAnySeller, SdkSidecarSettingModelsMcpMail, SdkSidecarSettingModelsSignInMail,
             SdkSidecarSettingCacheLonger, SdkSidecarSettingDeadlines, SdkSidecarSettingDisclosures,
             SdkSidecarSettingIndexerGrant, SdkSidecarSettingPrograms, SdkSidecarSettingInstructions,
+            SdkSidecarSettingModelsSearchEngine,
         ]
         let labels = keys.map(SettingsToConfirmWords.label)
         #expect(Set(labels).count == keys.count)
@@ -125,6 +126,18 @@ struct SettingsToConfirmTests {
             #expect(label != sidecarAddress(key), "\(key)")
         }
         #expect(SettingsToConfirmWords.label("models.later").contains("models.later"))
+    }
+
+    @Test func aSearchEngineIsCalledByItsName() {
+        let key = SdkSidecarSettingModelsSearchEngine
+        func said(_ text: String) -> String {
+            SettingsToConfirmWords.value(.init(kindId: SdkSidecarSettingValueWord, text: text), of: key)
+        }
+        #expect(said(SdkSidecarModelSearchEngineAuto) == sidecarText("models_search_engine_auto"))
+        #expect(said(SdkSidecarModelSearchEngineBrave) == "Brave")
+        #expect(said("later") == sidecarAddress("later"))
+        #expect(SettingsToConfirmWords.value(.init(kindId: SdkSidecarSettingValueDefault), of: key)
+            == sidecarText("models_search_engine_auto"))
     }
 
     /// An empty list of models is none, and no list is every one.

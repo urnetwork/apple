@@ -489,7 +489,7 @@ private struct BotToolCard: View {
                 // what it found shows only with who saw it: its provider and
                 // its tier, or from an older core the words the person
                 // accepted it with
-                if disclosure != nil || !search.providerName.isEmpty {
+                if disclosure != nil || !search.providerName.isEmpty || !search.passedOver.isEmpty {
                     results(search, disclosure: disclosure)
                 }
             } else if isOpen || !hasMore, tool.canReadOutput, 0 < tool.omittedLineCount {
@@ -611,7 +611,7 @@ private struct BotToolCard: View {
             )
         }
         let cost = search.nanoUsd <= 0 ? nil : BotRunWords.price(search.nanoUsd)
-        Group {
+        VStack(alignment: .leading, spacing: KitSpace.xs) {
             if search.providerName.isEmpty {
                 KitNote(text: KitRules.facts([disclosure, cost]) ?? "")
             } else {
@@ -619,6 +619,10 @@ private struct BotToolCard: View {
                     words: sidecarName(search.providerName), pill: ModelTierWords.pill(search.tierId), after: cost
                 )
                 .padding(.horizontal, KitSpace.edge)
+            }
+            // a second company may have read the search: never left out
+            ForEach(Array(search.passedOver.enumerated()), id: \.offset) { _, passed in
+                KitNote(text: BotRunWords.passed(passed, to: search.providerName))
             }
         }
         .padding(.vertical, KitSpace.s)

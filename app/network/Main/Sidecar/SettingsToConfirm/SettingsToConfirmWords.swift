@@ -23,6 +23,7 @@ enum SettingsToConfirmWords {
         case SdkSidecarSettingModelsMcpMail: return sidecarText("settings_confirm_name_mcp_mail")
         case SdkSidecarSettingModelsSignInMail: return sidecarText("settings_confirm_name_sign_in_mail")
         case SdkSidecarSettingCacheLonger: return sidecarText("models_cache_longer")
+        case SdkSidecarSettingModelsSearchEngine: return sidecarText("models_search_engine")
         case SdkSidecarSettingDeadlines: return sidecarText("settings_confirm_name_deadlines")
         case SdkSidecarSettingDisclosures: return sidecarText("settings_confirm_name_disclosures")
         case SdkSidecarSettingIndexerGrant: return sidecarText("settings_confirm_name_indexer")
@@ -54,6 +55,7 @@ enum SettingsToConfirmWords {
         switch key {
         case SdkSidecarSettingModelsAllow: return sidecarText("models_allow_every")
         case SdkSidecarSettingModelsResidency: return sidecarText("models_residency_anywhere")
+        case SdkSidecarSettingModelsSearchEngine: return sidecarText("models_search_engine_auto")
         default: return sidecarText("models_default")
         }
     }
@@ -68,6 +70,10 @@ enum SettingsToConfirmWords {
             return String(localized: "On")
         case (SdkSidecarSettingModelsSignInMail, "withhold"), (SdkSidecarSettingCacheLonger, "off"):
             return String(localized: "Off")
+        case (SdkSidecarSettingModelsSearchEngine, SdkSidecarModelSearchEngineAuto):
+            return sidecarText("models_search_engine_auto")
+        case (SdkSidecarSettingModelsSearchEngine, SdkSidecarModelSearchEngineBrave): return "Brave"
+        case (SdkSidecarSettingModelsSearchEngine, SdkSidecarModelSearchEngineParallel): return "Parallel"
         default: return sidecarAddress(text)
         }
     }

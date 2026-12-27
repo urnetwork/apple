@@ -114,6 +114,16 @@ private struct ModelSettingsList: View {
                 if let cache = screen.cache {
                     ModelCacheSection(cache: cache, canChange: screen.canChange, controller: controller)
                 }
+                if !screen.searchEngines.isEmpty {
+                    KitSection(title: sidecarText("models_search_engine")) {
+                        KitChoice(
+                            label: sidecarText("models_search_engine"),
+                            options: ModelSearchEngineWords.options(screen),
+                            selected: screen.searchEngineId,
+                            onSelect: { controller?.setSearchEngine($0) }
+                        )
+                    }
+                }
                 KitSection {
                     KitGroup {
                         KitRow(title: sidecarText("tuning_title"), end: .go(), action: links.tuning)
@@ -243,6 +253,58 @@ private struct ModelCacheSection: View {
                     )
                 }
             }
+        }
+    }
+}
+
+/// Who a web search goes to, and who else may read it.
+enum ModelSearchEngineWords {
+    /// One that can't be chosen is shown all the same, and so is the one that is
+    /// chosen and that this list doesn't have.
+    static func options(_ screen: ModelSettingsScreen) -> [KitOption<String>] {
+        var engines = screen.searchEngines
+        if !screen.searchEngineId.isEmpty, !engines.contains(where: { $0.id == screen.searchEngineId }) {
+            engines.append(.init(id: screen.searchEngineId))
+        }
+        return engines.map { engine in
+            KitOption(
+                id: engine.id,
+                label: label(engine),
+                // of one that isn't in the list nothing is known
+                detail: screen.searchEngines.contains(engine) ? detail(engine, among: screen.searchEngines) : nil,
+                isEnabled: screen.canChange && engine.stateId.isEmpty
+            )
+        }
+    }
+
+    static func label(_ engine: ModelSettingsScreen.SearchEngine) -> String {
+        guard engine.id != SdkSidecarModelSearchEngineAuto else { return sidecarText("models_search_engine_auto") }
+        let price = ModelWords.searchPrice(usd: engine.usdPerSearch)
+            .map { sidecarText("models_search_engine_price", $0) }
+        return KitRules.facts([name(engine), price]) ?? name(engine)
+    }
+
+    private static func name(_ engine: ModelSettingsScreen.SearchEngine) -> String {
+        sidecarName(engine.name.isEmpty ? engine.id : engine.name)
+    }
+
+    static func detail(
+        _ engine: ModelSettingsScreen.SearchEngine, among engines: [ModelSettingsScreen.SearchEngine]
+    ) -> String? {
+        switch engine.stateId {
+        case "": break
+        case SdkSidecarModelSearchEngineTeamOff: return sidecarText("models_search_engine_team_off", name(engine))
+        // whatever the reason, it can't be chosen
+        default: return sidecarText("models_search_engine_not_offered", name(engine))
+        }
+        guard engine.id == SdkSidecarModelSearchEngineAuto else {
+            return sidecarText("models_search_engine_one_note", name(engine))
+        }
+        let takers = engines.filter { $0.id != engine.id && $0.stateId.isEmpty }.map(name)
+        switch takers.count {
+        case 0: return nil
+        case 1: return sidecarText("models_search_engine_one_note", takers[0])
+        default: return sidecarText("models_search_engine_auto_note", takers[0], takers[1])
         }
     }
 }

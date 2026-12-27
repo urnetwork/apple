@@ -279,7 +279,7 @@ struct AccountRootView: View {
                             }
                         } else if subscriptionBalanceViewModel.paymentPastDue == nil, let elsewhereLine = planBilledElsewhereLine(
                             isPro: isPro,
-                            storeClass: subscriptionBalanceViewModel.currentSubscriptionStoreClass
+                            store: subscriptionBalanceViewModel.currentSubscriptionStore
                         ) {
                             // the payment failed notice below says it itself
                             HStack {

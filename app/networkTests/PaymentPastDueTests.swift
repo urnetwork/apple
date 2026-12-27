@@ -11,7 +11,8 @@
 //  Manage Subscription signed in with a one-time code, or without one when no
 //  code could be made, never the wire's update_payment_url. Both plan cards
 //  show it, and the trial's status line, in every build, and its copy is in
-//  the string catalog in every language.
+//  the string catalog in every language. An App Store build has none of its
+//  actions: it says that the plan is billed somewhere else.
 //
 //  No network and no device: gomobile values, the sdk's own rule
 //  (SubscriptionStateFor), a fake api service, and the Swift sources and the
@@ -150,8 +151,10 @@ struct PaymentPastDueTests {
             retryUrl: URL(string: Self.invoicePage),
             cryptoOffered: false
         ))
-        #expect(SubscriptionStateText.paymentFailedMessage(pastDue)
+        #expect(SubscriptionStateText.paymentFailedMessage(pastDue, distribution: .direct)
             == String(localized: "Your UR Pro payment didn't go through. Update your payment method to keep Pro."))
+        // an App Store build says what happened alone
+        #expect(SubscriptionStateText.paymentFailedMessage(pastDue, distribution: .appStore) == String(localized: "Your payment didn't go through"))
     }
 
     @Test func aBalanceWithoutPaymentPastDueHidesTheNotice() {
@@ -176,8 +179,9 @@ struct PaymentPastDueTests {
         let pastDue = try #require(viewModel.paymentPastDue)
         #expect(pastDue.firstCharge)
         #expect(pastDue.messageKey == SdkPaymentFailedMessageFirstCharge)
-        #expect(SubscriptionStateText.paymentFailedMessage(pastDue)
+        #expect(SubscriptionStateText.paymentFailedMessage(pastDue, distribution: .direct)
             == String(localized: "Your free trial has ended, but the first payment didn't go through. Retry the payment to keep Pro."))
+        #expect(SubscriptionStateText.paymentFailedMessage(pastDue, distribution: .appStore) == String(localized: "Your payment didn't go through"))
     }
 
     @Test func retryPaymentIsTheInvoicePageTheServerNames() throws {
@@ -332,10 +336,30 @@ struct PaymentPastDueTests {
         }
     }
 
+    /// Every action of the notice is in the branch of the builds that may lead
+    /// to other billing; the App Store builds' branch has words alone.
+    @Test func anAppStoreBuildHasTheWordsAndNoWayToPay() throws {
+        #expect(!BillingDistribution.appStore.leadsToOtherBilling)
+        let source = try String(contentsOf: Self.network.appendingPathComponent("Shared/Views/PaymentPastDueNotice.swift"), encoding: .utf8)
+        let code = source.components(separatedBy: "\n").map(Self.code).joined(separator: "\n")
+        let body = try #require(code.range(of: "var body: some View {"))
+        let actions = try #require(code.range(of: "private var actions: some View {"))
+        let shown = String(code[body.upperBound..<actions.lowerBound])
+        #expect(shown.contains("if distribution.leadsToOtherBilling {"))
+        #expect(shown.contains("Text(verbatim: billedElsewhereText)"))
+        for way in ["Button", "openURL", "Link(", "updatePaymentMethodButton", "payWithCrypto", "http"] {
+            #expect(!shown.contains(way), "\(way)")
+        }
+        // the actions are drawn in that one place
+        let uses = code.components(separatedBy: "\n").filter { $0.trimmingCharacters(in: .whitespaces) == "actions" }
+        #expect(uses.count == 1)
+    }
+
     // MARK: the copy
 
     private static let notice = "Your UR Pro payment didn't go through. Update your payment method to keep Pro."
     private static let trialNotice = "Your free trial has ended, but the first payment didn't go through. Retry the payment to keep Pro."
+    private static let storeNotice = "Your payment didn't go through"
     private static let action = "Update payment method"
     private static let retry = "Retry payment"
     private static let payWithCrypto = "Pay with crypto"
@@ -353,7 +377,7 @@ struct PaymentPastDueTests {
         }
         #expect(locales.count == 27)
 
-        for key in [Self.notice, Self.trialNotice, Self.action, Self.retry, Self.payWithCrypto] {
+        for key in [Self.notice, Self.trialNotice, Self.storeNotice, Self.action, Self.retry, Self.payWithCrypto] {
             let entry = try #require(strings[key] as? [String: Any], "\(key.debugDescription) is not in the catalog")
             #expect(entry["extractionState"] as? String != "stale", "\(key.debugDescription) is stale")
             let translations = try #require(entry["localizations"] as? [String: Any])

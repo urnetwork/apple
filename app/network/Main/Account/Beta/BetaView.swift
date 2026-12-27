@@ -163,6 +163,8 @@ struct BetaView: View {
             ForEach(member.links, id: \.platform) { link in
                 linkRow(link)
             }
+            // this page is TestFlight's alone (BetaChannel), so it names no
+            // place to buy outside the App Store
             muted("Pro you already have stays with your account. Purchases in a TestFlight build are only tests, so buy or renew Pro in the App Store app.")
             HStack(spacing: 20) {
                 Button {

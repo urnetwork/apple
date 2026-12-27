@@ -209,6 +209,8 @@ class SubscriptionBalanceViewModel: ObservableObject {
     /// "crypto" for a one-time crypto year and "gift" for a redeemed gift
     /// year, neither of which renews.
     @Published private(set) var currentSubscriptionStoreClass: String = ""
+    /// That store itself, as the server names it (planStore).
+    @Published private(set) var currentSubscriptionStore: String = ""
 
     /// The payment the store is retrying after it did not go through, for
     /// the plan cards' notice in every build: set exactly while the sdk's
@@ -506,10 +508,12 @@ class SubscriptionBalanceViewModel: ObservableObject {
         if tabs != cryptoPaymentTabs { cryptoPaymentTabs = tabs }
         let term = CryptoPaymentSdk.term(result.cryptoTerm)
         if term != cryptoTerm { cryptoTerm = term }
-        let storeClass = CryptoPaymentSdk.storeClass(planStore(
+        let store = planStore(
             currentStore: result.currentSubscription?.store ?? "",
             activeStores: CryptoPaymentSdk.stores(result.subscriptions)
-        ))
+        )
+        if store != currentSubscriptionStore { currentSubscriptionStore = store }
+        let storeClass = CryptoPaymentSdk.storeClass(store)
         if storeClass != currentSubscriptionStoreClass { currentSubscriptionStoreClass = storeClass }
     }
 

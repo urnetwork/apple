@@ -366,12 +366,14 @@ struct CryptoPaymentSdkTests {
         #expect(parsed == CryptoTerm(market: "monero", termEndTime: "2027-10-20T18:00:00Z", graceEndTime: "2027-11-19T18:00:00Z"))
         #expect(parsed.graceEnd == parseRfc3339("2027-11-19T18:00:00Z"))
         #expect(viewModel.currentSubscriptionStoreClass == "crypto")
+        #expect(viewModel.currentSubscriptionStore == "monero")
 
         // the next balance without them clears them
         viewModel.applyCryptoPayments(SdkSubscriptionBalanceResult())
         #expect(viewModel.cryptoPaymentTabs(offerActive: false).isEmpty)
         #expect(viewModel.cryptoTerm == nil)
         #expect(viewModel.currentSubscriptionStoreClass == "")
+        #expect(viewModel.currentSubscriptionStore == "")
     }
 
     /// A redeemed gift year's balance (the store "gift") puts the plan row on

@@ -46,6 +46,13 @@ enum BillingDistribution: Equatable {
     /// where this is true (SubscriptionStateTracker's cryptoPaySupported).
     var sellsCrypto: Bool { self == .direct }
 
+    /// Whether this build may lead to billing that isn't the App Store's: a plan
+    /// that is managed or paid on ur.io or at the card company, and where data
+    /// codes are sold. The App Store builds have no button, link, address or word
+    /// for any of it (owner, 2026-12-27); they say that the plan is billed
+    /// somewhere else.
+    var leadsToOtherBilling: Bool { self == .direct }
+
     /// Whether a purchase drops the connection for the store, after a notice
     /// (ConnectViewModel.purchaseAroundConnection): only the Mac App Store build's,
     /// whose store client honors the tunnel's default route (the A6 note on

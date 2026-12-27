@@ -1038,8 +1038,8 @@ struct CryptoPaymentRulesTests {
         #expect(manageSubscriptionAction(platform: .macOS, distribution: .direct, hasAppStoreSubscription: false, isPro: true, storeClass: "stripe") == .stripePortal)
         #expect(manageSubscriptionAction(platform: .macOS, distribution: .direct, hasAppStoreSubscription: false, isPro: true) == .stripePortal)
         #expect(manageSubscriptionAction(platform: .macOS, distribution: .direct, hasAppStoreSubscription: false, isPro: false, storeClass: "crypto") == nil)
-        // the App Store builds are as they were, whatever the store
-        #expect(manageSubscriptionAction(platform: .macOS, distribution: .appStore, hasAppStoreSubscription: false, isPro: true, storeClass: "crypto") == .manageOnWeb)
+        // nor in an App Store build, whose own subscription stays Apple's
+        #expect(manageSubscriptionAction(platform: .macOS, distribution: .appStore, hasAppStoreSubscription: false, isPro: true, storeClass: "crypto") == nil)
         #expect(manageSubscriptionAction(platform: .iOS, distribution: .appStore, hasAppStoreSubscription: true, isPro: true, storeClass: "crypto") == .storeKitSheet)
     }
 

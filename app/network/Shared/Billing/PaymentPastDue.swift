@@ -19,9 +19,9 @@
 //  There is no time rule and no state of its own: a balance without it (no
 //  failing payment, or an older server) hides the notice.
 //
-//  Every build shows it. The App Store builds already send a Pro plan billed
-//  outside the App Store to ur.io's Manage Subscription (support inbox 561),
-//  and the direct-download build bills through Stripe.
+//  Every build shows it. The App Store builds lead to no billing outside the
+//  App Store (BillingDistribution.leadsToOtherBilling): there the notice has
+//  none of these actions, and says that the plan is billed somewhere else.
 //
 //  The wire's update_payment_url is not kept: the link is always
 //  manageSubscriptionOnWebBaseURL, so a sign-in code is never attached to a

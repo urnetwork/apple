@@ -37,6 +37,15 @@ struct CloudMachinesScreen: SidecarScreenValue {
     /// privacy tiers, and goes on by itself once that is accepted
     var needsTiers = false
     var notice: CloudNotice?
+    /// what the last delete left at the cloud
+    var left = CloudLeft()
+    /// the machine that is open costs nothing any more, and its delete waits
+    var canFinishDelete = false
+    /// that opens Google's page first, one press for both
+    var finishSignsIn = false
+    /// the sign-in waits for the link in AWS's console
+    var canPasteLink = false
+    var linkErrorId = ""
 
     /// An unfinished machine is dealt with on its card in the list.
     var isUnfinishedOpen: Bool {
@@ -51,12 +60,18 @@ struct CloudMachinesScreen: SidecarScreenValue {
     /// What the page of the machine that is open has at its foot.
     enum Foot {
         case signIn, start, stop
+        /// the sign-in's page is open: the way out of it
+        case waiting
+        /// what cost money is deleted, and the free rest waits
+        case finishDelete
         /// its cloud's own page, and taking it off the list
         case unchecked
     }
 
     var foot: Foot? {
         if machine?.unchecked != nil { return .unchecked }
+        if isSigningIn { return .waiting }
+        if isEmptied { return .finishDelete }
         // a machine whose first read was refused is known by its id alone
         if needsSignIn { return .signIn }
         switch machine?.stateId {
@@ -66,7 +81,14 @@ struct CloudMachinesScreen: SidecarScreenValue {
         }
     }
 
-    var offersDelete: Bool { machine != nil && machine?.unchecked == nil && !needsSignIn }
+    /// The machine and its disk are deleted: nothing of it can be started,
+    /// changed or priced.
+    var isEmptied: Bool { machine?.stateId == SdkSidecarCloudMachineEmptied }
+
+    /// Closing the browser's page doesn't end the wait for AWS's console.
+    var isSigningIn: Bool { actId == SdkSidecarCloudMachineActSignIn && canPasteLink }
+
+    var offersDelete: Bool { machine != nil && machine?.unchecked == nil && !needsSignIn && !isEmptied }
     var offersSize: Bool { offersDelete && !sizeIds.isEmpty }
 }
 
@@ -162,7 +184,14 @@ final class CloudMachinesController: SidecarScreenController {
                 needsTiers: snapshot.needsTiers,
                 notice: CloudNotice(
                     id: snapshot.noticeId, errorId: snapshot.noticeErrorId, text: snapshot.noticeText
-                )
+                ),
+                left: CloudLeft(
+                    parts: CloudPart.values(snapshot.left), hasIndexer: snapshot.leftIndexer, cloudId: snapshot.leftCloudId
+                ),
+                canFinishDelete: snapshot.canFinishDelete,
+                finishSignsIn: snapshot.finishSignsIn,
+                canPasteLink: snapshot.canPasteLink,
+                linkErrorId: snapshot.linkErrorId
             )
             return true
         }
@@ -176,6 +205,12 @@ final class CloudMachinesController: SidecarScreenController {
     /// The size and the disk to price. The disk only grows.
     func setSize(_ sizeId: String, diskGib: Int64) { machines.setSize(sizeId, diskGib: diskGib) }
     func signInHere(machineId: String) { machines.sign(inHere: machineId) }
+    func cancelSignIn() { machines.cancelSignIn() }
+    func openSignInPageAgain() { machines.openSignInPageAgain() }
+    /// The link that AWS's console shows. Never logged.
+    func setConsoleLink(_ link: String) { machines.setConsoleLink(link) }
+    /// Deletes the free rest. Nothing that costs money or holds data is left.
+    func finishDelete(_ machine: CloudMachine) { machines.finishDelete(machine.id) }
     func start(_ machine: CloudMachine) { machines.startMachine(machine.id) }
     /// Not now, where a start waits for the page of the privacy tiers.
     func cancelStart() { machines.cancelStart() }

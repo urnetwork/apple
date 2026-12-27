@@ -83,21 +83,28 @@ private struct CloudSetupPage: View {
             if let notice = screen.notice {
                 KitSection {
                     KitMessage(
-                        text: CloudWords.setupNotice(notice, cloudId: screen.choice.cloudId),
+                        text: CloudWords.setupNotice(
+                            notice, cloudId: screen.left.cloudId.isEmpty ? screen.choice.cloudId : screen.left.cloudId
+                        ),
                         action: KitAction(label: sidecarText("dismiss")) { controller?.dismissNotice() },
                         isInCard: true
                     )
                 }
             }
+            CloudLeftGroup(left: screen.left)
             // a machine that is made is shown whatever became of the list of
             // clouds
             if isMade {
-                CloudMaking(screen: screen, links: links)
+                CloudMaking(screen: screen, controller: controller, links: links)
+            } else if screen.isTestVersion {
+                KitSection {
+                    KitMessage(text: sidecarText("cloud_setup_test_version"))
+                }
             } else {
                 KitRead(
                     shown: screen.shown,
                     words: .page(
-                        empty: sidecarText("cloud_setup_empty"),
+                        empty: sidecarText("cloud_setup_unavailable"),
                         failed: sidecarText("cloud_setup_unavailable"),
                         notAllowed: sidecarText("cloud_setup_not_here")
                     ),
@@ -297,6 +304,14 @@ private struct CloudPlaceStep: View {
             }
         }
         .sidecarSheet(pick, id: \.rawValue, onClose: { pick = nil }) { sheet($0) }
+        if let price = screen.price {
+            let parts = CloudWords.parts(of: price)
+            if !parts.isEmpty {
+                KitSection(title: sidecarText("cloud_cost")) {
+                    KitGroup { KitFacts(facts: parts) }
+                }
+            }
+        }
     }
 
     @ViewBuilder
@@ -361,6 +376,7 @@ private struct CloudCompareRegions: View {
 /// CL3, CL6, CL7 and CL9: the making, what it waits for, and what was made.
 private struct CloudMaking: View {
     let screen: CloudSetupScreen
+    let controller: CloudSetupController?
     let links: CloudSetupLinks
 
     var body: some View {
@@ -369,8 +385,13 @@ private struct CloudMaking: View {
                 KitSection {
                     KitAttention(
                         title: sidecarText("cloud_waits_console"), message: sidecarText("cloud_waits_console_line"),
-                        actions: []
+                        actions: [KitAction(label: sidecarText("cloud_console_open_again"), isEnabled: controller != nil) {
+                            controller?.openConsoleAgain()
+                        }]
                     )
+                }
+                if screen.canPasteLink {
+                    CloudLinkHandIn(errorId: screen.linkErrorId) { controller?.setConsoleLink($0) }
                 }
             }
             if screen.isWaitingForApproval {
@@ -455,6 +476,9 @@ private struct CloudSetupFoot: View {
     private var place: some View {
         VStack(alignment: .leading, spacing: KitSpace.m) {
             KitNote(text: CloudWords.price(screen))
+            if let price = screen.price {
+                KitPageNote(CloudWords.pricesDate(price, cloudId: screen.choice.cloudId))
+            }
             if screen.price == nil, screen.priceShown.canRetry {
                 KitButton(
                     action: KitAction(label: String(localized: "Retry")) { controller?.refreshPrice() },

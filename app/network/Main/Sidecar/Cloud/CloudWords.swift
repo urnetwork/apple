@@ -150,6 +150,7 @@ enum CloudWords {
         case SdkSidecarCloudMachineStarting: return .status(.working, sidecarText("cloud_state_starting"))
         case SdkSidecarCloudMachineStopping: return .status(.working, sidecarText("cloud_state_stopping"))
         case SdkSidecarCloudMachineFailed: return .status(.failed, sidecarText("bot_work_step_failed"))
+        case SdkSidecarCloudMachineEmptied: return .status(.idle, sidecarText("cloud_state_emptied"))
         case SdkSidecarCloudMachineDeleted: return .status(.idle, sidecarText("cloud_state_deleted"))
         default: return .status(.idle, sidecarText("bot_run_stopped"))
         }
@@ -160,6 +161,9 @@ enum CloudWords {
     static func error(_ errorId: String, text: String, cloudId: String) -> String {
         switch errorId {
         case SdkSidecarCloudErrorNotOffered: return sidecarText("cloud_error_not_offered")
+        case SdkSidecarCloudErrorNotReleased: return sidecarText("cloud_setup_test_version")
+        case SdkSidecarCloudErrorLeft: return sidecarText("cloud_error_left", name(cloudId))
+        case SdkSidecarSaveNotConfirmed: return sidecarText("cloud_error_not_confirmed")
         case SdkSidecarCloudErrorSignIn: return sidecarText("cloud_error_sign_in")
         case SdkSidecarCloudErrorSignInEnded: return sidecarText("cloud_error_sign_in_ended")
         case SdkSidecarCloudErrorDeviceLimit: return sidecarText("cloud_error_device_limit")
@@ -237,6 +241,7 @@ enum CloudWords {
     static func price(_ screen: CloudSetupScreen) -> String {
         let cloud = name(screen.choice.cloudId)
         if let price = screen.price {
+            if price.monthlyMicros == 0 { return sidecarText("cloud_price_look", cloud) }
             let month = money(micros: price.monthlyMicros)
             return screen.accountName.isEmpty
                 ? sidecarText("cloud_price_about", month, cloud)
@@ -248,6 +253,29 @@ enum CloudWords {
         if screen.priceShown.canRetry { return sidecarText("cloud_price_unread") }
         return screen.choice.regionId.isEmpty
             ? sidecarText("cloud_price_needs_region") : sidecarText("cloud_price_reading")
+    }
+
+    /// What the price is made of, only what costs something.
+    static func parts(of price: CloudPrice) -> [KitFact] {
+        [
+            (sidecarText("cloud_part_vm"), price.machineMicros),
+            (sidecarText("cloud_disk"), price.diskMicros),
+            (sidecarText("cloud_price_boot_disk"), price.bootDiskMicros),
+            (sidecarText("cloud_price_address"), price.addressMicros),
+        ].compactMap { label, micros in
+            0 < micros ? KitFact(label: label, value: month(micros: micros)) : nil
+        }
+    }
+
+    /// Of which day the cloud's prices are, nil where it was asked now.
+    static func pricesDate(_ price: CloudPrice, cloudId: String) -> String? {
+        guard let day = try? Date(price.pricesDate, strategy: Date.ISO8601FormatStyle().year().month().day()) else {
+            return nil
+        }
+        // the day alone, wherever the person is
+        var style = Date.FormatStyle(date: .long, time: .omitted)
+        style.timeZone = TimeZone(secondsFromGMT: 0) ?? style.timeZone
+        return sidecarText("cloud_price_date", name(cloudId), day.formatted(style))
     }
 
     static func make(_ makeId: String) -> String {

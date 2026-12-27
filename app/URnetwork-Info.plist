@@ -51,6 +51,16 @@
 				<string>network.ur</string>
 			</array>
 		</dict>
+		<dict>
+			<key>CFBundleTypeRole</key>
+			<string>Editor</string>
+			<key>CFBundleURLName</key>
+			<string>ur</string>
+			<key>CFBundleURLSchemes</key>
+			<array>
+				<string>ur</string>
+			</array>
+		</dict>
 	</array>
 	<key>GIDClientID</key>
 	<string>$(UR_GOOGLE_CLIENT_ID)</string>

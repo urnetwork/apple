@@ -16,6 +16,10 @@ enum AgentsRoute: Hashable {
     case git(isAskingName: Bool = false)
     /// Claude, ChatGPT and others that use the network from outside (C15)
     case assistants
+    #if os(iOS)
+    /// the folders of this iPhone or iPad that agents may use
+    case folders
+    #endif
 }
 
 struct AgentsArea: View {
@@ -26,7 +30,8 @@ struct AgentsArea: View {
         switch route {
         case .home:
             AgentSettingsView(
-                openInstructions: { open(.agents(.instructions)) }, openGit: { open(.agents(.git())) }
+                openInstructions: { open(.agents(.instructions)) }, openGit: { open(.agents(.git())) },
+                openFolders: openFolders
             )
         case .instructions:
             AgentInstructionsView()
@@ -38,6 +43,19 @@ struct AgentsArea: View {
             ))
         case .assistants:
             AssistantsView(openApprovals: { open(.approvals(.pending)) })
+        #if os(iOS)
+        case .folders:
+            GivenFoldersView()
+        #endif
         }
+    }
+
+    /// Nil on a Mac, whose agents have folders by their paths.
+    private var openFolders: (() -> Void)? {
+        #if os(iOS)
+        return { open(.agents(.folders)) }
+        #else
+        return nil
+        #endif
     }
 }

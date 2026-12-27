@@ -583630,180 +583630,12 @@
       }
     },
     "old_versions_stays_full_copies" : {
-      "comment" : "Old versions of files (old_versions_title, Account > Storage): under old_versions_stays. One of the person’s devices keeps a copy of everything.",
+      "comment" : "Old versions of files (old_versions_title, Account > Storage): under old_versions_stays. One of the person’s devices keeps a full copy of everything (storage_copy_title), which drops what was deleted when it next catches up.",
       "localizations" : {
-        "ar" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "يحتفظ جهاز مضبوط على إبقاء نسخ كاملة بهذا المحتوى في الوقت الحالي."
-          }
-        },
-        "cs" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Zařízení nastavené na uchovávání úplných kopií si tento obsah zatím nechá."
-          }
-        },
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ein Gerät, das vollständige Kopien behält, behält diesen Inhalt vorerst."
-          }
-        },
-        "el" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Μια συσκευή που έχει ρυθμιστεί να κρατά πλήρη αντίγραφα κρατά αυτό το περιεχόμενο προς το παρόν."
-          }
-        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "A device set to keep full copies keeps this content for now."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Un dispositivo configurado para guardar copias completas conserva este contenido por ahora."
-          }
-        },
-        "es-419" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Un dispositivo configurado para guardar copias completas conserva este contenido por ahora."
-          }
-        },
-        "es-MX" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Un dispositivo configurado para guardar copias completas conserva este contenido por ahora."
-          }
-        },
-        "fa" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "دستگاهی که برای نگه داشتن کپی کامل تنظیم شده، فعلاً این محتوا را نگه می‌دارد."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Un appareil réglé pour garder des copies complètes conserve ce contenu pour l’instant."
-          }
-        },
-        "he" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "מכשיר שמוגדר לשמור עותקים מלאים שומר את התוכן הזה בינתיים."
-          }
-        },
-        "hi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "पूरी कॉपी रखने के लिए सेट किया गया डिवाइस फ़िलहाल यह सामग्री रखता है।"
-          }
-        },
-        "id" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Perangkat yang diatur untuk menyimpan salinan penuh tetap menyimpan isi ini untuk saat ini."
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Un dispositivo impostato per tenere copie complete conserva per ora questo contenuto."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "完全なコピーを保存する設定のデバイスには、この内容が当面残ります。"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "전체 사본을 보관하도록 설정된 기기는 당분간 이 내용을 보관합니다."
-          }
-        },
-        "nl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Een apparaat dat volledige kopieën bewaart, houdt deze inhoud voorlopig."
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Urządzenie, które zachowuje pełne kopie, na razie zatrzyma tę treść."
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Um dispositivo definido para manter cópias completas conserva este conteúdo por agora."
-          }
-        },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Um dispositivo configurado para manter cópias completas conserva este conteúdo por enquanto."
-          }
-        },
-        "pt-PT" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Um dispositivo definido para manter cópias completas conserva este conteúdo por agora."
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Устройство, на котором хранятся полные копии, пока сохранит это содержимое."
-          }
-        },
-        "sv" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "En enhet som är inställd på att behålla fullständiga kopior behåller innehållet tills vidare."
-          }
-        },
-        "th" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "อุปกรณ์ที่ตั้งให้เก็บสำเนาเต็มจะยังเก็บเนื้อหานี้ไว้ก่อน"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tam kopya saklamaya ayarlanmış bir cihaz bu içeriği şimdilik saklar."
-          }
-        },
-        "uk" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Пристрій, на якому зберігаються повні копії, поки збереже цей вміст."
-          }
-        },
-        "vi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Thiết bị được đặt để giữ bản sao đầy đủ sẽ tạm thời vẫn giữ nội dung này."
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "设置为保留完整副本的设备会暂时保留这些内容。"
-          }
-        },
-        "zh-HK" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "設定為保留完整副本的裝置會暫時保留這些內容。"
+            "value" : "Your full copies still have this content until they catch up."
           }
         }
       }
@@ -781804,6 +781636,371 @@
         }
       }
     },
+    "storage_back_about" : {
+      "comment" : "Account > Storage > Bring files back: an export or a takeout comes back into the storage in use, whole or in parts. The first line",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Choose an export or a takeout. Nothing in your storage is overwritten."
+          }
+        }
+      }
+    },
+    "storage_back_as" : {
+      "comment" : "Account > Storage > Bring files back: an export or a takeout comes back into the storage in use, whole or in parts. Under a name that is there already",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Comes in as %@"
+          }
+        }
+      }
+    },
+    "storage_back_bring" : {
+      "comment" : "Account > Storage > Bring files back: an export or a takeout comes back into the storage in use, whole or in parts. The button, with the size of what is ticked",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bring back %@"
+          }
+        }
+      }
+    },
+    "storage_back_bringing" : {
+      "comment" : "Account > Storage > Bring files back: an export or a takeout comes back into the storage in use, whole or in parts. Above the bar",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bringing files back"
+          }
+        }
+      }
+    },
+    "storage_back_busy" : {
+      "comment" : "Account > Storage > Bring files back: an export or a takeout comes back into the storage in use, whole or in parts.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This device’s storage is moving. You can bring files back after that."
+          }
+        }
+      }
+    },
+    "storage_back_checking" : {
+      "comment" : "Account > Storage > Bring files back: an export or a takeout comes back into the storage in use, whole or in parts. With a bar",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Checking the files"
+          }
+        }
+      }
+    },
+    "storage_back_closed" : {
+      "comment" : "Account > Storage > Bring files back: an export or a takeout comes back into the storage in use, whole or in parts. Under a name",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "You can’t open it"
+          }
+        }
+      }
+    },
+    "storage_back_comparing" : {
+      "comment" : "Account > Storage > Bring files back: an export or a takeout comes back into the storage in use, whole or in parts. After storage_back_checking",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Comparing with your storage"
+          }
+        }
+      }
+    },
+    "storage_back_differs" : {
+      "comment" : "Account > Storage > Bring files back: an export or a takeout comes back into the storage in use, whole or in parts. Under the name of a repository or mailbox",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+            "one" : {
+              "stringUnit" : {
+                "state" : "translated",
+                "value" : "%lld file differs"
+              }
+            },
+            "other" : {
+              "stringUnit" : {
+                "state" : "translated",
+                "value" : "%lld files differ"
+              }
+            }
+            }
+          }
+        }
+      }
+    },
+    "storage_back_done" : {
+      "comment" : "Account > Storage > Bring files back: an export or a takeout comes back into the storage in use, whole or in parts.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The files are back."
+          }
+        }
+      }
+    },
+    "storage_back_erased" : {
+      "comment" : "Account > Storage > Bring files back: an export or a takeout comes back into the storage in use, whole or in parts. Under a name. It isn't ticked, and comes back only where the person ticks it",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deleted for good since then"
+          }
+        }
+      }
+    },
+    "storage_back_error_files" : {
+      "comment" : "Account > Storage > Bring files back: an export or a takeout comes back into the storage in use, whole or in parts.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This isn’t an export or a takeout, or files are missing."
+          }
+        }
+      }
+    },
+    "storage_back_error_folder" : {
+      "comment" : "Account > Storage > Bring files back: an export or a takeout comes back into the storage in use, whole or in parts.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The files can’t be read. Choose them again."
+          }
+        }
+      }
+    },
+    "storage_back_error_network" : {
+      "comment" : "Account > Storage > Bring files back: an export or a takeout comes back into the storage in use, whole or in parts.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This is another network’s export."
+          }
+        }
+      }
+    },
+    "storage_back_error_retry" : {
+      "comment" : "Account > Storage > Bring files back: an export or a takeout comes back into the storage in use, whole or in parts.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "That didn’t work. Try again."
+          }
+        }
+      }
+    },
+    "storage_back_error_room" : {
+      "comment" : "Account > Storage > Bring files back: an export or a takeout comes back into the storage in use, whole or in parts.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This device doesn’t have enough room."
+          }
+        }
+      }
+    },
+    "storage_back_error_room_there" : {
+      "comment" : "Account > Storage > Bring files back: an export or a takeout comes back into the storage in use, whole or in parts.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your storage doesn’t have enough room."
+          }
+        }
+      }
+    },
+    "storage_back_error_rules" : {
+      "comment" : "Account > Storage > Bring files back: an export or a takeout comes back into the storage in use, whole or in parts.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your network’s rules don’t allow it."
+          }
+        }
+      }
+    },
+    "storage_back_error_words" : {
+      "comment" : "Account > Storage > Bring files back: an export or a takeout comes back into the storage in use, whole or in parts.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "These words don’t open it."
+          }
+        }
+      }
+    },
+    "storage_back_let_go" : {
+      "comment" : "Account > Storage > Bring files back: an export or a takeout comes back into the storage in use, whole or in parts. The button that lets go of what was chosen. The files that were picked aren't touched, and what came back stays",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Close these files"
+          }
+        }
+      }
+    },
+    "storage_back_let_in" : {
+      "comment" : "Account > Storage > Bring files back: an export or a takeout comes back into the storage in use, whole or in parts. The words were right; the old storage waits some days before a new device may read it",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The words are right. You can open it from %@."
+          }
+        }
+      }
+    },
+    "storage_back_made" : {
+      "comment" : "Account > Storage > Bring files back: an export or a takeout comes back into the storage in use, whole or in parts.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Made on %@"
+          }
+        }
+      }
+    },
+    "storage_back_made_on" : {
+      "comment" : "Account > Storage > Bring files back: an export or a takeout comes back into the storage in use, whole or in parts. With the device it was made on",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Made on %1$@ on %2$@"
+          }
+        }
+      }
+    },
+    "storage_back_missing" : {
+      "comment" : "Account > Storage > Bring files back: an export or a takeout comes back into the storage in use, whole or in parts. Under the name of a repository or mailbox",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Not in your storage"
+          }
+        }
+      }
+    },
+    "storage_back_pick" : {
+      "comment" : "Account > Storage > Bring files back: an export or a takeout comes back into the storage in use, whole or in parts. The button that opens the system's picker",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Choose"
+          }
+        }
+      }
+    },
+    "storage_back_restore" : {
+      "comment" : "Account > Storage > Bring files back: an export or a takeout comes back into the storage in use, whole or in parts. On a device with no storage in use. The button opens storage_restore",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This device has no storage. Restore it from an export instead."
+          }
+        }
+      }
+    },
+    "storage_back_room" : {
+      "comment" : "Account > Storage > Bring files back: an export or a takeout comes back into the storage in use, whole or in parts. In place of the button's use where the storage is too small",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Needs %1$@. %2$@ is free."
+          }
+        }
+      }
+    },
+    "storage_back_same" : {
+      "comment" : "Account > Storage > Bring files back: an export or a takeout comes back into the storage in use, whole or in parts. Under a name. There is nothing to bring",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Already in your storage"
+          }
+        }
+      }
+    },
+    "storage_back_title" : {
+      "comment" : "Account > Storage > Bring files back: an export or a takeout comes back into the storage in use, whole or in parts. The page's title, and the row that opens it",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bring files back"
+          }
+        }
+      }
+    },
+    "storage_back_unknown" : {
+      "comment" : "Account > Storage > Bring files back: an export or a takeout comes back into the storage in use, whole or in parts.",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+            "one" : {
+              "stringUnit" : {
+                "state" : "translated",
+                "value" : "%lld thing was made by a newer app and stays out. Update this app to bring it back."
+              }
+            },
+            "other" : {
+              "stringUnit" : {
+                "state" : "translated",
+                "value" : "%lld things were made by a newer app and stay out. Update this app to bring them back."
+              }
+            }
+            }
+          }
+        }
+      }
+    },
+    "storage_back_words" : {
+      "comment" : "Account > Storage > Bring files back: an export or a takeout comes back into the storage in use, whole or in parts. Above the field of the 12 words, for an export of another storage",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Enter the 12 recovery words you had when it was made."
+          }
+        }
+      }
+    },
     "storage_backup_line" : {
       "comment" : "Account › Storage (ST3 in DESIGN-UI.md), under the switch that puts this phone's storage in its operating-system backup with Google: the backup holds only sealed (encrypted) copies, and the keys that open them go with it only if the phone's own backup carries them. Google is a company name.",
       "localizations" : {
@@ -782516,6 +782713,231 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "你的私人儲存空間仍在設定中。請稍後再試。"
+          }
+        }
+      }
+    },
+    "storage_brought_addresses" : {
+      "comment" : "What comes into the network's storage, a line each, on Bring this device's files in and Bring files back.",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+            "one" : {
+              "stringUnit" : {
+                "state" : "translated",
+                "value" : "%lld mail address"
+              }
+            },
+            "other" : {
+              "stringUnit" : {
+                "state" : "translated",
+                "value" : "%lld mail addresses"
+              }
+            }
+            }
+          }
+        }
+      }
+    },
+    "storage_brought_agents" : {
+      "comment" : "What comes into the network's storage, a line each, on Bring this device's files in and Bring files back.",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+            "one" : {
+              "stringUnit" : {
+                "state" : "translated",
+                "value" : "%lld agent"
+              }
+            },
+            "other" : {
+              "stringUnit" : {
+                "state" : "translated",
+                "value" : "%lld agents"
+              }
+            }
+            }
+          }
+        }
+      }
+    },
+    "storage_brought_mail" : {
+      "comment" : "What comes into the network's storage, a line each, on Bring this device's files in and Bring files back.",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+            "one" : {
+              "stringUnit" : {
+                "state" : "translated",
+                "value" : "%lld message"
+              }
+            },
+            "other" : {
+              "stringUnit" : {
+                "state" : "translated",
+                "value" : "%lld messages"
+              }
+            }
+            }
+          }
+        }
+      }
+    },
+    "storage_brought_programs" : {
+      "comment" : "What comes into the network's storage, a line each, on Bring this device's files in and Bring files back.",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+            "one" : {
+              "stringUnit" : {
+                "state" : "translated",
+                "value" : "%lld program"
+              }
+            },
+            "other" : {
+              "stringUnit" : {
+                "state" : "translated",
+                "value" : "%lld programs"
+              }
+            }
+            }
+          }
+        }
+      }
+    },
+    "storage_brought_progress" : {
+      "comment" : "What comes into the network's storage, a line each, on Bring this device's files in and Bring files back. Beside the bar, two sizes: 1.2 GB of 3 GB",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ of %2$@"
+          }
+        }
+      }
+    },
+    "storage_brought_repositories" : {
+      "comment" : "What comes into the network's storage, a line each, on Bring this device's files in and Bring files back.",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+            "one" : {
+              "stringUnit" : {
+                "state" : "translated",
+                "value" : "%lld repository"
+              }
+            },
+            "other" : {
+              "stringUnit" : {
+                "state" : "translated",
+                "value" : "%lld repositories"
+              }
+            }
+            }
+          }
+        }
+      }
+    },
+    "storage_brought_settings" : {
+      "comment" : "What comes into the network's storage, a line each, on Bring this device's files in and Bring files back.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Device names and rules"
+          }
+        }
+      }
+    },
+    "storage_brought_vault" : {
+      "comment" : "What comes into the network's storage, a line each, on Bring this device's files in and Bring files back.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Logins, secrets and sessions"
+          }
+        }
+      }
+    },
+    "storage_brought_waits_app" : {
+      "comment" : "Below the bar of files that come into the network's storage. Nothing is to be done: it goes on by itself.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Goes on while the app is open."
+          }
+        }
+      }
+    },
+    "storage_brought_waits_holder" : {
+      "comment" : "Below the bar of files that come into the network's storage. Nothing is to be done: it goes on by itself.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Goes on when %@ is online."
+          }
+        }
+      }
+    },
+    "storage_brought_waits_readers" : {
+      "comment" : "Below the bar of files that come into the network's storage. Nothing is to be done: it goes on by itself. Except here: the person answers storage_join_readers",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Waits for your answer."
+          }
+        }
+      }
+    },
+    "storage_brought_waits_retry" : {
+      "comment" : "Below the bar of files that come into the network's storage. Nothing is to be done: it goes on by itself.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "That didn’t work. It’s tried again."
+          }
+        }
+      }
+    },
+    "storage_brought_waits_room" : {
+      "comment" : "Below the bar of files that come into the network's storage. Nothing is to be done: it goes on by itself.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The storage is full. Goes on when there’s room."
+          }
+        }
+      }
+    },
+    "storage_brought_waits_room_here" : {
+      "comment" : "Below the bar of files that come into the network's storage. Nothing is to be done: it goes on by itself.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This device is full. Goes on when there’s room."
+          }
+        }
+      }
+    },
+    "storage_brought_waits_unmetered" : {
+      "comment" : "Below the bar of files that come into the network's storage. Nothing is to be done: it goes on by itself.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Goes on over Wi-Fi."
           }
         }
       }
@@ -786100,181 +786522,290 @@
         }
       }
     },
-    "storage_devices_own" : {
-      "comment" : "Account > Storage, when the person's devices each keep their own storage and can be paired",
+    "storage_copy_about" : {
+      "comment" : "Account > Storage > Full copies: further devices that keep everything the network stores. The first line. {device} holds the network's storage",
       "localizations" : {
-        "ar" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "يحتفظ كل جهاز من أجهزتك بتخزينه. اقرنها لتصل من أحدها إلى الآخر."
-          }
-        },
-        "cs" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Každé vaše zařízení si drží vlastní úložiště. Spárujte je, abyste se z jednoho dostali na druhé."
-          }
-        },
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Jedes deiner Geräte behält seinen eigenen Speicher. Kopple sie, um eins vom anderen zu erreichen."
-          }
-        },
-        "el" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Κάθε συσκευή σας κρατά τον δικό της χώρο. Συζεύξτε τες για να φτάνετε τη μία από την άλλη."
-          }
-        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Each of your devices keeps its own. Pair them to reach one from another."
+            "value" : "A full copy on another device keeps your files if %@ is lost."
           }
-        },
-        "es" : {
+        }
+      }
+    },
+    "storage_copy_add" : {
+      "comment" : "Account > Storage > Full copies: further devices that keep everything the network stores. The button beside a device",
+      "localizations" : {
+        "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Cada uno de tus dispositivos guarda lo suyo. Vincúlalos para acceder a uno desde otro."
+            "value" : "Keep a copy"
           }
-        },
-        "es-419" : {
+        }
+      }
+    },
+    "storage_copy_asked" : {
+      "comment" : "Account > Storage > Full copies: further devices that keep everything the network stores. Beside a device that hasn't begun",
+      "localizations" : {
+        "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Cada uno de tus dispositivos guarda lo suyo. Vincúlalos para acceder a uno desde otro."
+            "value" : "Starts when %@ is online"
           }
-        },
-        "es-MX" : {
+        }
+      }
+    },
+    "storage_copy_away" : {
+      "comment" : "Account > Storage > Full copies: further devices that keep everything the network stores. The holder of the storage isn't heard of",
+      "localizations" : {
+        "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Cada uno de tus dispositivos guarda lo suyo. Vincúlalos para acceder a uno desde otro."
+            "value" : "%1$@ hasn’t been online since %2$@."
           }
-        },
-        "fa" : {
+        }
+      }
+    },
+    "storage_copy_behind" : {
+      "comment" : "Account > Storage > Full copies: further devices that keep everything the network stores. Beside a device whose copy is older and goes on",
+      "localizations" : {
+        "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "هر دستگاه شما ذخیرهٔ خودش را نگه می‌دارد. آن‌ها را جفت کنید تا از یکی به دیگری برسید."
+            "value" : "Catching up. Has everything until %@"
           }
-        },
-        "fr" : {
+        }
+      }
+    },
+    "storage_copy_copying" : {
+      "comment" : "Account > Storage > Full copies: further devices that keep everything the network stores. Beside a device, two sizes",
+      "localizations" : {
+        "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Chacun de vos appareils garde le sien. Associez-les pour atteindre l’un depuis l’autre."
+            "value" : "Copying, %1$@ of %2$@"
           }
-        },
-        "he" : {
+        }
+      }
+    },
+    "storage_copy_count" : {
+      "comment" : "Account > Storage > Full copies: further devices that keep everything the network stores. On the row",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+            "one" : {
+              "stringUnit" : {
+                "state" : "translated",
+                "value" : "%lld full copy"
+              }
+            },
+            "other" : {
+              "stringUnit" : {
+                "state" : "translated",
+                "value" : "%lld full copies"
+              }
+            }
+            }
+          }
+        }
+      }
+    },
+    "storage_copy_current" : {
+      "comment" : "Account > Storage > Full copies: further devices that keep everything the network stores. Beside a device. {time}: a time today or a date",
+      "localizations" : {
+        "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "כל אחד מהמכשירים שלך שומר אחסון משלו. אפשר לצמד אותם כדי להגיע מאחד לאחר."
+            "value" : "Has everything until %@"
           }
-        },
-        "hi" : {
+        }
+      }
+    },
+    "storage_copy_damaged" : {
+      "comment" : "Account > Storage > Full copies: further devices that keep everything the network stores. Beside a device whose check found a fault",
+      "localizations" : {
+        "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "आपका हर डिवाइस अपना स्टोरेज रखता है। एक से दूसरे तक पहुँचने के लिए इन्हें जोड़ें।"
+            "value" : "Part of it is damaged and is copied again"
           }
-        },
-        "id" : {
+        }
+      }
+    },
+    "storage_copy_full" : {
+      "comment" : "Account > Storage > Full copies: further devices that keep everything the network stores. Beside a device",
+      "localizations" : {
+        "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Setiap perangkat menyimpan miliknya sendiri. Pasangkan agar bisa saling mengakses."
+            "value" : "No room left on %@"
           }
-        },
-        "it" : {
+        }
+      }
+    },
+    "storage_copy_leaving" : {
+      "comment" : "Account > Storage > Full copies: further devices that keep everything the network stores. Beside a device whose copy was removed",
+      "localizations" : {
+        "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ogni dispositivo tiene il proprio. Abbinali per raggiungerne uno da un altro."
+            "value" : "Being deleted"
           }
-        },
-        "ja" : {
+        }
+      }
+    },
+    "storage_copy_none" : {
+      "comment" : "Account > Storage > Full copies: further devices that keep everything the network stores. On the row and the page where no copy is whole",
+      "localizations" : {
+        "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "デバイスごとに自分のストレージを持ちます。ペアリングすると互いにアクセスできます。"
+            "value" : "Your files are on one device only."
           }
-        },
-        "ko" : {
+        }
+      }
+    },
+    "storage_copy_remove" : {
+      "comment" : "Account > Storage > Full copies: further devices that keep everything the network stores. The action, and the button of its question",
+      "localizations" : {
+        "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "기기마다 자체 저장 공간을 둡니다. 페어링하면 서로 접근할 수 있습니다."
+            "value" : "Remove copy"
           }
-        },
-        "nl" : {
+        }
+      }
+    },
+    "storage_copy_remove_body" : {
+      "comment" : "Account > Storage > Full copies: further devices that keep everything the network stores.",
+      "localizations" : {
+        "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Elk apparaat bewaart zijn eigen opslag. Koppel ze om het ene vanaf het andere te bereiken."
+            "value" : "Your files stay in your network’s storage."
           }
-        },
-        "pl" : {
+        }
+      }
+    },
+    "storage_copy_remove_title" : {
+      "comment" : "Account > Storage > Full copies: further devices that keep everything the network stores.",
+      "localizations" : {
+        "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Każde urządzenie trzyma własne dane. Sparuj je, aby sięgać z jednego do drugiego."
+            "value" : "Remove the copy on %@?"
           }
-        },
-        "pt" : {
+        }
+      }
+    },
+    "storage_copy_removed" : {
+      "comment" : "Account > Storage > Full copies: further devices that keep everything the network stores. The holder of the storage was removed",
+      "localizations" : {
+        "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Cada dispositivo guarda o seu. Emparelhe-os para aceder a um a partir de outro."
+            "value" : "%@ is no longer in your network."
           }
-        },
-        "pt-BR" : {
+        }
+      }
+    },
+    "storage_copy_take_over" : {
+      "comment" : "Account > Storage > Full copies: further devices that keep everything the network stores. The action, and the button of its question: this copy becomes the network's storage",
+      "localizations" : {
+        "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Cada dispositivo guarda o seu. Emparelhe-os para acessar um a partir de outro."
+            "value" : "Use this copy"
           }
-        },
-        "pt-PT" : {
+        }
+      }
+    },
+    "storage_copy_take_over_body" : {
+      "comment" : "Account > Storage > Full copies: further devices that keep everything the network stores. {old} is the lost device. {time}: up to when the copy has everything",
+      "localizations" : {
+        "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Cada dispositivo guarda o seu. Emparelhe-os para aceder a um a partir de outro."
+            "value" : "%1$@ keeps your network’s storage from now on. The copy has everything until %2$@. What was saved only on %3$@ after that is gone, and %3$@ can’t be used for storage again."
           }
-        },
-        "ru" : {
+        }
+      }
+    },
+    "storage_copy_take_over_title" : {
+      "comment" : "Account > Storage > Full copies: further devices that keep everything the network stores.",
+      "localizations" : {
+        "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Каждое устройство хранит своё. Свяжите их, чтобы открывать одно с другого."
+            "value" : "Use the copy on %@?"
           }
-        },
-        "sv" : {
+        }
+      }
+    },
+    "storage_copy_taking_over" : {
+      "comment" : "Account > Storage > Full copies: further devices that keep everything the network stores. Above a bar",
+      "localizations" : {
+        "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Varje enhet har sin egen lagring. Para ihop dem för att nå en från en annan."
+            "value" : "%@ is taking over your storage"
           }
-        },
-        "th" : {
+        }
+      }
+    },
+    "storage_copy_title" : {
+      "comment" : "Account > Storage > Full copies: further devices that keep everything the network stores. The page's title, and the row that opens it",
+      "localizations" : {
+        "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "อุปกรณ์แต่ละเครื่องเก็บข้อมูลของตัวเอง จับคู่เพื่อเข้าถึงเครื่องหนึ่งจากอีกเครื่อง"
+            "value" : "Full copies"
           }
-        },
-        "tr" : {
+        }
+      }
+    },
+    "storage_copy_took_over" : {
+      "comment" : "Account > Storage > Full copies: further devices that keep everything the network stores.",
+      "localizations" : {
+        "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Her cihazınız kendi depolamasını tutar. Birinden diğerine ulaşmak için eşleştirin."
+            "value" : "Your network’s storage is on %@ now."
           }
-        },
-        "uk" : {
+        }
+      }
+    },
+    "storage_copy_unread" : {
+      "comment" : "Account > Storage > Full copies: further devices that keep everything the network stores. Below a device",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+            "one" : {
+              "stringUnit" : {
+                "state" : "translated",
+                "value" : "%lld repository isn’t copied, since this device can’t read it"
+              }
+            },
+            "other" : {
+              "stringUnit" : {
+                "state" : "translated",
+                "value" : "%lld repositories aren’t copied, since this device can’t read them"
+              }
+            }
+            }
+          }
+        }
+      }
+    },
+    "storage_devices_own" : {
+      "comment" : "Account > Storage, when the person's devices each keep their own storage: they can be paired, or one of them can keep it for all (Choose where your storage is)",
+      "localizations" : {
+        "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Кожен пристрій зберігає своє. З’єднайте їх, щоб відкривати один з іншого."
-          }
-        },
-        "vi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Mỗi thiết bị giữ bộ nhớ riêng. Ghép đôi để truy cập thiết bị này từ thiết bị kia."
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "你的每台设备各自保存数据。配对后可从一台访问另一台。"
-          }
-        },
-        "zh-HK" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "你的每部裝置各自保存資料。配對後可從一部存取另一部。"
+            "value" : "Each of your devices keeps its own. Pair them, or keep everything on one of them."
           }
         }
       }
@@ -789855,6 +790386,260 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "儲存索引器"
+          }
+        }
+      }
+    },
+    "storage_join_about" : {
+      "comment" : "Account > Storage > Bring this device's files in: this device kept its own storage, and the network has one on another device, an enclave or our servers. The first line. {device} holds the network's storage",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This device has files of its own. Your network’s storage is on %@. Bring them in, and all your devices show them."
+          }
+        }
+      }
+    },
+    "storage_join_about_hosted" : {
+      "comment" : "Account > Storage > Bring this device's files in: this device kept its own storage, and the network has one on another device, an enclave or our servers. The first line where our servers hold it",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This device has files of its own. Your network’s storage is with URnetwork. Bring them in, and all your devices show them."
+          }
+        }
+      }
+    },
+    "storage_join_ask_again" : {
+      "comment" : "Account > Storage > Bring this device's files in: this device kept its own storage, and the network has one on another device, an enclave or our servers.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Compare again"
+          }
+        }
+      }
+    },
+    "storage_join_away" : {
+      "comment" : "Account > Storage > Bring this device's files in: this device kept its own storage, and the network has one on another device, an enclave or our servers.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your network’s storage is on %@, which isn’t online."
+          }
+        }
+      }
+    },
+    "storage_join_both_stay" : {
+      "comment" : "Account > Storage > Bring this device's files in: this device kept its own storage, and the network has one on another device, an enclave or our servers. Below the lines, before the yes",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nothing is overwritten. If two things have the same name, both stay."
+          }
+        }
+      }
+    },
+    "storage_join_bring" : {
+      "comment" : "Account > Storage > Bring this device's files in: this device kept its own storage, and the network has one on another device, an enclave or our servers. The button where there is no number to compare",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bring them in"
+          }
+        }
+      }
+    },
+    "storage_join_bringing" : {
+      "comment" : "Account > Storage > Bring this device's files in: this device kept its own storage, and the network has one on another device, an enclave or our servers. Above the bar, with storage_brought_progress or a storage_brought_waits_*",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bringing your files in"
+          }
+        }
+      }
+    },
+    "storage_join_comes" : {
+      "comment" : "Account > Storage > Bring this device's files in: this device kept its own storage, and the network has one on another device, an enclave or our servers. The heading of the lines storage_brought_*",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Comes along"
+          }
+        }
+      }
+    },
+    "storage_join_compare" : {
+      "comment" : "Account > Storage > Bring this device's files in: this device kept its own storage, and the network has one on another device, an enclave or our servers. Above a number of 60 digits. The buttons are storage_pair_match and storage_pair_mismatch. The yes to it brings the files in",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Compare this number with the one on %@. If they match, your files come in."
+          }
+        }
+      }
+    },
+    "storage_join_declined" : {
+      "comment" : "Account > Storage > Bring this device's files in: this device kept its own storage, and the network has one on another device, an enclave or our servers. After a no, with the button storage_join_ask_again",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This device keeps its own storage. Your other devices don’t show its files."
+          }
+        }
+      }
+    },
+    "storage_join_done" : {
+      "comment" : "Account > Storage > Bring this device's files in: this device kept its own storage, and the network has one on another device, an enclave or our servers.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Everything is in your network’s storage."
+          }
+        }
+      }
+    },
+    "storage_join_done_some" : {
+      "comment" : "Account > Storage > Bring this device's files in: this device kept its own storage, and the network has one on another device, an enclave or our servers. Where something is listed under storage_join_stays",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The rest is in your network’s storage."
+          }
+        }
+      }
+    },
+    "storage_join_let_in" : {
+      "comment" : "Account > Storage > Bring this device's files in: this device kept its own storage, and the network has one on another device, an enclave or our servers. After the yes, above the number again",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Now let this device in on %@. It shows the same number."
+          }
+        }
+      }
+    },
+    "storage_join_looking" : {
+      "comment" : "Account > Storage > Bring this device's files in: this device kept its own storage, and the network has one on another device, an enclave or our servers.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reading your network’s storage"
+          }
+        }
+      }
+    },
+    "storage_join_name_is" : {
+      "comment" : "Account > Storage > Bring this device's files in: this device kept its own storage, and the network has one on another device, an enclave or our servers. The same once it is there",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ is now called %2$@."
+          }
+        }
+      }
+    },
+    "storage_join_name_will" : {
+      "comment" : "Account > Storage > Bring this device's files in: this device kept its own storage, and the network has one on another device, an enclave or our servers. Before the yes: a folder of that name is there already",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ will be called %2$@."
+          }
+        }
+      }
+    },
+    "storage_join_readers" : {
+      "comment" : "Account > Storage > Bring this device's files in: this device kept its own storage, and the network has one on another device, an enclave or our servers. People who can't read a folder on this device could read it in the network's storage. {people}: one to three names",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ could read %2$@ in your network’s storage. They can’t now."
+          }
+        }
+      }
+    },
+    "storage_join_readers_allow" : {
+      "comment" : "Account > Storage > Bring this device's files in: this device kept its own storage, and the network has one on another device, an enclave or our servers. The button that lets them read it, so that it comes along",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Let them read it"
+          }
+        }
+      }
+    },
+    "storage_join_readers_leave" : {
+      "comment" : "Account > Storage > Bring this device's files in: this device kept its own storage, and the network has one on another device, an enclave or our servers. The button that leaves the folder on this device",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Leave it here"
+          }
+        }
+      }
+    },
+    "storage_join_readers_more" : {
+      "comment" : "Account > Storage > Bring this device's files in: this device kept its own storage, and the network has one on another device, an enclave or our servers. The same with more people than the three that are named",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+            "one" : {
+              "stringUnit" : {
+                "state" : "translated",
+                "value" : "%2$@ and %1$lld more person could read %3$@ in your network’s storage. They can’t now."
+              }
+            },
+            "other" : {
+              "stringUnit" : {
+                "state" : "translated",
+                "value" : "%2$@ and %1$lld more people could read %3$@ in your network’s storage. They can’t now."
+              }
+            }
+            }
+          }
+        }
+      }
+    },
+    "storage_join_stays" : {
+      "comment" : "Account > Storage > Bring this device's files in: this device kept its own storage, and the network has one on another device, an enclave or our servers. The heading of what didn't come along, each with a storage_stays_*",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stays on this device"
+          }
+        }
+      }
+    },
+    "storage_join_title" : {
+      "comment" : "Account > Storage > Bring this device's files in: this device kept its own storage, and the network has one on another device, an enclave or our servers. The page's title, and the row that opens it",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bring this device’s files in"
           }
         }
       }
@@ -837501,6 +838286,72 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "只有此裝置保存着你的網絡儲存空間，因此它建立了新的儲存空間。舊儲存空間會留在這裡，直至你重新打開或將其刪除。"
+          }
+        }
+      }
+    },
+    "storage_stays_differs" : {
+      "comment" : "Why something didn't come into the network's storage. It is whole where it was.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "It can’t be combined with the one that’s there."
+          }
+        }
+      }
+    },
+    "storage_stays_left_out" : {
+      "comment" : "Why something didn't come into the network's storage. It is whole where it was.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "You left it out."
+          }
+        }
+      }
+    },
+    "storage_stays_not_admin" : {
+      "comment" : "Why something didn't come into the network's storage. It is whole where it was.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Only its admin can bring it."
+          }
+        }
+      }
+    },
+    "storage_stays_other_member" : {
+      "comment" : "Why something didn't come into the network's storage. It is whole where it was.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "It’s another person’s. Their device brings it."
+          }
+        }
+      }
+    },
+    "storage_stays_readers" : {
+      "comment" : "Why something didn't come into the network's storage. It is whole where it was.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "You left it here because of who could read it."
+          }
+        }
+      }
+    },
+    "storage_stays_rules" : {
+      "comment" : "Why something didn't come into the network's storage. It is whole where it was.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your network’s rules don’t allow it."
           }
         }
       }

@@ -38,7 +38,11 @@ struct TeamSignInPage: View {
                 KitSection {
                     KitGroup {
                         KitRow(
-                            title: sidecarText("team_groups_row"), end: .go(),
+                            title: sidecarText("team_groups_row"),
+                            supporting: TeamGroupRolesWords.reason(screen.groupsReasonId),
+                            end: .go(0 < screen.groupsWaitingCount ? screen.groupsWaitingCount.formatted() : nil),
+                            isEnabled: screen.groupsReasonId.isEmpty,
+                            isWhole: true,
                             action: { open(.team(.groupRoles)) }
                         )
                     }

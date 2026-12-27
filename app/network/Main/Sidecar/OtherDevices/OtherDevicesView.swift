@@ -142,6 +142,12 @@ private struct OtherDevicesList: View {
                 // the others have a name of their own only beside these
                 KitSection(title: sidecarText("other_device_title")) {}
             }
+            if let words = screen.thisLetIn?.words {
+                KitSection(title: sidecarText("bot_run_this_device")) {
+                    KitGroup { KitCardText(text: words) }
+                }
+                .privacySensitive()
+            }
             KitRead(shown: screen.shown, words: words, onRetry: refresh) {}
                 .padding(.top, KitSpace.gap(.block))
         }

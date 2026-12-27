@@ -60,8 +60,8 @@ private struct TeamGroupRolesList: View {
                     isWhole: true,
                     action: { controller?.open(group) }
                 )
-                if group.isGone {
-                    KitNote(text: sidecarText("team_groups_gone"), tone: .caution)
+                ForEach(TeamGroupRolesWords.cautions(group), id: \.self) {
+                    KitNote(text: $0, tone: .caution)
                         .padding(.bottom, KitSpace.s)
                 }
             }
@@ -174,8 +174,8 @@ private struct TeamProviderGroupPage: View {
 
     var body: some View {
         KitScreen(title: sidecarName(group.name)) {
-            if group.isGone {
-                KitSection { KitMessage(text: sidecarText("team_groups_gone"), isInCard: true) }
+            ForEach(TeamGroupRolesWords.cautions(group), id: \.self) { caution in
+                KitSection { KitMessage(text: caution, isInCard: true) }
             }
             KitPageNote(TeamGroupRolesWords.people(group))
             KitPageNote(0 < group.outsideCount ? sidecarText("team_groups_outside", Int(group.outsideCount)) : nil)

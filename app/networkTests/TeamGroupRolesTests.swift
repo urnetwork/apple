@@ -51,6 +51,19 @@ struct TeamGroupRolesTests {
         #expect(TeamGroupRolesWords.reason("") == nil)
     }
 
+    /// A group that the provider dropped and one whose role isn't signed both say
+    /// so without a tap.
+    @Test func whatStandsAgainstAGroupIsShown() {
+        func group(isGone: Bool, isUnsigned: Bool) -> TeamGroupRolesScreen.Group {
+            .init(
+                id: "g", version: 1, name: "Engineering", personCount: 3, outsideCount: 0, role: nil, isGone: isGone,
+                isUnsigned: isUnsigned
+            )
+        }
+        #expect(TeamGroupRolesWords.cautions(group(isGone: false, isUnsigned: false)).isEmpty)
+        #expect(TeamGroupRolesWords.cautions(group(isGone: true, isUnsigned: true)).count == 2)
+    }
+
     /// Other people in it are another question, so an old press doesn't count
     /// for it.
     @Test func otherPeopleAreAnotherQuestion() {

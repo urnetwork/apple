@@ -6,9 +6,11 @@
 # To move to a new version, change VERSION and COMMIT together, and with them what the sdk's checker expects.
 set -euo pipefail
 
-VERSION=1.32.0
+# A later version sends its publisher how it is used, on iPhone and Mac too, unless it is built with --no_telemetry. This
+# one doesn't, and the check at the end refuses a library that does.
+VERSION=1.23.2
 # what the tag v$VERSION names: a tag can be moved, a commit can't
-COMMIT=fab30a46491a40f5e4c968b80e8a59acbbb91b53
+COMMIT=a83fc4d58cb48eb68890dd689f94f28288cf2278
 
 here="$(cd "$(dirname "$0")" && pwd)"
 out="$here/build"
@@ -39,10 +41,15 @@ fi
 python3 "$source/tools/ci_build/github/apple/build_apple_framework.py" \
     --config Release --build_dynamic_framework --build_dir "$out" "$settings"
 
-# every part that the apps are built for has to be there
+# every part that the apps are built for has to be there, and none may know where its publisher takes reports of use
 for part in ios-arm64 ios-arm64_x86_64-simulator macos-arm64_x86_64; do
-    if [ ! -e "$built/$part/onnxruntime.framework/onnxruntime" ]; then
+    library="$built/$part/onnxruntime.framework/onnxruntime"
+    if [ ! -e "$library" ]; then
         echo "the library has no part for $part" >&2
+        exit 1
+    fi
+    if LC_ALL=C grep -aq 'events\.data\.microsoft\.com' "$library"; then
+        echo "the library for $part reports its use to its publisher" >&2
         exit 1
     fi
 done

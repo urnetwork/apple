@@ -48,6 +48,8 @@ struct BotRequestsScreen: SidecarScreenValue {
         /// page of what is left, "" for none
         var retryAt: Date?
         var usageUrl = ""
+        /// whose plan it is, "" for none
+        var planCompany = ""
         /// of the harness's own question, by their names: the model and who runs
         /// it, "" for none
         var model = ""
@@ -204,6 +206,7 @@ extension BotRequestsScreen.Request {
         resetAt = sidecarDate(millis: request.resetMillis)
         retryAt = sidecarDate(millis: request.retryMillis)
         usageUrl = request.usageUrl
+        planCompany = request.planCompany
         review = request.review.map(BotVerdict.init)
         canAlwaysWait = request.canAlwaysWait
         isAlwaysWait = request.alwaysWait

@@ -126,7 +126,8 @@ struct BurnerArea: View {
             RemovedDeletionsView(onLeave: { open.close() })
         case .indexer:
             IndexerView(places: IndexerPlaces(
-                onPair: pair, onMove: openStorage, onCredits: openCredits, onCloud: openCloud
+                onPair: pair, onMove: openStorage, onCredits: openCredits, onCloud: openCloud,
+                onMailRecords: { open(.records) }
             ))
         case .search(let address, let category, let groupRepoId):
             SearchView(address: address, category: category, groupRepoId: groupRepoId, open: open)

@@ -23,6 +23,9 @@ struct TeamGroupRolesScreen: SidecarScreenValue {
         let role: TeamRulesScreen.Choice?
         /// a role follows it, and the provider doesn't tell of it any more
         let isGone: Bool
+        /// that the role follows it isn't signed, so nobody loses the role by
+        /// leaving the group
+        let isUnsigned: Bool
     }
 
     /// Somebody whose group and role differ.
@@ -159,7 +162,8 @@ private extension TeamGroupRolesScreen.Group {
     init(_ group: SdkSidecarTeamProviderGroup) {
         self.init(
             id: group.key, version: group.version, name: group.name, personCount: group.personCount,
-            outsideCount: group.outsideCount, role: group.role.map { TeamRulesScreen.Choice($0) }, isGone: group.gone
+            outsideCount: group.outsideCount, role: group.role.map { TeamRulesScreen.Choice($0) }, isGone: group.gone,
+            isUnsigned: group.unsigned
         )
     }
 }

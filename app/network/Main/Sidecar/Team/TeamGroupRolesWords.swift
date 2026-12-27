@@ -26,6 +26,14 @@ enum TeamGroupRolesWords {
         sidecarText("team_groups_people", Int(group.personCount))
     }
 
+    /// What stands against it, shown without a tap.
+    static func cautions(_ group: TeamGroupRolesScreen.Group) -> [String] {
+        [
+            group.isGone ? sidecarText("team_groups_gone") : nil,
+            group.isUnsigned ? sidecarText("team_groups_unsigned") : nil,
+        ].compactMap { $0 }
+    }
+
     /// Under a person who waits or leaves: the role, the group, and why there is
     /// nothing to press.
     static func facts(_ person: TeamGroupRolesScreen.Person) -> String? {

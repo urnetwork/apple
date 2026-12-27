@@ -67,6 +67,10 @@ struct TeamSignInScreen: SidecarScreenValue {
     var lateReasonId = ""
     /// nil where it isn't known
     var isSyncOn: Bool?
+    /// why the page of groups and roles can't be opened, "" where it can, and
+    /// how many people wait there to get their role
+    var groupsReasonId = ""
+    var groupsWaitingCount: Int64 = 0
     var syncUrl = ""
     /// why nothing here can be changed, "" where it can
     var changeReasonId = ""
@@ -104,6 +108,8 @@ final class TeamSignInController: SidecarScreenController {
         next.hasMoreLate = snapshot.hasMoreLate
         next.lateReasonId = snapshot.lateReasonId
         next.isSyncOn = snapshot.syncKnown ? snapshot.syncOn : nil
+        next.groupsReasonId = snapshot.groupsReasonId
+        next.groupsWaitingCount = snapshot.groupsWaitingCount
         next.syncUrl = snapshot.syncUrl
         next.changeReasonId = snapshot.changeReasonId
         next.form = snapshot.form.map {

@@ -203,7 +203,7 @@ struct BotRequestCard: View {
             ?? sidecarText("plan_limit_resets_unknown")
         return [
             reset,
-            request.retryAt.map { sidecarText("plans_retry_at", sidecarName(request.plan), PlansWords.time($0)) },
+            request.retryAt.map { sidecarText("plans_retry_at", request.planCompany, PlansWords.time($0)) },
             sidecarText("plan_limit_nothing_yet"),
         ].compactMap { $0 }.joined(separator: "\n")
     }

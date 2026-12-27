@@ -136,7 +136,7 @@ private struct TeamKeyFields: View {
                     label: sidecarText("team_key_name"),
                     text: $name,
                     kind: .words,
-                    error: TeamOwnRoleWords.error(form.keyNameErrorId),
+                    error: form.keyNameErrorId.isEmpty ? nil : sidecarText("team_key_name_bad"),
                     isEnabled: !form.isSending
                 )
             }

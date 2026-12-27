@@ -24,6 +24,8 @@ struct TeamAskScreen: SidecarScreenValue {
     /// an SdkSidecarTeamStep*, of asking
     var stateId = ""
     var refusal: TeamRefusal?
+    /// the key it was given lets no devices in any more
+    var isKeyRefused = false
 
     var isAsking: Bool { stateId == SdkSidecarTeamStepSending }
     /// The invitation was used, and the sdk needs it no more.
@@ -72,7 +74,8 @@ final class TeamAskController: SidecarScreenController {
             inviteErrorId: snapshot.inviteErrorId,
             canAsk: snapshot.canAsk,
             stateId: snapshot.stateId,
-            refusal: TeamRefusal(id: snapshot.errorId, message: snapshot.errorMessage)
+            refusal: TeamRefusal(id: snapshot.errorId, message: snapshot.errorMessage),
+            isKeyRefused: snapshot.keyRefused
         )
     }
 

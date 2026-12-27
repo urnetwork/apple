@@ -46,13 +46,27 @@ struct BotTemplatesScreen: SidecarScreenValue {
         var repositoryKey = ""
     }
 
+    /// One of the person's own repositories that the template can go into.
+    struct OwnRepository: Identifiable, Equatable {
+        /// what picks it, which nobody reads
+        let id: String
+        /// which tells it from every other
+        let name: String
+    }
+
     struct Form {
         /// nil while it is read
         let template: Template?
         /// SdkSidecarTemplateInstall, Update or Drafts
         let changeId: String
         let programName: String
+        /// as it was typed, "" while one of their own is picked
         let repository: String
+        /// of the one that is picked, or that a program is in; "" for none of theirs
+        let repositoryName: String
+        /// what can be picked, and how the reading of it stands
+        let ownRepositories: [OwnRepository]
+        let ownRepositoriesShown: KitShown
         /// nil for none, and again once the form changes
         let repositoryProblem: RepositoryProblem?
         let time: BotScheduleTime?
@@ -122,6 +136,8 @@ struct BotTemplatesScreen: SidecarScreenValue {
     struct Plan {
         let release: String
         let repository: String
+        /// of one of the person's own, "" for one on a git host
+        var repositoryName = ""
         /// the commit it was read at
         let base: String
         /// the version there is now, "" for a new one
@@ -234,6 +250,11 @@ final class BotTemplatesController: SidecarScreenController {
                     changeId: form.change,
                     programName: form.programName,
                     repository: form.repository,
+                    repositoryName: form.repositoryName,
+                    ownRepositories: sidecarValues(form.repositories?.len(), { form.repositories?.get($0) }) {
+                        .init(id: $0.key, name: $0.name)
+                    },
+                    ownRepositoriesShown: KitShown(form.repositoriesRead),
                     repositoryProblem: form.repositoryProblem.map {
                         .init(
                             id: $0.id_, wayId: $0.wayId, name: $0.name, other: $0.other,
@@ -275,6 +296,7 @@ final class BotTemplatesController: SidecarScreenController {
     /// A template's choices, "" for the list.
     func choose(_ templateId: String) { templates.choose(templateId) }
     func setRepository(_ text: String) { templates.setRepository(text) }
+    func pick(_ repository: BotTemplatesScreen.OwnRepository) { templates.setRepository(repository.id) }
     /// Writing a library's first skill, or measuring what the repository has.
     func setTeach(_ isOn: Bool) { templates.setTeach(isOn) }
     func setLibrary(_ text: String) { templates.setLibrary(text) }
@@ -353,6 +375,7 @@ private extension BotTemplatesScreen.Plan {
         self.init(
             release: plan.template?.version ?? "",
             repository: plan.repository,
+            repositoryName: plan.repositoryName,
             base: plan.base,
             previous: plan.previous,
             blockedId: plan.blocked,

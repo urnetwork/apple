@@ -1019037,6 +1019037,28 @@
         }
       }
     },
+    "templates_repository_pick" : {
+      "comment" : "New from template (T51 in DESIGN-UI.md), the form for one template. The row or button beside the field for the repository. It opens a list of the person’s own git repositories, by name, to pick the one that the template goes into. Once one is picked, its name stands in this place.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pick one of yours"
+          }
+        }
+      }
+    },
+    "templates_repository_pick_none" : {
+      "comment" : "New from template (T51 in DESIGN-UI.md), the form for one template. In the list that templates_repository_pick opens, where the person has no git repository that they can write to. Storage is the page of the account where they make one.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "You have no repository that you can write to. You can make one in Storage."
+          }
+        }
+      }
+    },
     "templates_repository_read" : {
       "comment" : "New from template (T51 in DESIGN-UI.md), the form for one template. The person asked for the plan and there is none for the repository they typed; this says why, under the repository’s field, and a button or another repository is the way on. connection is the name the person gave the connection to the repository’s git host, which refused. The button templates_repository_connections stands under it.",
       "localizations" : {

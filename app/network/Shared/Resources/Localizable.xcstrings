@@ -148802,6 +148802,185 @@
         }
       }
     },
+    "Get hosted proxies with UR Pro." : {
+      "comment" : "What every surface says about hosted proxies to an account that needs Pro for one: the notice's body, the note of the settings row that leads to them, and ur.io's Proxies page. An offer, and never an error. The button beside it gets Pro. Shown only when the server says so. Keep UR Pro as it is.",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "احصل على الوكلاء المستضافين مع UR Pro."
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Získejte hostované proxy s UR Pro."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mit UR Pro bekommst du gehostete Proxys."
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Αποκτήστε φιλοξενούμενους διακομιστές μεσολάβησης με το UR Pro."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Get hosted proxies with UR Pro."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Obtén proxies alojados con UR Pro."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Obtén proxies alojados con UR Pro."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Obtén proxies alojados con UR Pro."
+          }
+        },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "با UR Pro پروکسی‌های میزبانی‌شده داشته باشید."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Obtenez des proxys hébergés avec UR Pro."
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "קבלו שרתי פרוקסי מתארחים עם UR Pro."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "UR Pro के साथ होस्ट की गई प्रॉक्सी पाएँ।"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dapatkan proxy terhosting dengan UR Pro."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ottieni i proxy ospitati con UR Pro."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "UR Pro でホスト型プロキシを使えます。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "UR Pro로 호스팅 프록시를 이용하세요."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Met UR Pro krijg je gehoste proxy's."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zyskaj hostowane serwery proxy dzięki UR Pro."
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Obtenha proxies alojados com o UR Pro."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Obtenha proxies hospedados com o UR Pro."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Obtenha proxies alojados com o UR Pro."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Получите размещённые прокси с UR Pro."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Få värdbaserade proxyservrar med UR Pro."
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "รับพร็อกซีที่โฮสต์ไว้ด้วย UR Pro"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "UR Pro ile barındırılan proxy'lere sahip olun."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Отримайте розміщені проксі з UR Pro."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nhận proxy được lưu trữ với UR Pro."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "升级到 UR Pro 即可使用托管代理。"
+          }
+        },
+        "zh-HK" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "升級至 UR Pro 即可使用託管代理。"
+          }
+        }
+      }
+    },
     "Get in touch" : {
       "comment" : "Feedback Screen",
       "localizations" : {
@@ -152559,543 +152738,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "託管代理（%@）"
-          }
-        }
-      }
-    },
-    "Hosted proxies are moving to Pro. Yours works until %@." : {
-      "comment" : "What a surface says about hosted proxies to an account without Pro that keeps its hosted proxy for a while: hosted proxies are becoming a Pro feature, and the account's own one works until {date}. Get Pro is the button beside it. {date} is the date the server sent, formatted by the app in the reader's language; the text never names a date of its own. Keep Pro as it is.",
-      "localizations" : {
-        "ar" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "ينتقل الوكلاء المستضافون إلى Pro. يعمل وكيلك حتى %@."
-          }
-        },
-        "cs" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Hostované proxy se přesouvají do Pro. Vaše proxy funguje do %@."
-          }
-        },
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Gehostete Proxys werden Teil von Pro. Dein Proxy funktioniert bis %@."
-          }
-        },
-        "el" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Οι φιλοξενούμενοι διακομιστές μεσολάβησης μεταφέρονται στο Pro. Ο δικός σας λειτουργεί έως %@."
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Hosted proxies are moving to Pro. Yours works until %@."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Los proxies alojados pasan a Pro. El tuyo funciona hasta el %@."
-          }
-        },
-        "es-419" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Los proxies alojados pasan a Pro. El tuyo funciona hasta el %@."
-          }
-        },
-        "es-MX" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Los proxies alojados pasan a Pro. El tuyo funciona hasta el %@."
-          }
-        },
-        "fa" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "پروکسی‌های میزبانی‌شده به Pro منتقل می‌شوند. پروکسی شما تا %@ کار می‌کند."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Les proxys hébergés passent dans Pro. Le vôtre fonctionne jusqu’au %@."
-          }
-        },
-        "he" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "שרתי הפרוקסי המתארחים עוברים ל-Pro. הפרוקסי שלך פועל עד %@."
-          }
-        },
-        "hi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "होस्ट की गई प्रॉक्सी Pro में जा रही हैं। आपकी प्रॉक्सी %@ तक काम करेगी।"
-          }
-        },
-        "id" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Proxy terhosting akan pindah ke Pro. Proxy Anda berfungsi hingga %@."
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "I proxy ospitati passano a Pro. Il tuo funziona fino al %@."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "ホスト型プロキシは Pro の機能になります。お使いのプロキシは%@まで使えます。"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "호스팅 프록시가 Pro 기능으로 바뀝니다. 사용 중인 프록시는 %@까지 작동합니다."
-          }
-        },
-        "nl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Gehoste proxy's gaan bij Pro horen. Die van jou werkt tot %@."
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Hostowane serwery proxy przechodzą do Pro. Twój działa do %@."
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Os proxies alojados vão passar para o Pro. O seu funciona até %@."
-          }
-        },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Os proxies hospedados vão passar para o Pro. O seu funciona até %@."
-          }
-        },
-        "pt-PT" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Os proxies alojados vão passar para o Pro. O seu funciona até %@."
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Размещённые прокси переходят в Pro. Ваш работает до %@."
-          }
-        },
-        "sv" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Värdbaserade proxyservrar flyttas till Pro. Din fungerar till %@."
-          }
-        },
-        "th" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "พร็อกซีที่โฮสต์ไว้กำลังย้ายไปอยู่ใน Pro พร็อกซีของคุณใช้ได้ถึง %@"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Barındırılan proxy'ler Pro'ya taşınıyor. Sizinki %@ tarihine kadar çalışır."
-          }
-        },
-        "uk" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Розміщені проксі переходять до Pro. Ваш працює до %@."
-          }
-        },
-        "vi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Proxy được lưu trữ sẽ chuyển sang gói Pro. Proxy của bạn hoạt động đến %@."
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "托管代理将改为 Pro 功能。您的代理可使用至 %@。"
-          }
-        },
-        "zh-HK" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "託管代理將改為 Pro 功能。你的代理可使用至 %@。"
-          }
-        }
-      }
-    },
-    "Hosted proxies are part of Pro." : {
-      "comment" : "What every surface says about hosted proxies to an account that needs Pro for one: the notice's body, the note of the settings row that leads to them, and ur.io's Proxies page. Get Pro is the button beside it. Shown only when the server says so. Keep Pro as it is.",
-      "localizations" : {
-        "ar" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "الوكلاء المستضافون جزء من Pro."
-          }
-        },
-        "cs" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Hostované proxy jsou součástí Pro."
-          }
-        },
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Gehostete Proxys sind Teil von Pro."
-          }
-        },
-        "el" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Οι φιλοξενούμενοι διακομιστές μεσολάβησης είναι μέρος του Pro."
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Hosted proxies are part of Pro."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Los proxies alojados son parte de Pro."
-          }
-        },
-        "es-419" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Los proxies alojados son parte de Pro."
-          }
-        },
-        "es-MX" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Los proxies alojados son parte de Pro."
-          }
-        },
-        "fa" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "پروکسی‌های میزبانی‌شده بخشی از Pro هستند."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Les proxys hébergés font partie de Pro."
-          }
-        },
-        "he" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "שרתי פרוקסי מתארחים הם חלק מ-Pro."
-          }
-        },
-        "hi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "होस्ट की गई प्रॉक्सी Pro का हिस्सा हैं।"
-          }
-        },
-        "id" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Proxy terhosting adalah bagian dari Pro."
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "I proxy ospitati fanno parte di Pro."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "ホスト型プロキシは Pro の機能です。"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "호스팅 프록시는 Pro에 포함된 기능입니다."
-          }
-        },
-        "nl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Gehoste proxy's horen bij Pro."
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Hostowane serwery proxy są częścią Pro."
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Os proxies alojados fazem parte do Pro."
-          }
-        },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Os proxies hospedados fazem parte do Pro."
-          }
-        },
-        "pt-PT" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Os proxies alojados fazem parte do Pro."
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Размещённые прокси входят в Pro."
-          }
-        },
-        "sv" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Värdbaserade proxyservrar ingår i Pro."
-          }
-        },
-        "th" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "พร็อกซีที่โฮสต์ไว้เป็นส่วนหนึ่งของ Pro"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Barındırılan proxy'ler Pro'ya dahildir."
-          }
-        },
-        "uk" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Розміщені проксі входять до Pro."
-          }
-        },
-        "vi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Proxy được lưu trữ thuộc gói Pro."
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "托管代理属于 Pro 功能。"
-          }
-        },
-        "zh-HK" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "託管代理屬於 Pro 功能。"
-          }
-        }
-      }
-    },
-    "Hosted proxies are part of Pro. Upgrade to use them again." : {
-      "comment" : "Body of the notice, titled hosted_proxies, for an account without Pro whose hosted proxies stopped working because hosted proxies are part of Pro. Get Pro is the button beside it. Them is hosted proxies in general: the text must not promise that the same proxy is still there. The first sentence is hosted_proxies_pro_required's. Keep Pro as it is.",
-      "localizations" : {
-        "ar" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "الوكلاء المستضافون جزء من Pro. قم بالترقية لاستخدامها من جديد."
-          }
-        },
-        "cs" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Hostované proxy jsou součástí Pro. Přejděte na Pro a používejte je znovu."
-          }
-        },
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Gehostete Proxys sind Teil von Pro. Führe ein Upgrade durch, um sie wieder zu nutzen."
-          }
-        },
-        "el" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Οι φιλοξενούμενοι διακομιστές μεσολάβησης είναι μέρος του Pro. Αναβαθμίστε για να τους χρησιμοποιήσετε ξανά."
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Hosted proxies are part of Pro. Upgrade to use them again."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Los proxies alojados son parte de Pro. Pásate a Pro para volver a usarlos."
-          }
-        },
-        "es-419" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Los proxies alojados son parte de Pro. Mejora a Pro para volver a usarlos."
-          }
-        },
-        "es-MX" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Los proxies alojados son parte de Pro. Mejora a Pro para volver a usarlos."
-          }
-        },
-        "fa" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "پروکسی‌های میزبانی‌شده بخشی از Pro هستند. برای استفادهٔ دوباره از آن‌ها، حساب خود را ارتقا دهید."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Les proxys hébergés font partie de Pro. Passez à Pro pour les utiliser à nouveau."
-          }
-        },
-        "he" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "שרתי פרוקסי מתארחים הם חלק מ-Pro. שדרג כדי להשתמש בהם שוב."
-          }
-        },
-        "hi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "होस्ट की गई प्रॉक्सी Pro का हिस्सा हैं। इन्हें फिर से इस्तेमाल करने के लिए अपग्रेड करें।"
-          }
-        },
-        "id" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Proxy terhosting adalah bagian dari Pro. Tingkatkan untuk menggunakannya lagi."
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "I proxy ospitati fanno parte di Pro. Passa a Pro per usarli di nuovo."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "ホスト型プロキシは Pro の機能です。再び使うにはアップグレードしてください。"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "호스팅 프록시는 Pro에 포함된 기능입니다. 다시 사용하려면 업그레이드하세요."
-          }
-        },
-        "nl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Gehoste proxy's horen bij Pro. Upgrade om ze weer te gebruiken."
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Hostowane serwery proxy są częścią Pro. Przejdź na Pro, aby znów z nich korzystać."
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Os proxies alojados fazem parte do Pro. Faça upgrade para voltar a usá-los."
-          }
-        },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Os proxies hospedados fazem parte do Pro. Faça upgrade para voltar a usá-los."
-          }
-        },
-        "pt-PT" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Os proxies alojados fazem parte do Pro. Faça upgrade para os voltar a utilizar."
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Размещённые прокси входят в Pro. Перейдите на Pro, чтобы снова ими пользоваться."
-          }
-        },
-        "sv" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Värdbaserade proxyservrar ingår i Pro. Uppgradera för att använda dem igen."
-          }
-        },
-        "th" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "พร็อกซีที่โฮสต์ไว้เป็นส่วนหนึ่งของ Pro อัปเกรดเพื่อใช้งานอีกครั้ง"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Barındırılan proxy'ler Pro'ya dahildir. Yeniden kullanmak için planınızı yükseltin."
-          }
-        },
-        "uk" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Розміщені проксі входять до Pro. Перейдіть на Pro, щоб знову ними користуватися."
-          }
-        },
-        "vi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Proxy được lưu trữ thuộc gói Pro. Hãy nâng cấp để dùng lại."
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "托管代理属于 Pro 功能。升级即可重新使用。"
-          }
-        },
-        "zh-HK" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "託管代理屬於 Pro 功能。升級即可重新使用。"
           }
         }
       }
@@ -345624,6 +345266,185 @@
         }
       }
     },
+    "Use hosted proxies again with UR Pro: HTTPS, SOCKS, WireGuard and OpenVPN." : {
+      "comment" : "Body of the notice, titled hosted_proxies, for an account without Pro that had hosted proxies before: UR Pro has them again. HTTPS, SOCKS, WireGuard and OpenVPN are the kinds of hosted proxy. The text must not promise that the same proxy is still there. The button beside it gets Pro. Keep UR Pro and the four names as they are.",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "استخدم الوكلاء المستضافين من جديد مع UR Pro: HTTPS وSOCKS وWireGuard وOpenVPN."
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Používejte hostované proxy znovu s UR Pro: HTTPS, SOCKS, WireGuard a OpenVPN."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nutze gehostete Proxys wieder mit UR Pro: HTTPS, SOCKS, WireGuard und OpenVPN."
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Χρησιμοποιήστε ξανά φιλοξενούμενους διακομιστές μεσολάβησης με το UR Pro: HTTPS, SOCKS, WireGuard και OpenVPN."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Use hosted proxies again with UR Pro: HTTPS, SOCKS, WireGuard and OpenVPN."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vuelve a usar proxies alojados con UR Pro: HTTPS, SOCKS, WireGuard y OpenVPN."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vuelve a usar proxies alojados con UR Pro: HTTPS, SOCKS, WireGuard y OpenVPN."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vuelve a usar proxies alojados con UR Pro: HTTPS, SOCKS, WireGuard y OpenVPN."
+          }
+        },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "با UR Pro دوباره از پروکسی‌های میزبانی‌شده استفاده کنید: HTTPS، SOCKS، WireGuard و OpenVPN."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Utilisez à nouveau des proxys hébergés avec UR Pro : HTTPS, SOCKS, WireGuard et OpenVPN."
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "השתמשו שוב בשרתי פרוקסי מתארחים עם UR Pro: HTTPS, SOCKS, WireGuard ו-OpenVPN."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "UR Pro के साथ होस्ट की गई प्रॉक्सी फिर से इस्तेमाल करें: HTTPS, SOCKS, WireGuard और OpenVPN।"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gunakan lagi proxy terhosting dengan UR Pro: HTTPS, SOCKS, WireGuard, dan OpenVPN."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Usa di nuovo i proxy ospitati con UR Pro: HTTPS, SOCKS, WireGuard e OpenVPN."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "UR Pro でホスト型プロキシを再び使えます（HTTPS・SOCKS・WireGuard・OpenVPN）。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "UR Pro로 호스팅 프록시(HTTPS·SOCKS·WireGuard·OpenVPN)를 다시 사용하세요."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gebruik gehoste proxy's weer met UR Pro: HTTPS, SOCKS, WireGuard en OpenVPN."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Korzystaj znów z hostowanych serwerów proxy dzięki UR Pro: HTTPS, SOCKS, WireGuard i OpenVPN."
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Volte a usar proxies alojados com o UR Pro: HTTPS, SOCKS, WireGuard e OpenVPN."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Volte a usar proxies hospedados com o UR Pro: HTTPS, SOCKS, WireGuard e OpenVPN."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Volte a utilizar proxies alojados com o UR Pro: HTTPS, SOCKS, WireGuard e OpenVPN."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Снова пользуйтесь размещёнными прокси с UR Pro: HTTPS, SOCKS, WireGuard и OpenVPN."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Använd värdbaserade proxyservrar igen med UR Pro: HTTPS, SOCKS, WireGuard och OpenVPN."
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ใช้พร็อกซีที่โฮสต์ไว้อีกครั้งด้วย UR Pro: HTTPS, SOCKS, WireGuard และ OpenVPN"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "UR Pro ile barındırılan proxy'leri yeniden kullanın: HTTPS, SOCKS, WireGuard ve OpenVPN."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Знову користуйтеся розміщеними проксі з UR Pro: HTTPS, SOCKS, WireGuard і OpenVPN."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dùng lại proxy được lưu trữ với UR Pro: HTTPS, SOCKS, WireGuard và OpenVPN."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "升级到 UR Pro，重新使用托管代理：HTTPS、SOCKS、WireGuard 和 OpenVPN。"
+          }
+        },
+        "zh-HK" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "升級至 UR Pro，重新使用託管代理：HTTPS、SOCKS、WireGuard 和 OpenVPN。"
+          }
+        }
+      }
+    },
     "Use my account" : {
       "comment" : "DNS settings, adblock provider picker: heading of the group for people with their own account at an adblock provider (AdGuard DNS, Control D, NextDNS). Choosing one asks for the account's profile ID, so the adblock provider applies the person's own filters.",
       "localizations" : {
@@ -386737,6 +386558,185 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "你的 Google Play 訂閱將於 %@ 續訂。"
+          }
+        }
+      }
+    },
+    "Your hosted proxies work until %@. Keep them with UR Pro." : {
+      "comment" : "What a surface says about hosted proxies to an account without Pro that keeps its hosted proxy for a while: the account's own ones work until {date}, and UR Pro keeps them. The button beside it gets Pro. {date} is the date the server sent, formatted by the app in the reader's language; the text never names a date of its own. Keep UR Pro as it is.",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "يعمل وكلاؤك المستضافون حتى %@. احتفظ بهم مع UR Pro."
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vaše hostované proxy fungují do %@. S UR Pro vám zůstanou."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deine gehosteten Proxys funktionieren bis %@. Mit UR Pro behältst du sie."
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Οι φιλοξενούμενοι διακομιστές μεσολάβησης που έχετε λειτουργούν έως %@. Κρατήστε τους με το UR Pro."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your hosted proxies work until %@. Keep them with UR Pro."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tus proxies alojados funcionan hasta el %@. Consérvalos con UR Pro."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tus proxies alojados funcionan hasta el %@. Consérvalos con UR Pro."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tus proxies alojados funcionan hasta el %@. Consérvalos con UR Pro."
+          }
+        },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "پروکسی‌های میزبانی‌شدهٔ شما تا %@ کار می‌کنند. با UR Pro آن‌ها را نگه دارید."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vos proxys hébergés fonctionnent jusqu’au %@. Gardez-les avec UR Pro."
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "שרתי הפרוקסי המתארחים שלך פועלים עד %@. המשיכו להשתמש בהם עם UR Pro."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "आपकी होस्ट की गई प्रॉक्सी %@ तक काम करेंगी। UR Pro के साथ इन्हें आगे भी इस्तेमाल करें।"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Proxy terhosting Anda berfungsi hingga %@. Tetap gunakan dengan UR Pro."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "I tuoi proxy ospitati funzionano fino al %@. Mantienili con UR Pro."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "お使いのホスト型プロキシは%@まで使えます。UR Pro ならその後も使えます。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "사용 중인 호스팅 프록시는 %@까지 작동합니다. UR Pro로 계속 사용하세요."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Je gehoste proxy's werken tot %@. Met UR Pro blijf je ze gebruiken."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Twoje hostowane serwery proxy działają do %@. Zachowaj je dzięki UR Pro."
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Os seus proxies alojados funcionam até %@. Mantenha-os com o UR Pro."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Seus proxies hospedados funcionam até %@. Mantenha-os com o UR Pro."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Os seus proxies alojados funcionam até %@. Mantenha-os com o UR Pro."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ваши размещённые прокси работают до %@. С UR Pro они останутся у вас."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dina värdbaserade proxyservrar fungerar till %@. Behåll dem med UR Pro."
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "พร็อกซีที่โฮสต์ไว้ของคุณใช้ได้ถึง %@ ใช้ต่อได้ด้วย UR Pro"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Barındırılan proxy'leriniz %@ tarihine kadar çalışır. UR Pro ile kullanmaya devam edin."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ваші розміщені проксі працюють до %@. З UR Pro вони залишаться у вас."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Proxy được lưu trữ của bạn hoạt động đến %@. Tiếp tục dùng với UR Pro."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "您的托管代理可使用至 %@。升级到 UR Pro 即可继续使用。"
+          }
+        },
+        "zh-HK" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你的託管代理可使用至 %@。升級至 UR Pro 即可繼續使用。"
           }
         }
       }

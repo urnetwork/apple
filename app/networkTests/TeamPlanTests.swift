@@ -27,17 +27,17 @@ struct TeamPlanTests {
         #expect(TeamPlanWords.standing(screen) == sidecarText("team_plan_none"))
     }
 
-    private func term(storePrice: String = "") -> TeamPlanScreen.Term {
+    private func term(storePrice: String = "", firstSeats: Int64 = 3) -> TeamPlanScreen.Term {
         .init(
-            id: SdkSidecarTeamTermMonth, isChosen: true, firstSeats: 3, storePrice: storePrice,
-            firstSeatsNanoUsd: 20_000_000_000, seatNanoUsd: 7_000_000_000
+            id: SdkSidecarTeamTermMonth, isChosen: true, firstSeats: firstSeats, storePrice: storePrice,
+            firstSeatsNanoUsd: firstSeats == 0 ? 0 : 20_000_000_000, seatNanoUsd: 7_000_000_000
         )
     }
 
     // MARK: what is for sale
 
     @Test func aStoresPriceStandsAlone() {
-        let words = TeamPlanWords.price(term(storePrice: "19,99 €"), isFurther: false)
+        let words = TeamPlanWords.price(term(storePrice: "19,99 €"))
         #expect(words.contains("19,99 €"))
         #expect(!words.contains(ComputePlanWords.money(20_000_000_000)))
         #expect(!words.contains(ComputePlanWords.money(7_000_000_000)))
@@ -45,11 +45,12 @@ struct TeamPlanTests {
 
     /// A Team whose first seats a store bills buys only the others here.
     @Test func furtherSeatsAreSoldWithoutThePriceOfTheFirst() {
-        let whole = TeamPlanWords.price(term(), isFurther: false)
+        let whole = TeamPlanWords.price(term())
         #expect(whole.contains(ComputePlanWords.money(20_000_000_000)))
         #expect(whole.contains(ComputePlanWords.money(7_000_000_000)))
-        let further = TeamPlanWords.price(term(), isFurther: true)
-        #expect(!further.contains(ComputePlanWords.money(20_000_000_000)))
+        let further = TeamPlanWords.price(term(firstSeats: 0))
+        #expect(!further.contains(sidecarText("team_plan_first_seats", Int64(0))))
+        #expect(!further.contains(ComputePlanWords.money(0)))
         #expect(further.contains(ComputePlanWords.money(7_000_000_000)))
     }
 

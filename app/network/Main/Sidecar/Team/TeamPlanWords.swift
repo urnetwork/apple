@@ -15,9 +15,9 @@ enum TeamPlanWords {
         termId == SdkSidecarTeamTermYear ? sidecarText("yearly") : sidecarText("monthly")
     }
 
-    /// What a term costs. `isFurther` is for a Team whose first seats a store
-    /// bills already: only the others are sold.
-    static func price(_ term: TeamPlanScreen.Term, isFurther: Bool) -> String {
+    /// What a term costs. Where a store bills the first seats already, only the
+    /// others are sold.
+    static func price(_ term: TeamPlanScreen.Term) -> String {
         let first = sidecarText("team_plan_first_seats", term.firstSeats)
         guard term.storePrice.isEmpty else {
             // the store's own words, with no other price beside them
@@ -26,7 +26,7 @@ enum TeamPlanWords {
         let further = KitRules.facts([
             ComputePlanWords.money(term.seatNanoUsd), sidecarText("team_plan_further_seat"),
         ])
-        guard !isFurther else { return further ?? "" }
+        guard 0 < term.firstSeats else { return further ?? "" }
         return [KitRules.facts([ComputePlanWords.money(term.firstSeatsNanoUsd), first]), further]
             .compactMap { $0 }
             .joined(separator: "\n")

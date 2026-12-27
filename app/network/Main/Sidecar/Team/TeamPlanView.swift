@@ -196,12 +196,12 @@ private struct TeamPlanOffer: View {
 
     var body: some View {
         if !screen.terms.isEmpty {
-            KitSection(title: screen.isPlanOn ? sidecarText("team_seats_add") : nil) {
+            KitSection(title: screen.terms.contains { 0 < $0.firstSeats } ? nil : sidecarText("team_seats_add")) {
                 KitGroup {
                     ForEach(screen.terms) { term in
                         KitRow(
                             title: TeamPlanWords.term(term.id),
-                            supporting: TeamPlanWords.price(term, isFurther: screen.isPlanOn),
+                            supporting: TeamPlanWords.price(term),
                             end: .choice(isChosen: term.isChosen),
                             isEnabled: !screen.isBuying && controller != nil,
                             isWhole: true,

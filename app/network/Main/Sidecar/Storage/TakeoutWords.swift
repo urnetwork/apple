@@ -71,6 +71,15 @@ enum TakeoutWords {
         )
     }
 
+    /// What to type where nothing asks for the device's unlock.
+    static func typed(_ word: String) -> String {
+        #if os(macOS)
+        return sidecarText("takeout_type_word", sidecarName(word))
+        #else
+        return sidecarText("takeout_type_word_phone", sidecarName(word))
+        #endif
+    }
+
     /// Why nothing was done; nil for nothing to say, as where the person closed
     /// the computer's own prompt.
     static func error(_ errorId: String) -> String? {

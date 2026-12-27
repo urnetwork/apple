@@ -55,6 +55,9 @@ final class SidecarShell: ObservableObject {
             // the sdk's host hands its Sidecar to the shell itself
             self?.accountList.attach(ready?.sidecar)
             self?.computeBar.attach(ready?.sidecar)
+            if let source = self?.host.source {
+                TakeoutWatch.shared.followKept(source)
+            }
         }
         holder.$screen
             .sink { [weak self] screen in

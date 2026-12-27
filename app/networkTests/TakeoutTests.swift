@@ -28,6 +28,19 @@ struct TakeoutTests {
         #expect(screen.picked("/a/second") == .begins)
     }
 
+    /// A computer that can't ask for its unlock says so once a folder is picked.
+    @Test func theFolderIsNotAskedForAgainWhereOnlyTheWordWasMissing() {
+        var screen = TakeoutScreen()
+        screen.askedWord = "copy"
+        #expect(!screen.goesOnWithWord)
+        screen.place = "/a/folder"
+        #expect(!screen.goesOnWithWord)
+        screen.canBegin = true
+        #expect(screen.goesOnWithWord)
+        screen.askedWord = ""
+        #expect(!screen.goesOnWithWord)
+    }
+
     @Test func aFolderWithoutRoomBeginsNothing() {
         var screen = TakeoutScreen()
         screen.place = "/a/folder"
@@ -111,10 +124,12 @@ struct TakeoutTests {
         grants.used = []
         // the app starts again
         let folder = TakeoutFolder(defaults: defaults, grants: grants.system)
+        #expect(folder.isKept)
         #expect(folder.reopen() == TakeoutFolder.Place())
         #expect(grants.used == ["/a/folder"])
         folder.forget()
         #expect(grants.used.isEmpty)
+        #expect(!folder.isKept)
         // it was moved meanwhile
         let next = TakeoutFolder(defaults: defaults, grants: grants.system)
         _ = next.offer(URL(fileURLWithPath: "/a/folder"))

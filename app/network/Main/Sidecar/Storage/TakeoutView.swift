@@ -115,8 +115,12 @@ private struct TakeoutPage: View {
                 label: sidecarText("takeout_begin"),
                 isEnabled: isIdle && hasWord && screen.stateId == SdkSidecarTakeoutStateReady
             ) {
-                choosing = .begin
-                isChoosingFolder = true
+                if screen.goesOnWithWord {
+                    unlocked { controller?.begin(word: typedWord) }
+                } else {
+                    choosing = .begin
+                    isChoosingFolder = true
+                }
             }
         case .running:
             return nil
@@ -207,13 +211,13 @@ private struct TakeoutPage: View {
         }
     }
 
-    /// On a computer that can't ask for its own unlock.
+    /// On a device that can't ask for its own unlock.
     @ViewBuilder
     private var askedWord: some View {
         if !screen.askedWord.isEmpty {
             KitSection {
                 BotFormField(
-                    label: sidecarText("takeout_type_word", screen.askedWord), value: word, kind: .name, isEnabled: isIdle
+                    label: TakeoutWords.typed(screen.askedWord), value: word, kind: .name, isEnabled: isIdle
                 ) { word = $0 }
             }
         }

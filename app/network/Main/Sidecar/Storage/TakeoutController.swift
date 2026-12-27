@@ -110,6 +110,10 @@ extension TakeoutScreen {
         return !errorId.isEmpty || (0 <= freeByteCount && !hasRoom) ? .refused : .waits
     }
 
+    /// The folder is picked and only the word was missing, which a computer says
+    /// once it was asked to begin: the folder isn't asked for again.
+    var goesOnWithWord: Bool { !askedWord.isEmpty && !place.isEmpty && canBegin }
+
     /// How much of it is copied, nil while the whole isn't known.
     var share: Double? {
         0 < totalByteCount ? min(1, max(0, Double(doneByteCount) / Double(totalByteCount))) : nil
@@ -178,12 +182,12 @@ final class TakeoutController: SidecarScreenController {
     func cancel() { takeout.cancel() }
     /// A new copy: the folder of the last one stays as it is.
     func startOver() {
-        TakeoutFolder.shared.forget()
+        TakeoutWatch.shared.forget()
         takeout.clearStopped()
         takeout.measure()
     }
     func putAway() {
-        TakeoutFolder.shared.forget()
+        TakeoutWatch.shared.forget()
         takeout.clearDone()
         takeout.measure()
     }
@@ -231,8 +235,16 @@ final class TakeoutWatch {
         return false
     }
 
-    /// The person has left: nothing of theirs is followed, and nothing leads into
-    /// their folder.
+    /// Another Sidecar is open, as after the app was closed while a copy had its
+    /// folder: the copy can end before anybody opens its page.
+    func followKept(_ source: SidecarSource) {
+        if TakeoutFolder.shared.isKept {
+            follow(source)
+        }
+    }
+
+    /// The copy is given up or put away, or the person has left: it isn't followed
+    /// any more, and nothing leads into its folder.
     func forget() {
         end()
         TakeoutFolder.shared.forget()

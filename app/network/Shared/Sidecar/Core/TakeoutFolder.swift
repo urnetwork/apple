@@ -68,6 +68,11 @@ final class TakeoutFolder: @unchecked Sendable {
         self.grants = grants
     }
 
+    /// A copy has its folder, from this run of the app or one before.
+    var isKept: Bool {
+        lock.withLock { defaults.data(forKey: Self.bookmarkKey) != nil }
+    }
+
     /// Lets the app into the folder that the person has just picked. The one of
     /// the copy so far stays until the core has taken this one: it can be the
     /// wrong one.

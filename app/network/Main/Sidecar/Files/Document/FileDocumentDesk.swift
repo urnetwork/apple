@@ -25,12 +25,6 @@ final class FileDocumentDesk: ObservableObject {
         var gridColumns = 0..<0
     }
 
-    /// What stands in a cell while the person types, not sent.
-    struct Draft: Equatable {
-        let place: FileGridPlace
-        var text: String
-    }
-
     /// What stands in a field of a PDF file while the person types, not sent.
     struct Filling: Equatable {
         let name: String
@@ -55,8 +49,12 @@ final class FileDocumentDesk: ObservableObject {
     @Published private(set) var refusal: Refusal?
     /// pictures within a page, by their keys
     @Published private(set) var pictures: [String: Data] = [:]
-    /// a cell that is typed in, nil for none
-    @Published private(set) var draft: Draft?
+    /// what stands in the chosen cell while the person types, not sent; nil for
+    /// none
+    @Published private(set) var draft: String?
+    /// the person went to another cell, and the sdk isn't there yet
+    @Published private(set) var isMoving = false
+    private var moveCount = 0
     @Published private(set) var filling: Filling?
     /// the copy that the person asked another app to open, until it was handed over
     @Published private(set) var handedOver: URL?
@@ -105,7 +103,19 @@ final class FileDocumentDesk: ObservableObject {
 
     // MARK: a cell
 
-    func type(_ text: String, in place: FileGridPlace) { draft = Draft(place: place, text: text) }
+    func type(_ text: String) { draft = text }
+
+    /// Goes to a cell, after what was typed in the one before.
+    func move(_ run: @escaping (SdkFileEditorViewController) -> Void) {
+        putDraft()
+        isMoving = true
+        moveCount += 1
+        let count = moveCount
+        act(run)
+        ask({ _ in }) { [weak self] _ in
+            if self?.moveCount == count { self?.isMoving = false }
+        }
+    }
 
     func fill(_ text: String, in name: String) {
         if filling?.name != name { putDraft() }
@@ -117,7 +127,12 @@ final class FileDocumentDesk: ObservableObject {
     func putDraft() {
         if let draft {
             self.draft = nil
-            act { $0.setCell(draft.place.row, column: draft.place.column, text: draft.text) }
+            act {
+                // every way to another cell is behind this one, so the chosen cell
+                // is the one that the person typed in
+                guard let grid = $0.getView()?.document?.grid else { return }
+                $0.setCell(grid.row, column: grid.column, text: draft)
+            }
         }
         if let filling {
             self.filling = nil

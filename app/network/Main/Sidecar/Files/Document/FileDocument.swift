@@ -93,6 +93,8 @@ struct FileDocument: Equatable, CustomStringConvertible {
         let rowCount: Int
         /// where the person writes on, once `focusRevision` rose
         let focusRowId: Int64
+        /// its place from 0
+        let focusRow: Int
         let focusAt: Int
         let focusRevision: Int64
         let selectedRowId: Int64
@@ -162,11 +164,11 @@ struct FileDocument: Equatable, CustomStringConvertible {
         let savesAs: String
         /// the system's own reader has to open it first
         let needsOpening: Bool
-
-        /// Nothing was done to it.
-        var isPlain: Bool {
-            turnCount % 4 == 0 && left == 0 && top == 0 && width == fullWidth && height == fullHeight && marks.isEmpty
-        }
+        /// the file's own picture is another one once it rose
+        let fileRevision: Int64
+        /// what there is for marks: "#RRGGBB", and widths in pixels
+        let colors: [String]
+        let widths: [Int]
     }
 
     struct PdfField: Equatable {
@@ -213,11 +215,16 @@ struct FileDocument: Equatable, CustomStringConvertible {
         let added: [PdfAdded]
         /// the file is read again once it rose
         let fileRevision: Int64
+        /// what there is for a drawing: "#RRGGBB", and widths in points
+        let colors: [String]
+        let widths: [Int]
     }
 
     struct Found: Equatable {
         let rowId: Int64
-        /// of a table's cell, -1 for none
+        /// the row's place from 0
+        let rowIndex: Int
+        /// of a table's cell or a sheet's, -1 for none
         let row: Int
         let column: Int
         let start: Int

@@ -85,7 +85,7 @@ struct FileDocumentTests {
         #expect(CGFloat(7 * 8) < layout.headWidth)
     }
 
-    @Test func theKeysStepOverHiddenColumnsAndStopAtTheEdge() {
+    @Test func aSelectionStepsOverHiddenColumnsAndStopsAtTheEdge() {
         let layout = layout(grid(rows: 3, columns: 4, hidden: [1, 3]))
         #expect(layout.next(.right, from: .init(row: 0, column: 0)) == .init(row: 0, column: 2))
         #expect(layout.next(.right, from: .init(row: 0, column: 2)) == .init(row: 0, column: 2))
@@ -211,11 +211,6 @@ struct FileDocumentTests {
         let lines = [[CGPoint(x: 12, y: 30), CGPoint(x: 14.4, y: 31)], [CGPoint(x: 1, y: 2)]]
         #expect(FilePoints.text(lines) == "12,30 14,31;1,2")
         #expect(FilePoints.text([[CGPoint(x: 1.5, y: 2.25)]], digits: 2) == "1.50,2.25")
-    }
-
-    @Test func aThinLineOnASmallPictureIsStillThere() {
-        #expect(FileInk.pixels(0, width: 40, height: 30) == 1)
-        #expect(FileInk.pixels(1, width: 3000, height: 4000) == 32)
     }
 
     // MARK: a PDF page

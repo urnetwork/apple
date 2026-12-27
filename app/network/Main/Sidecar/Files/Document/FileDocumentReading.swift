@@ -8,6 +8,10 @@
 import Foundation
 import URnetworkSdk
 
+private func sidecarInts(_ list: SdkIntList?) -> [Int] {
+    (0..<(list?.len() ?? 0)).map { list?.get($0) ?? 0 }
+}
+
 extension FileMark {
     static func all(_ list: SdkFileMarkList?) -> [FileMark] {
         sidecarValues(list?.len(), { list?.get($0) }) {
@@ -51,7 +55,7 @@ extension FileDocument {
 private extension FileDocument.Page {
     init(_ page: SdkFilePage) {
         self.init(
-            rowCount: page.rowCount, focusRowId: page.focusRowId, focusAt: page.focusAt,
+            rowCount: page.rowCount, focusRowId: page.focusRowId, focusRow: page.focusRow, focusAt: page.focusAt,
             focusRevision: page.focusRevision, selectedRowId: page.selectedRowId,
             selectedKindId: page.selectedKindId, selectedLevel: page.selectedLevel,
             styleIds: page.styleIds.map(sidecarStrings) ?? [], selectedLink: page.selectedLink,
@@ -84,10 +88,12 @@ private extension FileDocument.Picture {
             marks: sidecarValues(picture.marks?.len(), { picture.marks?.get($0) }) { mark in
                 .init(
                     kindId: mark.kindId, color: mark.color, width: mark.width,
-                    points: (0..<(mark.points?.len() ?? 0)).map { mark.points?.get($0) ?? 0 }
+                    points: sidecarInts(mark.points)
                 )
             },
-            hasLocation: picture.hasLocation, savesAs: picture.savesAs, needsOpening: picture.needsOpening
+            hasLocation: picture.hasLocation, savesAs: picture.savesAs, needsOpening: picture.needsOpening,
+            fileRevision: picture.fileRevision, colors: picture.colors.map(sidecarStrings) ?? [],
+            widths: sidecarInts(picture.widths)
         )
     }
 }
@@ -111,7 +117,7 @@ private extension FileDocument.Pdf {
             added: sidecarValues(pdf.added?.len(), { pdf.added?.get($0) }) {
                 .init(id: $0.id_, isNote: $0.isNote, text: $0.text, page: $0.page)
             },
-            fileRevision: pdf.fileRevision
+            fileRevision: pdf.fileRevision, colors: pdf.colors.map(sidecarStrings) ?? [], widths: sidecarInts(pdf.widths)
         )
     }
 }
@@ -119,7 +125,7 @@ private extension FileDocument.Pdf {
 private extension FileDocument.Found {
     init(_ found: SdkFileFound) {
         self.init(
-            rowId: found.rowId, row: found.row, column: found.column, start: found.start, end: found.end,
+            rowId: found.rowId, rowIndex: found.rowIndex, row: found.row, column: found.column, start: found.start, end: found.end,
             page: found.page, revision: found.revision
         )
     }

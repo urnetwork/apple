@@ -29,7 +29,8 @@ struct FilePdfView: View {
     @State private var isDrawing = false
     /// the drawing that stands over the pages, until it is put on one
     @State private var drawing: FileDrawing?
-    @State private var color = FileInk.colors[4]
+    /// "" until the person chose: the first that there is
+    @State private var chosenColor = ""
     @State private var paintedWords: FileDocument.PdfWords?
 
     var body: some View {
@@ -73,12 +74,15 @@ struct FilePdfView: View {
         #endif
         .signedInSheet(isPresented: Binding(get: { notePlace != nil }, set: { if !$0 { notePlace = nil } })) { noteSheet }
         .signedInSheet(isPresented: $isDrawing) {
-            FileDrawingSheet(color: $color) { drawn in
+            FileDrawingSheet(colors: pdf.colors, color: color, onColor: { chosenColor = $0 }) { drawn in
                 isDrawing = false
                 if let drawn { drawing = drawn }
             }
         }
     }
+
+    private var color: String { chosenColor.isEmpty ? pdf.colors.first ?? "" : chosenColor }
+    private var width: Double { Double(pdf.widths.isEmpty ? 1 : pdf.widths[pdf.widths.count / 2]) }
 
     private var hasForm: Bool { !pdf.fields.isEmpty || !pdf.added.isEmpty }
 
@@ -95,12 +99,12 @@ struct FilePdfView: View {
             )
             .overlay {
                 if let drawing {
-                    FileDrawingPlace(drawing: drawing, color: color, pages: pages) { put in
+                    FileDrawingPlace(drawing: drawing, color: color, width: width, pages: pages) { put in
                         self.drawing = nil
                         guard let put else { return }
-                        let color = color
+                        let (color, width) = (color, width)
                         let points = FilePoints.text(put.lines, digits: 2)
-                        desk.act { $0.addDrawing(put.page, color: color, width: 1.5, points: points) }
+                        desk.act { $0.addDrawing(put.page, color: color, width: width, points: points) }
                     }
                 }
             }
@@ -312,7 +316,9 @@ private struct FilePdfFieldView: View {
 private struct FileDrawingSheet: View {
     @EnvironmentObject private var themeManager: ThemeManager
 
-    @Binding var color: String
+    let colors: [String]
+    let color: String
+    let onColor: (String) -> Void
     /// nil where the person went back
     let onDone: (FileDrawing?) -> Void
 
@@ -346,7 +352,7 @@ private struct FileDrawingSheet: View {
                     // a drawing needs the finger itself
                     .accessibilityAddTraits(.allowsDirectInteraction)
                 HStack {
-                    FileInkColors(color: $color)
+                    FileInkColors(colors: colors, chosen: color, onChoose: onColor)
                     Spacer()
                     KitButton(
                         action: KitAction(label: String(localized: "Clear"), isEnabled: !drawing.isEmpty) {
@@ -392,24 +398,26 @@ private struct FileDrawingPlace: View {
 
     let drawing: FileDrawing
     let color: String
+    /// in points of the page
+    let width: Double
     let pages: FilePdfPages
     let onDone: ((page: Int, lines: [[CGPoint]])?) -> Void
 
-    @State private var width: CGFloat = 160
+    @State private var size: CGFloat = 160
     @State private var moved = CGSize.zero
     @GestureState private var drag = CGSize.zero
 
     var body: some View {
         GeometryReader { frame in
-            let fitted = drawing.fitted(width: width)
-            let size = fitted.box.size
+            let fitted = drawing.fitted(width: size)
+            let covered = fitted.box.size
             let origin = CGPoint(
-                x: (frame.size.width - size.width) / 2 + moved.width + drag.width,
-                y: (frame.size.height - size.height) / 2 + moved.height + drag.height
+                x: (frame.size.width - covered.width) / 2 + moved.width + drag.width,
+                y: (frame.size.height - covered.height) / 2 + moved.height + drag.height
             )
             ZStack(alignment: .topLeading) {
-                FileDrawingLines(drawing: fitted, color: FileInk.color(color), width: 1.5)
-                    .frame(width: size.width, height: size.height)
+                FileDrawingLines(drawing: fitted, color: FileInk.color(color), width: CGFloat(width))
+                    .frame(width: covered.width, height: covered.height)
                     .padding(KitSpace.s)
                     .overlay(Rectangle().strokeBorder(ThemePalette.accentMarkColor, lineWidth: KitSpace.hairline))
                     .contentShape(Rectangle())
@@ -425,12 +433,12 @@ private struct FileDrawingPlace: View {
                     .accessibilityElement()
                     .accessibilityLabel(Text(verbatim: sidecarText("file_doc_sign")))
                 VStack(spacing: KitSpace.s) {
-                    Slider(value: $width, in: 40...max(frame.size.width * 0.9, 80))
+                    Slider(value: $size, in: 40...max(frame.size.width * 0.9, 80))
                         .accessibilityLabel(Text(verbatim: sidecarText("file_doc_sign_size")))
                     KitButtonPair(
                         secondary: KitAction(label: String(localized: "Cancel")) { onDone(nil) },
                         primary: KitAction(label: sidecarText("file_doc_put")) {
-                            let middle = CGPoint(x: origin.x + size.width / 2, y: origin.y + size.height / 2)
+                            let middle = CGPoint(x: origin.x + covered.width / 2, y: origin.y + covered.height / 2)
                             onDone(pages.places(
                                 fitted.lines.map { line in
                                     line.map { CGPoint(x: $0.x + origin.x, y: $0.y + origin.y) }

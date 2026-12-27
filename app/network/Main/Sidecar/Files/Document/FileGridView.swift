@@ -41,7 +41,7 @@ struct FileGridView: View {
     /// What stands in the chosen cell. Until the sdk is there too, it is not the
     /// last cell's: the person may type on at once.
     private var stands: String {
-        desk.draft?.text ?? (chosen == FileGridPlace(row: grid.row, column: grid.column) ? grid.input : "")
+        desk.draft ?? (desk.isMoving ? "" : grid.input)
     }
     private var selection: FileGridSelection { FileGridSelection(from: chosen, to: selectedTo ?? chosen) }
 
@@ -59,7 +59,7 @@ struct FileGridView: View {
                 FileSheetChips(desk: desk, grid: grid, isEditable: isEditable)
             }
         }
-        .kitOnChange(of: FileGridPlace(row: grid.row, column: grid.column)) { _ in going = nil }
+        .kitOnChange(of: desk.isMoving) { if !$0 { going = nil } }
         .kitOnChange(of: grid.sheetId) { _ in
             going = nil
             selectedTo = nil
@@ -105,11 +105,8 @@ struct FileGridView: View {
             text: stands, label: sidecarText("file_doc_cell", grid.cell),
             isEditable: isEditable, focus: fieldFocus,
             acts: FileCellActs(
-                change: { desk.type($0, in: chosen) },
-                put: { step in
-                    desk.putDraft()
-                    move(step)
-                },
+                change: { desk.type($0) },
+                put: move,
                 drop: {
                     desk.dropDraft()
                     leaveField()
@@ -140,7 +137,8 @@ struct FileGridView: View {
                 ZStack(alignment: .topLeading) {
                     Color.clear
                         .frame(width: max(layout.size.width, size.width), height: max(layout.size.height, size.height))
-                    target(layout)
+                    target(chosen, layout, id: Self.targetId)
+                    if let foundPlace { target(foundPlace, layout, id: Self.foundId) }
                 }
                 .background(
                     GeometryReader { inner in
@@ -167,25 +165,31 @@ struct FileGridView: View {
             .kitOnChange(of: layout) { see($0, size: size) }
             .kitOnChange(of: chosen) { _ in scroll.scrollTo(Self.targetId) }
             .kitOnChange(of: found?.revision ?? 0) { _ in
-                guard let found, 0 <= found.row, 0 <= found.column else { return }
-                going = FileGridPlace(row: found.row, column: found.column)
+                if foundPlace != nil { scroll.scrollTo(Self.foundId) }
             }
         }
     }
 
     private static let space = "file grid"
     private static let targetId = "chosen"
+    private static let foundId = "found"
 
-    /// Where the chosen cell is, with the room that the frozen parts take, for
-    /// the scroll view to go to.
-    private func target(_ layout: FileGridLayout) -> some View {
-        let box = layout.box(row: chosen.row, column: chosen.column, offset: .zero)
+    /// The cell that Find stands at.
+    private var foundPlace: FileGridPlace? {
+        guard let found, 0 <= found.row, 0 <= found.column else { return nil }
+        return FileGridPlace(row: found.row, column: found.column)
+    }
+
+    /// Where a cell is, with the room that the frozen parts take, for the scroll
+    /// view to go to.
+    private func target(_ place: FileGridPlace, _ layout: FileGridLayout, id: String) -> some View {
+        let box = layout.box(row: place.row, column: place.column, offset: .zero)
         let room = layout.corner
         let left = max(box.minX - room.x, 0)
         let top = max(box.minY - room.y, 0)
         return Color.clear
             .frame(width: max(box.maxX - left, 1), height: max(box.maxY - top, 1))
-            .id(Self.targetId)
+            .id(id)
             .padding(.leading, left)
             .padding(.top, top)
             .accessibilityHidden(true)
@@ -263,6 +267,10 @@ struct FileGridView: View {
             lines.addLine(to: CGPoint(x: box.maxX, y: part.maxY))
         }
         context.stroke(lines, with: .color(theme.borderBaseColor), lineWidth: KitSpace.hairline / 2)
+        if let foundPlace, rows.contains(foundPlace.row), columns.contains(foundPlace.column) {
+            let box = layout.box(row: foundPlace.row, column: foundPlace.column, offset: offset)
+            context.fill(Path(box), with: .color(KitTone.caution.tint))
+        }
         for row in rows {
             for column in columns {
                 guard let cell = desk.cells[FileGridPlace(row: row, column: column)], 0 < cell.rowCount else { continue }
@@ -414,7 +422,7 @@ struct FileGridView: View {
 
     private func write(_ text: String? = nil) {
         guard isEditable else { return }
-        if let text { desk.type(text, in: chosen) }
+        if let text { desk.type(text) }
         #if os(macOS)
         isInCell = true
         #endif
@@ -438,16 +446,18 @@ struct FileGridView: View {
     }
 
     private func go(to place: FileGridPlace) {
-        desk.putDraft()
         selectedTo = nil
+        desk.move { $0.chooseCell(place.row, column: place.column) }
         going = place
-        desk.act { $0.chooseCell(place.row, column: place.column) }
         leaveField()
     }
 
-    private func move(_ step: FileGridStep) {
-        let layout = FileGridLayout(grid, rowHeight: rowHeight, letter: letter, size: .zero)
-        go(to: layout.next(step, from: chosen))
+    /// The sdk knows which cell is next.
+    private func move(_ moveId: String) {
+        selectedTo = nil
+        going = nil
+        desk.move { $0.moveCell(moveId) }
+        leaveField()
         #if os(iOS)
         // the keyboard stays, for a column of numbers
         fieldFocus += 1
@@ -485,7 +495,7 @@ struct FileGridView: View {
     #if os(macOS)
     private func press(_ key: FileGridKey, _ layout: FileGridLayout) {
         switch key {
-        case .go(let step): go(to: layout.next(step, from: chosen))
+        case .go(let moveId): move(moveId)
         case .select(let step): selectedTo = layout.next(step, from: selectedTo ?? chosen)
         case .write(let text): write(text)
         case .copy: copy()
@@ -640,7 +650,8 @@ private struct FileSheetChips: View {
 import AppKit
 
 enum FileGridKey: Equatable {
-    case go(FileGridStep)
+    /// an SdkFileMove*
+    case go(String)
     case select(FileGridStep)
     /// types over the cell; nil goes on with what stands in it
     case write(String?)
@@ -682,12 +693,12 @@ private final class FileGridKeysView: NSView {
         press?(.write(text))
     }
 
-    override func moveUp(_ sender: Any?) { press?(.go(.up)) }
-    override func moveDown(_ sender: Any?) { press?(.go(.down)) }
-    override func moveLeft(_ sender: Any?) { press?(.go(.left)) }
-    override func moveRight(_ sender: Any?) { press?(.go(.right)) }
-    override func insertTab(_ sender: Any?) { press?(.go(.right)) }
-    override func insertBacktab(_ sender: Any?) { press?(.go(.left)) }
+    override func moveUp(_ sender: Any?) { press?(.go(SdkFileMoveUp)) }
+    override func moveDown(_ sender: Any?) { press?(.go(SdkFileMoveDown)) }
+    override func moveLeft(_ sender: Any?) { press?(.go(SdkFileMoveLeft)) }
+    override func moveRight(_ sender: Any?) { press?(.go(SdkFileMoveRight)) }
+    override func insertTab(_ sender: Any?) { press?(.go(SdkFileMoveNext)) }
+    override func insertBacktab(_ sender: Any?) { press?(.go(SdkFileMoveBack)) }
     override func insertNewline(_ sender: Any?) { press?(.write(nil)) }
     override func moveUpAndModifySelection(_ sender: Any?) { press?(.select(.up)) }
     override func moveDownAndModifySelection(_ sender: Any?) { press?(.select(.down)) }

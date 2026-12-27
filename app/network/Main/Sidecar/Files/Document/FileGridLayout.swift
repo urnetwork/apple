@@ -9,6 +9,10 @@
 
 import Foundation
 
+enum FileGridStep: Equatable {
+    case up, down, left, right
+}
+
 struct FileGridLayout: Equatable {
     /// of a row, and of the names above
     let rowHeight: CGFloat
@@ -101,8 +105,8 @@ struct FileGridLayout: Equatable {
         return (top..<bottom, left..<max(min(last + 1, columnCount), left))
     }
 
-    /// The next cell that way, and the same one at the edge. A hidden column is
-    /// stepped over.
+    /// The cell that a selection is drawn on to with the keys, and the same one at
+    /// the edge. A hidden column is stepped over.
     func next(_ step: FileGridStep, from place: FileGridPlace) -> FileGridPlace {
         switch step {
         case .up: return FileGridPlace(row: max(place.row - 1, 0), column: place.column)

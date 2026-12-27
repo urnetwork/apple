@@ -178,6 +178,7 @@ final class FileEditorController: SidecarScreenController {
     init?(_ source: SidecarSource, target: FileEditorTarget, picker: FileEditorPicker) {
         guard let editor = source.sidecar.openFileEditorViewController(source.api) else { return nil }
         source.sidecar.setFileHost(FileEditorHost.shared)
+        if let folder = FileEditorHost.elsewhere { editor.setElsewhereFolder(folder.path) }
         self.editor = editor
         desk = FileDocumentDesk(editor)
         self.target = target

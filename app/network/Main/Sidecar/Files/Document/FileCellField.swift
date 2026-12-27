@@ -8,16 +8,12 @@
 //
 
 import SwiftUI
-
-/// Where the person goes from a cell.
-enum FileGridStep: Equatable {
-    case up, down, left, right
-}
+import URnetworkSdk
 
 struct FileCellActs {
     let change: (String) -> Void
-    /// what was typed stands, and the person goes on
-    let put: (FileGridStep) -> Void
+    /// what was typed stands, and the person goes on: an SdkFileMove*
+    let put: (_ moveId: String) -> Void
     /// Escape: the cell keeps what it had
     let drop: () -> Void
     /// the field was left in another way
@@ -104,10 +100,10 @@ private final class FileCellTextView: UITextView, UITextViewDelegate {
     func textView(_ textView: UITextView, shouldChangeTextIn range: NSRange, replacementText text: String) -> Bool {
         switch text {
         case "\n":
-            acts?.put(.down)
+            put(SdkFileMoveBelow)
             return false
         case "\t":
-            acts?.put(.right)
+            put(SdkFileMoveNext)
             return false
         default:
             return true
@@ -134,7 +130,13 @@ private final class FileCellTextView: UITextView, UITextViewDelegate {
         acts?.change(text)
     }
 
-    @objc private func goBack() { acts?.put(.left) }
+    /// What is typed next is the next cell's, before that one is there.
+    private func put(_ moveId: String) {
+        acts?.put(moveId)
+        text = ""
+    }
+
+    @objc private func goBack() { put(SdkFileMoveBack) }
     @objc private func drop() {
         acts?.drop()
         resignFirstResponder()
@@ -222,6 +224,12 @@ private final class FileCellTextView: NSTextView, NSTextViewDelegate {
         }
     }
 
+    /// What is typed next is the next cell's, before that one is there.
+    private func put(_ moveId: String) {
+        acts?.put(moveId)
+        string = ""
+    }
+
     func textDidChange(_ notification: Notification) { acts?.change(string) }
     func textDidEndEditing(_ notification: Notification) { acts?.leave() }
 
@@ -229,13 +237,13 @@ private final class FileCellTextView: NSTextView, NSTextViewDelegate {
         let flags = NSApp.currentEvent?.modifierFlags ?? []
         switch command {
         case #selector(NSResponder.insertNewline(_:)) where flags.contains(.shift):
-            acts?.put(.up)
+            put(SdkFileMoveUp)
         case #selector(NSResponder.insertNewline(_:)):
-            acts?.put(.down)
+            put(SdkFileMoveBelow)
         case #selector(NSResponder.insertTab(_:)):
-            acts?.put(.right)
+            put(SdkFileMoveNext)
         case #selector(NSResponder.insertBacktab(_:)):
-            acts?.put(.left)
+            put(SdkFileMoveBack)
         case #selector(NSResponder.cancelOperation(_:)):
             acts?.drop()
         default:

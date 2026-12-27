@@ -56,7 +56,7 @@ struct FileDocumentPage: View {
             FileGridView(desk: desk, grid: grid, found: read.found, isEditable: isEditable)
         } else if let picture = read.picture {
             FilePictureView(
-                desk: desk, picture: picture, revision: read.revision, isEditable: isEditable, name: file.name
+                desk: desk, picture: picture, isEditable: isEditable, name: file.name
             )
         } else if let pdf = read.pdf {
             FilePdfView(desk: desk, pdf: pdf, found: read.found, isEditable: isEditable)

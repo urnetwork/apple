@@ -42,9 +42,8 @@ struct FilePageView: View {
                     .frame(maxWidth: 760, alignment: .leading)
                     .frame(maxWidth: .infinity)
                 }
-                .kitOnChange(of: desk.rows) { rows in
-                    go(scroll, in: rows)
-                }
+                .kitOnChange(of: page.focusRevision) { _ in go(scroll) }
+                .kitOnChange(of: found?.revision ?? 0) { _ in go(scroll) }
             }
             #if os(iOS)
             if isEditable, page.selectedRowId != 0 { FilePageTools(desk: desk, page: page, onOpenLink: open) }
@@ -67,15 +66,14 @@ struct FilePageView: View {
     }
 
     /// Goes to where the person writes on, and to a match, once each.
-    private func go(_ scroll: ScrollViewProxy, in rows: [Int: FilePageRow]) {
-        if focusRevision < page.focusRevision, let index = rows.first(where: { $0.value.id == page.focusRowId })?.key {
+    private func go(_ scroll: ScrollViewProxy) {
+        if focusRevision < page.focusRevision {
             focusRevision = page.focusRevision
-            scroll.scrollTo(index)
+            scroll.scrollTo(page.focusRow)
         }
-        if let found, foundRevision < found.revision,
-           let index = rows.first(where: { $0.value.id == found.rowId })?.key {
+        if let found, foundRevision < found.revision {
             foundRevision = found.revision
-            scroll.scrollTo(index, anchor: .center)
+            scroll.scrollTo(found.rowIndex, anchor: .center)
         }
     }
 }

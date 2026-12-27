@@ -54,21 +54,18 @@ enum FilePictureTool: String, CaseIterable, Identifiable {
     }
 }
 
-/// The six colors and three widths of a line.
+/// What the sdk offers to draw with, for a screen reader.
 enum FileInk {
-    static let colors = ["#D9303E", "#F2B90C", "#2E9E4F", "#2F6FED", "#101010", "#FFFFFF"]
-    /// in hundredths of the picture's longer side
-    static let widths = [0.4, 0.8, 1.6]
-
     static func color(_ hex: String) -> Color { ThemePalette.fileInkColor(hex) }
 
-    static func label(_ hex: String) -> String {
-        switch hex {
-        case colors[0]: return sidecarText("file_doc_color_red")
-        case colors[1]: return sidecarText("file_doc_color_yellow")
-        case colors[2]: return sidecarText("file_doc_color_green")
-        case colors[3]: return sidecarText("file_doc_color_blue")
-        case colors[4]: return sidecarText("file_doc_color_black")
+    /// By its place among the colors that the sdk gives.
+    static func label(_ index: Int) -> String {
+        switch index {
+        case 0: return sidecarText("file_doc_color_red")
+        case 1: return sidecarText("file_doc_color_yellow")
+        case 2: return sidecarText("file_doc_color_green")
+        case 3: return sidecarText("file_doc_color_blue")
+        case 4: return sidecarText("file_doc_color_black")
         default: return sidecarText("file_doc_color_white")
         }
     }
@@ -79,12 +76,7 @@ enum FileInk {
         case 1: return sidecarText("file_doc_width_middle")
         default: return sidecarText("file_doc_width_wide")
         }
-    }
-
-    static func pixels(_ index: Int, width: Int, height: Int) -> Int {
-        max(1, Int((Double(max(width, height)) * widths[index] / 100).rounded()))
-    }
-}
+    }}
 
 /// Places as the sdk takes them: "12,30 14,31", across and down, and a semicolon
 /// between two lines.
@@ -136,8 +128,6 @@ struct FilePictureView: View {
 
     @ObservedObject var desk: FileDocumentDesk
     let picture: FileDocument.Picture
-    /// the document's
-    let revision: Int64
     let isEditable: Bool
     let name: String
 
@@ -145,8 +135,9 @@ struct FilePictureView: View {
     @State private var hasFailed = false
     @State private var isOpened = false
     @State private var tool: FilePictureTool?
-    @State private var color = FileInk.colors[0]
-    @State private var width = 1
+    /// "" and 0 until the person chose: the first color and the middle width
+    @State private var chosenColor = ""
+    @State private var chosenWidth = 0
     @State private var points: [CGPoint] = []
     /// the part that is to be cut out, until the person agrees
     @State private var cut: CGRect?
@@ -177,9 +168,13 @@ struct FilePictureView: View {
         }
         .onAppear(perform: load)
         .kitOnChange(of: picture.needsOpening) { _ in load() }
-        // with nothing of the person's over it, the file itself is another one:
-        // it was saved, or someone else's was taken
-        .kitOnChange(of: picture.isPlain ? revision : 0) { if $0 != 0 { load() } }
+        .kitOnChange(of: picture.fileRevision) { _ in load() }
+    }
+
+    private var color: String { chosenColor.isEmpty ? picture.colors.first ?? "" : chosenColor }
+    private var width: Int {
+        if picture.widths.contains(chosenWidth) { return chosenWidth }
+        return picture.widths.isEmpty ? 1 : picture.widths[picture.widths.count / 2]
     }
 
     // MARK: the picture
@@ -285,9 +280,8 @@ struct FilePictureView: View {
             context.fill(Path(box), with: .color(ThemePalette.fileCoverColor.opacity(tool == .blur ? 0.7 : 0.2)))
             context.stroke(Path(box), with: .color(ThemePalette.filePaperColor), lineWidth: 2 / place.scale)
         } else {
-            let line = FileInk.pixels(width, width: picture.width, height: picture.height)
             Self.draw(
-                .init(kindId: tool.kindId, color: color, width: line, points: ends(tool).flatMap { [Int($0.x), Int($0.y)] }),
+                .init(kindId: tool.kindId, color: color, width: width, points: ends(tool).flatMap { [Int($0.x), Int($0.y)] }),
                 on: context
             )
         }
@@ -379,10 +373,9 @@ struct FilePictureView: View {
                 $0.blurPicture(Int(box.minX), top: Int(box.minY), right: Int(box.maxX), bottom: Int(box.maxY))
             }
         case .pen, .highlight, .arrow, .box:
-            let line = FileInk.pixels(width, width: picture.width, height: picture.height)
             let text = FilePoints.text([ends(tool)])
-            let color = color
-            desk.act { $0.markPicture(tool.kindId, color: color, width: line, points: text) }
+            let (color, width) = (color, width)
+            desk.act { $0.markPicture(tool.kindId, color: color, width: width, points: text) }
         }
     }
 
@@ -435,23 +428,23 @@ struct FilePictureView: View {
 
     private var inks: some View {
         HStack(spacing: 0) {
-            FileInkColors(color: $color)
+            FileInkColors(colors: picture.colors, chosen: color) { chosenColor = $0 }
             Spacer(minLength: KitSpace.s)
-            ForEach(FileInk.widths.indices, id: \.self) { index in
-                Button { width = index } label: {
+            ForEach(Array(picture.widths.enumerated()), id: \.offset) { index, width in
+                Button { chosenWidth = width } label: {
                     Capsule()
                         .fill(themeManager.currentTheme.textColor)
                         .frame(width: 16, height: CGFloat(2 + 2 * index))
                         .frame(width: KitSpace.target, height: KitSpace.target)
                         .background(
-                            width == index ? KitColor.selected : .clear,
+                            self.width == width ? KitColor.selected : .clear,
                             in: RoundedRectangle(cornerRadius: KitRadius.small)
                         )
                         .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
                 .accessibilityLabel(Text(verbatim: FileInk.widthLabel(index)))
-                .accessibilityAddTraits(width == index ? .isSelected : [])
+                .accessibilityAddTraits(self.width == width ? .isSelected : [])
             }
         }
     }
@@ -460,25 +453,27 @@ struct FilePictureView: View {
 struct FileInkColors: View {
     @EnvironmentObject private var themeManager: ThemeManager
 
-    @Binding var color: String
+    let colors: [String]
+    let chosen: String
+    let onChoose: (String) -> Void
 
     var body: some View {
         HStack(spacing: 0) {
-            ForEach(FileInk.colors, id: \.self) { hex in
-                Button { color = hex } label: {
+            ForEach(Array(colors.enumerated()), id: \.offset) { index, hex in
+                Button { onChoose(hex) } label: {
                     Circle()
                         .fill(FileInk.color(hex))
                         .overlay(Circle().strokeBorder(themeManager.currentTheme.borderEmphasisColor, lineWidth: 1))
                         .frame(width: 20, height: 20)
                         .frame(width: KitSpace.target, height: KitSpace.target)
                         .background(
-                            color == hex ? KitColor.selected : .clear, in: RoundedRectangle(cornerRadius: KitRadius.small)
+                            chosen == hex ? KitColor.selected : .clear, in: RoundedRectangle(cornerRadius: KitRadius.small)
                         )
                         .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
-                .accessibilityLabel(Text(verbatim: FileInk.label(hex)))
-                .accessibilityAddTraits(color == hex ? .isSelected : [])
+                .accessibilityLabel(Text(verbatim: FileInk.label(index)))
+                .accessibilityAddTraits(chosen == hex ? .isSelected : [])
             }
         }
     }

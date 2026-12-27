@@ -24,6 +24,8 @@ struct PendingApprovalsScreen: SidecarScreenValue {
         let isRefused: Bool
         /// nobody waits for the answer any more
         var isRetired = false
+        /// answered here, and the answer has not gone out
+        var isUnsent = false
     }
 
     var version: Int64 = 0
@@ -39,6 +41,9 @@ struct PendingApprovalsScreen: SidecarScreenValue {
     /// what came of the last one, an SdkSidecarApprovalsOutcome*
     var outcomeId = ""
     var outcomeText = ""
+    /// why the person's storage can't take one that was refused, an
+    /// SdkSidecarVault* or SdkSidecarStorage* value
+    var outcomeReasonId = ""
     /// why the person's check did not pass, an SdkSidecarPresenceKey*
     var outcomePresenceId = ""
     /// why this Mac was not unlocked for it, an SdkSidecarUnlock*
@@ -121,6 +126,9 @@ struct PendingApproval {
     var access: ApprovalAccess?
     /// the use of a session that a teammate asks for, nil for every other item
     var session: ApprovalSession?
+    /// of a message to support, each to be seen whole before a yes; nil for
+    /// every other item
+    var files: ApprovalFiles?
     let events: [Event]
     let oldDevices: [OldDevice]
     let asksPresence: Bool
@@ -152,6 +160,7 @@ struct PendingApproval {
             asked += event.warnings.flatMap(\.asked) + event.lines.flatMap(\.asked)
         }
         return asked + oldDevices.map(\.id) + (invited?.asked ?? []) + (access?.asked ?? []) + (session?.asked ?? [])
+            + (files?.asked ?? [])
     }
 }
 
@@ -191,6 +200,7 @@ final class PendingApprovalsController: SidecarScreenController {
             next.decidingId = snapshot.decidingId
             next.outcomeId = snapshot.outcomeId
             next.outcomeText = snapshot.outcomeText
+            next.outcomeReasonId = snapshot.outcomeReasonId
             next.outcomePresenceId = snapshot.outcomePresenceId
             next.outcomeUnlockId = snapshot.outcomeUnlockId
             next.outcomeUnlockWays = snapshot.outcomeUnlockWays.map(sidecarStrings) ?? []
@@ -208,7 +218,8 @@ final class PendingApprovalsController: SidecarScreenController {
                         subject: $0.subject,
                         at: sidecarDate(millis: $0.atMillis),
                         isRefused: $0.refused || !$0.elsewhereId.isEmpty,
-                        isRetired: $0.retired
+                        isRetired: $0.retired,
+                        isUnsent: $0.answerUnsent
                     )
                 }
             }
@@ -288,6 +299,7 @@ extension PendingApproval {
         supportLines = ApprovalLine.list(detail.supportFields)
         access = detail.access.map(ApprovalAccess.init)
         session = detail.agent.map(ApprovalSession.init)
+        files = detail.files.map(ApprovalFiles.init)
         events = sidecarValues(detail.events?.len(), { detail.events?.get($0) }) {
             Event(
                 id: $0.index,

@@ -205,7 +205,8 @@ struct ComputePlanUpgrade: View {
     }
 }
 
-/// The plan paid for: when its month starts again, and where it is changed.
+/// The plan paid for: when its month starts again or it ends, and where it is
+/// changed.
 struct ComputePlanInForce: View {
     let screen: ComputePlansScreen
     let controller: ComputePlansController?
@@ -216,15 +217,19 @@ struct ComputePlanInForce: View {
                 KitGroup {
                     KitRow(
                         title: ComputePlanWords.monthly(plan),
-                        supporting: screen.paidEndMillis == 0
-                            ? nil : sidecarText("compute_tier_renews", ComputePlanWords.date(screen.paidEndMillis)),
+                        supporting: ComputePlanWords.monthEnd(screen.paidEndMillis, isLast: screen.isPaidEnding),
                         isWhole: true
                     )
                     if let words = ComputePlanWords.market(screen.paidMarketId) {
                         let row = ComputePlanWords.opening(screen.paidMarketId) {
                             controller?.manageRenewal(screen.paidMarketId)
                         }
-                        KitRow(title: words, end: row.end, isWhole: true, action: row.action)
+                        KitRow(
+                            title: words,
+                            supporting: screen.paidDeviceName.isEmpty
+                                ? nil : sidecarText("compute_monthly_device", sidecarName(screen.paidDeviceName)),
+                            end: row.end, isWhole: true, action: row.action
+                        )
                     }
                 }
             }

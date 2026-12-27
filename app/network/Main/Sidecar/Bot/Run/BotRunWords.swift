@@ -280,7 +280,7 @@ enum BotRunWords {
             return sidecarText("bot_run_approved_auto")
         }
         switch approval.stateId {
-        case "": return sidecarText("bot_run_approval_title")
+        case "": return sidecarText(approval.isUnsent ? "bot_run_approval_unsent" : "bot_run_approval_title")
         case "approved": return sidecarText("bot_run_approved")
         case "denied": return sidecarText("bot_run_denied")
         default: return sidecarText("bot_run_approval_closed")

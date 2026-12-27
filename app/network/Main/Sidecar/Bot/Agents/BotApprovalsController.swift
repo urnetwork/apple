@@ -28,6 +28,9 @@ struct BotApprovalsScreen: SidecarScreenValue {
         /// core's own line for one it refused
         let outcomeId: String
         let outcomeText: String
+        /// why the person's storage can't take one that was refused, an
+        /// SdkSidecarVault* or SdkSidecarStorage* value
+        var outcomeReasonId = ""
         /// why the person's check did not pass, an SdkSidecarPresenceKey*
         var outcomePresenceId = ""
         /// why this Mac was not unlocked for it, an SdkSidecarUnlock*
@@ -49,6 +52,9 @@ struct BotApprovalsScreen: SidecarScreenValue {
     /// it is decided on its own card (T71)
     var approvals: [Approval] = []
     var waitingCount = 0
+    /// some were not read yet, as while a device catches up: never that
+    /// nothing waits
+    var isUnread = false
 }
 
 final class BotApprovalsController: SidecarScreenController {
@@ -77,7 +83,8 @@ final class BotApprovalsController: SidecarScreenController {
             approvals: sidecarValues(snapshot.approvals?.len(), { snapshot.approvals?.get($0) }) { approval in
                 approval.reviewRunId.isEmpty ? BotApprovalsScreen.Approval(approval) : nil
             }.compactMap { $0 },
-            waitingCount: Int(snapshot.waitingCount)
+            waitingCount: Int(snapshot.waitingCount),
+            isUnread: snapshot.requestsUnread
         )
     }
 
@@ -117,6 +124,7 @@ private extension BotApprovalsScreen.Approval {
         isDeciding = !approval.decidingId.isEmpty
         outcomeId = approval.outcomeId
         outcomeText = approval.outcomeText
+        outcomeReasonId = approval.outcomeReasonId
         outcomePresenceId = approval.outcomePresenceId
         outcomeUnlockId = approval.outcomeUnlockId
         devices = approval.answerDevices.map(sidecarStrings) ?? []

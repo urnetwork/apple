@@ -276,7 +276,8 @@ enum PendingApprovalWords {
     /// What came of the last decision, or why the item that was open is no
     /// longer shown; nil for nothing to say.
     static func outcome(
-        id: String, text: String, closedId: String = "", presenceId: String = "", unlockId: String = ""
+        id: String, text: String, closedId: String = "", reasonId: String = "", presenceId: String = "",
+        unlockId: String = ""
     ) -> String? {
         switch id {
         case SdkSidecarApprovalsOutcomeNone:
@@ -291,8 +292,12 @@ enum PendingApprovalWords {
         case SdkSidecarApprovalsOutcomeEnded: return sidecarText("approval_outcome_ended")
         // the removal's own page says it
         case SdkSidecarApprovalsOutcomeLosesFiles: return nil
+        case SdkSidecarApprovalsOutcomeUnsent: return sidecarText("bot_run_approval_unsent")
+        case SdkSidecarApprovalsOutcomeFiles: return sidecarText("approval_files_first")
         case SdkSidecarApprovalsOutcomeUnknown: return sidecarText("approval_outcome_unknown")
-        default: return text.isEmpty ? sidecarText("approval_outcome_refused") : text
+        default:
+            return StorageWords.notReady(reasonId, deviceName: "")
+                ?? (text.isEmpty ? sidecarText("approval_outcome_refused") : text)
         }
     }
 }

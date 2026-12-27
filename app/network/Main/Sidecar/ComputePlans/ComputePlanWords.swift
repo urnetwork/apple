@@ -29,6 +29,12 @@ enum ComputePlanWords {
         sidecarDate(millis: millis)?.formatted(date: .abbreviated, time: .omitted) ?? ""
     }
 
+    /// What comes at the end of the month paid for, nil where it isn't known.
+    static func monthEnd(_ millis: Int64, isLast: Bool) -> String? {
+        guard millis != 0 else { return nil }
+        return isLast ? sidecarText("site_sub_ends_on", date(millis)) : sidecarText("compute_tier_renews", date(millis))
+    }
+
     static func title(_ screen: ComputePlansScreen) -> String {
         switch screen.sheetId {
         case SdkSidecarComputeSheetPlans:

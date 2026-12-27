@@ -383,6 +383,10 @@ struct ComputePlansScreen: SidecarScreenValue {
     /// who bills the plan being paid for, and when its month ends
     var paidMarketId = ""
     var paidEndMillis: Int64 = 0
+    /// its renewal is off: it ends then
+    var isPaidEnding = false
+    /// the device that a store's plan is changed on, "" where nobody can name it
+    var paidDeviceName = ""
     var proRenewals: [ProRenewal] = []
     /// the plan of another store that a plan bought here takes over from, and
     /// the one still there once that is paid
@@ -574,6 +578,8 @@ private extension ComputePlansScreen {
         canBuy = snapshot.mayBuy
         paidMarketId = snapshot.paidMarket
         paidEndMillis = snapshot.paidEndMillis
+        isPaidEnding = snapshot.paidEnding
+        paidDeviceName = snapshot.paidDeviceName
         proRenewals = sidecarValues(snapshot.proRenewals?.len(), { snapshot.proRenewals?.get($0) }) {
             ProRenewal(marketId: $0.market, renewMillis: $0.renewMillis)
         }

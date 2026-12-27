@@ -30,6 +30,10 @@ struct HumanInputForm: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: KitSpace.m) {
+            if let unverified = Self.unverified(request) {
+                words(unverified, color: KitTone.caution.textColor)
+                    .onAppear { KitAnnouncement.say(unverified) }
+            }
             asked
             if request.canSubmit {
                 ForEach(Array(request.fields.enumerated()), id: \.offset) { index, field in
@@ -94,19 +98,41 @@ struct HumanInputForm: View {
         if !request.destination.isEmpty {
             words(sidecarAddress(request.destination), color: theme.textColor)
         }
-        if let why = Self.address(flagId: request.destinationFlagId) {
+        if let why = Self.address(flagId: request.destinationFlagId, resembles: request.resembles) {
             words(why, color: KitTone.caution.textColor)
         }
         if let facts = Self.facts(request) {
             KitNote(text: facts)
         }
+        if request.isInEnclave {
+            KitNote(text: sidecarText("private_in_enclave"))
+        }
+    }
+
+    /// Nothing was sent, and why the check didn't pass where that is known.
+    static func unverified(_ request: HumanInputScreen) -> String? {
+        guard request.isUnverified else { return nil }
+        return [sidecarText("private_unverified"), PresenceWords.text(request.endedPresenceId)]
+            .compactMap { $0 }.joined(separator: " ")
+    }
+
+    /// A value of the same name that the person saved for another place.
+    static func savedElsewhere(_ field: HumanInputScreen.Field, destination: String) -> String? {
+        guard !field.savedFor.isEmpty else { return nil }
+        return sidecarText(
+            field.savedFor == destination ? "private_saved_other_connection" : "private_saved_elsewhere",
+            sidecarName(field.label), sidecarAddress(field.savedFor)
+        )
     }
 
     /// about what a small screen shows of it at once
     private static let longCall = 600
 
     /// Why to read the address twice. One this build doesn't know says so too.
-    static func address(flagId: String) -> String? {
+    static func address(flagId: String, resembles: String = "") -> String? {
+        guard resembles.isEmpty else {
+            return sidecarText("private_address_resembles", sidecarAddress(resembles))
+        }
         switch flagId {
         case "": return nil
         case SdkSidecarHumanInputAddressPlainHttp: return sidecarText("private_address_http")
@@ -160,6 +186,9 @@ struct HumanInputForm: View {
             } else {
                 HumanInputField(label: field.label, slot: entry.slots[index])
                     .modifier(BotFieldShape())
+            }
+            if let elsewhere = Self.savedElsewhere(field, destination: request.destination) {
+                KitNote(text: elsewhere)
             }
         }
         if field.canUseForRun || field.canSave {

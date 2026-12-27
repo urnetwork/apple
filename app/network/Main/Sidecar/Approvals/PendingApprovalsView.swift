@@ -87,6 +87,7 @@ private struct PendingApprovalsList: View {
                     row.at.map { sidecarWhen($0) },
                     row.isRetired ? sidecarText("approval_retired") : nil,
                     row.isRefused ? sidecarText("approval_refused_here") : nil,
+                    row.isUnsent ? sidecarText("bot_run_approval_unsent") : nil,
                 ]),
                 end: .go(),
                 isSelected: row.id == besideId,
@@ -96,7 +97,7 @@ private struct PendingApprovalsList: View {
         } head: {
             KitOutcome(PendingApprovalWords.outcome(
                 id: screen.outcomeId, text: screen.outcomeText, closedId: screen.closedId,
-                presenceId: screen.outcomePresenceId, unlockId: screen.outcomeUnlockId
+                reasonId: screen.outcomeReasonId, presenceId: screen.outcomePresenceId, unlockId: screen.outcomeUnlockId
             ))
             UnlockWayRows(ways: screen.outcomeUnlockWays)
             ComputeRequests()
@@ -182,6 +183,7 @@ private struct PendingApprovalPage: View {
     /// the request of the device that waits, on the page of its own
     let openDevice: () -> Void
 
+    @ObservedObject private var seen = ApprovalFilesSeen.shared
     @State private var confirmation: KitConfirmation?
     var room = KitFootRoom()
 
@@ -195,8 +197,8 @@ private struct PendingApprovalPage: View {
     var body: some View {
         KitScreen(title: PendingApprovalWords.title(kindId: approval.kindId, actionId: approval.actionId)) {
             KitOutcome(PendingApprovalWords.outcome(
-                id: screen.outcomeId, text: screen.outcomeText, presenceId: screen.outcomePresenceId,
-                unlockId: screen.outcomeUnlockId
+                id: screen.outcomeId, text: screen.outcomeText, reasonId: screen.outcomeReasonId,
+                presenceId: screen.outcomePresenceId, unlockId: screen.outcomeUnlockId
             ))
             UnlockWayRows(ways: screen.outcomeUnlockWays)
             if let wants = approval.access.flatMap(ApprovalAccessWords.wants)
@@ -234,6 +236,9 @@ private struct PendingApprovalPage: View {
                 KitSection {
                     KitGroup { KitCardText(text: approval.text, isExact: true) }
                 }
+            }
+            if approval.files != nil {
+                KitSection { ApprovalFileRows(approval: approval, outcomeId: screen.outcomeId) }
             }
             ForEach(approval.events) { event in
                 KitSection { card(event) }
@@ -406,7 +411,10 @@ private struct PendingApprovalPage: View {
     }
 
     private var approve: KitAction {
-        KitAction(label: sidecarText("bot_run_approve"), isEnabled: approval.canApprove && isIdle, needsAll: true) {
+        KitAction(
+            label: sidecarText("bot_run_approve"),
+            isEnabled: approval.canApprove && isIdle && seen.holdsAll(of: approval), needsAll: true
+        ) {
             controller?.approve(approval)
         }
     }

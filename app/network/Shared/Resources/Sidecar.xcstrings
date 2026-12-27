@@ -72030,6 +72030,722 @@
         }
       }
     },
+    "approval_file_again" : {
+      "comment" : "The same button as approval_file_open once the person has seen that file whole: it shows the file again.",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "فتح مرة أخرى"
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Otevřít znovu"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Erneut öffnen"
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Άνοιγμα ξανά"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Open again"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abrir de nuevo"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abrir de nuevo"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abrir de nuevo"
+          }
+        },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "باز کردن دوباره"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rouvrir"
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "פתיחה חוזרת"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "फिर से खोलें"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Buka lagi"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apri di nuovo"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "もう一度開く"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "다시 열기"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Opnieuw openen"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Otwórz ponownie"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abrir de novo"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abrir de novo"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abrir de novo"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Открыть снова"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Öppna igen"
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "เปิดอีกครั้ง"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Yeniden aç"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Відкрити знову"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mở lại"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "再次打开"
+          }
+        },
+        "zh-HK" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "再次打開"
+          }
+        }
+      }
+    },
+    "approval_file_failed" : {
+      "comment" : "Bot tab, in the sheet that shows one file of an agent's message to support: the file could not be read or drawn, so this device can't approve the message.",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "لا يمكن عرض هذا الملف، لذا لا يمكنك الموافقة على الرسالة هنا."
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tento soubor nelze zobrazit, takže zprávu tady nemůžete schválit."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Diese Datei kann nicht angezeigt werden. Du kannst der Nachricht hier deshalb nicht zustimmen."
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Αυτό το αρχείο δεν μπορεί να εμφανιστεί, οπότε δεν μπορείτε να εγκρίνετε το μήνυμα εδώ."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This file can’t be shown, so you can’t approve the message here."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Este archivo no se puede mostrar, así que no puedes aprobar el mensaje aquí."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Este archivo no se puede mostrar, así que no puedes aprobar el mensaje aquí."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Este archivo no se puede mostrar, así que no puedes aprobar el mensaje aquí."
+          }
+        },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "این فایل قابل نمایش نیست، پس نمی‌توانید پیام را اینجا تأیید کنید."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ce fichier ne peut pas être affiché : vous ne pouvez donc pas approuver le message ici."
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "אי אפשר להציג את הקובץ הזה, ולכן אי אפשר לאשר כאן את ההודעה."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "यह फ़ाइल दिखाई नहीं जा सकती, इसलिए आप यहाँ संदेश को मंज़ूरी नहीं दे सकते।"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "File ini tidak dapat ditampilkan, jadi Anda tidak dapat menyetujui pesan di sini."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Questo file non può essere mostrato, quindi non puoi approvare il messaggio qui."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "このファイルを表示できないため、ここではメッセージを承認できません。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이 파일을 표시할 수 없어 여기서 메시지를 승인할 수 없습니다."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dit bestand kan niet worden getoond, dus je kunt het bericht hier niet goedkeuren."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nie można pokazać tego pliku, więc nie możesz tutaj zatwierdzić wiadomości."
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Não é possível mostrar este ficheiro, por isso não podes aprovar a mensagem aqui."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Não é possível mostrar este arquivo, então você não pode aprovar a mensagem aqui."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Não é possível mostrar este ficheiro, por isso não podes aprovar a mensagem aqui."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Этот файл нельзя показать, поэтому одобрить сообщение здесь нельзя."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Den här filen kan inte visas, så du kan inte godkänna meddelandet här."
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "แสดงไฟล์นี้ไม่ได้ คุณจึงอนุมัติข้อความที่นี่ไม่ได้"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bu dosya gösterilemiyor, bu yüzden mesajı burada onaylayamazsınız."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Цей файл не можна показати, тому схвалити повідомлення тут не можна."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Không thể hiển thị tệp này nên bạn không thể phê duyệt tin nhắn ở đây."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "无法显示此文件，因此您无法在此批准该消息。"
+          }
+        },
+        "zh-HK" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "無法顯示此檔案，因此您無法在此批准該訊息。"
+          }
+        }
+      }
+    },
+    "approval_file_open" : {
+      "comment" : "Bot tab, on the card of an agent's message to support that waits for approval: the button beside one of the message's files, which shows the file whole.",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "فتح"
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Otevřít"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Öffnen"
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Άνοιγμα"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Open"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abrir"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abrir"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abrir"
+          }
+        },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "باز کردن"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ouvrir"
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "פתיחה"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "खोलें"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Buka"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apri"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "開く"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "열기"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Openen"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Otwórz"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abrir"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abrir"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abrir"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Открыть"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Öppna"
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "เปิด"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aç"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Відкрити"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mở"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "打开"
+          }
+        },
+        "zh-HK" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "打開"
+          }
+        }
+      }
+    },
+    "approval_files_first" : {
+      "comment" : "Bot tab, under the files of an agent's message to support that waits for approval: Approve stays off until the person has opened each file.",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "افتح كل ملف قبل أن توافق."
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Než žádost schválíte, otevřete každý soubor."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Öffne jede Datei, bevor du zustimmst."
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ανοίξτε κάθε αρχείο πριν εγκρίνετε."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Open each file before you approve."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abre cada archivo antes de aprobar."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abre cada archivo antes de aprobar."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abre cada archivo antes de aprobar."
+          }
+        },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "پیش از تأیید، همهٔ فایل‌ها را باز کنید."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ouvrez chaque fichier avant d’approuver."
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "יש לפתוח כל קובץ לפני האישור."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "मंज़ूरी देने से पहले हर फ़ाइल खोलें।"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Buka setiap file sebelum menyetujui."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apri ogni file prima di approvare."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "承認する前に各ファイルを開いてください。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "승인하기 전에 각 파일을 열어 보세요."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Open elk bestand voordat je goedkeurt."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Otwórz każdy plik, zanim zatwierdzisz."
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abre cada ficheiro antes de aprovar."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abra cada arquivo antes de aprovar."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abre cada ficheiro antes de aprovar."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Откройте каждый файл, прежде чем одобрить."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Öppna varje fil innan du godkänner."
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "เปิดดูทุกไฟล์ก่อนอนุมัติ"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Onaylamadan önce her dosyayı açın."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Відкрийте кожен файл, перш ніж схвалити."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hãy mở từng tệp trước khi phê duyệt."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "批准前请打开每个文件。"
+          }
+        },
+        "zh-HK" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "批准前請打開每個檔案。"
+          }
+        }
+      }
+    },
     "approval_for_support" : {
       "comment" : "Pending approvals, one item: the title over the ids that a person gives to support",
       "localizations" : {
@@ -149554,6 +150270,185 @@
         }
       }
     },
+    "bot_agents_requests_unread" : {
+      "comment" : "The Agents page of the Bot tab (T5 in DESIGN-UI.md): the feed of the person's AI agents, where an agent's request that waits for the person's approval shows. The device could not read all such requests in time, as while many runs write at once. It reads on by itself, and the line goes once all are read.",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ما زلنا نقرأ طلبات وكلائك. قد ينقص بعضها هنا."
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Žádosti vašich agentů se ještě načítají. Některé tu mohou chybět."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Anfragen deiner Agenten werden noch gelesen. Einige können hier fehlen."
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Τα αιτήματα των πρακτόρων σας διαβάζονται ακόμη. Κάποια μπορεί να λείπουν εδώ."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Still reading your agents' requests. Some may be missing here."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Todavía se están leyendo las solicitudes de tus agentes. Puede que falten algunas aquí."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Todavía se están leyendo las solicitudes de tus agentes. Puede que falten algunas aquí."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Todavía se están leyendo las solicitudes de tus agentes. Puede que falten algunas aquí."
+          }
+        },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "درخواست‌های عامل‌های شما هنوز در حال خوانده شدن است. شاید بعضی از آن‌ها اینجا نباشد."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lecture des demandes de vos agents en cours. Il peut en manquer ici."
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "הבקשות של הסוכנים שלך עדיין נקראות. ייתכן שחלקן חסרות כאן."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "आपके एजेंटों के अनुरोध अभी पढ़े जा रहे हैं। हो सकता है कुछ यहाँ न दिखें।"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Permintaan agen Anda masih dibaca. Sebagian mungkin belum ada di sini."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le richieste dei tuoi agenti sono ancora in lettura. Qui potrebbero mancarne alcune."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "エージェントからのリクエストをまだ読み込んでいます。ここにないものがあるかもしれません。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "에이전트의 요청을 아직 읽는 중입니다. 여기에 일부가 빠져 있을 수 있습니다."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "De verzoeken van je agents worden nog gelezen. Hier kunnen er nog een paar ontbreken."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Prośby Twoich agentów są jeszcze odczytywane. Niektórych może tu brakować."
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Os pedidos dos seus agentes ainda estão a ser lidos. Podem faltar alguns aqui."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "As solicitações dos seus agentes ainda estão sendo lidas. Podem faltar algumas aqui."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Os pedidos dos seus agentes ainda estão a ser lidos. Podem faltar alguns aqui."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Запросы ваших агентов ещё читаются. Некоторых здесь может не хватать."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dina agenters förfrågningar läses fortfarande in. Några kan saknas här."
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ยังอ่านคำขอจากเอเจนต์ของคุณไม่เสร็จ บางรายการอาจยังไม่แสดงที่นี่"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ajanlarınızın istekleri hâlâ okunuyor. Bazıları burada eksik olabilir."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Запити ваших агентів ще читаються. Деяких тут може бракувати."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vẫn đang đọc các yêu cầu từ tác tử của bạn. Ở đây có thể còn thiếu một số yêu cầu."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "仍在读取你的智能体的请求，这里可能缺少一部分。"
+          }
+        },
+        "zh-HK" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "仍在讀取你的智能體的請求，這裡可能缺少一部分。"
+          }
+        }
+      }
+    },
     "bot_agents_search" : {
       "comment" : "The agents’ feed (T5, T6).",
       "localizations" : {
@@ -160516,6 +161411,185 @@
         }
       }
     },
+    "bot_file_open_in" : {
+      "comment" : "Bot file editor (T43–T46). A file's card says that the person's own editor has the file open. {editor} is the program's name, such as vim, and {device} the computer it runs on.",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "مفتوح في %1$@ على %2$@"
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Otevřeno v %1$@ na %2$@"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "In %1$@ auf %2$@ geöffnet"
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ανοιχτό στο %1$@ στο %2$@"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Open in %1$@ on %2$@"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abierto en %1$@ en %2$@"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abierto en %1$@ en %2$@"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abierto en %1$@ en %2$@"
+          }
+        },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "باز در %1$@ روی %2$@"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ouvert dans %1$@ sur %2$@"
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "פתוח ב־%1$@ ב־%2$@"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%2$@ पर %1$@ में खुला है"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Terbuka di %1$@ pada %2$@"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aperto in %1$@ su %2$@"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%2$@ の %1$@ で開いています"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%2$@의 %1$@에서 열려 있음"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Geopend in %1$@ op %2$@"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Otwarte w %1$@ na %2$@"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aberto em %1$@ em %2$@"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aberto em %1$@ em %2$@"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aberto em %1$@ em %2$@"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Открыт в %1$@ на %2$@"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Öppen i %1$@ på %2$@"
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "เปิดอยู่ใน %1$@ บน %2$@"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%2$@ üzerinde %1$@ ile açık"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Відкрито в %1$@ на %2$@"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Đang mở trong %1$@ trên %2$@"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已在 %2$@ 上用 %1$@ 打开"
+          }
+        },
+        "zh-HK" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已在 %2$@ 上以 %1$@ 開啟"
+          }
+        }
+      }
+    },
     "bot_file_redo" : {
       "comment" : "Bot file editor (T43–T46). Redo",
       "localizations" : {
@@ -170958,6 +172032,185 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "需要批准"
+          }
+        }
+      }
+    },
+    "bot_run_approval_unsent" : {
+      "comment" : "Bot tab, on the card of an agent's request for approval: the person approved or denied it on this device, which has not been able to send the answer yet. It goes out by itself and takes no second answer.",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "لقد أجبت، لكن إجابتك لم تُرسل بعد"
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Odpověděli jste, ale vaše odpověď ještě nebyla odeslána"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Du hast geantwortet, aber deine Antwort wurde noch nicht gesendet"
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Απαντήσατε, αλλά η απάντησή σας δεν έχει σταλεί ακόμη"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "You answered, but your answer hasn’t been sent yet"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Has respondido, pero tu respuesta aún no se ha enviado"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Respondiste, pero tu respuesta aún no se ha enviado"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Respondiste, pero tu respuesta aún no se ha enviado"
+          }
+        },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "پاسخ دادید، اما پاسخ شما هنوز ارسال نشده است"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vous avez répondu, mais votre réponse n’a pas encore été envoyée"
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ענית, אבל התשובה שלך עדיין לא נשלחה"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "आपने जवाब दे दिया है, लेकिन आपका जवाब अभी भेजा नहीं गया है"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Anda sudah menjawab, tetapi jawaban Anda belum terkirim"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hai risposto, ma la tua risposta non è ancora stata inviata"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "回答済みですが、回答はまだ送信されていません"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "응답했지만 아직 전송되지 않았습니다"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Je hebt geantwoord, maar je antwoord is nog niet verzonden"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Odpowiedź udzielona, ale jeszcze nie została wysłana"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Você respondeu, mas sua resposta ainda não foi enviada"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Você respondeu, mas sua resposta ainda não foi enviada"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Respondeu, mas a sua resposta ainda não foi enviada"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Вы ответили, но ваш ответ ещё не отправлен"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Du har svarat, men ditt svar har inte skickats än"
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "คุณตอบแล้ว แต่คำตอบของคุณยังไม่ถูกส่ง"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Yanıtladınız, ancak yanıtınız henüz gönderilmedi"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ви відповіли, але вашу відповідь ще не надіслано"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bạn đã trả lời, nhưng câu trả lời của bạn chưa được gửi"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你已作出答复，但尚未发送"
+          }
+        },
+        "zh-HK" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你已作出回覆，但尚未傳送"
           }
         }
       }
@@ -199423,6 +200676,17 @@
         }
       }
     },
+    "bot_thr_blocked_approval" : {
+      "comment" : "Bot tab, Left open: the review of one piece of work that agents left unfinished. Why it can't be finished or dropped here: a request for approval waits, and it is decided on its own card.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Decide its request first."
+          }
+        }
+      }
+    },
     "bot_thr_blocked_busy" : {
       "comment" : "What the Bot left open, and finishing or dropping it (T35 to T37).",
       "localizations" : {
@@ -199598,6 +200862,28 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "它的執行不在這裏開啟，或正在工作。"
+          }
+        }
+      }
+    },
+    "bot_thr_blocked_changed" : {
+      "comment" : "Bot tab, Left open: several pieces of work are finished at once, and this one changed since it was found. Opened alone, its review shows the change.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This changed since it was found. Open it alone to see how."
+          }
+        }
+      }
+    },
+    "bot_thr_blocked_enclave" : {
+      "comment" : "Bot tab, Left open: the review of one piece of work. Why it can't be finished or dropped now: it is in an enclave, a computer in the cloud, that can't be reached. {enclave} is its name.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The enclave %@ can’t be reached now."
           }
         }
       }
@@ -199781,6 +201067,39 @@
         }
       }
     },
+    "bot_thr_blocked_needs_branch" : {
+      "comment" : "Bot tab, Left open: the review of one piece of work. Why it can't be merged: its changes are on no branch of their own. {folder} is the folder they are in.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The changes in %@ aren’t on a branch of their own, so they can’t be merged yet."
+          }
+        }
+      }
+    },
+    "bot_thr_blocked_other_device" : {
+      "comment" : "Bot tab, Left open: the review of restoring dropped work. Only the device that dropped it can restore it. {device} is that device's name.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Only %@ can restore this. Do it there."
+          }
+        }
+      }
+    },
+    "bot_thr_blocked_other_first" : {
+      "comment" : "Bot tab, Left open: the review of one piece of work. Why it can't be merged yet: other work is merged into the same branch before it. {branch} is the branch's name.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Other work goes into %@ first."
+          }
+        }
+      }
+    },
     "bot_thr_blocked_practice" : {
       "comment" : "What the Bot left open, and finishing or dropping it (T35 to T37).",
       "localizations" : {
@@ -199960,6 +201279,17 @@
         }
       }
     },
+    "bot_thr_blocked_returning" : {
+      "comment" : "Bot tab, Left open: the review of one piece of work. Why it can't be finished or dropped here: it is on its way back to {device}, the name of a device of the person's, which goes on with the work.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "It’s on its way back to %@, which goes on with it by itself."
+          }
+        }
+      }
+    },
     "bot_thr_blocked_session" : {
       "comment" : "What the Bot left open, and finishing or dropping it (T35 to T37).",
       "localizations" : {
@@ -200135,6 +201465,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "它的執行沒有在這部裝置上開啟。"
+          }
+        }
+      }
+    },
+    "bot_thr_blocked_unreadable" : {
+      "comment" : "Bot tab, Left open: the review of one piece of work. Why it can't be finished or dropped now. A repository is a project's folder that git looks after.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Its repository can’t be read on this device now."
           }
         }
       }
@@ -207478,6 +208819,17 @@
         }
       }
     },
+    "bot_thr_note_archive_partial" : {
+      "comment" : "Bot tab, Left open: the review before work is dropped. It is archived first, but the repository is too large for the archive to hold all of it.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The repository is too large to archive whole. To restore this, you need the repository too."
+          }
+        }
+      }
+    },
     "bot_thr_note_archived" : {
       "comment" : "What the Bot left open, and finishing or dropping it (T35 to T37).",
       "localizations" : {
@@ -207832,6 +209184,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "執行會以此繼續：%@"
+          }
+        }
+      }
+    },
+    "bot_thr_note_enclave_ends" : {
+      "comment" : "Bot tab, Left open: the review before work is dropped. It can be restored in the enclave {enclave}, a computer in the cloud, only while that one still runs.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "You can restore this only until the enclave %@ is stopped."
           }
         }
       }
@@ -209801,6 +211164,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "已經以此繼續：%@"
+          }
+        }
+      }
+    },
+    "bot_thr_note_stays_open" : {
+      "comment" : "Bot tab, Left open: the review of finishing several pieces of work at once. {name} is one of them, which stays open; opened alone, its own review says why.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ stays open. Open it alone to see why."
           }
         }
       }
@@ -406547,6 +407921,17 @@
         }
       }
     },
+    "compute_monthly_device" : {
+      "comment" : "Under the plan that is paid, after compute_monthly_app_store or compute_monthly_google_play: the name of the device whose store account pays for it, since the store changes the plan there alone (paid_device_name).",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "You change it on %@."
+          }
+        }
+      }
+    },
     "compute_monthly_google_play" : {
       "comment" : "The Bot tab's compute balance screen (T7 in DESIGN-UI.md), also opened from Account: the network's prepaid balance in US dollars that pays for AI models run by providers, enclaves (private servers the network runs) and web search; how it is topped up; and where it was spent. Under the monthly plan's line: it is billed through Google Play (keep the name as is), where its person changes or ends it.",
       "localizations" : {
@@ -513819,6 +515204,138 @@
         }
       }
     },
+    "inbox_keys_admin" : {
+      "comment" : "As inbox_keys_group, for the inbox that a Team's Owners and Admins read (SidecarInboxKindAdmin).",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The admins’ inbox"
+          }
+        }
+      }
+    },
+    "inbox_keys_group" : {
+      "comment" : "The name of a thing whose keys may be lost, in the review before a person is removed from a Team or gets another role, before another device is removed, and before a sign-out: an inbox that several people read (SidecarInboxKindGroup). Its own name isn't known there. Under it stands one of inbox_keys_waiting, inbox_keys_nobody, inbox_keys_others or inbox_keys_unhanded.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A shared inbox"
+          }
+        }
+      }
+    },
+    "inbox_keys_moved" : {
+      "comment" : "As inbox_keys_group, for a project that content was moved into, where this device doesn't know the project's name (SidecarInboxKindMoved). Under it stands one of the inbox_keys_moved_ sentences.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A project"
+          }
+        }
+      }
+    },
+    "inbox_keys_moved_nobody" : {
+      "comment" : "As inbox_keys_moved_waiting: nobody who stays can sign for it (SidecarInboxKeysNobody).",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nobody who stays can sign for what was moved into it, so devices that start or join later can’t read that. Make another device its admin first."
+          }
+        }
+      }
+    },
+    "inbox_keys_moved_others" : {
+      "comment" : "As inbox_keys_moved_waiting: another device can sign for it (SidecarInboxKeysOthers).",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Another device that manages it signs for what was moved into it, by itself, once it’s online. Until then, devices that start or join later can’t read what was moved."
+          }
+        }
+      }
+    },
+    "inbox_keys_moved_unread" : {
+      "comment" : "As inbox_keys_moved_waiting: this device doesn't read the project (SidecarInboxKeysUnread).",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nobody who stays manages it, and this device doesn’t read it, so it can’t tell whether something was moved into it. Ask somebody who reads it first."
+          }
+        }
+      }
+    },
+    "inbox_keys_moved_waiting" : {
+      "comment" : "Under a project's name, in the same reviews: content was moved into the project from another one, and only this device could sign for it later (SidecarInboxKindMoved with SidecarInboxKeysWaiting).",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This device hasn’t read what was moved into it yet, and nobody else can sign for that. Open the project here first. Otherwise, devices that start or join later can’t read what was moved."
+          }
+        }
+      }
+    },
+    "inbox_keys_nobody" : {
+      "comment" : "As inbox_keys_waiting: nobody who stays reads it (SidecarInboxKeysNobody).",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nobody else reads it, so what it holds becomes unreadable for everyone. Let somebody else read it first."
+          }
+        }
+      }
+    },
+    "inbox_keys_others" : {
+      "comment" : "As inbox_keys_waiting: others go on reading it, and this device can't tell whether they have its keys (SidecarInboxKeysOthers).",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This device doesn’t read it, so it can’t tell whether those who do have its keys. Ask one of them first."
+          }
+        }
+      }
+    },
+    "inbox_keys_record" : {
+      "comment" : "As inbox_keys_group, for the Team's record, the log of what its admins did (SidecarInboxKindRecord).",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The Team’s record"
+          }
+        }
+      }
+    },
+    "inbox_keys_unhanded" : {
+      "comment" : "As inbox_keys_waiting, before a sign-out alone (SidecarInboxKeysUnhanded).",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No other device is known to have its keys, so what it holds may become unreadable for everyone. Keep this device signed in until somebody else reads it."
+          }
+        }
+      }
+    },
+    "inbox_keys_waiting" : {
+      "comment" : "Under the name of a shared inbox or the Team's record, in the review before a removal, a change of role or a sign-out: this device goes on reading it but has no keys yet (SidecarInboxKeysWaiting).",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Its keys haven’t reached this device yet, so what it holds may become unreadable for everyone. Keep a device that reads it online, and look again later."
+          }
+        }
+      }
+    },
     "kept_busy" : {
       "comment" : "Left open > Unsaved work (T85 in DESIGN-UI.md): folders this device keeps of agents' sessions because work in them is not saved anywhere else. Under a folder: an agent or the device works in it.",
       "localizations" : {
@@ -597201,6 +598718,185 @@
         }
       }
     },
+    "other_device_lose" : {
+      "comment" : "Android Settings L18 other-device revocation review: heads what the device alone holds and may take with it, where the review could not be made at all.",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "قد يُفقد مع هذا الجهاز"
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Může být s tímto zařízením ztraceno"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Geht möglicherweise mit diesem Gerät verloren"
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Μπορεί να χαθεί μαζί με αυτή τη συσκευή"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "May be lost with this device"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Puede perderse con este dispositivo"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Puede perderse con este dispositivo"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Puede perderse con este dispositivo"
+          }
+        },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ممکن است همراه این دستگاه از دست برود"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Peut être perdu avec cet appareil"
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "עלול ללכת לאיבוד יחד עם המכשיר הזה"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "इस डिवाइस के साथ खो सकता है"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mungkin hilang bersama perangkat ini"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Potrebbe andare perso con questo dispositivo"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "このデバイスとともに失われる可能性があります"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이 기기와 함께 손실될 수 있습니다"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gaat mogelijk verloren met dit apparaat"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Może zostać utracone razem z tym urządzeniem"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pode perder-se com este dispositivo"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pode ser perdido com este dispositivo"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pode perder-se com este dispositivo"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Может быть потеряно вместе с этим устройством"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kan gå förlorat med den här enheten"
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "อาจสูญหายไปพร้อมกับอุปกรณ์นี้"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bu cihazla birlikte kaybolabilir"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Може бути втрачено разом із цим пристроєм"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Có thể bị mất cùng thiết bị này"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "可能会随此设备一起丢失"
+          }
+        },
+        "zh-HK" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "可能會隨此裝置一併遺失"
+          }
+        }
+      }
+    },
     "other_device_lost" : {
       "comment" : "Android Settings L18 other-device revocation review. It’s lost",
       "localizations" : {
@@ -600781,6 +602477,28 @@
         }
       }
     },
+    "other_device_signs_out" : {
+      "comment" : "Shown with the plan of another device's removal, before the person confirms it, and under what else it does where an approval removes the device. Only where the sdk says so (sign_out_hint_id is ends): the removal signs the app on that device out of URnetwork too. The person must sign in to URnetwork again on that device before its VPN and providing work.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "It’s also signed out of URnetwork. Its VPN and providing stop until you sign in there again."
+          }
+        }
+      }
+    },
+    "other_device_signs_out_unless" : {
+      "comment" : "Shown in the place of other_device_signs_out where the sdk can't tell whether the person set up Sidecar on that device again after it was lost or reset (sign_out_hint_id is unless). If they did, the app there stays signed in to URnetwork; if not, it is signed out with the removal.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "It’s also signed out of URnetwork, unless you’ve set up Sidecar there again. Its VPN and providing then stop until you sign in there again."
+          }
+        }
+      }
+    },
     "other_device_stale_plan" : {
       "comment" : "Android Settings L18 device review guidance. Something changed. Check the device list again.",
       "localizations" : {
@@ -601135,6 +602853,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "繼續有效"
+          }
+        }
+      }
+    },
+    "other_device_still_signed_in" : {
+      "comment" : "Shown after another device was removed from Sidecar, beside the line that says it was removed, where the server refused to sign the app on that device out of URnetwork (outcome_still_signed_in from the sdk). The person signs it out themselves, on the app's Sessions page, in an app that is signed in to the same account. Account and Sessions are the names of the pages (sessions_title).",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "It’s still signed in to URnetwork, and this device can’t end that. In an app that’s signed in to this account, go to Account > Sessions and sign it out."
           }
         }
       }
@@ -628753,6 +630482,17 @@
         }
       }
     },
+    "private_address_resembles" : {
+      "comment" : "The dialog where the person types a password or another secret that an agent's command asks for, a warning under the address that gets it. {domain} is the well-known domain that this address looks like, for example paypal.com; the address is another one.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This address looks like %@, but it isn’t."
+          }
+        }
+      }
+    },
     "private_address_unreadable" : {
       "comment" : "The dialog in which an AI agent asks the person for a secret, such as a password (T42 in DESIGN-UI.md): a warning under the address that the secret would be sent to: what stands there is no address that this device can read.",
       "localizations" : {
@@ -630181,6 +631921,185 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "符合 %1$lld 處 · 執行 %2$lld 次 · 匯出 %3$lld 次"
+          }
+        }
+      }
+    },
+    "private_counts_more" : {
+      "comment" : "The confirmation of a redaction: where else the value stands, under the matches, runs and exports.",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ملاحظات الذاكرة %1$lld، سلاسل المحادثات %2$lld، سجلات أخرى %3$lld"
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$lld poznámek v paměti · %2$lld vláken · %3$lld dalších záznamů"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$lld Speichernotizen · %2$lld Threads · %3$lld weitere Einträge"
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$lld σημειώσεις μνήμης · %2$lld νήματα · %3$lld άλλες εγγραφές"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$lld memory notes · %2$lld threads · %3$lld other records"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$lld notas de memoria · %2$lld hilos · %3$lld registros más"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$lld notas de memoria · %2$lld hilos · %3$lld registros más"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$lld notas de memoria · %2$lld hilos · %3$lld registros más"
+          }
+        },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$lld یادداشت حافظه، %2$lld رشته، %3$lld سابقهٔ دیگر"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$lld notes de mémoire · %2$lld fils · %3$lld autres enregistrements"
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$lld הערות זיכרון · %2$lld שרשורים · %3$lld רשומות אחרות"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$lld मेमोरी नोट · %2$lld थ्रेड · %3$lld अन्य रिकॉर्ड"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$lld catatan memori · %2$lld utas · %3$lld catatan lain"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$lld note di memoria · %2$lld thread · %3$lld altri record"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "メモリのメモ %1$lld 件 · スレッド %2$lld 件 · その他の記録 %3$lld 件"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "메모리 노트 %1$lld개 · 스레드 %2$lld개 · 기타 기록 %3$lld개"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$lld geheugennotities · %2$lld threads · %3$lld andere records"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Notatki pamięci: %1$lld · wątki: %2$lld · inne wpisy: %3$lld"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$lld notas de memória · %2$lld tópicos · %3$lld outros registos"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$lld notas de memória · %2$lld threads · %3$lld outros registros"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$lld notas de memória · %2$lld tópicos · %3$lld outros registos"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Заметок памяти %1$lld · веток %2$lld · других записей %3$lld"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$lld minnesanteckningar · %2$lld trådar · %3$lld andra poster"
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "บันทึกความจำ %1$lld รายการ · เธรด %2$lld รายการ · ระเบียนอื่น %3$lld รายการ"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$lld bellek notu · %2$lld ileti dizisi · %3$lld diğer kayıt"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Нотаток пам’яті %1$lld · гілок %2$lld · інших записів %3$lld"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$lld ghi chú bộ nhớ · %2$lld luồng · %3$lld bản ghi khác"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "记忆笔记 %1$lld 条 · 会话 %2$lld 个 · 其他记录 %3$lld 条"
+          }
+        },
+        "zh-HK" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "記憶筆記 %1$lld 則 · 討論串 %2$lld 個 · 其他記錄 %3$lld 則"
           }
         }
       }
@@ -632687,6 +634606,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "發現位置"
+          }
+        }
+      }
+    },
+    "private_in_enclave" : {
+      "comment" : "The dialog where the person types a password or another secret that an agent's command asks for, before Submit. The command runs in an enclave, the person's computer in the cloud, and what it stores (a sign-in, for example) stays there.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "What this command stores stays in the enclave, where your agents can use and read it."
           }
         }
       }
@@ -637019,6 +638949,17 @@
         }
       }
     },
+    "private_saved_elsewhere" : {
+      "comment" : "The dialog where the person types a password or another secret that an agent's command asks for, under a field. The person saved a value under this name before, for another address, so it isn't filled in here. {name} is the value's name, {address} the address that it is saved for.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your saved %1$@ is for %2$@ and isn’t used here."
+          }
+        }
+      }
+    },
     "private_saved_none" : {
       "comment" : "Settings > Privacy (T41): the list of secrets the person saved is empty",
       "localizations" : {
@@ -637194,6 +639135,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "沒有已儲存的機密資料。"
+          }
+        }
+      }
+    },
+    "private_saved_other_connection" : {
+      "comment" : "As private_saved_elsewhere, where the address is the same one but the way to it is another (another protocol or port). {name} is the value's name, {address} the address.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your saved %1$@ is for another connection to %2$@ and isn’t used here."
           }
         }
       }
@@ -638089,6 +640041,364 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "私隱"
+          }
+        }
+      }
+    },
+    "private_unreached" : {
+      "comment" : "After a redaction: the places no program can take the text back from.",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "قد يظل النص موجودًا في مخرجات الطرفية السابقة وسجلاتها، ومخازن اللصق، والإشعارات، ولقطات الشاشة، والنسخ الملصقة."
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Text mohou stále obsahovat dřívější výstupy a protokoly terminálu, schránky, oznámení, snímky obrazovky a vložené kopie."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Frühere Terminalausgaben und -protokolle, Zwischenablagen, Benachrichtigungen, Screenshots und eingefügte Kopien können den Text noch enthalten."
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Προηγούμενες έξοδοι και αρχεία καταγραφής τερματικού, πρόχειρα, ειδοποιήσεις, στιγμιότυπα οθόνης και επικολλημένα αντίγραφα ενδέχεται να περιέχουν ακόμα το κείμενο."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Earlier terminal output and logs, paste buffers, notifications, screenshots and pasted copies may still contain the text."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Las salidas y los registros anteriores del terminal, los portapapeles, las notificaciones, las capturas de pantalla y las copias pegadas aún pueden contener el texto."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Las salidas y los registros anteriores de la terminal, los portapapeles, las notificaciones, las capturas de pantalla y las copias pegadas aún pueden contener el texto."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Las salidas y los registros anteriores de la terminal, los portapapeles, las notificaciones, las capturas de pantalla y las copias pegadas aún pueden contener el texto."
+          }
+        },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ممکن است متن هنوز در خروجی‌ها و گزارش‌های قبلی پایانه، حافظه‌های چسباندن، اعلان‌ها، نماگرفت‌ها و نسخه‌های چسبانده‌شده باشد."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Les sorties et journaux antérieurs du terminal, les presse-papiers, les notifications, les captures d’écran et les copies collées peuvent encore contenir le texte."
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ייתכן שהטקסט עדיין נמצא בפלט וביומני מסוף קודמים, במאגרי הדבקה, בהתראות, בצילומי מסך ובעותקים שהודבקו."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "टर्मिनल के पुराने आउटपुट और लॉग, पेस्ट बफ़र, सूचनाओं, स्क्रीनशॉट और पेस्ट की गई कॉपियों में यह टेक्स्ट अब भी हो सकता है।"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Keluaran dan log terminal sebelumnya, buffer tempel, notifikasi, tangkapan layar, dan salinan yang ditempel mungkin masih memuat teks ini."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "L’output e i log precedenti del terminale, gli appunti, le notifiche, gli screenshot e le copie incollate potrebbero ancora contenere il testo."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "以前の端末出力やログ、ペーストバッファ、通知、スクリーンショット、貼り付けたコピーにはこのテキストが残っている可能性があります。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이전 터미널 출력과 로그, 붙여넣기 버퍼, 알림, 스크린샷, 붙여넣은 사본에 이 텍스트가 남아 있을 수 있습니다."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Eerdere terminaluitvoer en -logboeken, plakbuffers, meldingen, schermafbeeldingen en geplakte kopieën kunnen de tekst nog bevatten."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tekst mogą nadal zawierać wcześniejsze dane wyjściowe i dzienniki terminala, bufory wklejania, powiadomienia, zrzuty ekranu i wklejone kopie."
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "As saídas e os registos anteriores do terminal, as áreas de transferência, as notificações, as capturas de ecrã e as cópias coladas podem ainda conter o texto."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Saídas e registros anteriores do terminal, áreas de transferência, notificações, capturas de tela e cópias coladas ainda podem conter o texto."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "As saídas e os registos anteriores do terminal, as áreas de transferência, as notificações, as capturas de ecrã e as cópias coladas podem ainda conter o texto."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Текст может остаться в прежнем выводе и логах терминала, буферах вставки, уведомлениях, снимках экрана и вставленных копиях."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tidigare terminalutdata och loggar, inklistringsbuffertar, aviseringar, skärmbilder och inklistrade kopior kan fortfarande innehålla texten."
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "เอาต์พุตและบันทึกเทอร์มินัลก่อนหน้า บัฟเฟอร์การวาง การแจ้งเตือน ภาพหน้าจอ และสำเนาที่วางไว้อาจยังมีข้อความนี้อยู่"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Önceki terminal çıktıları ve günlükleri, yapıştırma arabellekleri, bildirimler, ekran görüntüleri ve yapıştırılmış kopyalar metni hâlâ içerebilir."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Текст може залишатися в попередньому виводі та журналах термінала, буферах вставлення, сповіщеннях, знімках екрана та вставлених копіях."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Đầu ra và nhật ký terminal trước đây, bộ đệm dán, thông báo, ảnh chụp màn hình và các bản sao đã dán có thể vẫn chứa văn bản này."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "之前的终端输出和日志、粘贴缓冲区、通知、屏幕截图以及已粘贴的副本可能仍包含此文本。"
+          }
+        },
+        "zh-HK" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "之前的終端機輸出和記錄、貼上緩衝區、通知、螢幕截圖以及已貼上的副本可能仍包含此文字。"
+          }
+        }
+      }
+    },
+    "private_unverified" : {
+      "comment" : "Android secure prompt. Shown above the fields when the person's fingerprint, face or passcode did not verify after they tapped Submit: nothing left the device, and the same prompt asks again.",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "لم يتم التأكيد. لم يُرسل شيء. حاول مرة أخرى."
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nepotvrzeno. Nic se neodeslalo. Zkuste to znovu."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nicht bestätigt. Nichts wurde gesendet. Versuche es erneut."
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Δεν επιβεβαιώθηκε. Δεν στάλθηκε τίποτα. Δοκιμάστε ξανά."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Not confirmed. Nothing was sent. Try again."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sin confirmar. No se envió nada. Inténtalo de nuevo."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sin confirmar. No se envió nada. Inténtalo de nuevo."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sin confirmar. No se envió nada. Inténtalo de nuevo."
+          }
+        },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تأیید نشد. چیزی ارسال نشد. دوباره امتحان کنید."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Non confirmé. Rien n’a été envoyé. Réessayez."
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "לא אושר. שום דבר לא נשלח. נסו שוב."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "पुष्टि नहीं हुई। कुछ भी नहीं भेजा गया। फिर से कोशिश करें।"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tidak dikonfirmasi. Tidak ada yang dikirim. Coba lagi."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Non confermato. Non è stato inviato nulla. Riprova."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "確認できませんでした。何も送信されていません。もう一度お試しください。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "확인되지 않았습니다. 아무것도 전송되지 않았습니다. 다시 시도하세요."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Niet bevestigd. Er is niets verzonden. Probeer het opnieuw."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nie potwierdzono. Nic nie zostało wysłane. Spróbuj ponownie."
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Não confirmado. Nada foi enviado. Tenta novamente."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Não confirmado. Nada foi enviado. Tente novamente."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Não confirmado. Nada foi enviado. Tenta novamente."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Не подтверждено. Ничего не отправлено. Попробуйте ещё раз."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Inte bekräftat. Inget skickades. Försök igen."
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ยังไม่ได้ยืนยัน ไม่มีการส่งข้อมูลใดๆ โปรดลองอีกครั้ง"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Onaylanmadı. Hiçbir şey gönderilmedi. Tekrar deneyin."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Не підтверджено. Нічого не надіслано. Спробуйте ще раз."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chưa xác nhận. Chưa gửi gì cả. Hãy thử lại."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "未确认。没有发送任何内容。请重试。"
+          }
+        },
+        "zh-HK" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "未確認。沒有傳送任何內容。請重試。"
           }
         }
       }
@@ -761746,6 +764056,17 @@
         }
       }
     },
+    "sign_out_lost_unread" : {
+      "comment" : "In the question before a sign-out, under what goes with the device: this device couldn't find out whether shared inboxes, the Team's record or projects lose their keys with it (losses_unread). It never says that nothing is lost.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This device can’t tell whether something will be lost with it, as before it was online for the first time."
+          }
+        }
+      }
+    },
     "sign_out_offline" : {
       "comment" : "In place of the question when there is no connection: only the sign-in on this device ends. The buttons are \"Sign out and leave it here\" and Cancel.",
       "localizations" : {
@@ -879231,6 +881552,28 @@
         }
       }
     },
+    "team_address_moves_out" : {
+      "comment" : "As team_address_moves_to, for a device that belongs in no role's range.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "From %1$@ into the range for devices without a role, %2$@"
+          }
+        }
+      }
+    },
+    "team_address_moves_to" : {
+      "comment" : "In the same list, under a device's name: it leaves its address for one in the range of its role.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "From %1$@ into the range of %2$@, %3$@"
+          }
+        }
+      }
+    },
     "team_address_unconfirmed" : {
       "comment" : "A team’s own roles in the apps (TM5 and TM6 in DESIGN-UI.md): a name for people and devices, with the access that rules give it and the rights to manage that it can have. Also on a person’s page, where their role is changed. The address beside a person comes from the team’s own records, and the server’s list of members names somebody else for it, or nobody. So the person who gives a role or a right could give it to the wrong one.",
       "localizations" : {
@@ -879406,6 +881749,39 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "伺服器未確認此地址屬於此人，因此無法給予其角色或權限。"
+          }
+        }
+      }
+    },
+    "team_address_waits" : {
+      "comment" : "As team_address_moves_to, for a device that belongs in another range and stays where it is until later.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Keeps %1$@ for now, since no address in %2$@ is free or it changed too often lately"
+          }
+        }
+      }
+    },
+    "team_addresses_reconnect" : {
+      "comment" : "Under the devices of team_addresses_title.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A device whose address changes connects again."
+          }
+        }
+      }
+    },
+    "team_addresses_title" : {
+      "comment" : "In the review of a Team's changed roles: heads what the save does to the network addresses of its devices.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Addresses"
           }
         }
       }
@@ -917510,6 +919886,17 @@
         }
       }
     },
+    "team_loses_title" : {
+      "comment" : "The heading over the shared inboxes, the Team's record and the projects whose keys may be lost, in the review before a person is removed from a Team and before they get another role.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "May be lost for good"
+          }
+        }
+      }
+    },
     "team_mail_way" : {
       "comment" : "Team, a mail domain (TM9 in DESIGN-UI.md). The choice of how the names that sign the team’s mail are set.",
       "localizations" : {
@@ -936225,6 +938612,185 @@
         }
       }
     },
+    "team_remove_anyway" : {
+      "comment" : "The same dialog, a checkbox under the words that name a shared inbox whose mail becomes unreadable once the person is removed.",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "قرأت هذا. أزل هذا الشخص رغم ذلك."
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Četl(a) jsem to. Přesto odebrat."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ich habe das gelesen. Trotzdem entfernen."
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Το διάβασα. Αφαίρεση παρ’ όλα αυτά."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "I read this. Remove them anyway."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lo he leído. Quitar de todos modos."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lo he leído. Quitar de todos modos."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lo he leído. Quitar de todos modos."
+          }
+        },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "این را خواندم. با این حال حذف شود."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "J’ai lu ceci. Retirer quand même."
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "קראתי את זה. להסיר בכל זאת."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "मैंने यह पढ़ लिया है। फिर भी हटाएँ।"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Saya sudah membaca ini. Tetap hapus."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ho letto. Rimuovi comunque."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "内容を読みました。それでも削除します。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "내용을 읽었습니다. 그래도 제거합니다."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ik heb dit gelezen. Toch verwijderen."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Przeczytano. Usuń mimo to."
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Li isto. Remover mesmo assim."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Li isto. Remover mesmo assim."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Li isto. Remover mesmo assim."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Я прочитал(а) это. Всё равно удалить."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jag har läst detta. Ta bort ändå."
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ฉันอ่านแล้ว นำออกต่อไป"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bunu okudum. Yine de kaldır."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Я прочитав(-ла) це. Усе одно вилучити."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tôi đã đọc. Vẫn xóa."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "我已阅读。仍然移除。"
+          }
+        },
+        "zh-HK" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "我已閱讀。仍然移除。"
+          }
+        }
+      }
+    },
     "team_remove_devices" : {
       "comment" : "Team, removing a person. Label of a count.",
       "localizations" : {
@@ -936762,6 +939328,185 @@
         }
       }
     },
+    "team_remove_keeps" : {
+      "comment" : "The same dialog: what the removal can't take back.",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "لن تتلقى أجهزته أي جديد من هذه الشبكة، لكنها تحتفظ بما نزّلته من قبل."
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jejich zařízení už z této sítě nedostanou nic nového. Co už stáhla, si ponechají."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Geräte dieser Person erhalten nichts Neues mehr aus diesem Netzwerk. Was sie schon heruntergeladen haben, behalten sie."
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Οι συσκευές του ατόμου δεν λαμβάνουν τίποτα νέο από αυτό το δίκτυο. Κρατούν όσα έχουν ήδη κατεβάσει."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Their devices get nothing new from this network. They keep what they already downloaded."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sus dispositivos no reciben nada nuevo de esta red. Conservan lo que ya descargaron."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sus dispositivos no reciben nada nuevo de esta red. Conservan lo que ya descargaron."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sus dispositivos no reciben nada nuevo de esta red. Conservan lo que ya descargaron."
+          }
+        },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "دستگاه‌هایش دیگر چیز تازه‌ای از این شبکه نمی‌گیرند. آنچه پیش‌تر بارگیری کرده‌اند نزدشان می‌ماند."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ses appareils ne reçoivent plus rien de nouveau de ce réseau. Ils gardent ce qu’ils ont déjà téléchargé."
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "המכשירים של האדם הזה לא יקבלו שום דבר חדש מהרשת. מה שכבר הורד יישאר אצלם."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "इनके डिवाइस को इस नेटवर्क से कुछ नया नहीं मिलेगा। जो वे डाउनलोड कर चुके हैं, वह उनके पास रहेगा।"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Perangkatnya tidak menerima hal baru dari jaringan ini. Yang sudah diunduh tetap ada padanya."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "I suoi dispositivi non ricevono più nulla di nuovo da questa rete. Conservano ciò che hanno già scaricato."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "この人のデバイスはこのネットワークから新しいものを受け取らなくなります。ダウンロード済みのものは残ります。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이 사람의 기기는 이 네트워크에서 새로운 것을 받지 않습니다. 이미 다운로드한 것은 그대로 남습니다."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "De apparaten van deze persoon krijgen niets nieuws meer van dit netwerk. Ze houden wat ze al hebben gedownload."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Urządzenia tej osoby nie dostaną już nic nowego z tej sieci. Zachowają to, co już pobrały."
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Os dispositivos desta pessoa não recebem nada de novo desta rede. Ficam com o que já transferiram."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Os dispositivos dessa pessoa não recebem nada novo desta rede. Eles mantêm o que já baixaram."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Os dispositivos desta pessoa não recebem nada de novo desta rede. Ficam com o que já transferiram."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Устройства этого человека больше не получат из сети ничего нового. Уже скачанное у них останется."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Personens enheter får inget nytt från det här nätverket. De behåller det de redan har laddat ner."
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "อุปกรณ์ของคนนี้จะไม่ได้รับสิ่งใหม่จากเครือข่ายนี้ แต่ยังเก็บสิ่งที่ดาวน์โหลดไว้แล้ว"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bu kişinin cihazları bu ağdan yeni bir şey almaz. Daha önce indirdikleri onlarda kalır."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Пристрої цієї особи більше не отримають нічого нового з цієї мережі. Уже завантажене в них залишиться."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Thiết bị của người này không nhận thêm gì mới từ mạng này. Chúng vẫn giữ những gì đã tải xuống."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "此人的设备不会再从此网络收到新内容，但会保留已下载的内容。"
+          }
+        },
+        "zh-HK" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "此人的裝置不會再從此網絡收到新內容，但會保留已下載的內容。"
+          }
+        }
+      }
+    },
     "team_remove_key_admits" : {
       "comment" : "Team. After removing a person or revoking an auth key: a copy of the key may still be used until it expires.",
       "localizations" : {
@@ -937295,6 +940040,185 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "將獲得新金鑰的項目"
+          }
+        }
+      }
+    },
+    "team_remove_services" : {
+      "comment" : "The same dialog: what becomes of the person's sign-ins to services such as Google that they connected to the network.",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تُحذف نسخة الشبكة من عمليات تسجيل دخوله إلى الخدمات المتصلة. لا يتم إبلاغ Google وMicrosoft."
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kopie přihlášení této osoby k připojeným službám se ze sítě smaže. Google a Microsoft se to nedozví."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Kopie der Anmeldungen dieser Person bei verbundenen Diensten wird im Netzwerk gelöscht. Google und Microsoft werden nicht informiert."
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Το αντίγραφο των συνδέσεων του ατόμου σε συνδεδεμένες υπηρεσίες διαγράφεται από το δίκτυο. Η Google και η Microsoft δεν ενημερώνονται."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The network’s copy of their sign-ins to connected services is deleted. Google and Microsoft are not told."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Se borra la copia que la red tiene de sus inicios de sesión en servicios conectados. No se avisa a Google ni a Microsoft."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Se borra la copia que la red tiene de sus inicios de sesión en servicios conectados. No se avisa a Google ni a Microsoft."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Se borra la copia que la red tiene de sus inicios de sesión en servicios conectados. No se avisa a Google ni a Microsoft."
+          }
+        },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "نسخهٔ شبکه از ورودهای این شخص به سرویس‌های متصل پاک می‌شود. به Google و Microsoft خبر داده نمی‌شود."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La copie que le réseau garde de ses connexions aux services associés est supprimée. Google et Microsoft ne sont pas prévenus."
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "העותק שיש לרשת של הכניסות לשירותים המחוברים נמחק. Google ו-Microsoft לא מקבלות הודעה."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "कनेक्ट की गई सेवाओं में इनके साइन-इन की नेटवर्क वाली कॉपी मिटा दी जाती है। Google और Microsoft को नहीं बताया जाता।"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Salinan login orang ini ke layanan terhubung dihapus dari jaringan. Google dan Microsoft tidak diberi tahu."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La copia dei suoi accessi ai servizi collegati viene eliminata dalla rete. Google e Microsoft non vengono avvisati."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "接続済みサービスへのサインイン情報は、ネットワークの控えから削除されます。GoogleとMicrosoftには通知されません。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "연결된 서비스 로그인 정보의 네트워크 사본이 삭제됩니다. Google과 Microsoft에는 알리지 않습니다."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "De kopie die het netwerk heeft van de aanmeldingen bij gekoppelde diensten wordt verwijderd. Google en Microsoft krijgen geen bericht."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kopia logowań tej osoby do połączonych usług zostaje usunięta z sieci. Google i Microsoft nie są powiadamiane."
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A cópia que a rede tem dos inícios de sessão em serviços ligados é eliminada. A Google e a Microsoft não são avisadas."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A cópia que a rede tem dos logins em serviços conectados é excluída. O Google e a Microsoft não são avisados."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A cópia que a rede tem dos inícios de sessão em serviços ligados é eliminada. A Google e a Microsoft não são avisadas."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Копия входов этого человека в подключённые службы удаляется из сети. Google и Microsoft не уведомляются."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nätverkets kopia av personens inloggningar till anslutna tjänster raderas. Google och Microsoft får inget besked."
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "สำเนาการลงชื่อเข้าใช้บริการที่เชื่อมต่อของคนนี้จะถูกลบออกจากเครือข่าย โดยไม่มีการแจ้ง Google และ Microsoft"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bu kişinin bağlı hizmetlerdeki oturumlarının ağdaki kopyası silinir. Google ve Microsoft’a bildirilmez."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Копію входів цієї особи до під’єднаних служб видаляють із мережі. Google і Microsoft не повідомляють."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bản sao đăng nhập của người này vào các dịch vụ đã kết nối sẽ bị xóa khỏi mạng. Google và Microsoft không được thông báo."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "网络中保存的此人已连接服务的登录副本会被删除。不会通知 Google 和 Microsoft。"
+          }
+        },
+        "zh-HK" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "網絡中保存的此人已連接服務的登入副本會被刪除。不會通知 Google 和 Microsoft。"
           }
         }
       }
@@ -944101,6 +947025,17 @@
         }
       }
     },
+    "team_role_change_anyway" : {
+      "comment" : "The switch under team_loses_title in the review before a person gets another role in a Team: the change waits until it is on. team_remove_anyway is the same before a removal.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "I read this. Change the role anyway."
+          }
+        }
+      }
+    },
     "team_role_change_done" : {
       "comment" : "Change a person’s role in a team (Team, People, one person): an admin chooses another built-in role and signs the change. It worked, and the new role counts.",
       "localizations" : {
@@ -946782,6 +949717,543 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "可以管理"
+          }
+        }
+      }
+    },
+    "team_role_moves_more" : {
+      "comment" : "Android Account, Team, a team’s own roles (TM5, TM6): after the listed devices to update, where there are more.",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "والمزيد"
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A další"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Und weitere"
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Και άλλες"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "And more"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Y más"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Y más"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Y más"
+          }
+        },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "و موارد بیشتر"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Et d’autres"
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ועוד"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "और भी"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dan lainnya"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "E altri"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ほかにもあります"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "그 외 더 있음"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "En meer"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "I inne"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "E mais"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "E mais"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "E mais"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "И другие"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Och fler"
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "และอื่นๆ"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ve daha fazlası"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Та інші"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Và nhiều hơn nữa"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "还有更多"
+          }
+        },
+        "zh-HK" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "還有更多"
+          }
+        }
+      }
+    },
+    "team_role_moves_save" : {
+      "comment" : "Android Account, Team, a team’s own roles (TM5, TM6): before a save that turns address moves on for the team.",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ابتداءً من هذا الحفظ، يتغيّر عنوان الجهاز مع دوره الأول. لا يمكن إيقاف ذلك مرة أخرى."
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Od tohoto uložení se adresa zařízení mění s jeho první rolí. Tohle už nejde vypnout."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ab diesem Speichern zieht die Adresse eines Geräts mit seiner ersten Rolle um. Das lässt sich nicht wieder ausschalten."
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Από αυτή την αποθήκευση και μετά, η διεύθυνση μιας συσκευής ακολουθεί τον πρώτο της ρόλο. Αυτό δεν απενεργοποιείται ξανά."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "From this save on, a device’s address moves with its first role. This can’t be turned off again."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A partir de este guardado, la dirección de un dispositivo se mueve con su primer rol. Esto no se puede volver a desactivar."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A partir de este guardado, la dirección de un dispositivo se mueve con su primer rol. Esto no se puede volver a desactivar."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A partir de este guardado, la dirección de un dispositivo se mueve con su primer rol. Esto no se puede volver a desactivar."
+          }
+        },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "از این ذخیره به بعد، نشانی هر دستگاه با نقش اول آن تغییر می‌کند. این کار دوباره خاموش نمی‌شود."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "À partir de cet enregistrement, l’adresse d’un appareil suit son premier rôle. Ce choix est définitif."
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "מהשמירה הזאת והלאה, הכתובת של מכשיר משתנה עם התפקיד הראשון שלו. אי אפשר לכבות את זה שוב."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "इस बार सहेजने के बाद से डिवाइस का पता उसकी पहली भूमिका के साथ बदलता है। इसे फिर बंद नहीं किया जा सकता।"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sejak penyimpanan ini, alamat perangkat mengikuti peran pertamanya. Ini tidak dapat dimatikan lagi."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Da questo salvataggio in poi, l’indirizzo di un dispositivo segue il suo primo ruolo. Non si può più disattivare."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "今回の保存以降、デバイスのアドレスは最初のロールに合わせて移ります。この設定は元に戻せません。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이번 저장부터 기기의 주소는 첫 번째 역할에 따라 바뀝니다. 다시 끌 수 없습니다."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vanaf deze opslag verhuist het adres van een apparaat mee met zijn eerste rol. Dit kan niet meer worden uitgezet."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Od tego zapisu adres urządzenia zmienia się wraz z jego pierwszą rolą. Tego nie można ponownie wyłączyć."
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A partir desta gravação, o endereço de um dispositivo acompanha a sua primeira função. Não é possível voltar a desativar."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A partir deste salvamento, o endereço de um dispositivo acompanha a primeira função dele. Não é possível desativar isso depois."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A partir desta gravação, o endereço de um dispositivo acompanha a sua primeira função. Não é possível voltar a desativar."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "С этого сохранения адрес устройства меняется вместе с его первой ролью. Отключить это снова нельзя."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Från och med den här ändringen följer en enhets adress dess första roll. Det går inte att stänga av igen."
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ตั้งแต่การบันทึกครั้งนี้ ที่อยู่ของอุปกรณ์จะเปลี่ยนตามบทบาทแรกของอุปกรณ์ และปิดอีกไม่ได้"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bu kayıttan itibaren bir cihazın adresi ilk rolüyle birlikte değişir. Bu yeniden kapatılamaz."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Від цього збереження адреса пристрою змінюється разом з його першою роллю. Вимкнути це знову не можна."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Từ lần lưu này, địa chỉ của thiết bị đi theo vai trò đầu tiên của nó. Không thể tắt lại điều này."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "从这次保存起，设备的地址会随其第一个角色变动。此项无法再关闭。"
+          }
+        },
+        "zh-HK" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "由這次儲存開始，裝置的位址會隨其第一個角色變動。此項無法再關閉。"
+          }
+        }
+      }
+    },
+    "team_role_moves_update" : {
+      "comment" : "Android Account, Team, a team’s own roles (TM5, TM6): followed by the devices that must be updated before addresses move with roles.",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تحتفظ الأجهزة بعناوينها حتى يتم تحديث هذه:"
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zařízení si ponechají adresy, dokud nebudou aktualizována tato:"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Geräte behalten ihre Adressen, bis diese aktualisiert sind:"
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Οι συσκευές κρατούν τις διευθύνσεις τους μέχρι να ενημερωθούν αυτές:"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Devices keep their addresses until these are updated:"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Los dispositivos conservan sus direcciones hasta que se actualicen estos:"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Los dispositivos conservan sus direcciones hasta que se actualicen estos:"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Los dispositivos conservan sus direcciones hasta que se actualicen estos:"
+          }
+        },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "دستگاه‌ها تا به‌روزرسانی این‌ها نشانی خود را نگه می‌دارند:"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Les appareils gardent leur adresse jusqu’à la mise à jour de ceux-ci :"
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "המכשירים שומרים על הכתובות שלהם עד שאלה יעודכנו:"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "इनके अपडेट होने तक डिवाइस अपने पते रखते हैं:"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Perangkat mempertahankan alamatnya sampai yang berikut diperbarui:"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "I dispositivi mantengono i loro indirizzi finché questi non vengono aggiornati:"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "次のデバイスが更新されるまで、デバイスは今のアドレスを使い続けます："
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "다음 기기가 업데이트될 때까지 기기는 주소를 유지합니다:"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apparaten houden hun adres tot deze zijn bijgewerkt:"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Urządzenia zachowują adresy, dopóki te nie zostaną zaktualizowane:"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Os dispositivos mantêm os seus endereços até estes serem atualizados:"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Os dispositivos mantêm seus endereços até que estes sejam atualizados:"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Os dispositivos mantêm os seus endereços até estes serem atualizados:"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Устройства сохраняют свои адреса, пока не обновлены эти:"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Enheter behåller sina adresser tills dessa har uppdaterats:"
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "อุปกรณ์จะใช้ที่อยู่เดิมจนกว่าอุปกรณ์เหล่านี้จะได้รับการอัปเดต:"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Şunlar güncellenene kadar cihazlar adreslerini korur:"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Пристрої зберігають свої адреси, доки не буде оновлено ці:"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Thiết bị giữ địa chỉ cho đến khi các thiết bị này được cập nhật:"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在以下设备更新之前，设备保留现有地址："
+          }
+        },
+        "zh-HK" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在以下裝置更新之前，裝置保留現有位址："
           }
         }
       }

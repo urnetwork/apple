@@ -25,6 +25,13 @@ struct ComputePlansTests {
         )
     }
 
+    @Test func aCancelledPlanEndsAndDoesNotRenew() {
+        let date = ComputePlanWords.date(1_800_000_000_000)
+        #expect(ComputePlanWords.monthEnd(0, isLast: true) == nil)
+        #expect(ComputePlanWords.monthEnd(1_800_000_000_000, isLast: false) == sidecarText("compute_tier_renews", date))
+        #expect(ComputePlanWords.monthEnd(1_800_000_000_000, isLast: true) == sidecarText("site_sub_ends_on", date))
+    }
+
     // MARK: what is said of a payment
 
     @Test func aPaymentNobodyCanTellOfIsNeverSaidToHaveFailed() {

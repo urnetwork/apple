@@ -534,6 +534,11 @@ struct BotRunTests {
         #expect(
             BotRunRoutes.route(.init(id: SdkSidecarBotCommandOpen, text: "login")) == .sessions(query: "login")
         )
+        // with words after it, it is a file
+        #expect(
+            BotRunRoutes.route(.init(id: SdkSidecarBotOpenFile, text: "notes.md"), agentId: "a")
+                == .file(FileEditorTarget(words: "notes.md", agentId: "a", isExact: false))
+        )
         #expect(BotRunRoutes.route(.init(id: SdkSidecarBotCommandModel, text: "")) == .models)
         #expect(BotRunRoutes.route(.init(id: "a newer one", text: "")) == nil)
     }

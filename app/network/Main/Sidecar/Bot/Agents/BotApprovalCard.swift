@@ -13,6 +13,7 @@ import URnetworkSdk
 
 struct BotApprovalCard: View {
     @EnvironmentObject private var themeManager: ThemeManager
+    @ObservedObject private var seen = ApprovalFilesSeen.shared
 
     let approval: BotApprovalsScreen.Approval
     let controller: BotApprovalsController?
@@ -30,6 +31,7 @@ struct BotApprovalCard: View {
                 }
                 if let request = approval.request {
                     ApprovalRequest(approval: request)
+                    ApprovalFileRows(approval: request, outcomeId: approval.outcomeId)
                 }
             } acts: {
                 if approval.request?.isRetired == true {
@@ -72,7 +74,8 @@ struct BotApprovalCard: View {
     }
 
     private var approve: KitAction {
-        KitAction(label: sidecarText("bot_run_approve"), isEnabled: canDecide, needsAll: true) {
+        let hasSeen = approval.request.map(seen.holdsAll) ?? true
+        return KitAction(label: sidecarText("bot_run_approve"), isEnabled: canDecide && hasSeen, needsAll: true) {
             controller?.approve(approval)
         }
     }
@@ -104,7 +107,8 @@ struct BotApprovalCard: View {
         case SdkSidecarApprovalsOutcomeNotHere:
             return elsewhere
         case SdkSidecarApprovalsOutcomeRefused:
-            return approval.outcomeText.isEmpty ? sidecarText("something_went_wrong") : approval.outcomeText
+            return StorageWords.notReady(approval.outcomeReasonId, deviceName: "")
+                ?? (approval.outcomeText.isEmpty ? sidecarText("something_went_wrong") : approval.outcomeText)
         default:
             return BotApprovalWords.outcome(approval.outcomeId)
         }
@@ -120,6 +124,9 @@ enum BotApprovalWords {
         case SdkSidecarApprovalsOutcomeDone: return sidecarText("settings_approvals_recorded")
         case SdkSidecarApprovalsOutcomeCosign: return sidecarText("approval_outcome_cosign")
         case SdkSidecarApprovalsOutcomeEnded: return sidecarText("approval_outcome_ended")
+        // the list says so of it until the answer is out
+        case SdkSidecarApprovalsOutcomeUnsent: return sidecarText("bot_run_approval_unsent")
+        case SdkSidecarApprovalsOutcomeFiles: return sidecarText("approval_files_first")
         default: return sidecarText("approval_outcome_unknown")
         }
     }
@@ -159,7 +166,8 @@ struct BotApprovalElsewhere: View {
             let about = [
                 approval.isTainted ? sidecarText("private_outside") : nil,
                 approval.isParked ? sidecarText("bot_run_carries_on") : nil,
-                approval.request.reasons.isEmpty
+                approval.isUnsent ? sidecarText("bot_run_approval_unsent") : nil,
+                approval.request.reasons.isEmpty && !approval.isUnsent
                     ? BotApprovalWords.elsewhere(approval.devices, hasMore: approval.hasMoreDevices) : nil,
             ].compactMap { $0 }
             if !about.isEmpty {

@@ -269721,6 +269721,17 @@
         }
       }
     },
+    "burner_indexer_answered" : {
+      "comment" : "Burner, a product name, is the app's private email and password manager. Its indexer is a cloud computer that the network rents from the company Cathedral through URnetwork. It receives the network's mail. The notice that every member of the network sees on Burner home (B1 in DESIGN-UI.md) once it is set up, and always on the Indexer status screen (B11). When that computer last answered this device. It says nothing about what runs on it: never say checked or verified.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "It last answered this device %@."
+          }
+        }
+      }
+    },
     "burner_indexer_ask" : {
       "comment" : "The Burner tab's first screen (B1 in DESIGN-UI.md), in the five-tab app. Burner, a product name, is the app's private email and password manager. Its line about the indexer, an always-on device (a computer, a NAS, a cloud machine) that receives the network's mail while the app is closed. For people who may not set one up. Owner and Admin are roles in the network.",
       "localizations" : {
@@ -271332,6 +271343,17 @@
         }
       }
     },
+    "burner_indexer_keeper_terms" : {
+      "comment" : "Burner, a product name, is the app's private email and password manager. Its indexer is a cloud computer that the network rents from the company Cathedral through URnetwork. It receives the network's mail. Before the person chooses its keeper, their own device that starts it again. Owner and Admin are roles in the network.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "If Cathedral loses this computer, %@ starts a new one by itself, at most twice a week. Owners and Admins are told each time."
+          }
+        }
+      }
+    },
     "burner_indexer_lost" : {
       "comment" : "Burner, a product name, is the app's private email and password manager. Its indexer is the computer or rented machine that receives and searches the network's mail. This indexer runs on a machine that the network rents. Its state: it stopped because the rented machine failed or disappeared.",
       "localizations" : {
@@ -271865,6 +271887,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "此後它可以讀取並搜尋你信箱中的所有內容，包括日後的郵件。"
+          }
+        }
+      }
+    },
+    "burner_indexer_mail_shared" : {
+      "comment" : "Burner, a product name, is the app's private email and password manager. Its indexer is a cloud computer that the network rents from the company Cathedral through URnetwork. It receives the network's mail. On the Indexer status screen (B11): this member let it search their saved mail.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "You let it search your saved mail"
           }
         }
       }
@@ -272406,6 +272439,17 @@
         }
       }
     },
+    "burner_indexer_not_answered" : {
+      "comment" : "Burner, a product name, is the app's private email and password manager. Its indexer is a cloud computer that the network rents from the company Cathedral through URnetwork. It receives the network's mail. The notice that every member of the network sees on Burner home (B1 in DESIGN-UI.md) once it is set up, and always on the Indexer status screen (B11). That computer hasn't answered this device since it was set up.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "It hasn’t answered this device yet."
+          }
+        }
+      }
+    },
     "burner_indexer_not_set_up" : {
       "comment" : "A status title on Burner home (B1 in DESIGN-UI.md). The network's Inbox Status explicitly confirms that no mail indexer is configured. It says nothing about whether a device can receive mail. The title appears above any role-specific setup guidance.",
       "localizations" : {
@@ -272585,6 +272629,17 @@
         }
       }
     },
+    "burner_indexer_notice" : {
+      "comment" : "Burner, a product name, is the app's private email and password manager. Its indexer is a cloud computer that the network rents from the company Cathedral through URnetwork. It receives the network's mail. The notice that every member of the network sees on Burner home (B1 in DESIGN-UI.md) once it is set up, and always on the Indexer status screen (B11). Its title.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A cloud computer receives this network’s mail"
+          }
+        }
+      }
+    },
     "burner_indexer_online" : {
       "comment" : "Status of a search indexer on Burner’s Indexer status screen (B11 in DESIGN-UI.md). This is the state of a device that can answer search requests.",
       "localizations" : {
@@ -272760,6 +272815,28 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "索引器在線"
+          }
+        }
+      }
+    },
+    "burner_indexer_own_computer" : {
+      "comment" : "Burner > Mail indexer, where none stands and the network keeps its files and mail on its own devices, not with URnetwork. ur is a program’s name and isn’t translated.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This network keeps its own storage. To receive mail while your devices are off, it needs an always-on computer of its own running ur, with mail turned on."
+          }
+        }
+      }
+    },
+    "burner_indexer_own_computer_owner" : {
+      "comment" : "Burner > Mail indexer, right after burner_indexer_own_computer, for a person who can’t do it. Owner is a role in the network, as in burner_indexer_ask.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "An Owner of this network can set it up."
           }
         }
       }
@@ -273122,6 +273199,17 @@
         }
       }
     },
+    "burner_indexer_readers_cathedral" : {
+      "comment" : "Burner, a product name, is the app's private email and password manager. Its indexer is a cloud computer that the network rents from the company Cathedral through URnetwork. It receives the network's mail. The notice that every member of the network sees on Burner home (B1 in DESIGN-UI.md) once it is set up, and always on the Indexer status screen (B11). Also shown before the person starts one, and before they let it search their saved mail. It is the warning: who can read the mail there. The account key is URnetwork's own key at Cathedral. Never say that the computer is genuine, checked or secure.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cathedral and anyone with URnetwork’s account key there can read this mail, including password reset messages."
+          }
+        }
+      }
+    },
     "burner_indexer_receives" : {
       "comment" : "Burner, a product name, is the app's private email and password manager. Its indexer is the computer or rented machine that receives and searches the network's mail. On its page: the domains it receives mail for, separated by commas.",
       "localizations" : {
@@ -273297,6 +273385,28 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "接收 %@ 的郵件"
+          }
+        }
+      }
+    },
+    "burner_indexer_receives_from" : {
+      "comment" : "Burner, a product name, is the app's private email and password manager. Its indexer is a cloud computer that the network rents from the company Cathedral through URnetwork. It receives the network's mail. The notice that every member of the network sees on Burner home (B1 in DESIGN-UI.md) once it is set up, and always on the Indexer status screen (B11). In a Team it begins 24 hours after it was set up. The time is a date with an hour.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "It receives everybody’s new mail from %@."
+          }
+        }
+      }
+    },
+    "burner_indexer_receives_now" : {
+      "comment" : "Burner, a product name, is the app's private email and password manager. Its indexer is a cloud computer that the network rents from the company Cathedral through URnetwork. It receives the network's mail. The notice that every member of the network sees on Burner home (B1 in DESIGN-UI.md) once it is set up, and always on the Indexer status screen (B11). It has begun.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "It receives everybody’s new mail as it arrives."
           }
         }
       }
@@ -273838,6 +273948,39 @@
         }
       }
     },
+    "burner_indexer_restarted" : {
+      "comment" : "Burner, a product name, is the app's private email and password manager. Its indexer is a cloud computer that the network rents from the company Cathedral through URnetwork. It receives the network's mail. The notice that every member of the network sees on Burner home (B1 in DESIGN-UI.md) once it is set up, and always on the Indexer status screen (B11). Only Owners and Admins see this: the network's keeper, a device that restarts it after a loss, or another device started it on a new computer.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ started it on a new computer."
+          }
+        }
+      }
+    },
+    "burner_indexer_restarted_unknown" : {
+      "comment" : "Burner, a product name, is the app's private email and password manager. Its indexer is a cloud computer that the network rents from the company Cathedral through URnetwork. It receives the network's mail. The notice that every member of the network sees on Burner home (B1 in DESIGN-UI.md) once it is set up, and always on the Indexer status screen (B11). Under the line that names the device which started it on a new computer. Only Owners and Admins see it.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "If you don’t know this device, remove it and stop the indexer."
+          }
+        }
+      }
+    },
+    "burner_indexer_restarted_unnamed" : {
+      "comment" : "Burner, a product name, is the app's private email and password manager. Its indexer is a cloud computer that the network rents from the company Cathedral through URnetwork. It receives the network's mail. The notice that every member of the network sees on Burner home (B1 in DESIGN-UI.md) once it is set up, and always on the Indexer status screen (B11). The device that did it has no name. Only Owners and Admins see this: the network's keeper, a device that restarts it after a loss, or another device started it on a new computer.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A device without a name started it on a new computer."
+          }
+        }
+      }
+    },
     "burner_indexer_running" : {
       "comment" : "Burner, a product name, is the app's private email and password manager. Its indexer is the computer or rented machine that receives and searches the network's mail. This indexer runs on a machine that the network rents. Its state: it is on.",
       "localizations" : {
@@ -274017,6 +274160,17 @@
         }
       }
     },
+    "burner_indexer_saved_mail" : {
+      "comment" : "Burner, a product name, is the app's private email and password manager. Its indexer is a cloud computer that the network rents from the company Cathedral through URnetwork. It receives the network's mail. The notice that every member of the network sees on Burner home (B1 in DESIGN-UI.md) once it is set up, and always on the Indexer status screen (B11). Saved mail is what the person already has. Each member decides for themselves.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "It can search your saved mail only if you let it."
+          }
+        }
+      }
+    },
     "burner_indexer_set_up" : {
       "comment" : "The Burner tab's first screen (B1 in DESIGN-UI.md), in the five-tab app. Burner, a product name, is the app's private email and password manager. Its line about the indexer, an always-on device (a computer, a NAS, a cloud machine) that receives the network's mail while the app is closed. The link, for people who may set one up.",
       "localizations" : {
@@ -274192,6 +274346,39 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "設定"
+          }
+        }
+      }
+    },
+    "burner_indexer_set_up_by" : {
+      "comment" : "Burner, a product name, is the app's private email and password manager. Its indexer is a cloud computer that the network rents from the company Cathedral through URnetwork. It receives the network's mail. The notice that every member of the network sees on Burner home (B1 in DESIGN-UI.md) once it is set up, and always on the Indexer status screen (B11). Who set it up, and when. The name is a member's.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ set it up on %2$@."
+          }
+        }
+      }
+    },
+    "burner_indexer_set_up_by_me" : {
+      "comment" : "Burner, a product name, is the app's private email and password manager. Its indexer is a cloud computer that the network rents from the company Cathedral through URnetwork. It receives the network's mail. The notice that every member of the network sees on Burner home (B1 in DESIGN-UI.md) once it is set up, and always on the Indexer status screen (B11). The person reading it set it up themselves.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "You set it up on %@."
+          }
+        }
+      }
+    },
+    "burner_indexer_set_up_on" : {
+      "comment" : "Burner, a product name, is the app's private email and password manager. Its indexer is a cloud computer that the network rents from the company Cathedral through URnetwork. It receives the network's mail. The notice that every member of the network sees on Burner home (B1 in DESIGN-UI.md) once it is set up, and always on the Indexer status screen (B11). Nobody's name is known for who set it up.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "It was set up on %@."
           }
         }
       }
@@ -336887,6 +337074,17 @@
         }
       }
     },
+    "calendar_add_error_private_name" : {
+      "comment" : "Adding a calendar for the person’s AI agents to use (calendar_add). An error: the address is a name that only the person’s own network answers, for example a NAS at home. Only URnetwork’s program for computers reaches it yet. ur is that program’s command and isn’t translated.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This address is in your own network. For now it works in the desktop app for Windows or Linux, and in ur."
+          }
+        }
+      }
+    },
     "calendar_add_error_rejected" : {
       "comment" : "Adding a calendar for the person’s AI agents to use (calendar_add). An error.",
       "localizations" : {
@@ -363956,6 +364154,28 @@
         }
       }
     },
+    "compute_launch_credit_first" : {
+      "comment" : "Before a cloud computer is rented from the network's balance: the person chose to set 30 days aside for it, and the balance is lower than that. Nothing was started.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your balance doesn’t cover the 30 days to set aside. Add credit, or start without setting them aside."
+          }
+        }
+      }
+    },
+    "compute_launch_device_limit" : {
+      "comment" : "Before a cloud computer is rented: it counts as one of the devices that the plan lets connect at the same time, and there is no room for one more. Nothing was started and nothing was paid.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A cloud computer counts as a device. Your plan allows %@ at once, and all are in use. Disconnect one, or change your plan."
+          }
+        }
+      }
+    },
     "compute_launch_failed" : {
       "comment" : "The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: starting an enclave (a private server) didn't go through, and it isn't certain that nothing started.",
       "localizations" : {
@@ -387068,6 +387288,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "這些檔案僅供讀取。如要將檔案移至本機獨立儲存空間，請在電腦上執行 %@。"
+          }
+        }
+      }
+    },
+    "compute_storage_move_home" : {
+      "comment" : "Compute balance, the warning over the balance once a plan with storage has ended, after the day on which the files are deleted. The files are kept on URnetwork's servers and can still be read, but nothing new is saved there. Under it stands the button storage_move_title, which opens the page that moves them. A device: a computer or phone of the person's own.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "These files are read-only. To keep them, move them to one of your own devices."
           }
         }
       }
@@ -467646,6 +467877,364 @@
         }
       }
     },
+    "left_data_unknown" : {
+      "comment" : "A row of the question left_data_title, in place of a network’s name: data of an earlier sign-in that nothing can read any more, so nobody can say which network it is of.",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "بيانات لا يمكن قراءتها"
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Data, která nelze přečíst"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Daten, die nicht lesbar sind"
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Δεδομένα που δεν διαβάζονται"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Data that can’t be read"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Datos que no se pueden leer"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Datos que no se pueden leer"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Datos que no se pueden leer"
+          }
+        },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "داده‌هایی که خوانده نمی‌شوند"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Données illisibles"
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "נתונים שלא ניתן לקרוא"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "डेटा जिसे पढ़ा नहीं जा सकता"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Data yang tidak dapat dibaca"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dati che non si possono leggere"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "読み取れないデータ"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "읽을 수 없는 데이터"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gegevens die niet te lezen zijn"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dane, których nie można odczytać"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dados que não podem ser lidos"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dados que não podem ser lidos"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dados que não podem ser lidos"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Данные, которые не читаются"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Data som inte går att läsa"
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ข้อมูลที่อ่านไม่ได้"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Okunamayan veriler"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Дані, які не читаються"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dữ liệu không đọc được"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "无法读取的数据"
+          }
+        },
+        "zh-HK" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "無法讀取的資料"
+          }
+        }
+      }
+    },
+    "left_data_ur_too" : {
+      "comment" : "On a computer, under the networks that the question left_data_title is about to erase, where this computer is still in one of them. {command} is ur, the command line program, which shares its data with the app.",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "إذا كنت تستخدم %@ في الطرفية، فسيُسجَّل خروجه أيضًا من الشبكات المحددة."
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pokud v terminálu používáte %@, odhlásí se z vybraných sítí také."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wenn du %@ im Terminal nutzt, wird es auch von den ausgewählten Netzwerken abgemeldet."
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Αν χρησιμοποιείτε το %@ στο τερματικό, θα αποσυνδεθεί κι αυτό από τα επιλεγμένα δίκτυα."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "If you use %@ in the terminal, it is signed out of the chosen networks too."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Si usas %@ en la terminal, también se cierra su sesión en las redes elegidas."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Si usas %@ en la terminal, también se cierra su sesión en las redes elegidas."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Si usas %@ en la terminal, también se cierra su sesión en las redes elegidas."
+          }
+        },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "اگر از %@ در ترمینال استفاده می‌کنید، آن هم از شبکه‌های انتخاب‌شده خارج می‌شود."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Si vous utilisez %@ dans le terminal, il est aussi déconnecté des réseaux choisis."
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "אם משתמשים ב-%@ במסוף, גם הוא מנותק מהרשתות שנבחרו."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "अगर आप टर्मिनल में %@ इस्तेमाल करते हैं, तो वह भी चुने गए नेटवर्क से साइन आउट हो जाता है।"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jika Anda memakai %@ di terminal, ia juga dikeluarkan dari jaringan yang dipilih."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Se usi %@ nel terminale, viene disconnesso anche lui dalle reti scelte."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ターミナルで %@ を使っている場合、選んだネットワークからそれもサインアウトされます。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "터미널에서 %@을(를) 사용한다면 선택한 네트워크에서 함께 로그아웃됩니다."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Als je %@ in de terminal gebruikt, wordt die ook afgemeld bij de gekozen netwerken."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jeśli używasz %@ w terminalu, też zostanie wylogowany z wybranych sieci."
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Se você usa %@ no terminal, ele também é desconectado das redes escolhidas."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Se você usa %@ no terminal, ele também é desconectado das redes escolhidas."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Se usa %@ no terminal, também é terminada a sessão dele nas redes escolhidas."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Если вы пользуетесь %@ в терминале, он тоже выйдет из выбранных сетей."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Om du använder %@ i terminalen loggas det också ut från de valda nätverken."
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "หากคุณใช้ %@ ในเทอร์มินัล โปรแกรมนั้นจะออกจากระบบของเครือข่ายที่เลือกด้วย"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Terminalde %@ kullanıyorsanız, seçilen ağlarda onun oturumu da kapatılır."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Якщо ви користуєтеся %@ у терміналі, він теж вийде з вибраних мереж."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nếu bạn dùng %@ trong terminal, nó cũng bị đăng xuất khỏi các mạng đã chọn."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "如果你在终端中使用 %@，它也会从所选网络退出登录。"
+          }
+        },
+        "zh-HK" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "如果你在終端機使用 %@，它也會登出所選網絡。"
+          }
+        }
+      }
+    },
     "lost_keys_admit_admin" : {
       "comment" : "The phone apps' page of a device that lost its keys: its secure storage lost them, so what this device kept for the network stays closed. The page offers two ways back: the recovery code, or to start new. To let a device in is to approve it, not to open a door. Above the button Start new: who approves this device as a new one. An admin of the person's team.",
       "localizations" : {
@@ -492126,6 +492715,83 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "關閉 %@ 的模型：它們不在 TEE 中執行。"
+          }
+        }
+      }
+    },
+    "models_search_engine" : {
+      "comment" : "Settings of the bot's models, the row that says which company web searches go to. The row's title, and the setting's name in a list of settings.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Web search engine"
+          }
+        }
+      }
+    },
+    "models_search_engine_auto" : {
+      "comment" : "Settings of the bot's models, the row that says which company web searches go to. The first choice, and the row's value for it.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Automatic"
+          }
+        }
+      }
+    },
+    "models_search_engine_auto_note" : {
+      "comment" : "Settings of the bot's models, the row that says which company web searches go to. Under the choice Automatic. {first} and {next} are the companies' names.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ first. %2$@ gets a search that %1$@ can't take, and then both may have read it."
+          }
+        }
+      }
+    },
+    "models_search_engine_not_offered" : {
+      "comment" : "Settings of the bot's models, the row that says which company web searches go to. Under a company that can't be chosen, {provider}.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ isn't offered now."
+          }
+        }
+      }
+    },
+    "models_search_engine_one_note" : {
+      "comment" : "Settings of the bot's models, the row that says which company web searches go to. Under the choice of one company alone, {provider}, which is its name.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Searches go to %@ alone. If it can't take one, there is no search."
+          }
+        }
+      }
+    },
+    "models_search_engine_price" : {
+      "comment" : "Settings of the bot's models, the row that says which company web searches go to. Beside a company: what one search costs, as an amount with its currency.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ a search"
+          }
+        }
+      }
+    },
+    "models_search_engine_team_off" : {
+      "comment" : "Settings of the bot's models, the row that says which company web searches go to. Under a company that can't be chosen, {provider}.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your team doesn't allow searches with %@."
           }
         }
       }
@@ -766968,6 +767634,7 @@
     },
     "team_plan_on_web" : {
       "comment" : "The Team plan (A4 in DESIGN-UI.md): where the store sells only the first seats. Keep ur.io as it is.",
+      "extractionState" : "stale",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -847691,6 +848358,61 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "有該規則與沒有該規則"
+          }
+        }
+      }
+    },
+    "thread_search_passed_busy" : {
+      "comment" : "A thread, under a web search that one company passed on to the next. {first} and {next} are the companies' names. The first had too many at once.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ had too many searches at once, so %2$@ answered this one. %1$@ may have read it too."
+          }
+        }
+      }
+    },
+    "thread_search_passed_closed" : {
+      "comment" : "A thread, under a web search that one company passed on to the next. {first} and {next} are the companies' names. URnetwork turned searches with the first off.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Searches with %1$@ are turned off, so %2$@ answered this one. %1$@ may have read it too."
+          }
+        }
+      }
+    },
+    "thread_search_passed_payment" : {
+      "comment" : "A thread, under a web search that one company passed on to the next. {first} and {next} are the companies' names. The first asked for more money than allowed, or for it to be paid to an unknown address.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ asked for a payment that isn't allowed, so nothing was paid to it and %2$@ answered. %1$@ may have read the search too."
+          }
+        }
+      }
+    },
+    "thread_search_passed_refused" : {
+      "comment" : "A thread, under a web search that one company passed on to the next. {first} and {next} are the companies' names. The first takes no searches from URnetwork.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ refused the search, so %2$@ answered it. %1$@ may have read it too."
+          }
+        }
+      }
+    },
+    "thread_search_passed_unavailable" : {
+      "comment" : "A thread, under a web search that one company passed on to the next. {first} and {next} are the companies' names. The first gave no answer.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ didn't answer, so %2$@ did. %1$@ may have read the search too."
           }
         }
       }

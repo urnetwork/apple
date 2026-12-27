@@ -896885,6 +896885,17 @@
         }
       }
     },
+    "team_groups_empty" : {
+      "comment" : "Team, groups and roles (TM8 in DESIGN-UI.md): roles that follow a group at the company’s sign-in provider. In place of the list: a provider is connected and has told of no group.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your provider hasn’t listed any groups."
+          }
+        }
+      }
+    },
     "team_groups_follow" : {
       "comment" : "Team, groups and roles (TM8 in DESIGN-UI.md): roles that follow a group at the company’s sign-in provider. The row on a role’s page that opens it.",
       "localizations" : {
@@ -896900,9 +896911,21 @@
       "comment" : "Team, groups and roles (TM8 in DESIGN-UI.md): roles that follow a group at the company’s sign-in provider. The same: people with the role whom the provider never listed in the group.",
       "localizations" : {
         "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%lld people have the role and were never in the group. They keep it."
+          "variations" : {
+            "plural" : {
+            "one" : {
+              "stringUnit" : {
+                "state" : "translated",
+                "value" : "%lld person has the role and was never in the group. They keep it."
+              }
+            },
+            "other" : {
+              "stringUnit" : {
+                "state" : "translated",
+                "value" : "%lld people have the role and were never in the group. They keep it."
+              }
+            }
+            }
           }
         }
       }
@@ -896922,9 +896945,21 @@
       "comment" : "Team, groups and roles (TM8 in DESIGN-UI.md): roles that follow a group at the company’s sign-in provider. The same: people of the group without the role.",
       "localizations" : {
         "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%lld people in the group don’t have the role."
+          "variations" : {
+            "plural" : {
+            "one" : {
+              "stringUnit" : {
+                "state" : "translated",
+                "value" : "%lld person in the group doesn’t have the role."
+              }
+            },
+            "other" : {
+              "stringUnit" : {
+                "state" : "translated",
+                "value" : "%lld people in the group don’t have the role."
+              }
+            }
+            }
           }
         }
       }
@@ -896955,9 +896990,21 @@
       "comment" : "Team, groups and roles (TM8 in DESIGN-UI.md): roles that follow a group at the company’s sign-in provider. The button for the people chosen.",
       "localizations" : {
         "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Give %lld people their role"
+          "variations" : {
+            "plural" : {
+            "one" : {
+              "stringUnit" : {
+                "state" : "translated",
+                "value" : "Give %lld person their role"
+              }
+            },
+            "other" : {
+              "stringUnit" : {
+                "state" : "translated",
+                "value" : "Give %lld people their role"
+              }
+            }
+            }
           }
         }
       }
@@ -897043,9 +897090,21 @@
       "comment" : "Team, groups and roles (TM8 in DESIGN-UI.md): roles that follow a group at the company’s sign-in provider. On a group’s page: its people who aren’t in the team.",
       "localizations" : {
         "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%lld more aren’t in this team"
+          "variations" : {
+            "plural" : {
+            "one" : {
+              "stringUnit" : {
+                "state" : "translated",
+                "value" : "%lld more isn’t in this team"
+              }
+            },
+            "other" : {
+              "stringUnit" : {
+                "state" : "translated",
+                "value" : "%lld more aren’t in this team"
+              }
+            }
+            }
           }
         }
       }
@@ -897054,9 +897113,21 @@
       "comment" : "Team, groups and roles (TM8 in DESIGN-UI.md): roles that follow a group at the company’s sign-in provider. Under a group’s name: how many of its people are in the team.",
       "localizations" : {
         "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%lld people"
+          "variations" : {
+            "plural" : {
+            "one" : {
+              "stringUnit" : {
+                "state" : "translated",
+                "value" : "%lld person"
+              }
+            },
+            "other" : {
+              "stringUnit" : {
+                "state" : "translated",
+                "value" : "%lld people"
+              }
+            }
+            }
           }
         }
       }
@@ -897153,9 +897224,21 @@
       "comment" : "Team, groups and roles (TM8 in DESIGN-UI.md): roles that follow a group at the company’s sign-in provider. On the sheet: more than one signature is needed.",
       "localizations" : {
         "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%lld Owners and Admins have to sign."
+          "variations" : {
+            "plural" : {
+            "one" : {
+              "stringUnit" : {
+                "state" : "translated",
+                "value" : "%lld Owner or Admin has to sign."
+              }
+            },
+            "other" : {
+              "stringUnit" : {
+                "state" : "translated",
+                "value" : "%lld Owners and Admins have to sign."
+              }
+            }
+            }
           }
         }
       }
@@ -901095,6 +901178,17 @@
         }
       }
     },
+    "team_key_in_use" : {
+      "comment" : "Team, identity provider (TM8). How a key stands: sign-ins use it.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "In use"
+          }
+        }
+      }
+    },
     "team_key_lets_in" : {
       "comment" : "Team, auth keys (TM3, TM4 in DESIGN-UI.md). The switch on a new key: whoever has the key gets in with it.",
       "localizations" : {
@@ -901121,9 +901215,21 @@
       "comment" : "Team, auth keys (TM3, TM4 in DESIGN-UI.md). On the row of a key that lets devices in. {count} is how many more, {time} a date and time.",
       "localizations" : {
         "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%1$lld more devices until %2$@"
+          "variations" : {
+            "plural" : {
+            "one" : {
+              "stringUnit" : {
+                "state" : "translated",
+                "value" : "%1$lld more device until %2$@"
+              }
+            },
+            "other" : {
+              "stringUnit" : {
+                "state" : "translated",
+                "value" : "%1$lld more devices until %2$@"
+              }
+            }
+            }
           }
         }
       }
@@ -901154,9 +901260,21 @@
       "comment" : "Team, auth keys (TM3, TM4 in DESIGN-UI.md). Under that switch while it is on. {uses} is how many devices, {end} a date and time.",
       "localizations" : {
         "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Whoever has this key can add up to %1$lld devices until %2$@, and nobody is asked. They get the role you chose."
+          "variations" : {
+            "plural" : {
+            "one" : {
+              "stringUnit" : {
+                "state" : "translated",
+                "value" : "Whoever has this key can add %1$lld device until %2$@, and nobody is asked. It gets the role you chose."
+              }
+            },
+            "other" : {
+              "stringUnit" : {
+                "state" : "translated",
+                "value" : "Whoever has this key can add up to %1$lld devices until %2$@, and nobody is asked. They get the role you chose."
+              }
+            }
+            }
           }
         }
       }
@@ -901594,12 +901712,180 @@
       }
     },
     "team_key_used" : {
-      "comment" : "Team, identity provider (TM8). How a key stands: sign-ins use it.",
+      "comment" : "Team, auth keys. How many devices a key has added, of how many it may.",
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "استُخدم %1$lld من %2$lld"
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Použito %1$lld z %2$lld"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$lld von %2$lld verwendet"
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Χρήσεις: %1$lld από %2$lld"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "In use"
+            "value" : "Used %1$lld of %2$lld"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Usada %1$lld de %2$lld"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Usada %1$lld de %2$lld"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Usada %1$lld de %2$lld"
+          }
+        },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$lld از %2$lld استفاده"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Utilisée %1$lld sur %2$lld"
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "נוצל %1$lld מתוך %2$lld"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%2$lld में से %1$lld बार इस्तेमाल"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dipakai %1$lld dari %2$lld"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Usata %1$lld su %2$lld"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "使用回数: %1$lld/%2$lld"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%2$lld회 중 %1$lld회 사용"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$lld van %2$lld gebruikt"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Użyto %1$lld z %2$lld"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Usada %1$lld de %2$lld"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Usada %1$lld de %2$lld"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Usada %1$lld de %2$lld"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Использовано: %1$lld из %2$lld"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Använd %1$lld av %2$lld"
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ใช้ไปแล้ว %1$lld จาก %2$lld"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$lld/%2$lld kullanıldı"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Використано: %1$lld із %2$lld"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Đã dùng %1$lld/%2$lld"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已使用 %1$lld/%2$lld 次"
+          }
+        },
+        "zh-HK" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已使用 %1$lld/%2$lld 次"
           }
         }
       }

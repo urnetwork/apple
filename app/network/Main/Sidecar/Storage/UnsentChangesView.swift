@@ -71,8 +71,9 @@ private struct UnsentChangesPage: View {
                 controller?.save(change, in: folder)
             }
         }
-        .kitOnChange(of: screen.changes.map(\.shownKey)) { shown in
-            // it was settled, or changed again: the person looks once more
+        .kitOnChange(of: screen.changes.filter(\.isFree).map(\.shownKey)) { shown in
+            // it was settled, changed again, or is being saved: the person
+            // looks once more
             if confirmation != nil, !shown.contains(askedKey) {
                 confirmation = nil
             }
@@ -85,6 +86,7 @@ private struct UnsentChangesPage: View {
     /// The choice is about the versions as they stand here now: the sdk does
     /// nothing where the file changed since.
     private func choose(_ choice: UnsentChoice, about change: UnsentChangesScreen.Change) {
+        guard change.isFree else { return }
         guard let question = choice.question else {
             controller?.settle(change, choice.id)
             return
@@ -106,7 +108,7 @@ private struct UnsentChangeSection: View {
     let onChoose: (UnsentChoice) -> Void
     let onSave: () -> Void
 
-    private var isIdle: Bool { controller != nil && change.takingId.isEmpty }
+    private var isIdle: Bool { controller != nil && change.isFree }
 
     var body: some View {
         KitSection(title: UnsentChangesWords.title(change)) {
@@ -155,7 +157,7 @@ private struct UnsentChangeSection: View {
                         KitRow(
                             title: UnsentChangesWords.save(change),
                             end: change.isSaving ? .busy : .none,
-                            isEnabled: isIdle && !change.isSaving,
+                            isEnabled: isIdle,
                             isWhole: true,
                             action: onSave
                         )

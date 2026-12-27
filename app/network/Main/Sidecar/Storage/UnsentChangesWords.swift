@@ -173,8 +173,10 @@ enum UnsentChangesWords {
         )
     }
 
+    /// A version that is a deletion makes no file.
     static func save(_ change: Change) -> String {
-        sidecarText(change.mine != nil && change.theirs != nil ? "unsent_save_both" : "unsent_save_one")
+        let files = [change.mine, change.theirs].compactMap { $0 }.filter { !$0.isRemoved }
+        return sidecarText(1 < files.count ? "unsent_save_both" : "unsent_save_one")
     }
 
     // MARK: what came of it

@@ -63,6 +63,10 @@ struct UnsentChangesScreen: Equatable, SidecarScreenValue {
         var errorId = ""
         var savedPaths: [String] = []
 
+        /// Nothing runs for it. A choice that was pressed while its save still
+        /// runs would be done after it, also where the save had failed: the only
+        /// copy would be gone.
+        var isFree: Bool { takingId.isEmpty && !isSaving }
         /// Neither a newer version nor another row is the one that was asked
         /// about.
         var shownKey: String { id + " " + versionKey }

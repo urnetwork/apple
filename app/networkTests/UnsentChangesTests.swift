@@ -199,8 +199,22 @@ struct UnsentChangesTests {
         #expect(changed(mine: mine(textStateId: SdkSidecarStorageConflictTextFailed)).canCompare)
     }
 
+    /// The save may fail, and then nothing else has the change.
+    @Test func nothingElseCanBeChosenWhileItIsSaved() {
+        var change = refused(SdkSidecarStorageConflictReasonNoRoom)
+        #expect(change.isFree)
+        change.isSaving = true
+        #expect(!change.isFree)
+        change.isSaving = false
+        change.takingId = SdkSidecarStorageConflictTakeAgain
+        #expect(!change.isFree)
+    }
+
     @Test func savingSaysHowManyAndWhere() {
         #expect(UnsentChangesWords.save(changed(theirs: theirs())) == sidecarText("unsent_save_both"))
+        // a deletion makes no file
+        #expect(UnsentChangesWords.save(changed(theirs: theirs(isRemoved: true))) == sidecarText("unsent_save_one"))
+        #expect(UnsentChangesWords.save(changed(mine: mine(isRemoved: true), theirs: theirs())) == sidecarText("unsent_save_one"))
         var change = refused(SdkSidecarStorageConflictReasonNoRoom)
         #expect(UnsentChangesWords.save(change) == sidecarText("unsent_save_one"))
         #expect(UnsentChangesWords.saved(change) == nil)

@@ -19,11 +19,22 @@ private struct BotRedactionKey: EnvironmentKey {
     static let defaultValue: BotRedaction? = nil
 }
 
+private struct BotEraseKey: EnvironmentKey {
+    static let defaultValue: (() -> Void)? = nil
+}
+
 extension EnvironmentValues {
     /// Nil while the run can't be redacted.
     var botRedaction: BotRedaction? {
         get { self[BotRedactionKey.self] }
         set { self[BotRedactionKey.self] = newValue }
+    }
+
+    /// Opens what the record holds of the message that a text is of, nil while
+    /// there is nothing to erase. It stands in the text's menu beside Copy.
+    var botErase: (() -> Void)? {
+        get { self[BotEraseKey.self] }
+        set { self[BotEraseKey.self] = newValue }
     }
 }
 
@@ -42,6 +53,7 @@ extension BotRedaction {
 struct BotRunText: View {
     @EnvironmentObject private var themeManager: ThemeManager
     @Environment(\.botRedaction) private var redaction
+    @Environment(\.botErase) private var erase
 
     let text: String
     var style = KitTextFace.body
@@ -51,8 +63,11 @@ struct BotRunText: View {
     let color: Color
 
     var body: some View {
-        if let redaction {
-            BotRedactableText(text: text, style: style, color: color, redaction: redaction)
+        if let erase {
+            BotRedactableText(text: text, style: style, color: color, redaction: redaction, erase: erase)
+                .accessibilityAction(named: Text(verbatim: sidecarText("record_erase_menu")), erase)
+        } else if let redaction {
+            BotRedactableText(text: text, style: style, color: color, redaction: redaction, erase: nil)
         } else {
             Text(verbatim: text)
                 .fontWeight(isStrong ? .medium : nil)
@@ -81,7 +96,9 @@ private struct BotRedactableText: UIViewRepresentable {
     let text: String
     let style: KitTextFace
     let color: Color
-    let redaction: BotRedaction
+    /// nil while the run can't be redacted
+    let redaction: BotRedaction?
+    let erase: (() -> Void)?
 
     func makeUIView(context: Context) -> UITextView {
         let view = UITextView()
@@ -100,6 +117,7 @@ private struct BotRedactableText: UIViewRepresentable {
 
     func updateUIView(_ view: UITextView, context: Context) {
         context.coordinator.redaction = redaction
+        context.coordinator.erase = erase
         let font = style.font(at: dynamicTypeSize)
         if view.text != text {
             view.text = text
@@ -120,14 +138,11 @@ private struct BotRedactableText: UIViewRepresentable {
         return CGSize(width: min(size.width.rounded(.up), width), height: size.height.rounded(.up))
     }
 
-    func makeCoordinator() -> Coordinator { Coordinator(redaction) }
+    func makeCoordinator() -> Coordinator { Coordinator() }
 
     final class Coordinator: NSObject, UITextViewDelegate {
-        var redaction: BotRedaction
-
-        init(_ redaction: BotRedaction) {
-            self.redaction = redaction
-        }
+        var redaction: BotRedaction?
+        var erase: (() -> Void)?
 
         func textView(
             _ textView: UITextView, editMenuForTextIn range: NSRange, suggestedActions: [UIMenuElement]
@@ -138,9 +153,15 @@ private struct BotRedactableText: UIViewRepresentable {
                 guard let self, let textView,
                       let secret = PrivateBytes.selected(textView.selectedRange, of: textView.text) else { return }
                 textView.selectedRange = NSRange(location: 0, length: 0)
-                self.redaction.select(secret)
+                self.redaction?.select(secret)
             }
-            return UIMenu(children: suggestedActions + [redact])
+            // the whole message, not what is selected of it: its page says so
+            let erase = UIAction(
+                title: sidecarText("record_erase_menu"), image: UIImage(systemName: "trash"), attributes: .destructive
+            ) { [weak self] _ in self?.erase?() }
+            return UIMenu(
+                children: suggestedActions + (redaction == nil ? [] : [redact]) + (self.erase == nil ? [] : [erase])
+            )
         }
     }
 }
@@ -154,7 +175,9 @@ private struct BotRedactableText: NSViewRepresentable {
     let text: String
     let style: KitTextFace
     let color: Color
-    let redaction: BotRedaction
+    /// nil while the run can't be redacted
+    let redaction: BotRedaction?
+    let erase: (() -> Void)?
 
     func makeNSView(context: Context) -> BotRedactableTextView {
         let view = BotRedactableTextView()
@@ -175,6 +198,7 @@ private struct BotRedactableText: NSViewRepresentable {
 
     func updateNSView(_ view: BotRedactableTextView, context: Context) {
         view.redaction = redaction
+        view.erase = erase
         if view.string != text {
             view.string = text
         }
@@ -202,16 +226,25 @@ private struct BotRedactableText: NSViewRepresentable {
 
 private final class BotRedactableTextView: NSTextView {
     var redaction: BotRedaction?
+    var erase: (() -> Void)?
 
     override func menu(for event: NSEvent) -> NSMenu? {
         let menu = super.menu(for: event) ?? NSMenu()
-        if 0 < selectedRange().length {
+        if redaction != nil, 0 < selectedRange().length {
             let redact = NSMenuItem(title: sidecarText("private_redact"), action: #selector(redactSelected), keyEquivalent: "")
             redact.target = self
             menu.insertItem(redact, at: min(1, menu.items.count))
         }
+        if erase != nil {
+            // the whole message, not what is selected of it: its page says so
+            let item = NSMenuItem(title: sidecarText("record_erase_menu"), action: #selector(eraseMessage), keyEquivalent: "")
+            item.target = self
+            menu.addItem(item)
+        }
         return menu
     }
+
+    @objc private func eraseMessage() { erase?() }
 
     @objc private func redactSelected() {
         guard let secret = PrivateBytes.selected(selectedRange(), of: string) else { return }

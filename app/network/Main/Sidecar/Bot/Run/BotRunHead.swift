@@ -29,6 +29,8 @@ struct BotRunWays {
     let fallback: () -> Void
     /// the run whole, and before there is one what the next starts with
     let details: () -> Void
+    /// what the record holds of the session, nil while there is none
+    let erase: (() -> Void)?
 }
 
 struct BotRunHead: View {
@@ -115,7 +117,7 @@ struct BotRunHead: View {
             programs,
             KitAction(label: sidecarText("burner_details"), run: ways.details),
             KitAction(label: sidecarText("amp_title")) { ways.amplifiers(session.agentId) },
-        ]
+        ] + [ways.erase.map { KitAction(label: sidecarText("record_erase_menu"), isDanger: true, run: $0) }].compactMap { $0 }
     }
 }
 

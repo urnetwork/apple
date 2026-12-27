@@ -105,7 +105,9 @@ struct BotRunView: View {
             unsavedWork: { open(.unsavedWork) },
             amplifiers: { open(.amplifiers(agentId: $0)) },
             fallback: { open(.fallback) },
-            details: { opened = .details }
+            details: { opened = .details },
+            erase: pages.runId.isEmpty
+                ? nil : { [runId = pages.runId] in open(.account(.privacy(.erase(.session(runId: runId))))) }
         )
     }
 
@@ -125,6 +127,7 @@ struct BotRunView: View {
             output: { pages.thread.controller?.readOutput($0) },
             stopJob: { pages.run.controller?.stopJob($0) },
             file: { open(.file(FileEditorTarget(words: $0, agentId: $1))) },
+            erase: { open(.account(.privacy(.erase(.message(runId: $0, entryIds: $1))))) },
             leftOpen: { open(.leftOpen(agentId: pages.agentId, runId: pages.runId, itemId: $0)) },
             plan: openPlan,
             models: { open(.models) },

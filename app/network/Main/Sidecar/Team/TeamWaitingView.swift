@@ -3,8 +3,8 @@
 //  URnetwork
 //
 //  The devices that wait to be let in (DESIGN-UI TM3), and one's request: whose
-//  it is, its safety number, whether the device shows the same, and what it can
-//  read once it is approved. Nothing can refuse a device yet, and one line says
+//  it is, its safety number, whether the device shows the same, what it can read
+//  once it is approved, and what a browser can do then. Nothing can refuse a device yet, and one line says
 //  so.
 //
 
@@ -118,6 +118,7 @@ private struct TeamWaitingRequestPage: View {
     let controller: TeamWaitingController?
     /// leaves a page that is this request's alone, nil beside the list
     var onDone: (() -> Void)?
+    var room = KitFootRoom()
 
     private var device: TeamWaitingScreen.Device { request.device }
     private var isOffered: Bool { request.isOffered }
@@ -160,6 +161,10 @@ private struct TeamWaitingRequestPage: View {
                 KitPageNote(TeamWaitingWords.reads(request.readsId))
             }
             KitPageNote((isOffered || request.isMismatch) && !canRefuse ? sidecarText("team_wait_leave") : nil)
+            if room.isTight, isOffered, TeamWaitingWords.browser(request) != nil {
+                browserNote
+                    .padding(.top, KitSpace.gap(.block))
+            }
             KitRequestEnd()
         }
         .kitFoot(
@@ -180,6 +185,9 @@ private struct TeamWaitingRequestPage: View {
                         KitNote(text: refusal.words)
                             .onAppear { KitAnnouncement.say(refusal.words) }
                     }
+                    if !room.isTight {
+                        browserNote
+                    }
                     KitButtonPair(
                         secondary: KitAction(
                             label: sidecarText("team_wait_no_match"),
@@ -196,6 +204,19 @@ private struct TeamWaitingRequestPage: View {
             }
         }
         .privacySensitive()
+    }
+
+    /// What a browser can do once it is let in: directly over the two buttons or,
+    /// where the foot has no room, the last that is read before them. Never folded
+    /// away, and nothing can be approved until it was drawn.
+    @ViewBuilder
+    private var browserNote: some View {
+        if let note = TeamWaitingWords.browser(request) {
+            KitPlainText(text: note)
+                .onAppear { controller?.sayBrowserNoteShown(request) }
+                // said again for a request that took this one's place
+                .id(request.id)
+        }
     }
 }
 
@@ -234,6 +255,7 @@ enum TeamWaitingWords {
         KitRules.facts([
             device.isMine && !device.memberEmail.isEmpty ? sidecarText("team_people_you") : nil,
             device.isMine ? nil : TeamWords.personId(device.memberEmail, id: device.memberId),
+            device.isBrowser ? sidecarText("waiting_device_browser") : nil,
             1 < device.signaturesNeeded
                 ? sidecarText("other_device_signatures")
                     + " \(device.signatureCount.formatted())/\(device.signaturesNeeded.formatted())"
@@ -253,6 +275,13 @@ enum TeamWaitingWords {
         case SdkSidecarTeamWaitingAdmitted: return sidecarText("team_wait_admitted")
         default: return TeamWords.reason(id)
         }
+    }
+
+    /// What a browser can do once it is let in, in English where the app has no
+    /// words for it; nil for every other device.
+    static func browser(_ request: TeamWaitingScreen.Request) -> String? {
+        guard !request.browserNoteId.isEmpty else { return nil }
+        return ApprovalNoteWords.words("approval_note_" + request.browserNoteId) ?? request.browserNoteText
     }
 
     /// What the person's own device can read once it is approved; nil for a

@@ -26,6 +26,7 @@ struct TeamWaitingScreen: SidecarScreenValue {
         let signaturesNeeded: Int64
         /// "" where the person may approve it
         let reasonId: String
+        let isBrowser: Bool
     }
 
     struct Request: Identifiable {
@@ -35,6 +36,11 @@ struct TeamWaitingScreen: SidecarScreenValue {
         let device: Device
         /// 12 groups of 5 digits, none where no number is known
         let safetyNumber: [String]
+        /// what a browser can do once it is let in, "" for every other device: its
+        /// id for approval_note_<id>, and the core's English
+        let browserNoteId: String
+        let browserNoteText: String
+        /// false until the page has said that it shows the browser's note
         let canApprove: Bool
         /// what the device can read then, an SdkSidecarTeamDeviceReads*, "" for
         /// a colleague's
@@ -51,13 +57,15 @@ struct TeamWaitingScreen: SidecarScreenValue {
         var isOffered: Bool { device.reasonId.isEmpty && !isMismatch }
 
         /// All that is approved, which has to have been on the screen: the
-        /// device, the number that is compared and what it could read then.
+        /// device, the number that is compared, what it could read then and what a
+        /// browser could do.
         /// Nil where nothing is asked.
         var asked: [String]? {
             guard isOffered else { return nil }
             return [
                 "\(id)", device.id, device.memberId, device.memberEmail, "\(device.isMine)",
                 "\(device.signatureCount)", "\(device.signaturesNeeded)", readsId,
+                "\(device.isBrowser)", browserNoteId, browserNoteText,
             ] + safetyNumber
         }
     }
@@ -122,6 +130,8 @@ final class TeamWaitingController: SidecarScreenController {
                         id: request.id_,
                         device: Self.device($0),
                         safetyNumber: request.safetyNumber.map(sidecarStrings) ?? [],
+                        browserNoteId: request.browserNoteId,
+                        browserNoteText: request.browserNoteText,
                         canApprove: request.canApprove,
                         readsId: request.readsId,
                         stateId: request.stateId,
@@ -149,7 +159,8 @@ final class TeamWaitingController: SidecarScreenController {
             raisedAt: sidecarDate(millis: row.raisedMillis),
             signatureCount: row.signatureCount,
             signaturesNeeded: row.signaturesNeeded,
-            reasonId: row.reasonId
+            reasonId: row.reasonId,
+            isBrowser: row.browser
         )
     }
 
@@ -161,6 +172,8 @@ final class TeamWaitingController: SidecarScreenController {
     func setAtNewest(_ isAtNewest: Bool) { waiting.setAtNewest(isAtNewest) }
     func open(_ device: TeamWaitingScreen.Device) { waiting.openRequest(device.id) }
     func closeRequest() { waiting.closeRequest(lock.withLock { requestId }) }
+    /// The browser's note is drawn, whole. Until then nothing can be approved.
+    func sayBrowserNoteShown(_ request: TeamWaitingScreen.Request) { waiting.sayBrowserNoteShown(request.id) }
     /// "It matches. Approve": the person's word that they compared the numbers.
     func approve(_ request: TeamWaitingScreen.Request) { waiting.approve(request.id) }
     func sayMismatch(_ request: TeamWaitingScreen.Request) { waiting.sayMismatch(request.id) }

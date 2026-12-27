@@ -15,6 +15,7 @@ struct WaitingDevicesScreen: SidecarScreenValue {
         /// "" for one with no name
         let name: String
         let addedAt: Date?
+        let isBrowser: Bool
     }
 
     var version: Int64 = 0
@@ -54,7 +55,9 @@ final class WaitingDevicesController: SidecarScreenController {
         return WaitingDevicesScreen(
             version: snapshot.version,
             rows: sidecarValues(snapshot.rows?.len(), { snapshot.rows?.get($0) }) {
-                .init(id: $0.key, name: $0.name, addedAt: sidecarDate(millis: $0.createdAtMillis))
+                .init(
+                    id: $0.key, name: $0.name, addedAt: sidecarDate(millis: $0.createdAtMillis), isBrowser: $0.browser
+                )
             },
             openingId: snapshot.openingKey,
             approvalId: snapshot.approvalId,

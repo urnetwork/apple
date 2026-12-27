@@ -160,7 +160,7 @@ private struct OtherDevicesList: View {
             KitRows(rows: waiting.rows) { device in
                 KitRow(
                     title: OtherDevicesWords.name(device.name),
-                    supporting: device.addedAt.map { sidecarText("approval_device_added", sidecarWhen($0)) },
+                    supporting: OtherDevicesWords.waiting(device),
                     end: .go(device.id == waiting.openingId ? String(localized: "Loading...") : nil),
                     action: waiting.openingId.isEmpty ? { waitingController?.open(device) } : nil
                 )
@@ -606,6 +606,14 @@ enum OtherDevicesWords {
         let files = [sidecarText("other_device_files_title")]
             + lostFiles(lost).compactMap { KitRules.facts([$0.label, $0.value]) }
         return effect + "\n\n" + files.joined(separator: "\n")
+    }
+
+    /// What a device that waits is, and since when. Nobody has signed the rest.
+    static func waiting(_ device: WaitingDevicesScreen.Device) -> String? {
+        KitRules.facts([
+            device.isBrowser ? sidecarText("waiting_device_browser") : nil,
+            device.addedAt.map { sidecarText("approval_device_added", sidecarWhen($0)) },
+        ])
     }
 
     /// Why the last press led to no request, with the name of its device.

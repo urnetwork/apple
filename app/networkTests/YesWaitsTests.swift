@@ -27,15 +27,16 @@ struct YesWaitsTests {
 
     private func waiting(
         id: Int64 = 1, email: String = "kim@example.test", number: [String] = ["00001", "00002"], reads: String = "",
-        reason: String = "", state: String = SdkSidecarTeamStepConfirm
+        reason: String = "", browserNote: String = "", browserText: String = "",
+        state: String = SdkSidecarTeamStepConfirm
     ) -> TeamWaitingScreen.Request {
         .init(
             id: id,
             device: .init(
                 id: "d1", version: 1, memberId: "m1", memberEmail: email, isMine: true, raisedAt: nil, signatureCount: 0,
-                signaturesNeeded: 1, reasonId: reason
+                signaturesNeeded: 1, reasonId: reason, isBrowser: !browserNote.isEmpty
             ),
-            safetyNumber: number, canApprove: true, readsId: reads, stateId: state, refusal: nil
+            safetyNumber: number, browserNoteId: browserNote, browserNoteText: browserText, canApprove: true, readsId: reads, stateId: state, refusal: nil
         )
     }
 
@@ -46,6 +47,7 @@ struct YesWaitsTests {
         #expect(waits(waiting(reads: SdkSidecarTeamDeviceReadsAll).asked, after: seen))
         #expect(waits(waiting(email: "lee@example.test").asked, after: seen))
         #expect(waits(waiting(id: 2).asked, after: seen))
+        #expect(waits(waiting(browserNote: "does_admit_browser").asked, after: seen))
         // while it is sent it is the same request
         #expect(waiting(state: SdkSidecarTeamStepSending).asked == seen)
     }
@@ -53,6 +55,17 @@ struct YesWaitsTests {
     @Test func aDeviceThatCantBeApprovedAsksForNothing() {
         #expect(waiting(state: SdkSidecarTeamStepMismatch).asked == nil)
         #expect(waiting(reason: SdkSidecarTeamWaitingOther).asked == nil)
+    }
+
+    /// The sentence stands there for a browser alone, and is never left out.
+    @Test func whatABrowserCanDoIsSaidBeforeItIsLetIn() {
+        #expect(TeamWaitingWords.browser(waiting()) == nil)
+        let browser = waiting(browserNote: "does_admit_browser", browserText: "In English.")
+        #expect(TeamWaitingWords.browser(browser) == sidecarText("approval_note_does_admit_browser"))
+        #expect(TeamWaitingWords.facts(of: browser.device, reason: nil)?.contains(sidecarText("waiting_device_browser")) == true)
+        // a newer core's, which this app has no words for
+        let newer = waiting(browserNote: "does_something_new", browserText: "In English.")
+        #expect(TeamWaitingWords.browser(newer) == "In English.")
     }
 
     // MARK: a person who is removed

@@ -2705,10 +2705,178 @@
     "%@ confirmed your work account" : {
       "comment" : "Sign-in through a Team’s own identity provider. The provider confirmed the person, and they have to sign in to their URnetwork account once, or make one. {team} is the Team’s name.",
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "أكّد %@ حساب عملك"
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ potvrdil váš pracovní účet"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ hat dein Arbeitskonto bestätigt"
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Η ομάδα %@ επιβεβαίωσε τον λογαριασμό εργασίας σας"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "%@ confirmed your work account"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ confirmó tu cuenta de trabajo"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ confirmó tu cuenta de trabajo"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ confirmó tu cuenta de trabajo"
+          }
+        },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ حساب کاری شما را تأیید کرد"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ a confirmé votre compte professionnel"
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ אישר את חשבון העבודה שלך"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ ने आपके काम के खाते की पुष्टि की"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ mengonfirmasi akun kerja Anda"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ ha confermato il tuo account di lavoro"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ が仕事用アカウントを確認しました"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@에서 업무용 계정을 확인했습니다"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ heeft je werkaccount bevestigd"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@: potwierdzono Twoje konto służbowe"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ confirmou a sua conta de trabalho"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ confirmou sua conta de trabalho"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ confirmou a sua conta de trabalho"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@: ваша рабочая учётная запись подтверждена"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ bekräftade ditt arbetskonto"
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ ยืนยันบัญชีงานของคุณแล้ว"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ iş hesabınızı onayladı"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@: ваш робочий обліковий запис підтверджено"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ đã xác nhận tài khoản công việc của bạn"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ 已确认你的工作账户"
+          }
+        },
+        "zh-HK" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ 已確認你的工作帳戶"
           }
         }
       }
@@ -43236,10 +43404,178 @@
     "An admin has to let you in. Then sign in through your Team again." : {
       "comment" : "Sign-in through a Team’s own identity provider. Under team_sso_waiting_title.",
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "يجب أن يسمح لك مشرف بالدخول. بعدها سجّل الدخول عبر فريقك مجددًا."
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Musí vás pustit správce. Potom se znovu přihlaste přes svůj tým."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ein Admin muss dich hereinlassen. Melde dich dann wieder über dein Team an."
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Πρέπει να σας επιτρέψει την είσοδο ένας διαχειριστής. Μετά συνδεθείτε ξανά μέσω της ομάδας σας."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "An admin has to let you in. Then sign in through your Team again."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un administrador tiene que dejarte entrar. Después inicia sesión otra vez con tu equipo."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un administrador tiene que dejarte entrar. Después inicia sesión otra vez con tu equipo."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un administrador tiene que dejarte entrar. Después inicia sesión otra vez con tu equipo."
+          }
+        },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "یک مدیر باید شما را راه دهد. بعد دوباره از راه تیم خود وارد شوید."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un administrateur doit vous admettre. Reconnectez-vous ensuite par votre équipe."
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "מנהל צריך להכניס אותך. אחר כך היכנסו שוב דרך הצוות שלכם."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "किसी व्यवस्थापक को आपको आने देना होगा। फिर अपनी टीम के ज़रिए दोबारा साइन इन करें।"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Admin harus mengizinkan Anda masuk. Setelah itu masuk lagi lewat tim Anda."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un amministratore deve ammetterti. Poi accedi di nuovo tramite il tuo team."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "管理者の許可が必要です。その後、もう一度チームからサインインしてください。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "관리자가 허용해야 합니다. 그런 다음 팀을 통해 다시 로그인하세요."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Een beheerder moet je toelaten. Log daarna opnieuw in via je team."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Musi Cię wpuścić administrator. Potem zaloguj się ponownie przez swój zespół."
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Um administrador tem de autorizar a sua entrada. Depois, inicie sessão novamente através da sua equipa."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Um administrador precisa autorizar sua entrada. Depois, entre de novo pela sua equipe."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Um administrador tem de autorizar a sua entrada. Depois, inicie sessão novamente através da sua equipa."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Вас должен впустить администратор. После этого снова войдите через свою команду."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "En administratör måste släppa in dig. Logga sedan in via ditt team igen."
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ผู้ดูแลระบบต้องให้คุณเข้าก่อน จากนั้นลงชื่อเข้าใช้ผ่านทีมของคุณอีกครั้ง"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bir yöneticinin sizi içeri alması gerekiyor. Ardından yeniden ekibiniz üzerinden giriş yapın."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Вас має впустити адміністратор. Після цього знову увійдіть через свою команду."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Một quản trị viên phải cho bạn vào. Sau đó hãy đăng nhập lại qua nhóm của bạn."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "需要由管理员让你加入。之后请再次通过你的团队登录。"
+          }
+        },
+        "zh-HK" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "需要由管理員讓你加入。之後請再次透過你的團隊登入。"
           }
         }
       }
@@ -74746,10 +75082,178 @@
     "Choose your work account at the provider. This one has another address." : {
       "comment" : "Sign-in through a Team’s own identity provider. The provider signed in an address that is on none of the Team’s domains.",
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "اختر حساب عملك لدى الموفّر. لهذا الحساب عنوان آخر."
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vyberte u poskytovatele svůj pracovní účet. Tento má jinou adresu."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wähle beim Anbieter dein Arbeitskonto. Dieses hat eine andere Adresse."
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Επιλέξτε στον πάροχο τον λογαριασμό εργασίας σας. Αυτός έχει άλλη διεύθυνση."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Choose your work account at the provider. This one has another address."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Elige tu cuenta de trabajo en el proveedor. Esta tiene otra dirección."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Elige tu cuenta de trabajo en el proveedor. Esta tiene otra dirección."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Elige tu cuenta de trabajo en el proveedor. Esta tiene otra dirección."
+          }
+        },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "نزد ارائه‌دهنده حساب کاری خود را انتخاب کنید. این یکی نشانی دیگری دارد."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Choisissez votre compte professionnel chez le fournisseur. Celui-ci a une autre adresse."
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "בחרו אצל הספק את חשבון העבודה שלכם. לחשבון הזה יש כתובת אחרת."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "प्रदाता के यहाँ अपना काम का खाता चुनें। इस खाते का पता अलग है।"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pilih akun kerja Anda di penyedia. Yang ini punya alamat lain."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Scegli il tuo account di lavoro presso il provider. Questo ha un altro indirizzo."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "プロバイダーで仕事用アカウントを選んでください。このアカウントは別のアドレスです。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "공급자에서 업무용 계정을 선택하세요. 이 계정은 주소가 다릅니다."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kies je werkaccount bij de provider. Dit account heeft een ander adres."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wybierz u dostawcy swoje konto służbowe. To ma inny adres."
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Escolha a sua conta de trabalho no fornecedor. Esta tem outro endereço."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Escolha sua conta de trabalho no provedor. Esta tem outro endereço."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Escolha a sua conta de trabalho no fornecedor. Esta tem outro endereço."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Выберите у поставщика свою рабочую учётную запись. У этой другой адрес."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Välj ditt arbetskonto hos leverantören. Det här har en annan adress."
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "เลือกบัญชีงานของคุณที่ผู้ให้บริการ บัญชีนี้มีที่อยู่อื่น"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sağlayıcıda iş hesabınızı seçin. Bunun adresi farklı."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Виберіть у постачальника свій робочий обліковий запис. Цей має іншу адресу."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hãy chọn tài khoản công việc của bạn ở nhà cung cấp. Tài khoản này có địa chỉ khác."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "请在提供商处选择你的工作账户。这个账户的地址不同。"
+          }
+        },
+        "zh-HK" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "請在提供者處選擇你的工作帳戶。這個帳戶的地址不同。"
           }
         }
       }
@@ -94001,10 +94505,178 @@
     "Continue with your Team’s sign-in" : {
       "comment" : "Sign-in through a Team’s own identity provider. The button beside the other ways to sign in, once the address typed belongs to a Team that has one.",
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "المتابعة بتسجيل الدخول الخاص بفريقك"
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pokračovat přihlášením svého týmu"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Weiter mit der Anmeldung deines Teams"
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Συνέχεια με τη σύνδεση της ομάδας σας"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Continue with your Team’s sign-in"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Continuar con el inicio de sesión de tu equipo"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Continuar con el inicio de sesión de tu equipo"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Continuar con el inicio de sesión de tu equipo"
+          }
+        },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ادامه با ورود تیم شما"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Continuer avec la connexion de votre équipe"
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "להמשיך עם הכניסה של הצוות שלך"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "अपनी टीम के साइन-इन से जारी रखें"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lanjutkan dengan cara masuk tim Anda"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Continua con l’accesso del tuo team"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "チームのサインインで続ける"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "팀 로그인으로 계속"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Doorgaan met de aanmelding van je team"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kontynuuj przez logowanie swojego zespołu"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Continuar com o início de sessão da sua equipa"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Continuar com o login da sua equipe"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Continuar com o início de sessão da sua equipa"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Продолжить со входом вашей команды"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fortsätt med ditt teams inloggning"
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ดำเนินการต่อด้วยการลงชื่อเข้าใช้ของทีม"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ekibinizin girişiyle devam edin"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Продовжити зі входом вашої команди"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tiếp tục bằng đăng nhập của nhóm bạn"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "使用你团队的登录方式继续"
+          }
+        },
+        "zh-HK" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "使用你團隊的登入方式繼續"
           }
         }
       }
@@ -124639,7 +125311,7 @@
       }
     },
     "Don't have a code? Data codes can be purchased at ur.io and emailed to you." : {
-      "comment" : "Guidance for someone who has no code yet. Deliberately PLAIN TEXT with no link and no button: app store rules forbid steering a user to an external purchase, but nothing stops us saying where codes come from. Without this, the sheet asks for a code and gives no way to obtain one.",
+      "comment" : "Guidance for someone who has no code yet, in the sheet that asks for one. Plain text with no link and no button. Shown only in versions that aren't from the App Store or Google Play: those two name no place to pay outside the store.",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -126788,7 +127460,7 @@
       }
     },
     "Each connected device or proxy uses a slot of your plan. Remove one you no longer use to free its slot." : {
-      "comment" : "Device list: the line above the list. A slot is one of the plan's concurrent connections (2 on the free plan); a connected device or hosted proxy takes one.",
+      "comment" : "Device list: the line above the list. A slot is one of the plan's concurrent connections (4 on the free plan); a connected device or hosted proxy takes one.",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -148313,10 +148985,178 @@
     "Finish signing in in your browser." : {
       "comment" : "Sign-in through a Team’s own identity provider. While the provider’s page is open in the browser.",
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "أكمل تسجيل الدخول في متصفحك."
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dokončete přihlášení v prohlížeči."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Schließe die Anmeldung in deinem Browser ab."
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ολοκληρώστε τη σύνδεση στο πρόγραμμα περιήγησης."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Finish signing in in your browser."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Termina de iniciar sesión en tu navegador."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Termina de iniciar sesión en tu navegador."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Termina de iniciar sesión en tu navegador."
+          }
+        },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ورود را در مرورگر خود تمام کنید."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Terminez la connexion dans votre navigateur."
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "סיימו את הכניסה בדפדפן."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "अपने ब्राउज़र में साइन इन पूरा करें।"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Selesaikan proses masuk di browser Anda."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Completa l’accesso nel browser."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ブラウザでサインインを完了してください。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "브라우저에서 로그인을 완료하세요."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rond het inloggen af in je browser."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dokończ logowanie w przeglądarce."
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Termine o início de sessão no seu navegador."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Termine o login no seu navegador."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Termine o início de sessão no seu navegador."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Завершите вход в браузере."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Slutför inloggningen i din webbläsare."
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ลงชื่อเข้าใช้ให้เสร็จในเบราว์เซอร์ของคุณ"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Girişi tarayıcınızda tamamlayın."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Завершіть вхід у браузері."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hãy hoàn tất đăng nhập trong trình duyệt của bạn."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "请在浏览器中完成登录。"
+          }
+        },
+        "zh-HK" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "請在瀏覽器中完成登入。"
           }
         }
       }
@@ -210875,10 +211715,178 @@
     "Now sign in to your URnetwork account, or create one. You do this once. After that, your Team’s sign-in is enough." : {
       "comment" : "Sign-in through a Team’s own identity provider. Under team_sso_link_title, above the usual ways to sign in and to make an account.",
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "سجّل الدخول الآن إلى حسابك على URnetwork أو أنشئ حسابًا. تفعل هذا مرة واحدة. بعدها يكفي تسجيل الدخول الخاص بفريقك."
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Teď se přihlaste ke svému účtu URnetwork, nebo si ho vytvořte. Uděláte to jen jednou. Potom už stačí přihlášení vašeho týmu."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Melde dich jetzt bei deinem URnetwork-Konto an oder erstelle eins. Das machst du einmal. Danach genügt die Anmeldung deines Teams."
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Συνδεθείτε τώρα στον λογαριασμό σας URnetwork ή δημιουργήστε έναν. Αυτό γίνεται μία φορά. Μετά αρκεί η σύνδεση της ομάδας σας."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Now sign in to your URnetwork account, or create one. You do this once. After that, your Team’s sign-in is enough."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ahora inicia sesión en tu cuenta de URnetwork o crea una. Solo se hace una vez. Después basta con el inicio de sesión de tu equipo."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ahora inicia sesión en tu cuenta de URnetwork o crea una. Solo se hace una vez. Después basta con el inicio de sesión de tu equipo."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ahora inicia sesión en tu cuenta de URnetwork o crea una. Solo se hace una vez. Después basta con el inicio de sesión de tu equipo."
+          }
+        },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "اکنون وارد حساب URnetwork خود شوید یا یکی بسازید. این کار یک بار انجام می‌شود. پس از آن ورود تیم شما کافی است."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Connectez-vous maintenant à votre compte URnetwork, ou créez-en un. Vous ne le faites qu’une fois. Ensuite, la connexion de votre équipe suffit."
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "עכשיו היכנסו לחשבון URnetwork שלכם, או צרו חשבון. עושים את זה פעם אחת. אחר כך הכניסה של הצוות מספיקה."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "अब अपने URnetwork खाते में साइन इन करें या नया खाता बनाएँ। यह एक ही बार करना होता है। उसके बाद आपकी टीम का साइन-इन काफ़ी है।"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sekarang masuk ke akun URnetwork Anda, atau buat satu. Ini hanya sekali. Setelah itu, cara masuk tim Anda sudah cukup."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ora accedi al tuo account URnetwork o creane uno. Si fa una volta sola. Poi basta l’accesso del tuo team."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "URnetwork アカウントにサインインするか、アカウントを作成してください。必要なのは 1 回だけです。その後はチームのサインインだけで済みます。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이제 URnetwork 계정에 로그인하거나 계정을 만드세요. 한 번만 하면 됩니다. 그 뒤에는 팀 로그인만으로 충분합니다."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Log nu in op je URnetwork-account of maak er een. Dit doe je één keer. Daarna is de aanmelding van je team genoeg."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Teraz zaloguj się na swoje konto URnetwork albo je utwórz. Robisz to raz. Potem wystarczy logowanie Twojego zespołu."
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Agora, inicie sessão na sua conta da URnetwork ou crie uma. Só faz isto uma vez. Depois, basta o início de sessão da sua equipa."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Agora entre na sua conta da URnetwork ou crie uma. Você só faz isso uma vez. Depois, basta o login da sua equipe."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Agora, inicie sessão na sua conta da URnetwork ou crie uma. Só faz isto uma vez. Depois, basta o início de sessão da sua equipa."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Теперь войдите в свой аккаунт URnetwork или создайте его. Это нужно сделать один раз. Потом будет достаточно входа вашей команды."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Logga nu in på ditt URnetwork-konto eller skapa ett. Det här gör du en gång. Därefter räcker ditt teams inloggning."
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ตอนนี้ลงชื่อเข้าใช้บัญชี URnetwork ของคุณ หรือสร้างบัญชีใหม่ คุณทำขั้นตอนนี้เพียงครั้งเดียว หลังจากนั้นใช้เพียงการลงชื่อเข้าใช้ของทีมก็พอ"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Şimdi URnetwork hesabınızda oturum açın veya bir hesap oluşturun. Bunu bir kez yaparsınız. Sonrasında ekibinizin girişi yeterlidir."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Тепер увійдіть у свій обліковий запис URnetwork або створіть його. Це потрібно зробити один раз. Потім вистачить входу вашої команди."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bây giờ hãy đăng nhập vào tài khoản URnetwork của bạn hoặc tạo tài khoản mới. Bạn chỉ làm việc này một lần. Sau đó chỉ cần đăng nhập của nhóm bạn là đủ."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "现在请登录你的 URnetwork 账户，或创建一个账户。此操作只需进行一次。之后使用你团队的登录方式即可。"
+          }
+        },
+        "zh-HK" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "現在請登入你的 URnetwork 帳戶，或建立一個帳戶。此操作只需進行一次。之後使用你團隊的登入方式即可。"
           }
         }
       }
@@ -235462,7 +236470,7 @@
       }
     },
     "Pro you already have stays with your account. Purchases in a TestFlight build are only tests, so buy or renew Pro in the App Store app." : {
-      "comment" : "The Burner and Bot beta (mmm/SIDECAR-BETA.md): a signed-in account asks to join, waits on one waitlist, and a daily job lets people in; Burner and Bot are product names, never translated. The beta card for a member, under the platform rows: Pro stays as it is, and a purchase in a TestFlight build is a test that charges and unlocks nothing (the app's test_purchases_in_test_builds_don_t_unlock_pro).",
+      "comment" : "DRAFT (G13, owner approval pending). beta_in_pro_testflight for the app from TestFlight, whose beta card names no place to pay outside the App Store: the same words without \"or on ur.io\". Once approved, translate it from that key's translations by leaving out \"or on ur.io\".",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -284162,10 +285170,178 @@
     "Sign in through your Team to open it" : {
       "comment" : "Sign-in through a Team’s own identity provider. Beside a Team in the list of the person’s networks that opens only with its provider’s sign-in.",
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "سجّل الدخول عبر فريقك لفتحه"
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Otevřete ho přihlášením přes svůj tým"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Melde dich über dein Team an, um es zu öffnen"
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Συνδεθείτε μέσω της ομάδας σας για να ανοίξει"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Sign in through your Team to open it"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Inicia sesión con tu equipo para abrirlo"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Inicia sesión con tu equipo para abrirlo"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Inicia sesión con tu equipo para abrirlo"
+          }
+        },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "برای باز کردن آن از راه تیم خود وارد شوید"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Connectez-vous par votre équipe pour l’ouvrir"
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "היכנסו דרך הצוות שלכם כדי לפתוח אותו"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "इसे खोलने के लिए अपनी टीम के ज़रिए साइन इन करें"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Masuk lewat tim Anda untuk membukanya"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Accedi tramite il tuo team per aprirlo"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "開くにはチームからサインインしてください"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "열려면 팀을 통해 로그인하세요"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Log in via je team om het te openen"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zaloguj się przez swój zespół, aby go otworzyć"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Inicie sessão através da sua equipa para abrir"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Entre pela sua equipe para abrir"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Inicie sessão através da sua equipa para abrir"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Чтобы открыть, войдите через свою команду"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Logga in via ditt team för att öppna det"
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ลงชื่อเข้าใช้ผ่านทีมของคุณเพื่อเปิด"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Açmak için ekibiniz üzerinden giriş yapın"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Щоб відкрити, увійдіть через свою команду"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Đăng nhập qua nhóm của bạn để mở"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "通过你的团队登录以打开"
+          }
+        },
+        "zh-HK" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "透過你的團隊登入以開啟"
           }
         }
       }
@@ -284173,10 +285349,178 @@
     "Sign in to your URnetwork account again." : {
       "comment" : "Sign-in through a Team’s own identity provider. While linking: the person’s own sign-in ended.",
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "سجّل الدخول إلى حسابك على URnetwork مرة أخرى."
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Přihlaste se znovu ke svému účtu URnetwork."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Melde dich noch einmal bei deinem URnetwork-Konto an."
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Συνδεθείτε ξανά στον λογαριασμό σας URnetwork."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Sign in to your URnetwork account again."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Inicia sesión otra vez en tu cuenta de URnetwork."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Inicia sesión otra vez en tu cuenta de URnetwork."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Inicia sesión otra vez en tu cuenta de URnetwork."
+          }
+        },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "دوباره وارد حساب URnetwork خود شوید."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reconnectez-vous à votre compte URnetwork."
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "היכנסו שוב לחשבון URnetwork שלכם."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "अपने URnetwork खाते में फिर से साइन इन करें।"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Masuk lagi ke akun URnetwork Anda."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Accedi di nuovo al tuo account URnetwork."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "URnetwork アカウントにもう一度サインインしてください。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "URnetwork 계정에 다시 로그인하세요."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Log opnieuw in op je URnetwork-account."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zaloguj się ponownie na swoje konto URnetwork."
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Inicie sessão novamente na sua conta da URnetwork."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Entre de novo na sua conta da URnetwork."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Inicie sessão novamente na sua conta da URnetwork."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Снова войдите в свой аккаунт URnetwork."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Logga in på ditt URnetwork-konto igen."
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ลงชื่อเข้าใช้บัญชี URnetwork ของคุณอีกครั้ง"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "URnetwork hesabınızda yeniden oturum açın."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Знову увійдіть у свій обліковий запис URnetwork."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hãy đăng nhập lại vào tài khoản URnetwork của bạn."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "请重新登录你的 URnetwork 账户。"
+          }
+        },
+        "zh-HK" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "請重新登入你的 URnetwork 帳戶。"
           }
         }
       }
@@ -332096,10 +333440,178 @@
     "This sign-in is no longer valid. Try again." : {
       "comment" : "Sign-in through a Team’s own identity provider. It took too long, or the return was used already.",
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "لم يعد تسجيل الدخول هذا صالحًا. حاول مرة أخرى."
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Toto přihlášení už neplatí. Zkuste to znovu."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Diese Anmeldung gilt nicht mehr. Versuche es noch einmal."
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Αυτή η σύνδεση δεν ισχύει πια. Δοκιμάστε ξανά."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "This sign-in is no longer valid. Try again."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Este inicio de sesión ya no es válido. Inténtalo de nuevo."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Este inicio de sesión ya no es válido. Inténtalo de nuevo."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Este inicio de sesión ya no es válido. Inténtalo de nuevo."
+          }
+        },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "این ورود دیگر معتبر نیست. دوباره امتحان کنید."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cette connexion n’est plus valable. Réessayez."
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "הכניסה הזאת כבר לא תקפה. נסו שוב."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "यह साइन-इन अब मान्य नहीं है। फिर से कोशिश करें।"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Proses masuk ini tidak berlaku lagi. Coba lagi."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Questo accesso non è più valido. Riprova."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "このサインインは無効になりました。もう一度お試しください。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이 로그인은 더 이상 유효하지 않습니다. 다시 시도하세요."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deze aanmelding is niet meer geldig. Probeer het opnieuw."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "To logowanie nie jest już ważne. Spróbuj ponownie."
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Este início de sessão já não é válido. Tente novamente."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Este login não é mais válido. Tente de novo."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Este início de sessão já não é válido. Tente novamente."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Этот вход больше не действителен. Повторите попытку."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Den här inloggningen är inte längre giltig. Försök igen."
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "การลงชื่อเข้าใช้นี้ใช้ไม่ได้แล้ว ลองอีกครั้ง"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bu giriş artık geçerli değil. Tekrar deneyin."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Цей вхід більше недійсний. Спробуйте ще раз."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lượt đăng nhập này không còn hợp lệ. Hãy thử lại."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "此登录已不再有效。请重试。"
+          }
+        },
+        "zh-HK" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "此登入已不再有效。請再試一次。"
           }
         }
       }
@@ -339517,10 +341029,178 @@
     "Too many tries. Wait a few minutes, then try again." : {
       "comment" : "Sign-in through a Team’s own identity provider. Too many tries from here.",
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "محاولات كثيرة جدًا. انتظر بضع دقائق ثم حاول مرة أخرى."
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Příliš mnoho pokusů. Počkejte pár minut a zkuste to znovu."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zu viele Versuche. Warte ein paar Minuten und versuche es dann noch einmal."
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Πάρα πολλές προσπάθειες. Περιμένετε λίγα λεπτά και δοκιμάστε ξανά."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Too many tries. Wait a few minutes, then try again."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Demasiados intentos. Espera unos minutos y vuelve a intentarlo."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Demasiados intentos. Espera unos minutos y vuelve a intentarlo."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Demasiados intentos. Espera unos minutos y vuelve a intentarlo."
+          }
+        },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تلاش‌ها بیش از حد بود. چند دقیقه صبر کنید و دوباره امتحان کنید."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Trop d’essais. Attendez quelques minutes, puis réessayez."
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "יותר מדי ניסיונות. חכו כמה דקות ונסו שוב."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "बहुत ज़्यादा कोशिशें हुईं। कुछ मिनट रुकें, फिर दोबारा कोशिश करें।"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Terlalu banyak percobaan. Tunggu beberapa menit, lalu coba lagi."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Troppi tentativi. Attendi qualche minuto e riprova."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "試行回数が多すぎます。数分待ってから、もう一度お試しください。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "시도가 너무 많습니다. 몇 분 기다린 후 다시 시도하세요."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Te veel pogingen. Wacht een paar minuten en probeer het dan opnieuw."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zbyt wiele prób. Poczekaj kilka minut, a potem spróbuj ponownie."
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Demasiadas tentativas. Aguarde alguns minutos e tente novamente."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tentativas demais. Aguarde alguns minutos e tente de novo."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Demasiadas tentativas. Aguarde alguns minutos e tente novamente."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Слишком много попыток. Подождите несколько минут и повторите попытку."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "För många försök. Vänta några minuter och försök sedan igen."
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ลองหลายครั้งเกินไป รอสองสามนาทีแล้วลองอีกครั้ง"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Çok fazla deneme. Birkaç dakika bekleyip tekrar deneyin."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Забагато спроб. Зачекайте кілька хвилин і спробуйте ще раз."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Quá nhiều lần thử. Hãy chờ vài phút rồi thử lại."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "尝试次数过多。请等待几分钟后重试。"
+          }
+        },
+        "zh-HK" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "嘗試次數過多。請等候幾分鐘後再試。"
           }
         }
       }
@@ -369523,10 +371203,178 @@
     "Waiting for an admin of %@" : {
       "comment" : "Sign-in through a Team’s own identity provider. The person is known, and an admin of the Team has to let them in. {team} is its name.",
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "في انتظار مشرف في %@"
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Čeká se na správce týmu %@"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Warten auf einen Admin von %@"
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Αναμονή για διαχειριστή της ομάδας %@"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Waiting for an admin of %@"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esperando a un administrador de %@"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esperando a un administrador de %@"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esperando a un administrador de %@"
+          }
+        },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "در انتظار یک مدیر %@"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "En attente d’un administrateur de %@"
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ממתינים למנהל של %@"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ के किसी व्यवस्थापक का इंतज़ार"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Menunggu admin %@"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "In attesa di un amministratore di %@"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ の管理者を待っています"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ 관리자를 기다리는 중"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wachten op een beheerder van %@"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Oczekiwanie na administratora zespołu %@"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A aguardar um administrador de %@"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aguardando um administrador de %@"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A aguardar um administrador de %@"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ожидание администратора команды %@"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Väntar på en administratör för %@"
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "กำลังรอผู้ดูแลระบบของ %@"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ yöneticisi bekleniyor"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Очікування адміністратора команди %@"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Đang chờ quản trị viên của %@"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "正在等待 %@ 的管理员"
+          }
+        },
+        "zh-HK" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "正在等候 %@ 的管理員"
           }
         }
       }
@@ -394703,10 +396551,178 @@
     "You’re not in this Team. Ask an admin of the Team." : {
       "comment" : "Sign-in through a Team’s own identity provider. The person is in the Team no longer.",
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "لست في هذا الفريق. اسأل مشرفًا في الفريق."
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "V tomto týmu nejste. Zeptejte se správce týmu."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Du bist nicht in diesem Team. Frage einen Admin des Teams."
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Δεν είστε σε αυτή την ομάδα. Ρωτήστε έναν διαχειριστή της ομάδας."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "You’re not in this Team. Ask an admin of the Team."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No estás en este equipo. Pregunta a un administrador del equipo."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No estás en este equipo. Pregunta a un administrador del equipo."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No estás en este equipo. Pregunta a un administrador del equipo."
+          }
+        },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "شما در این تیم نیستید. از یک مدیر تیم بپرسید."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vous n’êtes pas dans cette équipe. Demandez à un administrateur de l’équipe."
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "אין לך מקום בצוות הזה. פנו למנהל של הצוות."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "आप इस टीम में नहीं हैं। टीम के किसी व्यवस्थापक से पूछें।"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Anda tidak ada di tim ini. Tanyakan kepada admin tim."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Non fai parte di questo team. Chiedi a un amministratore del team."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "このチームのメンバーではありません。チームの管理者に確認してください。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이 팀에 속해 있지 않습니다. 팀 관리자에게 문의하세요."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Je zit niet in dit team. Vraag het een beheerder van het team."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nie jesteś w tym zespole. Zapytaj administratora zespołu."
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Não faz parte desta equipa. Pergunte a um administrador da equipa."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Você não está nesta equipe. Fale com um administrador da equipe."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Não faz parte desta equipa. Pergunte a um administrador da equipa."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Вас нет в этой команде. Обратитесь к администратору команды."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Du är inte med i det här teamet. Fråga en administratör för teamet."
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "คุณไม่ได้อยู่ในทีมนี้ สอบถามผู้ดูแลระบบของทีม"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bu ekipte değilsiniz. Ekibin bir yöneticisine sorun."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Вас немає в цій команді. Зверніться до адміністратора команди."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bạn không ở trong nhóm này. Hãy hỏi quản trị viên của nhóm."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你不在此团队中。请询问团队管理员。"
+          }
+        },
+        "zh-HK" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你不在此團隊中。請詢問團隊管理員。"
           }
         }
       }
@@ -397578,10 +399594,178 @@
     "Your access ended. Sign in through your Team again." : {
       "comment" : "Sign-in through a Team’s own identity provider. Beside a Team in the list of the person’s networks whose access ended because their last sign-in through the provider is too long ago.",
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "انتهى وصولك. سجّل الدخول عبر فريقك مجددًا."
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Váš přístup skončil. Přihlaste se znovu přes svůj tým."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dein Zugriff ist beendet. Melde dich wieder über dein Team an."
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Η πρόσβασή σας έληξε. Συνδεθείτε ξανά μέσω της ομάδας σας."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Your access ended. Sign in through your Team again."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu acceso terminó. Inicia sesión otra vez con tu equipo."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu acceso terminó. Inicia sesión otra vez con tu equipo."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu acceso terminó. Inicia sesión otra vez con tu equipo."
+          }
+        },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "دسترسی شما پایان یافت. دوباره از راه تیم خود وارد شوید."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Votre accès a pris fin. Reconnectez-vous par votre équipe."
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "הגישה שלך הסתיימה. היכנסו שוב דרך הצוות שלכם."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "आपकी पहुँच खत्म हो गई। फिर से अपनी टीम के ज़रिए साइन इन करें।"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Akses Anda berakhir. Masuk lagi lewat tim Anda."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Il tuo accesso è terminato. Accedi di nuovo tramite il tuo team."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "アクセスは終了しました。もう一度チームからサインインしてください。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "접근 권한이 끝났습니다. 팀을 통해 다시 로그인하세요."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Je toegang is beëindigd. Log opnieuw in via je team."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Twój dostęp się zakończył. Zaloguj się ponownie przez swój zespół."
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O seu acesso terminou. Inicie sessão novamente através da sua equipa."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Seu acesso terminou. Entre de novo pela sua equipe."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O seu acesso terminou. Inicie sessão novamente através da sua equipa."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ваш доступ закончился. Снова войдите через свою команду."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Din åtkomst har upphört. Logga in via ditt team igen."
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "สิทธิ์เข้าถึงของคุณสิ้นสุดแล้ว ลงชื่อเข้าใช้ผ่านทีมของคุณอีกครั้ง"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Erişiminiz sona erdi. Yeniden ekibiniz üzerinden giriş yapın."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ваш доступ закінчився. Знову увійдіть через свою команду."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Quyền truy cập của bạn đã kết thúc. Hãy đăng nhập lại qua nhóm của bạn."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你的访问已结束。请再次通过你的团队登录。"
+          }
+        },
+        "zh-HK" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你的存取權已結束。請再次透過你的團隊登入。"
           }
         }
       }
@@ -404035,7 +406219,7 @@
       }
     },
     "Your free plan connects %lld devices at once. Upgrade to UR Pro to connect more, or disconnect URnetwork on another device." : {
-      "comment" : "Body under client_limit_reached at the device-limit gate, in the app and in the local notification, for an account on the free plan: it already has as many devices connected at once as the free plan allows, so this device cannot connect. Also shown when a sign-in on a new device is refused for the same limit. Replaces client_limit_upgrade_message there (English approved by the owner 2026-12-21). {count} is the free plan's connected-device limit (pro.yml concurrent_clients, today 2). UR Pro allows more; Get Pro is the button beside it. Keep UR Pro and URnetwork as they are.",
+      "comment" : "Body under client_limit_reached at the device-limit gate, in the app and in the local notification, for an account on the free plan: it already has as many devices connected at once as the free plan allows, so this device cannot connect. Also shown when a sign-in on a new device is refused for the same limit. Replaces client_limit_upgrade_message there (English approved by the owner 2026-12-21). {count} is the free plan's connected-device limit (pro.yml concurrent_clients, today 4). UR Pro allows more; Get Pro is the button beside it. Keep UR Pro and URnetwork as they are.",
       "localizations" : {
         "ar" : {
           "variations" : {
@@ -409471,6 +411655,185 @@
         }
       }
     },
+    "Your payment didn't go through" : {
+      "comment" : "ur.io Manage subscription: title of the notice shown while a Stripe renewal's payment has failed (a declined card, for example) and Stripe is retrying it. In the apps from the App Store and Google Play: the whole notice in the plan area after such a payment, which names no way to pay; the other versions show payment_past_due_notice or payment_failed_trial_notice. Didn't go through = failed.",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "لم تنجح عملية الدفع"
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vaše platba neproběhla"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deine Zahlung ist fehlgeschlagen"
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Η πληρωμή σας δεν ολοκληρώθηκε"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your payment didn't go through"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu pago no se ha completado"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu pago no se completó"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu pago no se completó"
+          }
+        },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "پرداخت شما انجام نشد"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Votre paiement n’a pas abouti"
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "התשלום שלך לא עבר"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "आपका भुगतान पूरा नहीं हो सका"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pembayaran Anda tidak berhasil"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Il pagamento non è andato a buon fine"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "お支払いが完了しませんでした"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "결제가 처리되지 않았습니다"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Je betaling is niet gelukt"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Płatność nie powiodła się"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O seu pagamento não foi concluído"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Seu pagamento não foi concluído"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O seu pagamento não foi concluído"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Платёж не прошёл"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Din betalning gick inte igenom"
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "การชำระเงินของคุณไม่สำเร็จ"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ödemeniz başarısız oldu"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Платіж не пройшов"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Thanh toán của bạn không thành công"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "您的付款未成功"
+          }
+        },
+        "zh-HK" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你的付款未能完成"
+          }
+        }
+      }
+    },
     "Your payment didn't go through, and nothing was charged. Try again, or pay another way." : {
       "comment" : "Shown where a payment for Pro or for data was tried and certainly failed: the card was declined, the buyer closed the payment, or the payment was never sent. No money was taken. Didn't go through = failed. The ways to pay are still on the screen.",
       "localizations" : {
@@ -413414,10 +415777,178 @@
     "Your Team no longer uses this sign-in. Sign in another way." : {
       "comment" : "Sign-in through a Team’s own identity provider. The Team removed the provider.",
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "لم يعد فريقك يستخدم تسجيل الدخول هذا. سجّل الدخول بطريقة أخرى."
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Váš tým už toto přihlášení nepoužívá. Přihlaste se jinak."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dein Team nutzt diese Anmeldung nicht mehr. Melde dich anders an."
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Η ομάδα σας δεν χρησιμοποιεί πια αυτή τη σύνδεση. Συνδεθείτε με άλλον τρόπο."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Your Team no longer uses this sign-in. Sign in another way."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu equipo ya no usa este inicio de sesión. Inicia sesión de otra forma."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu equipo ya no usa este inicio de sesión. Inicia sesión de otra forma."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu equipo ya no usa este inicio de sesión. Inicia sesión de otra forma."
+          }
+        },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تیم شما دیگر از این ورود استفاده نمی‌کند. از راه دیگری وارد شوید."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Votre équipe n’utilise plus cette connexion. Connectez-vous autrement."
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "הצוות שלך כבר לא משתמש בכניסה הזאת. היכנסו בדרך אחרת."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "आपकी टीम अब यह साइन-इन इस्तेमाल नहीं करती। किसी दूसरे तरीके से साइन इन करें।"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tim Anda tidak lagi memakai cara masuk ini. Masuk dengan cara lain."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Il tuo team non usa più questo accesso. Accedi in un altro modo."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "チームではこのサインインを使わなくなりました。別の方法でサインインしてください。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "팀에서 이 로그인을 더 이상 사용하지 않습니다. 다른 방법으로 로그인하세요."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Je team gebruikt deze aanmelding niet meer. Log op een andere manier in."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Twój zespół nie używa już tego logowania. Zaloguj się w inny sposób."
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A sua equipa já não usa este início de sessão. Inicie sessão de outra forma."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sua equipe não usa mais este login. Entre de outra forma."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A sua equipa já não usa este início de sessão. Inicie sessão de outra forma."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ваша команда больше не использует этот вход. Войдите другим способом."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ditt team använder inte längre den här inloggningen. Logga in på ett annat sätt."
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ทีมของคุณไม่ใช้การลงชื่อเข้าใช้นี้อีกแล้ว ลงชื่อเข้าใช้ด้วยวิธีอื่น"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ekibiniz artık bu girişi kullanmıyor. Başka bir yolla giriş yapın."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ваша команда більше не використовує цей вхід. Увійдіть іншим способом."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nhóm của bạn không còn dùng cách đăng nhập này. Hãy đăng nhập theo cách khác."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你的团队不再使用此登录方式。请用其他方式登录。"
+          }
+        },
+        "zh-HK" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你的團隊不再使用此登入方式。請用其他方式登入。"
           }
         }
       }
@@ -413425,10 +415956,178 @@
     "Your Team signs in through its own provider. Enter your work email, then choose “Continue with your Team’s sign-in”." : {
       "comment" : "Sign-in through a Team’s own identity provider. The person signed in their own way, and their Team takes only its provider’s sign-in. The button named here is team_sso_continue.",
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "يسجّل فريقك الدخول عبر موفّره الخاص. أدخل بريدك الإلكتروني للعمل، ثم اختر «المتابعة بتسجيل الدخول الخاص بفريقك»."
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Váš tým se přihlašuje přes vlastního poskytovatele. Zadejte svůj pracovní e-mail a zvolte „Pokračovat přihlášením svého týmu“."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dein Team meldet sich über seinen eigenen Anbieter an. Gib deine Arbeits-E-Mail ein und wähle dann „Weiter mit der Anmeldung deines Teams“."
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Η ομάδα σας συνδέεται μέσω δικού της παρόχου. Εισαγάγετε το email εργασίας σας και επιλέξτε «Συνέχεια με τη σύνδεση της ομάδας σας»."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Your Team signs in through its own provider. Enter your work email, then choose “Continue with your Team’s sign-in”."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu equipo inicia sesión con su propio proveedor. Introduce tu correo de trabajo y elige «Continuar con el inicio de sesión de tu equipo»."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu equipo inicia sesión con su propio proveedor. Ingresa tu correo de trabajo y elige «Continuar con el inicio de sesión de tu equipo»."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu equipo inicia sesión con su propio proveedor. Ingresa tu correo de trabajo y elige «Continuar con el inicio de sesión de tu equipo»."
+          }
+        },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تیم شما از راه ارائه‌دهندهٔ خودش وارد می‌شود. ایمیل کاری خود را وارد کنید و «ادامه با ورود تیم شما» را انتخاب کنید."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Votre équipe se connecte par son propre fournisseur. Saisissez votre e-mail professionnel, puis choisissez « Continuer avec la connexion de votre équipe »."
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "הצוות שלך נכנס דרך ספק משלו. הזינו את כתובת המייל בעבודה ובחרו ״להמשיך עם הכניסה של הצוות שלך״."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "आपकी टीम अपने प्रदाता से साइन इन करती है। अपना काम का ईमेल डालें, फिर “अपनी टीम के साइन-इन से जारी रखें” चुनें।"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tim Anda masuk lewat penyedianya sendiri. Masukkan email kerja Anda, lalu pilih “Lanjutkan dengan cara masuk tim Anda”."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Il tuo team accede tramite il proprio provider. Inserisci la tua e-mail di lavoro, poi scegli “Continua con l’accesso del tuo team”."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "チームは独自のプロバイダーでサインインします。仕事用メールアドレスを入力し、「チームのサインインで続ける」を選んでください。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "팀은 자체 공급자로 로그인합니다. 업무용 이메일을 입력한 다음 ‘팀 로그인으로 계속’을 선택하세요."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Je team logt in via de eigen provider. Voer je werkmail in en kies dan “Doorgaan met de aanmelding van je team”."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Twój zespół loguje się przez własnego dostawcę. Wpisz służbowy adres e-mail, a potem wybierz „Kontynuuj przez logowanie swojego zespołu”."
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A sua equipa inicia sessão através do seu próprio fornecedor. Introduza o seu e-mail de trabalho e escolha «Continuar com o início de sessão da sua equipa»."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sua equipe entra pelo próprio provedor. Digite seu e-mail de trabalho e escolha “Continuar com o login da sua equipe”."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A sua equipa inicia sessão através do seu próprio fornecedor. Introduza o seu e-mail de trabalho e escolha «Continuar com o início de sessão da sua equipa»."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ваша команда входит через собственного поставщика. Введите рабочий адрес эл. почты, затем выберите «Продолжить со входом вашей команды»."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ditt team loggar in via sin egen leverantör. Ange din e-postadress på jobbet och välj sedan ”Fortsätt med ditt teams inloggning”."
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ทีมของคุณลงชื่อเข้าใช้ผ่านผู้ให้บริการของทีมเอง ป้อนอีเมลงานของคุณ แล้วเลือก “ดำเนินการต่อด้วยการลงชื่อเข้าใช้ของทีม”"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ekibiniz kendi sağlayıcısı üzerinden giriş yapıyor. İş e-postanızı girin, ardından “Ekibinizin girişiyle devam edin” seçeneğini seçin."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ваша команда входить через власного постачальника. Введіть робочу адресу ел. пошти, а потім виберіть «Продовжити зі входом вашої команди»."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nhóm của bạn đăng nhập qua nhà cung cấp riêng. Hãy nhập email công việc rồi chọn “Tiếp tục bằng đăng nhập của nhóm bạn”."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你的团队通过自己的提供商登录。请输入你的工作邮箱，然后选择“使用你团队的登录方式继续”。"
+          }
+        },
+        "zh-HK" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你的團隊透過自己的提供者登入。請輸入你的工作電郵，然後選擇「使用你團隊的登入方式繼續」。"
           }
         }
       }
@@ -413436,10 +416135,178 @@
     "Your Team’s sign-in couldn’t be checked. Try again. If it happens again, tell an admin of your Team." : {
       "comment" : "Sign-in through a Team’s own identity provider. What the provider said could not be checked.",
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تعذّر التحقق من تسجيل الدخول الخاص بفريقك. حاول مرة أخرى. إذا تكرر ذلك، فأخبر مشرفًا في فريقك."
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Přihlášení vašeho týmu se nepodařilo ověřit. Zkuste to znovu. Pokud se to stane zase, řekněte to správci svého týmu."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Anmeldung deines Teams ließ sich nicht prüfen. Versuche es noch einmal. Wenn es wieder passiert, sag einem Admin deines Teams Bescheid."
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Δεν ήταν δυνατός ο έλεγχος της σύνδεσης της ομάδας σας. Δοκιμάστε ξανά. Αν ξανασυμβεί, ενημερώστε έναν διαχειριστή της ομάδας σας."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Your Team’s sign-in couldn’t be checked. Try again. If it happens again, tell an admin of your Team."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No se pudo comprobar el inicio de sesión de tu equipo. Inténtalo de nuevo. Si vuelve a pasar, avisa a un administrador de tu equipo."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No se pudo comprobar el inicio de sesión de tu equipo. Inténtalo de nuevo. Si vuelve a pasar, avisa a un administrador de tu equipo."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No se pudo comprobar el inicio de sesión de tu equipo. Inténtalo de nuevo. Si vuelve a pasar, avisa a un administrador de tu equipo."
+          }
+        },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ورود تیم شما بررسی نشد. دوباره امتحان کنید. اگر باز هم پیش آمد، به یک مدیر تیم خود بگویید."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La connexion de votre équipe n’a pas pu être vérifiée. Réessayez. Si cela se reproduit, prévenez un administrateur de votre équipe."
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "לא ניתן היה לבדוק את הכניסה של הצוות שלך. נסו שוב. אם זה קורה שוב, עדכנו מנהל של הצוות."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "आपकी टीम के साइन-इन की जाँच नहीं हो सकी। फिर से कोशिश करें। अगर ऐसा फिर हो, तो अपनी टीम के किसी व्यवस्थापक को बताएँ।"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Proses masuk tim Anda tidak dapat diperiksa. Coba lagi. Jika terjadi lagi, beri tahu admin tim Anda."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Non è stato possibile verificare l’accesso del tuo team. Riprova. Se succede di nuovo, avvisa un amministratore del tuo team."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "チームのサインインを確認できませんでした。もう一度お試しください。繰り返す場合は、チームの管理者に知らせてください。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "팀 로그인을 확인할 수 없습니다. 다시 시도하세요. 계속되면 팀 관리자에게 알리세요."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "De aanmelding van je team kon niet worden gecontroleerd. Probeer het opnieuw. Als het weer gebeurt, vertel het een beheerder van je team."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nie udało się sprawdzić logowania Twojego zespołu. Spróbuj ponownie. Jeśli to się powtórzy, powiedz o tym administratorowi zespołu."
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Não foi possível verificar o início de sessão da sua equipa. Tente novamente. Se voltar a acontecer, avise um administrador da sua equipa."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Não foi possível verificar o login da sua equipe. Tente de novo. Se acontecer outra vez, avise um administrador da sua equipe."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Não foi possível verificar o início de sessão da sua equipa. Tente novamente. Se voltar a acontecer, avise um administrador da sua equipa."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Не удалось проверить вход вашей команды. Повторите попытку. Если это случится снова, сообщите администратору команды."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ditt teams inloggning kunde inte kontrolleras. Försök igen. Om det händer på nytt kontaktar du en administratör för teamet."
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ตรวจสอบการลงชื่อเข้าใช้ของทีมคุณไม่ได้ ลองอีกครั้ง หากเกิดขึ้นอีก ให้แจ้งผู้ดูแลระบบของทีม"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ekibinizin girişi kontrol edilemedi. Tekrar deneyin. Yine olursa ekibinizin bir yöneticisine bildirin."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Не вдалося перевірити вхід вашої команди. Спробуйте ще раз. Якщо це станеться знову, повідомте адміністратора команди."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Không kiểm tra được đăng nhập của nhóm bạn. Hãy thử lại. Nếu lại xảy ra, hãy báo cho quản trị viên của nhóm."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "无法检查你团队的登录。请重试。如果再次发生，请告诉你的团队管理员。"
+          }
+        },
+        "zh-HK" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "無法檢查你團隊的登入。請再試一次。如果再次發生，請告訴你的團隊管理員。"
           }
         }
       }
@@ -413447,10 +416314,178 @@
     "Your Team’s sign-in doesn’t answer. Try again later." : {
       "comment" : "Sign-in through a Team’s own identity provider. The provider doesn’t answer.",
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تسجيل الدخول الخاص بفريقك لا يستجيب. حاول مرة أخرى لاحقًا."
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Přihlášení vašeho týmu neodpovídá. Zkuste to později."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Anmeldung deines Teams antwortet nicht. Versuche es später noch einmal."
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Η σύνδεση της ομάδας σας δεν απαντά. Δοκιμάστε ξανά αργότερα."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Your Team’s sign-in doesn’t answer. Try again later."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El inicio de sesión de tu equipo no responde. Inténtalo más tarde."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El inicio de sesión de tu equipo no responde. Inténtalo más tarde."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El inicio de sesión de tu equipo no responde. Inténtalo más tarde."
+          }
+        },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ورود تیم شما پاسخ نمی‌دهد. بعداً دوباره امتحان کنید."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La connexion de votre équipe ne répond pas. Réessayez plus tard."
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "הכניסה של הצוות שלך לא מגיבה. נסו שוב מאוחר יותר."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "आपकी टीम का साइन-इन जवाब नहीं दे रहा। बाद में फिर से कोशिश करें।"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cara masuk tim Anda tidak merespons. Coba lagi nanti."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "L’accesso del tuo team non risponde. Riprova più tardi."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "チームのサインインが応答しません。後でもう一度お試しください。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "팀 로그인이 응답하지 않습니다. 나중에 다시 시도하세요."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "De aanmelding van je team reageert niet. Probeer het later opnieuw."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Logowanie Twojego zespołu nie odpowiada. Spróbuj ponownie później."
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O início de sessão da sua equipa não responde. Tente novamente mais tarde."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O login da sua equipe não responde. Tente de novo mais tarde."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O início de sessão da sua equipa não responde. Tente novamente mais tarde."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Вход вашей команды не отвечает. Повторите попытку позже."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ditt teams inloggning svarar inte. Försök igen senare."
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "การลงชื่อเข้าใช้ของทีมคุณไม่ตอบสนอง ลองอีกครั้งในภายหลัง"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ekibinizin girişi yanıt vermiyor. Daha sonra tekrar deneyin."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Вхід вашої команди не відповідає. Спробуйте пізніше."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Đăng nhập của nhóm bạn không phản hồi. Hãy thử lại sau."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你团队的登录没有响应。请稍后重试。"
+          }
+        },
+        "zh-HK" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你團隊的登入沒有回應。請稍後再試。"
           }
         }
       }
@@ -414353,10 +417388,178 @@
     "Your work account belongs to another URnetwork account. Sign in to that one, or ask an admin of your Team." : {
       "comment" : "Sign-in through a Team’s own identity provider. The work account is linked to another URnetwork account.",
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "حساب عملك مرتبط بحساب URnetwork آخر. سجّل الدخول إلى ذلك الحساب، أو اسأل مشرفًا في فريقك."
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Váš pracovní účet patří k jinému účtu URnetwork. Přihlaste se k tomu účtu, nebo se zeptejte správce svého týmu."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dein Arbeitskonto gehört zu einem anderen URnetwork-Konto. Melde dich bei diesem an oder frage einen Admin deines Teams."
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ο λογαριασμός εργασίας σας ανήκει σε άλλον λογαριασμό URnetwork. Συνδεθείτε σε εκείνον ή ρωτήστε έναν διαχειριστή της ομάδας σας."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Your work account belongs to another URnetwork account. Sign in to that one, or ask an admin of your Team."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu cuenta de trabajo pertenece a otra cuenta de URnetwork. Inicia sesión en esa o pregunta a un administrador de tu equipo."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu cuenta de trabajo pertenece a otra cuenta de URnetwork. Inicia sesión en esa o pregunta a un administrador de tu equipo."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu cuenta de trabajo pertenece a otra cuenta de URnetwork. Inicia sesión en esa o pregunta a un administrador de tu equipo."
+          }
+        },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "حساب کاری شما به حساب URnetwork دیگری تعلق دارد. وارد آن شوید یا از یک مدیر تیم خود بپرسید."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Votre compte professionnel est lié à un autre compte URnetwork. Connectez-vous à celui-là, ou demandez à un administrateur de votre équipe."
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "חשבון העבודה שלך שייך לחשבון URnetwork אחר. היכנסו אליו, או פנו למנהל של הצוות."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "आपका काम का खाता किसी दूसरे URnetwork खाते से जुड़ा है। उस खाते में साइन इन करें या अपनी टीम के किसी व्यवस्थापक से पूछें।"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Akun kerja Anda terhubung ke akun URnetwork lain. Masuk ke akun itu, atau tanyakan kepada admin tim Anda."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Il tuo account di lavoro appartiene a un altro account URnetwork. Accedi a quello o chiedi a un amministratore del tuo team."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "仕事用アカウントは別の URnetwork アカウントに結び付いています。そちらにサインインするか、チームの管理者に確認してください。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "업무용 계정이 다른 URnetwork 계정에 속해 있습니다. 그 계정에 로그인하거나 팀 관리자에게 문의하세요."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Je werkaccount hoort bij een ander URnetwork-account. Log daarop in of vraag het een beheerder van je team."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Twoje konto służbowe należy do innego konta URnetwork. Zaloguj się na tamto albo zapytaj administratora zespołu."
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A sua conta de trabalho pertence a outra conta da URnetwork. Inicie sessão nessa conta ou pergunte a um administrador da sua equipa."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sua conta de trabalho pertence a outra conta da URnetwork. Entre nessa conta ou fale com um administrador da sua equipe."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A sua conta de trabalho pertence a outra conta da URnetwork. Inicie sessão nessa conta ou pergunte a um administrador da sua equipa."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ваша рабочая учётная запись связана с другим аккаунтом URnetwork. Войдите в него или обратитесь к администратору команды."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ditt arbetskonto tillhör ett annat URnetwork-konto. Logga in på det kontot eller fråga en administratör för teamet."
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "บัญชีงานของคุณเป็นของบัญชี URnetwork อื่น ลงชื่อเข้าใช้บัญชีนั้น หรือสอบถามผู้ดูแลระบบของทีม"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "İş hesabınız başka bir URnetwork hesabına ait. O hesapta oturum açın veya ekibinizin bir yöneticisine sorun."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ваш робочий обліковий запис належить до іншого облікового запису URnetwork. Увійдіть у нього або зверніться до адміністратора команди."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tài khoản công việc của bạn thuộc về một tài khoản URnetwork khác. Hãy đăng nhập vào tài khoản đó hoặc hỏi quản trị viên của nhóm."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你的工作账户属于另一个 URnetwork 账户。请登录那个账户，或询问你的团队管理员。"
+          }
+        },
+        "zh-HK" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你的工作帳戶屬於另一個 URnetwork 帳戶。請登入該帳戶，或詢問你的團隊管理員。"
           }
         }
       }

@@ -158,6 +158,34 @@ struct TeamRulesScreen: SidecarScreenValue {
         let deviceCount: Int64
     }
 
+    /// What a save that changes a role does to the addresses of the Team's
+    /// devices.
+    struct AddressMoves {
+        /// an SdkSidecarTeamAddresses*
+        let stateId: String
+        /// the first devices to update before any address moves, and whether
+        /// there are more
+        var updates: [Subject] = []
+        var hasMoreUpdates = false
+        /// the first devices whose address lies elsewhere by the changed roles,
+        /// and how many there are
+        var moves: [AddressMove] = []
+        var moveCount: Int64 = 0
+    }
+
+    struct AddressMove {
+        let device: Subject?
+        /// the one that it leaves
+        let address: String
+        /// whose range it belongs in: SdkSidecarTeamRole* or an own role's name,
+        /// both "" for a device that belongs in no role's
+        let roleId: String
+        let roleName: String
+        let range: String
+        /// it keeps its address for now
+        let isWaiting: Bool
+    }
+
     /// A change of the rules, shown whole before it is saved.
     struct Change {
         let id: Int64
@@ -190,6 +218,8 @@ struct TeamRulesScreen: SidecarScreenValue {
         var people: [Named] = []
         /// how many repos other devices may read afterwards
         var repoCount: Int64 = 0
+        /// nil where it changes no role
+        var addresses: AddressMoves?
         /// why it can't be saved as it is
         var problems: [TeamRuleProblem] = []
         var failed: [FailedTest] = []
@@ -484,6 +514,7 @@ final class TeamRulesController: SidecarScreenController, TeamRulesDrafting {
                 .init(email: $0.email, roleId: $0.roleId, deviceCount: $0.deviceCount)
             },
             repoCount: change.repoCount,
+            addresses: change.addresses.map(addresses),
             problems: sidecarValues(change.problems?.len(), { change.problems?.get($0) }, TeamRuleProblem.init),
             failed: sidecarValues(change.failed?.len(), { change.failed?.get($0) }) {
                 .init(
@@ -516,6 +547,21 @@ final class TeamRulesController: SidecarScreenController, TeamRulesDrafting {
     }
 
     /// Of a person's devices, those that have one.
+    private static func addresses(_ addresses: SdkSidecarTeamAddressMoves) -> TeamRulesScreen.AddressMoves {
+        .init(
+            stateId: addresses.stateId,
+            updates: subjects(addresses.updates),
+            hasMoreUpdates: addresses.moreUpdates,
+            moves: sidecarValues(addresses.moves?.len(), { addresses.moves?.get($0) }) {
+                .init(
+                    device: $0.device.map(subject), address: $0.address, roleId: $0.roleId, roleName: $0.role,
+                    range: $0.range, isWaiting: $0.waits
+                )
+            },
+            moveCount: addresses.moveCount
+        )
+    }
+
     static func names(_ devices: SdkSidecarTeamAccessSubjectList?) -> [String] {
         subjects(devices).map(\.deviceName).filter { !$0.isEmpty }
     }

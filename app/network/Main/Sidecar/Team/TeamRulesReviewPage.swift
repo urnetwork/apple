@@ -119,6 +119,9 @@ struct TeamRulesReviewPage: View {
                 ? sidecarText("team_rules_effects_more", change.moreEffectCount.formatted()) : nil
         )
         KitPageNote(0 < change.repoCount ? sidecarText("team_rules_repos", change.repoCount.formatted()) : nil)
+        if let addresses = change.addresses {
+            TeamAddressMovesSection(addresses: addresses)
+        }
         if !change.people.isEmpty {
             KitSection(title: sidecarText("team_rules_people")) {
                 KitGroup {
@@ -236,6 +239,7 @@ enum TeamRulesReviewWords {
             + change.items.flatMap { [$0.markId, $0.group, $0.email, $0.before, $0.after] }
             + change.warnings.map(warning)
             + change.gains.map(line) + ["-"] + change.loses.map(line)
+            + (change.addresses.map(TeamAddressMovesWords.lines) ?? [])
             + TeamRulesWords.others(change)
     }
 
@@ -249,6 +253,7 @@ enum TeamRulesReviewWords {
             && change.warnings.allSatisfy { warnings.contains($0.id) }
             && change.items.allSatisfy { TeamRuleEditorWords.mark($0.markId) != nil }
             && (change.gains + change.loses).allSatisfy { effects.contains($0.kindId) }
+            && change.addresses.map(TeamAddressMovesWords.isTold) != false
     }
 
     private static let warnings: Set<String> = [

@@ -36,6 +36,11 @@ struct KeysLossTests {
         // one of a newer sdk is never said to be harmless
         #expect(InboxKeysWords.effect(.init(kindId: SdkSidecarInboxKindGroup, keysId: "newer"))
             == sidecarText("inbox_keys_others"))
+        // nor one that belongs to the other kind
+        #expect(InboxKeysWords.effect(.init(kindId: SdkSidecarInboxKindGroup, keysId: SdkSidecarInboxKeysUnread))
+            == sidecarText("inbox_keys_others"))
+        #expect(InboxKeysWords.effect(.init(kindId: SdkSidecarInboxKindMoved, keysId: SdkSidecarInboxKeysUnhanded))
+            == sidecarText("inbox_keys_moved_others"))
     }
 
     // MARK: a person who is removed, or gets another role
@@ -81,6 +86,16 @@ struct KeysLossTests {
         #expect(OtherDevicesWords.signOut(SdkSidecarSignOutHintUnless) == sidecarText("other_device_signs_out_unless"))
         #expect(OtherDevicesWords.signOut(SdkSidecarSignOutHintNone) == nil)
         #expect(OtherDevicesWords.signOut("newer") == nil)
+    }
+
+    /// The question before a request's device is revoked says the same of it.
+    @Test func aRevokedDevicesAppIsSaidToBeSignedOutToo() {
+        var approval = PendingApproval.asked(text: "")
+        #expect(PendingApprovalWords.revokeEffect(approval) == sidecarText("other_device_lost_effect"))
+        approval.signOutHintId = SdkSidecarSignOutHintEnds
+        let words = PendingApprovalWords.revokeEffect(approval)
+        #expect(words.contains(sidecarText("other_device_lost_effect")))
+        #expect(words.contains(sidecarText("other_device_signs_out")))
     }
 
     /// The core's own sentence is English, and says less than what to do.

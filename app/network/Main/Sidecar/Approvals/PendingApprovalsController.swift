@@ -140,6 +140,8 @@ struct PendingApproval {
     let canApprove: Bool
     let canDeny: Bool
     let canRevoke: Bool
+    /// what revoking the device does to its app, an SdkSidecarSignOutHint*
+    var signOutHintId = ""
     /// The run that asked has ended, so an approval would do nothing. The
     /// request stays the same one.
     var isRetired = false
@@ -329,6 +331,7 @@ extension PendingApproval {
         canApprove = detail.canApprove && reasons.isEmpty
         canDeny = detail.canDeny
         canRevoke = detail.canRevoke
+        signOutHintId = detail.signOutHintId
         isRetired = detail.retired
     }
 

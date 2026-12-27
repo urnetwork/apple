@@ -16,12 +16,14 @@ struct AgentSettingsView: View {
     let openInstructions: () -> Void
     /// opens git outside URnetwork (T78)
     let openGit: () -> Void
+    /// opens the folders of this device that agents may use, nil where it has none
+    let openFolders: (() -> Void)?
 
     var body: some View {
         SidecarScreen(open: { AgentSettingsController($0) }) { screen, controller in
             AgentSettingsPage(
                 screen: screen ?? AgentSettingsScreen(), controller: controller, openInstructions: openInstructions,
-                openGit: openGit
+                openGit: openGit, openFolders: openFolders
             )
         }
     }
@@ -38,6 +40,7 @@ private struct AgentSettingsPage: View {
     let controller: AgentSettingsController?
     let openInstructions: () -> Void
     let openGit: () -> Void
+    let openFolders: (() -> Void)?
 
     @State private var sheet: AgentSettingsSheet?
     @State private var isChoosingFolder = false
@@ -59,6 +62,9 @@ private struct AgentSettingsPage: View {
                             title: sidecarText("git_title"), supporting: sidecarText("git_row"), end: .go(),
                             action: openGit
                         )
+                        if let openFolders {
+                            KitRow(title: sidecarText("given_folders_title"), end: .go(), action: openFolders)
+                        }
                     }
                 }
                 defaults

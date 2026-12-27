@@ -22,6 +22,9 @@
 	<array>
 		<string>network.ur.update-tunnel</string>
 		<string>network.ur.sidecar-search</string>
+		<!-- sessions that go on after the person left the app (SidecarWorkTime),
+		     which iOS wants under the app's own id -->
+		<string>$(PRODUCT_BUNDLE_IDENTIFIER).sessions.*</string>
 	</array>
 	<key>CFBundleURLTypes</key>
 	<array>

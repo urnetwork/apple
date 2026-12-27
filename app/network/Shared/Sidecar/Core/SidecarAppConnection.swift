@@ -106,6 +106,9 @@ final class SidecarAppConnection {
     /// A tuning ran in this app when a page last looked.
     var isTuning = false
 
+    /// what sessions go on in after the person left, nil until the host opens
+    private var workTime: SidecarWorkTime?
+
     private var sendTask = UIBackgroundTaskIdentifier.invalid
     /// the longest a mail is given to finish while the person is away
     private nonisolated static let sendSeconds: TimeInterval = 170
@@ -212,9 +215,11 @@ final class SidecarAppConnection {
         tellForeground(host)
         if foreground {
             endSending()
+            workTime?.returned()
             followPush()
         } else {
             finishPausing()
+            workTime?.left()
             if isSending {
                 finishSending(host)
             }
@@ -393,6 +398,8 @@ final class SidecarAppConnection {
         pathMonitor.start(queue: queue)
         use = SidecarUse { host.used() }
         #if os(iOS)
+        host.setGivenFolder(GivenFolderFiles())
+        workTime = SidecarWorkTime(host: host) { [weak self] in self?.finishPausing() }
         wakes = SidecarWakes(core: SidecarAppHostWakes(host), shade: notices)
         tellForeground(host)
         if 0 < searchMillis {
@@ -653,6 +660,7 @@ final class SidecarAppConnection {
             finishPausing()
             endSending()
         }
+        workTime?.follow()
         #endif
         guard handoverCount == 0 else {
             // the one that is open is the sign-in's before

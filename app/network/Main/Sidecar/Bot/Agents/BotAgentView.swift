@@ -125,14 +125,23 @@ private struct BotAgentPage: View {
                         switch part {
                         case nil: BotAgentOverview(
                             name: name, screen: screen, facts: facts, now: now, links: links,
-                            onRetry: { agent.controller?.retry() },
-                            onEnd: { agent.controller?.end() }
+                            onRetry: { agent.controller?.retry() }
                         )
                         case .summaries: summaries(screen)
                         case .threads: threads(screen)
                         case .children: children(screen)
                         case .runs: runs(screen)
                         }
+                    }
+                }
+                if part == nil {
+                    // also of a session that no longer runs, whose answer to a
+                    // teammate can still wait here
+                    BotAgentAccess(name: name)
+                        // its sections stand apart by themselves, and it may have none
+                        .padding(.top, -KitSpace.gap(.block))
+                    if let screen, screen.facts != nil, screen.shown.body == .content {
+                        BotAgentEnd(name: name, end: screen.end) { agent.controller?.end() }
                     }
                 }
             }
@@ -202,7 +211,6 @@ private struct BotAgentOverview: View {
     let now: Date
     let links: BotAgentLinks
     let onRetry: () -> Void
-    let onEnd: () -> Void
 
     var body: some View {
         KitGroup {
@@ -225,10 +233,6 @@ private struct BotAgentOverview: View {
                 }
             }
         }
-        BotAgentAccess(name: name)
-            // its sections stand apart by themselves, and it may have none
-            .padding(.top, -KitSpace.gap(.block))
-        BotAgentEnd(name: name, end: screen.end, onEnd: onEnd)
     }
 
     @ViewBuilder

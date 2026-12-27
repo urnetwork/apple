@@ -47,7 +47,9 @@ private struct BotAgentAccessParts: View {
                         managed(page)
                     } else if let answered = TeamSessionsWords.answeredOn(page) {
                         KitSection(title: sidecarText("approval_field_access")) {
-                            KitPlainText(text: answered)
+                            KitGroup {
+                                KitRow(title: sidecarText("agent_access_for_team"), supporting: answered, isWhole: true)
+                            }
                         }
                     }
                 }
@@ -106,6 +108,7 @@ private struct BotAgentOutgoing: View {
     let controller: TeamSessionsController?
 
     private var person: String { TeamSessionsWords.person(outgoing.personName) }
+    private var isIdle: Bool { !outgoing.isSending && !outgoing.isKeeping && controller != nil }
 
     var body: some View {
         KitSection(title: TeamSessionsWords.ready(outgoing)) {
@@ -136,15 +139,15 @@ private struct BotAgentOutgoing: View {
         let send = KitButton(
             action: KitAction(
                 label: sidecarText("agent_access_answer_send", person),
-                isEnabled: outgoing.canSend && !outgoing.isSending && controller != nil
+                isEnabled: outgoing.canSend && isIdle
             ) { controller?.sendAnswer(outgoing) },
             isFullWidth: true, isBusy: outgoing.isSending
         )
         let keep = KitButton(
             action: KitAction(
-                label: sidecarText("agent_access_answer_keep"), isEnabled: !outgoing.isSending && controller != nil
+                label: sidecarText("agent_access_answer_keep"), isEnabled: isIdle
             ) { controller?.keepAnswer(outgoing) },
-            isFullWidth: true
+            isFullWidth: true, isBusy: outgoing.isKeeping
         )
         return ViewThatFits(in: .horizontal) {
             KitEqualColumns(gap: KitSpace.s) {

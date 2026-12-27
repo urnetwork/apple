@@ -164991,6 +164991,185 @@
         }
       }
     },
+    "bot_harness_unmeasured" : {
+      "comment" : "The bench has not yet measured this model, so its harness uses the default strength.",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "لم تُقَس بعد"
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zatím nezměřeno"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Noch nicht gemessen"
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Δεν έχει μετρηθεί ακόμη"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Not yet measured"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sin medir aún"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sin medir aún"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sin medir aún"
+          }
+        },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "هنوز اندازه‌گیری نشده"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pas encore mesuré"
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "טרם נמדד"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "अभी मापा नहीं गया"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Belum diukur"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Non ancora misurato"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "未測定"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "아직 측정하지 않음"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nog niet gemeten"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jeszcze nie zmierzono"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ainda não medido"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ainda não medido"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ainda não medido"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Пока не измерено"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Inte mätt ännu"
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ยังไม่ได้วัด"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Henüz ölçülmedi"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ще не виміряно"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chưa đo"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "尚未测量"
+          }
+        },
+        "zh-HK" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "尚未量度"
+          }
+        }
+      }
+    },
     "bot_harness_weak" : {
       "comment" : "The Bot run and model picker. A weak harness gives a model less structure.",
       "localizations" : {
@@ -263057,6 +263236,196 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "已清理 %@ 個寄件者"
+          }
+        }
+      }
+    },
+    "burner_cleanup_contacts" : {
+      "comment" : "Android Block Wizard, a button: asks for the phone's permission to read contacts, so that no sender among them is ever offered for blocking.",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تجاهل الأشخاص في جهات اتصالي"
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vynechat lidi z mých kontaktů"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Personen aus meinen Kontakten auslassen"
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Παράλειψη ατόμων από τις επαφές μου"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Leave out people in my contacts"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Omitir a las personas de mis contactos"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Omitir a las personas de mis contactos"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Omitir a las personas de mis contactos"
+          }
+        },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "افراد مخاطبین من کنار گذاشته شوند"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ignorer les personnes de mes contacts"
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "לדלג על אנשים באנשי הקשר שלי"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "मेरे संपर्कों के लोगों को छोड़ दें"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lewati orang di kontak saya"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Escludi le persone nei miei contatti"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "連絡先の相手を除外する"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "내 연락처에 있는 사람 제외"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mensen in mijn contacten overslaan"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pomijaj osoby z moich kontaktów"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ignorar pessoas dos meus contactos"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ignorar pessoas dos meus contatos"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ignorar pessoas dos meus contactos"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Пропускать людей из моих контактов"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hoppa över personer i mina kontakter"
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ข้ามผู้คนในรายชื่อติดต่อของฉัน"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kişilerimdeki insanları atla"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Пропускати людей із моїх контактів"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bỏ qua những người trong danh bạ của tôi"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "跳过我通讯录中的人"
+          }
+        },
+        "zh-HK" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "略過我通訊錄中的人"
+          }
+        }
+      }
+    },
+    "burner_cleanup_contacts_here" : {
+      "comment" : "Mail tools, under the row burner_cleanup_contacts, which leaves the people in the person's contacts out of the Block wizard's cards: what the app reads. The same as Android's burner_cleanup_contacts_line, for a tablet and a computer too",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your contacts’ email addresses are read on this device and never leave it."
           }
         }
       }
@@ -448502,6 +448871,1259 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "在此裝置上使用"
+          }
+        }
+      }
+    },
+    "delete_account_connections" : {
+      "comment" : "The delete-account dialog: the line over the sign-ins at other companies that deleting the account ends, one a line below it.",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "حذف حسابك ينهي أيضًا عمليات تسجيل الدخول هذه:"
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Smazáním účtu skončí i tato přihlášení:"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wenn du dein Konto löschst, enden auch diese Anmeldungen:"
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Η διαγραφή του λογαριασμού σας τερματίζει και αυτές τις συνδέσεις:"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deleting your account also ends these sign-ins:"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Al eliminar su cuenta también terminan estos inicios de sesión:"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Al eliminar su cuenta también terminan estos inicios de sesión:"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Al eliminar tu cuenta también terminan estos inicios de sesión:"
+          }
+        },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "حذف حساب شما به این ورودها هم پایان می‌دهد:"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Supprimer votre compte met aussi fin à ces connexions :"
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "מחיקת החשבון מסיימת גם את הכניסות האלה:"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "अकाउंट डिलीट करने पर ये साइन-इन भी खत्म हो जाते हैं:"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Menghapus akun juga mengakhiri akses masuk ini:"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Eliminando l'account terminano anche questi accessi:"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "アカウントを削除すると、次のサインインも終了します:"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "계정을 삭제하면 다음 로그인도 종료됩니다:"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Als je je account verwijdert, eindigen ook deze aanmeldingen:"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Usunięcie konta kończy też te logowania:"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ao eliminar a conta, terminam também estes inícios de sessão:"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ao excluir sua conta, estes logins também são encerrados:"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ao eliminar a conta, terminam também estes inícios de sessão:"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "При удалении аккаунта завершатся и эти входы:"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "När du raderar ditt konto avslutas även dessa inloggningar:"
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "การลบบัญชีจะสิ้นสุดการลงชื่อเข้าใช้เหล่านี้ด้วย:"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hesabınızı silmek şu oturumları da sonlandırır:"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Видалення облікового запису завершує й ці входи:"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Xóa tài khoản cũng kết thúc các lượt đăng nhập này:"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "删除账户也会结束以下登录："
+          }
+        },
+        "zh-HK" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "刪除帳戶亦會結束以下登入："
+          }
+        }
+      }
+    },
+    "delete_account_connections_anyway" : {
+      "comment" : "The delete-account dialog: the button that deletes the account though a sign-in at another company could not be ended or read.",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "حذف على أي حال"
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Přesto smazat"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Trotzdem löschen"
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Διαγραφή ούτως ή άλλως"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Delete anyway"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Eliminar de todos modos"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Eliminar de todos modos"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Eliminar de todos modos"
+          }
+        },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "با این حال حذف کن"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Supprimer quand même"
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "מחיקה בכל זאת"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "फिर भी डिलीट करें"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tetap hapus"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Elimina comunque"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "このまま削除"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "그래도 삭제"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Toch verwijderen"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Usuń mimo to"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Eliminar mesmo assim"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Excluir mesmo assim"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Eliminar mesmo assim"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Всё равно удалить"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Radera ändå"
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ลบต่อไป"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Yine de sil"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Усе одно видалити"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vẫn xóa"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "仍然删除"
+          }
+        },
+        "zh-HK" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "仍然刪除"
+          }
+        }
+      }
+    },
+    "delete_account_connections_check_failed" : {
+      "comment" : "The delete-account dialog: shown when the person's sign-ins at other companies could not be read. Delete my account reads them again, Delete anyway goes on without the list.",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تعذّرت قراءة خدماتك المتصلة. حاول مرة أخرى، فلا شيء يمكنه إنهاء تسجيل الدخول إليها بعد حذف حسابك."
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Připojené služby se nepodařilo načíst. Zkuste to znovu, protože po smazání účtu už jejich přihlášení nic neukončí."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deine verbundenen Dienste konnten nicht gelesen werden. Versuch es noch einmal, denn ist dein Konto erst gelöscht, kann nichts ihre Anmeldungen beenden."
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Δεν ήταν δυνατή η ανάγνωση των συνδεδεμένων υπηρεσιών σας. Δοκιμάστε ξανά, γιατί μετά τη διαγραφή του λογαριασμού τίποτα δεν μπορεί να τερματίσει τις συνδέσεις τους."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Couldn’t read your connected services. Try again, since nothing can end their sign-ins once your account is gone."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No se pudieron leer sus servicios conectados. Inténtelo de nuevo, porque nada puede terminar sus inicios de sesión una vez eliminada la cuenta."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No se pudieron leer sus servicios conectados. Inténtelo de nuevo, porque nada puede terminar sus inicios de sesión una vez eliminada la cuenta."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No se pudieron leer tus servicios conectados. Inténtalo de nuevo, porque nada puede terminar sus inicios de sesión una vez eliminada la cuenta."
+          }
+        },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "خواندن سرویس‌های متصل شما ممکن نشد. دوباره تلاش کنید، چون پس از حذف حساب هیچ چیز نمی‌تواند به ورود آن‌ها پایان دهد."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Impossible de lire vos services connectés. Réessayez, car rien ne peut mettre fin à leurs connexions une fois votre compte supprimé."
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "לא ניתן היה לקרוא את השירותים המחוברים שלך. כדאי לנסות שוב, כי אחרי מחיקת החשבון שום דבר לא יכול לסיים את הכניסות שלהם."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "आपकी कनेक्टेड सेवाएँ पढ़ी नहीं जा सकीं। फिर से कोशिश करें, क्योंकि अकाउंट डिलीट होने के बाद उनके साइन-इन कोई खत्म नहीं कर सकता।"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tidak dapat membaca layanan terhubung Anda. Coba lagi, karena tidak ada yang dapat mengakhiri akses masuknya setelah akun dihapus."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Impossibile leggere i servizi collegati. Riprova, perché nulla può terminare i loro accessi una volta eliminato l’account."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "連携中のサービスを読み込めませんでした。アカウントを削除するとサインインを終了できなくなるため、もう一度お試しください。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "연결된 서비스를 읽을 수 없습니다. 계정이 삭제되면 해당 로그인을 종료할 방법이 없으니 다시 시도하세요."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Je gekoppelde diensten konden niet worden gelezen. Probeer het opnieuw, want als je account weg is, kan niets hun aanmeldingen nog beëindigen."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nie udało się odczytać połączonych usług. Spróbuj ponownie, bo po usunięciu konta nic nie zakończy ich logowań."
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Não foi possível ler os seus serviços ligados. Tente novamente, porque nada pode terminar os respetivos inícios de sessão depois de a conta ser eliminada."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Não foi possível ler seus serviços conectados. Tente novamente, porque nada pode encerrar os logins deles depois que a conta for excluída."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Não foi possível ler os seus serviços ligados. Tente novamente, porque nada pode terminar os respetivos inícios de sessão depois de a conta ser eliminada."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Не удалось прочитать подключённые сервисы. Попробуйте ещё раз: когда аккаунт удалён, завершить входы в них уже нельзя."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Det gick inte att läsa dina anslutna tjänster. Försök igen, för när kontot är borta kan ingenting avsluta deras inloggningar."
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "อ่านบริการที่เชื่อมต่อของคุณไม่ได้ ลองอีกครั้ง เพราะเมื่อบัญชีถูกลบแล้วจะไม่มีอะไรสิ้นสุดการลงชื่อเข้าใช้ของบริการเหล่านั้นได้"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bağlı hizmetleriniz okunamadı. Yeniden deneyin, çünkü hesabınız silindikten sonra oturumlarını hiçbir şey sonlandıramaz."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Не вдалося прочитати під’єднані сервіси. Спробуйте ще раз, бо після видалення облікового запису ніщо не зможе завершити входи до них."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Không thể đọc các dịch vụ đã kết nối của bạn. Hãy thử lại, vì không gì có thể kết thúc các lượt đăng nhập đó khi tài khoản đã bị xóa."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "无法读取已连接的服务。请重试，因为账户删除后，将无法再结束这些服务的登录。"
+          }
+        },
+        "zh-HK" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "無法讀取已連接的服務。請再試一次，因為帳戶刪除後，將無法再結束這些服務的登入。"
+          }
+        }
+      }
+    },
+    "delete_account_connections_checking" : {
+      "comment" : "The delete-account dialog: shown while the dialog reads the person's sign-ins at other companies. The delete button waits.",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "جارٍ التحقق من خدماتك المتصلة…"
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kontrolujeme vaše připojené služby…"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deine verbundenen Dienste werden geprüft…"
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Έλεγχος των συνδεδεμένων υπηρεσιών σας…"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Checking your connected services…"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Comprobando sus servicios conectados…"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Verificando sus servicios conectados…"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Verificando tus servicios conectados…"
+          }
+        },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "در حال بررسی سرویس‌های متصل شما…"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vérification de vos services connectés…"
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "בודקים את השירותים המחוברים שלך…"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "आपकी कनेक्टेड सेवाएँ जाँची जा रही हैं…"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Memeriksa layanan terhubung Anda…"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Verifica dei servizi collegati in corso…"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "連携中のサービスを確認しています…"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "연결된 서비스를 확인하는 중…"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Je gekoppelde diensten worden gecontroleerd…"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sprawdzanie połączonych usług…"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A verificar os seus serviços ligados…"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Verificando seus serviços conectados…"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A verificar os seus serviços ligados…"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Проверяем подключённые сервисы…"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kontrollerar dina anslutna tjänster…"
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "กำลังตรวจสอบบริการที่เชื่อมต่อของคุณ…"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bağlı hizmetleriniz kontrol ediliyor…"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Перевіряємо під’єднані сервіси…"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Đang kiểm tra các dịch vụ đã kết nối của bạn…"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "正在检查已连接的服务…"
+          }
+        },
+        "zh-HK" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "正在檢查已連接的服務…"
+          }
+        }
+      }
+    },
+    "delete_account_connections_not_ended" : {
+      "comment" : "The delete-account dialog: the line over the sign-ins that a company did not end, one a line below it. The account still exists: Delete my account tries them again, Delete anyway goes on without them.",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "حسابك لم يُحذف بعد، لأن عمليات تسجيل الدخول هذه لم تنتهِ. حاول مرة أخرى، أو احذف حسابك على أي حال وستنتهي بعد فترة من عدم الاستخدام:"
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Účet zatím není smazaný, protože tato přihlášení se nepodařilo ukončit. Zkuste to znovu, nebo účet přesto smažte a přihlášení skončí, až se nějakou dobu nepoužijí:"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dein Konto ist noch nicht gelöscht, weil diese Anmeldungen nicht beendet werden konnten. Versuch es noch einmal oder lösche das Konto trotzdem. Dann enden sie, wenn sie eine Zeit lang nicht benutzt werden:"
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ο λογαριασμός σας δεν έχει διαγραφεί ακόμη, επειδή αυτές οι συνδέσεις δεν τερματίστηκαν. Δοκιμάστε ξανά ή διαγράψτε τον ούτως ή άλλως και θα λήξουν αφού μείνουν αχρησιμοποίητες:"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your account isn’t deleted yet, because these sign-ins couldn’t be ended. Try again, or delete it anyway and they end after a time unused:"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Su cuenta aún no se ha eliminado porque no se pudieron terminar estos inicios de sesión. Inténtelo de nuevo o elimínela de todos modos y terminarán tras un tiempo sin uso:"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Su cuenta aún no se eliminó porque no se pudieron terminar estos inicios de sesión. Inténtelo de nuevo o elimínela de todos modos y terminarán tras un tiempo sin uso:"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu cuenta aún no se eliminó porque no se pudieron terminar estos inicios de sesión. Inténtalo de nuevo o elimínala de todos modos y terminarán tras un tiempo sin uso:"
+          }
+        },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "حساب شما هنوز حذف نشده است، چون این ورودها پایان نیافتند. دوباره تلاش کنید، یا با این حال حساب را حذف کنید تا پس از مدتی استفاده‌نشدن پایان یابند:"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Votre compte n’est pas encore supprimé, car ces connexions n’ont pas pu être arrêtées. Réessayez, ou supprimez-le quand même : elles prendront fin après un temps sans utilisation :"
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "החשבון עדיין לא נמחק, כי לא ניתן היה לסיים את הכניסות האלה. אפשר לנסות שוב, או למחוק אותו בכל זאת והן יסתיימו אחרי זמן ללא שימוש:"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "आपका अकाउंट अभी डिलीट नहीं हुआ है, क्योंकि ये साइन-इन खत्म नहीं हो सके। फिर से कोशिश करें, या फिर भी अकाउंट डिलीट करें और कुछ समय इस्तेमाल न होने पर ये खत्म हो जाएँगे:"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Akun Anda belum dihapus karena akses masuk ini tidak dapat diakhiri. Coba lagi, atau tetap hapus akun dan akses ini berakhir setelah beberapa waktu tidak dipakai:"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "L’account non è ancora stato eliminato perché non è stato possibile terminare questi accessi. Riprova, oppure eliminalo comunque e termineranno dopo un periodo di inutilizzo:"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "次のサインインを終了できなかったため、アカウントはまだ削除されていません。もう一度試すか、このまま削除してください。このまま削除した場合、しばらく使われないと終了します:"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "다음 로그인을 종료하지 못해 계정이 아직 삭제되지 않았습니다. 다시 시도하거나 그래도 삭제하세요. 그러면 한동안 사용하지 않을 때 종료됩니다:"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Je account is nog niet verwijderd, omdat deze aanmeldingen niet konden worden beëindigd. Probeer het opnieuw of verwijder het toch. Dan eindigen ze als ze een tijd niet worden gebruikt:"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Konto nie zostało jeszcze usunięte, bo nie udało się zakończyć tych logowań. Spróbuj ponownie albo usuń je mimo to, a logowania wygasną po pewnym czasie bez użycia:"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A sua conta ainda não foi eliminada, porque não foi possível terminar estes inícios de sessão. Tente novamente ou elimine-a mesmo assim e terminam após algum tempo sem utilização:"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sua conta ainda não foi excluída, porque não foi possível encerrar estes logins. Tente novamente ou exclua-a mesmo assim e eles terminam após algum tempo sem uso:"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A sua conta ainda não foi eliminada, porque não foi possível terminar estes inícios de sessão. Tente novamente ou elimine-a mesmo assim e terminam após algum tempo sem utilização:"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Аккаунт ещё не удалён, потому что не удалось завершить эти входы. Попробуйте ещё раз или всё равно удалите аккаунт, и они завершатся, если какое-то время не использовать их:"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ditt konto är inte raderat än, eftersom dessa inloggningar inte kunde avslutas. Försök igen, eller radera det ändå så upphör de efter en tid utan användning:"
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "บัญชีของคุณยังไม่ถูกลบ เพราะสิ้นสุดการลงชื่อเข้าใช้เหล่านี้ไม่ได้ ลองอีกครั้ง หรือลบต่อไปแล้วการลงชื่อเข้าใช้จะหมดอายุเมื่อไม่ได้ใช้สักระยะ:"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Şu oturumlar sonlandırılamadığı için hesabınız henüz silinmedi. Yeniden deneyin ya da yine de silin; bir süre kullanılmayınca sona ererler:"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Обліковий запис ще не видалено, бо не вдалося завершити ці входи. Спробуйте ще раз або все одно видаліть його, і вони завершаться, якщо певний час ними не користуватися:"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tài khoản của bạn chưa bị xóa vì không thể kết thúc các lượt đăng nhập này. Hãy thử lại, hoặc vẫn xóa tài khoản và chúng sẽ kết thúc sau một thời gian không dùng:"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你的账户尚未删除，因为以下登录未能结束。请重试，或仍然删除账户，它们会在一段时间不使用后失效："
+          }
+        },
+        "zh-HK" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你的帳戶尚未刪除，因為以下登入未能結束。請再試一次，或仍然刪除帳戶，它們會在一段時間不使用後失效："
+          }
+        }
+      }
+    },
+    "delete_account_connections_page" : {
+      "comment" : "The delete-account dialog: the link under a sign-in whose company ends no single one. It opens that company's page, where the person removes URnetwork.",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "أزِل وصول URnetwork على صفحة %@"
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Odebrat přístup URnetwork na stránce %@"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zugriff von URnetwork auf der Seite von %@ entfernen"
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Καταργήστε την πρόσβαση του URnetwork στη σελίδα του %@"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Remove URnetwork’s access on %@’s page"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Quitar el acceso de URnetwork en la página de %@"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Quitar el acceso de URnetwork en la página de %@"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Quitar el acceso de URnetwork en la página de %@"
+          }
+        },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "دسترسی URnetwork را در صفحهٔ %@ حذف کنید"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Retirer l’accès d’URnetwork sur la page de %@"
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "הסרת הגישה של URnetwork בדף של %@"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ के पेज पर URnetwork का एक्सेस हटाएँ"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hapus akses URnetwork di halaman %@"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rimuovi l’accesso di URnetwork nella pagina di %@"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ のページで URnetwork のアクセス権を削除"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ 페이지에서 URnetwork 액세스 삭제"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Toegang van URnetwork verwijderen op de pagina van %@"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Usuń dostęp URnetwork na stronie %@"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Remover o acesso da URnetwork na página de %@"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Remover o acesso da URnetwork na página de %@"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Remover o acesso da URnetwork na página de %@"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Удалить доступ URnetwork на странице %@"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ta bort URnetworks åtkomst på sidan för %@"
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "นำสิทธิ์เข้าถึงของ URnetwork ออกที่หน้าของ %@"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "URnetwork erişimini %@ sayfasında kaldırın"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Вилучити доступ URnetwork на сторінці %@"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gỡ quyền truy cập của URnetwork trên trang của %@"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在 %@ 的页面上移除 URnetwork 的访问权限"
+          }
+        },
+        "zh-HK" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在 %@ 的頁面移除 URnetwork 的存取權"
+          }
+        }
+      }
+    },
+    "delete_account_connections_row" : {
+      "comment" : "The delete-account dialog: one sign-in that deleting the account ends: its name, then the account it signs in to.",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ (%2$@)"
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ (%2$@)"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ (%2$@)"
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ (%2$@)"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ (%2$@)"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ (%2$@)"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ (%2$@)"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ (%2$@)"
+          }
+        },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ (%2$@)"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ (%2$@)"
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ (%2$@)"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ (%2$@)"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ (%2$@)"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ (%2$@)"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@（%2$@）"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ (%2$@)"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ (%2$@)"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ (%2$@)"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ (%2$@)"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ (%2$@)"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ (%2$@)"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ (%2$@)"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ (%2$@)"
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ (%2$@)"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ (%2$@)"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ (%2$@)"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ (%2$@)"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@（%2$@）"
+          }
+        },
+        "zh-HK" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@（%2$@）"
           }
         }
       }
@@ -850022,6 +851644,543 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "加入到訊息"
+          }
+        }
+      }
+    },
+    "support_automatic" : {
+      "comment" : "The Support tab's settings for the person's AI agents. A switch: whether the app sends the support team a report of its own failures, and of its agents', without asking each time.",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "إرسال تقارير الأعطال تلقائيًا"
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Odesílat hlášení o selhání automaticky"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fehlerberichte automatisch senden"
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Αυτόματη αποστολή αναφορών σφαλμάτων"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Send failure reports automatically"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Enviar informes de fallos automáticamente"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Enviar informes de fallas automáticamente"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Enviar informes de fallas automáticamente"
+          }
+        },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ارسال خودکار گزارش‌های خرابی"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Envoyer automatiquement les rapports d’échec"
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "שליחת דוחות תקלה באופן אוטומטי"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "विफलता रिपोर्ट अपने-आप भेजें"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kirim laporan kegagalan secara otomatis"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Invia automaticamente le segnalazioni di errore"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "障害レポートを自動的に送信"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "오류 보고서 자동 전송"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Foutrapporten automatisch versturen"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Automatycznie wysyłaj raporty o awariach"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Enviar relatórios de falhas automaticamente"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Enviar relatórios de falhas automaticamente"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Enviar relatórios de falhas automaticamente"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Отправлять отчёты о сбоях автоматически"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Skicka felrapporter automatiskt"
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ส่งรายงานข้อผิดพลาดโดยอัตโนมัติ"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hata raporlarını otomatik gönder"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Надсилати звіти про збої автоматично"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tự động gửi báo cáo lỗi"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "自动发送故障报告"
+          }
+        },
+        "zh-HK" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "自動傳送故障報告"
+          }
+        }
+      }
+    },
+    "support_automatic_detail" : {
+      "comment" : "The Support tab's settings for the person's AI agents. Under the switch the support_automatic key names: what an automatic report holds and how long the switch stays on, a number of days.",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "عند تعطل التطبيق أو أحد الوكلاء، يتلقى فريق الدعم رمز العطل وعدد مرات حدوثه وإصدار التطبيق، دون نص أو أسماء أو ملفات. يتوقف بعد %lld يومًا."
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Když selže aplikace nebo agent, podpora dostane kód selhání, jeho četnost a verzi aplikace, bez textu, jmen a souborů. Vypne se po %lld dnech."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wenn die App oder ein Agent versagt, erhält der Support den Fehlercode, wie oft er auftrat und die App-Version, ohne Text, Namen oder Dateien. Endet nach %lld Tagen."
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Όταν αποτυγχάνει η εφαρμογή ή ένας πράκτορας, η υποστήριξη λαμβάνει τον κωδικό της αποτυχίας, πόσες φορές συνέβη και την έκδοση της εφαρμογής, χωρίς κείμενο, ονόματα ή αρχεία. Σταματά μετά από %lld ημέρες."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "When the app or an agent fails, support gets the failure's code, how often it happened, and the app's version, with no text, names, or files. Stops after %lld days."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cuando falla la app o un agente, soporte recibe el código del fallo, cuántas veces ocurrió y la versión de la app, sin texto, nombres ni archivos. Termina a los %lld días."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cuando falla la app o un agente, soporte recibe el código de la falla, cuántas veces ocurrió y la versión de la app, sin texto, nombres ni archivos. Termina a los %lld días."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cuando falla la app o un agente, soporte recibe el código de la falla, cuántas veces ocurrió y la versión de la app, sin texto, nombres ni archivos. Termina a los %lld días."
+          }
+        },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "وقتی برنامه یا یک عامل از کار می‌افتد، پشتیبانی کد خرابی، تعداد دفعات آن و نسخهٔ برنامه را دریافت می‌کند، بدون متن، نام یا فایل. پس از %lld روز متوقف می‌شود."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Quand l’app ou un agent échoue, l’assistance reçoit le code de l’échec, sa fréquence et la version de l’app, sans texte, nom ni fichier. S’arrête après %lld jours."
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "כשהאפליקציה או סוכן נכשלים, התמיכה מקבלת את קוד התקלה, כמה פעמים קרתה ואת גרסת האפליקציה, ללא טקסט, שמות או קבצים. נפסק אחרי %lld ימים."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "जब ऐप या कोई एजेंट विफल होता है, तो सहायता टीम को विफलता का कोड, वह कितनी बार हुई और ऐप का संस्करण मिलता है, बिना टेक्स्ट, नाम या फ़ाइल के। %lld दिन बाद बंद हो जाता है।"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Saat aplikasi atau agen gagal, dukungan menerima kode kegagalan, seberapa sering terjadi, dan versi aplikasi, tanpa teks, nama, atau file. Berhenti setelah %lld hari."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Quando l’app o un agente non funziona, l’assistenza riceve il codice dell’errore, quante volte si è verificato e la versione dell’app, senza testo, nomi o file. Termina dopo %lld giorni."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "アプリまたはエージェントに障害が起きると、障害コード、発生回数、アプリのバージョンがサポートに送られます。テキスト、名前、ファイルは含まれません。%lld日後に停止します。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "앱이나 에이전트에 오류가 발생하면 오류 코드, 발생 횟수, 앱 버전이 지원팀에 전송됩니다. 텍스트, 이름, 파일은 포함되지 않습니다. %lld일 후 중지됩니다."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Als de app of een agent faalt, krijgt support de foutcode, hoe vaak het gebeurde en de appversie, zonder tekst, namen of bestanden. Stopt na %lld dagen."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gdy aplikacja lub agent zawiedzie, pomoc techniczna otrzymuje kod awarii, liczbę wystąpień i wersję aplikacji, bez tekstu, nazw i plików. Wyłącza się po %lld dniach."
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Quando a app ou um agente falha, o suporte recebe o código da falha, quantas vezes ocorreu e a versão da app, sem texto, nomes ou ficheiros. Termina após %lld dias."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Quando o app ou um agente falha, o suporte recebe o código da falha, quantas vezes ocorreu e a versão do app, sem texto, nomes ou arquivos. Termina após %lld dias."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Quando a app ou um agente falha, o suporte recebe o código da falha, quantas vezes ocorreu e a versão da app, sem texto, nomes ou ficheiros. Termina após %lld dias."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Когда в приложении или у агента происходит сбой, поддержка получает код сбоя, число повторений и версию приложения, без текста, имён и файлов. Срок действия в днях: %lld."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "När appen eller en agent misslyckas får supporten felkoden, hur ofta det hände och appens version, utan text, namn eller filer. Upphör efter %lld dagar."
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "เมื่อแอปหรือเอเจนต์ทำงานล้มเหลว ฝ่ายสนับสนุนจะได้รับรหัสข้อผิดพลาด จำนวนครั้งที่เกิด และเวอร์ชันของแอป โดยไม่มีข้อความ ชื่อ หรือไฟล์ หยุดหลังจาก %lld วัน"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Uygulama veya bir ajan başarısız olduğunda destek ekibi hata kodunu, kaç kez olduğunu ve uygulama sürümünü alır; metin, ad veya dosya içermez. %lld gün sonra durur."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Коли в застосунку або в агента стається збій, підтримка отримує код збою, кількість повторень і версію застосунку, без тексту, імен і файлів. Строк дії в днях: %lld."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Khi ứng dụng hoặc tác nhân gặp lỗi, bộ phận hỗ trợ nhận mã lỗi, số lần xảy ra và phiên bản ứng dụng, không có văn bản, tên hay tệp. Dừng sau %lld ngày."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "当应用或代理出现故障时，支持团队会收到故障代码、发生次数和应用版本，不含文字、名称或文件。%lld 天后停止。"
+          }
+        },
+        "zh-HK" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "當應用程式或代理發生故障時，支援團隊會收到故障代碼、發生次數和應用程式版本，不含文字、名稱或檔案。%lld 天後停止。"
+          }
+        }
+      }
+    },
+    "support_automatic_until" : {
+      "comment" : "The Support tab's settings for the person's AI agents. Under the switch the support_automatic key names, while it is on: the day it turns itself off.",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "مفعّل حتى %@"
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zapnuto do %@"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aktiv bis %@"
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ενεργό έως %@"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "On until %@"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Activado hasta el %@"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Activado hasta el %@"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Activado hasta el %@"
+          }
+        },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "روشن تا %@"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Activé jusqu’au %@"
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "פעיל עד %@"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ तक चालू"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aktif hingga %@"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Attivo fino al %@"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@までオン"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@까지 켜짐"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aan tot %@"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Włączone do %@"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ativado até %@"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ativado até %@"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ativado até %@"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Включено до %@"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "På till %@"
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "เปิดจนถึง %@"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ tarihine kadar açık"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Увімкнено до %@"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bật đến %@"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "开启至 %@"
+          }
+        },
+        "zh-HK" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "開啟至 %@"
           }
         }
       }

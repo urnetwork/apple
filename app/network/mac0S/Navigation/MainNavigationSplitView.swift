@@ -147,6 +147,8 @@ struct MainNavigationSplitView: View {
                 .migrationBar()
                 .deviceLimitBar(over: selectedTab)
                 .updateRequiredBar(over: selectedTab)
+                .deviceClockBar()
+                .readsDeviceClock()
         }
         // the screens' objects handed to the sheet (signedInSheet), the Pro
         // celebration's included, which this list had left out

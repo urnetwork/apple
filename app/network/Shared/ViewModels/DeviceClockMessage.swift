@@ -27,7 +27,9 @@ import AppKit
  *     false for it), so the connection region picker never opens: no region
  *     helps a wrong clock;
  *   - while connected: WindowStatus.DeviceClockWrong shows the same message
- *     as a quieter banner in the connect drawer.
+ *     as a quieter banner in the connect drawer;
+ *   - while a sidecar is open and has measured it, one line above every tab
+ *     says it (DeviceClockBar), and Connect says nothing more.
  *
  * How far off is WindowStatus.DeviceClockSkewMillis, to the minute, positive
  * when the device is ahead.
@@ -81,6 +83,13 @@ struct DeviceClockMessageState: Equatable {
     private(set) var deviceClockWrong = false
     private(set) var skewMillis: Int64 = 0
     private var connected = false
+    // what the open sidecar measured, nil for a right clock and without one
+    private(set) var sidecarSkewMillis: Int64?
+
+    /// What the open sidecar measured, nil for a right clock or none.
+    mutating func noteSidecar(skewMillis: Int64?) {
+        sidecarSkewMillis = skewMillis
+    }
 
     /// A window report, with the diagnosis the report before it had.
     mutating func noteWindow(previousStallReason: String, report: WindowReport) {
@@ -106,6 +115,10 @@ struct DeviceClockMessageState: Equatable {
 
     /// How the message shows now; nil when it does not.
     var style: DeviceClockMessageStyle? {
+        guard sidecarSkewMillis == nil else {
+            // the line above every tab says it
+            return nil
+        }
         if prominent {
             return .prominent
         }
@@ -136,6 +149,11 @@ final class DeviceClockMessage: ObservableObject {
     /// The connection, as it is now.
     func noteConnection(connected: Bool) {
         update { $0.noteConnection(connected: connected) }
+    }
+
+    /// What the open sidecar measured, nil for a right clock or none.
+    func noteSidecar(skewMillis: Int64?) {
+        update { $0.noteSidecar(skewMillis: skewMillis) }
     }
 
     /// The user closed the prominent message.

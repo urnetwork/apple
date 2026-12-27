@@ -115,6 +115,7 @@ struct MainTabView: View {
                     .migrationBar()
                     .deviceLimitBar(over: tab.id)
                     .updateRequiredBar(over: tab.id)
+                    .deviceClockBar()
                     .background(themeManager.currentTheme.backgroundColor)
                     .tabItem {
                         VStack {
@@ -132,6 +133,7 @@ struct MainTabView: View {
         }
         .opacity(opacity)
         .movesTabIcons(movingTabIcons, tabs: sidecarShell.screen.tabs, isShown: presentationActive)
+        .readsDeviceClock()
         // a widget tap lands on the connect tab. The dashboard widget does
         // exactly what the Connect tab item does; the providers and contracts
         // widgets select the tab and the connect view takes their sheet from

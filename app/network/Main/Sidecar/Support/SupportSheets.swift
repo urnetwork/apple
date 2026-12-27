@@ -95,6 +95,7 @@ struct SupportAgentsSheet: View {
                     )
                 }
             }
+            SupportAutomaticSection()
         } foot: {
             KitButton(action: KitAction(label: String(localized: "Close"), run: onClose), isFullWidth: true)
         }

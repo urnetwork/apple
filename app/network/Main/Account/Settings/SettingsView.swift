@@ -27,6 +27,9 @@ struct SettingsView: View {
     // whether the payout key on this device isn't saved: read off the main
     // actor before the deletion's confirmation opens (confirmDeleteAccount)
     @State private var deleteAccountKeyNeedsBackup = false
+    // the sign-ins at other companies that go with the account
+    @StateObject private var signInsLeft = DeleteAccountSignInsModel()
+    @State private var isEndingSignIns = false
     // the confirmation's Cancel subscription opens the page the sdk gives
     @Environment(\.openURL) private var openURL
 
@@ -67,7 +70,8 @@ struct SettingsView: View {
                 accountPreferencesViewModel: accountPreferencesViewModel,
                 copyToPasteboard: copyToPasteboard,
                 presentDeleteAccountConfirmation: confirmDeleteAccount,
-                isCheckingDeleteAccountSubscriptions: viewModel.isCheckingDeleteAccountSubscriptions,
+                isCheckingDeleteAccountSubscriptions: viewModel.isCheckingDeleteAccountSubscriptions
+                    || signInsLeft.shown.isReading || isEndingSignIns,
                 navigate: navigate,
                 openUpgradeSheet: openUpgradeSheet,
                 provideEnabled: deviceManager.provideEnabled,
@@ -157,16 +161,22 @@ struct SettingsView: View {
                         Text(verbatim: sidecarText("takeout_before_delete"))
                     }
                 }
-                Button("Delete account", role: .destructive) {
-                    
-                    let signIn = deviceManager.deletingSignIn
-                    Task {
-                        let result = await viewModel.deleteAccount()
-                        self.handleResult(result, signIn)
+                // where the person removes a sign-in's access themselves
+                ForEach(signInsLeft.shown.pages) { signIn in
+                    Button {
+                        signIn.page.map { openURL($0) }
+                    } label: {
+                        Text(verbatim: sidecarText("delete_account_connections_page", sidecarName(signIn.name)))
                     }
-                    
                 }
-                .accessibilityIdentifier("acceptance.account.delete.confirm")
+                Button("Delete account", role: .destructive) { deleteAccount() }
+                    .disabled(!signInsLeft.shown.canDelete)
+                    .accessibilityIdentifier("acceptance.account.delete.confirm")
+                if signInsLeft.shown.canDeleteAnyway {
+                    Button(role: .destructive) { deleteAccount(anyway: true) } label: {
+                        Text(verbatim: sidecarText("delete_account_connections_anyway"))
+                    }
+                }
             } message: {
                 if !deleteAccountMessage.isEmpty {
                     Text(deleteAccountMessage)
@@ -234,7 +244,8 @@ struct SettingsView: View {
                 accountPreferencesViewModel: accountPreferencesViewModel,
                 copyToPasteboard: copyToPasteboard,
                 presentDeleteAccountConfirmation: confirmDeleteAccount,
-                isCheckingDeleteAccountSubscriptions: viewModel.isCheckingDeleteAccountSubscriptions,
+                isCheckingDeleteAccountSubscriptions: viewModel.isCheckingDeleteAccountSubscriptions
+                    || signInsLeft.shown.isReading || isEndingSignIns,
                 navigate: navigate,
                 openUpgradeSheet: openUpgradeSheet,
                 provideEnabled: deviceManager.provideEnabled,
@@ -323,16 +334,22 @@ struct SettingsView: View {
                         Text(verbatim: sidecarText("takeout_before_delete"))
                     }
                 }
-                Button("Delete account", role: .destructive) {
-                    
-                    let signIn = deviceManager.deletingSignIn
-                    Task {
-                        let result = await viewModel.deleteAccount()
-                        self.handleResult(result, signIn)
+                // where the person removes a sign-in's access themselves
+                ForEach(signInsLeft.shown.pages) { signIn in
+                    Button {
+                        signIn.page.map { openURL($0) }
+                    } label: {
+                        Text(verbatim: sidecarText("delete_account_connections_page", sidecarName(signIn.name)))
                     }
-                    
                 }
-                .accessibilityIdentifier("acceptance.account.delete.confirm")
+                Button("Delete account", role: .destructive) { deleteAccount() }
+                    .disabled(!signInsLeft.shown.canDelete)
+                    .accessibilityIdentifier("acceptance.account.delete.confirm")
+                if signInsLeft.shown.canDeleteAnyway {
+                    Button(role: .destructive) { deleteAccount(anyway: true) } label: {
+                        Text(verbatim: sidecarText("delete_account_connections_anyway"))
+                    }
+                }
             } message: {
                 if !deleteAccountMessage.isEmpty {
                     Text(deleteAccountMessage)
@@ -424,7 +441,9 @@ struct SettingsView: View {
             deleteAccountKeyNeedsBackup = keyNeedsBackup
             Task {
                 // false: a later Delete account replaced this check
-                if await viewModel.checkSubscriptionsBeforeDeletion() {
+                async let isLatest = viewModel.checkSubscriptionsBeforeDeletion()
+                await signInsLeft.read(sidecarHost.openedSource)
+                if await isLatest {
                     viewModel.isPresentedDeleteAccountConfirmation = true
                 }
             }
@@ -433,14 +452,33 @@ struct SettingsView: View {
 
     /// The confirmation's message: what is lost for good, the warning about
     /// store subscriptions (both the sdk's), then the Teams that still need the
-    /// person, then the Bittensor key's, while it isn't backed up.
+    /// person, the sign-ins that go too, then the Bittensor key's, while it
+    /// isn't backed up.
     private var deleteAccountMessage: String {
         var lines = viewModel.deleteAccountWarning.storageLines + viewModel.deleteAccountWarning.lines
         lines += viewModel.deleteAccountWarning.teamLines
+        lines += signInsLeft.shown.lines
         if deleteAccountKeyNeedsBackup {
             lines.append(String(localized: "Your Bittensor key isn't backed up. Deleting your account also deletes it from this device, and URnetwork can't get it back."))
         }
         return lines.joined(separator: "\n\n")
+    }
+
+    /// The person confirmed it: the sign-ins at other companies end first,
+    /// since nothing can end them once the account is gone. Where one still
+    /// stands the question is asked again, which names it.
+    private func deleteAccount(anyway: Bool = false) {
+        let signIn = deviceManager.deletingSignIn
+        isEndingSignIns = true
+        Task {
+            let mayDelete = await signInsLeft.end(anyway: anyway)
+            isEndingSignIns = false
+            guard mayDelete else {
+                viewModel.isPresentedDeleteAccountConfirmation = true
+                return
+            }
+            handleResult(await viewModel.deleteAccount(), signIn)
+        }
     }
 
     private func openTeam(_ team: DeleteAccountTeam) {

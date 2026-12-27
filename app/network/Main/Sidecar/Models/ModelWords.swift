@@ -161,7 +161,7 @@ enum ModelWords {
             member.isLabelSigned ? nil : sidecarText("models_unsigned"),
             strength,
             strength == nil ? nil
-                : member.isHarnessMeasured ? day(member.harnessMeasuredOn) : sidecarText("models_default"),
+                : member.isHarnessMeasured ? day(member.harnessMeasuredOn) : sidecarText("bot_harness_unmeasured"),
             member.disclosure,
         ])
     }

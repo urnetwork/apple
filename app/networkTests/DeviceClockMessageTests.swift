@@ -56,6 +56,27 @@ struct DeviceClockMessageStateTests {
         #expect(state.style == nil)
     }
 
+    /// What the open sidecar measured stands above every tab, and Connect
+    /// doesn't say it again.
+    @Test func theLineAboveTheTabsTakesConnectsPlace() {
+        var state = DeviceClockMessageState()
+        state.noteWindow(previousStallReason: "", report: aheadThreeHours)
+        state.noteConnection(connected: true)
+        state.noteSidecar(skewMillis: -60_000)
+        #expect(state.style == nil)
+        #expect(state.sidecarSkewMillis == -60_000)
+        state.noteSidecar(skewMillis: nil)
+        #expect(state.style == .prominent)
+    }
+
+    @Test func aClockIsWrongOnlyOnAnAnswerThatSaysSo() {
+        #expect(DeviceClockAnswer.skewMillis(#"{"v": 1, "wrong": false}"#) == nil)
+        #expect(DeviceClockAnswer.skewMillis(#"{"v": 1, "wrong": true, "device_ahead_ms": -7200000}"#) == -7_200_000)
+        #expect(DeviceClockAnswer.skewMillis(#"{"v": 1, "wrong": true}"#) == nil)
+        #expect(DeviceClockAnswer.skewMillis(#"{"v": 2, "wrong": true, "device_ahead_ms": 7200000}"#) == nil)
+        #expect(DeviceClockAnswer.skewMillis("") == nil)
+    }
+
     @Test func connectedWithTheClockWrongShowsTheBanner() {
         var state = DeviceClockMessageState()
         let connectedWrong = WindowReport(stallReason: "", deviceClockWrong: true, deviceClockSkewMillis: -42 * 60 * 1000)

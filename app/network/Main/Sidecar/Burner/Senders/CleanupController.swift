@@ -83,10 +83,12 @@ struct CleanupScreen: SidecarScreenValue {
 }
 
 final class CleanupController: SidecarScreenController {
+    private let sidecar: SdkSidecar
     private let cleanup: SdkSidecarMailCleanupViewController
 
     init?(_ source: SidecarSource, place: CleanupPlace) {
         guard let cleanup = source.sidecar.openMailCleanupViewController(source.api) else { return nil }
+        sidecar = source.sidecar
         self.cleanup = cleanup
         switch place {
         case .senders(let isSpam):
@@ -103,7 +105,11 @@ final class CleanupController: SidecarScreenController {
         return { sub?.close() }
     }
 
-    func start() { cleanup.start() }
+    /// On the holder's queue: no card is one of a person in the contacts.
+    func start() {
+        CleanupContacts.handOver(to: sidecar)
+        cleanup.start()
+    }
     func stop() { cleanup.stop() }
     func close() { cleanup.close() }
 

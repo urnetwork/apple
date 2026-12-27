@@ -41,6 +41,8 @@ private struct MailToolsPage: View {
     let onApprovals: () -> Void
 
     @State private var query = ""
+    /// the person hasn't said whether the app may read their contacts
+    @State private var offersContacts = CleanupContacts.canAsk
 
     private var shown: KitShown { screen?.shown ?? .loading }
 
@@ -126,6 +128,19 @@ private struct MailToolsPage: View {
         KitSection {
             KitGroup {
                 cleanup(screen)
+                if offersContacts {
+                    KitRow(
+                        title: sidecarText("burner_cleanup_contacts"),
+                        supporting: sidecarText("burner_cleanup_contacts_here"),
+                        isWhole: true,
+                        action: {
+                            Task {
+                                await controller?.askContacts()
+                                offersContacts = CleanupContacts.canAsk
+                            }
+                        }
+                    )
+                }
                 KitRow(
                     title: sidecarText("burner_cleanup_history"),
                     end: .go(),

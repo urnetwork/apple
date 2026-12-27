@@ -407833,6 +407833,17 @@
         }
       }
     },
+    "compute_pay_not_kept" : {
+      "comment" : "The compute plan sheets (T63 to T67 in DESIGN-UI.md) and the page where a Team and its seats are bought (A4): why nothing was charged. The app writes a purchase down on the device before the payment page or the store opens, so that nothing is ever paid twice. The device couldn’t: its storage is full. A line above says that nothing was charged.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This device couldn’t save your purchase, so no payment page opened. Free up some storage and try again."
+          }
+        }
+      }
+    },
     "compute_pay_offer_changed" : {
       "comment" : "The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: why nothing was charged: the price or the plan is not the one that was shown. The new one is shown now.",
       "localizations" : {
@@ -553844,6 +553855,50 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "We need something more by %@."
+          }
+        }
+      }
+    },
+    "name_case_take" : {
+      "comment" : "A case about a network name (DESIGN-UI.md, N5): someone claims the name that another network has, and a person at URnetwork decides. The button for a claimant who had no network when the name was given to them.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Use %@ for my network"
+          }
+        }
+      }
+    },
+    "name_case_take_by" : {
+      "comment" : "A case about a network name (DESIGN-UI.md, N5): someone claims the name that another network has, and a person at URnetwork decides. Where nobody is signed in who could take it.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ waits for you until %2$@. Sign in to the network that should have it, then open this link again."
+          }
+        }
+      }
+    },
+    "name_case_take_line" : {
+      "comment" : "A case about a network name (DESIGN-UI.md, N5): someone claims the name that another network has, and a person at URnetwork decides. Under the question.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your network’s present name goes."
+          }
+        }
+      }
+    },
+    "name_case_take_title" : {
+      "comment" : "A case about a network name (DESIGN-UI.md, N5): someone claims the name that another network has, and a person at URnetwork decides. The question.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Use %@ for this network?"
           }
         }
       }
@@ -780205,21 +780260,9 @@
       "comment" : "What comes into the network's storage, a line each, on Bring this device's files in and Bring files back.",
       "localizations" : {
         "en" : {
-          "variations" : {
-            "plural" : {
-            "one" : {
-              "stringUnit" : {
-                "state" : "translated",
-                "value" : "%lld mail address"
-              }
-            },
-            "other" : {
-              "stringUnit" : {
-                "state" : "translated",
-                "value" : "%lld mail addresses"
-              }
-            }
-            }
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mail addresses"
           }
         }
       }
@@ -780228,21 +780271,9 @@
       "comment" : "What comes into the network's storage, a line each, on Bring this device's files in and Bring files back.",
       "localizations" : {
         "en" : {
-          "variations" : {
-            "plural" : {
-            "one" : {
-              "stringUnit" : {
-                "state" : "translated",
-                "value" : "%lld agent"
-              }
-            },
-            "other" : {
-              "stringUnit" : {
-                "state" : "translated",
-                "value" : "%lld agents"
-              }
-            }
-            }
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Agents"
           }
         }
       }
@@ -780251,44 +780282,9 @@
       "comment" : "What comes into the network's storage, a line each, on Bring this device's files in and Bring files back.",
       "localizations" : {
         "en" : {
-          "variations" : {
-            "plural" : {
-            "one" : {
-              "stringUnit" : {
-                "state" : "translated",
-                "value" : "%lld message"
-              }
-            },
-            "other" : {
-              "stringUnit" : {
-                "state" : "translated",
-                "value" : "%lld messages"
-              }
-            }
-            }
-          }
-        }
-      }
-    },
-    "storage_brought_programs" : {
-      "comment" : "What comes into the network's storage, a line each, on Bring this device's files in and Bring files back.",
-      "localizations" : {
-        "en" : {
-          "variations" : {
-            "plural" : {
-            "one" : {
-              "stringUnit" : {
-                "state" : "translated",
-                "value" : "%lld program"
-              }
-            },
-            "other" : {
-              "stringUnit" : {
-                "state" : "translated",
-                "value" : "%lld programs"
-              }
-            }
-            }
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mail"
           }
         }
       }
@@ -780333,7 +780329,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Device names and rules"
+            "value" : "Device names"
           }
         }
       }
@@ -835770,6 +835766,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "只有此裝置保存着你的網絡儲存空間，因此它建立了新的儲存空間。舊儲存空間會留在這裡，直至你重新打開或將其刪除。"
+          }
+        }
+      }
+    },
+    "storage_stays_access" : {
+      "comment" : "Why something didn't come into the network's storage. It is whole where it was. Under the line of a rule or tag of the device's own",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "It says who may do what. Add it in your network’s rules if you want it there."
           }
         }
       }

@@ -114,15 +114,15 @@ final class SidecarHost: ObservableObject {
         connection.leftData(networkSpace, answer)
     }
 
-    /// Erases what is left of the networks of `ids`, the question's rows that the
-    /// person at the device left chosen, and of no other. `answer` gets "", or why
-    /// something of them is left.
+    /// Erases what is left of the rows that the person at the device left chosen,
+    /// and of no other. `answer` gets "", or why something of them is left.
     func eraseLeftData(
-        _ networkSpace: SdkNetworkSpace?, ids: [String], _ answer: @escaping @MainActor (_ refusedId: String) -> Void
+        _ networkSpace: SdkNetworkSpace?, _ answered: LeftDataScreen,
+        _ answer: @escaping @MainActor (_ refusedId: String) -> Void
     ) {
-        connection.eraseLeftData(networkSpace, ids: ids) { refusedId in
+        connection.eraseLeftData(networkSpace, ids: answered.chosenIds) { refusedId in
             if refusedId.isEmpty {
-                LeftBehind.forget()
+                LeftBehind.forget(answered)
             }
             answer(refusedId)
         }

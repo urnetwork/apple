@@ -223,7 +223,7 @@ private struct BotRunPills: View {
                 action: ways.agents
             )
         } else {
-            pill(.agents, sidecarText("support_agents"), widest: widest, action: ways.agents)
+            pill(.agents, sidecarText("bot_feed_title"), widest: widest, action: ways.agents)
         }
     }
 

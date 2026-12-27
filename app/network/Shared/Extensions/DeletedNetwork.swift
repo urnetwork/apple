@@ -22,22 +22,39 @@ struct DeletingSignIn {
     }
 }
 
-/// What the app keeps beside the sdk of the sign-ins before, for when all that
-/// they left on this device was erased. A payout key isn't of it: its network
-/// may still be there, and the key is what its earnings go to.
+/// What the app keeps beside the sdk of the sign-ins before, for when what they
+/// left on this device was erased. A payout key isn't of it: its network may
+/// still be there, and the key is what its earnings go to.
 @MainActor
 enum LeftBehind {
-    static func forget() {
-        TakeoutWatch.shared.forget()
+    /// `answered` is the question as the person answered it. A network that was
+    /// left out keeps its folders, and so does a copy that was stopped: it doesn't
+    /// say whose it is.
+    static func forget(_ answered: LeftDataScreen) {
+        if answered.isAllChosen {
+            TakeoutWatch.shared.forget()
+            #if os(iOS)
+            SidecarLookTime().forget()
+            #endif
+        }
         #if os(macOS)
-        PickedFolders.shared.forgetAll()
-        #else
-        SidecarLookTime().forget()
+        forgetFolders(answered, in: .shared)
         #endif
+        // these name what may be gone, and the pages say it again
         BotProgramNotice.withdraw()
         BotLeftOpenNotice.withdraw()
         ModelProviderNotice.withdraw()
     }
+
+    #if os(macOS)
+    static func forgetFolders(_ answered: LeftDataScreen, in folders: PickedFolders) {
+        if answered.isAllChosen {
+            folders.forgetAll()
+        } else {
+            answered.chosenNetworkIds.forEach(folders.forget(networkId:))
+        }
+    }
+    #endif
 }
 
 extension DeviceManager {

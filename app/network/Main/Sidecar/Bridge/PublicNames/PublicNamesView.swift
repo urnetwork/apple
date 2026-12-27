@@ -162,6 +162,7 @@ struct PublicNameAsked {
 /// What the list and a name's own page do alike: the acts of a name, and the sheets
 /// that they open. Each page asks its own question, and has the form that was opened
 /// there: a page that is covered by another shows no sheet.
+@MainActor
 struct PublicNameSheets {
     let screen: PublicNamesScreen
     let controller: PublicNamesController?

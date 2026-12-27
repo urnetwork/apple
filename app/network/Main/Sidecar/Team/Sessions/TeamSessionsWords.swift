@@ -42,17 +42,30 @@ enum TeamSessionsWords {
         ])
     }
 
-    static func whose(_ session: Session) -> String? {
-        KitRules.facts([
-            session.personName.isEmpty ? nil : sidecarAddress(session.personName),
-            session.deviceName.isEmpty ? nil : sidecarName(session.deviceName),
-        ])
+    /// "Claude Code on Ben's laptop", or the one of them that is known.
+    static func place(harnessName: String, deviceName: String) -> String? {
+        if harnessName.isEmpty {
+            return deviceName.isEmpty ? nil : sidecarName(deviceName)
+        }
+        return deviceName.isEmpty
+            ? sidecarName(harnessName)
+            : sidecarText("agent_access_on_device", sidecarName(harnessName), sidecarName(deviceName))
+    }
+
+    /// In a sentence, where whoever it is may have no name.
+    static func person(_ name: String) -> String {
+        name.isEmpty ? sidecarText("agent_access_teammate") : sidecarAddress(name)
+    }
+
+    static func who(_ personName: String, _ deviceName: String) -> String {
+        personName.isEmpty && !deviceName.isEmpty ? sidecarName(deviceName) : person(personName)
     }
 
     // MARK: a row
 
+    /// Whose it is and where stand over the rows.
     static func row(_ session: Session) -> String? {
-        let lines = [whose(session), work(session.workId), state(session)].compactMap { $0 }
+        let lines = [work(session.workId), state(session)].compactMap { $0 }
         return lines.isEmpty ? nil : lines.joined(separator: "\n")
     }
 
@@ -95,7 +108,7 @@ enum TeamSessionsWords {
     /// What it can't do for whoever asks: a part of the promise, whole and never
     /// folded away.
     static func cannot(_ personName: String) -> String {
-        sidecarText("agent_access_cant", TeamWords.person(personName))
+        sidecarText("agent_access_cant", person(personName))
     }
 
     static func limit(_ usd: Int64) -> String {
@@ -133,9 +146,9 @@ enum TeamSessionsWords {
     static func answer(_ answer: TeamSessionsScreen.Answer, personName: String) -> String? {
         switch answer.stateId {
         case SdkSidecarAgentAnswerWaiting:
-            return sidecarText("agent_access_answer_waiting", TeamWords.person(personName))
+            return sidecarText("agent_access_answer_waiting", person(personName))
         case SdkSidecarAgentAnswerNotSent:
-            return sidecarText("agent_access_answer_not_sent", TeamWords.person(personName))
+            return sidecarText("agent_access_answer_not_sent", person(personName))
         case SdkSidecarAgentAnswerNone: return sidecarText("agent_access_answer_none")
         default: return nil
         }
@@ -161,9 +174,23 @@ enum TeamSessionsWords {
                 sidecarText("agent_access_give_up")
             )
             : (
-                sidecarText("agent_access_end_title", TeamProjectsWords.who(end.personName, end.deviceName)),
+                sidecarText("agent_access_end_title", who(end.personName, end.deviceName)),
                 sidecarText("agent_access_end_line"), sidecarText("repo_access_end")
             )
+    }
+
+    /// Why the Team can't be shown it; nil for nothing to say.
+    static func unshown(_ page: TeamSessionsScreen.Page) -> String? {
+        switch page.showReasonId {
+        case SdkSidecarAgentShowHarness: return sidecarText("agent_access_for_team_harness", sidecarName(page.harnessName))
+        case SdkSidecarAgentShowClosed: return sidecarText("agent_access_rules_closed")
+        default: return nil
+        }
+    }
+
+    /// That one waits to go out.
+    static func ready(_ outgoing: TeamSessionsScreen.Outgoing) -> String {
+        sidecarText("agent_access_answer_ready", sidecarName(outgoing.sessionName), person(outgoing.personName))
     }
 
     /// Why an answer can't go out; nil for one that can.
@@ -190,7 +217,7 @@ enum TeamSessionsWords {
     /// that this build doesn't know.
     static func notice(_ notice: TeamSessionsScreen.Notice) -> String? {
         guard notice.isDone else { return error(notice.errorId, answeredOnName: notice.answeredOnName) }
-        let person = TeamWords.person(notice.personName)
+        let person = person(notice.personName)
         switch notice.actId {
         case SdkSidecarTeamAgentActAsk: return sidecarText("repo_access_asked")
         case SdkSidecarTeamAgentActTakeBack: return sidecarText("repo_access_taken_back")

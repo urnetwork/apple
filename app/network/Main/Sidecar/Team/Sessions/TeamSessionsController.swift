@@ -18,9 +18,9 @@ final class TeamSessionsController: SidecarScreenController {
     }
 
     /// For the page of one of the person's own.
-    convenience init?(_ source: SidecarSource, agentId: String) {
+    convenience init?(_ source: SidecarSource, name: String) {
         self.init(source)
-        sessions.openPage(agentId)
+        sessions.openPage(name)
     }
 
     func listen(_ changed: @escaping () -> Void) -> () -> Void {
@@ -112,6 +112,8 @@ private extension TeamSessionsScreen.Session {
         self.init(
             id: agent.key,
             name: agent.name,
+            groupId: agent.groupKey,
+            harnessName: agent.harnessName,
             personName: agent.personName,
             deviceName: agent.deviceName,
             stateId: agent.stateId,
@@ -172,12 +174,13 @@ private extension TeamSessionsScreen.Use {
 private extension TeamSessionsScreen.Page {
     init(_ page: SdkSidecarTeamAgentPage) {
         self.init(
-            id: page.agentId,
+            harnessName: page.harnessName,
             readId: page.readId,
             canManage: page.canManage,
             answeredOnName: page.answeredOnName,
             isShown: page.shown,
             canShow: page.canShow,
+            showReasonId: page.showReasonId,
             isChanging: page.isChanging,
             access: sidecarValues(page.access?.len(), { page.access?.get($0) }) {
                 TeamSessionsScreen.Access(
@@ -190,7 +193,7 @@ private extension TeamSessionsScreen.Page {
     }
 }
 
-private extension TeamSessionsScreen.Outgoing {
+extension TeamSessionsScreen.Outgoing {
     init(_ answer: SdkSidecarTeamAgentWaitingAnswer) {
         self.init(
             id: answer.id_,

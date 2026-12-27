@@ -11,20 +11,15 @@ import SwiftUI
 import URnetworkSdk
 
 struct BotAgentAccess: View {
-    /// the session that is open on this device
-    let agentId: String
+    /// the session's, on whichever of the person's devices it is
+    let name: String
 
     var body: some View {
-        SidecarScreen(isPart: true, open: { TeamSessionsController($0, agentId: agentId) }) { screen, controller in
-            BotAgentAccessParts(screen: Self.screen(screen, of: agentId), controller: controller)
+        SidecarScreen(isPart: true, open: { TeamSessionsController($0, name: name) }) { screen, controller in
+            BotAgentAccessParts(screen: screen, controller: controller)
         }
         // the access of another one has a controller of its own
-        .id(agentId)
-    }
-
-    /// Never the access of a session that was open before.
-    static func screen(_ screen: TeamSessionsScreen?, of agentId: String) -> TeamSessionsScreen? {
-        screen?.page?.id == agentId ? screen : nil
+        .id(name)
     }
 }
 
@@ -75,6 +70,10 @@ private struct BotAgentAccessParts: View {
                     )
                 }
             }
+        } else if let unshown = TeamSessionsWords.unshown(page) {
+            KitSection(title: sidecarText("approval_field_access")) {
+                KitPlainNote(text: unshown)
+            }
         }
         KitSection(title: sidecarText("repo_access_who")) {
             if page.access.isEmpty {
@@ -82,7 +81,7 @@ private struct BotAgentAccessParts: View {
             } else {
                 KitRows(rows: page.access) { access in
                     KitRow(
-                        title: TeamProjectsWords.who(access.personName, access.deviceName),
+                        title: TeamSessionsWords.who(access.personName, access.deviceName),
                         supporting: TeamSessionsWords.facts(access),
                         end: access.isEnding
                             ? .busy
@@ -106,10 +105,10 @@ private struct BotAgentOutgoing: View {
     let answeredOnName: String
     let controller: TeamSessionsController?
 
-    private var person: String { TeamWords.person(outgoing.personName) }
+    private var person: String { TeamSessionsWords.person(outgoing.personName) }
 
     var body: some View {
-        KitSection(title: sidecarText("agent_access_answer_ready", sidecarName(outgoing.sessionName), person)) {
+        KitSection(title: TeamSessionsWords.ready(outgoing)) {
             VStack(alignment: .leading, spacing: KitSpace.m) {
                 VStack(alignment: .leading, spacing: KitSpace.xs) {
                     KitPlainNote(text: sidecarText("agent_access_task"))

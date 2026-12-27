@@ -60,7 +60,7 @@ enum ApprovalSessionWords {
     static func wants(_ session: ApprovalSession) -> String? {
         guard !session.sessionName.isEmpty else { return nil }
         return sidecarText(
-            "agent_access_wants", TeamProjectsWords.who(session.personName, session.deviceName),
+            "agent_access_wants", TeamSessionsWords.who(session.personName, session.deviceName),
             sidecarName(session.sessionName)
         )
     }

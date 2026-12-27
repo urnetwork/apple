@@ -66,7 +66,7 @@ private struct TeamSessionsPage: View {
             }
             if screen.offersSearch {
                 KitSection {
-                    KitSearch(text: $query, label: sidecarText("agent_access_search"))
+                    KitSearch(text: $query, label: sidecarText("bot_sessions_search_field"))
                 }
             }
             KitRead(
@@ -82,9 +82,14 @@ private struct TeamSessionsPage: View {
                 if screen.hasNoMatch {
                     KitPageNote(sidecarText("repo_access_no_match"))
                 }
-                if !screen.sessions.isEmpty {
-                    KitSection {
-                        KitRows(rows: screen.sessions, content: row)
+                ForEach(screen.groups) { group in
+                    KitSection(title: group.sessions.first.flatMap(place)) {
+                        if let person = group.sessions.first?.personName, !person.isEmpty {
+                            KitPlainNote(text: sidecarAddress(person))
+                                .padding(.bottom, KitSpace.gap(.tight))
+                                .privacySensitive()
+                        }
+                        KitRows(rows: group.sessions, content: row)
                     }
                 }
                 if screen.hasMore {
@@ -105,6 +110,10 @@ private struct TeamSessionsPage: View {
         }
         // over a session that is open its page asks
         .modifier(TeamSessionQuestions(screen: screen, controller: controller, isShown: screen.use == nil))
+    }
+
+    private func place(_ session: TeamSessionsScreen.Session) -> String? {
+        TeamSessionsWords.place(harnessName: session.harnessName, deviceName: session.deviceName)
     }
 
     private func row(_ session: TeamSessionsScreen.Session) -> some View {
@@ -303,8 +312,9 @@ private struct TeamSessionUsePage: View {
             KitSection {
                 KitGroup {
                     KitRow(
-                        title: TeamSessionsWords.whose(session) ?? sidecarText("team_person_no_email"),
-                        supporting: TeamSessionsWords.given(session),
+                        title: TeamSessionsWords.place(harnessName: session.harnessName, deviceName: session.deviceName)
+                            ?? TeamSessionsWords.person(session.personName),
+                        supporting: whose,
                         end: use.stateId == SdkSidecarAgentUseLoading ? .busy : .none,
                         titleLines: 2
                     )
@@ -328,6 +338,14 @@ private struct TeamSessionUsePage: View {
             giveUp
         }
         .modifier(TeamSessionQuestions(screen: screen, controller: controller, isShown: true))
+    }
+
+    /// Whose it is, and what the person may do with it.
+    private var whose: String? {
+        let lines = [
+            session.personName.isEmpty ? nil : sidecarAddress(session.personName), TeamSessionsWords.given(session),
+        ].compactMap { $0 }
+        return lines.isEmpty ? nil : lines.joined(separator: "\n")
     }
 
     private var stateEnd: KitEnd {
@@ -369,7 +387,7 @@ private struct TeamSessionUsePage: View {
         KitSection {
             VStack(alignment: .leading, spacing: KitSpace.s) {
                 BotFormField(
-                    label: sidecarText("agent_access_task_field"), value: draft.wrappedValue, kind: .words,
+                    label: sidecarText("bot_agent_task"), value: draft.wrappedValue, kind: .words,
                     isEnabled: controller != nil && !use.isSending
                 ) { draft.wrappedValue = $0 }
                     .id(use.sentCount)

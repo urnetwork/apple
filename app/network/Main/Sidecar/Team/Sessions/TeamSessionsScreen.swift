@@ -16,6 +16,9 @@ struct TeamSessionsScreen: SidecarScreenValue {
     struct Session: Identifiable, Equatable {
         let id: String
         var name = ""
+        /// what stands together under one heading: a harness on a device
+        var groupId = ""
+        var harnessName = ""
         /// whose it is, "" where the network has no address of them
         var personName = ""
         var deviceName = ""
@@ -35,6 +38,12 @@ struct TeamSessionsScreen: SidecarScreenValue {
         var isTakingBack = false
 
         var isOwn: Bool { stateId == SdkSidecarTeamAgentOwn }
+    }
+
+    /// The sessions of one harness on one device, in the order given.
+    struct Group: Identifiable, Equatable {
+        let id: String
+        var sessions: [Session]
     }
 
     /// The sheet that asks. `id` is this opening's own, which each of its calls
@@ -97,7 +106,7 @@ struct TeamSessionsScreen: SidecarScreenValue {
 
     /// Whether the Team sees one of the person's own, and who may use it.
     struct Page: Equatable {
-        let id: String
+        var harnessName = ""
         /// an SdkSidecarRead*
         var readId = SdkSidecarReadLoading
         /// this device decides about it; else `answeredOnName` does
@@ -105,6 +114,8 @@ struct TeamSessionsScreen: SidecarScreenValue {
         var answeredOnName = ""
         var isShown = false
         var canShow = false
+        /// why it can't be shown, an SdkSidecarAgentShow*, "" for nothing to say
+        var showReasonId = ""
         var isChanging = false
         var access: [Access] = []
     }
@@ -174,6 +185,18 @@ struct TeamSessionsScreen: SidecarScreenValue {
     var end: End?
     var outgoing: [Outgoing] = []
     var notice: Notice?
+
+    var groups: [Group] {
+        var groups: [Group] = []
+        for session in sessions {
+            if let last = groups.indices.last, groups[last].id == session.groupId {
+                groups[last].sessions.append(session)
+            } else {
+                groups.append(Group(id: session.groupId, sessions: [session]))
+            }
+        }
+        return groups
+    }
 
     /// The Team has none of this any more, or the person isn't in it.
     var isGone: Bool { shown.body == .unavailable || shown.body == .notAllowed }

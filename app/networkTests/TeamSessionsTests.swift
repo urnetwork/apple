@@ -54,6 +54,20 @@ struct TeamSessionsTests {
         #expect(TeamSessionsWords.level("a newer level") == nil)
     }
 
+    /// A harness on a device is one heading, however its sessions are called.
+    @Test func sessionsStandUnderTheirHarness() {
+        var screen = TeamSessionsScreen()
+        screen.sessions = [("a", "one"), ("b", "one"), ("c", "two")].map { id, groupId in
+            TeamSessionsScreen.Session(id: id, groupId: groupId)
+        }
+        #expect(screen.groups.map(\.id) == ["one", "two"])
+        #expect(screen.groups.map { $0.sessions.map(\.id) } == [["a", "b"], ["c"]])
+        #expect(TeamSessionsWords.place(harnessName: "Sidecar", deviceName: "Laptop")
+            == sidecarText("agent_access_on_device", sidecarName("Sidecar"), sidecarName("Laptop")))
+        #expect(TeamSessionsWords.place(harnessName: "", deviceName: "Laptop") == sidecarName("Laptop"))
+        #expect(TeamSessionsWords.place(harnessName: "", deviceName: "") == nil)
+    }
+
     // MARK: the sheet that asks
 
     @Test func whatAYesReplacesIsAlwaysSaid() {
@@ -97,7 +111,7 @@ struct TeamSessionsTests {
     }
 
     @Test func anAnswerThatWasNotSentSaysSo() {
-        let person = TeamWords.person("ben@example.com")
+        let person = sidecarAddress("ben@example.com")
         #expect(TeamSessionsWords.answer(.init(stateId: SdkSidecarAgentAnswerWorking), personName: "ben@example.com") == nil)
         #expect(TeamSessionsWords.answer(.init(stateId: SdkSidecarAgentAnswerWaiting), personName: "ben@example.com")
             == sidecarText("agent_access_answer_waiting", person))
@@ -114,17 +128,17 @@ struct TeamSessionsTests {
         let givesUp = TeamSessionsScreen.End(id: 2, isOwnAccess: true)
         #expect(TeamSessionsWords.question(ends).confirm == sidecarText("repo_access_end"))
         #expect(TeamSessionsWords.question(ends).title
-            == sidecarText("agent_access_end_title", TeamWords.person("ana@example.com")))
+            == sidecarText("agent_access_end_title", sidecarAddress("ana@example.com")))
         #expect(TeamSessionsWords.question(givesUp).title == sidecarText("agent_access_give_up_title"))
         #expect(TeamSessionsWords.question(givesUp).message == sidecarText("agent_access_give_up_line"))
     }
 
-    @Test func thePageNeverShowsTheAccessOfAnotherSession() {
-        var screen = TeamSessionsScreen()
-        screen.page = TeamSessionsScreen.Page(id: "one")
-        #expect(BotAgentAccess.screen(screen, of: "one") != nil)
-        #expect(BotAgentAccess.screen(screen, of: "two") == nil)
-        #expect(BotAgentAccess.screen(TeamSessionsScreen(), of: "one") == nil)
+    @Test func whyItCannotBeShownIsSaidWhereThereIsAReason() {
+        #expect(TeamSessionsWords.unshown(.init()) == nil)
+        #expect(TeamSessionsWords.unshown(.init(harnessName: "Codex", showReasonId: SdkSidecarAgentShowHarness))
+            == sidecarText("agent_access_for_team_harness", sidecarName("Codex")))
+        #expect(TeamSessionsWords.unshown(.init(showReasonId: SdkSidecarAgentShowClosed))
+            == sidecarText("agent_access_rules_closed"))
     }
 
     @Test func whyAnAnswerCannotGoIsSaid() {

@@ -30,6 +30,8 @@ struct PendingApprovalsScreen: SidecarScreenValue {
     var shown = KitShown.loading
     var rows = SidecarRows<Row>()
     var detail: PendingApproval?
+    /// answers to teammates' tasks, which wait for the person to send them or not
+    var answers: [TeamSessionsScreen.Outgoing] = []
     /// why the item that was open closed by itself, an SdkSidecarApprovalsClosed*
     var closedId = ""
     /// the decision that is out, "" for none
@@ -177,6 +179,9 @@ final class PendingApprovalsController: SidecarScreenController {
             if next.detail?.version != snapshot.detail?.version {
                 next.detail = snapshot.detail.map(PendingApproval.init)
             }
+            next.answers = sidecarValues(
+                snapshot.answers?.len(), { snapshot.answers?.get($0) }, TeamSessionsScreen.Outgoing.init
+            )
             next.closedId = snapshot.closedId
             next.decidingId = snapshot.decidingId
             next.outcomeId = snapshot.outcomeId

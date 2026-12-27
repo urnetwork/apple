@@ -59,6 +59,7 @@ private final class PendingApprovalNotice: ObservableObject {
 private struct PendingApprovalsList: View {
     @Environment(\.sidecarBesideId) private var besideId
     @Environment(\.computePlans) private var plans
+    @EnvironmentObject private var deepLinkRouter: DeepLinkRouter
 
     let screen: PendingApprovalsScreen
     let controller: PendingApprovalsController?
@@ -93,16 +94,35 @@ private struct PendingApprovalsList: View {
                 presenceId: screen.outcomePresenceId, unlockId: screen.outcomeUnlockId
             ))
             ComputeRequests()
+            answers
             Group {
                 if let plans {
-                    PendingApprovalsReadOverPlans(plans: plans, shown: screen.shown, onRetry: refresh)
+                    PendingApprovalsReadOverPlans(
+                        plans: plans, shown: screen.shown, hasOthers: !screen.answers.isEmpty, onRetry: refresh
+                    )
                 } else {
-                    PendingApprovalsRead(shown: screen.shown, onRetry: refresh)
+                    PendingApprovalsRead(shown: screen.shown, hasOthers: !screen.answers.isEmpty, onRetry: refresh)
                 }
             }
             .padding(.top, KitSpace.gap(.block))
         }
         .kitPage(title: sidecarText("settings_pending_approvals"))
+    }
+
+    /// Each opens its session's page, where the whole answer stands: nothing is
+    /// sent from here.
+    @ViewBuilder
+    private var answers: some View {
+        if !screen.answers.isEmpty {
+            KitSection {
+                KitRows(rows: screen.answers) { answer in
+                    KitRow(title: TeamSessionsWords.ready(answer), end: .go(), isWhole: true) {
+                        deepLinkRouter.open(.place(.bot([.agent(name: answer.sessionName)])))
+                    }
+                }
+            }
+            .privacySensitive()
+        }
     }
 
     private func refresh() {
@@ -139,10 +159,13 @@ private struct PendingApprovalsRead: View {
 private struct PendingApprovalsReadOverPlans: View {
     @ObservedObject var plans: ComputePlans
     let shown: KitShown
+    let hasOthers: Bool
     let onRetry: () -> Void
 
     var body: some View {
-        PendingApprovalsRead(shown: shown, hasOthers: plans.screen?.requests.isEmpty == false, onRetry: onRetry)
+        PendingApprovalsRead(
+            shown: shown, hasOthers: hasOthers || plans.screen?.requests.isEmpty == false, onRetry: onRetry
+        )
     }
 }
 

@@ -2,8 +2,9 @@
 //  TeamDomainsView.swift
 //  URnetwork
 //
-//  The Team's domains (DESIGN-UI TM9): each with whether the network holds it,
-//  and a domain's records to copy, its mail and its removal.
+//  A network's own domains, a Team's or a person's (DESIGN-UI TM9): each with
+//  whether the network holds it, and a domain's records to copy, its mail and its
+//  removal. Who may change them the controller says.
 //
 
 import SwiftUI

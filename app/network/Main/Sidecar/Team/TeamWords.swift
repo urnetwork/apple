@@ -81,6 +81,8 @@ enum TeamWords {
         case SdkSidecarTeamNotRole: return sidecarText("team_reason_role")
         case SdkSidecarTeamNotUnsigned: return sidecarText("team_reason_unsigned")
         case SdkSidecarTeamNotOffline: return sidecarText("bot_agent_status_offline")
+        // the plan isn't read yet, which the page's own read says
+        case SdkSidecarTeamNotUnread: return nil
         case SdkSidecarViewNotBuilt: return sidecarText("coming_soon")
         case SdkSidecarViewUpdateRequired: return sidecarText("sidecar_update_required")
         default: return sidecarText("sidecar_state_unavailable")

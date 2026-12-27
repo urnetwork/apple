@@ -26,6 +26,8 @@ enum SidecarAccountRow: String, CaseIterable {
     case profile
     case sessions
     case apiKeys = "api_keys"
+    /// a network's own domains, where it is no Team: a Team's are in Team
+    case domains
     case referrals
     // the app's group
     case network
@@ -59,6 +61,8 @@ enum SidecarAccountRow: String, CaseIterable {
             return String(localized: "Sessions")
         case .apiKeys:
             return String(localized: "API keys")
+        case .domains:
+            return sidecarText("team_custom_domain")
         case .referrals:
             return String(localized: "Referrals")
         case .network:
@@ -98,6 +102,8 @@ enum SidecarAccountRow: String, CaseIterable {
             return .sessions
         case .apiKeys:
             return .apiKeys
+        case .domains:
+            return .sidecar(.team(.domains))
         case .referrals:
             return .referrals
         case .network:
@@ -134,6 +140,8 @@ enum SidecarAccountRow: String, CaseIterable {
             return Image("ur.symbols.session.face")
         case .apiKeys:
             return Image("ur.symbols.api.key")
+        case .domains:
+            return Image(systemName: "link")
         case .referrals:
             return Image("ur.symbols.heart")
         case .network:

@@ -77,12 +77,13 @@ private struct RepositoryFoldersPage: View {
         KitScreen(title: sidecarText("repo_folders_title")) {
             KitPageNote(sidecarName(screen.name))
             RepositoryFoldersNotice(notice: screen.notice) { controller?.dismissNotice() }
+            // who reads what holds before the rules are read, and when they can't be
+            notes
             KitRead(
                 shown: screen.shown,
                 words: .page(empty: unread, failed: unread),
                 onRetry: { controller?.refresh() }
             ) {
-                notes
                 if let closed = RepositoryFoldersWords.closed(screen.stateId) {
                     KitSection { KitMessage(text: closed, isInCard: true) }
                 } else {

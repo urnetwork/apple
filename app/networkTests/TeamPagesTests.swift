@@ -116,4 +116,11 @@ struct TeamPagesTests {
         #expect(TeamSwitchWords.ownKeys(failed).last == failed.change?.refusal?.words)
         #expect(TeamSwitchWords.charges(failed).last == failed.change?.refusal?.words)
     }
+
+    /// Letting a device in asks for this Mac's own unlock.
+    @Test func aDeviceThatWasNotLetInForWantOfTheUnlockSaysWhy() {
+        #expect(TeamRefusal(id: SdkSidecarUnlockTooMany, message: "")?.words == sidecarText("unlock_too_many"))
+        #expect(TeamRefusal(id: SdkSidecarUnlockNoDisplay, message: "")?.words == sidecarText("unlock_no_display"))
+        #expect(TeamRefusal(id: "a newer one", message: "")?.words == sidecarText("storage_act_refused"))
+    }
 }

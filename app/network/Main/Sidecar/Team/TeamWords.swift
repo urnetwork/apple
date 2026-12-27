@@ -31,6 +31,10 @@ struct TeamRefusal: Equatable {
             return sidecarText("team_error_changed")
         case SdkSidecarTeamErrorSignedOut:
             return sidecarText("sidecar_state_not_signed_in")
+        case _ where SdkSidecarUnlockKindOf(id) != SdkSidecarUnlockKindNone:
+            // letting a device in asks for this Mac's own unlock. Closing the
+            // prompt is no refusal
+            return UnlockWords.outcome(id) ?? sidecarText("storage_act_refused")
         default:
             return sidecarText("storage_act_refused")
         }

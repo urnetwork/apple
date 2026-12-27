@@ -135319,6 +135319,72 @@
         }
       }
     },
+    "auto_approvals_asked_address" : {
+      "comment" : "Settings > Automatic approvals. A row in the list of what the check decided. The check left it to the person, who was asked. An AI agent wanted to: open a web address. {place} is the site",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Asked you: open an address on %@"
+          }
+        }
+      }
+    },
+    "auto_approvals_asked_calendar" : {
+      "comment" : "Settings > Automatic approvals. A row in the list of what the check decided. The check left it to the person, who was asked. An AI agent wanted to: add, change or remove events. {place} is the calendar’s name",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Asked you: change events in %@"
+          }
+        }
+      }
+    },
+    "auto_approvals_asked_enclave" : {
+      "comment" : "Settings > Automatic approvals. A row in the list of what the check decided. The check left it to the person, who was asked. An AI agent wanted to: send text or a command to the person’s own cloud computer. {place} is its name",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Asked you: send something to %@"
+          }
+        }
+      }
+    },
+    "auto_approvals_asked_other" : {
+      "comment" : "Settings > Automatic approvals. A row in the list of what the check decided. The check left it to the person, who was asked. An AI agent wanted to: the record doesn’t say what",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Asked you about a request"
+          }
+        }
+      }
+    },
+    "auto_approvals_asked_service" : {
+      "comment" : "Settings > Automatic approvals. A row in the list of what the check decided. The check left it to the person, who was asked. An AI agent wanted to: change something at a service the person connected. {place} is the service’s name",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Asked you: change something in %@"
+          }
+        }
+      }
+    },
+    "auto_approvals_asked_support" : {
+      "comment" : "Settings > Automatic approvals. A row in the list of what the check decided. The check left it to the person, who was asked. An AI agent wanted to: write to URnetwork’s support",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Asked you: write to URnetwork support"
+          }
+        }
+      }
+    },
     "auto_approvals_auto_detail" : {
       "comment" : "Settings > Automatic approvals: under \"Auto\". A check by a model on this device answers requests for the person",
       "localizations" : {
@@ -135494,6 +135560,270 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "此裝置上的檢查會替你批准一般要求。"
+          }
+        }
+      }
+    },
+    "auto_approvals_check_failed" : {
+      "comment" : "Settings > Automatic approvals. The check = a small AI model on this device that looks for hidden instructions in what an agent has read, and then approves routine requests for the person. A line above the choice: the download ended without it. The reason follows on its own line",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The check didn’t download. Until it does, you’re asked every time."
+          }
+        }
+      }
+    },
+    "auto_approvals_check_get" : {
+      "comment" : "Settings > Automatic approvals. Button beside \"The check downloads when it’s first needed\": downloads it at once",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Download now"
+          }
+        }
+      }
+    },
+    "auto_approvals_check_getting" : {
+      "comment" : "Settings > Automatic approvals. The check = a small AI model on this device that looks for hidden instructions in what an agent has read, and then approves routine requests for the person. A line above the choice while it downloads, over a bar. {done} of {size}, both sizes",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Downloading the check: %1$@ of %2$@"
+          }
+        }
+      }
+    },
+    "auto_approvals_check_model" : {
+      "comment" : "Settings > Automatic approvals. Small text under \"The check is on this device\": which model it is. {model} is its name, {publisher} who made it, {license} its license, such as Apache-2.0",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ by %2$@, %3$@"
+          }
+        }
+      }
+    },
+    "auto_approvals_check_needed" : {
+      "comment" : "Settings > Automatic approvals. The check = a small AI model on this device that looks for hidden instructions in what an agent has read, and then approves routine requests for the person. A line above the choice: it is not on this device; it comes by itself when it is first needed. {size} is the size of the download",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The check downloads when it’s first needed (%@)."
+          }
+        }
+      }
+    },
+    "auto_approvals_check_none" : {
+      "comment" : "Settings > Automatic approvals. The check = a small AI model on this device that looks for hidden instructions in what an agent has read, and then approves routine requests for the person. A line above the choice, before anything can be turned on: this device can’t run it. The reason follows on its own line",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Automatic approvals can’t run on this device. Agents here ask you every time."
+          }
+        }
+      }
+    },
+    "auto_approvals_check_other_devices" : {
+      "comment" : "Settings > Automatic approvals. Under the choice \"Auto\", on a device that can’t run the check: the choice still counts on the person’s other devices",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your other devices can still approve automatically."
+          }
+        }
+      }
+    },
+    "auto_approvals_check_ready" : {
+      "comment" : "Settings > Automatic approvals. The check = a small AI model on this device that looks for hidden instructions in what an agent has read, and then approves routine requests for the person. A line above the choice between asking every time and Auto: the check is downloaded and works",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The check is on this device."
+          }
+        }
+      }
+    },
+    "auto_approvals_check_reason_absent" : {
+      "comment" : "Settings > Automatic approvals. The reason under \"The check didn’t download\" or \"Automatic approvals can’t run on this device\": the servers don’t have the file",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "URnetwork’s servers don’t have the file."
+          }
+        }
+      }
+    },
+    "auto_approvals_check_reason_changed" : {
+      "comment" : "Settings > Automatic approvals. The reason under \"The check didn’t download\" or \"Automatic approvals can’t run on this device\": the file that came was not the one the app expects, so it was thrown away",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "What arrived wasn’t the right file, so it was deleted."
+          }
+        }
+      }
+    },
+    "auto_approvals_check_reason_device" : {
+      "comment" : "Settings > Automatic approvals. The reason under \"The check didn’t download\" or \"Automatic approvals can’t run on this device\": the model or what runs it does not exist for this kind of device or its system",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The check isn’t made for this kind of device."
+          }
+        }
+      }
+    },
+    "auto_approvals_check_reason_engine" : {
+      "comment" : "Settings > Automatic approvals. The reason under \"The check didn’t download\" or \"Automatic approvals can’t run on this device\": the model does not start here",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The check doesn’t start on this device."
+          }
+        }
+      }
+    },
+    "auto_approvals_check_reason_memory" : {
+      "comment" : "Settings > Automatic approvals. The reason under \"The check didn’t download\" or \"Automatic approvals can’t run on this device\": too little memory",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "It needs a device with more memory."
+          }
+        }
+      }
+    },
+    "auto_approvals_check_reason_no_approvals" : {
+      "comment" : "Settings > Automatic approvals. The reason under \"The check didn’t download\" or \"Automatic approvals can’t run on this device\": the network does not let this device approve anything for the person",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This device can’t approve for you."
+          }
+        }
+      }
+    },
+    "auto_approvals_check_reason_off" : {
+      "comment" : "Settings > Automatic approvals. The reason under \"The check didn’t download\" or \"Automatic approvals can’t run on this device\": this version of the app was released with the check turned off",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The check is turned off in this version of the app."
+          }
+        }
+      }
+    },
+    "auto_approvals_check_reason_offline" : {
+      "comment" : "Settings > Automatic approvals. The reason under \"The check didn’t download\" or \"Automatic approvals can’t run on this device\": no connection",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "There’s no connection to URnetwork."
+          }
+        }
+      }
+    },
+    "auto_approvals_check_reason_space" : {
+      "comment" : "Settings > Automatic approvals. The reason under \"The check didn’t download\" or \"Automatic approvals can’t run on this device\": not enough free storage on the device",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "There isn’t enough free space on this device."
+          }
+        }
+      }
+    },
+    "auto_approvals_decided" : {
+      "comment" : "Settings > Automatic approvals. Title over the list of what the check decided: what it approved, and what it left to the person",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "What the check decided"
+          }
+        }
+      }
+    },
+    "auto_approvals_did_address" : {
+      "comment" : "Settings > Automatic approvals. A row in the list of what the check decided. The check approved it, so an AI agent did it without asking the person: it opened a web address. {place} is the site",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Opened an address on %@"
+          }
+        }
+      }
+    },
+    "auto_approvals_did_calendar" : {
+      "comment" : "Settings > Automatic approvals. A row in the list of what the check decided. The check approved it, so an AI agent did it without asking the person: it added, changed or removed events. {place} is the calendar’s name",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Changed events in %@"
+          }
+        }
+      }
+    },
+    "auto_approvals_did_enclave" : {
+      "comment" : "Settings > Automatic approvals. A row in the list of what the check decided. The check approved it, so an AI agent did it without asking the person: it sent text or a command to the person’s own cloud computer. {place} is its name",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sent something to %@"
+          }
+        }
+      }
+    },
+    "auto_approvals_did_other" : {
+      "comment" : "Settings > Automatic approvals. A row in the list of what the check decided. The check approved it, so an AI agent did it without asking the person: the record doesn’t say what",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Approved a request"
+          }
+        }
+      }
+    },
+    "auto_approvals_did_service" : {
+      "comment" : "Settings > Automatic approvals. A row in the list of what the check decided. The check approved it, so an AI agent did it without asking the person: it changed something at a service the person connected. {place} is the service’s name",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Changed something in %@"
+          }
+        }
+      }
+    },
+    "auto_approvals_did_support" : {
+      "comment" : "Settings > Automatic approvals. A row in the list of what the check decided. The check approved it, so an AI agent did it without asking the person: it wrote to URnetwork’s support",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wrote to URnetwork support"
           }
         }
       }
@@ -136214,6 +136544,50 @@
         }
       }
     },
+    "auto_approvals_mark" : {
+      "comment" : "Settings > Automatic approvals. Button on something that the check approved: the person says that it should have asked them",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This should have been asked"
+          }
+        }
+      }
+    },
+    "auto_approvals_mark_detail" : {
+      "comment" : "Settings > Automatic approvals. Under the button \"This should have been asked\": what it does",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The check approves nothing more in that session, and nothing like it, until you approve one yourself."
+          }
+        }
+      }
+    },
+    "auto_approvals_mark_failed" : {
+      "comment" : "Settings > Automatic approvals. A message after the button \"This should have been asked\": it was not saved",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "That wasn’t saved. Try again."
+          }
+        }
+      }
+    },
+    "auto_approvals_marked" : {
+      "comment" : "Settings > Automatic approvals. In place of the button \"This should have been asked\", once the person pressed it",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "You said this should have been asked. You’ll be asked next time."
+          }
+        }
+      }
+    },
     "auto_approvals_network_refuses" : {
       "comment" : "Settings > Automatic approvals: the network's admins let the check decide nothing, whatever this person chose",
       "localizations" : {
@@ -136568,6 +136942,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "沒有自動批准的項目。"
+          }
+        }
+      }
+    },
+    "auto_approvals_none_decided" : {
+      "comment" : "Settings > Automatic approvals. The list is empty: the check has not decided anything",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The check hasn’t decided anything."
           }
         }
       }
@@ -137105,6 +137490,28 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "今天：%lld"
+          }
+        }
+      }
+    },
+    "auto_approvals_today_approved" : {
+      "comment" : "Settings > Automatic approvals. How many requests the check approved today. {count} is the number",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Approved today: %lld"
+          }
+        }
+      }
+    },
+    "auto_approvals_today_asked" : {
+      "comment" : "Settings > Automatic approvals. How many requests the check left to the person today. {count} is the number",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Left to you today: %lld"
           }
         }
       }

@@ -75,7 +75,9 @@
 		C5A100072F0E000100000007 /* NetworkExtension.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = D1B95A832CEBE76400542E0E /* NetworkExtension.framework */; };
 		C5A100082F0E000100000008 /* NetworkExtension.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = D1B95A832CEBE76400542E0E /* NetworkExtension.framework */; };
 		E6A100112F20000100000011 /* URnetworkLocalEngine in Frameworks */ = {isa = PBXBuildFile; productRef = E6A100012F20000100000001 /* URnetworkLocalEngine */; };
+		E6A200112F20000100000011 /* URnetworkSafetyCheck in Frameworks */ = {isa = PBXBuildFile; productRef = E6A200012F20000100000001 /* URnetworkSafetyCheck */; };
 		E6A100122F20000100000012 /* URnetworkLocalEngine in Frameworks */ = {isa = PBXBuildFile; productRef = E6A100022F20000100000002 /* URnetworkLocalEngine */; };
+		E6A200122F20000100000012 /* URnetworkSafetyCheck in Frameworks */ = {isa = PBXBuildFile; productRef = E6A200022F20000100000002 /* URnetworkSafetyCheck */; };
 		D1829C222CEBF0D700920833 /* URnetworkSdk in Frameworks */ = {isa = PBXBuildFile; productRef = D1829C212CEBF0D700920833 /* URnetworkSdk */; };
 		D196DD2D2E5CD6AD00083E0C /* libresolv.9.tbd in Frameworks */ = {isa = PBXBuildFile; fileRef = D10517532E5CD4C0002D73A5 /* libresolv.9.tbd */; };
 		D196DD2E2E5CD6C700083E0C /* libresolv.9.tbd in Frameworks */ = {isa = PBXBuildFile; fileRef = D10517532E5CD4C0002D73A5 /* libresolv.9.tbd */; };
@@ -368,6 +370,7 @@
 				A1D0000B2F0D00010000000B /* GoogleSignInSwift in Frameworks */,
 				A1D0000C2F0D00010000000C /* URnetworkSdk in Frameworks */,
 				E6A100122F20000100000012 /* URnetworkLocalEngine in Frameworks */,
+				E6A200122F20000100000012 /* URnetworkSafetyCheck in Frameworks */,
 				A1D0000D2F0D00010000000D /* libresolv.9.tbd in Frameworks */,
 				A1D0000A2F0D00010000000A /* GoogleSignIn in Frameworks */,
 			);
@@ -414,6 +417,7 @@
 				17041CF92D026BE4003F4D5A /* GoogleSignInSwift in Frameworks */,
 				D1829C222CEBF0D700920833 /* URnetworkSdk in Frameworks */,
 				E6A100112F20000100000011 /* URnetworkLocalEngine in Frameworks */,
+				E6A200112F20000100000011 /* URnetworkSafetyCheck in Frameworks */,
 				D196DD2E2E5CD6C700083E0C /* libresolv.9.tbd in Frameworks */,
 				17041CF72D026BE4003F4D5A /* GoogleSignIn in Frameworks */,
 				175DEFB62D6DAB7700A9BD36 /* StoreKit.framework in Frameworks */,
@@ -589,6 +593,7 @@
 			packageProductDependencies = (
 				A1D000102F0D000100000010 /* URnetworkSdk */,
 				E6A100022F20000100000002 /* URnetworkLocalEngine */,
+				E6A200022F20000100000002 /* URnetworkSafetyCheck */,
 				A1D0000E2F0D00010000000E /* GoogleSignIn */,
 				A1D0000F2F0D00010000000F /* GoogleSignInSwift */,
 			);
@@ -709,6 +714,7 @@
 			packageProductDependencies = (
 				D1829C212CEBF0D700920833 /* URnetworkSdk */,
 				E6A100012F20000100000001 /* URnetworkLocalEngine */,
+				E6A200012F20000100000001 /* URnetworkSafetyCheck */,
 				17041CF62D026BE4003F4D5A /* GoogleSignIn */,
 				17041CF82D026BE4003F4D5A /* GoogleSignInSwift */,
 			);
@@ -869,6 +875,7 @@
 			packageReferences = (
 				D1829C202CEBF08F00920833 /* XCLocalSwiftPackageReference "URnetworkSdk" */,
 				E6A100032F20000100000003 /* XCLocalSwiftPackageReference "URnetworkLocalEngine" */,
+				E6A200032F20000100000003 /* XCLocalSwiftPackageReference "URnetworkSafetyCheck" */,
 				B17E00022F00000100000002 /* XCLocalSwiftPackageReference "URnetworkExtensionSdk" */,
 				17041CF52D026BE4003F4D5A /* XCRemoteSwiftPackageReference "GoogleSignIn-iOS" */,
 			);
@@ -2295,6 +2302,10 @@
 			isa = XCLocalSwiftPackageReference;
 			relativePath = URnetworkLocalEngine;
 		};
+		E6A200032F20000100000003 /* XCLocalSwiftPackageReference "URnetworkSafetyCheck" */ = {
+			isa = XCLocalSwiftPackageReference;
+			relativePath = URnetworkSafetyCheck;
+		};
 /* End XCLocalSwiftPackageReference section */
 
 /* Begin XCRemoteSwiftPackageReference section */
@@ -2358,6 +2369,16 @@
 			isa = XCSwiftPackageProductDependency;
 			package = E6A100032F20000100000003 /* XCLocalSwiftPackageReference "URnetworkLocalEngine" */;
 			productName = URnetworkLocalEngine;
+		};
+		E6A200012F20000100000001 /* URnetworkSafetyCheck */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = E6A200032F20000100000003 /* XCLocalSwiftPackageReference "URnetworkSafetyCheck" */;
+			productName = URnetworkSafetyCheck;
+		};
+		E6A200022F20000100000002 /* URnetworkSafetyCheck */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = E6A200032F20000100000003 /* XCLocalSwiftPackageReference "URnetworkSafetyCheck" */;
+			productName = URnetworkSafetyCheck;
 		};
 /* End XCSwiftPackageProductDependency section */
 	};

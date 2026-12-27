@@ -10,28 +10,36 @@ import SwiftUI
 import URnetworkSdk
 
 struct AutoApprovalsView: View {
+    /// no row's key
+    private static let reviewId = " review"
+
     var body: some View {
         SidecarDetailScreen(
             open: AutoApprovalsController.init,
-            detailId: { $0.review == nil ? nil : "review" },
+            detailId: { screen, key in screen.review == nil ? screen.row(key)?.id : Self.reviewId },
             onCloseDetail: { $0.cancelReview() }
-        ) { screen, controller in
-            AutoApprovalsPage(screen: screen ?? AutoApprovalsScreen(), controller: controller)
-        } detail: { screen, controller in
+        ) { screen, controller, open in
+            AutoApprovalsPage(screen: screen ?? AutoApprovalsScreen(), controller: controller, open: open)
+        } detail: { screen, key, controller in
             if let review = screen.review {
                 AutoApprovalReviewPage(review: review, isSaving: screen.isSaving, controller: controller)
+            } else if let row = screen.row(key) {
+                AutoApprovalPage(row: row, noticeId: screen.noticeId, controller: controller)
             }
         }
     }
 }
 
 private struct AutoApprovalsPage: View {
+    @Environment(\.sidecarBesideId) private var besideId
+
     let screen: AutoApprovalsScreen
     let controller: AutoApprovalsController?
+    let open: (String?) -> Void
 
     var body: some View {
         let history = KitReadWords.page(
-            empty: sidecarText("auto_approvals_none"),
+            empty: sidecarText("auto_approvals_none_decided"),
             failed: sidecarText("auto_approvals_history_failed")
         )
         KitWindowList(
@@ -42,14 +50,12 @@ private struct AutoApprovalsPage: View {
             onNewer: { controller?.loadNewer() }
         ) { row in
             KitRow(
-                title: PendingApprovalWords.title(kindId: SdkSidecarApprovalKindRequest, actionId: row.actionId),
-                supporting: KitRules.facts([
-                    PendingApprovalWords.unnamedAct(kindId: SdkSidecarApprovalKindRequest, actionId: row.actionId),
-                    row.at.map { sidecarWhen($0) },
-                    row.deviceName,
-                    row.reviewText,
-                ]),
-                isWhole: true
+                title: AutoApprovalsWords.title(row),
+                supporting: AutoApprovalsWords.line(row),
+                end: .go(),
+                isSelected: besideId == row.id,
+                isWhole: true,
+                action: { open(row.id) }
             )
         } head: {
             head(history: history)
@@ -59,7 +65,8 @@ private struct AutoApprovalsPage: View {
 
     @ViewBuilder
     private func head(history: KitReadWords) -> some View {
-        KitOutcome(notice)
+        KitOutcome(AutoApprovalsWords.notice(screen.noticeId))
+        AutoApprovalsCheck(check: screen.check, controller: controller)
         KitSection {
             KitRead(
                 shown: screen.shown,
@@ -74,6 +81,10 @@ private struct AutoApprovalsPage: View {
                     selected: screen.changingToId.isEmpty ? screen.modeId : screen.changingToId,
                     onSelect: { controller?.choose($0) }
                 )
+                if screen.isOthersOnly {
+                    KitNote(text: sidecarText("auto_approvals_check_other_devices"))
+                        .padding(.top, KitSpace.gap(.tight))
+                }
                 if screen.networkRefuses {
                     KitNote(text: sidecarText("auto_approvals_network_refuses"))
                         .padding(.top, KitSpace.gap(.tight))
@@ -82,9 +93,9 @@ private struct AutoApprovalsPage: View {
         }
         // one failure is said once
         if screen.shown.body == .content {
-            KitSection(title: sidecarText("auto_approvals_history")) {
-                if let today = screen.todayCount, 0 < today {
-                    KitNote(text: sidecarText("auto_approvals_today", Int(today)))
+            KitSection(title: sidecarText("auto_approvals_decided")) {
+                ForEach(AutoApprovalsWords.today(screen), id: \.self) { line in
+                    KitNote(text: line)
                         .padding(.bottom, KitSpace.gap(.tight))
                 }
                 KitRead(
@@ -101,17 +112,19 @@ private struct AutoApprovalsPage: View {
             }
         }
     }
-
-    private var notice: String? {
-        switch screen.noticeId {
-        case SdkSidecarAutoApprovalsNoticeChanged: return sidecarText("settings_auto_approval_review_changed")
-        case SdkSidecarAutoApprovalsNoticeCheck: return sidecarText("settings_auto_approval_check_result")
-        default: return nil
-        }
-    }
 }
 
 extension AutoApprovalsScreen {
+    func row(_ key: String?) -> Row? {
+        rows.rows.first { $0.id == key }
+    }
+
+    /// The check can't run here, and Automatic holds for the other devices.
+    var isOthersOnly: Bool {
+        let shownId = changingToId.isEmpty ? modeId : changingToId
+        return check.stateId == SdkSidecarSafetyCheckNone && shownId == SdkSidecarAutoApprovalAuto
+    }
+
     /// Each with what it means, so they are rows: Ask can show as chosen while
     /// Automatic is kept without its disclosure, and a press on it then saves it.
     var choices: [KitOption<String>] {

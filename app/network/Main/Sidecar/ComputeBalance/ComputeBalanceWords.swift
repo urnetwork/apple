@@ -195,6 +195,7 @@ enum ComputeBalanceWords {
         case SdkSidecarComputeCreditPromotion: return sidecarText("compute_credit_promotion")
         case SdkSidecarComputeCreditAdjustment: return sidecarText("compute_credit_adjustment")
         case SdkSidecarComputeCreditPaygo: return sidecarText("compute_tier_paygo")
+        case SdkSidecarComputeCreditExtended: return sidecarText("compute_credit_extended", credit.extendedDays)
         default: return sidecarText("compute_credits")
         }
     }
@@ -232,8 +233,10 @@ enum ComputeBalanceWords {
         )
     }
 
-    static func added(_ credit: ComputeBalanceScreen.Credit) -> String {
-        "+" + KitMoney.text(nanoUsd: credit.nanoUsd, form: .balance)
+    /// nil where nothing was added: what there was is only valid for longer
+    static func added(_ credit: ComputeBalanceScreen.Credit) -> String? {
+        credit.kindId == SdkSidecarComputeCreditExtended
+            ? nil : "+" + KitMoney.text(nanoUsd: credit.nanoUsd, form: .balance)
     }
 
     /// Where the terms of web search stand.

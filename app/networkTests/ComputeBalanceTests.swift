@@ -76,8 +76,8 @@ struct ComputeBalanceTests {
         expired: Int64 = 0, refunded: Int64 = 0
     ) -> ComputeBalanceScreen.Credit {
         .init(
-            id: "credit", version: 1, day: "2026-12-01", kindId: kindId, stateId: stateId, nanoUsd: 15_000_000_000,
-            leftNanoUsd: left, expireMillis: expireMillis, expiredNanoUsd: expired, refundedNanoUsd: refunded,
+            id: "credit", version: 1, day: "2026-12-01", kindId: kindId, extendedDays: 0, stateId: stateId,
+            nanoUsd: 15_000_000_000, leftNanoUsd: left, expireMillis: expireMillis, expiredNanoUsd: expired, refundedNanoUsd: refunded,
             refundById: "", refundUntilMillis: 0
         )
     }
@@ -94,6 +94,19 @@ struct ComputeBalanceTests {
         }
         #expect(ComputeBalanceWords.added(credit(SdkSidecarComputeCreditBought, SdkSidecarComputeCreditOpen))
             == "+" + KitMoney.text(nanoUsd: 15_000_000_000, form: .balance))
+    }
+
+    /// The days alone: no amount, not even none, and nothing that became of it.
+    @Test func daysThatWereAddedHaveNoAmount() {
+        let extended = ComputeBalanceScreen.Credit(
+            id: "extended", version: 1, day: "2026-12-01", kindId: SdkSidecarComputeCreditExtended, extendedDays: 3,
+            stateId: "", nanoUsd: 0, leftNanoUsd: 0, expireMillis: 0, expiredNanoUsd: 0, refundedNanoUsd: 0,
+            refundById: "", refundUntilMillis: 0
+        )
+        #expect(ComputeBalanceWords.title(extended) == sidecarText("compute_credit_extended", 3))
+        #expect(ComputeBalanceWords.credit(extended) == nil)
+        #expect(ComputeBalanceWords.added(extended) == nil)
+        #expect(ComputeRefundWay(extended) == nil)
     }
 
     @Test func aCreditSaysWhatBecameOfIt() throws {

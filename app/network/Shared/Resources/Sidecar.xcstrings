@@ -361918,6 +361918,29 @@
         }
       }
     },
+    "compute_credit_extended" : {
+      "comment" : "The compute balance page (T7 in DESIGN-UI.md), on its page \"Credits\", which lists by day what was added to a network's prepaid balance in US dollars for AI models, enclaves and web search. A line of its own among them, with no amount: for some days nobody could spend that credit, since none of the three was available, so all of it expires that many days later than it would have. {days} is how many days later.",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+            "one" : {
+              "stringUnit" : {
+                "state" : "translated",
+                "value" : "Extended by %lld day while compute was unavailable"
+              }
+            },
+            "other" : {
+              "stringUnit" : {
+                "state" : "translated",
+                "value" : "Extended by %lld days while compute was unavailable"
+              }
+            }
+            }
+          }
+        }
+      }
+    },
     "compute_credit_left" : {
       "comment" : "The compute balance page (T7 in DESIGN-UI.md), on its page \"Credits\", which lists by day what was added to a network's prepaid balance in US dollars for AI models, enclaves and web search. Under one line: what is left of that credit. {amount} is a dollar amount such as \"$5.00\".",
       "localizations" : {
@@ -378309,6 +378332,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "你已擁有此計劃。"
+          }
+        }
+      }
+    },
+    "compute_plans_closed" : {
+      "comment" : "The compute plans (T63 and T64 in DESIGN-UI.md, and the products page), monthly subscriptions of URnetwork that include an enclave, a private server that receives the network's mail. Beside or under a plan, in place of what would buy it, while no such plan is sold to anybody yet. It names no date.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Not available yet"
           }
         }
       }

@@ -49,6 +49,23 @@ struct ComputePlansTests {
         #expect(said.why == sidecarText("compute_pay_offer_changed"))
     }
 
+    /// Nobody can buy a plan yet, which isn't a payment that went wrong.
+    @Test func plansThatNobodyCanBuyYetAreNotAvailableYet() {
+        let closed = sidecarText("compute_plans_closed")
+        #expect(ComputePlanWords.reason(SdkSidecarComputeReasonPlansClosed) == closed)
+        #expect(ComputePlanWords.said(screen {
+            $0.stateId = SdkSidecarComputePurchaseFailed
+            $0.moneyMovedId = SdkSidecarComputeMoneyNo
+            $0.errorId = SdkSidecarComputeErrorPlansClosed
+        }) == .init(why: closed))
+        // whether money moved goes first, whatever the error
+        #expect(ComputePlanWords.said(screen {
+            $0.stateId = SdkSidecarComputePurchaseFailed
+            $0.moneyMovedId = SdkSidecarComputeMoneyUnknown
+            $0.errorId = SdkSidecarComputeErrorPlansClosed
+        }).money == sidecarText("compute_pay_unknown"))
+    }
+
     /// Neither "paid" nor "failed" nor "not charged": nothing was sent.
     @Test func theAccountsSignInIsAskedForWithoutAWordOfMoney() {
         var asked = screen { $0.stateId = SdkSidecarComputePurchaseAccountSignIn }

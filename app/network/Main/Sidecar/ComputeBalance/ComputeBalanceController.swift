@@ -115,8 +115,10 @@ struct ComputeBalanceScreen: SidecarScreenValue {
         let version: Int64
         /// the UTC day it was added in
         let day: String
-        /// an SdkSidecarComputeCredit*: bought, plan, promotion, adjustment, paygo
+        /// an SdkSidecarComputeCredit*: bought, plan, promotion, adjustment, paygo;
+        /// extended has no amount and no state, only its days
         let kindId: String
+        let extendedDays: Int
         /// an SdkSidecarComputeCredit*: open, used, expired, refunded, reversed
         let stateId: String
         let nanoUsd: Int64
@@ -376,10 +378,10 @@ private extension ComputeBalanceScreen.Spend {
 private extension ComputeBalanceScreen.Credit {
     init(_ row: SdkSidecarComputeCreditRow) {
         self.init(
-            id: row.key, version: row.version, day: row.day, kindId: row.kind, stateId: row.state,
-            nanoUsd: row.amountNanoUsd, leftNanoUsd: row.leftNanoUsd, expireMillis: row.expireMillis,
-            expiredNanoUsd: row.expiredNanoUsd, refundedNanoUsd: row.refundedNanoUsd, refundById: row.refundBy,
-            refundUntilMillis: row.refundUntilMillis
+            id: row.key, version: row.version, day: row.day, kindId: row.kind, extendedDays: row.extendedDays,
+            stateId: row.state, nanoUsd: row.amountNanoUsd, leftNanoUsd: row.leftNanoUsd,
+            expireMillis: row.expireMillis, expiredNanoUsd: row.expiredNanoUsd,
+            refundedNanoUsd: row.refundedNanoUsd, refundById: row.refundBy, refundUntilMillis: row.refundUntilMillis
         )
     }
 }

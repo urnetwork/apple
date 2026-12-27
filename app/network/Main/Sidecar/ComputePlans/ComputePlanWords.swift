@@ -159,10 +159,10 @@ enum ComputePlanWords {
                 return Said(money: purchase.canPayAgain
                     ? sidecarText("compute_pay_unknown_still") : sidecarText("compute_pay_unknown"))
             default:
-                return Said(
-                    money: sidecarText("compute_pay_not_charged"),
-                    why: error(purchase.errorId) ?? sidecarText("compute_pay_failed")
-                )
+                let why = error(purchase.errorId) ?? sidecarText("compute_pay_failed")
+                // nobody can buy one yet, so there was no payment to speak of
+                guard purchase.errorId != SdkSidecarComputeErrorPlansClosed else { return Said(why: why) }
+                return Said(money: sidecarText("compute_pay_not_charged"), why: why)
             }
         default:
             return Said()
@@ -178,6 +178,7 @@ enum ComputePlanWords {
         case SdkSidecarComputeErrorBusy: return sidecarText("compute_redeem_rate_limited")
         case SdkSidecarComputeErrorMayNotBuy: return sidecarText("compute_may_not_buy")
         case SdkSidecarComputeErrorSalesClosed: return sidecarText("compute_sales_closed")
+        case SdkSidecarComputeErrorPlansClosed: return sidecarText("compute_plans_closed")
         case SdkSidecarComputeErrorOwnStorage: return sidecarText("plan_own_storage")
         case SdkSidecarComputeErrorOtherStore: return sidecarText("compute_plan_change_there")
         case SdkSidecarComputeErrorCurrentPlan: return sidecarText("compute_plan_yours_already")
@@ -246,6 +247,7 @@ enum ComputePlanWords {
         case SdkSidecarComputeReasonMayNotBuy: return sidecarText("compute_may_not_buy")
         case SdkSidecarComputeReasonSalesClosed, SdkSidecarComputeReasonNoCredits:
             return sidecarText("compute_sales_closed")
+        case SdkSidecarComputeReasonPlansClosed: return sidecarText("compute_plans_closed")
         case SdkSidecarComputeReasonOwnStorage: return sidecarText("plan_own_storage")
         case SdkSidecarComputeReasonCurrentPlan: return sidecarText("compute_plan_yours_already")
         case SdkSidecarComputeReasonSmallerPlan: return sidecarText("compute_plan_larger_only")

@@ -24,7 +24,7 @@ struct ComputeRefundTests {
 
     private func credit(_ refundById: String, untilMillis: Int64 = 0) -> ComputeBalanceScreen.Credit {
         .init(
-            id: "lot", version: 1, day: "2026-12-01", kindId: SdkSidecarComputeCreditBought,
+            id: "lot", version: 1, day: "2026-12-01", kindId: SdkSidecarComputeCreditBought, extendedDays: 0,
             stateId: SdkSidecarComputeCreditOpen, nanoUsd: 15_000_000_000, leftNanoUsd: 12_000_000_000,
             expireMillis: 0, expiredNanoUsd: 0, refundedNanoUsd: 0, refundById: refundById,
             refundUntilMillis: untilMillis

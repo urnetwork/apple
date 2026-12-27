@@ -53,6 +53,11 @@ struct CloudTests {
         })
     }
 
+    @Test func aDiskIsWrittenAsTheCloudBillsIt() {
+        #expect(CloudWords.disk(100).contains(100.formatted()))
+        #expect(CloudWords.disk(1_024).contains(1_024.formatted()))
+    }
+
     @Test func aSizeOfAnotherFormIsAsTheCloudNamesIt() {
         #expect(CloudWords.size("cpu-2") == sidecarText("cloud_size_cpus", 2))
         #expect(CloudWords.size("n2d-standard-2") == "n2d-standard-2")

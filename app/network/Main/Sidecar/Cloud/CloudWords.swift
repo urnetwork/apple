@@ -72,8 +72,10 @@ enum CloudWords {
         return sidecarText("cloud_size_cpus", count)
     }
 
+    /// As the cloud sells and bills it: 100 GiB are its "100 GB".
     static func disk(_ gib: Int64) -> String {
-        sidecarSize(gib << 30)
+        Measurement(value: Double(gib), unit: UnitInformationStorage.gigabytes)
+            .formatted(.measurement(width: .abbreviated, usage: .asProvided, numberFormatStyle: .number))
     }
 
     static func money(micros: Int64) -> String {

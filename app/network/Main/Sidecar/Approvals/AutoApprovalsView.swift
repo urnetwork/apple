@@ -69,7 +69,7 @@ private struct AutoApprovalsPage: View {
             ) {
                 KitChoice(
                     label: sidecarText("settings_auto_approval_title"),
-                    options: options,
+                    options: screen.choices,
                     // the choice moves with the tap, before its change is saved
                     selected: screen.changingToId.isEmpty ? screen.modeId : screen.changingToId,
                     onSelect: { controller?.choose($0) }
@@ -109,22 +109,26 @@ private struct AutoApprovalsPage: View {
         default: return nil
         }
     }
+}
 
-    private var options: [KitOption<String>] {
+extension AutoApprovalsScreen {
+    /// Each with what it means, so they are rows: Ask can show as chosen while
+    /// Automatic is kept without its disclosure, and a press on it then saves it.
+    var choices: [KitOption<String>] {
         [
             KitOption(
                 id: SdkSidecarAutoApprovalAsk,
                 label: sidecarText("settings_auto_approval_ask"),
                 detail: sidecarText("auto_approvals_ask_detail"),
-                isEnabled: screen.canChange
+                isEnabled: canChange
             ),
             KitOption(
                 id: SdkSidecarAutoApprovalAuto,
                 label: sidecarText("auto"),
-                detail: screen.isAutoOffered
+                detail: isAutoOffered
                     ? sidecarText("auto_approvals_auto_detail")
                     : sidecarText("auto_approvals_not_offered"),
-                isEnabled: screen.canChange && screen.isAutoOffered
+                isEnabled: canChange && isAutoOffered
             ),
         ]
     }

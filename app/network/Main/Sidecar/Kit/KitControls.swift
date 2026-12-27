@@ -405,8 +405,14 @@ struct KitChoice<ID: Hashable>: View {
     let selected: ID
     let onSelect: (ID) -> Void
 
+    /// Always rows, which answer each press, one on the chosen row too: the
+    /// segmented control says nothing of that.
+    var isRows: Bool {
+        options.contains { $0.detail != nil || !$0.isEnabled }
+    }
+
     var body: some View {
-        if options.contains(where: { $0.detail != nil || !$0.isEnabled }) {
+        if isRows {
             rows
         } else {
             ViewThatFits(in: .horizontal) {

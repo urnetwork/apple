@@ -56,6 +56,8 @@ struct StorageCopiesScreen: SidecarScreenValue {
     var shown = KitShown.loading
     /// the network keeps its own storage
     var isOffered = false
+    /// an SdkSidecarStorageHolder*
+    var holderKindId = ""
     var holderName = ""
     /// nil while the holder is online
     var awaySince: Date?
@@ -102,6 +104,7 @@ final class StorageCopiesController: SidecarScreenController {
                 version: snapshot.version,
                 shown: KitShown(snapshot.read),
                 isOffered: snapshot.offered,
+                holderKindId: snapshot.holderKindId,
                 holderName: snapshot.holderName,
                 awaySince: sidecarDate(millis: snapshot.awaySinceMillis),
                 isHolderRemoved: snapshot.holderRemoved,

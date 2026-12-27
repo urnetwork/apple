@@ -729578,7 +729578,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "You’re signed in to a Team. Switch to your personal network first and take everything out there: a copy made here has nothing from it."
+            "value" : "If you have a personal network, switch to it first and take everything out there: a copy made here has nothing from it."
           }
         }
       }

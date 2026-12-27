@@ -61,7 +61,7 @@ struct CloudPartsGroup: View {
                 KitRows(rows: parts) { part in
                     let costs = CloudWords.costs(part)
                     KitRow(
-                        title: CloudWords.part(part.kindId),
+                        title: CloudWords.part(part),
                         supporting: part.name.isEmpty ? nil : sidecarAddress(part.name),
                         end: part.console == nil ? costs.map { .value($0) } ?? .none : .go(costs),
                         isWhole: true,
@@ -84,7 +84,7 @@ struct CloudLeftGroup: View {
                 KitRows(rows: left.parts) { part in
                     VStack(alignment: .leading, spacing: 0) {
                         KitRow(
-                            title: CloudWords.part(part.kindId),
+                            title: CloudWords.part(part),
                             supporting: CloudWords.leftFacts(part),
                             isWhole: true
                         )
@@ -174,13 +174,11 @@ struct CloudConsoleWait: View {
     }
 }
 
-/// The link of AWS's console, as the system hands it to the app.
-enum CloudConsoleLink {
-    /// Whether a sign-in here waited for it. `handIn` is asked of such a link
-    /// alone, once. The address has a secret in it, and is never kept, shown or
-    /// logged.
-    static func take(_ url: URL, handIn: (String) -> Bool) -> Bool {
-        guard url.scheme?.lowercased() == "ur", url.host?.lowercased() == "cloud" else { return false }
-        return handIn(url.absoluteString)
+/// The link of AWS's console, as the system hands it to the app
+/// (SidecarHost.takesCloudLink). It has a secret in it, and is never kept,
+/// shown or logged.
+enum CloudLink {
+    static func isOne(_ url: URL) -> Bool {
+        url.scheme?.lowercased() == "ur" && url.host?.lowercased() == "cloud"
     }
 }

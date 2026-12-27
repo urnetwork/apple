@@ -37,6 +37,8 @@ struct CloudTests {
         #expect(CloudWords.price(screen) == sidecarText("cloud_price_reading"))
         screen.priceShown = KitShown(body: .failed, canRetry: true)
         #expect(CloudWords.price(screen) == sidecarText("cloud_price_unread"))
+        screen.price = CloudPrice(version: 1, monthlyMicros: 0, confidentialId: "")
+        #expect(CloudWords.price(screen) == sidecarText("cloud_price_unread"))
     }
 
     @Test func aRegionNobodyComparedHasNoPrice() {
@@ -265,7 +267,9 @@ struct CloudTests {
             SdkSidecarCloudPartVm, SdkSidecarCloudPartDisk, SdkSidecarCloudPartBootDisk, SdkSidecarCloudPartAddress,
             SdkSidecarCloudPartNetwork, SdkSidecarCloudPartAccess, SdkSidecarCloudPartStack,
         ]
-        #expect(Set(kinds.map(CloudWords.part)).count == kinds.count)
+        #expect(Set(kinds.map { CloudWords.part(.init(kindId: $0)) }).count == kinds.count)
+        // one that this build doesn't know goes by its name in the cloud
+        #expect(CloudWords.part(.init(kindId: "newer", name: "queue-1")).contains("queue-1"))
         let disk = CloudPart(kindId: SdkSidecarCloudPartDisk, costs: true)
         #expect(CloudWords.costs(disk) == sidecarText("cloud_part_costs"))
         #expect(CloudWords.costs(.init(kindId: SdkSidecarCloudPartDisk, stateId: SdkSidecarCloudPartGone, costs: true)) == nil)
@@ -351,22 +355,13 @@ struct CloudTests {
 
     // MARK: the way back from AWS's console
 
-    @Test func onlyALinkOfTheConsoleIsHandedInAndOnce() throws {
-        var links: [String] = []
-        let take = { (text: String, waits: Bool) throws -> Bool in
-            CloudConsoleLink.take(try #require(URL(string: text))) {
-                links.append($0)
-                return waits
-            }
+    @Test func onlyALinkOfTheConsoleIsHandedIn() throws {
+        for link in ["ur://cloud/aws#stack=1", "UR://Cloud/aws#stack=1"] {
+            #expect(CloudLink.isOne(try #require(URL(string: link))))
         }
-        #expect(try take("ur://cloud/aws#stack=1", true))
-        #expect(links == ["ur://cloud/aws#stack=1"])
-        // nobody waits for it: it goes the way of any other link
-        #expect(try !take("ur://cloud/aws#stack=2", false))
-        for other in ["ur://bot", "urnetwork://cloud/aws#a", "https://cloud/aws#a"] {
-            #expect(try !take(other, true))
+        for other in ["ur://bot", "ur://oauth/x-name", "urnetwork://cloud/aws#a", "https://cloud/aws#a"] {
+            #expect(!CloudLink.isOne(try #require(URL(string: other))))
         }
-        #expect(links.count == 2)
     }
 
     // MARK: one that only a removed device wrote down

@@ -186,15 +186,17 @@ enum CloudWords {
 
     // MARK: what a machine consists of
 
-    static func part(_ kindId: String) -> String {
-        switch kindId {
+    /// A kind that this build doesn't know goes by its name in the cloud.
+    static func part(_ part: CloudPart) -> String {
+        switch part.kindId {
         case SdkSidecarCloudPartVm: return sidecarText("cloud_part_vm")
         case SdkSidecarCloudPartDisk: return sidecarText("cloud_part_disk")
         case SdkSidecarCloudPartBootDisk: return sidecarText("cloud_part_boot_disk")
         case SdkSidecarCloudPartAddress: return sidecarText("cloud_part_address")
         case SdkSidecarCloudPartAccess: return sidecarText("cloud_part_access")
         case SdkSidecarCloudPartStack: return sidecarText("cloud_part_stack")
-        default: return sidecarText("cloud_part_network")
+        case SdkSidecarCloudPartNetwork: return sidecarText("cloud_part_network")
+        default: return sidecarAddress(part.name)
         }
     }
 
@@ -284,6 +286,8 @@ enum CloudWords {
     static func price(_ screen: CloudSetupScreen) -> String {
         let cloud = name(screen.choice.cloudId)
         if let price = screen.price {
+            // never "about $0": the cloud gave none
+            if price.monthlyMicros == 0 { return sidecarText("cloud_price_unread") }
             let month = money(micros: price.monthlyMicros)
             return screen.accountName.isEmpty
                 ? sidecarText("cloud_price_about", month, cloud)

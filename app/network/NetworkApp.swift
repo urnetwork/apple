@@ -765,11 +765,9 @@ struct NetworkApp: App {
                 // Duo partly folded like a book; apple/DUO.md item 11)
                 .publishesSheetPlacement()
                 .onOpenURL { url in
-                    if CloudConsoleLink.take(url, handIn: {
-                        sidecarShell.host.source?.sidecar.cloudConsoleLink($0) ?? false
-                    }) {
-                        // the return from AWS's console, which a sign-in here
-                        // waited for
+                    if sidecarShell.host.takesCloudLink(url) {
+                        // the way back from AWS's console: the page that waits
+                        // for it goes on by itself
                     } else if TeamSignIn.shared.take(url) {
                         // the return of a sign-in through a Team's own
                         // provider, which nothing else is given
@@ -919,11 +917,9 @@ struct NetworkApp: App {
                     )
                 }
                 .onOpenURL { url in
-                    if CloudConsoleLink.take(url, handIn: {
-                        sidecarShell.host.source?.sidecar.cloudConsoleLink($0) ?? false
-                    }) {
-                        // the return from AWS's console, which a sign-in here
-                        // waited for
+                    if sidecarShell.host.takesCloudLink(url) {
+                        // the way back from AWS's console: the page that waits
+                        // for it goes on by itself
                     } else if TeamSignIn.shared.take(url) {
                         // the return of a sign-in through a Team's own
                         // provider, which nothing else is given

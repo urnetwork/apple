@@ -181,6 +181,14 @@ final class SidecarHost: ObservableObject {
     /// Signing out asks what goes with this device, which is in its network.
     var asksAtSignOut: Bool { ready != nil }
 
+    /// The link in AWS's console, with which the system opened the app: true
+    /// where a sign-in waited for it. It is a secret of a few minutes and is
+    /// never logged.
+    func takesCloudLink(_ url: URL) -> Bool {
+        guard CloudLink.isOne(url), let sidecar = ready?.sidecar else { return false }
+        return sidecar.cloudConsoleLink(url.absoluteString)
+    }
+
     /// What the pages open on that bring a device into its network.
     var openedSource: SidecarSource? { opened.flatMap(Self.source(of:)) }
 

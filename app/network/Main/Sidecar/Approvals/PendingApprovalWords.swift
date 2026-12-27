@@ -51,7 +51,8 @@ enum PendingApprovalWords {
         var facts: [KitFact] = []
         // a teammate's device stands with what they ask for
         if !approval.deviceName.isEmpty,
-           !(approval.access?.isNamed == true && approval.access?.deviceName == approval.deviceName) {
+           !(approval.access?.isNamed == true && approval.access?.deviceName == approval.deviceName),
+           approval.session?.deviceName != approval.deviceName {
             facts.append(KitFact(label: String(localized: "Device"), value: approval.deviceName))
         }
         if let at = approval.at {
@@ -71,6 +72,9 @@ enum PendingApprovalWords {
     /// The lines of its card, without those that stand elsewhere on the page.
     static func lines(_ approval: PendingApproval) -> [ApprovalLine] {
         let lines = approval.lines.filter { !isForSupport($0) }
+        if approval.session != nil {
+            return ApprovalSessionWords.lines(lines)
+        }
         return approval.access.map { ApprovalAccessWords.lines($0, lines) } ?? lines
     }
 
@@ -99,6 +103,7 @@ enum PendingApprovalWords {
         case SdkSidecarApprovalKindRecoveryRebind: return sidecarText("approval_kind_recovery_rebind")
         case SdkSidecarApprovalKindRecoveryUnseen: return sidecarText("approval_kind_recovery_unseen")
         case SdkSidecarApprovalKindAccessRequest: return sidecarText("approval_act_access_request")
+        case SdkSidecarApprovalKindAgentRequest: return sidecarText("approval_act_agent_request")
         case SdkSidecarApprovalKindRevocationProposal: return sidecarText("approval_kind_revocation_proposal")
         case SdkSidecarApprovalKindAdmissionsNearCap: return sidecarText("approval_kind_admissions_near_cap")
         default: return nil
@@ -124,6 +129,7 @@ enum PendingApprovalWords {
         case "dns_delete": return sidecarText("approval_act_dns_delete")
         case "mail_send": return sidecarText("approval_act_mail_send")
         case "access_request": return sidecarText("approval_act_access_request")
+        case "agent_request": return sidecarText("approval_act_agent_request")
         case "payment": return sidecarText("approval_act_payment")
         case "restore": return sidecarText("approval_act_restore")
         case "mail_tls_unauthenticated": return sidecarText("approval_act_mail_tls_unauthenticated")

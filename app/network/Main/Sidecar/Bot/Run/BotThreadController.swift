@@ -86,6 +86,9 @@ struct BotThreadRow: SidecarRow, Equatable {
     let isWriting: Bool
     /// a person wrote it, not a program, a job or another agent
     let isPerson: Bool
+    /// whose words they are where a teammate wrote them, "" for a teammate
+    /// without a name; nil for everybody else
+    var guestName: String?
     /// text from outside, which the run read
     let isUntrusted: Bool
     /// an SdkSidecarThreadGone* for a row whose text isn't there, "" for others
@@ -471,7 +474,9 @@ extension BotThreadRow {
         kindId = row.kind
         continues = row.continues
         isWriting = row.writing
-        isPerson = row.person
+        // a teammate's words are never the person's own
+        isPerson = row.person && !row.isGuest
+        guestName = row.isGuest ? row.guestName : nil
         isUntrusted = row.untrusted
         goneId = row.gone
         part = BotThreadPart(row)

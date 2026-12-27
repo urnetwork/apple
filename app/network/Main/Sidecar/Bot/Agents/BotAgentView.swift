@@ -225,6 +225,11 @@ private struct BotAgentOverview: View {
                 }
             }
         }
+        if !facts.openAgentId.isEmpty {
+            BotAgentAccess(agentId: facts.openAgentId)
+                // its sections stand apart by themselves, and it may have none
+                .padding(.top, -KitSpace.gap(.block))
+        }
         BotAgentEnd(name: name, end: screen.end, onEnd: onEnd)
     }
 

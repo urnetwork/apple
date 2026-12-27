@@ -214,6 +214,11 @@ enum BotRunWords {
 
     // MARK: the transcript
 
+    /// Over a text that a teammate wrote into the person's session.
+    static func from(guest name: String) -> String {
+        name.isEmpty ? sidecarText("agent_access_from_teammate") : sidecarText("agent_access_from", sidecarAddress(name))
+    }
+
     static func gone(_ goneId: String) -> String {
         switch goneId {
         case SdkSidecarThreadGoneErased: return sidecarText("bot_run_gone_erased")

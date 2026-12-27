@@ -112,6 +112,8 @@ struct PendingApproval {
     let supportLines: [ApprovalLine]
     /// what a teammate asks for, nil for every other item
     var access: ApprovalAccess?
+    /// the use of a session that a teammate asks for, nil for every other item
+    var session: ApprovalSession?
     let events: [Event]
     let oldDevices: [OldDevice]
     let asksPresence: Bool
@@ -142,7 +144,7 @@ struct PendingApproval {
             asked += [event.id.description, event.operationId, event.title]
             asked += event.warnings.flatMap(\.asked) + event.lines.flatMap(\.asked)
         }
-        return asked + oldDevices.map(\.id) + (access?.asked ?? [])
+        return asked + oldDevices.map(\.id) + (access?.asked ?? []) + (session?.asked ?? [])
     }
 }
 
@@ -274,6 +276,7 @@ extension PendingApproval {
         lines = ApprovalLine.list(detail.fields)
         supportLines = ApprovalLine.list(detail.supportFields)
         access = detail.access.map(ApprovalAccess.init)
+        session = detail.agent.map(ApprovalSession.init)
         events = sidecarValues(detail.events?.len(), { detail.events?.get($0) }) {
             Event(
                 id: $0.index,

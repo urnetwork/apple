@@ -142,7 +142,12 @@ struct BotThreadRowView: View, Equatable {
 
     /// The person's own words stand out by their mark and weight; a program's
     /// or another agent's by neither.
+    @ViewBuilder
     private var prompt: some View {
+        if let guestName = row.guestName, !row.continues {
+            detail(BotRunWords.from(guest: guestName))
+                .padding(.bottom, KitSpace.xs)
+        }
         HStack(alignment: .firstTextBaseline, spacing: KitSpace.s) {
             Text(verbatim: "›")
                 .fontWeight(.bold)

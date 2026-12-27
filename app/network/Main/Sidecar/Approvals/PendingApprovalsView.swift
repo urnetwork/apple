@@ -166,7 +166,8 @@ private struct PendingApprovalPage: View {
                 id: screen.outcomeId, text: screen.outcomeText, presenceId: screen.outcomePresenceId,
                 unlockId: screen.outcomeUnlockId
             ))
-            if let wants = approval.access.flatMap(ApprovalAccessWords.wants) {
+            if let wants = approval.access.flatMap(ApprovalAccessWords.wants)
+                ?? approval.session.flatMap(ApprovalSessionWords.wants) {
                 KitSection { KitPlainText(text: wants) }
             }
             notes(approval.meanings)
@@ -181,9 +182,14 @@ private struct PendingApprovalPage: View {
                     KitFacts(
                         facts: [act] + PendingApprovalWords.about(approval)
                             + (approval.access.map(ApprovalAccessWords.facts) ?? [])
+                            + (approval.session.map(ApprovalSessionWords.facts) ?? [])
                     )
                     ApprovalLines(lines: PendingApprovalWords.lines(approval))
                 }
+            }
+            if approval.session?.isPrompt == true {
+                KitNote(text: sidecarText("agent_access_limit_note_yours"))
+                    .padding(.top, KitSpace.gap(.tight))
             }
             if let access = approval.access {
                 ApprovalAccessTimes(access: access, offersChoice: approval.offersApprove, isEnabled: isIdle) {
@@ -241,6 +247,9 @@ private struct PendingApprovalPage: View {
                 // directly over Approve, and never folded away
                 if approval.offersApprove, let access = approval.access {
                     ApprovalAccessReplaces(access: access)
+                }
+                if approval.offersApprove, let session = approval.session {
+                    ApprovalSessionPromise(session: session)
                 }
                 decisions
             }

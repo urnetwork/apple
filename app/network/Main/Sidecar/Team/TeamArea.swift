@@ -36,6 +36,8 @@ enum TeamRoute: Hashable {
     case waiting
     /// the repositories that the Team's people show each other
     case projects
+    /// the sessions that they let each other use
+    case sessions
     /// the identity provider and the directory sync
     case signIn
     case domains
@@ -80,6 +82,8 @@ struct TeamArea: View {
             TeamWaitingView()
         case .projects:
             TeamProjectsView(open: open)
+        case .sessions:
+            TeamSessionsView(open: open)
         case .signIn:
             TeamSignInView()
         case .domains:

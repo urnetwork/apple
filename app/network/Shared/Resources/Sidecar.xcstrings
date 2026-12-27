@@ -698563,7 +698563,7 @@
       }
     },
     "publish_name_ended_restarted" : {
-      "comment" : "Public names in Bridge (BR6 in DESIGN-UI.md). A person gives a program on a port of their own computer a public web address, such as demo.acme.ur.network. Why a name ended: the program that held it open started again, ur or on a Mac the app itself. It may be read on another device than that computer. “ur” is the name of a command; keep it.",
+      "comment" : "Public names in Bridge (BR6 in DESIGN-UI.md). A person gives a program on a port of their own computer a public web address, such as demo.acme.ur.network. Why a name ended: ur, or on a Mac the app itself, started again while the name waited for its approval or before it had opened. It may be read on another device than that computer. “ur” is the name of a command; keep it.",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -704475,175 +704475,175 @@
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "بعد ذلك توافق عليه ضمن «الموافقات المعلقة». لا يُفتح شيء قبل ذلك. يعمل الاسم ما دام الكمبيوتر نشطًا، وينتهي عند إعادة تشغيل ur أو التطبيق عليه."
+            "value" : "بعد ذلك توافق عليه ضمن «الموافقات المعلقة». لا يُفتح شيء قبل ذلك. يعمل الاسم ما دام الكمبيوتر نشطًا، ويعود تلقائيًا كلما عمل ur أو التطبيق عليه من جديد."
           }
         },
         "cs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Potom to schválíte v části Čekající schválení. Předtím se nic neotevře. Název funguje, dokud je počítač vzhůru, a skončí, když se na něm ur nebo aplikace restartuje."
+            "value" : "Potom to schválíte v části Čekající schválení. Předtím se nic neotevře. Název funguje, dokud je počítač vzhůru, a vrátí se sám, kdykoli na něm ur nebo aplikace znovu běží."
           }
         },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Danach genehmigst du es unter „Ausstehende Genehmigungen“. Vorher ist nichts offen. Der Name funktioniert, solange der Computer wach ist, und endet, wenn ur oder die App dort neu startet."
+            "value" : "Danach genehmigst du es unter „Ausstehende Genehmigungen“. Vorher ist nichts offen. Der Name funktioniert, solange der Computer wach ist, und kommt von selbst zurück, sobald ur oder die App dort wieder läuft."
           }
         },
         "el" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Μετά το εγκρίνετε στις «Εκκρεμείς εγκρίσεις». Πριν από αυτό δεν ανοίγει τίποτα. Το όνομα λειτουργεί όσο ο υπολογιστής είναι ενεργός και λήγει όταν επανεκκινηθεί εκεί το ur ή η εφαρμογή."
+            "value" : "Μετά το εγκρίνετε στις «Εκκρεμείς εγκρίσεις». Πριν από αυτό δεν ανοίγει τίποτα. Το όνομα λειτουργεί όσο ο υπολογιστής είναι ενεργός και επιστρέφει αυτόματα κάθε φορά που εκτελείται ξανά εκεί το ur ή η εφαρμογή."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Next, you approve it under Pending approvals. Nothing is open before that. The name works while the computer is awake, and ends when ur or the app restarts there."
+            "value" : "Next, you approve it under Pending approvals. Nothing is open before that. The name works while the computer is awake, and comes back by itself whenever ur or the app runs there again."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Después lo apruebas en «Aprobaciones pendientes». Antes no se abre nada. El nombre funciona mientras el ordenador está activo y termina cuando ur o la app se reinicia allí."
+            "value" : "Después lo apruebas en «Aprobaciones pendientes». Antes no se abre nada. El nombre funciona mientras el ordenador está activo y vuelve solo cada vez que ur o la app se ejecuta allí de nuevo."
           }
         },
         "es-419" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Después lo apruebas en «Aprobaciones pendientes». Antes no se abre nada. El nombre funciona mientras la computadora está activa y termina cuando ur o la app se reinicia allí."
+            "value" : "Después lo apruebas en «Aprobaciones pendientes». Antes no se abre nada. El nombre funciona mientras la computadora está activa y vuelve solo cada vez que ur o la app se ejecuta allí de nuevo."
           }
         },
         "es-MX" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Después lo apruebas en «Aprobaciones pendientes». Antes no se abre nada. El nombre funciona mientras la computadora está activa y termina cuando ur o la app se reinicia allí."
+            "value" : "Después lo apruebas en «Aprobaciones pendientes». Antes no se abre nada. El nombre funciona mientras la computadora está activa y vuelve solo cada vez que ur o la app se ejecuta allí de nuevo."
           }
         },
         "fa" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "سپس آن را در «تأییدهای در انتظار» تأیید می‌کنید. پیش از آن چیزی باز نیست. نام تا وقتی رایانه بیدار است کار می‌کند و با راه‌اندازی دوبارهٔ ur یا برنامه در آنجا پایان می‌یابد."
+            "value" : "سپس آن را در «تأییدهای در انتظار» تأیید می‌کنید. پیش از آن چیزی باز نیست. نام تا وقتی رایانه بیدار است کار می‌کند و هر بار که ur یا برنامه دوباره در آنجا اجرا شود، خودش بازمی‌گردد."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ensuite, vous l’approuvez dans « Approbations en attente ». Rien n’est ouvert avant. Le nom fonctionne tant que l’ordinateur est actif, et prend fin quand ur ou l’application y redémarre."
+            "value" : "Ensuite, vous l’approuvez dans « Approbations en attente ». Rien n’est ouvert avant. Le nom fonctionne tant que l’ordinateur est actif, et revient tout seul chaque fois que ur ou l’application y fonctionne à nouveau."
           }
         },
         "he" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "אחר כך מאשרים אותו תחת ״אישורים ממתינים״. שום דבר לא פתוח לפני כן. השם פועל כל עוד המחשב ער, ומסתיים כש־ur או האפליקציה מופעלים בו מחדש."
+            "value" : "אחר כך מאשרים אותו תחת ״אישורים ממתינים״. שום דבר לא פתוח לפני כן. השם פועל כל עוד המחשב ער, וחוזר מעצמו בכל פעם ש־ur או האפליקציה פועלים בו שוב."
           }
         },
         "hi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "इसके बाद आप इसे “लंबित स्वीकृतियाँ” में मंज़ूरी देते हैं। उससे पहले कुछ नहीं खुलता। नाम तब तक काम करता है जब तक कंप्यूटर चालू है, और वहाँ ur या ऐप के फिर से शुरू होने पर खत्म हो जाता है।"
+            "value" : "इसके बाद आप इसे “लंबित स्वीकृतियाँ” में मंज़ूरी देते हैं। उससे पहले कुछ नहीं खुलता। नाम तब तक काम करता है जब तक कंप्यूटर चालू है, और वहाँ ur या ऐप के फिर से चलने पर हर बार अपने आप लौट आता है।"
           }
         },
         "id" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Selanjutnya, Anda menyetujuinya di “Persetujuan tertunda”. Tidak ada yang terbuka sebelum itu. Nama ini berfungsi selama komputer aktif, dan berakhir saat ur atau aplikasi dimulai ulang di sana."
+            "value" : "Selanjutnya, Anda menyetujuinya di “Persetujuan tertunda”. Tidak ada yang terbuka sebelum itu. Nama ini berfungsi selama komputer aktif, dan kembali sendiri setiap kali ur atau aplikasi berjalan lagi di sana."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Poi lo approvi in “Approvazioni in sospeso”. Prima non è aperto nulla. Il nome funziona finché il computer è attivo e termina quando ur o l’app si riavvia lì."
+            "value" : "Poi lo approvi in “Approvazioni in sospeso”. Prima non è aperto nulla. Il nome funziona finché il computer è attivo e torna da solo ogni volta che ur o l’app è di nuovo in esecuzione lì."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "次に「承認待ち」で承認します。それまでは何も公開されません。この名前はコンピューターが起動している間だけ使え、そこで ur またはアプリが再起動すると終了します。"
+            "value" : "次に「承認待ち」で承認します。それまでは何も公開されません。この名前はコンピューターが起動している間だけ使え、そこで ur またはアプリが再び動くと自動的に元に戻ります。"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "다음으로 ‘대기 중인 승인’에서 승인합니다. 그 전에는 아무것도 열리지 않습니다. 이 이름은 컴퓨터가 켜져 있는 동안 작동하며, 그곳에서 ur 또는 앱이 다시 시작되면 끝납니다."
+            "value" : "다음으로 ‘대기 중인 승인’에서 승인합니다. 그 전에는 아무것도 열리지 않습니다. 이 이름은 컴퓨터가 켜져 있는 동안 작동하며, 그곳에서 ur 또는 앱이 다시 실행될 때마다 자동으로 돌아옵니다."
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Hierna keur je het goed onder Openstaande goedkeuringen. Daarvoor is er niets open. De naam werkt zolang de computer wakker is en eindigt als ur of de app daar opnieuw start."
+            "value" : "Hierna keur je het goed onder Openstaande goedkeuringen. Daarvoor is er niets open. De naam werkt zolang de computer wakker is en komt vanzelf terug zodra ur of de app daar weer draait."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Teraz zatwierdź to w sekcji Oczekujące zatwierdzenia. Wcześniej nic nie jest otwarte. Nazwa działa, dopóki komputer nie jest uśpiony, i kończy się, gdy ur lub aplikacja uruchomią się tam ponownie."
+            "value" : "Teraz zatwierdź to w sekcji Oczekujące zatwierdzenia. Wcześniej nic nie jest otwarte. Nazwa działa, dopóki komputer nie jest uśpiony, i wraca sama za każdym razem, gdy ur lub aplikacja znów tam działa."
           }
         },
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "A seguir, aprove-o em Aprovações pendentes. Antes disso, nada está aberto. O nome funciona enquanto o computador estiver ativo e termina quando o ur ou a app reiniciar nesse computador."
+            "value" : "A seguir, aprove-o em Aprovações pendentes. Antes disso, nada está aberto. O nome funciona enquanto o computador estiver ativo e volta sozinho sempre que o ur ou a app voltar a funcionar nesse computador."
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Em seguida, aprove em Aprovações pendentes. Antes disso, nada fica aberto. O nome funciona enquanto o computador está ativo e termina quando o ur ou o app reinicia nele."
+            "value" : "Em seguida, aprove em Aprovações pendentes. Antes disso, nada fica aberto. O nome funciona enquanto o computador está ativo e volta sozinho sempre que o ur ou o app roda nele de novo."
           }
         },
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "A seguir, aprove-o em Aprovações pendentes. Antes disso, nada está aberto. O nome funciona enquanto o computador estiver ativo e termina quando o ur ou a app reiniciar nesse computador."
+            "value" : "A seguir, aprove-o em Aprovações pendentes. Antes disso, nada está aberto. O nome funciona enquanto o computador estiver ativo e volta sozinho sempre que o ur ou a app voltar a funcionar nesse computador."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Теперь одобрите это в разделе «Ожидающие одобрения». До этого ничего не открыто. Имя работает, пока компьютер не спит, и перестаёт работать, когда ur или приложение перезапускаются на нём."
+            "value" : "Теперь одобрите это в разделе «Ожидающие одобрения». До этого ничего не открыто. Имя работает, пока компьютер не спит, и возвращается само каждый раз, когда ur или приложение снова запускаются на нём."
           }
         },
         "sv" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Därefter godkänner du det under Väntande godkännanden. Inget är öppet innan dess. Namnet fungerar medan datorn är vaken och upphör när ur eller appen startas om där."
+            "value" : "Därefter godkänner du det under Väntande godkännanden. Inget är öppet innan dess. Namnet fungerar medan datorn är vaken och kommer tillbaka av sig självt när ur eller appen körs där igen."
           }
         },
         "th" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "ขั้นต่อไป ให้คุณอนุมัติในคำขอที่รอการอนุมัติ ก่อนหน้านั้นจะยังไม่มีอะไรเปิด ชื่อใช้ได้ขณะที่คอมพิวเตอร์ตื่นอยู่ และสิ้นสุดเมื่อ ur หรือแอปเริ่มทำงานใหม่ที่นั่น"
+            "value" : "ขั้นต่อไป ให้คุณอนุมัติในคำขอที่รอการอนุมัติ ก่อนหน้านั้นจะยังไม่มีอะไรเปิด ชื่อใช้ได้ขณะที่คอมพิวเตอร์ตื่นอยู่ และกลับมาเองทุกครั้งที่ ur หรือแอปทำงานที่นั่นอีก"
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Sırada Bekleyen onaylar bölümünde onaylamanız var. Ondan önce hiçbir şey açık değildir. Ad, bilgisayar uyanık olduğu sürece çalışır ve ur veya uygulama orada yeniden başladığında sona erer."
+            "value" : "Sırada Bekleyen onaylar bölümünde onaylamanız var. Ondan önce hiçbir şey açık değildir. Ad, bilgisayar uyanık olduğu sürece çalışır ve ur veya uygulama orada her yeniden çalıştığında kendiliğinden geri gelir."
           }
         },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Тепер схваліть це в розділі «Запити на схвалення». До цього нічого не відкрито. Ім’я працює, поки комп’ютер не спить, і припиняє діяти, коли ur або застосунок перезапускається на ньому."
+            "value" : "Тепер схваліть це в розділі «Запити на схвалення». До цього нічого не відкрито. Ім’я працює, поки комп’ютер не спить, і повертається саме щоразу, коли ur або застосунок знову працює на ньому."
           }
         },
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tiếp theo, hãy phê duyệt trong mục Phê duyệt đang chờ. Trước đó chưa mở gì. Tên hoạt động khi máy tính đang thức và kết thúc khi ur hoặc ứng dụng khởi động lại trên máy đó."
+            "value" : "Tiếp theo, hãy phê duyệt trong mục Phê duyệt đang chờ. Trước đó chưa mở gì. Tên hoạt động khi máy tính đang thức và tự trở lại mỗi khi ur hoặc ứng dụng chạy lại trên máy đó."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "接下来，请在“待审批请求”中批准。在此之前，不会开放任何内容。该名称在电脑处于唤醒状态时有效，并在 ur 或应用在那里重新启动时终止。"
+            "value" : "接下来，请在“待审批请求”中批准。在此之前，不会开放任何内容。该名称在电脑处于唤醒状态时有效，每当 ur 或应用在那里重新运行时会自动恢复。"
           }
         },
         "zh-HK" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "接下來，請在「待審批請求」中批准。在此之前，不會開放任何內容。該名稱在電腦處於喚醒狀態時有效，並在 ur 或應用程式在那裏重新啟動時終止。"
+            "value" : "接下來，請在「待審批請求」中批准。在此之前，不會開放任何內容。該名稱在電腦處於喚醒狀態時有效，每當 ur 或應用程式在那裏重新執行時會自動恢復。"
           }
         }
       }
@@ -709835,6 +709835,1259 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "直到我結束為止"
+          }
+        }
+      }
+    },
+    "publish_name_waiting_changed" : {
+      "comment" : "Public names in Bridge (BR6 in DESIGN-UI.md). A person gives a program on a port of their own computer a public web address, such as demo.acme.ur.network. The state of an address that was open before ur or the app started again on that computer, and that opens by itself later. Nobody can reach it now. Another program is on the port than the one the person allowed, or the computer can’t tell whether it is the same one.",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "غير مفتوح: يوجد برنامج آخر على المنفذ، أو برنامج لا يستطيع الكمبيوتر التعرف عليه. لمنحه الاسم، أوقف هذا وانشر من جديد."
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Není otevřeno: na portu je jiný program, nebo takový, který počítač nepozná. Chcete-li mu dát název, zastavte tento a publikujte znovu."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nicht offen: Auf dem Port ist ein anderes Programm oder eines, das der Computer nicht wiedererkennt. Um ihm den Namen zu geben, beende diesen und veröffentliche neu."
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Δεν είναι ανοιχτό: στη θύρα υπάρχει άλλο πρόγραμμα ή ένα που ο υπολογιστής δεν αναγνωρίζει. Για να του δώσετε το όνομα, διακόψτε αυτό και δημοσιεύστε ξανά."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Not open: another program is on the port, or one the computer can’t recognize. To give it the name, stop this one and publish again."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No está abierto: hay otro programa en el puerto, o uno que el ordenador no reconoce. Para darle el nombre, detén este y publica de nuevo."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No está abierto: hay otro programa en el puerto, o uno que la computadora no reconoce. Para darle el nombre, detén este y publica de nuevo."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No está abierto: hay otro programa en el puerto, o uno que la computadora no reconoce. Para darle el nombre, detén este y publica de nuevo."
+          }
+        },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "باز نیست: برنامهٔ دیگری روی درگاه است، یا برنامه‌ای که رایانه نمی‌شناسد. برای دادن نام به آن، این را متوقف کنید و دوباره منتشر کنید."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pas ouvert : un autre programme est sur le port, ou un que l’ordinateur ne reconnaît pas. Pour lui donner le nom, arrêtez celui-ci et publiez à nouveau."
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "לא פתוח: תוכנית אחרת נמצאת בפורט, או כזו שהמחשב לא מזהה. כדי לתת לה את השם, יש לעצור את זה ולפרסם שוב."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "खुला नहीं है: पोर्ट पर कोई दूसरा प्रोग्राम है, या ऐसा जिसे कंप्यूटर पहचान नहीं सकता। उसे यह नाम देने के लिए इसे रोकें और फिर से प्रकाशित करें।"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tidak terbuka: ada program lain di port itu, atau program yang tidak dikenali komputer. Untuk memberinya nama ini, hentikan yang ini lalu terbitkan lagi."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Non aperto: sulla porta c’è un altro programma, o uno che il computer non riconosce. Per dargli il nome, interrompi questo e pubblica di nuovo."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "公開されていません: ポートに別のプログラム、またはコンピューターが確認できないプログラムがあります。そのプログラムに名前を付けるには、これを停止してもう一度公開してください。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "열려 있지 않음: 포트에 다른 프로그램이 있거나 컴퓨터가 알아볼 수 없는 프로그램이 있습니다. 그 프로그램에 이름을 주려면 이것을 중지하고 다시 게시하세요."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Niet open: er draait een ander programma op de poort, of een dat de computer niet herkent. Stop deze en publiceer opnieuw om het de naam te geven."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nie jest otwarte: na porcie jest inny program lub taki, którego komputer nie rozpoznaje. Aby nadać mu nazwę, zatrzymaj to i opublikuj ponownie."
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Não está aberto: há outro programa na porta, ou um que o computador não reconhece. Para lhe dar o nome, pare este e publique novamente."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Não está aberto: há outro programa na porta, ou um que o computador não reconhece. Para dar o nome a ele, pare este e publique de novo."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Não está aberto: há outro programa na porta, ou um que o computador não reconhece. Para lhe dar o nome, pare este e publique novamente."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Не открыто: на порту другая программа или такая, которую компьютер не может узнать. Чтобы дать ей имя, остановите это и опубликуйте снова."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Inte öppen: ett annat program finns på porten, eller ett som datorn inte känner igen. Stoppa den här och publicera igen för att ge det namnet."
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ไม่ได้เปิด: มีโปรแกรมอื่นบนพอร์ต หรือโปรแกรมที่คอมพิวเตอร์จำไม่ได้ หากต้องการให้ชื่อแก่โปรแกรมนั้น ให้หยุดรายการนี้แล้วเผยแพร่อีกครั้ง"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Açık değil: bağlantı noktasında başka bir program veya bilgisayarın tanıyamadığı bir program var. Adı ona vermek için bunu durdurup yeniden yayımlayın."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Не відкрито: на порту інша програма або така, яку комп’ютер не може впізнати. Щоб дати їй ім’я, зупиніть це й опублікуйте знову."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Không mở: có chương trình khác trên cổng, hoặc chương trình mà máy tính không nhận ra. Để đặt tên này cho nó, hãy dừng mục này và xuất bản lại."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "未开放：该端口上是另一个程序，或电脑无法识别的程序。要将名称给它，请停止此项并重新发布。"
+          }
+        },
+        "zh-HK" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "未開放：該連接埠上是另一個程式，或電腦無法識別的程式。要將名稱給它，請停止此項並重新發佈。"
+          }
+        }
+      }
+    },
+    "publish_name_waiting_failed" : {
+      "comment" : "Public names in Bridge (BR6 in DESIGN-UI.md). A person gives a program on a port of their own computer a public web address, such as demo.acme.ur.network. The state of an address that was open before ur or the app started again on that computer, and that opens by itself later. Nobody can reach it now. It couldn’t be opened for another reason, such as no certificate.",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "غير مفتوح بعد: تعذّر فتحه. سيحاول الكمبيوتر من جديد تلقائيًا."
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zatím není otevřeno: otevření se nezdařilo. Počítač to sám zkusí znovu."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Noch nicht offen: Es ließ sich nicht öffnen. Der Computer versucht es von selbst erneut."
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Δεν είναι ακόμη ανοιχτό: δεν ήταν δυνατό να ανοίξει. Ο υπολογιστής θα προσπαθήσει ξανά αυτόματα."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Not open yet: it couldn’t be opened. The computer tries again by itself."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aún no está abierto: no se pudo abrir. El ordenador lo intentará de nuevo por sí solo."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aún no está abierto: no se pudo abrir. La computadora lo intentará de nuevo por sí sola."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aún no está abierto: no se pudo abrir. La computadora lo intentará de nuevo por sí sola."
+          }
+        },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "هنوز باز نیست: باز کردن آن ممکن نشد. رایانه خودش دوباره تلاش می‌کند."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pas encore ouvert : l’ouverture a échoué. L’ordinateur réessaiera tout seul."
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "עדיין לא פתוח: לא היה אפשר לפתוח אותו. המחשב ינסה שוב מעצמו."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "अभी खुला नहीं है: इसे खोला नहीं जा सका। कंप्यूटर अपने आप फिर कोशिश करेगा।"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Belum terbuka: tidak dapat dibuka. Komputer akan mencoba lagi sendiri."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Non ancora aperto: non è stato possibile aprirlo. Il computer riproverà da solo."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "まだ公開されていません: 公開できませんでした。コンピューターが自動的に再試行します。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "아직 열리지 않음: 열 수 없었습니다. 컴퓨터가 자동으로 다시 시도합니다."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nog niet open: het openen is niet gelukt. De computer probeert het vanzelf opnieuw."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jeszcze nie otwarte: nie udało się tego otworzyć. Komputer sam spróbuje ponownie."
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ainda não está aberto: não foi possível abri-lo. O computador tenta novamente sozinho."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ainda não está aberto: não foi possível abrir. O computador tenta de novo sozinho."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ainda não está aberto: não foi possível abri-lo. O computador tenta novamente sozinho."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Пока не открыто: открыть не удалось. Компьютер сам попробует ещё раз."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Inte öppen än: den kunde inte öppnas. Datorn försöker igen av sig själv."
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ยังไม่เปิด: ไม่สามารถเปิดได้ คอมพิวเตอร์จะลองอีกครั้งเอง"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Henüz açık değil: açılamadı. Bilgisayar kendiliğinden yeniden deneyecek."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ще не відкрито: не вдалося відкрити. Комп’ютер сам спробує ще раз."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chưa mở: không thể mở. Máy tính sẽ tự thử lại."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "尚未开放：无法开放。电脑会自动重试。"
+          }
+        },
+        "zh-HK" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "尚未開放：無法開放。電腦會自動重試。"
+          }
+        }
+      }
+    },
+    "publish_name_waiting_network" : {
+      "comment" : "Public names in Bridge (BR6 in DESIGN-UI.md). A person gives a program on a port of their own computer a public web address, such as demo.acme.ur.network. The state of an address that was open before ur or the app started again on that computer, and that opens by itself later. Nobody can reach it now. What it waits for: the computer is still reaching the network.",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "غير مفتوح بعد: لا يزال الكمبيوتر يتصل بشبكتك. سيُفتح تلقائيًا."
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zatím není otevřeno: počítač se stále připojuje k vaší síti. Otevře se samo."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Noch nicht offen: Der Computer verbindet sich noch mit deinem Netzwerk. Es öffnet sich von selbst."
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Δεν είναι ακόμη ανοιχτό: ο υπολογιστής συνδέεται ακόμη στο δίκτυό σας. Θα ανοίξει αυτόματα."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Not open yet: the computer is still connecting to your network. It opens by itself."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aún no está abierto: el ordenador todavía se está conectando a tu red. Se abrirá solo."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aún no está abierto: la computadora todavía se está conectando a tu red. Se abrirá solo."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aún no está abierto: la computadora todavía se está conectando a tu red. Se abrirá solo."
+          }
+        },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "هنوز باز نیست: رایانه هنوز در حال اتصال به شبکهٔ شماست. خودش باز می‌شود."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pas encore ouvert : l’ordinateur se connecte encore à votre réseau. Il s’ouvrira tout seul."
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "עדיין לא פתוח: המחשב עדיין מתחבר לרשת שלך. זה ייפתח מעצמו."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "अभी खुला नहीं है: कंप्यूटर अभी आपके नेटवर्क से जुड़ रहा है। यह अपने आप खुल जाएगा।"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Belum terbuka: komputer masih menyambung ke jaringan Anda. Ini akan terbuka sendiri."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Non ancora aperto: il computer si sta ancora collegando alla tua rete. Si aprirà da solo."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "まだ公開されていません: コンピューターがネットワークに接続中です。自動的に公開されます。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "아직 열리지 않음: 컴퓨터가 네트워크에 연결하는 중입니다. 자동으로 열립니다."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nog niet open: de computer maakt nog verbinding met je netwerk. Het gaat vanzelf open."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jeszcze nie otwarte: komputer nadal łączy się z Twoją siecią. Otworzy się samo."
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ainda não está aberto: o computador ainda está a ligar-se à sua rede. Abre-se sozinho."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ainda não está aberto: o computador ainda está se conectando à sua rede. Ele se abre sozinho."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ainda não está aberto: o computador ainda está a ligar-se à sua rede. Abre-se sozinho."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Пока не открыто: компьютер ещё подключается к вашей сети. Откроется само."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Inte öppen än: datorn ansluter fortfarande till ditt nätverk. Den öppnas av sig själv."
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ยังไม่เปิด: คอมพิวเตอร์กำลังเชื่อมต่อกับเครือข่ายของคุณ จะเปิดเองโดยอัตโนมัติ"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Henüz açık değil: bilgisayar hâlâ ağınıza bağlanıyor. Kendiliğinden açılacak."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ще не відкрито: комп’ютер досі підключається до вашої мережі. Відкриється саме."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chưa mở: máy tính vẫn đang kết nối với mạng của bạn. Địa chỉ sẽ tự mở."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "尚未开放：电脑仍在连接您的网络。之后会自动开放。"
+          }
+        },
+        "zh-HK" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "尚未開放：電腦仍在連接你的網絡。之後會自動開放。"
+          }
+        }
+      }
+    },
+    "publish_name_waiting_plan" : {
+      "comment" : "Public names in Bridge (BR6 in DESIGN-UI.md). A person gives a program on a port of their own computer a public web address, such as demo.acme.ur.network. The state of an address that was open before ur or the app started again on that computer, and that opens by itself later. Nobody can reach it now. The network’s plan ended or changed, or its limit of public addresses is used up.",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "غير مفتوح: خطتك لا تسمح بهذا العنوان الآن. سيُفتح تلقائيًا عندما تسمح به."
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Není otevřeno: váš tarif teď tuto adresu nepovoluje. Otevře se samo, jakmile ji povolí."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nicht offen: Dein Tarif erlaubt diese Adresse gerade nicht. Sie öffnet sich von selbst, sobald er es tut."
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Δεν είναι ανοιχτό: το πρόγραμμά σας δεν επιτρέπει αυτή τη διεύθυνση τώρα. Θα ανοίξει αυτόματα μόλις την επιτρέψει."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Not open: your plan doesn’t allow this address now. It opens by itself once it does."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No está abierto: tu plan no permite esta dirección ahora. Se abrirá sola cuando la permita."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No está abierto: tu plan no permite esta dirección ahora. Se abrirá sola cuando la permita."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No está abierto: tu plan no permite esta dirección ahora. Se abrirá sola cuando la permita."
+          }
+        },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "باز نیست: طرح شما اکنون این نشانی را مجاز نمی‌داند. وقتی مجاز شود، خودش باز می‌شود."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pas ouvert : votre forfait ne permet pas cette adresse actuellement. Elle s’ouvrira toute seule dès qu’il la permettra."
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "לא פתוח: התוכנית שלך לא מאפשרת את הכתובת הזאת כרגע. היא תיפתח מעצמה כשזה יתאפשר."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "खुला नहीं है: आपका प्लान अभी इस पते की अनुमति नहीं देता। अनुमति मिलने पर यह अपने आप खुल जाएगा।"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tidak terbuka: paket Anda saat ini tidak mengizinkan alamat ini. Ini akan terbuka sendiri setelah diizinkan."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Non aperto: il tuo piano al momento non consente questo indirizzo. Si aprirà da solo quando lo consentirà."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "公開されていません: 現在のプランではこのアドレスを使えません。使えるようになると自動的に公開されます。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "열려 있지 않음: 지금 요금제에서는 이 주소를 사용할 수 없습니다. 사용할 수 있게 되면 자동으로 열립니다."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Niet open: je abonnement staat dit adres nu niet toe. Het gaat vanzelf open zodra dat wel zo is."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nie jest otwarte: Twój plan nie pozwala teraz na ten adres. Otworzy się sam, gdy na to pozwoli."
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Não está aberto: o seu plano não permite este endereço agora. Abre-se sozinho quando permitir."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Não está aberto: seu plano não permite este endereço agora. Ele se abre sozinho quando permitir."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Não está aberto: o seu plano não permite este endereço agora. Abre-se sozinho quando permitir."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Не открыто: ваш тариф сейчас не допускает этот адрес. Он откроется сам, когда тариф это позволит."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Inte öppen: din plan tillåter inte den här adressen nu. Den öppnas av sig själv när planen gör det."
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ไม่ได้เปิด: แพ็กเกจของคุณไม่อนุญาตที่อยู่นี้ในตอนนี้ จะเปิดเองเมื่อแพ็กเกจอนุญาต"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Açık değil: planınız şu anda bu adrese izin vermiyor. İzin verdiğinde kendiliğinden açılacak."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Не відкрито: ваш тариф зараз не дозволяє цю адресу. Вона відкриється сама, щойно тариф дозволить."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Không mở: gói của bạn hiện không cho phép địa chỉ này. Địa chỉ sẽ tự mở khi gói cho phép."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "未开放：您的方案目前不允许此地址。允许后会自动开放。"
+          }
+        },
+        "zh-HK" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "未開放：你的方案目前不允許此地址。允許後會自動開放。"
+          }
+        }
+      }
+    },
+    "publish_name_waiting_port_closed" : {
+      "comment" : "Public names in Bridge (BR6 in DESIGN-UI.md). A person gives a program on a port of their own computer a public web address, such as demo.acme.ur.network. The state of an address that was open before ur or the app started again on that computer, and that opens by itself later. Nobody can reach it now. What it waits for: no program is on the port.",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "غير مفتوح: لا يوجد برنامج على المنفذ. سيُفتح تلقائيًا عندما يعمل البرنامج من جديد."
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Není otevřeno: na portu není žádný program. Otevře se samo, jakmile program znovu poběží."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nicht offen: Auf dem Port läuft kein Programm. Es öffnet sich von selbst, sobald das Programm wieder läuft."
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Δεν είναι ανοιχτό: δεν υπάρχει πρόγραμμα στη θύρα. Θα ανοίξει αυτόματα μόλις εκτελεστεί ξανά το πρόγραμμα."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Not open: no program is on the port. It opens by itself once the program runs again."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No está abierto: no hay ningún programa en el puerto. Se abrirá solo cuando el programa vuelva a funcionar."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No está abierto: no hay ningún programa en el puerto. Se abrirá solo cuando el programa vuelva a funcionar."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No está abierto: no hay ningún programa en el puerto. Se abrirá solo cuando el programa vuelva a funcionar."
+          }
+        },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "باز نیست: هیچ برنامه‌ای روی درگاه نیست. وقتی برنامه دوباره اجرا شود، خودش باز می‌شود."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pas ouvert : aucun programme n’est sur le port. Il s’ouvrira tout seul dès que le programme fonctionnera à nouveau."
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "לא פתוח: אין תוכנית בפורט. זה ייפתח מעצמו כשהתוכנית תפעל שוב."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "खुला नहीं है: पोर्ट पर कोई प्रोग्राम नहीं है। प्रोग्राम के फिर से चलने पर यह अपने आप खुल जाएगा।"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tidak terbuka: tidak ada program di port itu. Ini akan terbuka sendiri setelah program berjalan lagi."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Non aperto: non c’è alcun programma sulla porta. Si aprirà da solo quando il programma sarà di nuovo in esecuzione."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "公開されていません: ポートにプログラムがありません。プログラムが再び動くと自動的に公開されます。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "열려 있지 않음: 포트에 프로그램이 없습니다. 프로그램이 다시 실행되면 자동으로 열립니다."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Niet open: er draait geen programma op de poort. Het gaat vanzelf open zodra het programma weer draait."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nie jest otwarte: na porcie nie ma programu. Otworzy się samo, gdy program znów będzie działać."
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Não está aberto: não há nenhum programa na porta. Abre-se sozinho quando o programa voltar a funcionar."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Não está aberto: não há nenhum programa na porta. Ele se abre sozinho quando o programa voltar a rodar."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Não está aberto: não há nenhum programa na porta. Abre-se sozinho quando o programa voltar a funcionar."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Не открыто: на порту нет программы. Откроется само, когда программа снова заработает."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Inte öppen: inget program finns på porten. Den öppnas av sig själv när programmet körs igen."
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ไม่ได้เปิด: ไม่มีโปรแกรมบนพอร์ต จะเปิดเองเมื่อโปรแกรมทำงานอีกครั้ง"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Açık değil: bağlantı noktasında program yok. Program yeniden çalışınca kendiliğinden açılacak."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Не відкрито: на порту немає програми. Відкриється саме, щойно програма знову запрацює."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Không mở: không có chương trình nào trên cổng. Địa chỉ sẽ tự mở khi chương trình chạy lại."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "未开放：该端口上没有程序。程序重新运行后会自动开放。"
+          }
+        },
+        "zh-HK" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "未開放：該連接埠上沒有程式。程式重新執行後會自動開放。"
+          }
+        }
+      }
+    },
+    "publish_name_waiting_rules" : {
+      "comment" : "Public names in Bridge (BR6 in DESIGN-UI.md). A person gives a program on a port of their own computer a public web address, such as demo.acme.ur.network. The state of an address that was open before ur or the app started again on that computer, and that opens by itself later. Nobody can reach it now. The network’s access rules changed.",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "غير مفتوح: قواعد الشبكة لا تسمح به الآن. سيُفتح تلقائيًا عندما تسمح به."
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Není otevřeno: pravidla sítě to teď nepovolují. Otevře se samo, jakmile to povolí."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nicht offen: Die Regeln des Netzwerks erlauben es gerade nicht. Es öffnet sich von selbst, sobald sie es tun."
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Δεν είναι ανοιχτό: οι κανόνες του δικτύου δεν το επιτρέπουν τώρα. Θα ανοίξει αυτόματα μόλις το επιτρέψουν."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Not open: the network’s rules don’t allow it now. It opens by itself once they do."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No está abierto: las reglas de la red no lo permiten ahora. Se abrirá solo cuando lo permitan."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No está abierto: las reglas de la red no lo permiten ahora. Se abrirá solo cuando lo permitan."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No está abierto: las reglas de la red no lo permiten ahora. Se abrirá solo cuando lo permitan."
+          }
+        },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "باز نیست: قوانین شبکه اکنون اجازه نمی‌دهند. وقتی اجازه دهند، خودش باز می‌شود."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pas ouvert : les règles du réseau ne le permettent pas actuellement. Il s’ouvrira tout seul dès qu’elles le permettront."
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "לא פתוח: כללי הרשת לא מאפשרים זאת כרגע. זה ייפתח מעצמו כשהם יאפשרו."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "खुला नहीं है: नेटवर्क के नियम अभी इसकी अनुमति नहीं देते। अनुमति मिलने पर यह अपने आप खुल जाएगा।"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tidak terbuka: aturan jaringan saat ini tidak mengizinkannya. Ini akan terbuka sendiri setelah diizinkan."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Non aperto: le regole della rete al momento non lo consentono. Si aprirà da solo quando lo consentiranno."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "公開されていません: 現在、ネットワークのルールで許可されていません。許可されると自動的に公開されます。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "열려 있지 않음: 지금은 네트워크 규칙에서 허용하지 않습니다. 허용되면 자동으로 열립니다."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Niet open: de regels van het netwerk staan het nu niet toe. Het gaat vanzelf open zodra dat wel zo is."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nie jest otwarte: reguły sieci teraz na to nie pozwalają. Otworzy się samo, gdy na to pozwolą."
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Não está aberto: as regras da rede não o permitem agora. Abre-se sozinho quando permitirem."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Não está aberto: as regras da rede não permitem agora. Ele se abre sozinho quando permitirem."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Não está aberto: as regras da rede não o permitem agora. Abre-se sozinho quando permitirem."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Не открыто: правила сети сейчас этого не допускают. Откроется само, когда они это позволят."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Inte öppen: nätverkets regler tillåter det inte nu. Den öppnas av sig själv när de gör det."
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ไม่ได้เปิด: กฎของเครือข่ายไม่อนุญาตในตอนนี้ จะเปิดเองเมื่อกฎอนุญาต"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Açık değil: ağın kuralları şu anda buna izin vermiyor. İzin verdiklerinde kendiliğinden açılacak."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Не відкрито: правила мережі зараз цього не дозволяють. Відкриється саме, щойно вони дозволять."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Không mở: quy tắc của mạng hiện không cho phép. Địa chỉ sẽ tự mở khi được cho phép."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "未开放：网络的规则目前不允许。允许后会自动开放。"
+          }
+        },
+        "zh-HK" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "未開放：網絡的規則目前不允許。允許後會自動開放。"
+          }
+        }
+      }
+    },
+    "publish_name_waiting_taken" : {
+      "comment" : "Public names in Bridge (BR6 in DESIGN-UI.md). A person gives a program on a port of their own computer a public web address, such as demo.acme.ur.network. The state of an address that was open before ur or the app started again on that computer, and that opens by itself later. Nobody can reach it now. Another device of the network has the same name now.",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "غير مفتوح: جهاز آخر لديه هذا الاسم. سيُفتح تلقائيًا عندما يصبح الاسم متاحًا."
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Není otevřeno: tento název má jiné zařízení. Otevře se samo, jakmile se název uvolní."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nicht offen: Ein anderes Gerät hat diesen Namen. Es öffnet sich von selbst, sobald der Name frei ist."
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Δεν είναι ανοιχτό: άλλη συσκευή έχει αυτό το όνομα. Θα ανοίξει αυτόματα μόλις ελευθερωθεί το όνομα."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Not open: another device has this name. It opens by itself once the name is free."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No está abierto: otro dispositivo tiene este nombre. Se abrirá solo cuando el nombre quede libre."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No está abierto: otro dispositivo tiene este nombre. Se abrirá solo cuando el nombre quede libre."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No está abierto: otro dispositivo tiene este nombre. Se abrirá solo cuando el nombre quede libre."
+          }
+        },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "باز نیست: دستگاه دیگری این نام را دارد. وقتی نام آزاد شود، خودش باز می‌شود."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pas ouvert : un autre appareil a ce nom. Il s’ouvrira tout seul dès que le nom sera libre."
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "לא פתוח: למכשיר אחר יש את השם הזה. זה ייפתח מעצמו כשהשם יתפנה."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "खुला नहीं है: यह नाम किसी दूसरे डिवाइस के पास है। नाम खाली होने पर यह अपने आप खुल जाएगा।"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tidak terbuka: perangkat lain memakai nama ini. Ini akan terbuka sendiri setelah namanya bebas."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Non aperto: un altro dispositivo ha questo nome. Si aprirà da solo quando il nome sarà libero."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "公開されていません: 別のデバイスがこの名前を使っています。名前が空くと自動的に公開されます。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "열려 있지 않음: 다른 기기가 이 이름을 사용 중입니다. 이름이 비면 자동으로 열립니다."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Niet open: een ander apparaat heeft deze naam. Het gaat vanzelf open zodra de naam vrij is."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nie jest otwarte: tę nazwę ma inne urządzenie. Otworzy się samo, gdy nazwa będzie wolna."
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Não está aberto: outro dispositivo tem este nome. Abre-se sozinho quando o nome ficar livre."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Não está aberto: outro dispositivo tem este nome. Ele se abre sozinho quando o nome ficar livre."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Não está aberto: outro dispositivo tem este nome. Abre-se sozinho quando o nome ficar livre."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Не открыто: это имя занято другим устройством. Откроется само, когда имя освободится."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Inte öppen: en annan enhet har det här namnet. Den öppnas av sig själv när namnet är ledigt."
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ไม่ได้เปิด: อุปกรณ์อื่นใช้ชื่อนี้อยู่ จะเปิดเองเมื่อชื่อว่าง"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Açık değil: bu ad başka bir cihazda. Ad boşaldığında kendiliğinden açılacak."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Не відкрито: це ім’я має інший пристрій. Відкриється саме, щойно ім’я звільниться."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Không mở: thiết bị khác đang có tên này. Địa chỉ sẽ tự mở khi tên được giải phóng."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "未开放：另一台设备正在使用此名称。名称空出后会自动开放。"
+          }
+        },
+        "zh-HK" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "未開放：另一部裝置正在使用此名稱。名稱空出後會自動開放。"
           }
         }
       }

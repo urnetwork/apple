@@ -39,8 +39,23 @@ enum PublicNamesWords {
         case SdkSidecarPublishNameStateOpen:
             return name.isUntilEnded
                 ? sidecarText("publish_name_open_until_ended") : name.until.map { sidecarText("bot_thr_until", until($0)) }
+        case SdkSidecarPublishNameStateWaiting: return name.limit?.text ?? waiting(name.waitsId)
         case SdkSidecarPublishNameStateEnded: return name.limit?.text ?? ended(name.endedId)
         default: return nil
+        }
+    }
+
+    /// Why one that was open before a restart isn't yet. It opens by itself, which
+    /// may take days.
+    private static func waiting(_ id: String) -> String {
+        switch id {
+        case SdkSidecarPublishNameWaitsNetwork: return sidecarText("publish_name_waiting_network")
+        case SdkSidecarPublishNameWaitsPortClosed: return sidecarText("publish_name_waiting_port_closed")
+        case SdkSidecarPublishNameWaitsChanged: return sidecarText("publish_name_waiting_changed")
+        case SdkSidecarPublishNameWaitsPlan: return sidecarText("publish_name_waiting_plan")
+        case SdkSidecarPublishNameWaitsRules: return sidecarText("publish_name_waiting_rules")
+        case SdkSidecarPublishNameWaitsTaken: return sidecarText("publish_name_waiting_taken")
+        default: return sidecarText("publish_name_waiting_failed")
         }
     }
 

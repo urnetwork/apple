@@ -28,7 +28,7 @@ enum CleanupContacts {
     /// doesn't allow it. Not for the main thread.
     static func handOver(to sidecar: SdkSidecar) {
         // nothing is changed where the system couldn't say
-        guard let addresses = addresses(), let mail = sidecar.mail(), let list = SdkStringList() else { return }
+        guard let addresses = addresses(), let mail = sidecar.getMail(), let list = SdkStringList() else { return }
         addresses.forEach { list.add($0) }
         let done = DispatchSemaphore(value: 0)
         mail.setContactAddresses(list, callback: Told { done.signal() })

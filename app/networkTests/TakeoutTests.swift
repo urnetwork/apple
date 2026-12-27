@@ -92,7 +92,7 @@ struct TakeoutTests {
         #expect(TakeoutWords.more(screen) == nil)
         screen.missingCount = 3
         #expect(TakeoutWords.done(screen) == sidecarText("takeout_missing_done"))
-        #expect(TakeoutWords.row(screen) == sidecarText("takeout_missing_done"))
+        #expect(TakeoutWords.row(screen) == sidecarText("takeout_incomplete"))
         #expect(TakeoutWords.more(screen) == sidecarText("takeout_missing_more", Int64(3)))
         // the lines name what they can, one that a newer sdk names too
         screen.missing = [

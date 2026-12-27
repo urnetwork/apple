@@ -729759,6 +729759,17 @@
         }
       }
     },
+    "takeout_incomplete" : {
+      "comment" : "Account > Storage, the row of takeout_title, in place of takeout_done: the finished copy lacks something that belongs in it. The page behind the row says what.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This copy isn’t complete"
+          }
+        }
+      }
+    },
     "takeout_left_calendars" : {
       "comment" : "Account > Storage, Take everything out (takeout_title), takeout_left_title: calendars are only linked.",
       "localizations" : {

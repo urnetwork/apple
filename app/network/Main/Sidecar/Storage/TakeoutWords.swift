@@ -55,9 +55,14 @@ enum TakeoutWords {
         return missing.name.isEmpty ? part : sidecarText("takeout_missing_named", part, sidecarName(missing.name))
     }
 
-    /// How the copy ended.
+    /// How the copy ended, over the rows of what it went without.
     static func done(_ screen: TakeoutScreen) -> String {
         sidecarText(screen.isWhole ? "takeout_done" : "takeout_missing_done")
+    }
+
+    /// The same in one short line, where no rows follow.
+    static func ended(_ screen: TakeoutScreen) -> String {
+        sidecarText(screen.isWhole ? "takeout_done" : "takeout_incomplete")
     }
 
     /// Those that the list doesn't name, nil for none.
@@ -71,7 +76,7 @@ enum TakeoutWords {
         switch screen.stage {
         case .running: return progress(screen)
         case .stopped: return sidecarText("takeout_stopped")
-        case .done: return done(screen)
+        case .done: return ended(screen)
         case .ready: return sidecarText(screen.isPlanEnded ? "takeout_plan_ended" : "takeout_row_line")
         }
     }

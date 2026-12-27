@@ -78,6 +78,8 @@ struct TakeoutScreen: SidecarScreenValue {
     /// how large a ZIP file of it gets, 0 for a copy that is a folder
     var partByteCount: Int64 = 0
     var canBegin = false
+    /// it begins by itself in the folder that was picked, once that is looked at
+    var beginsItself = false
     var canGoOn = false
     var canCancel = false
     /// "begin", "go_on" or "cancel", being done, "" for nothing
@@ -105,25 +107,6 @@ extension TakeoutScreen {
         case SdkSidecarTakeoutStateDone: return done == nil ? .ready : .done
         default: return .ready
         }
-    }
-
-    /// What follows once the person picked a folder.
-    enum Picked: Equatable {
-        /// it is still being looked at
-        case waits
-        case begins
-        /// it doesn't do, and the page says why
-        case refused
-    }
-
-    /// `path` is the picked folder's. What was said of another one before counts
-    /// for nothing.
-    func picked(_ path: String) -> Picked {
-        guard place == path, !isReadingPlace else { return .waits }
-        if canBegin {
-            return .begins
-        }
-        return !errorId.isEmpty || (0 <= freeByteCount && !hasRoom) ? .refused : .waits
     }
 
     /// The folder is picked and only the word was missing, which a computer says
@@ -182,11 +165,12 @@ final class TakeoutController: SidecarScreenController {
     /// This device has no unlock to ask for: the core asks for a word instead,
     /// and leaves the logins out.
     func cannotUnlock() { takeout.cannotUnlock() }
-    /// Answers how the snapshot names the folder.
-    func choose(_ folder: URL) -> String {
-        let place = TakeoutFolder.shared.offer(folder)
-        takeout.choosePlace(place.path, name: place.name)
-        return place.path
+    /// The person pressed the button and picked the folder: the copy begins as
+    /// soon as it is known that the folder does. Called right after the unlock,
+    /// where one is asked for.
+    func begin(at place: TakeoutFolder.Place, logins: Bool, word: String) {
+        TakeoutWatch.shared.follow(source)
+        takeout.choosePlaceAndBegin(place.path, name: place.name, logins: logins, word: word)
     }
     func begin(word: String) {
         TakeoutWatch.shared.follow(source)
@@ -319,6 +303,7 @@ private extension TakeoutScreen {
         askedWord = snapshot.asksWord
         partByteCount = snapshot.partByteCount
         canBegin = snapshot.canBegin
+        beginsItself = snapshot.willBegin
         canGoOn = snapshot.canGoOn
         canCancel = snapshot.canCancel
         actId = snapshot.actId

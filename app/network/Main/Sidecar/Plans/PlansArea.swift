@@ -9,8 +9,6 @@ import SwiftUI
 
 enum PlansRoute: Hashable {
     case home
-    /// where Google AI runs (T61)
-    case google
     /// one of the person's own provider keys (A8)
     case key(String)
 }
@@ -22,7 +20,6 @@ struct PlansArea: View {
     var body: some View {
         switch route {
         case .home: PlansView(onExits: openExits)
-        case .google: GooglePlanView(onBack: open.back)
         case .key(let keyId): ProviderKeyView(keyId: keyId, onExits: openExits)
         }
     }

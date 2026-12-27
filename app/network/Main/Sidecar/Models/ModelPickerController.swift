@@ -223,7 +223,7 @@ struct ModelPickerScreen: SidecarScreenValue {
     var hiddenCount = 0
     var searches: [Search] = []
     var sources: [Source] = []
-    var canConnectGoogle = false
+    var canConnectPlan = false
     /// of a person who has no model: it stands in the list's place
     var none: ModelNone?
     /// how many tiers are off, whose models are not in the list
@@ -302,7 +302,7 @@ final class ModelPickerController: SidecarScreenController {
             next.sources = sidecarValues(snapshot.sources?.len(), { snapshot.sources?.get($0) }) {
                 .init(source: $0.source, priceDate: $0.priceDate, canOpen: $0.opens)
             }
-            next.canConnectGoogle = snapshot.canConnectGoogle
+            next.canConnectPlan = snapshot.canConnectPlan
             next.none = snapshot.noModel.map(ModelNone.init)
             next.tiersOffCount = Int(snapshot.tiersOffCount)
             next.isUnreadable = snapshot.settingsUnreadable

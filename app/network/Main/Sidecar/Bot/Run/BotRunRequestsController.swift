@@ -44,6 +44,10 @@ struct BotRequestsScreen: SidecarScreenValue {
         var keyStop: KeyStop?
         /// nobody can tell whether the call that failed was charged
         var maybeCharged = false
+        /// when waiting for the plan asks its company again, and the company's
+        /// page of what is left, "" for none
+        var retryAt: Date?
+        var usageUrl = ""
         /// of the harness's own question, by their names: the model and who runs
         /// it, "" for none
         var model = ""
@@ -198,6 +202,8 @@ extension BotRequestsScreen.Request {
         text = request.text
         plan = request.plan
         resetAt = sidecarDate(millis: request.resetMillis)
+        retryAt = sidecarDate(millis: request.retryMillis)
+        usageUrl = request.usageUrl
         review = request.review.map(BotVerdict.init)
         canAlwaysWait = request.canAlwaysWait
         isAlwaysWait = request.alwaysWait

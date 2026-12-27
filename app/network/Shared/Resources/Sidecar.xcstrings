@@ -1612,6 +1612,743 @@
         }
       }
     },
+    "agent_access_agent" : {
+      "comment" : "The page where a person approves or denies a teammate's request to use one of their sessions. The label of the session's name. \"Session\" is work with an AI in the Bot area, never a sign-in on a device.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Session"
+          }
+        }
+      }
+    },
+    "agent_access_agent_unknown" : {
+      "comment" : "The page where a person approves or denies a teammate's request to use one of their sessions. A warning in place of the session's name. \"Session\" is work with an AI in the Bot area, never a sign-in on a device.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This device doesn't know this session"
+          }
+        }
+      }
+    },
+    "agent_access_answer" : {
+      "comment" : "The page where a member of a team uses a teammate's session, which runs on the teammate's device. The heading over the session's answer.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Answer"
+          }
+        }
+      }
+    },
+    "agent_access_answer_ended" : {
+      "comment" : "A session's own page, the part about the team: whether the team sees it, who may use it, and answers for them. In place of the button to send.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Their access has ended, so it can't be sent any more."
+          }
+        }
+      }
+    },
+    "agent_access_answer_keep" : {
+      "comment" : "A session's own page, the part about the team: whether the team sees it, who may use it, and answers for them. The button beside it.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Don't send"
+          }
+        }
+      }
+    },
+    "agent_access_answer_kept" : {
+      "comment" : "A short message after a person did something with a shared session.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The answer wasn't sent"
+          }
+        }
+      }
+    },
+    "agent_access_answer_long" : {
+      "comment" : "A session's own page, the part about the team: whether the team sees it, who may use it, and answers for them. In place of the button to send.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This answer is too long to send."
+          }
+        }
+      }
+    },
+    "agent_access_answer_none" : {
+      "comment" : "The page where a member of a team uses a teammate's session, which runs on the teammate's device. The session ended its work and wrote no answer.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "It ended without an answer"
+          }
+        }
+      }
+    },
+    "agent_access_answer_not_sent" : {
+      "comment" : "The page where a member of a team uses a teammate's session, which runs on the teammate's device. The teammate decided not to send it, or didn't decide in time. {person} is a teammate's name or address.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ didn't send the answer"
+          }
+        }
+      }
+    },
+    "agent_access_answer_ready" : {
+      "comment" : "A session's own page, the part about the team: whether the team sees it, who may use it, and answers for them. The title over an answer that the person reads before a teammate gets it. Also the text of a notification. \"Session\" is work with an AI in the Bot area, never a sign-in on a device. {session} is the session's name. {person} is a teammate's name or address.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ has an answer for %2$@"
+          }
+        }
+      }
+    },
+    "agent_access_answer_send" : {
+      "comment" : "A session's own page, the part about the team: whether the team sees it, who may use it, and answers for them. The button. {person} is a teammate's name or address.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Send the answer to %@"
+          }
+        }
+      }
+    },
+    "agent_access_answer_sent_done" : {
+      "comment" : "A short message after a person did something with a shared session. {person} is a teammate's name or address.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Answer sent to %@"
+          }
+        }
+      }
+    },
+    "agent_access_answer_until" : {
+      "comment" : "A session's own page, the part about the team: whether the team sees it, who may use it, and answers for them. Under the answer. {date} is a date and time.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "If you don't send it by %@, they don't get it."
+          }
+        }
+      }
+    },
+    "agent_access_answer_waiting" : {
+      "comment" : "The page where a member of a team uses a teammate's session, which runs on the teammate's device. The answer is there, and the teammate hasn't decided yet. {person} is a teammate's name or address.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Waiting for %@ to send the answer"
+          }
+        }
+      }
+    },
+    "agent_access_answered_by" : {
+      "comment" : "The sheet where a member of a team asks to use a teammate's session: work with an AI that runs on the teammate's device. Who decides on the request. {person} is a teammate's name or address.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ decides on your request."
+          }
+        }
+      }
+    },
+    "agent_access_ask" : {
+      "comment" : "The page where a member of a team sees the sessions that teammates share: work with an AI that runs on a teammate's device. The button that opens the sheet to ask.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ask to use it"
+          }
+        }
+      }
+    },
+    "agent_access_ask_title" : {
+      "comment" : "The sheet where a member of a team asks to use a teammate's session: work with an AI that runs on the teammate's device. The sheet's title. \"Session\" is work with an AI in the Bot area, never a sign-in on a device. {person} is a teammate's name or address.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ask to use %@'s session"
+          }
+        }
+      }
+    },
+    "agent_access_ask_title_unnamed" : {
+      "comment" : "The sheet where a member of a team asks to use a teammate's session: work with an AI that runs on the teammate's device. The sheet's title where the teammate's name isn't known. \"Session\" is work with an AI in the Bot area, never a sign-in on a device.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ask to use this session"
+          }
+        }
+      }
+    },
+    "agent_access_away" : {
+      "comment" : "The page where a member of a team sees the sessions that teammates share: work with an AI that runs on a teammate's device. The device can't be reached now.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Can't be reached"
+          }
+        }
+      }
+    },
+    "agent_access_away_line" : {
+      "comment" : "The page where a member of a team uses a teammate's session, which runs on the teammate's device. The device can't be reached now.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The device it runs on can't be reached now. Try again when that device is on."
+          }
+        }
+      }
+    },
+    "agent_access_cant" : {
+      "comment" : "The sheet where a member of a team asks to use a teammate's session: work with an AI that runs on the teammate's device. What it can't do for them. Shown before they ask. \"Session\" is work with an AI in the Bot area, never a sign-in on a device. {person} is a teammate's name or address.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "For you it can't run shell commands, read mail or calendars, use other sessions, or send anything on by itself. %@ reads its answer first and decides whether you get it."
+          }
+        }
+      }
+    },
+    "agent_access_cant_yours" : {
+      "comment" : "The page where a person approves or denies a teammate's request to use one of their sessions. What it can't do for the teammate, and what it can. Shown directly over Approve. \"Session\" is work with an AI in the Bot area, never a sign-in on a device.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "For them it can't run shell commands, read your mail or calendar, or use your other sessions. It asks you before anything goes to another repository. It can read and change the files it works with, also ones that you or your sessions run later. You read its answer first and decide whether they get it."
+          }
+        }
+      }
+    },
+    "agent_access_empty" : {
+      "comment" : "The page where a member of a team sees the sessions that teammates share: work with an AI that runs on a teammate's device. Nobody shares any. \"Session\" is work with an AI in the Bot area, never a sign-in on a device.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nobody shares a session yet"
+          }
+        }
+      }
+    },
+    "agent_access_empty_line" : {
+      "comment" : "The page where a member of a team sees the sessions that teammates share: work with an AI that runs on a teammate's device. Under that. The quoted words are the switch agent_access_for_team. \"Session\" is work with an AI in the Bot area, never a sign-in on a device.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "To share one of yours, open it and turn on “Show this session to the team”."
+          }
+        }
+      }
+    },
+    "agent_access_end_done" : {
+      "comment" : "A short message after a person did something with a shared session. \"Session\" is work with an AI in the Bot area, never a sign-in on a device. {person} is a teammate's name or address.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ can't use this session any more"
+          }
+        }
+      }
+    },
+    "agent_access_end_line" : {
+      "comment" : "A session's own page, the part about the team: whether the team sees it, who may use it, and answers for them. Under that question.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "It stops working for them, and nothing new starts. What is already being paid may still finish."
+          }
+        }
+      }
+    },
+    "agent_access_end_title" : {
+      "comment" : "A session's own page, the part about the team: whether the team sees it, who may use it, and answers for them. The question before a teammate's access ends. \"Session\" is work with an AI in the Bot area, never a sign-in on a device. {person} is a teammate's name or address.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "End %@'s access to this session?"
+          }
+        }
+      }
+    },
+    "agent_access_ended_line" : {
+      "comment" : "The page where a member of a team uses a teammate's session, which runs on the teammate's device. The access is over. \"Session\" is work with an AI in the Bot area, never a sign-in on a device.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your access to this session has ended."
+          }
+        }
+      }
+    },
+    "agent_access_error_busy" : {
+      "comment" : "A short message after a person did something with a shared session. The session can't take a task now.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "It can't take another task now. Try again later."
+          }
+        }
+      }
+    },
+    "agent_access_error_level" : {
+      "comment" : "A short message after a person did something with a shared session. The person's access is only to look.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "You can only see whether it's working. To give it tasks, ask for more access."
+          }
+        }
+      }
+    },
+    "agent_access_for_team" : {
+      "comment" : "A session's own page, the part about the team: whether the team sees it, who may use it, and answers for them. The switch. \"Session\" is work with an AI in the Bot area, never a sign-in on a device.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Show this session to the team"
+          }
+        }
+      }
+    },
+    "agent_access_for_team_harness" : {
+      "comment" : "A session's own page, the part about the team: whether the team sees it, who may use it, and answers for them. In place of the switch, for a session of another maker's program. \"Session\" is work with an AI in the Bot area, never a sign-in on a device. {harness} is the program that runs the session, for example Claude Code.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A session of %@ can't be shared yet, because what a teammate's tasks cost there can't be limited."
+          }
+        }
+      }
+    },
+    "agent_access_for_team_off" : {
+      "comment" : "A session's own page, the part about the team: whether the team sees it, who may use it, and answers for them. Under the switch while it is off. \"Session\" is work with an AI in the Bot area, never a sign-in on a device.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your team doesn't see this session."
+          }
+        }
+      }
+    },
+    "agent_access_for_team_on" : {
+      "comment" : "A session's own page, the part about the team: whether the team sees it, who may use it, and answers for them. Under the switch while it is on.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your team sees its name and the device it runs on. Teammates can ask to use it, and you decide."
+          }
+        }
+      }
+    },
+    "agent_access_from" : {
+      "comment" : "A session's conversation, over a text that a teammate wrote. {person} is a teammate's name or address.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "From %@"
+          }
+        }
+      }
+    },
+    "agent_access_from_teammate" : {
+      "comment" : "A session's conversation, over a text that a teammate wrote. The teammate's name isn't known.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "From a teammate"
+          }
+        }
+      }
+    },
+    "agent_access_give_up" : {
+      "comment" : "The page where a member of a team uses a teammate's session, which runs on the teammate's device. The button to end one's own access.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Give up access"
+          }
+        }
+      }
+    },
+    "agent_access_give_up_line" : {
+      "comment" : "The page where a member of a team uses a teammate's session, which runs on the teammate's device. Under that question.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "You can't give it tasks any more. To use it again, you have to ask again."
+          }
+        }
+      }
+    },
+    "agent_access_give_up_title" : {
+      "comment" : "The page where a member of a team uses a teammate's session, which runs on the teammate's device. The question before that. \"Session\" is work with an AI in the Bot area, never a sign-in on a device.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Give up your access to this session?"
+          }
+        }
+      }
+    },
+    "agent_access_given_up" : {
+      "comment" : "A short message after a person did something with a shared session.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "You gave up your access"
+          }
+        }
+      }
+    },
+    "agent_access_held" : {
+      "comment" : "The page where a member of a team uses a teammate's session, which runs on the teammate's device. Why it did no more, where the reason isn't known.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "It stopped and does no more for you now."
+          }
+        }
+      }
+    },
+    "agent_access_held_ended" : {
+      "comment" : "The page where a member of a team uses a teammate's session, which runs on the teammate's device. Why it did no more.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your access ended while it was working, so it stopped."
+          }
+        }
+      }
+    },
+    "agent_access_held_limit" : {
+      "comment" : "The page where a member of a team uses a teammate's session, which runs on the teammate's device. Why it did no more.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The spending limit for your tasks is reached, so it does no more for you."
+          }
+        }
+      }
+    },
+    "agent_access_held_model" : {
+      "comment" : "The page where a member of a team uses a teammate's session, which runs on the teammate's device. Why it did no more: its AI model belongs to a subscription that may serve only the person who pays for it.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "It uses an AI model on a plan that may serve only the person it belongs to. Ask them to choose another model."
+          }
+        }
+      }
+    },
+    "agent_access_held_tool" : {
+      "comment" : "The page where a member of a team uses a teammate's session, which runs on the teammate's device. Why it did no more.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "It needed something that it can't do for you, for example a shell command."
+          }
+        }
+      }
+    },
+    "agent_access_hidden" : {
+      "comment" : "A short message after a person did something with a shared session. \"Session\" is work with an AI in the Bot area, never a sign-in on a device.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your team doesn't see this session any more"
+          }
+        }
+      }
+    },
+    "agent_access_limit" : {
+      "comment" : "The sheet where a member of a team asks to use a teammate's session: work with an AI that runs on the teammate's device. The label of the amount that the tasks may cost.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Spending limit"
+          }
+        }
+      }
+    },
+    "agent_access_limit_note" : {
+      "comment" : "The sheet where a member of a team asks to use a teammate's session: work with an AI that runs on the teammate's device. Under the amount.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The most that your tasks may cost the person it belongs to, until your access ends."
+          }
+        }
+      }
+    },
+    "agent_access_limit_note_yours" : {
+      "comment" : "The page where a person approves or denies a teammate's request to use one of their sessions. Under the spending limit.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Only AI models that you pay for by use cost money here. Models on your plans aren't used for them."
+          }
+        }
+      }
+    },
+    "agent_access_line" : {
+      "comment" : "The page where a member of a team sees the sessions that teammates share: work with an AI that runs on a teammate's device. Under the title. \"Session\" is work with an AI in the Bot area, never a sign-in on a device.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "AI sessions that your teammates share. You can ask to use one, and the person it belongs to decides."
+          }
+        }
+      }
+    },
+    "agent_access_look" : {
+      "comment" : "The sheet where a member of a team asks to use a teammate's session: work with an AI that runs on the teammate's device. What is asked for: only to see whether it works. Also in a list, under the session's name.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "See whether it's working"
+          }
+        }
+      }
+    },
+    "agent_access_on_device" : {
+      "comment" : "The page where a member of a team sees the sessions that teammates share: work with an AI that runs on a teammate's device. The heading over the sessions of one program on one device. {harness} is the program that runs the session, for example Claude Code. {device} is a device's name.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ on %2$@"
+          }
+        }
+      }
+    },
+    "agent_access_prompt" : {
+      "comment" : "The sheet where a member of a team asks to use a teammate's session: work with an AI that runs on the teammate's device. What is asked for: to give it tasks and to stop it. Also in a list, under the session's name.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Give it tasks and stop it"
+          }
+        }
+      }
+    },
+    "agent_access_replaces_theirs" : {
+      "comment" : "The page where a person approves or denies a teammate's request to use one of their sessions. The teammate has access already, with an end. {date} is a date and time.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "They have access until %@. If you approve, the new access replaces it."
+          }
+        }
+      }
+    },
+    "agent_access_replaces_yours" : {
+      "comment" : "The sheet where a member of a team asks to use a teammate's session: work with an AI that runs on the teammate's device. The person has access already, with an end. {date} is a date and time.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "You have access until %@. If they approve, the new access replaces it."
+          }
+        }
+      }
+    },
+    "agent_access_rules_closed" : {
+      "comment" : "The page where a member of a team sees the sessions that teammates share: work with an AI that runs on a teammate's device. The team's access rules don't allow it. \"Session\" is work with an AI in the Bot area, never a sign-in on a device.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your team's rules don't allow asking for sessions yet. An administrator has to allow it first."
+          }
+        }
+      }
+    },
+    "agent_access_rules_closed_admin" : {
+      "comment" : "The page where a member of a team sees the sessions that teammates share: work with an AI that runs on a teammate's device. The same for an administrator. \"Session\" is work with an AI in the Bot area, never a sign-in on a device.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your team's rules don't allow asking for sessions yet. You can allow it in the team's access rules."
+          }
+        }
+      }
+    },
+    "agent_access_shown" : {
+      "comment" : "A short message after a person did something with a shared session. \"Session\" is work with an AI in the Bot area, never a sign-in on a device.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your team sees this session now"
+          }
+        }
+      }
+    },
+    "agent_access_spent_of" : {
+      "comment" : "A session's own page, the part about the team: whether the team sees it, who may use it, and answers for them. In a teammate's row: how much of the limit is used. {spent} is an amount of money. {limit} is an amount of money.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ of %2$@ spent"
+          }
+        }
+      }
+    },
+    "agent_access_task" : {
+      "comment" : "A session's own page, the part about the team: whether the team sees it, who may use it, and answers for them. The label over the task that the teammate gave.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Their task"
+          }
+        }
+      }
+    },
+    "agent_access_teammate" : {
+      "comment" : "The page where a member of a team sees the sessions that teammates share: work with an AI that runs on a teammate's device. Stands in a sentence where the teammate's name isn't known, for example \"Waiting for your teammate to send the answer\".",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "your teammate"
+          }
+        }
+      }
+    },
+    "agent_access_title" : {
+      "comment" : "The page where a member of a team sees the sessions that teammates share: work with an AI that runs on a teammate's device. The page's title. \"Session\" is work with an AI in the Bot area, never a sign-in on a device.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Shared sessions"
+          }
+        }
+      }
+    },
+    "agent_access_up_to" : {
+      "comment" : "The page where a member of a team sees the sessions that teammates share: work with an AI that runs on a teammate's device. Beside the kind of access: what the tasks may cost. {amount} is an amount of money.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Up to %@"
+          }
+        }
+      }
+    },
+    "agent_access_waits" : {
+      "comment" : "The page where a member of a team sees the sessions that teammates share: work with an AI that runs on a teammate's device. The session does nothing now and can take a task.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Waiting for a task"
+          }
+        }
+      }
+    },
+    "agent_access_wants" : {
+      "comment" : "The page where a person approves or denies a teammate's request to use one of their sessions. The first line. \"Session\" is work with an AI in the Bot area, never a sign-in on a device. {person} is a teammate's name or address. {session} is the session's name.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ asks to use your session %2$@"
+          }
+        }
+      }
+    },
+    "agent_access_works" : {
+      "comment" : "The page where a member of a team sees the sessions that teammates share: work with an AI that runs on a teammate's device. The session is at work now.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Working"
+          }
+        }
+      }
+    },
+    "agent_access_works_for_them" : {
+      "comment" : "A session's own page, the part about the team: whether the team sees it, who may use it, and answers for them. In a teammate's row.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Working for them now"
+          }
+        }
+      }
+    },
     "agent_prefs_add" : {
       "comment" : "Android T34, Agents settings for instructions, personal defaults and open work. Add folder",
       "localizations" : {
@@ -14854,6 +15591,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "更改智能體設定"
+          }
+        }
+      }
+    },
+    "approval_act_agent_request" : {
+      "comment" : "A teammate asks to use one of this person's sessions. \"Session\" is work with an AI in the Bot area, never a sign-in on a device.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Session request"
           }
         }
       }

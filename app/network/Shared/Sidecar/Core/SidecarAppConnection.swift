@@ -398,14 +398,24 @@ final class SidecarAppConnection {
             // the open app shows what waits, and no wake shows more of it
             notices.withdraw()
             queue.async { host.checkClock() }
-            // without notifications nothing wakes the closed app. The system's
-            // question for them counts as leaving, so its answer is read too.
-            // iOS has one switch for approvals and mail
-            Task { [notices] in
-                let mayNotify = await notices.mayNotify()
-                host.setNotificationsAllowed(mayNotify, mail: mayNotify)
-            }
+            // the system's question for them counts as leaving, so its answer
+            // is read too
+            noticesAllowedChanged()
         }
+    }
+
+    /// Without notifications nothing wakes the closed app.
+    func noticesAllowedChanged() {
+        guard let host else { return }
+        Task { [notices] in
+            SidecarAppHostWakes.tell(host, mayNotify: await notices.mayNotify())
+        }
+    }
+
+    /// Opens what the closed app tells of. Nil where no sidecar was ever here.
+    func openNoticeSettings() -> (() -> NoticeSettingsController?)? {
+        guard let host else { return nil }
+        return { host.openNoticeSettingsViewController().map(NoticeSettingsController.init) }
     }
 
     // MARK: a push, and the phone's own look

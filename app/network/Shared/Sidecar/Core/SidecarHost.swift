@@ -143,6 +143,12 @@ final class SidecarHost: ObservableObject {
         }
     }
 
+    /// Settings, Notifications.
+    func openNoticeSettings() -> (() -> NoticeSettingsController?)? { connection.openNoticeSettings() }
+
+    /// The person answered the system's question for notifications.
+    func noticesAllowedChanged() { connection.noticesAllowedChanged() }
+
     /// The phone's push token, which iOS gave.
     func setPushToken(_ token: Data) {
         connection.setPushToken(token)

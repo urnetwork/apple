@@ -158,6 +158,21 @@ struct TeamAccessPagesTests {
 
     // MARK: asking to be let in
 
+    /// The Sidecar asks by the invitation that they joined with by itself. One
+    /// that the person typed stays in the field until this page asked by it.
+    @Test func theInvitationTheyJoinedWithIsUsedOnceTheDeviceWaits() {
+        var screen = TeamAskScreen()
+        #expect(!screen.isUsed(joinedWith: true))
+        screen.deviceId = SdkSidecarTeamAskWaits
+        #expect(screen.isUsed(joinedWith: true) && !screen.isUsed(joinedWith: false))
+        screen.stateId = SdkSidecarTeamStepDone
+        #expect(screen.isUsed(joinedWith: false))
+    }
+
+    @Test func anInvitationIntoThisTeamSaysThatTheyAreHere() {
+        #expect(TeamInvitationWords.refusal(SdkSidecarTeamErrorInviteHere) == sidecarText("team_join_here"))
+    }
+
     @Test func aDeviceThatAskedWaitsBeforeTheNextReadSaysSo() {
         var screen = TeamAskScreen()
         #expect(!screen.isWaiting && !screen.isSpent)

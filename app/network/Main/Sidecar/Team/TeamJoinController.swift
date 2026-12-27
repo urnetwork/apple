@@ -55,6 +55,10 @@ struct TeamJoinScreen: SidecarScreenValue {
     var roleId = ""
     /// joined while every seat of the Team was taken
     var isWaitingForSeat = false
+    /// they were in the Team before
+    var wasMember = false
+    /// this device couldn't keep the invitation, which it is let in by
+    var isNotKept = false
     var opening: Opening?
 
     var isJoined: Bool { stateId == SdkSidecarTeamStepDone }
@@ -64,9 +68,10 @@ struct TeamJoinScreen: SidecarScreenValue {
 final class TeamJoinController: SidecarScreenController {
     private let join: SdkSidecarTeamJoinViewController
 
-    /// It joins at the server, so the sign-in is all that this needs.
-    init?(_ api: SdkApi) {
-        guard let join = api.openSidecarTeamJoinViewController() else { return nil }
+    /// It joins at the server, so it needs no Sidecar that runs
+    /// (SidecarHost.openTeamJoin).
+    init?(_ join: SdkSidecarTeamJoinViewController?) {
+        guard let join else { return nil }
         self.join = join
     }
 
@@ -101,6 +106,8 @@ final class TeamJoinController: SidecarScreenController {
         next.refusal = TeamRefusal(id: snapshot.errorId, message: snapshot.errorMessage)
         next.roleId = snapshot.roleId
         next.isWaitingForSeat = snapshot.waitingForSeat
+        next.wasMember = snapshot.wasMember
+        next.isNotKept = snapshot.notKept
         next.opening = snapshot.opening.map {
             .init(
                 isSending: $0.stateId == SdkSidecarTeamStepSending,

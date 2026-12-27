@@ -36,6 +36,11 @@ struct TeamAskScreen: SidecarScreenValue {
     /// The invitation has done its part.
     var isSpent: Bool { isAsked || isIn }
 
+    /// The invitation in the field did its part, by this page or without it:
+    /// where this device kept the one they joined with, the Sidecar asks by it
+    /// by itself.
+    func isUsed(joinedWith: Bool) -> Bool { isSpent || joinedWith && isWaiting }
+
     /// What is wrong with the invitation that was typed, nil for nothing.
     var inviteError: String? {
         switch inviteErrorId {

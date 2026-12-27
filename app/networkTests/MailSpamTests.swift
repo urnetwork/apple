@@ -50,6 +50,21 @@ struct MailSpamTests {
         #expect(MailSpamWords.why("newer") == sidecarText("burner_spam_failed"))
     }
 
+    /// Whoever a report tells is named in the question, and what became of it
+    /// always in words.
+    @Test func aReportSaysWhomItTellsAndHowItWent() {
+        #expect(MailWords.reportQuestion(to: SdkSidecarMailReportToUrnetwork) == sidecarText("burner_spam_report_ask"))
+        #expect(MailWords.reportQuestion(to: SdkSidecarMailReportToProvider)
+            == sidecarText("burner_spam_report_ask_provider"))
+        let said = [
+            SdkSidecarMailReportSending, SdkSidecarMailReportSent, SdkSidecarMailReportWaiting,
+            SdkSidecarMailReportFailed, SdkSidecarMailReportRefused, SdkSidecarMailReportNobody,
+        ].map(MailWords.report)
+        #expect(!said.contains(nil))
+        #expect(Set(said).count == said.count)
+        #expect(MailWords.report("") == nil)
+    }
+
     @Test func aMessageSaysWhichModelFoundIt() {
         #expect(MailWords.spam(SdkSidecarMailSpamModel, percent: -1, modelName: "")
             == sidecarText("burner_spam_by_model_plain"))

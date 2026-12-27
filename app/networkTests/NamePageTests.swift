@@ -49,12 +49,12 @@ struct NamePageTests {
 
     @Test func aNoticeCountsDaysOnlyWhileTheNameMovesByItself() {
         let waiting = NameWords.notice(.init(id: "n", name: "ravenwood", moveAt: at, daysLeft: 5))
-        #expect(waiting.contains(sidecarText("name_notice_days", 5)))
+        #expect(waiting.contains(sidecarText("name_notice_days", "5")))
         let person = NameWords.notice(.init(
             id: "n", name: "ravenwood", stateId: SdkSidecarNameClaimPerson, daysLeft: 5, isObjected: true
         ))
         #expect(person.contains(sidecarText("name_notice_objected")))
-        #expect(!person.contains(sidecarText("name_notice_days", 5)))
+        #expect(!person.contains(sidecarText("name_notice_days", "5")))
         #expect(NameWords.daysLeft(1) == sidecarText("name_notice_day"))
         #expect(NameWords.daysLeft(0) == nil)
     }

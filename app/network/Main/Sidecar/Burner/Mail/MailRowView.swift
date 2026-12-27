@@ -342,6 +342,37 @@ enum MailWords {
         }
     }
 
+    /// What a notice says, the change first and then the report of it. None for
+    /// one that has nothing to say.
+    static func noticeLines(_ notice: MailNotice) -> [String] {
+        [
+            self.notice(notice),
+            report(notice.reportState)
+                // the button beside it needs its question where no other line stands
+                ?? (notice.change == SdkSidecarMailActReport && notice.asksReport
+                    ? reportQuestion(to: notice.reportTo) : nil),
+        ].compactMap { $0 }
+    }
+
+    /// Whether a message is reported, by whom that tells.
+    static func reportQuestion(to reportTo: String) -> String {
+        reportTo == SdkSidecarMailReportToProvider
+            ? sidecarText("burner_spam_report_ask_provider") : sidecarText("burner_spam_report_ask")
+    }
+
+    /// What became of a report, nil while there is none.
+    static func report(_ state: String) -> String? {
+        switch state {
+        case SdkSidecarMailReportSending: return sidecarText("burner_spam_report_sending")
+        case SdkSidecarMailReportSent: return sidecarText("burner_spam_reported")
+        case SdkSidecarMailReportWaiting: return sidecarText("burner_spam_report_waiting")
+        case SdkSidecarMailReportFailed: return sidecarText("burner_spam_report_failed")
+        case SdkSidecarMailReportRefused: return sidecarText("burner_spam_report_refused")
+        case SdkSidecarMailReportNobody: return sidecarText("burner_spam_report_nobody")
+        default: return nil
+        }
+    }
+
     /// What a change's notice says, nil for a change that shows on the message
     /// itself.
     static func notice(_ notice: MailNotice) -> String? {

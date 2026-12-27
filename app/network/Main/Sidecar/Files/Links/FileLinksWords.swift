@@ -113,6 +113,6 @@ enum FileLinksWords {
 
     static func came(_ screen: FileLinksScreen) -> String {
         guard 0 < screen.openTotalByteCount else { return sidecarSize(screen.openByteCount) }
-        return sidecarText("bot_work_of", sidecarSize(screen.openByteCount), sidecarSize(screen.openTotalByteCount))
+        return sidecarText("takeout_progress", sidecarSize(screen.openByteCount), sidecarSize(screen.openTotalByteCount))
     }
 }

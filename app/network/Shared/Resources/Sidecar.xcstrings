@@ -230310,6 +230310,50 @@
         }
       }
     },
+    "bridge_enclave_keys_body" : {
+      "comment" : "Account, Bridge, the page of an enclave (a rented or own computer in the cloud on which the person’s agents work): the text of the question before the switch “Your provider keys” goes on. A limit is what a key may cost in a month.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "They can spend from each key up to its limit, with the models you chose. The enclave keeps a copy of the keys, out of its agents’ reach."
+          }
+        }
+      }
+    },
+    "bridge_enclave_keys_cathedral" : {
+      "comment" : "Account, Bridge, the page of an enclave (a rented or own computer in the cloud on which the person’s agents work): a warning in that question, for an enclave on a machine that URnetwork rents from the company Cathedral.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "On Cathedral, URnetwork’s account key and Cathedral’s staff could read your provider keys."
+          }
+        }
+      }
+    },
+    "bridge_enclave_keys_note" : {
+      "comment" : "Account, Bridge, the page of an enclave (a rented or own computer in the cloud on which the person’s agents work): under the row with a switch “Your provider keys” (provider_keys_title). The keys are the person’s own at AI providers, such as an Anthropic key.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Its agents can use them, up to each key’s limit."
+          }
+        }
+      }
+    },
+    "bridge_enclave_keys_title" : {
+      "comment" : "Account, Bridge, the page of an enclave (a rented or own computer in the cloud on which the person’s agents work): the title of the question before the switch “Your provider keys” goes on.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Let this enclave’s agents use your provider keys?"
+          }
+        }
+      }
+    },
     "bridge_enclave_month" : {
       "comment" : "Bridge (BR1 and BR2 in DESIGN-UI.md), the person's own private network: their devices and what runs on them. An enclave is a computer in the cloud whose memory is encrypted, where the person's agents keep working. Under New enclave, beside the price per hour: what a tap on it puts aside from the balance at once, for the enclave's month. {amount} is money, such as \"$42.00\".",
       "localizations" : {
@@ -350356,7 +350400,7 @@
       }
     },
     "burner_spam_report_ask" : {
-      "comment" : "The Spam folder and a message in it, in Burner (B20 in DESIGN-UI.md). The title of the question before the first report, shown with what a report sends.",
+      "comment" : "The Spam folder and a message in it, in Burner (B20 in DESIGN-UI.md). The title of the question whether to report one email. Before the first report it shows with what a report sends.",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -350366,13 +350410,46 @@
         }
       }
     },
+    "burner_spam_report_ask_provider" : {
+      "comment" : "The Spam folder and a message in it, in Burner (B20 in DESIGN-UI.md). The title of the question whether to report one email that URnetwork did not carry. Its sender’s mail provider would be told.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Report this spam to the sender’s provider?"
+          }
+        }
+      }
+    },
+    "burner_spam_report_failed" : {
+      "comment" : "The Spam folder and a message in it, in Burner (B20 in DESIGN-UI.md). A report did not go out. The button to report is beside it.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The report didn’t go out. Try again."
+          }
+        }
+      }
+    },
     "burner_spam_report_no" : {
-      "comment" : "The Spam folder and a message in it, in Burner (B20 in DESIGN-UI.md). Answers that question: no spam is reported.",
+      "comment" : "The Spam folder and a message in it, in Burner (B20 in DESIGN-UI.md). Answers that question: this email is not reported.",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Don’t report"
+          }
+        }
+      }
+    },
+    "burner_spam_report_nobody" : {
+      "comment" : "The Spam folder and a message in it, in Burner (B20 in DESIGN-UI.md). The person chose Report spam, and the switches in Mail tools leave nobody to tell of this email, or its sender’s mail provider is not known.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "There’s nobody to report this message to. Mail tools shows who your reports tell."
           }
         }
       }
@@ -350383,7 +350460,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "When you report spam that was sent through URnetwork, this device sends URnetwork the message’s headers, never its text or attachments. Headers name the sender, the subject, your address and the servers the message passed through. URnetwork uses them only to find the network that sent the message, then deletes them, your address included. The report is not linked to your account. Reporting is on at first; you can turn it off here."
+            "value" : "When you report spam that was sent through URnetwork, this device sends URnetwork the message’s headers, never its text or attachments. Headers name the sender, the subject, your address and the servers the message passed through. URnetwork uses them only to find the network that sent the message, then deletes them, your address included. The report is not linked to your account. Reporting is on at first; you can turn it off here. If you also turn on reporting to the sender’s provider, that provider gets the whole message and your address."
           }
         }
       }
@@ -350410,6 +350487,39 @@
         }
       }
     },
+    "burner_spam_report_refused" : {
+      "comment" : "The Spam folder and a message in it, in Burner (B20 in DESIGN-UI.md). A report was refused, and would be again.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This message can’t be reported."
+          }
+        }
+      }
+    },
+    "burner_spam_report_sending" : {
+      "comment" : "The Spam folder and a message in it, in Burner (B20 in DESIGN-UI.md). While a report goes out.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reporting…"
+          }
+        }
+      }
+    },
+    "burner_spam_report_tap" : {
+      "comment" : "Burner, Mail tools, Spam (B18 in DESIGN-UI.md). Burner, a product name, is the app's private email and password manager. Under both switches: they say who a report tells, and marking an email as spam reports nothing.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Marking a message as spam reports nothing. It’s reported when you choose Report spam."
+          }
+        }
+      }
+    },
     "burner_spam_report_wait" : {
       "comment" : "Burner, Mail tools, Spam (B18 in DESIGN-UI.md). Burner, a product name, is the app's private email and password manager. Under the switch while the person hasn't agreed to what a report sends: nothing goes out before.",
       "localizations" : {
@@ -350421,8 +350531,19 @@
         }
       }
     },
+    "burner_spam_report_waiting" : {
+      "comment" : "The Spam folder and a message in it, in Burner (B20 in DESIGN-UI.md). A report to the sender’s mail provider waits until the person approves it under Pending approvals. After that they choose Report spam once more.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This report waits for your approval. Approve it, then choose Report spam again."
+          }
+        }
+      }
+    },
     "burner_spam_report_yes" : {
-      "comment" : "The Spam folder and a message in it, in Burner (B20 in DESIGN-UI.md). Answers that question: this message and later spam are reported.",
+      "comment" : "The Spam folder and a message in it, in Burner (B20 in DESIGN-UI.md). Answers that question: this email is reported. Also the button that offers it, and the item in the email’s menu.",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -350433,12 +350554,12 @@
       }
     },
     "burner_spam_reported" : {
-      "comment" : "The Spam folder and a message in it, in Burner (B20 in DESIGN-UI.md). On an email that URnetwork was told of.",
+      "comment" : "The Spam folder and a message in it, in Burner (B20 in DESIGN-UI.md). On an email that the person reported as spam, to URnetwork or to the sender’s provider.",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Reported to URnetwork"
+            "value" : "Reported"
           }
         }
       }
@@ -558513,6 +558634,17 @@
         }
       }
     },
+    "name_notify" : {
+      "comment" : "A notification on the phone's lock screen, when somebody claims the name of the person's network, a person at URnetwork decides about it, or it changed. It says nothing of who or which name. A tap opens the page with the network's name.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "There's news about your network name"
+          }
+        }
+      }
+    },
     "name_object_line" : {
       "comment" : "Account, Profile, Name (DESIGN-UI.md, N1 to N4; DESIGN-NAMES.md). A network's name is what others see and can change; the address below it never does. The notice to the network that has the name: someone else claims it. Calm and plain; never lost or kicked off.",
       "localizations" : {
@@ -670645,17 +670777,6 @@
         }
       }
     },
-    "programs_run_refused_budget" : {
-      "comment" : "A program’s page (T14 in DESIGN-UI.md), the form of a new run. The run didn’t start; this says why, above the form’s button, and a button or a marked field says what to do. An agent of the program asks for a larger budget than the person allows an agent. agent is its name.",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@ asks for a larger budget than you allow an agent."
-          }
-        }
-      }
-    },
     "programs_run_refused_changed" : {
       "comment" : "A program’s page (T14 in DESIGN-UI.md), the form of a new run. The run didn’t start; this says why, above the form’s button, and a button or a marked field says what to do. The program was changed, for example on another device, between the moment the person saw it and the start. The page shows the new version now.",
       "localizations" : {
@@ -670996,17 +671117,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "你尚未信任它，因此每次外部操作都會先要求批准。"
-          }
-        }
-      }
-    },
-    "programs_run_way_budget" : {
-      "comment" : "A program’s page (T14 in DESIGN-UI.md), the form of a new run. The button under programs_run_refused_budget: it opens the page of the person’s budgets.",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "See your budgets"
           }
         }
       }

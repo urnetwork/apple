@@ -28,7 +28,7 @@ struct RestoreTests {
 
     /// What runs comes before what was there: a second press would do nothing.
     @Test func whatRunsIsShownWithHowFarItIs() {
-        let bytes = sidecarText("bot_work_of", sidecarSize(1_000_000), sidecarSize(4_000_000))
+        let bytes = sidecarText("takeout_progress", sidecarSize(1_000_000), sidecarSize(4_000_000))
         let restoring = RestoreScreen(
             stateId: SdkSidecarStorageRestoreReady, export: made, actId: SdkSidecarStorageRestoreActRestore,
             doneByteCount: 1_000_000, totalByteCount: 4_000_000

@@ -91,8 +91,16 @@ struct MailNotice: Equatable {
     let isUndo: Bool
     let canUndo: Bool
     let isNotLearned: Bool
-    /// marked as spam, and reported once the person has read what that sends
+    /// it is in Spam and can be reported: nothing is without the person's answer
     let asksReport: Bool
+    /// whom a report tells, an SdkSidecarMailReportTo* value
+    let reportTo: String
+    /// they have read what a report sends
+    let isReportNoticeSeen: Bool
+    /// what became of a report, an SdkSidecarMailReport* state, "" for none, and
+    /// the approval that it waits for
+    let reportState: String
+    let reportApprovalId: String
 
     init(_ notice: SdkSidecarMailNotice) {
         number = notice.number
@@ -102,6 +110,10 @@ struct MailNotice: Equatable {
         canUndo = notice.canUndo
         isNotLearned = notice.notLearned
         asksReport = notice.asksReport
+        reportTo = notice.reportTo
+        isReportNoticeSeen = notice.reportNoticeSeen
+        reportState = notice.reportState
+        reportApprovalId = notice.reportApprovalId
     }
 }
 

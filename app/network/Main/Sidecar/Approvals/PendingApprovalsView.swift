@@ -98,6 +98,7 @@ private struct PendingApprovalsList: View {
                 id: screen.outcomeId, text: screen.outcomeText, closedId: screen.closedId,
                 presenceId: screen.outcomePresenceId, unlockId: screen.outcomeUnlockId
             ))
+            UnlockWayRows(ways: screen.outcomeUnlockWays)
             ComputeRequests()
             answers
             Group {
@@ -197,6 +198,7 @@ private struct PendingApprovalPage: View {
                 id: screen.outcomeId, text: screen.outcomeText, presenceId: screen.outcomePresenceId,
                 unlockId: screen.outcomeUnlockId
             ))
+            UnlockWayRows(ways: screen.outcomeUnlockWays)
             if let wants = approval.access.flatMap(ApprovalAccessWords.wants)
                 ?? approval.session.flatMap(ApprovalSessionWords.wants) {
                 KitSection { KitPlainText(text: wants) }

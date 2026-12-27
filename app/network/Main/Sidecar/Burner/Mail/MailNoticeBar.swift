@@ -2,8 +2,8 @@
 //  MailNoticeBar.swift
 //  URnetwork
 //
-//  What became of the person's last change to a message, with its undo, at the
-//  foot of the list or the message it was made in.
+//  What became of the person's last change to a message, with its undo, and of
+//  their report of it, at the foot of the list or the message it was made in.
 //
 
 import SwiftUI
@@ -21,8 +21,8 @@ struct MailNoticeSettings {
 
 extension View {
     /// Shows `notice` at the page's foot for a while, then says it was seen.
-    /// One that asks whether the spam is reported opens that question, and
-    /// stays until it is closed.
+    /// Before the first report it opens what one sends, and stays until that is
+    /// closed. It stays while a report goes out, too.
     func mailNotice(
         _ notice: MailNotice?,
         onUndo: @escaping (MailNotice) -> Void,
@@ -35,6 +35,7 @@ extension View {
 
 private struct MailNoticeFoot: ViewModifier {
     @EnvironmentObject private var themeManager: ThemeManager
+    @EnvironmentObject private var deepLinkRouter: DeepLinkRouter
     @Environment(\.accessibilityVoiceOverEnabled) private var isSpoken
 
     let notice: MailNotice?
@@ -42,26 +43,30 @@ private struct MailNoticeFoot: ViewModifier {
     let onDismiss: (MailNotice) -> Void
     let onReport: (MailNotice, Bool) -> Void
 
-    /// the notice whose question the person closed without an answer
+    /// the notice whose question the person closed without an answer: its button
+    /// opens it again
     @State private var closedNumber: Int64?
 
     private let settings = MailNoticeSettings.default()
 
     /// The one whose question is open.
     private var asking: MailNotice? {
-        notice.flatMap { $0.asksReport && $0.number != closedNumber ? $0 : nil }
+        notice.flatMap {
+            $0.asksReport && !$0.isReportNoticeSeen && $0.number != closedNumber ? $0 : nil
+        }
     }
 
     private struct Wait: Equatable {
         let number: Int64?
         let isAsking: Bool
+        let reportState: String
     }
 
     func body(content: Content) -> some View {
-        let words = notice.flatMap(MailWords.notice)
+        let lines = notice.map(MailWords.noticeLines) ?? []
         content
-            .burnerFoot(isShown: words != nil) {
-                if let notice, let words {
+            .burnerFoot(isShown: !lines.isEmpty) {
+                if let notice, let words = lines.first {
                     HStack(spacing: KitSpace.s) {
                         VStack(alignment: .leading, spacing: 0) {
                             Text(verbatim: words)
@@ -70,8 +75,21 @@ private struct MailNoticeFoot: ViewModifier {
                             if notice.isNotLearned {
                                 BurnerLine(text: sidecarText("burner_not_learned"))
                             }
+                            ForEach(lines.dropFirst(), id: \.self) { BurnerLine(text: $0) }
                         }
                         .frame(maxWidth: .infinity, alignment: .leading)
+                        if !notice.reportApprovalId.isEmpty {
+                            KitButton(
+                                action: KitAction(label: sidecarText("bot_thr_review")) { openApproval(notice) },
+                                weight: .text
+                            )
+                        }
+                        if notice.asksReport {
+                            KitButton(
+                                action: KitAction(label: sidecarText("burner_spam_report_yes")) { report(notice) },
+                                weight: .text
+                            )
+                        }
                         if notice.canUndo {
                             KitButton(
                                 action: KitAction(label: sidecarText("burner_undo")) { onUndo(notice) },
@@ -89,12 +107,16 @@ private struct MailNoticeFoot: ViewModifier {
                 }
             }
             .burnerSheet(asking, onClose: { closedNumber = notice?.number }) { asked in
-                SpamReportSheet { onReport(asked, $0) }
+                SpamReportSheet(reportTo: asked.reportTo) { onReport(asked, $0) }
             }
-            .task(id: Wait(number: notice?.number, isAsking: asking != nil)) {
+            .task(id: Wait(
+                number: notice?.number, isAsking: asking != nil, reportState: notice?.reportState ?? ""
+            )) {
                 guard let notice, asking == nil else { return }
-                if let words {
-                    KitAnnouncement.say(words)
+                if !lines.isEmpty {
+                    KitAnnouncement.say(lines.joined(separator: " "))
+                    // its end says more
+                    guard notice.reportState != SdkSidecarMailReportSending else { return }
                     let seconds = isSpoken ? settings.spokenSeconds : settings.seconds
                     try? await Task.sleep(nanoseconds: UInt64(seconds * 1_000_000_000))
                     guard !Task.isCancelled else { return }
@@ -102,5 +124,18 @@ private struct MailNoticeFoot: ViewModifier {
                 // one that says nothing is done with at once
                 onDismiss(notice)
             }
+    }
+
+    /// A yes counts only from somebody who could read what a report sends.
+    private func report(_ notice: MailNotice) {
+        if notice.isReportNoticeSeen {
+            onReport(notice, true)
+        } else {
+            closedNumber = nil
+        }
+    }
+
+    private func openApproval(_ notice: MailNotice) {
+        deepLinkRouter.open(.place(.account([.sidecar(.approvals(.waiting(approvalId: notice.reportApprovalId)))])))
     }
 }

@@ -132,7 +132,7 @@ enum NameWords {
         switch days {
         case ..<1: return nil
         case 1: return sidecarText("name_notice_day")
-        default: return sidecarText("name_notice_days", Int(days))
+        default: return sidecarText("name_notice_days", days.formatted())
         }
     }
 

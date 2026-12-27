@@ -98,6 +98,8 @@ struct BridgeScreen: SidecarScreenValue {
         var stopCause = ""
         /// nil where nothing is said of it
         var internet: Internet?
+        /// nil for a person who has no key
+        var providerKeys: ProviderKeys?
 
         /// A hold on the network's compute stopped it: nothing that the person
         /// does starts it.
@@ -427,6 +429,8 @@ final class BridgeController: SidecarScreenController {
     var deletion: BridgeEnclaveDeletion { BridgeEnclaveDeletion(calls: bridge) }
     /// It asks first, and then for the person's approval.
     var internet: BridgeInternetChange { BridgeInternetChange(calls: bridge) }
+    /// On asks first, off doesn't.
+    var providerKeys: BridgeProviderKeysChange { BridgeProviderKeysChange(calls: bridge) }
 
     /// Whether the form is still to open: a page that comes back doesn't open
     /// it again.
@@ -550,6 +554,9 @@ private extension BridgeScreen.Enclave {
         deleteLosesWork = enclave.deleteLosesWork
         stopCause = enclave.stopCause
         internet = enclave.internet.map(BridgeScreen.Internet.init)
+        providerKeys = enclave.providerKeys.map {
+            .init(isOn: $0.isOn, canChange: $0.canChange, stepId: $0.stepId, warningId: $0.warningId)
+        }
     }
 }
 

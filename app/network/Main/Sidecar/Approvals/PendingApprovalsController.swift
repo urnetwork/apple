@@ -43,6 +43,9 @@ struct PendingApprovalsScreen: SidecarScreenValue {
     var outcomePresenceId = ""
     /// why this Mac was not unlocked for it, an SdkSidecarUnlock*
     var outcomeUnlockId = ""
+    /// what the person can do then, SdkSidecarUnlockWay* values, the nearest
+    /// first; none for what their next try answers
+    var outcomeUnlockWays: [String] = []
     /// the removal to open for an alarm whose answer would have lost files, nil
     /// for none: nothing was signed yet
     var removal: OtherDevicesView.Alarm?
@@ -190,6 +193,7 @@ final class PendingApprovalsController: SidecarScreenController {
             next.outcomeText = snapshot.outcomeText
             next.outcomePresenceId = snapshot.outcomePresenceId
             next.outcomeUnlockId = snapshot.outcomeUnlockId
+            next.outcomeUnlockWays = snapshot.outcomeUnlockWays.map(sidecarStrings) ?? []
             next.removal = PendingApprovalWords.removal(
                 outcomeId: snapshot.outcomeId, alarmId: snapshot.outcomeAlarmId, deviceKey: snapshot.outcomeDeviceKey
             )

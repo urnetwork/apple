@@ -143,7 +143,7 @@ struct RestoreScreen {
         }
         return .working(
             .filled(KitPart(filled: Double(doneByteCount) / Double(totalByteCount)).clean),
-            count: sidecarText("bot_work_of", sidecarSize(doneByteCount), sidecarSize(totalByteCount)),
+            count: sidecarText("takeout_progress", sidecarSize(doneByteCount), sidecarSize(totalByteCount)),
             line: line
         )
     }

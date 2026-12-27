@@ -85,6 +85,17 @@ struct YesWaitsTests {
             email: "kim@example.test", roleId: SdkSidecarTeamRoleItAdmin, isInTeam: false
         )).asked, after: seen))
 
+        #expect(TeamWaitingWords.invited(waiting(email: "", invited: kim).device) == sidecarText(
+            "team_waiting_invited_note", TeamWords.person("kim@example.test"), TeamWords.role(SdkSidecarTeamRoleMember)
+        ))
+        // one who is in the Team already gets nothing new with another device
+        let standing = TeamWaitingScreen.Invited(
+            email: "kim@example.test", roleId: SdkSidecarTeamRoleMember, isInTeam: true
+        )
+        #expect(TeamWaitingWords.invited(waiting(invited: standing).device) == nil)
+        #expect(TeamWaitingWords.invited(waiting().device) == nil)
+        #expect(waits(waiting(email: "", invited: standing).asked, after: seen))
+
         let device = waiting(email: "lee@example.test", invited: kim).device
         #expect(TeamWaitingWords.name(of: device) == TeamWords.person("kim@example.test"))
         let facts = TeamWaitingWords.facts(of: device, reason: nil) ?? ""

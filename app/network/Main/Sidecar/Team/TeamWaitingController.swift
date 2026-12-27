@@ -78,8 +78,8 @@ struct TeamWaitingScreen: SidecarScreenValue {
         var isOffered: Bool { device.reasonId.isEmpty && !isMismatch }
 
         /// All that is approved, which has to have been on the screen: the
-        /// device, the number that is compared, what it could read then and what a
-        /// browser could do.
+        /// device, the number that is compared, whom it lets into the Team, what it
+        /// could read then and what a browser could do.
         /// Nil where nothing is asked.
         var asked: [String]? {
             guard isOffered else { return nil }

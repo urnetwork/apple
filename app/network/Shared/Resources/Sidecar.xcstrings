@@ -126727,6 +126727,185 @@
         }
       }
     },
+    "approvals_lasting_ask_mail_server" : {
+      "comment" : "Settings > Approvals > Lasting approvals (owner decision 1277): everything the person allowed for longer than one time, on any of their devices, each with a button that takes it back. Under the question, for mail from one device to a domain whose mail server can’t be authenticated.",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "لن يُرسَل البريد إلى هذا النطاق إلا إذا أمكن التحقق من هوية خادم بريده."
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pošta na tuto doménu se odešle, jen když půjde ověřit její poštovní server."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "E-Mails an diese Domain werden nur noch gesendet, wenn sich ihr Mailserver authentifizieren lässt."
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Η αλληλογραφία προς αυτόν τον τομέα στέλνεται μόνο όταν ο διακομιστής αλληλογραφίας του μπορεί να πιστοποιηθεί."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mail to this domain is sent only when its mail server can be authenticated."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El correo a este dominio solo se envía si su servidor de correo se puede autenticar."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El correo a este dominio solo se envía si su servidor de correo se puede autenticar."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El correo a este dominio solo se envía si su servidor de correo se puede autenticar."
+          }
+        },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ایمیل به این دامنه فقط وقتی فرستاده می‌شود که هویت سرور ایمیلش قابل تأیید باشد."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le courrier vers ce domaine n’est envoyé que si son serveur de messagerie peut être authentifié."
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "דואר לדומיין הזה יישלח רק כשאפשר לאמת את שרת הדואר שלו."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "इस डोमेन को मेल तभी भेजा जाएगा, जब उसके मेल सर्वर की पहचान जाँची जा सके।"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Email ke domain ini hanya dikirim jika server emailnya dapat diautentikasi."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La posta verso questo dominio viene inviata solo se il suo server di posta può essere autenticato."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "このドメインへのメールは、メールサーバーを認証できる場合にのみ送信されます。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이 도메인으로 보내는 메일은 메일 서버를 인증할 수 있을 때만 전송됩니다."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mail naar dit domein wordt alleen verstuurd als de mailserver te verifiëren is."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Poczta do tej domeny jest wysyłana tylko wtedy, gdy można uwierzytelnić jej serwer pocztowy."
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O correio para este domínio só é enviado se o servidor de correio puder ser autenticado."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Os e-mails para este domínio só são enviados se o servidor de e-mail puder ser autenticado."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O correio para este domínio só é enviado se o servidor de correio puder ser autenticado."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Почта на этот домен отправляется, только если подлинность его почтового сервера можно проверить."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "E-post till den här domänen skickas bara när dess e-postserver kan autentiseras."
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "อีเมลถึงโดเมนนี้จะส่งก็ต่อเมื่อยืนยันตัวตนเซิร์ฟเวอร์อีเมลของโดเมนได้"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bu alan adına e-posta, yalnızca posta sunucusu doğrulanabildiğinde gönderilir."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Пошта на цей домен надсилається, лише якщо справжність його поштового сервера можна перевірити."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Thư đến tên miền này chỉ được gửi khi xác thực được máy chủ thư của miền."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "只有在能够验证该域名的邮件服务器的身份时，才会向其发送邮件。"
+          }
+        },
+        "zh-HK" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "只有在能夠驗證該網域的郵件伺服器的身分時，才會向其傳送郵件。"
+          }
+        }
+      }
+    },
     "approvals_lasting_ask_network" : {
       "comment" : "Settings > Approvals > Lasting approvals (owner decision 1277): everything the person allowed for longer than one time, on any of their devices, each with a button that takes it back. Under the question, for access shared between this network and another one.",
       "localizations" : {
@@ -539043,185 +539222,6 @@
         }
       }
     },
-    "model_tiers_search_off" : {
-      "comment" : "Why there is no web search: the privacy tier of the company that answers it was switched off. 'Not private' is that tier's name.",
-      "localizations" : {
-        "ar" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "البحث على الويب متوقف، لأن «غير خاص» متوقف."
-          }
-        },
-        "cs" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Vyhledávání na webu je vypnuté, protože je vypnutá úroveň „Bez soukromí“."
-          }
-        },
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Die Websuche ist aus, weil „Nicht privat“ aus ist."
-          }
-        },
-        "el" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Η αναζήτηση στον ιστό είναι ανενεργή, γιατί το «Όχι ιδιωτικό» είναι ανενεργό."
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Web search is off, because Not private is off."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "La búsqueda web está desactivada porque «No privado» está desactivado."
-          }
-        },
-        "es-419" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "La búsqueda web está desactivada porque «No privado» está desactivado."
-          }
-        },
-        "es-MX" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "La búsqueda web está desactivada porque «No privado» está desactivado."
-          }
-        },
-        "fa" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "جست‌وجوی وب خاموش است، چون «غیرخصوصی» خاموش است."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "La recherche web est désactivée, car « Non privé » est désactivé."
-          }
-        },
-        "he" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "החיפוש באינטרנט כבוי, כי ״לא פרטי״ כבוי."
-          }
-        },
-        "hi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "वेब खोज बंद है, क्योंकि “निजी नहीं” बंद है।"
-          }
-        },
-        "id" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Pencarian web nonaktif, karena “Tidak privat” nonaktif."
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "La ricerca web è disattivata, perché «Non privato» è disattivato."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "「プライバシーなし」がオフのため、ウェブ検索はオフです。"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "‘비공개 아님’이 꺼져 있어 웹 검색도 꺼져 있습니다."
-          }
-        },
-        "nl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Zoeken op het web staat uit, omdat ‘Niet privé’ uit staat."
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Wyszukiwanie w internecie jest wyłączone, bo poziom „Bez prywatności” jest wyłączony."
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "A pesquisa na web está desativada porque «Não privado» está desativado."
-          }
-        },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "A pesquisa na web está desativada porque “Não privado” está desativado."
-          }
-        },
-        "pt-PT" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "A pesquisa na web está desativada porque «Não privado» está desativado."
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Поиск в интернете отключён, потому что отключён уровень «Не конфиденциально»."
-          }
-        },
-        "sv" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Webbsökningen är av, eftersom ”Inte privat” är av."
-          }
-        },
-        "th" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "การค้นหาเว็บปิดอยู่ เพราะ “ไม่เป็นส่วนตัว” ปิดอยู่"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "“Gizli değil” kapalı olduğu için web araması da kapalı."
-          }
-        },
-        "uk" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Пошук в інтернеті вимкнено, бо вимкнено рівень «Не конфіденційно»."
-          }
-        },
-        "vi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tìm kiếm trên web đang tắt vì “Không riêng tư” đang tắt."
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "网页搜索已关闭，因为“不私密”已关闭。"
-          }
-        },
-        "zh-HK" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "網頁搜尋已關閉，因為「不私密」已關閉。"
-          }
-        }
-      }
-    },
     "model_tiers_see" : {
       "comment" : "Needs you: the button that opens the page \"Who can read your work\", beside the line that an agent is waiting.",
       "localizations" : {
@@ -553256,6 +553256,185 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "你的團隊不允許使用 %@ 搜尋。"
+          }
+        }
+      }
+    },
+    "models_search_engine_tier_off" : {
+      "comment" : "Settings of the bot's models, the row that says which company web searches go to. Under a company, {provider}, whose privacy tier the person or their team turned off on the page Who can read your work: no search goes to it.",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "لا يتلقى %@ أي عمليات بحث ما دام مستوى خصوصيته متوقفًا."
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ nedostává žádná hledání, dokud je jeho úroveň soukromí vypnutá."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ bekommt keine Suchen, solange die Datenschutzstufe dafür aus ist."
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Η %@ δεν παίρνει αναζητήσεις όσο το επίπεδο απορρήτου της είναι ανενεργό."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ gets no searches while its privacy tier is off."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ no recibe búsquedas mientras su nivel de privacidad está desactivado."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ no recibe búsquedas mientras su nivel de privacidad está desactivado."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ no recibe búsquedas mientras su nivel de privacidad está desactivado."
+          }
+        },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تا وقتی سطح حریم خصوصی %@ خاموش است، هیچ جستجویی به آن نمی‌رسد."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ ne reçoit aucune recherche tant que son niveau de confidentialité est désactivé."
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ לא מקבל חיפושים כל עוד רמת הפרטיות שלו כבויה."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "जब तक %@ का निजता स्तर बंद है, उसे कोई खोज नहीं मिलती।"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ tidak mendapat pencarian selama tingkat privasinya nonaktif."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ non riceve ricerche finché il suo livello di privacy è disattivato."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ のプライバシー階層がオフの間、検索は %1$@ に送られません。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@의 개인정보 보호 등급이 꺼져 있는 동안에는 검색이 전달되지 않습니다."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ krijgt geen zoekopdrachten zolang het privacyniveau ervan uit staat."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ nie dostaje żadnych zapytań, dopóki jego poziom prywatności jest wyłączony."
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ não recebe pesquisas enquanto o seu nível de privacidade estiver desativado."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ não recebe pesquisas enquanto seu nível de privacidade estiver desativado."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ não recebe pesquisas enquanto o seu nível de privacidade estiver desativado."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ не получает запросов, пока отключён его уровень конфиденциальности."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ får inga sökningar så länge dess integritetsnivå är avstängd."
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ จะไม่ได้รับการค้นหาใด ๆ ขณะที่ระดับความเป็นส่วนตัวของรายนี้ปิดอยู่"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gizlilik düzeyi kapalıyken %@ hiçbir arama almaz."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ не отримує запитів, доки вимкнено його рівень конфіденційності."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ không nhận lượt tìm kiếm nào khi mức riêng tư của nhà cung cấp này đang tắt."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ 的隐私级别关闭期间，不会收到任何搜索。"
+          }
+        },
+        "zh-HK" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ 的私隱級別關閉期間，不會收到任何搜尋。"
           }
         }
       }
@@ -988148,6 +988327,185 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "已拒絕該裝置。同一個人可以再次要求。"
+          }
+        }
+      }
+    },
+    "team_waiting_invited_note" : {
+      "comment" : "Team waiting for approval (TM3 in DESIGN-UI.md), the request of an invited person’s first device: directly above the button that approves it. The yes lets the person into the team too, not only the device. {email} is the address that the invitation was written to, as somebody typed it; {role} is the name of the role they get, such as Member.",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "الموافقة على هذا الجهاز تسمح أيضًا لـ %1$@ بدخول الفريق بصفة %2$@."
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Schválením tohoto zařízení vpustíte do týmu také %1$@ s rolí %2$@."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mit der Genehmigung dieses Geräts wird auch %1$@ ins Team gelassen, mit der Rolle %2$@."
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Με την έγκριση αυτής της συσκευής μπαίνει στην ομάδα και το άτομο %1$@, με ρόλο %2$@."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Approving this device also lets %1$@ into the Team as %2$@."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Al aprobar este dispositivo, también se admite a %1$@ en el equipo con el rol %2$@."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Al aprobar este dispositivo, también se admite a %1$@ en el equipo con el rol %2$@."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Al aprobar este dispositivo, también se admite a %1$@ en el equipo con el rol %2$@."
+          }
+        },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "با تأیید این دستگاه، %1$@ هم با نقش %2$@ به تیم راه داده می‌شود."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Approuver cet appareil admet aussi %1$@ dans l’équipe avec le rôle %2$@."
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "אישור המכשיר הזה מכניס גם את %1$@ לצוות, בתפקיד %2$@."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "इस डिवाइस को मंज़ूर करने पर %1$@ को भी %2$@ के रूप में टीम में आने की अनुमति मिल जाती है।"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Menyetujui perangkat ini juga mengizinkan %1$@ masuk ke tim sebagai %2$@."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Approvando questo dispositivo si ammette nel team anche %1$@, con il ruolo %2$@."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "このデバイスを承認すると、%1$@ も %2$@ としてチームに参加します。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이 기기를 승인하면 %1$@도 %2$@ 역할로 팀에 들어오게 됩니다."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Door dit apparaat goed te keuren wordt ook %1$@ in het team toegelaten, met de rol %2$@."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zatwierdzenie tego urządzenia wpuszcza do zespołu także %1$@ z rolą %2$@."
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aprovar este dispositivo também admite %1$@ na equipa com a função %2$@."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aprovar este dispositivo também admite %1$@ na equipe com a função %2$@."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aprovar este dispositivo também admite %1$@ na equipa com a função %2$@."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Одобряя это устройство, вы также допускаете %1$@ в команду с ролью «%2$@»."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "När enheten godkänns släpps även %1$@ in i teamet, med rollen %2$@."
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "การอนุมัติอุปกรณ์นี้จะอนุญาตให้ %1$@ เข้าทีมในบทบาท %2$@ ด้วย"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bu cihazı onaylamak, %1$@ adresli kişiyi de %2$@ rolüyle ekibe alır."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Схвалюючи цей пристрій, ви також допускаєте %1$@ до команди з роллю «%2$@»."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Phê duyệt thiết bị này cũng cho %1$@ vào nhóm với vai trò %2$@."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "批准此设备也会让 %1$@ 以“%2$@”角色加入团队。"
+          }
+        },
+        "zh-HK" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "批准此裝置也會讓 %1$@ 以「%2$@」角色加入團隊。"
           }
         }
       }

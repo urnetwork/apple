@@ -178,8 +178,8 @@ private struct TeamWaitingRequestPage: View {
                 KitPageNote(TeamWaitingWords.reads(request.readsId))
             }
             KitPageNote(TeamWaitingWords.refusesElsewhere(refuseReasonId))
-            if room.isTight, isOffered, TeamWaitingWords.browser(request) != nil {
-                browserNote
+            if room.isTight, isOffered, invitedNote != nil || TeamWaitingWords.browser(request) != nil {
+                VStack(alignment: .leading, spacing: KitSpace.s) { approves }
                     .padding(.top, KitSpace.gap(.block))
             }
             KitRequestEnd()
@@ -204,7 +204,7 @@ private struct TeamWaitingRequestPage: View {
                     }
                 } else if isOffered {
                     if !room.isTight {
-                        browserNote
+                        approves
                     }
                     KitButtonPair(
                         secondary: KitAction(
@@ -253,9 +253,21 @@ private struct TeamWaitingRequestPage: View {
         }
     }
 
-    /// What a browser can do once it is let in: directly over the two buttons or,
-    /// where the foot has no room, the last that is read before them. Never folded
-    /// away, and nothing can be approved until it was drawn.
+    private var invitedNote: String? { TeamWaitingWords.invited(device) }
+
+    /// What a yes gives beside the device's access: directly over the two buttons
+    /// or, where the foot has no room, the last that is read before them. Never
+    /// folded away.
+    @ViewBuilder
+    private var approves: some View {
+        if let invitedNote {
+            KitPlainText(text: invitedNote)
+        }
+        browserNote
+    }
+
+    /// What a browser can do once it is let in. Nothing can be approved until it
+    /// was drawn.
     @ViewBuilder
     private var browserNote: some View {
         if let note = TeamWaitingWords.browser(request) {
@@ -339,6 +351,15 @@ enum TeamWaitingWords {
         case SdkSidecarTeamWaitingAdmitted: return sidecarText("team_wait_admitted")
         default: return TeamWords.reason(id)
         }
+    }
+
+    /// That approving the device lets the person into the Team too, and as what.
+    /// Nil for one of somebody who is in it.
+    static func invited(_ device: TeamWaitingScreen.Device) -> String? {
+        guard let invited = device.invited, !invited.isInTeam else { return nil }
+        return sidecarText(
+            "team_waiting_invited_note", TeamWords.person(invited.email), TeamWords.role(invited.roleId)
+        )
     }
 
     /// Who can refuse a device this person can't; nil where it is theirs to

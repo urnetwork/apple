@@ -33,8 +33,8 @@ struct PublicNamesScreen: SidecarScreenValue {
         let stateId: String
         /// an SdkSidecarPublishNameEnded*, "" while it hasn't ended
         let endedId: String
-        /// the limit of the network that ended it, in words, nil for none
-        let limit: String?
+        /// the limit of the network that ended it, nil for none
+        let limit: LimitLine?
         /// what a person has to answer first, "" for none
         let approvalId: String
         let canStop: Bool
@@ -131,7 +131,7 @@ final class PublicNamesController: SidecarScreenController {
                 id: $0.key, host: $0.host, url: TeamSecret($0.url), isUrlSecret: $0.urlSecret,
                 canNewLink: $0.canNewLink, port: $0.port, service: $0.service,
                 audienceId: $0.audienceId, until: sidecarDate(millis: $0.untilMillis), stateId: $0.stateId,
-                endedId: $0.endedId, limit: LimitWords.text($0.limit), approvalId: $0.approvalId, canStop: $0.canStop, canAgain: $0.canAgain,
+                endedId: $0.endedId, limit: $0.limit.map(LimitLine.init), approvalId: $0.approvalId, canStop: $0.canStop, canAgain: $0.canAgain,
                 canForget: $0.canForget, isWorking: $0.working, errorId: $0.errorId
             )
         }

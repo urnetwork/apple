@@ -12,15 +12,11 @@ import URnetworkSdk
 
 enum LimitWords {
     /// Whether the App Store can sell this network a bigger plan than it has:
-    /// UR Pro, to a free network that isn't a Team (MainView). Read as a page
-    /// is, on the main thread.
+    /// UR Pro, to a free network that isn't a Team (MainView). It reads the
+    /// plan of the main thread: LimitLine.text asks it as a page is drawn.
     nonisolated(unsafe) static var sellsBiggerPlan: () -> Bool = { false }
 
-    /// Both sentences, nil for no limit.
-    static func text(_ limit: SdkSidecarLimitText?) -> String? {
-        limit.map(LimitLine.init)?.text
-    }
-
+    /// Both sentences.
     static func text(_ limit: SdkSidecarLimitText, sellsBiggerPlan: Bool) -> String {
         keys(limit, sellsBiggerPlan: sellsBiggerPlan).map { sentence($0, limit) }.joined(separator: " ")
     }
@@ -49,7 +45,8 @@ enum LimitWords {
     }
 }
 
-/// The text as a value: what is sold here is asked when it shows.
+/// The text as a value, made on any thread. What is sold here is asked as it
+/// shows, on the main thread, so it follows a purchase.
 struct LimitLine: Equatable {
     var plain: String
     /// with the bigger plan that helps

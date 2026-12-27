@@ -41,7 +41,7 @@ enum ComposeWords {
     /// What became of a message at a domain.
     static func outcome(_ row: ComposeScreen.SentDomain) -> (words: String, tone: KitTone) {
         // not an answer of the domain's server
-        if let limit = row.limit { return (limit, row.outcome == SdkSidecarMailOutcomeDeferred ? .caution : .danger) }
+        if let limit = row.limit { return (limit.text, row.outcome == SdkSidecarMailOutcomeDeferred ? .caution : .danger) }
         let domain = burnerAddress(row.domain)
         switch row.outcome {
         case SdkSidecarMailOutcomeSent:

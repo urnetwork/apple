@@ -81,6 +81,7 @@ private struct PublicNamesPage: View {
             } else {
                 // what waits for a person's answer stands first
                 ForEach(screen.names) { PublicNameWaiting(name: $0, openApprovals: openApprovals) }
+                KitPageNote(PublicNamesWords.cloud(screen))
                 KitSection {
                     KitRead(
                         shown: screen.shown,
@@ -248,7 +249,8 @@ struct PublicNameSheetHost: ViewModifier {
             case .form(let form):
                 PublicNameSheet(
                     form: form, controller: sheets.controller,
-                    canSignOut: PublicNamesWords.canSignOut(sheets.screen), openDomains: sheets.openDomains
+                    canSignOut: PublicNamesWords.canSignOut(sheets.screen),
+                    cloudNote: PublicNamesWords.cloud(sheets.screen), openDomains: sheets.openDomains
                 )
             case .question(let name, let act):
                 PublicNameQuestionSheet(name: name, act: act, controller: sheets.controller) { asked = nil }

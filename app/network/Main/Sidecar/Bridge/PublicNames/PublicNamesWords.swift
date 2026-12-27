@@ -15,9 +15,15 @@ enum PublicNamesWords {
         switch id {
         case "": return nil
         case SdkSidecarPublishNameUnavailableOldDevice: return sidecarText("publish_name_old_device")
-        case SdkSidecarPublishNameUnavailableEnclave: return sidecarText("publish_name_no_enclave")
+        case SdkSidecarPublishNameUnavailableEnclave: return sidecarText("publish_name_enclave_stopped")
         default: return sidecarText("publish_name_none")
         }
+    }
+
+    /// Whose program a name leads to where the computer is an enclave, whose
+    /// agents can change it; nil for a computer of the person's own.
+    static func cloud(_ screen: PublicNamesScreen) -> String? {
+        screen.isCloudComputer ? sidecarText("publish_name_cloud_note") : nil
     }
 
     static func failed(_ shown: KitShown, deviceName: String) -> String {
@@ -133,6 +139,7 @@ enum PublicNamesWords {
         case SdkSidecarPublishNameEndedRules: return sidecarText("publish_name_ended_rules")
         case SdkSidecarPublishNameEndedTaken: return sidecarText("publish_name_ended_taken")
         case SdkSidecarPublishNameEndedCertificate: return sidecarText("publish_name_ended_certificate")
+        case SdkSidecarPublishNameEndedNoInternet: return sidecarText("publish_name_ended_no_internet")
         default: return sidecarText("publish_name_ended_failed")
         }
     }
@@ -206,6 +213,7 @@ enum PublicNamesWords {
             guard let until else { return sidecarText("publish_name_error_failed") }
             return sidecarText("publish_name_error_first_days", Self.until(until))
         case SdkSidecarPublishNameErrorRestricted: return sidecarText("publish_name_error_restricted")
+        case SdkSidecarPublishNameErrorNoInternet: return sidecarText("publish_name_error_no_internet")
         case SdkSidecarPublishNameErrorMapped: return sidecarText("publish_name_error_mapped")
         case SdkSidecarPublishNameErrorRefused: return sidecarText("publish_name_error_address_refused")
         default: return sidecarText("publish_name_error_failed")

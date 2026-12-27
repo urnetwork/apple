@@ -144,6 +144,8 @@ struct PublicNamesScreen: SidecarScreenValue {
     /// an SdkSidecarPublishNameUnavailable*, "" where names can be given
     var unavailableId = ""
     var deviceName = ""
+    /// it is an enclave: its agents can change the program behind a name
+    var isCloudComputer = false
     var names: [Name] = []
     var form: Form?
 }
@@ -185,6 +187,7 @@ final class PublicNamesController: SidecarScreenController {
         next.shown = KitShown(snapshot.read)
         next.unavailableId = snapshot.unavailableId
         next.deviceName = snapshot.deviceName
+        next.isCloudComputer = snapshot.cloudComputer
         next.names = sidecarValues(snapshot.names?.len(), { snapshot.names?.get($0) }) {
             .init(
                 id: $0.key, host: $0.host, url: TeamSecret($0.url), isUrlSecret: $0.urlSecret,

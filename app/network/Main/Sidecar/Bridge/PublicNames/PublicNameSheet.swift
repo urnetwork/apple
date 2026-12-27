@@ -19,6 +19,8 @@ struct PublicNameSheet: View {
     let openDomains: () -> Void
     /// signing out ends no name, so the sheet can offer a new sign-in
     let canSignOut: Bool
+    /// whose program a name of an enclave leads to, nil for another computer
+    let cloudNote: String?
 
     @State private var confirmation: KitConfirmation?
     @State private var port: String
@@ -28,12 +30,13 @@ struct PublicNameSheet: View {
     @State private var hasTypedName = false
 
     init(
-        form: PublicNamesScreen.Form, controller: PublicNamesController?, canSignOut: Bool,
+        form: PublicNamesScreen.Form, controller: PublicNamesController?, canSignOut: Bool, cloudNote: String?,
         openDomains: @escaping () -> Void
     ) {
         self.form = form
         self.controller = controller
         self.canSignOut = canSignOut
+        self.cloudNote = cloudNote
         self.openDomains = openDomains
         _port = State(initialValue: form.portText)
         _name = State(initialValue: form.name)
@@ -83,6 +86,7 @@ struct PublicNameSheet: View {
             if isOwn {
                 way
             }
+            KitPageNote(cloudNote)
             KitSection(title: sidecarText("go_app_publish_who")) {
                 KitChoice(
                     label: sidecarText("go_app_publish_who"),

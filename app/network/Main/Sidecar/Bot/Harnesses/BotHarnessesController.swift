@@ -14,13 +14,13 @@ struct BotHarnessesScreen: SidecarScreenValue {
     struct Here {
         /// an SdkSidecarHarness*: working, ready or not open
         let statusId: String
-        let agentCount: Int
+        let sessionCount: Int
 
         var isOpen: Bool { statusId != SdkSidecarHarnessNotOpen }
     }
 
-    /// One agent on a harness. Its name and its model are other people's and
-    /// models' text.
+    /// One session on a harness, by the agent that leads it. Its name and its
+    /// model are other people's and models' text.
     struct Agent: Identifiable {
         let id: String
         let name: String
@@ -29,6 +29,8 @@ struct BotHarnessesScreen: SidecarScreenValue {
         let statusId: String
         /// the session it has open, "" for none
         var runId = ""
+        /// the agents that share the session, with the one that leads it
+        var agentCount = 1
     }
 
     struct Harness: SidecarRow {
@@ -38,7 +40,7 @@ struct BotHarnessesScreen: SidecarScreenValue {
         /// a person's text, "" for none
         let name: String
         let statusId: String
-        let agents: [Agent]
+        let sessions: [Agent]
         /// the setting of the network that denies it, an
         /// SdkSidecarHarnessDeniedBy*, "" for none
         let deniedById: String
@@ -103,7 +105,7 @@ final class BotHarnessesController: SidecarScreenController {
     func read(after held: BotHarnessesScreen?) -> BotHarnessesScreen? {
         sidecarRead(after: held, from: BotHarnessesScreen(), since: harnesses.getSnapshotSince) { next, snapshot in
             next.version = snapshot.version
-            next.here = snapshot.here.map { .init(statusId: $0.status, agentCount: $0.agentCount) }
+            next.here = snapshot.here.map { .init(statusId: $0.status, sessionCount: $0.agentCount) }
             next.shown = KitShown(snapshot.read)
             next.count = snapshot.deviceCount + snapshot.enclaveCount
             next.workingCount = snapshot.workingCount
@@ -156,8 +158,11 @@ private extension BotHarnessesScreen.Harness {
         isEnclave = row.kind == SdkSidecarHarnessEnclave
         name = row.name
         statusId = row.status
-        agents = sidecarValues(row.agents?.len(), { row.agents?.get($0) }) {
-            .init(id: $0.agentId, name: $0.name, model: $0.modelName, statusId: $0.status, runId: $0.runId)
+        sessions = sidecarValues(row.agents?.len(), { row.agents?.get($0) }) {
+            .init(
+                id: $0.agentId, name: $0.name, model: $0.modelName, statusId: $0.status, runId: $0.runId,
+                agentCount: Int($0.agentCount)
+            )
         }
         deniedById = row.deniedBy
         tierId = row.tierId

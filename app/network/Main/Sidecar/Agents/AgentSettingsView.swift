@@ -47,7 +47,7 @@ private struct AgentSettingsPage: View {
     }
 
     var body: some View {
-        KitScreen(title: sidecarText("bot_agents_title")) {
+        KitScreen(title: sidecarText("bot_harness_title")) {
             notice
             KitRead(shown: screen.shown, words: words, skeletonCount: 5, onRetry: { controller?.refresh() }) {}
                 .padding(.top, KitSpace.gap(.block))

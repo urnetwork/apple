@@ -103,28 +103,47 @@ struct BridgeEnclaveSection: View {
 }
 
 /// The harnesses of the open device, each with its state. One that can be
-/// opened opens in the Bot.
+/// opened opens in the Bot; one with several sessions shows them first.
 struct BridgeHarnessesSection: View {
     let harnesses: [BridgeScreen.Harness]
     let onOpen: (BridgeScreen.Harness) -> Void
 
+    @State private var openKey = ""
+
     var body: some View {
-        if !harnesses.isEmpty {
-            KitSection(title: sidecarText("bot_harnesses_title")) {
-                KitRows(rows: harnesses) { harness in
-                    KitRow(
-                        title: harness.name.isEmpty ? sidecarText("bridge_harness") : sidecarName(harness.name),
-                        supporting: KitRules.facts([
-                            harness.text.isEmpty ? nil : sidecarName(harness.text),
-                            harness.name.isEmpty && 0 < harness.agentCount
-                                ? sidecarText("bot_harnesses_agents", harness.agentCount) : nil,
-                        ]),
-                        end: end(harness),
-                        pill: ModelTierWords.pill(harness.tierId),
-                        action: harness.openId.isEmpty ? nil : { onOpen(harness) }
-                    )
+        Group {
+            if !harnesses.isEmpty {
+                KitSection(title: sidecarText("bot_harnesses_title")) {
+                    KitRows(rows: harnesses) { row($0, title: BridgeWords.name(of: $0), facts: BridgeWords.line(of: $0)) }
                 }
             }
+        }
+        .sidecarSheet(BridgeWords.withSessions(openKey, of: harnesses), id: \.id, onClose: { openKey = "" }) { harness in
+            KitSheet(heading: BridgeWords.name(of: harness)) {
+                KitRows(rows: harness.sessions) { session in
+                    row(session, title: session.text.isEmpty ? BridgeWords.name(of: session) : sidecarName(session.text))
+                }
+            } foot: {}
+        }
+    }
+
+    private func row(_ harness: BridgeScreen.Harness, title: String, facts: String? = nil) -> some View {
+        KitRow(
+            title: title,
+            supporting: facts,
+            end: end(harness),
+            pill: ModelTierWords.pill(harness.tierId),
+            action: harness.openId.isEmpty ? nil : { open(harness) }
+        )
+    }
+
+    private func open(_ harness: BridgeScreen.Harness) {
+        if harness.openId == SdkSidecarBridgeOpenSessions {
+            openKey = harness.id
+        } else {
+            // the page that opens takes the sheet's place
+            openKey = ""
+            onOpen(harness)
         }
     }
 

@@ -60,7 +60,7 @@ private struct BotFeedPage: View {
                 list
             }
         }
-        .kitPage(title: sidecarText("bot_agents_title"))
+        .kitPage(title: sidecarText("bot_feed_title"))
         .kitFoot(isShown: isOff ? !kept.feedDraft.isEmpty : screen != nil) {
             BotFeedComposer(
                 pages: pages, composer: screen?.composer ?? .init(), draft: kept.feedDraft, isOff: isOff,

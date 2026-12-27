@@ -72,7 +72,7 @@ enum SidecarSettingsRow: String, CaseIterable {
         case .calendars:
             return sidecarText("calendar_links_title")
         case .agents:
-            return sidecarText("bot_agents_title")
+            return sidecarText("bot_harness_title")
         case .models:
             return sidecarText("models_title")
         case .memory:

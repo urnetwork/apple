@@ -81,6 +81,41 @@ struct BridgeRowsTests {
         #expect(BridgeWords.why(SdkSidecarBridgeFormUnread) == nil)
     }
 
+    private func harness(
+        _ id: String, name: String = "", text: String = "", statusId: String = SdkSidecarHarnessWorking, sessionCount: Int,
+        sessions: [BridgeScreen.Harness] = []
+    ) -> BridgeScreen.Harness {
+        .init(
+            id: id, name: name, text: text, statusId: statusId, sessionCount: sessionCount, tierId: "",
+            openId: sessions.isEmpty ? SdkSidecarBridgeOpenRun : SdkSidecarBridgeOpenSessions, harnessKey: "", agentId: "",
+            runId: "", attachedRunId: "", sessions: sessions
+        )
+    }
+
+    @Test func aHarnessSaysHowManySessionsItHas() {
+        #expect(BridgeWords.line(of: harness("own", sessionCount: 3)) == sidecarText("bot_harnesses_sessions", 3))
+        #expect(BridgeWords.line(of: harness("own", statusId: SdkSidecarHarnessReady, sessionCount: 0))
+            == sidecarText("bot_harnesses_no_sessions"))
+        // of one that doesn't answer nobody knows it
+        for statusId in [SdkSidecarHarnessNotAnswering, SdkSidecarHarnessStopped, SdkSidecarHarnessDenied, ""] {
+            #expect(BridgeWords.line(of: harness("own", statusId: statusId, sessionCount: 0)) == nil)
+        }
+        // a connected one with a single session is that session
+        #expect(BridgeWords.line(of: harness("a", name: "Codex", text: "site", sessionCount: 1)) == sidecarName("site"))
+        #expect(BridgeWords.line(of: harness("a", name: "Codex", sessionCount: 2)) == sidecarText("bot_harnesses_sessions", 2))
+    }
+
+    /// The sheet of one harness's sessions closes once there is nothing to choose.
+    @Test func theSessionsShownFollowTheirHarness() {
+        let one = harness("1", name: "Codex", text: "site", sessionCount: 1)
+        let two = harness("2", name: "Codex", text: "app", sessionCount: 1)
+        let row = harness("a", name: "Codex", sessionCount: 2, sessions: [one, two])
+        #expect(BridgeWords.withSessions("a", of: [row])?.sessions.map(\.id) == ["1", "2"])
+        #expect(BridgeWords.withSessions("", of: [row]) == nil)
+        #expect(BridgeWords.withSessions("a", of: [one]) == nil)
+        #expect(BridgeWords.withSessions("a", of: [harness("a", name: "Codex", sessionCount: 1, sessions: [one])]) == nil)
+    }
+
     @Test func aHarnessThatAsksThePersonWaits() {
         #expect(BridgeWords.harness(SdkSidecarBridgeHarnessWaiting)?.dot == .waiting)
         #expect(BridgeWords.harness(SdkSidecarHarnessWorking)?.dot == .working)

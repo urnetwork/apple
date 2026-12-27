@@ -62,7 +62,7 @@ private struct BotHarnessesPage: View {
                 menu: [KitAction(label: sidecarText("skills_featured"), run: onSkills)]
             )
             .sidecarSheet(screen?.harnesses.rows.first { $0.id == openId }, id: \.id, onClose: { openId = "" }) {
-                BotHarnessAgentsSheet(harness: $0) { session in
+                BotHarnessSessionsSheet(harness: $0) { session in
                     // the page that opens takes the sheet's place
                     openId = ""
                     openRemote(session)
@@ -170,10 +170,10 @@ private struct BotHarnessesPage: View {
             title: BotHarnessWords.name(harness),
             supporting: BotHarnessWords.denied(harness.deniedById)
                 ?? (harness.isTierOff ? sidecarText("model_tiers_enclave_off")
-                    : harness.agents.isEmpty ? nil : sidecarText("bot_harnesses_agents", harness.agents.count)),
+                    : BotHarnessWords.sessions(harness.sessions.count, statusId: harness.statusId)),
             end: BotHarnessWords.status(harness.statusId),
             pill: ModelTierWords.pill(harness.tierId),
-            action: harness.agents.isEmpty ? nil : { openId = harness.id }
+            action: harness.sessions.isEmpty ? nil : { openId = harness.id }
         ) {
             KitRowIcon(systemImage: harness.isEnclave ? "memorychip" : "desktopcomputer")
         }
@@ -186,7 +186,7 @@ private struct BotHarnessHereRow: View {
     var body: some View {
         KitRow(
             title: sidecarText("bot_run_this_device"),
-            supporting: here.flatMap { $0.isOpen ? sidecarText("bot_harnesses_agents", $0.agentCount) : nil },
+            supporting: here.flatMap { BotHarnessWords.sessions($0.sessionCount, statusId: $0.statusId) },
             end: end
         ) {
             KitRowIcon(systemImage: Self.device)
@@ -266,17 +266,17 @@ private struct BotHarnessKeySheet: View {
 }
 
 /// What runs on one harness, each agent the way to its session.
-private struct BotHarnessAgentsSheet: View {
+private struct BotHarnessSessionsSheet: View {
     let harness: BotHarnessesScreen.Harness
     let onOpen: (BotRemoteSession) -> Void
 
     var body: some View {
         KitSheet(heading: BotHarnessWords.name(harness)) {
             LazyVStack(spacing: 0) {
-                KitRows(rows: harness.agents) { agent in
+                KitRows(rows: harness.sessions) { agent in
                     KitRow(
                         title: agent.name.isEmpty ? agent.id : agent.name,
-                        supporting: KitRules.facts([agent.model]),
+                        supporting: KitRules.facts([agent.model, BotHarnessWords.agents(agent.agentCount)]),
                         end: BotHarnessWords.agent(agent.statusId)
                     ) { onOpen(harness.session(of: agent)) }
                 }
@@ -307,6 +307,21 @@ enum BotHarnessWords {
             return sidecarText("unlock_unsupported")
         default: return nil
         }
+    }
+
+    /// How many sessions a harness has. That it has none is said only of one that
+    /// answers.
+    static func sessions(_ count: Int, statusId: String) -> String? {
+        if 0 < count {
+            return sidecarText("bot_harnesses_sessions", count)
+        }
+        return [SdkSidecarHarnessReady, SdkSidecarHarnessWorking].contains(statusId)
+            ? sidecarText("bot_harnesses_no_sessions") : nil
+    }
+
+    /// How many agents share a session, nil for one that works alone.
+    static func agents(_ count: Int) -> String? {
+        1 < count ? sidecarText("bot_harnesses_agents", count) : nil
     }
 
     static func name(_ harness: BotHarnessesScreen.Harness) -> String {

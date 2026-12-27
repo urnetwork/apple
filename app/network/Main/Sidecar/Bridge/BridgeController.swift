@@ -59,7 +59,7 @@ struct BridgeScreen: SidecarScreenValue {
         let text: String
         /// an SdkSidecarHarness*, or SdkSidecarBridgeHarnessWaiting
         let statusId: String
-        let agentCount: Int
+        let sessionCount: Int
         let tierId: String
         /// what a tap opens, an SdkSidecarBridgeOpen*, "" for nothing
         let openId: String
@@ -67,6 +67,8 @@ struct BridgeScreen: SidecarScreenValue {
         let agentId: String
         let runId: String
         let attachedRunId: String
+        /// of a connected one that has more than one: each opens by itself
+        var sessions: [Harness] = []
     }
 
     /// The enclave that the open device is.
@@ -515,13 +517,14 @@ private extension BridgeScreen.Harness {
         name = row.name
         text = row.text
         statusId = row.statusId
-        agentCount = Int(row.agentCount)
+        sessionCount = Int(row.agentCount)
         tierId = row.tierId
         openId = row.openId
         harnessKey = row.harnessKey
         agentId = row.agentId
         runId = row.runId
         attachedRunId = row.attachedRunId
+        sessions = sidecarValues(row.sessions?.len(), { row.sessions?.get($0) }) { .init($0) }
     }
 }
 

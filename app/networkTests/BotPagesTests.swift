@@ -83,6 +83,9 @@ struct BotPagesTests {
         #expect(BotHarnessWords.denied(SdkSidecarUnlockUnsupported) == sidecarText("unlock_unsupported"))
         #expect(BotHarnessWords.denied("") == nil)
         #expect(BotHarnessWords.denied("a later one") == nil)
+        // helpers are told of, a session of one agent isn't counted
+        #expect(BotHarnessWords.agents(1) == nil)
+        #expect(BotHarnessWords.agents(2) == sidecarText("bot_harnesses_agents", 2))
     }
 
     @Test func aJoinedSessionThatShowsNothingSaysWhy() {

@@ -119,6 +119,21 @@ struct DeleteAccountStorageTests {
         ])
     }
 
+    /// From a Team the deletion takes the person's own network, and a copy made here
+    /// would be the Team's.
+    @Test func fromATeamNoCopyIsOfferedAndTheWayToOneIsSaid() {
+        let own = DeleteAccountWarning(checking: false, storage: SdkAccountDeletionStorageEither)
+        #expect(own.offersTakeout)
+        let words = sidecarText("takeout_before_delete_personal")
+        #expect(!own.storageLines.contains(words))
+        let other = DeleteAccountWarning(
+            checking: false, storage: SdkAccountDeletionStorageEither, isOtherNetwork: true
+        )
+        #expect(!other.offersTakeout)
+        #expect(other.storageLines == own.storageLines + [words])
+        #expect(!DeleteAccountWarning(checking: true, storage: SdkAccountDeletionStorageEither).offersTakeout)
+    }
+
     @Test func aNetworkWithNoneOfItIsAskedAsBefore() {
         #expect(lines(SdkAccountDeletionStorageNone).isEmpty)
         #expect(lines(SdkAccountDeletionStorageHosted, checking: true).isEmpty)

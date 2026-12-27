@@ -138,6 +138,9 @@ struct DeleteAccountWarning: Equatable {
     /// where the network's mail, saved logins, sessions and files are, an
     /// SdkAccountDeletionStorage… value; "" for a network that has none of it
     var storage = ""
+    /// the deletion takes another network than the one signed in to, such as from a
+    /// Team: a copy made here has nothing of it
+    var isOtherNetwork = false
     /// the Teams that couldn't change their admins any more without the person
     var teams: [DeleteAccountTeam] = []
     /// whether there are such Teams couldn't be read
@@ -167,6 +170,7 @@ struct DeleteAccountWarning: Equatable {
             showWarning: snapshot.showWarning,
             subscriptions: subscriptions,
             storage: snapshot.storage,
+            isOtherNetwork: snapshot.otherNetwork,
             teams: sidecarValues(snapshot.teams?.len(), { snapshot.teams?.get($0) }) {
                 DeleteAccountTeam(networkId: $0.networkId, name: $0.name, reasonId: $0.reasonId)
             },
@@ -201,8 +205,12 @@ struct DeleteAccountWarning: Equatable {
             // also a place that a later sdk names
             lost = sidecarText("delete_account_storage_either")
         }
-        return [sidecarText("delete_account_effect"), lost, sidecarText("delete_account_take_out_first")]
+        let lines = [sidecarText("delete_account_effect"), lost, sidecarText("delete_account_take_out_first")]
+        return isOtherNetwork ? lines + [sidecarText("takeout_before_delete_personal")] : lines
     }
+
+    /// The confirmation leads to a copy only where that has what the deletion takes.
+    var offersTakeout: Bool { !storageLines.isEmpty && !isOtherNetwork }
 
     /// The subscriptions the confirmation names, each with its Cancel subscription.
     var shownSubscriptions: [DeleteAccountSubscription] {

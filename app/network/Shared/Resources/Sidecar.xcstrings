@@ -729572,6 +729572,17 @@
         }
       }
     },
+    "takeout_before_delete_personal" : {
+      "comment" : "The page that deletes the person's account, in place of the button takeout_before_delete while they are signed in to a Team: the deletion takes their personal network, and a copy made here would be the Team's.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "You’re signed in to a Team. Switch to your personal network first and take everything out there: a copy made here has nothing from it."
+          }
+        }
+      }
+    },
     "takeout_begin" : {
       "comment" : "Account > Storage, Take everything out (takeout_title): the page's one button. It opens the system's folder picker first.",
       "localizations" : {
@@ -729759,6 +729770,29 @@
         }
       }
     },
+    "takeout_left_drafts" : {
+      "comment" : "Account > Storage, Take everything out (takeout_title), under takeout_left_title: branches of repositories that single devices keep to themselves, with work that may not be on a shared branch. {count} is how many.",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+            "one" : {
+              "stringUnit" : {
+                "state" : "translated",
+                "value" : "%lld branch that only one device keeps"
+              }
+            },
+            "other" : {
+              "stringUnit" : {
+                "state" : "translated",
+                "value" : "%lld branches that only one device keeps"
+              }
+            }
+            }
+          }
+        }
+      }
+    },
     "takeout_left_elsewhere" : {
       "comment" : "Account > Storage, Take everything out (takeout_title), takeout_left_title: folders that only another device of the person has, or that can't be opened here.",
       "localizations" : {
@@ -729775,6 +729809,29 @@
               "stringUnit" : {
                 "state" : "translated",
                 "value" : "%lld folders that this device can’t open"
+              }
+            }
+            }
+          }
+        }
+      }
+    },
+    "takeout_left_groups" : {
+      "comment" : "Account > Storage, Take everything out (takeout_title), under takeout_left_title: a Team's mail groups that this person isn't in. {count} is how many groups.",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+            "one" : {
+              "stringUnit" : {
+                "state" : "translated",
+                "value" : "Mail of %lld group in your Team that you aren’t in. It goes into its members’ copies."
+              }
+            },
+            "other" : {
+              "stringUnit" : {
+                "state" : "translated",
+                "value" : "Mail of %lld groups in your Team that you aren’t in. It goes into their members’ copies."
               }
             }
             }
@@ -729811,6 +729868,29 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Your mail is kept on another device. Take it out there too."
+          }
+        }
+      }
+    },
+    "takeout_left_members" : {
+      "comment" : "Account > Storage, Take everything out (takeout_title), under takeout_left_title: what others in the Team keep to themselves, where this member could open it. {count} is how many.",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+            "one" : {
+              "stringUnit" : {
+                "state" : "translated",
+                "value" : "%lld folder or repository that another member keeps to themselves"
+              }
+            },
+            "other" : {
+              "stringUnit" : {
+                "state" : "translated",
+                "value" : "%lld folders and repositories that other members keep to themselves"
+              }
+            }
+            }
           }
         }
       }
@@ -729865,6 +729945,29 @@
               "stringUnit" : {
                 "state" : "translated",
                 "value" : "%lld folders of your Team. Its Owner can take them out."
+              }
+            }
+            }
+          }
+        }
+      }
+    },
+    "takeout_left_team_closed" : {
+      "comment" : "Account > Storage, Take everything out (takeout_title), under takeout_left_title: what of the Team its Owner can't open. {count} is how many.",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+            "one" : {
+              "stringUnit" : {
+                "state" : "translated",
+                "value" : "%lld folder or repository of your Team that its Owner can’t open. Whoever made it has it in their copy."
+              }
+            },
+            "other" : {
+              "stringUnit" : {
+                "state" : "translated",
+                "value" : "%lld folders and repositories of your Team that its Owner can’t open. Whoever made them has them in their copy."
               }
             }
             }
@@ -729935,6 +730038,85 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Counting what you have"
+          }
+        }
+      }
+    },
+    "takeout_missing_count" : {
+      "comment" : "Account > Storage, Take everything out (takeout_title), under a line of takeout_missing_now or takeout_missing_done: roughly how many files, messages or other things of it aren't in the copy.",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+            "one" : {
+              "stringUnit" : {
+                "state" : "translated",
+                "value" : "About %lld missing"
+              }
+            },
+            "other" : {
+              "stringUnit" : {
+                "state" : "translated",
+                "value" : "About %lld missing"
+              }
+            }
+            }
+          }
+        }
+      }
+    },
+    "takeout_missing_done" : {
+      "comment" : "Account > Storage, Take everything out (takeout_title), in place of takeout_done where the finished copy lacks something that belongs in it. The list of parts and folders follows.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This copy isn’t complete. Try again later, or on another device of yours. It goes without some or all of:"
+          }
+        }
+      }
+    },
+    "takeout_missing_more" : {
+      "comment" : "Account > Storage, Take everything out (takeout_title), the last line under takeout_missing_done where the list is longer than what is shown. index.csv is a file in the copy.",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+            "one" : {
+              "stringUnit" : {
+                "state" : "translated",
+                "value" : "And %lld more. The file index.csv in the copy names it."
+              }
+            },
+            "other" : {
+              "stringUnit" : {
+                "state" : "translated",
+                "value" : "And %lld more. The file index.csv in the copy names them all."
+              }
+            }
+            }
+          }
+        }
+      }
+    },
+    "takeout_missing_named" : {
+      "comment" : "Account > Storage, Take everything out (takeout_title), a line under takeout_missing_now or takeout_missing_done: {part} is the part, as takeout_part_files, and {name} the folder's or repository's own name.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@: %2$@"
+          }
+        }
+      }
+    },
+    "takeout_missing_now" : {
+      "comment" : "Account > Storage, Take everything out (takeout_title), before the button takeout_begin, a warning: what belongs in the copy and can't be read at the moment. The list of parts and folders follows.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Some things can’t be read right now. A copy you make now goes without some or all of:"
           }
         }
       }
@@ -730055,7 +730237,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "It’s saved as ZIP files of up to %@. Unpack them all into the same folder."
+            "value" : "It’s saved as ZIP files of about %@ each. Unpack them all into the same folder."
           }
         }
       }

@@ -23,6 +23,8 @@ struct TeamRefusal: Equatable {
 
     /// The server's words, else the app's own.
     var words: String {
+        // opened again, the removal names what it loses and asks for a yes to it
+        if id == SdkSidecarTeamErrorInboxKeys { return sidecarText("team_error_changed") }
         guard message.isEmpty else { return message }
         switch id {
         case SdkSidecarTeamErrorUnknown:

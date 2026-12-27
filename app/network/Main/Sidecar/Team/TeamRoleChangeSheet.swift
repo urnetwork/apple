@@ -97,6 +97,10 @@ struct TeamRoleChangeSheet: View {
                 KitGroup { KitFacts(facts: [TeamRoleChangeWords.fact(change)]) }
             }
             ForEach(TeamRoleChangeWords.notes(change), id: \.self) { KitPageNote($0) }
+            TeamKeysLoss(
+                keys: change.keys, yes: sidecarText("team_role_change_anyway"),
+                isEnabled: !isSending && controller != nil
+            ) { controller?.setLosesKeys($0, by: change) }
         }
     }
 }

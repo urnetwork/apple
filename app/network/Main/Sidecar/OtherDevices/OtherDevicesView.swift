@@ -113,6 +113,7 @@ private struct OtherDevicesList: View {
             KitOutcome(OtherDevicesWords.outcome(
                 screen.outcomeId, name: screen.outcomeName, keptId: screen.outcomeKeptId
             ))
+            KitPageNote(screen.isOutcomeStillSignedIn ? sidecarText("other_device_still_signed_in") : nil)
             if !screen.outcomeSetAgain.isEmpty {
                 KitPageNote(sidecarText("other_device_set_again"))
                 KitSection {
@@ -371,8 +372,8 @@ private struct RevokePlanStep: View {
             onNewer: { controller?.loadPlanBefore() }
         ) { row in
             KitRow(
-                title: row.name.isEmpty ? OtherDevicesWords.kind(row.kindId) : row.name,
-                supporting: row.name.isEmpty ? sidecarAddress(row.idText) : OtherDevicesWords.kind(row.kindId),
+                title: OtherDevicesWords.title(row),
+                supporting: OtherDevicesWords.detail(row),
                 end: row.canChoose ? .toggle(isOn: row.isOn) { controller?.setKey(row, isOn: $0) } : .none,
                 isEnabled: !isRevoking,
                 isWhole: true
@@ -393,6 +394,7 @@ private struct RevokePlanStep: View {
             }
             KitPageNote(1 < revocation.signatureCount ? sidecarText("other_device_admin_approval") : nil)
             KitPageNote(revocation.reasonId == SdkSidecarRevokeLost ? sidecarText("other_device_lost_effect") : nil)
+            KitPageNote(OtherDevicesWords.signOut(revocation.signOutHintId))
         }
         .kitPage(title: title)
         .kitFoot {
@@ -671,8 +673,30 @@ enum OtherDevicesWords {
         case SdkSidecarRevokeEffectPark: return sidecarText("other_device_park")
         case SdkSidecarRevokeEffectReseal: return sidecarText("other_device_reseal")
         case SdkSidecarRevokeEffectKey: return sidecarText("other_device_keys_removed")
+        case SdkSidecarRevokeEffectLose: return sidecarText("other_device_lose")
         default: return sidecarText("other_device_stands")
         }
+    }
+
+    /// What a removal does to the device's app, nil for nothing and for what
+    /// this build doesn't know.
+    static func signOut(_ hintId: String) -> String? {
+        switch hintId {
+        case SdkSidecarSignOutHintEnds: return sidecarText("other_device_signs_out")
+        case SdkSidecarSignOutHintUnless: return sidecarText("other_device_signs_out_unless")
+        default: return nil
+        }
+    }
+
+    /// A line of the plan. What may lose its keys says what becomes of it.
+    static func title(_ row: OtherDevicesScreen.PlanRow) -> String {
+        if let loss = row.loss { return InboxKeysWords.title(loss) }
+        return row.name.isEmpty ? kind(row.kindId) : row.name
+    }
+
+    static func detail(_ row: OtherDevicesScreen.PlanRow) -> String {
+        if let loss = row.loss { return InboxKeysWords.effect(loss) }
+        return row.name.isEmpty ? sidecarAddress(row.idText) : kind(row.kindId)
     }
 
     /// A kind this build has no words for shows its own name.

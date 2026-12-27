@@ -341,7 +341,7 @@ private struct TeamRemovalSheet: View {
                     primary: KitAction(
                         label: String(localized: "Remove"),
                         isDanger: true,
-                        isEnabled: removal.stateId == SdkSidecarTeamStepConfirm,
+                        isEnabled: removal.canConfirm && controller != nil,
                         needsAll: true
                     ) { controller?.confirm(removal) },
                     isBusy: isSending
@@ -386,14 +386,20 @@ private struct TeamRemovalSheet: View {
             KitPageNote(removal.doesKeyStillAdmit ? sidecarText("team_remove_key_admits") : nil)
         default:
             KitSection {
-                KitPlainText(text: sidecarText("team_remove_effect"))
-                KitPlainText(text: sidecarText("team_remove_invites"))
-                    .padding(.top, KitSpace.m)
+                VStack(alignment: .leading, spacing: KitSpace.m) {
+                    KitPlainText(text: sidecarText("team_remove_effect"))
+                    KitPlainText(text: sidecarText("team_remove_invites"))
+                    KitPlainText(text: sidecarText("team_remove_keeps"))
+                    KitPlainText(text: sidecarText("team_remove_services"))
+                }
             }
             KitSection {
                 KitGroup { KitFacts(facts: facts) }
             }
             KitPageNote(removal.needsOwner ? sidecarText("team_sign_owner_needed") : nil)
+            TeamKeysLoss(
+                keys: removal.keys, yes: sidecarText("team_remove_anyway"), isEnabled: !isSending && controller != nil
+            ) { controller?.setLosesKeys($0, by: removal) }
         }
     }
 

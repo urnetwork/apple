@@ -165,6 +165,8 @@ final class SignOutController: SignOutAsking {
             unreadSessionCount: snapshot.unreadSessionCount,
             unsavedChangeCount: snapshot.unsavedChangeCount,
             isChangesUnread: snapshot.changesUnread,
+            losses: InboxKeysWords.lines(InboxKeysLoss.all(snapshot.lostInboxes)),
+            isLossesUnread: snapshot.lossesUnread,
             storageDevice: snapshot.where?.holderName ?? "",
             isStorageHosted: snapshot.where?.id_ == SdkSidecarStorageWhereHosted,
             isLastDevice: snapshot.lastDevice,

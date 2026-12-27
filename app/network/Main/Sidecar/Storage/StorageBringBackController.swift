@@ -31,6 +31,8 @@ struct StorageBringBackScreen: SidecarScreenValue {
     /// What the buttons may do.
     struct Can: Equatable {
         var pick = false
+        /// this device's own full copy has changes that the storage doesn't have
+        var pickCopy = false
         var open = false
         var bring = false
         var cancel = false
@@ -120,8 +122,8 @@ final class StorageBringBackController: SidecarScreenController {
             freeByteCount: snapshot.freeByteCount,
             hasRoom: snapshot.hasRoom,
             can: StorageBringBackScreen.Can(
-                pick: snapshot.canPick, open: snapshot.canOpen, bring: snapshot.canBring,
-                cancel: snapshot.canCancel, giveUp: snapshot.canGiveUp, finish: snapshot.canDone
+                pick: snapshot.canPick, pickCopy: snapshot.canPickCopy, open: snapshot.canOpen,
+                bring: snapshot.canBring, cancel: snapshot.canCancel, giveUp: snapshot.canGiveUp, finish: snapshot.canDone
             ),
             progress: StorageBrought.Progress(
                 doneByteCount: snapshot.doneByteCount, totalByteCount: snapshot.totalByteCount,
@@ -144,6 +146,8 @@ final class StorageBringBackController: SidecarScreenController {
         PickedFolder.bringBack.hold(folder)
         bring.check(folder.path)
     }
+    /// The same with this device's own full copy, which stays.
+    func checkCopy() { bring.checkCopy() }
     /// False where it is no recovery code, and nothing begins. The words are
     /// kept nowhere, nor in an error.
     func open(words: String) -> Bool { bring.open(words) }

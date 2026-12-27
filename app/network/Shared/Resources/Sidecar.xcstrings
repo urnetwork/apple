@@ -789376,6 +789376,17 @@
         }
       }
     },
+    "storage_back_copy" : {
+      "comment" : "Account > Storage > Bring files back: an export or a takeout comes back into the storage in use, whole or in parts. The button beside it, while this device has a full copy with changes that the storage doesn't have",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Use the copy on this device"
+          }
+        }
+      }
+    },
     "storage_back_differs" : {
       "comment" : "Account > Storage > Bring files back: an export or a takeout comes back into the storage in use, whole or in parts. Under the name of a repository or mailbox",
       "localizations" : {
@@ -794154,7 +794165,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Has changes that your network’s storage doesn’t have, so it stays as it is"
+            "value" : "Has changes that your network’s storage doesn’t have, so it stays as it is. “Bring files back” on that device can add them"
           }
         }
       }

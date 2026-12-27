@@ -86,6 +86,15 @@ private struct StorageBringBackPage: View {
                     isFullWidth: true,
                     isBusy: screen.actId == SdkSidecarStorageBringBackActCheck
                 )
+                if screen.can.pickCopy {
+                    KitButton(
+                        action: KitAction(label: sidecarText("storage_back_copy")) {
+                            isUnpicked = false
+                            controller?.checkCopy()
+                        },
+                        isFullWidth: true
+                    )
+                }
                 if let error { EntryError(text: error) }
             }
         case SdkSidecarStorageBringBackChecking, SdkSidecarStorageBringBackComparing,

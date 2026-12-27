@@ -89,6 +89,7 @@ enum CalendarsWords {
         case SdkSidecarCalendarErrorMaxCount: return sidecarText("calendar_add_full")
         case SdkSidecarCalendarErrorNotAllowed: return sidecarText("calendar_add_error_not_allowed")
         case SdkSidecarCalendarErrorConnection: return sidecarText("calendar_add_error_connection")
+        case SdkSidecarCalendarErrorPrivateName: return sidecarText("calendar_add_error_private_name")
         case SdkSidecarCalendarErrorGone: return sidecarText("calendar_add_error_gone")
         default: return sidecarText("calendar_add_error_failed")
         }

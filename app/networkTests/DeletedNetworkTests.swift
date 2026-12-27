@@ -36,6 +36,19 @@ struct DeletedNetworkTests {
         ])
     }
 
+    @Test func changesThatWereNeverSavedAreSaid() {
+        var screen = offer("known")
+        screen.unsavedChangeCount = 2
+        #expect(screen.lines.last == sidecarText("deleted_network_unsaved_changes", 2))
+        screen.isChangesUnread = true
+        #expect(screen.lines.suffix(2) == [
+            sidecarText("deleted_network_unsaved_changes", 2), sidecarText("deleted_network_unsaved_changes_unknown"),
+        ])
+        var unchecked = offer("unknown")
+        unchecked.isChangesUnread = true
+        #expect(unchecked.lines.last == sidecarText("deleted_network_unsaved_changes_unknown"))
+    }
+
     /// Never silence, which would say that nothing is unsaved.
     @Test(arguments: ["unknown", "", "a newer answer"])
     func workThatNobodyCouldCheckIsSaid(unsavedId: String) {

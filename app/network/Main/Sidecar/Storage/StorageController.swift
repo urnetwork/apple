@@ -39,6 +39,9 @@ struct StorageScreen: SidecarScreenValue {
         let isOffline: Bool
         let holderName: String
         let queuedCount: Int64
+        /// why the changes wait although the holder answers, an
+        /// SdkSidecarStorageWaits*, "" for no such reason
+        var waitsId = ""
     }
 
     struct Backup {
@@ -87,6 +90,9 @@ struct StorageScreen: SidecarScreenValue {
     /// why the storage on this device isn't open, an SdkSidecarStorageNotOpen*,
     /// "" for one that is. It is tried again by itself
     var notOpenId = ""
+    /// changes made here that aren't in the storage, and that the person decides
+    /// about
+    var unsentCount: Int64 = 0
     var canPair = false
     var pairedCount: Int64 = 0
     var canExport = false
@@ -161,7 +167,8 @@ final class StorageController: SidecarScreenController {
                     .init(
                         isOffline: $0.stateId == SdkSidecarStorageSyncOffline,
                         holderName: $0.holderName,
-                        queuedCount: $0.queuedCount
+                        queuedCount: $0.queuedCount,
+                        waitsId: $0.waitsId
                     )
                 },
                 moving: snapshot.moving.map { .init(stateId: $0.stateId, holderName: $0.holderName) },
@@ -170,6 +177,7 @@ final class StorageController: SidecarScreenController {
                 isMissingKeys: snapshot.keysMissing,
                 apartId: snapshot.apartId,
                 notOpenId: snapshot.notOpenId,
+                unsentCount: snapshot.conflictCount,
                 canPair: snapshot.canPair,
                 pairedCount: snapshot.pairedCount,
                 canExport: snapshot.canExport,
@@ -198,7 +206,7 @@ final class StorageController: SidecarScreenController {
     func saveCap(_ byteCount: Int64, of part: StorageScreen.Part) { storage.saveCap(part.id, byteCount: byteCount) }
     func setBackup(isOn: Bool) { storage.setBackupOn(isOn) }
     func startExport(in folder: URL) {
-        StorageExportFolder.hold(folder)
+        StorageFolderHold.export.hold(folder)
         storage.startExport(folder.path)
     }
     func resumeExport() { storage.resumeExport() }
@@ -214,15 +222,20 @@ final class StorageController: SidecarScreenController {
     }
 }
 
-/// The folder an export writes to. The system lets this app into a folder of
-/// the person's only while it says that it uses it, and an export goes on
-/// after its page closes: the last folder stays in use until another is
-/// chosen.
-private enum StorageExportFolder {
-    private static let lock = NSLock()
-    private static var held: URL?
+/// The folder that files are written to. The system lets this app into a folder
+/// of the person's only while it says that it uses it, and the writing goes on
+/// after its page closes: the last folder stays in use until another is chosen
+/// for the same.
+final class StorageFolderHold {
+    /// an export's
+    static let export = StorageFolderHold()
+    /// the versions of a change that isn't in the storage
+    static let versions = StorageFolderHold()
 
-    static func hold(_ folder: URL) {
+    private let lock = NSLock()
+    private var held: URL?
+
+    func hold(_ folder: URL) {
         let isHeld = folder.startAccessingSecurityScopedResource()
         lock.withLock {
             held?.stopAccessingSecurityScopedResource()

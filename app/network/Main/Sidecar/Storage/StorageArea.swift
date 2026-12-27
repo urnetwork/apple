@@ -19,6 +19,8 @@ enum StorageRoute: Hashable {
     /// old versions of files, and deleting them. Nothing leads there with a file
     /// or a time chosen
     case oldVersions
+    /// changes that aren't in the storage, which the person decides about
+    case unsentChanges
 }
 
 /// What a storage moves to our servers for.
@@ -43,6 +45,8 @@ struct StorageArea: View {
             StorageMoveView(plan: plan, open: open)
         case .oldVersions:
             OldVersionsView()
+        case .unsentChanges:
+            UnsentChangesView()
         }
     }
 }

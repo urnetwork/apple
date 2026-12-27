@@ -54,6 +54,10 @@ struct SignOutScreen: Equatable {
     var unsavedId = ""
     var unsavedSessionCount = 0
     var unreadSessionCount = 0
+    /// changes made on this device that the storage doesn't have
+    var unsavedChangeCount = 0
+    /// there may be more of them
+    var isChangesUnread = false
     /// where the network's storage stays: a device by its name, or with
     /// URnetwork. Neither while that isn't known
     var storageDevice = ""
@@ -184,6 +188,12 @@ extension SignOutScreen {
         }
         if unsavedId == SignOutUnsaved.unknown || 0 < unreadSessionCount {
             lines.append(sidecarText("sign_out_unsaved_unknown"))
+        }
+        if 0 < unsavedChangeCount {
+            lines.append(sidecarText("sign_out_unsaved_changes", unsavedChangeCount))
+        }
+        if isChangesUnread {
+            lines.append(sidecarText("sign_out_unsaved_changes_unknown"))
         }
         if isStorageHosted {
             lines.append(sidecarText("sign_out_storage_hosted"))

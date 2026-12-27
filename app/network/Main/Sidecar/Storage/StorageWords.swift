@@ -93,7 +93,11 @@ enum StorageWords {
         let count = Int(sync.queuedCount)
         let holder = sidecarName(sync.holderName)
         if !sync.isOffline {
-            return sidecarText("storage_sync_waiting_for_holder", count, holder)
+            switch sync.waitsId {
+            case SdkSidecarStorageWaitsFull: return sidecarText("unsaved_waits_full", count)
+            case SdkSidecarStorageWaitsLocked: return sidecarText("unsaved_waits_locked", count)
+            default: return sidecarText("storage_sync_waiting_for_holder", count, holder)
+            }
         }
         return count == 0
             ? sidecarText("storage_sync_offline", holder)

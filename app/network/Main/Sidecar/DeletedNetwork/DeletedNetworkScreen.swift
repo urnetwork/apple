@@ -49,6 +49,10 @@ struct DeletedNetworkScreen: Equatable {
     var unsavedId = ""
     var unsavedSessionCount = 0
     var unreadSessionCount = 0
+    /// changes made on this device that the network's storage never had
+    var unsavedChangeCount = 0
+    /// there may be more of them
+    var isChangesUnread = false
     var canErase = false
 
     /// It stands in place of the sign-in screen.
@@ -120,8 +124,14 @@ extension DeletedNetworkScreen {
         case DeletedNetworkUnsaved.known:
             return (0 < unsavedSessionCount ? [sidecarText("deleted_network_unsaved", unsavedSessionCount)] : [])
                 + (0 < unreadSessionCount ? [sidecarText("deleted_network_unread", unreadSessionCount)] : [])
+                + unsavedChangeLines
         default:
-            return [sidecarText("deleted_network_unchecked")]
+            return [sidecarText("deleted_network_unchecked")] + unsavedChangeLines
         }
+    }
+
+    private var unsavedChangeLines: [String] {
+        (0 < unsavedChangeCount ? [sidecarText("deleted_network_unsaved_changes", unsavedChangeCount)] : [])
+            + (isChangesUnread ? [sidecarText("deleted_network_unsaved_changes_unknown")] : [])
     }
 }

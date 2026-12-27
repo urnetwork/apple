@@ -31,6 +31,19 @@ struct SignOutTests {
         )
     }
 
+    /// They are deleted with it, those that nobody could count too.
+    @Test func changesThatTheStorageDoesNotHaveAreSaid() {
+        var screen = SignOutScreen(stepId: "ask", unsavedId: "known", unsavedChangeCount: 3)
+        #expect(screen.lines == [
+            sidecarText("sign_out_device_leaves"), sidecarText("sign_out_unsaved_changes", 3),
+        ])
+        screen.isChangesUnread = true
+        #expect(screen.lines == [
+            sidecarText("sign_out_device_leaves"), sidecarText("sign_out_unsaved_changes", 3),
+            sidecarText("sign_out_unsaved_changes_unknown"),
+        ])
+    }
+
     /// On the only device a recovery code comes first, and signing out stands
     /// under it.
     @Test func theLastDeviceIsOfferedACodeFirst() {

@@ -40,6 +40,8 @@ final class DeletedNetworkController: SidecarScreenController {
             unsavedId: snapshot.unsavedId,
             unsavedSessionCount: snapshot.unsavedSessionCount,
             unreadSessionCount: snapshot.unreadSessionCount,
+            unsavedChangeCount: snapshot.unsavedChangeCount,
+            isChangesUnread: snapshot.changesUnread,
             canErase: snapshot.canErase
         )
     }

@@ -163,6 +163,8 @@ final class SignOutController: SignOutAsking {
             unsavedId: snapshot.unsavedId,
             unsavedSessionCount: snapshot.unsavedSessionCount,
             unreadSessionCount: snapshot.unreadSessionCount,
+            unsavedChangeCount: snapshot.unsavedChangeCount,
+            isChangesUnread: snapshot.changesUnread,
             storageDevice: snapshot.where?.holderName ?? "",
             isStorageHosted: snapshot.where?.id_ == SdkSidecarStorageWhereHosted,
             isLastDevice: snapshot.lastDevice,

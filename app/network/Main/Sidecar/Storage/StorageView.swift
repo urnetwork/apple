@@ -59,7 +59,8 @@ struct StorageView: View {
                 openPairing: { open(.storage(.pairing)) },
                 openMove: { open(.storage(.moveTo(.pro))) },
                 openMachines: { open(.cloud(.machines(machineId: ""))) },
-                openOldVersions: { open(.storage(.oldVersions)) }
+                openOldVersions: { open(.storage(.oldVersions)) },
+                openUnsentChanges: { open(.storage(.unsentChanges)) }
             )
         } detail: { screen, openKey, controller in
             switch openKey.flatMap(StorageDetail.init(key:)) {
@@ -95,6 +96,7 @@ private struct StoragePage: View {
     /// the machines in the person's own cloud (CL10)
     let openMachines: () -> Void
     let openOldVersions: () -> Void
+    let openUnsentChanges: () -> Void
 
     private var openRepositoryId: String? {
         guard case .repository(let id) = besideId.flatMap(StorageDetail.init(key:)) else { return nil }
@@ -162,6 +164,14 @@ private struct StoragePage: View {
             // on every device, and whatever could be read
             KitSection {
                 KitGroup {
+                    if 0 < screen.unsentCount {
+                        KitRow(
+                            title: sidecarText("unsent_row", screen.unsentCount),
+                            end: .go(),
+                            isWhole: true,
+                            action: openUnsentChanges
+                        )
+                    }
                     KitRow(
                         title: sidecarText("old_versions_title"),
                         supporting: sidecarText("old_versions_row_line"),

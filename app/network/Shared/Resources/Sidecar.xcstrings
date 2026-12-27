@@ -1838,7 +1838,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "For you it can't run shell commands, read mail or calendars, use other sessions, or send anything on by itself. %@ reads its answer first and decides whether you get it."
+            "value" : "For you it can't run shell commands, open web pages, read mail or calendars, use other sessions, or change what others in the team can read. %@ reads its answer first and decides whether you get it."
           }
         }
       }
@@ -1849,7 +1849,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "For them it can't run shell commands, read your mail or calendar, or use your other sessions. It asks you before anything goes to another repository. It can read and change the files it works with, also ones that you or your sessions run later. You read its answer first and decide whether they get it."
+            "value" : "For them it can't run shell commands, open web pages, read your mail or calendar, use your other sessions, or change what others in the team can read. It can read and change the files it works with, also ones that you or your sessions run later. You read its answer first and decide whether they get it."
           }
         }
       }
@@ -272841,6 +272841,17 @@
         }
       }
     },
+    "burner_indexer_own_storage" : {
+      "comment" : "Burner, a product name, is the app's private email and password manager. Why the network can't rent a cloud computer for its mail: a network on the free plan, or on Pro without a compute plan, keeps its files on its own devices.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your network keeps its own storage, so its mail needs a computer of yours that stays on."
+          }
+        }
+      }
+    },
     "burner_indexer_pending" : {
       "comment" : "Burner, a product name, is the app's private email and password manager. Its indexer is the computer or rented machine that receives and searches the network's mail. This indexer runs on a machine that the network rents. After a change to it was accepted: another device of the person's network still has to do its part, which may take a while.",
       "localizations" : {
@@ -341961,6 +341972,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "你已拒絕這部機器。"
+          }
+        }
+      }
+    },
+    "cloud_error_device_limit" : {
+      "comment" : "Cloud setup stopped, in the person's own cloud account: the new machine would be one of the devices that the plan lets connect at the same time, and there is no room for one more. Nothing was made.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This computer counts as a device, and your plan has no room for one more right now. Disconnect one, or change your plan."
           }
         }
       }
@@ -728915,6 +728937,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "This computer can’t ask for your password. Type %@ to go on. Saved logins stay out of the copy."
+          }
+        }
+      }
+    },
+    "takeout_type_word_phone" : {
+      "comment" : "Account > Storage, Take everything out (takeout_title), on a phone or tablet without a screen lock: it can't ask for the person's unlock, so they type a word. A text field for the word stands under it. {word} is an English word, in every language, as the person has to type it.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This device has no screen lock. Type %@ to go on. Saved logins stay out of the copy."
           }
         }
       }

@@ -162,6 +162,7 @@ enum CloudWords {
         case SdkSidecarCloudErrorNotOffered: return sidecarText("cloud_error_not_offered")
         case SdkSidecarCloudErrorSignIn: return sidecarText("cloud_error_sign_in")
         case SdkSidecarCloudErrorSignInEnded: return sidecarText("cloud_error_sign_in_ended")
+        case SdkSidecarCloudErrorDeviceLimit: return sidecarText("cloud_error_device_limit")
         case SdkSidecarCloudErrorHoldsStore: return sidecarText("cloud_error_holds_store")
         case SdkSidecarCloudErrorEnroll: return sidecarText("cloud_error_enroll")
         case SdkSidecarCloudErrorConsole: return sidecarText("cloud_error_console")

@@ -29,19 +29,30 @@ struct UnsentChangesTests {
     private func changed(mine: Version? = nil, theirs: Version? = nil) -> Change {
         Change(
             id: "q1", versionKey: "v1", name: "notes.md", folderPath: "work", mine: mine ?? self.mine(), theirs: theirs,
-            canTakeMine: true, canTakeTheirs: true, canTakeBoth: true
+            choices: [
+                .init(id: SdkSidecarStorageConflictTakeMine, labelId: SdkSidecarStorageConflictTakeMine,
+                      asksId: SdkSidecarStorageConflictAsksKeep),
+                .init(id: SdkSidecarStorageConflictTakeTheirs, labelId: SdkSidecarStorageConflictTakeTheirs,
+                      asksId: SdkSidecarStorageConflictAsksTake, isDanger: true),
+                .init(id: SdkSidecarStorageConflictTakeBoth, labelId: SdkSidecarStorageConflictTakeBoth),
+            ]
         )
     }
 
     private func refused(_ reasonId: String, isRemoved: Bool = false) -> Change {
         Change(
             id: "q1", versionKey: "v1", name: "notes.md", reasonId: reasonId, mine: mine(isRemoved: isRemoved),
-            canTakeAgain: true, canDelete: true, canSave: true
+            choices: [
+                .init(id: SdkSidecarStorageConflictTakeAgain, labelId: SdkSidecarStorageConflictTakeAgain),
+                .init(id: SdkSidecarStorageConflictTakeDelete, labelId: SdkSidecarStorageConflictTakeDelete,
+                      asksId: SdkSidecarStorageConflictAsksDelete, isDanger: true),
+            ],
+            canSave: true
         )
     }
 
-    private func choice(_ change: Change, _ id: String) throws -> UnsentChoice {
-        try #require(UnsentChangesWords.choices(change).first { $0.id == id })
+    private func shown(_ choice: Change.Choice) throws -> UnsentChoice {
+        try #require(UnsentChangesWords.choices(Change(id: "q1", versionKey: "v1", mine: mine(), choices: [choice])).first)
     }
 
     // MARK: what it is and why
@@ -112,9 +123,8 @@ struct UnsentChangesTests {
 
     // MARK: the choices
 
-    @Test func onlyWhatTheSdkAllowsIsOfferedAndInItsOrder() {
-        let nothing = Change(id: "q1", versionKey: "v1", mine: mine())
-        #expect(UnsentChangesWords.choices(nothing).isEmpty)
+    @Test func onlyWhatTheSdkOffersIsShownAndInItsOrder() {
+        #expect(UnsentChangesWords.choices(Change(id: "q1", versionKey: "v1", mine: mine())).isEmpty)
         #expect(UnsentChangesWords.choices(changed(theirs: theirs())).map(\.id) == [
             SdkSidecarStorageConflictTakeMine, SdkSidecarStorageConflictTakeTheirs, SdkSidecarStorageConflictTakeBoth,
         ])
@@ -123,65 +133,69 @@ struct UnsentChangesTests {
         ])
     }
 
-    /// Nothing that somebody wrote goes without a question.
-    @Test func aVersionThatIsLostIsAskedAboutFirst() throws {
-        let change = changed(theirs: theirs())
-        let keep = try choice(change, SdkSidecarStorageConflictTakeMine)
-        #expect(keep.question == .init(title: sidecarText("unsent_keep_title"), message: sidecarText("unsent_keep_line")))
-        #expect(!keep.isDanger)
-        let take = try choice(change, SdkSidecarStorageConflictTakeTheirs)
-        #expect(take.question == .init(title: sidecarText("unsent_take_title"), message: sidecarText("unsent_take_line")))
-        #expect(take.isDanger)
-        #expect(try choice(change, SdkSidecarStorageConflictTakeBoth).question == nil)
-        let delete = try choice(refused(SdkSidecarStorageConflictReasonNoRoom), SdkSidecarStorageConflictTakeDelete)
-        #expect(delete.question?.message == sidecarText("unsent_delete_line"))
-        #expect(delete.isDanger)
+    /// Whatever the sdk asks before has its question here, and what it doesn't
+    /// ask before has none.
+    @Test func everyQuestionOfTheSdkIsAsked() throws {
+        let titles = [
+            SdkSidecarStorageConflictAsksKeep: "unsent_keep_title",
+            SdkSidecarStorageConflictAsksKeepDeleted: "unsent_keep_deleted_title",
+            SdkSidecarStorageConflictAsksTake: "unsent_take_title",
+            SdkSidecarStorageConflictAsksDelete: "unsent_delete_title",
+        ]
+        for (asksId, title) in titles {
+            let choice = try shown(.init(
+                id: SdkSidecarStorageConflictTakeMine, labelId: SdkSidecarStorageConflictTakeMine, asksId: asksId, isDanger: true
+            ))
+            #expect(choice.question?.title == sidecarText(title))
+            #expect(choice.isDanger)
+        }
+        let both = try shown(.init(id: SdkSidecarStorageConflictTakeBoth, labelId: SdkSidecarStorageConflictTakeBoth))
+        #expect(both.question == nil)
+        #expect(!both.isDanger)
     }
 
     @Test func theQuestionSaysWhatCannotBeBroughtBack() throws {
-        var change = changed(theirs: theirs())
-        change.keepsNoOldVersions = true
-        #expect(
-            try choice(change, SdkSidecarStorageConflictTakeMine).question?.message == sidecarText("unsent_keep_line_none")
-        )
+        let mine = SdkSidecarStorageConflictTakeMine
+        let keep = try shown(.init(id: mine, labelId: mine, asksId: SdkSidecarStorageConflictAsksKeep))
+        #expect(keep.question?.message == sidecarText("unsent_keep_line"))
+        let gone = try shown(.init(
+            id: mine, labelId: mine, asksId: SdkSidecarStorageConflictAsksKeep, keepsNoOldVersions: true
+        ))
+        #expect(gone.question?.message == sidecarText("unsent_keep_line_none"))
         // the person never saw what they would take
-        let unseen = try choice(changed(), SdkSidecarStorageConflictTakeTheirs)
+        let theirs = SdkSidecarStorageConflictTakeTheirs
+        let unseen = try shown(.init(
+            id: theirs, labelId: theirs, asksId: SdkSidecarStorageConflictAsksTake, isTheirsUnseen: true
+        ))
         #expect(unseen.question?.message.contains(sidecarText("unsent_take_unseen")) == true)
         #expect(unseen.question?.message.contains(sidecarText("unsent_take_line")) == true)
+        let seen = try shown(.init(id: theirs, labelId: theirs, asksId: SdkSidecarStorageConflictAsksTake))
+        #expect(seen.question?.message == sidecarText("unsent_take_line"))
     }
 
-    @Test func aFileThatWasDeletedHereHasOtherWords() throws {
-        let change = changed(mine: mine(isRemoved: true), theirs: theirs())
-        let keep = try choice(change, SdkSidecarStorageConflictTakeMine)
-        #expect(keep.label == sidecarText("unsent_keep_deleted"))
-        #expect(keep.isDanger)
-        #expect(keep.question?.title == sidecarText("unsent_keep_deleted_title"))
-        let take = try choice(change, SdkSidecarStorageConflictTakeTheirs)
-        #expect(take.label == sidecarText("unsent_take_kept"))
-        #expect(take.question == nil)
-        #expect(!take.isDanger)
-        let forget = try choice(
-            refused(SdkSidecarStorageConflictReasonNotAllowed, isRemoved: true), SdkSidecarStorageConflictTakeDelete
-        )
-        #expect(forget.label == sidecarText("unsent_forget"))
-        #expect(forget.question == nil)
-    }
-
-    @Test func aFileThatWasDeletedThereIsPutBack() throws {
-        let keep = try choice(changed(theirs: theirs(isRemoved: true)), SdkSidecarStorageConflictTakeMine)
-        #expect(keep.label == sidecarText("unsent_keep_back"))
-        #expect(keep.question == nil)
-        #expect(!keep.isDanger)
+    /// The same choice does something else where one version is a deletion, and
+    /// its button says so.
+    @Test func aDeletionHasOtherWords() throws {
+        let labels = [
+            SdkSidecarStorageConflictTakeMine: "bot_file_keep",
+            SdkSidecarStorageConflictLabelKeepDeleted: "unsent_keep_deleted",
+            SdkSidecarStorageConflictLabelBringBack: "unsent_keep_back",
+            SdkSidecarStorageConflictTakeTheirs: "bot_file_take",
+            SdkSidecarStorageConflictLabelKeepFile: "unsent_take_kept",
+            SdkSidecarStorageConflictTakeBoth: "bot_file_copy",
+            SdkSidecarStorageConflictTakeAgain: "unsent_again",
+            SdkSidecarStorageConflictLabelForget: "unsent_forget",
+        ]
+        for (labelId, text) in labels {
+            #expect(try shown(.init(id: "take", labelId: labelId)).label == sidecarText(text))
+        }
     }
 
     /// Sent again it may arrive twice, and only there.
     @Test func sendingAgainSaysWhereItMayArriveTwice() throws {
-        let uncertain = try choice(refused(SdkSidecarStorageConflictReasonUncertain), SdkSidecarStorageConflictTakeAgain)
-        #expect(uncertain.note == sidecarText("unsent_again_twice"))
-        #expect(uncertain.question == nil)
-        #expect(!uncertain.isDanger)
-        let failed = try choice(refused(SdkSidecarStorageConflictReasonFailed), SdkSidecarStorageConflictTakeAgain)
-        #expect(failed.note == nil)
+        let again = SdkSidecarStorageConflictTakeAgain
+        #expect(try shown(.init(id: again, labelId: again, mayBeTwice: true)).note == sidecarText("unsent_again_twice"))
+        #expect(try shown(.init(id: again, labelId: again)).note == nil)
     }
 
     // MARK: looking at it, and what came of it

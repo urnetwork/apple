@@ -102,75 +102,48 @@ enum UnsentChangesWords {
 
     // MARK: the choices
 
-    /// Those that the sdk allows, in the paper's order, with none of them
-    /// recommended.
+    /// Those that the sdk offers, in its order, with none of them recommended.
     static func choices(_ change: Change) -> [UnsentChoice] {
-        [
-            change.canTakeAgain ? again(change) : nil,
-            change.canTakeMine ? keepMine(change) : nil,
-            change.canTakeTheirs ? takeTheirs(change) : nil,
-            change.canTakeBoth
-                ? UnsentChoice(id: SdkSidecarStorageConflictTakeBoth, label: sidecarText("bot_file_copy")) : nil,
-            change.canDelete ? delete(change) : nil,
-        ].compactMap { $0 }
-    }
-
-    private static func again(_ change: Change) -> UnsentChoice {
-        UnsentChoice(
-            id: SdkSidecarStorageConflictTakeAgain,
-            label: sidecarText("unsent_again"),
-            note: change.reasonId == SdkSidecarStorageConflictReasonUncertain ? sidecarText("unsent_again_twice") : nil
-        )
-    }
-
-    private static func keepMine(_ change: Change) -> UnsentChoice {
-        let id = SdkSidecarStorageConflictTakeMine
-        let isRemoved = change.mine?.isRemoved == true
-        if !isRemoved, change.theirs?.isRemoved == true {
-            return UnsentChoice(id: id, label: sidecarText("unsent_keep_back"))
-        }
-        return UnsentChoice(
-            id: id,
-            label: sidecarText(isRemoved ? "unsent_keep_deleted" : "bot_file_keep"),
-            isDanger: isRemoved,
-            question: .init(
-                title: sidecarText(isRemoved ? "unsent_keep_deleted_title" : "unsent_keep_title"),
-                message: sidecarText(change.keepsNoOldVersions ? "unsent_keep_line_none" : "unsent_keep_line")
+        change.choices.map { choice in
+            UnsentChoice(
+                id: choice.id,
+                label: label(choice.labelId),
+                note: choice.mayBeTwice ? sidecarText("unsent_again_twice") : nil,
+                isDanger: choice.isDanger,
+                question: question(choice)
             )
-        )
+        }
     }
 
-    private static func takeTheirs(_ change: Change) -> UnsentChoice {
-        let id = SdkSidecarStorageConflictTakeTheirs
-        // nothing that was written is lost
-        if change.mine?.isRemoved == true {
-            return UnsentChoice(id: id, label: sidecarText("unsent_take_kept"))
+    private static func label(_ labelId: String) -> String {
+        switch labelId {
+        case SdkSidecarStorageConflictTakeAgain: return sidecarText("unsent_again")
+        case SdkSidecarStorageConflictTakeMine: return sidecarText("bot_file_keep")
+        case SdkSidecarStorageConflictLabelKeepDeleted: return sidecarText("unsent_keep_deleted")
+        case SdkSidecarStorageConflictLabelBringBack: return sidecarText("unsent_keep_back")
+        case SdkSidecarStorageConflictTakeTheirs: return sidecarText("bot_file_take")
+        case SdkSidecarStorageConflictLabelKeepFile: return sidecarText("unsent_take_kept")
+        case SdkSidecarStorageConflictTakeBoth: return sidecarText("bot_file_copy")
+        case SdkSidecarStorageConflictLabelForget: return sidecarText("unsent_forget")
+        default: return String(localized: "Delete")
         }
-        return UnsentChoice(
-            id: id,
-            label: sidecarText("bot_file_take"),
-            isDanger: true,
-            question: .init(
-                title: sidecarText("unsent_take_title"),
-                message: [
-                    sidecarText("unsent_take_line"),
-                    change.theirs == nil ? sidecarText("unsent_take_unseen") : nil,
-                ].compactMap { $0 }.joined(separator: "\n\n")
-            )
-        )
     }
 
-    private static func delete(_ change: Change) -> UnsentChoice {
-        let id = SdkSidecarStorageConflictTakeDelete
-        if change.mine?.isRemoved == true {
-            return UnsentChoice(id: id, label: sidecarText("unsent_forget"))
+    private static func question(_ choice: Change.Choice) -> UnsentChoice.Question? {
+        let keeps = sidecarText(choice.keepsNoOldVersions ? "unsent_keep_line_none" : "unsent_keep_line")
+        switch choice.asksId {
+        case SdkSidecarStorageConflictAsksNothing:
+            return nil
+        case SdkSidecarStorageConflictAsksKeep:
+            return .init(title: sidecarText("unsent_keep_title"), message: keeps)
+        case SdkSidecarStorageConflictAsksKeepDeleted:
+            return .init(title: sidecarText("unsent_keep_deleted_title"), message: keeps)
+        case SdkSidecarStorageConflictAsksTake:
+            let lines = [sidecarText("unsent_take_line"), choice.isTheirsUnseen ? sidecarText("unsent_take_unseen") : nil]
+            return .init(title: sidecarText("unsent_take_title"), message: lines.compactMap { $0 }.joined(separator: "\n\n"))
+        default:
+            return .init(title: sidecarText("unsent_delete_title"), message: sidecarText("unsent_delete_line"))
         }
-        return UnsentChoice(
-            id: id,
-            label: String(localized: "Delete"),
-            isDanger: true,
-            question: .init(title: sidecarText("unsent_delete_title"), message: sidecarText("unsent_delete_line"))
-        )
     }
 
     /// A version that is a deletion makes no file.

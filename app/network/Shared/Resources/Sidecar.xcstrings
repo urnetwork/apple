@@ -461305,6 +461305,17 @@
         }
       }
     },
+    "enclave_reopen_ended" : {
+      "comment" : "The one line about the network's storage in an enclave (a locked computer) in the person's own Google Cloud project or AWS account, on the first page, the storage page and wherever the storage is missed. The cloud restarts such a computer by itself, and then its disk is locked. State ended: the storage wasn't moved out by {date}, and nothing opens it any more. No button. {cloud} is Google Cloud or AWS. {date} is a day.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The computer in %1$@ can't open your storage any more. It had to be moved out by %2$@."
+          }
+        }
+      }
+    },
     "enclave_reopen_ending" : {
       "comment" : "The one line about the network's storage in an enclave (a locked computer) in the person's own Google Cloud project or AWS account, on the first page, the storage page and wherever the storage is missed. The cloud restarts such a computer by itself, and then its disk is locked. State ending, with the button enclave_reopen_update. {cloud} is Google Cloud or AWS. {date} is a day.",
       "localizations" : {
@@ -461405,12 +461416,12 @@
       }
     },
     "enclave_reopen_move_out" : {
-      "comment" : "The one line about the network's storage in an enclave (a locked computer) in the person's own Google Cloud project or AWS account, on the first page, the storage page and wherever the storage is missed. The cloud restarts such a computer by itself, and then its disk is locked. State move_out, with a link to moving the storage. {cloud} is Google Cloud or AWS. {date} is a day.",
+      "comment" : "The one line about the network's storage in an enclave (a locked computer) in the person's own Google Cloud project or AWS account, on the first page, the storage page and wherever the storage is missed. The cloud restarts such a computer by itself, and then its disk is locked. State move_out, with a link to moving the storage, from 30 days before {date} until the storage is out; also as a second line under any other state (also_move_out). The storage is lost by then, since nothing opens this computer's disk any more. {cloud} is Google Cloud or AWS. {date} is a day.",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "The computer in %1$@ that holds your storage can't be opened again after %2$@. Move your storage to another device by then."
+            "value" : "Move your storage off the computer in %1$@ by %2$@. After that it can't be opened again, and everything on it is lost for good."
           }
         }
       }
@@ -593018,6 +593029,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "7 天後。在此之前你可以停止。"
+          }
+        }
+      }
+    },
+    "only_device_enclave" : {
+      "comment" : "A warning on top of the Storage screen, in every app: an enclave, a locked computer in the person’s own Google Cloud project or AWS account, has their storage, and this is the only device they have. After a restart only a device that is signed in already can unlock it. A recovery code is 12 words that let a new device in; it doesn’t help here. A tap opens the page of the person’s devices.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your storage is in an enclave that only this device can unlock. If you lose this device, everything in it can be lost, and a recovery code doesn’t help. Add a second device."
           }
         }
       }
@@ -795563,6 +795585,17 @@
         }
       }
     },
+    "storage_copy_holder_locked" : {
+      "comment" : "Account > Storage > Full copies: further devices that keep everything the network stores. Under storage_copy_away, where the storage is on the enclave {device}, a cloud computer that locks itself when it restarts. While it may only be locked, no copy takes its place",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ may only be locked, with everything on it. Unlock it. If it’s gone for good, delete it on the device that made it, and use the copy there."
+          }
+        }
+      }
+    },
     "storage_copy_leaving" : {
       "comment" : "Account > Storage > Full copies: further devices that keep everything the network stores. Beside a device whose copy was removed",
       "localizations" : {
@@ -795570,6 +795603,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Being deleted"
+          }
+        }
+      }
+    },
+    "storage_copy_left" : {
+      "comment" : "Account > Storage > Full copies: further devices that keep everything the network stores. Beside the device that had the storage before it moved to another one. It still has each file that hasn’t arrived there, and can go on with them once the new place is lost",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Has your storage from before it moved"
           }
         }
       }
@@ -795874,6 +795918,83 @@
         }
       }
     },
+    "storage_device_offer_enclave_add_device" : {
+      "comment" : "The move page, where the storage goes into an enclave: a locked computer in the person’s own Google Cloud project or AWS account. A button before the yes: it opens the page of the person’s devices, which says how to add one.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Add a second device"
+          }
+        }
+      }
+    },
+    "storage_device_offer_enclave_ends" : {
+      "comment" : "The move page, where the storage goes into an enclave: a locked computer in the person’s own Google Cloud project or AWS account. Before the yes, as a caution, only where that computer can’t be brought to a newer version (AWS): on {date}, a day, its version ends, and nobody can open the storage on it any more. The person confirms this sentence once more, by itself, under storage_device_offer_enclave_ends_title.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ can hold your storage only until %2$@. Move your storage out by then, or it’s lost for good."
+          }
+        }
+      }
+    },
+    "storage_device_offer_enclave_ends_title" : {
+      "comment" : "The move page, where the storage goes into an enclave: a locked computer in the person’s own Google Cloud project or AWS account. The title of the question that comes after ‘Move your storage’ where the storage has to leave that computer again by a day; its text is storage_device_offer_enclave_ends.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your storage has to leave again by %@"
+          }
+        }
+      }
+    },
+    "storage_device_offer_enclave_keep_on" : {
+      "comment" : "The move page, where the storage goes into an enclave: a locked computer in the person’s own Google Cloud project or AWS account. Before the yes: the device that has the storage now does the copying.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Keep URnetwork open on the device that has your storage now, until it has moved."
+          }
+        }
+      }
+    },
+    "storage_device_offer_enclave_locks" : {
+      "comment" : "The move page, where the storage goes into an enclave: a locked computer in the person’s own Google Cloud project or AWS account. Before the yes, as a caution: what a restart means from then on.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your cloud provider can restart %@ at any time. Your storage then stays locked until you unlock it."
+          }
+        }
+      }
+    },
+    "storage_device_offer_enclave_restart" : {
+      "comment" : "The move page, where the storage goes into an enclave: a locked computer in the person’s own Google Cloud project or AWS account. Before the yes: what happens in the middle of the move.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ restarts once first, to show that your storage opens there again. That takes a few minutes, and then you unlock it on one of your devices."
+          }
+        }
+      }
+    },
+    "storage_device_offer_enclave_two_devices" : {
+      "comment" : "The move page, where the storage goes into an enclave: a locked computer in the person’s own Google Cloud project or AWS account. Before the yes, as a caution, right after storage_device_offer_enclave_locks, whose last sentence says that the storage stays locked after a restart. ‘It’ is that storage. A recovery code is 12 words that let a new device in; it can’t open this storage while it is locked. Two buttons below do what the last sentence says: storage_device_offer_enclave_add_device and storage_home_second_export.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "After a restart, only one of your own devices can unlock it. If you lose your only device, everything on it is lost, and a recovery code doesn’t help. Add a second device or export a copy first."
+          }
+        }
+      }
+    },
     "storage_device_offer_one_copy" : {
       "comment" : "As storage_home_offer_one_copy, for another device.",
       "localizations" : {
@@ -795903,6 +796024,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Your other devices can open it only while URnetwork is open on %@."
+          }
+        }
+      }
+    },
+    "storage_device_offer_servers" : {
+      "comment" : "The move page, before the yes: the storage leaves a locked computer in the person’s cloud account for URnetwork’s servers, by way of the device that shows the page.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "From here they go on to URnetwork by themselves, if you have a plan with storage. Without one they stay on this device."
           }
         }
       }
@@ -808573,6 +808705,39 @@
         }
       }
     },
+    "storage_move_enclave_back" : {
+      "comment" : "The move page, where the storage goes into an enclave: a locked computer in the person’s own Google Cloud project or AWS account. The move ended because the person took it back on another device.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The move was taken back. Your storage is where it was."
+          }
+        }
+      }
+    },
+    "storage_move_enclave_gone" : {
+      "comment" : "The move page, where the storage goes into an enclave: a locked computer in the person’s own Google Cloud project or AWS account. The move stopped.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ was deleted before your storage was there. Your storage is where it was, and nothing is lost."
+          }
+        }
+      }
+    },
+    "storage_move_enclave_unconfirmed" : {
+      "comment" : "The move page, where the storage goes into an enclave: a locked computer in the person’s own Google Cloud project or AWS account. The move stopped: nobody unlocked it in time, or it didn’t open.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ didn’t open your storage again after its restart. Your storage is where it was, and nothing is lost."
+          }
+        }
+      }
+    },
     "storage_move_freeing" : {
       "comment" : "Moving storage: {name} was checked at its destination and is now being removed from {place}",
       "localizations" : {
@@ -818472,6 +818637,17 @@
         }
       }
     },
+    "storage_move_place_lost" : {
+      "comment" : "Moving the storage. While the move waits for its new place {device}, above the button storage_copy_title that opens the page Full copies",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "If %@ is lost, the device that had your storage before can go on with it."
+          }
+        }
+      }
+    },
     "storage_move_readers" : {
       "comment" : "DESIGN-UI.md ST7 to ST16, moving storage to our servers. On the second device, before the yes, which this makes the person say once more. {names} is a list of agents and people who get to read, by the rules of the network it joins.",
       "localizations" : {
@@ -821515,6 +821691,17 @@
         }
       }
     },
+    "storage_move_then_servers" : {
+      "comment" : "The move page, under way: the storage comes to the device that shows the page, and then goes on to URnetwork’s servers.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Once everything is on this device, it goes on to URnetwork by itself."
+          }
+        }
+      }
+    },
     "storage_move_time_left" : {
       "comment" : "The move page: how long the rest takes, such as 5 minutes.",
       "localizations" : {
@@ -824386,6 +824573,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "你的餘額還不夠支付此儲存空間。加入 %@ 後，移動會繼續。"
+          }
+        }
+      }
+    },
+    "storage_move_wait_enclave" : {
+      "comment" : "The move page, where the storage goes into an enclave: a locked computer in the person’s own Google Cloud project or AWS account. In place of the title while the move waits. With the button enclave_reopen_unlock.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ restarts once, to show that your storage opens there again. After a few minutes, unlock it."
           }
         }
       }

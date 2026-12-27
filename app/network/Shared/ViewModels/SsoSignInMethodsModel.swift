@@ -112,7 +112,8 @@ private final class SignInMethodsListener: NSObject, SdkSignInMethodsListenerPro
         self.callback = callback
     }
 
-    func signInMethodsChanged(_ snapshot: SdkSignInMethodsSnapshot?) {
+    // signInMethodsChanged: of the binding; Swift splits the name at "In"
+    func sign(inMethodsChanged snapshot: SdkSignInMethodsSnapshot?) {
         callback()
     }
 }

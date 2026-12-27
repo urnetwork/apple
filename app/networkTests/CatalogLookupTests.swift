@@ -137,7 +137,7 @@ struct CatalogLookupTests {
                 locales.formUnion(localizations.keys)
             }
         }
-        #expect(locales.count == 27)
+        #expect(locales.count == 29)
         for locale in locales.sorted() {
             let translation = try #require(translations[locale] as? [String: Any], "missing \(locale)")
             let unit = try #require(translation["stringUnit"] as? [String: Any])

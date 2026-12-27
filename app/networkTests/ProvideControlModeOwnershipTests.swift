@@ -17,6 +17,9 @@ struct ProvideControlModeOwnershipTests {
     private static let writerPaths: Set<String> = [
         // loads the persisted mode from the device, and clears it with no device
         "Shared/ViewModels/DeviceManager.swift",
+        // hands the device manager's mode on to the provider that runs in the
+        // app while the VPN is off (dcb4a48a)
+        "Shared/AppProvider/AppProviderHost.swift",
         // the user's choice in onboarding and settings
         "Shared/Views/Introduction/ProvideControlModeList.swift",
         // the physical peer test driver's explicit setup

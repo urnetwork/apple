@@ -369,6 +369,24 @@ struct BotRunTests {
         #expect(Set(words).count == words.count)
     }
 
+    /// The balance opens, and the question stands: only Retry answers it.
+    @Test func addingCreditOpensTheBalanceAndAnswersNothing() {
+        var opened = 0
+        var chosen: [String] = []
+        func press(_ choiceId: String) {
+            BotRequestCard.press(
+                .init(option: "option " + choiceId, label: "", choiceId: choiceId, price: nil),
+                onCredit: { opened += 1 }, onChoose: { chosen.append($0) }
+            )
+        }
+        press(SdkSidecarRunChoiceAddCredit)
+        #expect(opened == 1)
+        #expect(chosen.isEmpty)
+        press(SdkSidecarRunChoiceRetry)
+        #expect(opened == 1)
+        #expect(chosen == ["option " + SdkSidecarRunChoiceRetry])
+    }
+
     @Test func aFailureNeverShowsTheCoresOwnText() {
         for id in [
             SdkSidecarBotNoticeSendFailed, SdkSidecarBotNoticeSendOffline, SdkSidecarBotNoticeSendUnsure,

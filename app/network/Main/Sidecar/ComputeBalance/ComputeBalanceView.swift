@@ -15,6 +15,7 @@ struct ComputeBalanceView: View {
 
     let onCharges: () -> Void
     let onCredits: () -> Void
+    let onPaygo: () -> Void
     /// opens Storage, nil where it can't open
     let onStorage: (() -> Void)?
     /// opens the providers at one, "" for all of them
@@ -26,7 +27,7 @@ struct ComputeBalanceView: View {
         SidecarScreen(on: .account { ComputeBalanceController($0, isBeta: isBeta) }) { screen, controller in
             ComputeBalancePage(
                 screen: screen ?? ComputeBalanceScreen(), controller: controller, onCharges: onCharges,
-                onCredits: onCredits, onStorage: onStorage, onProvider: onProvider
+                onCredits: onCredits, onPaygo: onPaygo, onStorage: onStorage, onProvider: onProvider
             )
         }
         // what may be sold is told as it opens
@@ -45,6 +46,7 @@ private struct ComputeBalancePage: View {
     let controller: ComputeBalanceController?
     let onCharges: () -> Void
     let onCredits: () -> Void
+    let onPaygo: () -> Void
     let onStorage: (() -> Void)?
     let onProvider: (String) -> Void
 
@@ -72,7 +74,11 @@ private struct ComputeBalancePage: View {
             }
             // paying never waits for the balance's read, nor hides with it
             KitSection { pay }
-            plan
+            if let plans {
+                ComputePlansFollowing(plans: plans) { plan(showsPaygoOff: $0?.paygo.showsOff == true) }
+            } else {
+                plan(showsPaygoOff: false)
+            }
             if let plans {
                 ComputeRenewals(plans: plans)
             }
@@ -180,25 +186,34 @@ private struct ComputeBalancePage: View {
         )
     }
 
+    /// The plan, and pay as you go, which there can be without one.
     @ViewBuilder
-    private var plan: some View {
-        if !screen.planName.isEmpty {
+    private func plan(showsPaygoOff: Bool) -> some View {
+        let paygo = screen.paygo.flatMap { ComputeBalanceWords.paygo($0, showsOff: showsPaygoOff) }
+        if !screen.planName.isEmpty || paygo != nil {
             KitSection {
                 KitGroup {
-                    KitRow(title: screen.planName, supporting: ComputeBalanceWords.plan(screen), end: .go()) {
-                        plans?.open(
-                            screen.planCredits == 0 ? SdkSidecarComputeSheetPlans : SdkSidecarComputeSheetNone,
-                            actionId: "enclave"
-                        )
-                    }
-                    if let words = ComputePlanWords.market(screen.planMarketId) {
-                        KitRow(title: words, end: .go(), isWhole: true) {
-                            plans?.controller?.manageRenewal(screen.planMarketId)
+                    if !screen.planName.isEmpty {
+                        KitRow(title: screen.planName, supporting: ComputeBalanceWords.plan(screen), end: .go()) {
+                            plans?.open(
+                                screen.planCredits == 0 ? SdkSidecarComputeSheetPlans : SdkSidecarComputeSheetNone,
+                                actionId: "enclave"
+                            )
+                        }
+                        if let words = ComputePlanWords.market(screen.planMarketId) {
+                            let row = ComputePlanWords.opening(screen.planMarketId) {
+                                plans?.controller?.manageRenewal(screen.planMarketId)
+                            }
+                            KitRow(title: words, end: row.end, isWhole: true, action: row.action)
                         }
                     }
-                    if let paygo = screen.paygo {
+                    if let paygo {
                         KitRow(
-                            title: sidecarText("compute_tier_paygo"), supporting: ComputeBalanceWords.paygo(paygo)
+                            title: sidecarText("compute_tier_paygo"),
+                            supporting: paygo,
+                            end: screen.paygo?.stateId == SdkSidecarComputePaygoSuspended
+                                ? .goStatus(.failed, "") : .go(),
+                            action: onPaygo
                         )
                     }
                 }
@@ -265,6 +280,14 @@ extension ComputeBalanceScreen {
 
     /// Something is set aside for deleted files, or it ran out.
     var hasStorageKept: Bool { storageKeptNanoUsd != 0 || !isStorageFunded }
+}
+
+/// Draws again with what the plan sheets know.
+private struct ComputePlansFollowing<Content: View>: View {
+    @ObservedObject var plans: ComputePlans
+    @ViewBuilder let content: (ComputePlansScreen?) -> Content
+
+    var body: some View { content(plans.screen) }
 }
 
 /// What still renews beside the plan.

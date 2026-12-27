@@ -7,7 +7,6 @@ package main
 import (
 	"os"
 	"path/filepath"
-	"reflect"
 	"regexp"
 	"runtime"
 	"strings"
@@ -52,22 +51,33 @@ func TestSectionLinksOpenOnBothSystems(t *testing.T) {
 // iPhone and iPad, the Mac App Store and the Mac download. Which of ur.io's addresses open the app is in the site's
 // apple-app-site-association. ?mode=developer is for a development build alone, and the App Store takes none with it.
 func TestTheAppsClaimLinksOfUrIoAlone(t *testing.T) {
-	files, err := filepath.Glob(filepath.Join(repoRoot(t), "app", "*", "*.entitlements"))
+	_, sourcePath, _, ok := runtime.Caller(0)
+	if !ok {
+		t.Fatal("cannot locate the Apple source")
+	}
+	files, err := filepath.Glob(filepath.Join(filepath.Dir(sourcePath), "app", "*", "*.entitlements"))
 	if err != nil {
 		t.Fatal(err)
 	}
+	// each of these files runs by itself, so this one reads the key with no other's help
+	const domainsKey = "<key>com.apple.developer.associated-domains</key>"
+	urIoAlone := regexp.MustCompile(domainsKey + `\s*<array>\s*<string>applinks:ur\.io</string>\s*</array>`)
 	claiming := 0
 	for _, file := range files {
-		claimed, claims := readEntitlements(t, file)["com.apple.developer.associated-domains"]
+		content, err := os.ReadFile(file)
+		if err != nil {
+			t.Fatal(err)
+		}
+		claims := strings.Count(string(content), domainsKey)
 		switch name := filepath.Base(file); name {
 		case "network.entitlements", "network-macOS.entitlements", "network-macOS-direct.entitlements":
 			claiming++
-			if !reflect.DeepEqual(claimed, []any{"applinks:ur.io"}) {
-				t.Errorf("%s claims %v, not applinks:ur.io alone", name, claimed)
+			if claims != 1 || !urIoAlone.Match(content) {
+				t.Errorf("%s doesn't claim applinks:ur.io alone", name)
 			}
 		default:
-			if claims {
-				t.Errorf("%s claims %v, and only the apps open links", name, claimed)
+			if claims != 0 {
+				t.Errorf("%s claims links, and only the apps open them", name)
 			}
 		}
 	}

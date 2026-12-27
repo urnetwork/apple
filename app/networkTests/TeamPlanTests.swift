@@ -178,12 +178,12 @@ struct TeamPlanTests {
     @Test func theSeatsAreSetOnlyWhereAReasonDoesNotForbidIt() {
         var seats = TeamPlanScreen.Seats(paid: 5, used: 4, next: 5, least: 3, most: 100)
         #expect(seats.range == 3...100)
-        seats.addReasonId = SdkSidecarTeamReasonOnWeb
+        seats.addReasonId = SdkSidecarTeamReasonElsewhere
         #expect(seats.range == 3...5)
-        seats.removeReasonId = SdkSidecarTeamReasonOnWeb
+        seats.removeReasonId = SdkSidecarTeamReasonElsewhere
         #expect(seats.range == nil)
         // the same reason twice is said once
-        #expect(TeamPlanWords.reasons(seats) == [sidecarText("team_plan_on_web")])
+        #expect(TeamPlanWords.reasons(seats) == [sidecarText("compute_plan_change_there")])
         seats.addReasonId = SdkSidecarTeamReasonCheckout
         seats.removeReasonId = ""
         #expect(TeamPlanWords.reasons(seats).isEmpty)

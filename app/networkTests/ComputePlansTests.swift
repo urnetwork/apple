@@ -231,12 +231,32 @@ struct ComputeHandoffsTests {
             == ["product mini.month $5", "done 3 \(SdkSidecarComputeOutcomeDone)"])
     }
 
+    @Test func aPageOpensAtItsOwnAddress() async {
+        for page in [SdkSidecarComputeWebComputeUrl, "https://billing.example.com/p/session"] {
+            let opened = Opened()
+            var browser = app()
+            browser.openPage = { url in
+                await opened.add(url.absoluteString)
+                return true
+            }
+            let calls = await run(handoff(SdkSidecarComputeHandoffOpenUrl, url: page), store: nil, app: browser)
+            #expect(await opened.pages == [page])
+            #expect(calls == ["done 3 \(SdkSidecarComputeOutcomeDone)"])
+        }
+    }
+
     @Test func theStoreIsToldOnceTheServerIsDone() async {
         let store = FakeStore()
         let calls = await run(handoff(SdkSidecarComputeHandoffFinish, proofId: "7"), store: store, app: app())
         #expect(calls.isEmpty)
         #expect(await store.calls == ["finish 7"])
     }
+}
+
+private actor Opened {
+    private(set) var pages: [String] = []
+
+    func add(_ page: String) { pages.append(page) }
 }
 
 private final class FakeTarget: ComputeHandoffTarget {

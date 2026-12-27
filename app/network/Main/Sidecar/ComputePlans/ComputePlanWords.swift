@@ -188,6 +188,7 @@ enum ComputePlanWords {
         case SdkSidecarComputeErrorStoreOtherAccount: return sidecarText("compute_pay_store_other_account")
         case SdkSidecarComputeErrorStoreTwoPlans: return sidecarText("compute_pay_store_two")
         case SdkSidecarComputeErrorTermsChanged: return sidecarText("compute_launch_changed")
+        case SdkSidecarComputeErrorHold: return sidecarText("compute_hold_refused")
         default: return nil
         }
     }
@@ -309,8 +310,19 @@ enum ComputePlanWords {
         case "app_store": return sidecarText("compute_monthly_app_store")
         case "google_play": return sidecarText("compute_monthly_google_play")
         case "stripe": return sidecarText("compute_monthly_stripe")
+        case SdkSidecarComputeMarketElsewhere: return sidecarText("compute_plan_change_there")
         default: return nil
         }
+    }
+
+    /// Whether a page opens for it here. A store's build has none for a plan that
+    /// no store bills.
+    static func opens(_ marketId: String) -> Bool { marketId != SdkSidecarComputeMarketElsewhere }
+
+    /// The row of a plan that is changed or ended at its market: the way there, or
+    /// the words alone.
+    static func opening(_ marketId: String, _ manage: @escaping () -> Void) -> (end: KitEnd, action: (() -> Void)?) {
+        opens(marketId) ? (.go(), manage) : (.none, nil)
     }
 
     static func proRenewal(_ renewal: ComputePlansScreen.ProRenewal) -> String {

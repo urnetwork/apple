@@ -16,6 +16,8 @@ struct BotRequestCard: View {
     let controller: BotRequestAnswering?
     /// the page of a provider key, nil where it can't be opened
     var onKey: ((_ keyId: String) -> Void)?
+    /// opens the compute balance, where credit is added
+    let onCredit: () -> Void
     /// opens the whole of what is accepted
     let onDisclosure: () -> Void
 
@@ -204,8 +206,20 @@ struct BotRequestCard: View {
     }
 
     private func choices(_ options: [BotRequestsScreen.Option]) -> some View {
-        BotRequestChoices(options: options, purposeId: request.purposeId, isEnabled: canAnswer) {
-            controller?.choose(request.id, $0)
+        BotRequestChoices(options: options, purposeId: request.purposeId, isEnabled: canAnswer) { option in
+            Self.press(option, onCredit: onCredit) { controller?.choose(request.id, $0) }
+        }
+    }
+
+    /// Adding credit answers nothing: the question stands until the person is
+    /// back from the balance, and tries again.
+    static func press(
+        _ option: BotRequestsScreen.Option, onCredit: () -> Void, onChoose: (_ option: String) -> Void
+    ) {
+        if option.choiceId == SdkSidecarRunChoiceAddCredit {
+            onCredit()
+        } else {
+            onChoose(option.option)
         }
     }
 
@@ -289,7 +303,7 @@ private struct BotRequestChoices: View {
     let options: [BotRequestsScreen.Option]
     let purposeId: String
     let isEnabled: Bool
-    let onChoose: (String) -> Void
+    let onPress: (BotRequestsScreen.Option) -> Void
 
     var body: some View {
         ForEach(Array(options.enumerated()), id: \.offset) { _, option in
@@ -299,7 +313,7 @@ private struct BotRequestChoices: View {
                 isEnabled: isEnabled && (isEndSeen || !BotRequestCard.decides(option, purposeId: purposeId)),
                 isWhole: true,
                 pill: ModelTierWords.pill(option.tierId)
-            ) { onChoose(option.option) }
+            ) { onPress(option) }
         }
     }
 }

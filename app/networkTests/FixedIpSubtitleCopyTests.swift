@@ -46,7 +46,7 @@ struct FixedIpSubtitleCopyTests {
             "the Fixed IP toggle has no subtitle"
         )
         // inside the toggle's label, before the toggle's modifiers
-        let disabled = try #require(view.range(of: ".disabled(selectedWindowType == .auto)", range: label.upperBound..<view.endIndex))
+        let disabled = try #require(view.range(of: ".disabled(!SdkCanUseFixedIp(selectedWindowType.rawValue))", range: label.upperBound..<view.endIndex))
         #expect(subtitle.upperBound <= disabled.lowerBound)
     }
 

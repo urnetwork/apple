@@ -103,7 +103,7 @@ enum TeamPlanWords {
     static func reason(_ reasonId: String) -> String? {
         switch reasonId {
         case SdkSidecarTeamReasonComingSoon: return sidecarText("coming_soon")
-        case SdkSidecarTeamReasonOnWeb: return sidecarText("team_plan_on_web")
+        case SdkSidecarTeamReasonElsewhere: return sidecarText("compute_plan_change_there")
         case SdkSidecarComputeReasonOwnStorage: return sidecarText("plan_own_storage")
         case SdkSidecarComputeReasonNotSoldHere: return sidecarText("compute_plan_not_here")
         case SdkSidecarComputeReasonBetaBuild: return sidecarText("compute_plan_test_build")
@@ -151,7 +151,7 @@ enum TeamPlanWords {
 
     private static func seatsReason(_ reasonId: String) -> String? {
         switch reasonId {
-        case SdkSidecarTeamReasonOnWeb: return sidecarText("team_plan_on_web")
+        case SdkSidecarTeamReasonElsewhere: return sidecarText("compute_plan_change_there")
         case SdkSidecarTeamReasonFixed: return sidecarText("team_plan_from_before")
         case SdkSidecarTeamReasonInStore: return sidecarText("team_plan_in_store")
         case SdkSidecarTeamReasonLeast: return sidecarText("team_plan_least")

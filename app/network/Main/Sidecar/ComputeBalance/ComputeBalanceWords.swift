@@ -81,12 +81,15 @@ enum ComputeBalanceWords {
         ])
     }
 
-    static func paygo(_ paygo: ComputeBalanceScreen.Paygo) -> String {
-        sidecarText(
-            "compute_paygo_state",
-            KitMoney.text(nanoUsd: paygo.blockNanoUsd, form: .balance),
-            KitMoney.text(nanoUsd: paygo.addedNanoUsd, form: .balance),
-            KitMoney.text(nanoUsd: paygo.capNanoUsd, form: .balance)
+    /// How pay as you go stands. Nil where there is no row of it: it is off,
+    /// and this build has nothing to say of that.
+    static func paygo(_ paygo: ComputeBalanceScreen.Paygo, showsOff: Bool) -> String? {
+        if paygo.stateId == SdkSidecarComputePaygoOff, !showsOff {
+            return nil
+        }
+        return ComputePaygoPage.state(
+            paygo.stateId, blockNanoUsd: paygo.blockNanoUsd, addedNanoUsd: paygo.addedNanoUsd,
+            capNanoUsd: paygo.capNanoUsd
         )
     }
 
@@ -196,8 +199,8 @@ enum ComputeBalanceWords {
         }
     }
 
-    /// What became of it. A promotion ends on a day of its own, and everything
-    /// else with the balance.
+    /// What became of it, and until when its card can be asked for the rest. A
+    /// promotion ends on a day of its own, and everything else with the balance.
     static func credit(_ credit: ComputeBalanceScreen.Credit) -> String? {
         let left = credit.leftNanoUsd <= 0
             ? nil : sidecarText("compute_credit_left", KitMoney.text(nanoUsd: credit.leftNanoUsd, form: .balance))
@@ -222,7 +225,10 @@ enum ComputeBalanceWords {
         }
         let ends = credit.kindId == SdkSidecarComputeCreditPromotion && left != nil && credit.expireMillis != 0
         return KitRules.facts(
-            [state, left] + (ends ? [String(localized: "Expires"), date(credit.expireMillis)] : [])
+            [state, left] + (ends ? [String(localized: "Expires"), date(credit.expireMillis)] : []) + [
+                credit.refundById == SdkSidecarComputeRefundByCard && credit.refundUntilMillis != 0
+                    ? sidecarText("compute_refund_until", date(credit.refundUntilMillis)) : nil,
+            ]
         )
     }
 

@@ -475,6 +475,9 @@ private struct TeamWaitingChangePage: View {
             }
             TeamRightsMoves(before: change.rightsBefore, after: change.rightsAfter, people: change.rights)
             ForEach(TeamRulesWords.notes(change), id: \.self) { KitPageNote($0) }
+            if !change.losses.isEmpty {
+                KitSection(title: sidecarText("team_loses_title")) { InboxKeysRows(losses: change.losses) }
+            }
             if !change.enclaveKey.isEmpty {
                 KitSection(title: sidecarText("team_change_enclave_key")) {
                     KitGroup { KitCardText(text: change.enclaveKey, isCode: true) }

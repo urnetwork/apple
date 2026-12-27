@@ -267,6 +267,9 @@ struct TeamRulesScreen: SidecarScreenValue {
         /// which, as the provider calls it
         var isFollowing = false
         var followGroup = ""
+        /// what everyone may lose for good with it, as this device sees it. Who
+        /// proposed the change said yes to that
+        var losses: [InboxKeysLoss] = []
         /// how many admins a change takes, nil where that stays
         let needed: (before: Int64, after: Int64)?
         let signers: [Subject]
@@ -591,6 +594,7 @@ final class TeamRulesController: SidecarScreenController, TeamRulesDrafting {
             roleName: change.roleName,
             isFollowing: change.follows,
             followGroup: change.followGroup,
+            losses: InboxKeysLoss.all(change.inboxKeys),
             needed: change.neededBefore == change.neededAfter ? nil : (change.neededBefore, change.neededAfter),
             signers: sidecarValues(change.signers?.len(), { change.signers?.get($0) }, subject),
             signedCount: change.signedCount,

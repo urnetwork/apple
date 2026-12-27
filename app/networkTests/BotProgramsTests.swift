@@ -532,6 +532,36 @@ struct BotProgramsTests {
         #expect(BotTemplateWords.wayOn(few)?.contains(".ur/evals/tasks") == true)
     }
 
+    /// Why a repository gets no plan names what it is about, and leads to the page
+    /// that changes it.
+    @Test func whyARepositoryGetsNoPlanIsSaid() {
+        func problem(_ id: String, _ wayId: String = "") -> BotTemplatesScreen.RepositoryProblem {
+            .init(id: id, wayId: wayId, name: "Work", other: "Home", repositoryKey: "a1")
+        }
+        for id in [
+            SdkSidecarTemplateRepositoryTwoConnections, SdkSidecarTemplateRepositoryModels,
+            SdkSidecarTemplateRepositoryWrite, SdkSidecarTemplateRepositoryRead, SdkSidecarTemplateRepositoryRenamed,
+            SdkSidecarTemplateRepositoryEnclave,
+        ] {
+            #expect(BotTemplateWords.repository(problem(id))?.contains("Work") == true)
+        }
+        #expect(
+            BotTemplateWords.repository(problem(SdkSidecarTemplateRepositoryTwoConnections))?.contains("Home") == true
+        )
+        for id in [
+            SdkSidecarTemplateRepositoryConnect, SdkSidecarTemplateRepositoryHost, SdkSidecarTemplateRepositoryEmpty,
+            SdkSidecarTemplateRepositoryLarge, SdkSidecarTemplateRepositoryName, SdkSidecarTemplateRepositoryBrowser,
+        ] {
+            #expect(BotTemplateWords.repository(problem(id))?.contains("Work") == false)
+        }
+        #expect(BotTemplateWords.repository(problem("new")) == nil)
+        let connections = problem(SdkSidecarTemplateRepositoryConnect, SdkSidecarTemplateRepositoryWayConnections)
+        #expect(BotTemplateWords.repositoryWay(connections)?.route == .connectedServices(.home))
+        let access = problem(SdkSidecarTemplateRepositoryEnclave, SdkSidecarTemplateRepositoryWayAccess)
+        #expect(BotTemplateWords.repositoryWay(access)?.route == .storage(.repository(key: "a1")))
+        #expect(BotTemplateWords.repositoryWay(problem(SdkSidecarTemplateRepositoryEmpty)) == nil)
+    }
+
     @Test func aRulesVerdictSaysHowMuch() {
         func effect(_ verdictId: String, gain: Int) -> BotTemplateResultsScreen.Effect {
             .init(

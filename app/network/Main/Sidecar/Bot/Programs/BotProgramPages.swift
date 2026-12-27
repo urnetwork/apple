@@ -108,7 +108,7 @@ struct BotProgramsArea: View {
         case .programs:
             BotProgramsView(links: links)
         case .templates:
-            BotTemplatesView { onClose(.programPage(.program($0))) }
+            BotTemplatesView(onAccount: { open(.account($0)) }) { onClose(.programPage(.program($0))) }
         case .skills:
             BotSkillsView(links: links)
         case .plan(let agentId, let runId):
@@ -153,9 +153,13 @@ struct BotProgramsArea: View {
         case .templateReport(let programId):
             BotTemplateResultsView(programId: programId, isReport: true)
         case .templateUpdate(let programId):
-            BotTemplateChangeView(of: .update(programId: programId), onDone: { onClose(nil) })
+            BotTemplateChangeView(
+                of: .update(programId: programId), onAccount: { open(.account($0)) }, onDone: { onClose(nil) }
+            )
         case .templateDrafts(let programId):
-            BotTemplateChangeView(of: .drafts(programId: programId), onDone: { onClose(nil) })
+            BotTemplateChangeView(
+                of: .drafts(programId: programId), onAccount: { open(.account($0)) }, onDone: { onClose(nil) }
+            )
         case .skillLink(let link):
             BotSkillGetView(of: .link(link), onOpen: openImport)
         case .skillCopy(let name):

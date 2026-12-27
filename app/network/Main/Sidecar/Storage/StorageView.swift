@@ -40,8 +40,13 @@ private enum StorageDetail: Equatable {
 
 struct StorageView: View {
     @EnvironmentObject private var deepLinkRouter: DeepLinkRouter
+    /// the repository that the page was opened for has been opened: going back
+    /// from it shows the list
+    @State private var hasOpened = false
 
     let open: SidecarAccountOpen
+    /// the repository to open the page with, "" for none
+    var repositoryKey = ""
 
     var body: some View {
         SidecarDetailScreen(
@@ -69,6 +74,12 @@ struct StorageView: View {
                 openCopies: { open(.storage(.copies)) },
                 onPlanEnd: { open.planEnd($0, on: deepLinkRouter) }
             )
+            .onAppear {
+                guard !hasOpened, !repositoryKey.isEmpty else { return }
+                hasOpened = true
+                // it shows once the list is read, if it is in it
+                openDetail(StorageDetail.repository(repositoryKey).key)
+            }
         } detail: { screen, openKey, controller in
             switch openKey.flatMap(StorageDetail.init(key:)) {
             case .repository(let id):

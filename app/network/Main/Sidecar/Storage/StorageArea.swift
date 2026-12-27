@@ -9,6 +9,9 @@ import SwiftUI
 
 enum StorageRoute: Hashable {
     case home
+    /// one repository's own page over the list, by its key; the list alone for ""
+    /// and for one that isn't in it
+    case repository(key: String)
     /// the devices this one pairs with
     case pairing
     /// moving stores, which the migration bar opens
@@ -55,6 +58,8 @@ struct StorageArea: View {
         switch route {
         case .home:
             StorageView(open: open)
+        case .repository(let key):
+            StorageView(open: open, repositoryKey: key)
         case .pairing:
             StoragePairingView()
         case .move:

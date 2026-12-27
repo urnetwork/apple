@@ -13,6 +13,8 @@ import URnetworkSdk
 
 /// The list, and the template that was opened from it beside it or over it.
 struct BotTemplatesView: View {
+    /// a page of Account over this one, which stays as it is
+    let onAccount: (SidecarAccountRoute) -> Void
     let onProgram: (_ programId: String) -> Void
 
     var body: some View {
@@ -23,7 +25,9 @@ struct BotTemplatesView: View {
         ) { screen, controller in
             BotTemplatesList(screen: screen, controller: controller)
         } detail: { screen, controller in
-            BotTemplatePage(screen: screen, of: .install, controller: controller, onProgram: onProgram)
+            BotTemplatePage(
+                screen: screen, of: .install, controller: controller, onAccount: onAccount, onProgram: onProgram
+            )
         }
     }
 }
@@ -31,12 +35,14 @@ struct BotTemplatesView: View {
 /// A program's update, or the model that drafts for it.
 struct BotTemplateChangeView: View {
     let of: BotTemplatesOf
+    /// a page of Account over this one, which stays as it is
+    let onAccount: (SidecarAccountRoute) -> Void
     let onDone: () -> Void
 
     var body: some View {
         SidecarScreen(open: { BotTemplatesController($0, of: of) }) { screen, controller in
             // back is the program itself
-            BotTemplatePage(screen: screen, of: of, controller: controller) { _ in onDone() }
+            BotTemplatePage(screen: screen, of: of, controller: controller, onAccount: onAccount) { _ in onDone() }
         }
     }
 }
@@ -98,9 +104,19 @@ private struct BotTemplatePage: View {
     let screen: BotTemplatesScreen?
     let of: BotTemplatesOf
     let controller: BotTemplatesController?
+    let onAccount: (SidecarAccountRoute) -> Void
     let onProgram: (_ programId: String) -> Void
 
     private var review: BotReview { screen?.review ?? BotReview() }
+    /// What is wrong with the repository stands under it, in place of the line
+    /// that says only that there is no plan.
+    private var footReview: BotReview {
+        var review = review
+        if screen?.form?.repositoryProblem != nil {
+            review.problemId = ""
+        }
+        return review
+    }
     private var isDrafts: Bool { screen?.form?.changeId == SdkSidecarTemplateDrafts }
 
     private var title: String {
@@ -237,6 +253,7 @@ private struct BotTemplatePage: View {
                 BotFormField(label: sidecarText("programs_repository"), value: form.repository, kind: .name) {
                     controller?.setRepository($0)
                 }
+                BotTemplateRepositoryNote(problem: form.repositoryProblem, onAccount: onAccount)
             } else {
                 KitGroup {
                     KitRow(
@@ -251,6 +268,7 @@ private struct BotTemplatePage: View {
                         )
                     }
                 }
+                BotTemplateRepositoryNote(problem: form.repositoryProblem, onAccount: onAccount)
             }
         }
         if form.changeId == SdkSidecarTemplateInstall, form.isTeaching {
@@ -366,13 +384,33 @@ private struct BotTemplatePage: View {
                     KitNote(text: needs)
                 }
                 BotReviewFoot(
-                    review: review,
+                    review: footReview,
                     act: act,
                     onChange: { controller?.back() },
                     onReview: { controller?.review() },
                     onAct: { controller?.install($0) }
                 )
             }
+        }
+    }
+}
+
+/// Why the repository gets no plan, and the page where the person can change
+/// that, for one that has a page.
+private struct BotTemplateRepositoryNote: View {
+    let problem: BotTemplatesScreen.RepositoryProblem?
+    let onAccount: (SidecarAccountRoute) -> Void
+
+    var body: some View {
+        if let problem, let words = BotTemplateWords.repository(problem) {
+            VStack(alignment: .leading, spacing: KitSpace.s) {
+                BotReviewProblem(text: words)
+                    .padding(.horizontal, KitSpace.edge)
+                if let way = BotTemplateWords.repositoryWay(problem) {
+                    KitButton(action: KitAction(label: way.label) { onAccount(way.route) }, isFullWidth: true)
+                }
+            }
+            .padding(.top, KitSpace.s)
         }
     }
 }
@@ -752,6 +790,41 @@ enum BotTemplateWords {
     static func wayOn(_ plan: BotTemplatesScreen.Plan) -> String? {
         guard plan.blockedId == SdkSidecarTemplateTeachTooFew, let teach = plan.teach else { return nil }
         return sidecarText("templates_teach_add", sidecarAddress(teach.ownTasksPath))
+    }
+
+    /// Why the repository gets no plan. What it names is a person's or a host's
+    /// text, and stands apart from the sentence.
+    static func repository(_ problem: BotTemplatesScreen.RepositoryProblem) -> String? {
+        let name = sidecarName(problem.name)
+        switch problem.id {
+        case SdkSidecarTemplateRepositoryConnect: return sidecarText("templates_repository_connect")
+        case SdkSidecarTemplateRepositoryTwoConnections:
+            return sidecarText("templates_repository_two_connections", name, sidecarName(problem.other))
+        case SdkSidecarTemplateRepositoryModels: return sidecarText("templates_repository_models", name)
+        case SdkSidecarTemplateRepositoryWrite: return sidecarText("templates_repository_write", name)
+        case SdkSidecarTemplateRepositoryRead: return sidecarText("templates_repository_read", name)
+        case SdkSidecarTemplateRepositoryHost: return sidecarText("templates_repository_host")
+        case SdkSidecarTemplateRepositoryRenamed: return sidecarText("templates_repository_renamed", name)
+        case SdkSidecarTemplateRepositoryEnclave: return sidecarText("templates_repository_enclave", name)
+        case SdkSidecarTemplateRepositoryEmpty: return sidecarText("templates_repository_empty")
+        case SdkSidecarTemplateRepositoryLarge: return sidecarText("templates_repository_large")
+        case SdkSidecarTemplateRepositoryName: return sidecarText("templates_repository_name")
+        case SdkSidecarTemplateRepositoryBrowser: return sidecarText("templates_repository_browser")
+        default: return nil
+        }
+    }
+
+    /// Where the person can change that, nil where another repository is the way.
+    static func repositoryWay(
+        _ problem: BotTemplatesScreen.RepositoryProblem
+    ) -> (label: String, route: SidecarAccountRoute)? {
+        switch problem.wayId {
+        case SdkSidecarTemplateRepositoryWayConnections:
+            return (sidecarText("templates_repository_connections"), .connectedServices(.home))
+        case SdkSidecarTemplateRepositoryWayAccess:
+            return (sidecarText("templates_repository_access"), .storage(.repository(key: problem.repositoryKey)))
+        default: return nil
+        }
     }
 
     /// "Not checked: Ruby, Perl"; nil for none.

@@ -32,6 +32,20 @@ struct BotTemplatesScreen: SidecarScreenValue {
         let canTeach: Bool
     }
 
+    /// Why there is no plan for the repository of the form, and the way out.
+    struct RepositoryProblem: Equatable {
+        /// an SdkSidecarTemplateRepository*
+        let id: String
+        /// an SdkSidecarTemplateRepositoryWay*, "" for another repository
+        let wayId: String
+        /// the connection, the enclave or the repository that it names, as somebody
+        /// wrote it; "" for none
+        var name = ""
+        var other = ""
+        /// the repository in Storage whose page is the way, "" for the list
+        var repositoryKey = ""
+    }
+
     struct Form {
         /// nil while it is read
         let template: Template?
@@ -39,6 +53,8 @@ struct BotTemplatesScreen: SidecarScreenValue {
         let changeId: String
         let programName: String
         let repository: String
+        /// nil for none, and again once the form changes
+        let repositoryProblem: RepositoryProblem?
         let time: BotScheduleTime?
         let hourChoices: [Int64]
         /// "" for no drafts
@@ -218,6 +234,12 @@ final class BotTemplatesController: SidecarScreenController {
                     changeId: form.change,
                     programName: form.programName,
                     repository: form.repository,
+                    repositoryProblem: form.repositoryProblem.map {
+                        .init(
+                            id: $0.id_, wayId: $0.wayId, name: $0.name, other: $0.other,
+                            repositoryKey: $0.repositoryKey
+                        )
+                    },
                     time: form.when.map { BotScheduleTime($0) },
                     hourChoices: sidecarNumbers(form.when?.hourChoices),
                     draftModel: form.draftModel,

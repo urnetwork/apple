@@ -245811,6 +245811,105 @@
         }
       }
     },
+    "burner_agent_address" : {
+      "comment" : "The page of one of the person's AI agents, the part for its own email address, in the five-tab app. Burner, a product name, is the app's private email and password manager. Its heading.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Email address"
+          }
+        }
+      }
+    },
+    "burner_agent_address_create" : {
+      "comment" : "The page of one of the person's AI agents, the part for its own email address, in the five-tab app. Burner, a product name, is the app's private email and password manager. The button that makes the address {address}.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Create %@"
+          }
+        }
+      }
+    },
+    "burner_agent_address_create_ask" : {
+      "comment" : "The page of one of the person's AI agents, the part for its own email address, in the five-tab app. Burner, a product name, is the app's private email and password manager. The title of the question before it is made.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Create %@?"
+          }
+        }
+      }
+    },
+    "burner_agent_address_delete" : {
+      "comment" : "The page of one of the person's AI agents, the part for its own email address, in the five-tab app. Burner, a product name, is the app's private email and password manager. The button that deletes the address.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Delete address"
+          }
+        }
+      }
+    },
+    "burner_agent_address_delete_ask" : {
+      "comment" : "The page of one of the person's AI agents, the part for its own email address, in the five-tab app. Burner, a product name, is the app's private email and password manager. The title of the question before it is deleted.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Delete %@?"
+          }
+        }
+      }
+    },
+    "burner_agent_address_delete_line" : {
+      "comment" : "The page of one of the person's AI agents, the part for its own email address, in the five-tab app. Burner, a product name, is the app's private email and password manager. Under that question.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mail to it is refused from then on. Mail that’s already here stays."
+          }
+        }
+      }
+    },
+    "burner_agent_address_line" : {
+      "comment" : "The page of one of the person's AI agents, the part for its own email address, in the five-tab app. Burner, a product name, is the app's private email and password manager. Under the address, and in the question before it is made.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mail to it comes to your Burner, in an inbox of its own. The agent treats every message as a stranger’s words."
+          }
+        }
+      }
+    },
+    "burner_agent_address_none" : {
+      "comment" : "The page of one of the person's AI agents, the part for its own email address, in the five-tab app. Burner, a product name, is the app's private email and password manager. It has no address.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This agent has no email address of its own."
+          }
+        }
+      }
+    },
+    "burner_agent_address_taken" : {
+      "comment" : "The page of one of the person's AI agents, the part for its own email address, in the five-tab app. Burner, a product name, is the app's private email and password manager. The name is another address of the network already. {address} is that address.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ is already in use in your network."
+          }
+        }
+      }
+    },
     "burner_all" : {
       "comment" : "A list of mail in the Burner tab (B3 and B4 in DESIGN-UI.md), in the five-tab app. Burner, a product name, is the app's private email and password manager. The first of a row of chips under All inboxes: mail of every inbox, not of one. The other chips are addresses.",
       "localizations" : {
@@ -277021,6 +277120,17 @@
         }
       }
     },
+    "burner_files_not_copied" : {
+      "comment" : "Writing an email in the Burner tab, in the five-tab app. Burner, a product name, is the app's private email and password manager. The person sends on a message that came with files, and some of the files couldn't be copied into the new one. Followed by a button, Try again.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Some files that came with it couldn’t be copied."
+          }
+        }
+      }
+    },
     "burner_files_stay" : {
       "comment" : "Writing an email in the Burner tab, in the five-tab app: a new one, a reply or one sent on. Burner, a product name, is the app's private email and password manager. The person is sending on an email that came with files. Only its words go.",
       "localizations" : {
@@ -278986,6 +279096,248 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "轉寄的郵件"
+          }
+        }
+      }
+    },
+    "burner_forwarding" : {
+      "comment" : "The page Forwarding of the Burner tab, in the five-tab app: new email to the addresses that the person chose also goes to one address outside their network. Burner, a product name, is the app's private email and password manager. Its title, and the row that opens it.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Forwarding"
+          }
+        }
+      }
+    },
+    "burner_forwarding_address" : {
+      "comment" : "The page Forwarding of the Burner tab, in the five-tab app: new email to the addresses that the person chose also goes to one address outside their network. Burner, a product name, is the app's private email and password manager. The label of the field for the address outside the network.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Forward to"
+          }
+        }
+      }
+    },
+    "burner_forwarding_ask" : {
+      "comment" : "The page Forwarding of the Burner tab, in the five-tab app: new email to the addresses that the person chose also goes to one address outside their network. Burner, a product name, is the app's private email and password manager. The title of the question before the code is sent, and before another choice of addresses is saved. {address} is the address outside the network.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Forward mail to %@?"
+          }
+        }
+      }
+    },
+    "burner_forwarding_ask_line" : {
+      "comment" : "The page Forwarding of the Burner tab, in the five-tab app: new email to the addresses that the person chose also goes to one address outside their network. Burner, a product name, is the app's private email and password manager. Under that question.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Whoever reads that mailbox can read these copies. They leave your network and its protection."
+          }
+        }
+      }
+    },
+    "burner_forwarding_code_sent" : {
+      "comment" : "The page Forwarding of the Burner tab, in the five-tab app: new email to the addresses that the person chose also goes to one address outside their network. Burner, a product name, is the app's private email and password manager. Over the field for the code. {address} is where the code went.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A code was sent to %@. Enter it on this device."
+          }
+        }
+      }
+    },
+    "burner_forwarding_drop_code" : {
+      "comment" : "The page Forwarding of the Burner tab, in the five-tab app: new email to the addresses that the person chose also goes to one address outside their network. Burner, a product name, is the app's private email and password manager. The button that gives up a code that was sent. Forwarding stays as it was before.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Don’t use this code"
+          }
+        }
+      }
+    },
+    "burner_forwarding_error_address" : {
+      "comment" : "The page Forwarding of the Burner tab, in the five-tab app: new email to the addresses that the person chose also goes to one address outside their network. Burner, a product name, is the app's private email and password manager. Why no code was sent.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Enter one address outside your network."
+          }
+        }
+      }
+    },
+    "burner_forwarding_error_code" : {
+      "comment" : "The page Forwarding of the Burner tab, in the five-tab app: new email to the addresses that the person chose also goes to one address outside their network. Burner, a product name, is the app's private email and password manager. The person entered another code than the one that was sent.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "That isn’t the code."
+          }
+        }
+      }
+    },
+    "burner_forwarding_error_no_code" : {
+      "comment" : "The page Forwarding of the Burner tab, in the five-tab app: new email to the addresses that the person chose also goes to one address outside their network. Burner, a product name, is the app's private email and password manager. The code is too old, or a wrong one was entered too often.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "That code doesn’t work anymore. Send a new one."
+          }
+        }
+      }
+    },
+    "burner_forwarding_error_not_sent" : {
+      "comment" : "The page Forwarding of the Burner tab, in the five-tab app: new email to the addresses that the person chose also goes to one address outside their network. Burner, a product name, is the app's private email and password manager. The code did not leave.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The code wasn’t sent. Your network can’t send mail to other networks right now."
+          }
+        }
+      }
+    },
+    "burner_forwarding_error_source" : {
+      "comment" : "The page Forwarding of the Burner tab, in the five-tab app: new email to the addresses that the person chose also goes to one address outside their network. Burner, a product name, is the app's private email and password manager. An address or a category that the person chose doesn't exist any more.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "An address you chose isn’t yours anymore. Look at the list again."
+          }
+        }
+      }
+    },
+    "burner_forwarding_left" : {
+      "comment" : "The page Forwarding of the Burner tab, in the five-tab app: new email to the addresses that the person chose also goes to one address outside their network. Burner, a product name, is the app's private email and password manager. Shown when the day's limit is reached: how many messages were not forwarded today. They are in the person's inbox as always.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Not forwarded today, because the limit is reached: %lld"
+          }
+        }
+      }
+    },
+    "burner_forwarding_line" : {
+      "comment" : "The page Forwarding of the Burner tab, in the five-tab app: new email to the addresses that the person chose also goes to one address outside their network. Burner, a product name, is the app's private email and password manager. Under the title: what it does.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Copies of new mail go to one address outside your network. The originals stay here."
+          }
+        }
+      }
+    },
+    "burner_forwarding_paused_refused" : {
+      "comment" : "The page Forwarding of the Burner tab, in the five-tab app: new email to the addresses that the person chose also goes to one address outside their network. Burner, a product name, is the app's private email and password manager. Why it is paused. {address} is the confirmed address.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Paused, because the mail server of %@ refused the last messages. To start again, send a new code."
+          }
+        }
+      }
+    },
+    "burner_forwarding_paused_stopped" : {
+      "comment" : "The page Forwarding of the Burner tab, in the five-tab app: new email to the addresses that the person chose also goes to one address outside their network. Burner, a product name, is the app's private email and password manager. Why it is paused: the person at that address answered a forwarded email with stop. {address} is the confirmed address.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Paused, because %@ asked to stop. To start again, send a new code."
+          }
+        }
+      }
+    },
+    "burner_forwarding_send_code" : {
+      "comment" : "The page Forwarding of the Burner tab, in the five-tab app: new email to the addresses that the person chose also goes to one address outside their network. Burner, a product name, is the app's private email and password manager. The button that sends a code to the address in the field. The address proves with the code that it wants the mail.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Send code"
+          }
+        }
+      }
+    },
+    "burner_forwarding_sources" : {
+      "comment" : "The page Forwarding of the Burner tab, in the five-tab app: new email to the addresses that the person chose also goes to one address outside their network. Burner, a product name, is the app's private email and password manager. The heading over the list of the person's own addresses and categories, each with a switch. A category is one email address with the logins of the sites that use it.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mail that came to"
+          }
+        }
+      }
+    },
+    "burner_forwarding_spam" : {
+      "comment" : "The page Forwarding of the Burner tab, in the five-tab app: new email to the addresses that the person chose also goes to one address outside their network. Burner, a product name, is the app's private email and password manager. A small line under what it does.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mail marked as spam isn’t forwarded."
+          }
+        }
+      }
+    },
+    "burner_forwarding_to" : {
+      "comment" : "The page Forwarding of the Burner tab, in the five-tab app: new email to the addresses that the person chose also goes to one address outside their network. Burner, a product name, is the app's private email and password manager. The state in words. {address} is the confirmed address.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "New mail goes to %@."
+          }
+        }
+      }
+    },
+    "burner_forwarding_today" : {
+      "comment" : "The page Forwarding of the Burner tab, in the five-tab app: new email to the addresses that the person chose also goes to one address outside their network. Burner, a product name, is the app's private email and password manager. How many messages were forwarded today, of the most that the plan allows in a day.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Today: %1$lld of %2$lld"
+          }
+        }
+      }
+    },
+    "burner_forwarding_tries" : {
+      "comment" : "The page Forwarding of the Burner tab, in the five-tab app: new email to the addresses that the person chose also goes to one address outside their network. Burner, a product name, is the app's private email and password manager. Under the field for the code, after a wrong one: how many more can be entered.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tries left: %lld"
+          }
+        }
+      }
+    },
+    "burner_forwarding_turn_off" : {
+      "comment" : "The page Forwarding of the Burner tab, in the five-tab app: new email to the addresses that the person chose also goes to one address outside their network. Burner, a product name, is the app's private email and password manager. The button that ends it at once.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Turn off forwarding"
           }
         }
       }
@@ -331687,6 +332039,39 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "回覆"
+          }
+        }
+      }
+    },
+    "burner_reply_as_category" : {
+      "comment" : "Writing an email in the Burner tab, in the five-tab app. Burner, a product name, is the app's private email and password manager. A category is one email address with the logins of the sites that use it. Under the address that the message comes from, when the person answers from a category's address: the sender sees that address and not the person's own. {address} is the category's address.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sent from %@. Your own address isn’t shown."
+          }
+        }
+      }
+    },
+    "burner_reply_category_ended" : {
+      "comment" : "Writing an email in the Burner tab, in the five-tab app. Burner, a product name, is the app's private email and password manager. A category is one email address with the logins of the sites that use it. In place of the reply form, for a message that came to a category's address that takes no email any more.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This category’s address has ended, so you can’t reply from it."
+          }
+        }
+      }
+    },
+    "burner_reply_category_paused" : {
+      "comment" : "Writing an email in the Burner tab, in the five-tab app. Burner, a product name, is the app's private email and password manager. A category is one email address with the logins of the sites that use it. In place of the reply form, for a message that came to a category whose email is paused.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This category is paused. Resume it to reply."
           }
         }
       }

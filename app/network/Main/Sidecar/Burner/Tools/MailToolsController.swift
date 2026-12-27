@@ -45,6 +45,10 @@ struct MailToolsScreen: SidecarScreenValue {
     /// many of its rules are on
     var canRule = false
     var rulesOnCount = 0
+    /// mail can go on to an address outside the network, and how that stands,
+    /// an SdkSidecarMailForwarding* value, "" while it isn't known
+    var canForward = false
+    var forwardingId = ""
     var calendarShown = KitShown.loading
     var calendars: [LinkedCalendar] = []
     /// an SdkSidecarAutoApproval* value, "" while it isn't known
@@ -90,6 +94,8 @@ final class MailToolsController: SidecarScreenController {
         next.cleanupCount = snapshot.cleanupCount
         next.canRule = snapshot.canRule
         next.rulesOnCount = Int(snapshot.rulesOnCount)
+        next.canForward = snapshot.canForward
+        next.forwardingId = snapshot.forwardingId
         next.calendarShown = KitShown(snapshot.calendarRead)
         next.calendars = burnerValues(snapshot.calendars?.len()) { index in
             snapshot.calendars?.get(index).map {
@@ -127,6 +133,8 @@ final class MailToolsController: SidecarScreenController {
     func countCleanup() { tools.countCleanup() }
     /// Counts the rules again: one was turned on or off on their page.
     func countRules() { tools.countRules() }
+    /// How forwarding stands, back from its page.
+    func readForwarding() { tools.readForwarding() }
 }
 
 /// On an sdk thread.

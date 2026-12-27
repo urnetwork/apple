@@ -41,6 +41,8 @@ enum BurnerRoute: SidecarRoute {
     case rules
     /// what looks for spam in new mail, and who is told of it, from B18
     case spam
+    /// the address outside the network that mail goes on to, from B18
+    case forwarding
     /// one decision of B25 by its key, changed to `choice`
     case changeSender(key: String, choice: String)
     /// B21, every domain of the network's mail

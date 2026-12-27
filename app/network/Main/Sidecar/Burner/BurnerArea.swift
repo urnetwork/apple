@@ -126,6 +126,8 @@ struct BurnerArea: View {
             RulesView(open: open, onModels: openModels)
         case .spam:
             MailSpamView(onModels: openModels)
+        case .forwarding:
+            ForwardingView()
         case .records:
             RecordsView(open: open)
         case .recordsDomain(let domain):

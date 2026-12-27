@@ -74,10 +74,6 @@ private struct ComposePage: View {
                 }
                 ComposeFields(screen: screen, texts: texts, picks: picks, controller: controller) { isChoosingFrom = true }
                     .padding(.top, KitSpace.s)
-                if screen.leavesFiles {
-                    KitNote(text: sidecarText("burner_files_stay"))
-                        .padding(.top, KitSpace.l)
-                }
                 KitNote(text: ComposeWords.keeps(screen))
                     .padding(.top, KitSpace.s)
             }
@@ -182,9 +178,11 @@ private struct ComposePage: View {
             return sidecarText("burner_gone")
         case SdkSidecarMailComposeStateNoAddress:
             return sidecarText("burner_no_from")
-        case SdkSidecarMailComposeStateFromCategory:
+        case SdkSidecarMailComposeStateCategoryPaused:
             // from any other address an answer would say who the person is
-            return sidecarText("burner_reply_from_category")
+            return sidecarText("burner_reply_category_paused")
+        case SdkSidecarMailComposeStateCategoryEnded:
+            return sidecarText("burner_reply_category_ended")
         default:
             return nil
         }
@@ -348,6 +346,15 @@ private struct ComposeFoot: View {
             }
             if let words = ComposeWords.attach(screen, hasPickFailed: picks.hasFailed) {
                 line(words, .danger)
+            }
+            if screen.canCopyFilesAgain {
+                HStack(spacing: KitSpace.s) {
+                    line(sidecarText("burner_files_not_copied"), .caution)
+                    KitButton(
+                        action: KitAction(label: String(localized: "Try again")) { controller?.copyFilesAgain() },
+                        weight: .text
+                    )
+                }
             }
             if screen.files.contains(where: \.isMissing) {
                 line(sidecarText("burner_attach_missing_help"), .caution)

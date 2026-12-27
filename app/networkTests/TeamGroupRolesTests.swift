@@ -11,7 +11,7 @@ import URnetworkSdk
 /// Groups at the identity provider and the roles that follow them.
 struct TeamGroupRolesTests {
     private static let person = TeamGroupRolesScreen.Person(
-        id: "p", email: "ada@example.com", group: "Engineering", role: nil, isChosen: true, reasonId: ""
+        id: "p", email: "ada@example.com", group: "Engineering", role: nil, isChosen: true, reasonId: "", canTake: true
     )
 
     private func change(

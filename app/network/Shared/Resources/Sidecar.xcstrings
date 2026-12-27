@@ -5192,39 +5192,6 @@
         }
       }
     },
-    "agent_access_bound_program" : {
-      "comment" : "The page where a person answers a teammate's request to use one of their sessions, and the session's own page. What limits a teammate's tasks: money, as the session's own program counts it, and a number of tasks. {harness} is the program that runs the session, for example Claude Code. {count} is how many tasks, never 1. {minutes} is how many minutes, never 1.",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Limited in dollars, as %1$@ counts them, and to %2$lld tasks of up to %3$lld minutes. What it costs you there can differ."
-          }
-        }
-      }
-    },
-    "agent_access_bound_spend" : {
-      "comment" : "The page where a person answers a teammate's request to use one of their sessions, and the session's own page. What limits a teammate's tasks: money, counted by us.",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Limited in dollars, counted on this device: once the limit you approve is reached, nothing more is done."
-          }
-        }
-      }
-    },
-    "agent_access_bound_time" : {
-      "comment" : "The page where a person answers a teammate's request to use one of their sessions, and the session's own page. What limits a teammate's tasks: a number of tasks and minutes, and not money. {count} is how many tasks, never 1. {minutes} is how many minutes, never 1.",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Limited to %1$lld tasks of up to %2$lld minutes. What they cost is not measured."
-          }
-        }
-      }
-    },
     "agent_access_cant" : {
       "comment" : "The sheet where a member of a team asks to use a teammate's session: work with an AI that runs on the teammate's device. What it can't do for them. Shown before they ask. \"Session\" is work with an AI in the Bot area, never a sign-in on a device. {person} is a teammate's name or address.",
       "localizations" : {
@@ -5579,6 +5546,61 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "為對方工作時，它不能執行命令列指令、開啟網頁、讀取你的郵件或日曆、使用你的其他工作階段，也不能更改團隊中其他人可以讀取的內容。它可以讀取和更改它所處理的檔案，包括你或你的工作階段日後會執行的檔案。你會先閱讀回覆，再決定是否給對方。"
+          }
+        }
+      }
+    },
+    "agent_access_copy_asked" : {
+      "comment" : "The page where a person approves or denies a teammate's request to use one of their sessions, for a session whose program isn't ours. \"Session\" is work with an AI in the Bot area, never a sign-in on a device. {harness} is the program that the person works with, for example Claude Code.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Their tasks are worked on by URnetwork's harness, on a copy of your session in %@. Your session and your files stay as they are."
+          }
+        }
+      }
+    },
+    "agent_access_copy_files" : {
+      "comment" : "A session's own page, the part about the team, for a session whose program isn't ours. How many files were copied for the team, also 0 or 1.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Copied files: %lld"
+          }
+        }
+      }
+    },
+    "agent_access_copy_left_out" : {
+      "comment" : "A session's own page, the part about the team, for a session whose program isn't ours. How many files weren't copied for the team, 1 or more. Only shown when there are any.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Files left out because of their size: %lld"
+          }
+        }
+      }
+    },
+    "agent_access_copy_theirs" : {
+      "comment" : "Where a member of a team asks for a teammate's session or uses it, for a session whose program isn't ours. \"Session\" is work with an AI in the Bot area, never a sign-in on a device. {harness} is the program that the person works with, for example Claude Code. {person} is the teammate's address, or their device's name.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "What you ask for is worked on by URnetwork's harness, on a copy of this session. It doesn't know what %1$@ did in %2$@ after the copy was made."
+          }
+        }
+      }
+    },
+    "agent_access_copy_yours" : {
+      "comment" : "A session's own page, the part about the team, for a session whose program isn't ours. What the team gets when the session is shown. Under the switch, always visible. \"Session\" is work with an AI in the Bot area, never a sign-in on a device. {harness} is the program that the person works with, for example Claude Code.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "What teammates ask for is worked on by URnetwork's harness, on a copy that is made when you show this session: the conversation so far, and the files that git tracks in its folder. %@ isn't used for it, and your session and your files stay as they are."
           }
         }
       }
@@ -9342,50 +9364,6 @@
         }
       }
     },
-    "agent_access_held_program" : {
-      "comment" : "The page where a member of a team uses a teammate's session, which runs on the teammate's device. Why it did nothing. {harness} is the program that runs the session, for example Claude Code.",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@ couldn't be started there in a way that keeps the limits, so nothing was done."
-          }
-        }
-      }
-    },
-    "agent_access_held_tasks" : {
-      "comment" : "The page where a member of a team uses a teammate's session, which runs on the teammate's device. Why it did no more.",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "All tasks of your access are used. Ask again if you need more."
-          }
-        }
-      }
-    },
-    "agent_access_held_terms" : {
-      "comment" : "The page where a member of a team uses a teammate's session, which runs on the teammate's device. Why it did nothing. \"Session\" is work with an AI in the Bot area, never a sign-in on a device.",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "The person it belongs to has to look at how this session is shared first."
-          }
-        }
-      }
-    },
-    "agent_access_held_time" : {
-      "comment" : "The page where a member of a team uses a teammate's session, which runs on the teammate's device. Why it did no more.",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "The task took longer than it may, so it was ended."
-          }
-        }
-      }
-    },
     "agent_access_held_tool" : {
       "comment" : "The page where a member of a team uses a teammate's session, which runs on the teammate's device. Why it did no more.",
       "localizations" : {
@@ -12250,28 +12228,6 @@
         }
       }
     },
-    "agent_access_tasks_used" : {
-      "comment" : "A session's own page, the part about the team: whether the team sees it, who may use it, and answers for them. In a teammate's row, where tasks are limited by their number: how many were used. {count} is how many tasks, never 1. {used} is how many of them were used, also 0 or 1.",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%1$lld of %2$lld tasks used"
-          }
-        }
-      }
-    },
-    "agent_access_tasks_yours" : {
-      "comment" : "The page where a member of a team uses a teammate's session, which runs on the teammate's device. What limits the member's tasks there. {count} is how many tasks, never 1. {minutes} is how many minutes, never 1.",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Up to %1$lld tasks of up to %2$lld minutes"
-          }
-        }
-      }
-    },
     "agent_access_teammate" : {
       "comment" : "The page where a member of a team sees the sessions that teammates share: work with an AI that runs on a teammate's device. Stands in a sentence where the teammate's name isn't known, for example \"Waiting for your teammate to send the answer\".",
       "localizations" : {
@@ -13163,105 +13119,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%1$@ 要求使用你的工作階段 %2$@"
-          }
-        }
-      }
-    },
-    "agent_access_way" : {
-      "comment" : "A session's own page, the part about the team: whether the team sees it, who may use it, and answers for them. The heading over the choice of how a teammate's tasks are worked on. \"Session\" is work with an AI in the Bot area, never a sign-in on a device.",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "How a teammate's tasks are worked on"
-          }
-        }
-      }
-    },
-    "agent_access_way_again" : {
-      "comment" : "A session's own page, the part about the team: whether the team sees it, who may use it, and answers for them. The button by which the person agrees to how the session is shared now. \"Session\" is work with an AI in the Bot area, never a sign-in on a device.",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Show it like this"
-          }
-        }
-      }
-    },
-    "agent_access_way_asked" : {
-      "comment" : "The sheet where a member of a team asks to use a teammate's session, for one whose program isn't ours. \"Session\" is work with an AI in the Bot area, never a sign-in on a device. {person} is the teammate's address or their device's name.",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@ chose how tasks are worked on in this session, and sees what limits yours before approving."
-          }
-        }
-      }
-    },
-    "agent_access_way_changed" : {
-      "comment" : "A session's own page, the part about the team: whether the team sees it, who may use it, and answers for them. What the person agreed to when they shared the session can't be kept any more. \"Session\" is work with an AI in the Bot area, never a sign-in on a device.",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "How this session is shared can't be kept as you agreed. Nothing more is done for teammates until you look at it and show the session again."
-          }
-        }
-      }
-    },
-    "agent_access_way_copy" : {
-      "comment" : "A session's own page, the part about the team: whether the team sees it, who may use it, and answers for them. One of two choices: our own program works on the tasks. \"Session\" is work with an AI in the Bot area, never a sign-in on a device.",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "By URnetwork's harness"
-          }
-        }
-      }
-    },
-    "agent_access_way_copy_note" : {
-      "comment" : "A session's own page, the part about the team: whether the team sees it, who may use it, and answers for them. Under the choice that our own program works on the tasks. \"Session\" is work with an AI in the Bot area, never a sign-in on a device. {harness} is the program that runs the session, for example Claude Code.",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "It works on a copy: this session as it is when you show it, and the files that git tracks in its folder. %@ isn't used, and your session and your files stay as they are."
-          }
-        }
-      }
-    },
-    "agent_access_way_program" : {
-      "comment" : "A session's own page, the part about the team: whether the team sees it, who may use it, and answers for them. One of two choices: the session's own program works on the tasks. \"Session\" is work with an AI in the Bot area, never a sign-in on a device. {harness} is the program that runs the session, for example Claude Code.",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "By %@"
-          }
-        }
-      }
-    },
-    "agent_access_way_program_note" : {
-      "comment" : "A session's own page, the part about the team: whether the team sees it, who may use it, and answers for them. Under the choice that the session's own program works on the tasks. \"Session\" is work with an AI in the Bot area, never a sign-in on a device. {harness} is the program that runs the session, for example Claude Code.",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "It works on a copy: this session, and the files that git tracks in its folder. %@ gets none of its own tools for it, only ours to read and change that copy. Your session and your files stay as they are."
-          }
-        }
-      }
-    },
-    "agent_access_way_program_terms" : {
-      "comment" : "A session's own page, the part about the team: whether the team sees it, who may use it, and answers for them. What the person agrees to by letting the session's own program work for others. Never left out. \"Session\" is work with an AI in the Bot area, never a sign-in on a device. {harness} is the program that runs the session, for example Claude Code.",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "You agree that %@ works for teammates with your sign-in there. The terms of a personal plan may not allow work for other people: check them first."
           }
         }
       }
@@ -85751,6 +85608,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "批准後會按此處的計劃合併並推送這些工作。"
+          }
+        }
+      }
+    },
+    "approval_note_does_git_away" : {
+      "comment" : "Pending approvals, one request (T6 in DESIGN-UI.md): a sentence under the request’s name: a cloud computer of the person’s needs a git repository, whose SSH key only their own devices have, and none of them answered it. Whoever approves on a device lets that one answer.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A cloud computer needs this repository now. Your SSH key stays on your devices, and none of them answered. Keep the app open after you approve."
           }
         }
       }
@@ -482857,6 +482725,28 @@
         }
       }
     },
+    "git_repository_cloud" : {
+      "comment" : "Settings > Agents > Git and sign-ins (T78 to T84 in DESIGN-UI.md): git repositories on hosts outside URnetwork, opened with an SSH key. A switch on the page of one repository. Cloud computers are the person’s rented or own computers in the cloud on which agents work.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Agents on your cloud computers too"
+          }
+        }
+      }
+    },
+    "git_repository_cloud_note" : {
+      "comment" : "Settings > Agents > Git and sign-ins (T78 to T84 in DESIGN-UI.md): git repositories on hosts outside URnetwork, opened with an SSH key. Under the switch git_repository_cloud. Each time an agent there opens the repository, one of the person’s phones or computers makes the signature.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your SSH key never leaves your devices: one of them signs, so one has to be online. What agents read in the cloud can reach the internet. Each push still asks you."
+          }
+        }
+      }
+    },
     "git_repository_remove_ask" : {
       "comment" : "Settings > Agents > Git and sign-ins (T78 to T84 in DESIGN-UI.md): git repositories on hosts outside URnetwork, opened with an SSH key. A question's title: takes it off the person's list, deletes nothing at the host.",
       "localizations" : {
@@ -553206,6 +553096,2679 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "按月"
+          }
+        }
+      }
+    },
+    "name_address_end" : {
+      "comment" : "Account, Profile, Name (DESIGN-UI.md, N1 to N4; DESIGN-NAMES.md). A network's name is what others see and can change; the address below it never does. The button.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stop using this address"
+          }
+        }
+      }
+    },
+    "name_address_end_line" : {
+      "comment" : "Account, Profile, Name (DESIGN-UI.md, N1 to N4; DESIGN-NAMES.md). A network's name is what others see and can change; the address below it never does. Under the question.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "It works for 90 more days. After that you can’t have it back."
+          }
+        }
+      }
+    },
+    "name_address_end_title" : {
+      "comment" : "Account, Profile, Name (DESIGN-UI.md, N1 to N4; DESIGN-NAMES.md). A network's name is what others see and can change; the address below it never does. The question before it. {host} is an address.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stop using %@?"
+          }
+        }
+      }
+    },
+    "name_address_never" : {
+      "comment" : "Account, Profile, Name (DESIGN-UI.md, N1 to N4; DESIGN-NAMES.md). A network's name is what others see and can change; the address below it never does. The public address can't be published.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This name can’t have a public address."
+          }
+        }
+      }
+    },
+    "name_address_no_mail" : {
+      "comment" : "Account, Profile, Name (DESIGN-UI.md, N1 to N4; DESIGN-NAMES.md). A network's name is what others see and can change; the address below it never does. Under the public address of a claimed name.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "For pages only. Mail to it never arrives, because another network received mail there before."
+          }
+        }
+      }
+    },
+    "name_address_off" : {
+      "comment" : "Account, Profile, Name (DESIGN-UI.md, N1 to N4; DESIGN-NAMES.md). A network's name is what others see and can change; the address below it never does. The public address isn't published.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Off"
+          }
+        }
+      }
+    },
+    "name_address_on" : {
+      "comment" : "Account, Profile, Name (DESIGN-UI.md, N1 to N4; DESIGN-NAMES.md). A network's name is what others see and can change; the address below it never does. The public address works.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "On"
+          }
+        }
+      }
+    },
+    "name_address_opening" : {
+      "comment" : "Account, Profile, Name (DESIGN-UI.md, N1 to N4; DESIGN-NAMES.md). A network's name is what others see and can change; the address below it never does. The public address was turned on and works in a moment.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Getting its certificate"
+          }
+        }
+      }
+    },
+    "name_address_publish" : {
+      "comment" : "Account, Profile, Name (DESIGN-UI.md, N1 to N4; DESIGN-NAMES.md). A network's name is what others see and can change; the address below it never does. The button.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Publish address"
+          }
+        }
+      }
+    },
+    "name_address_publish_line" : {
+      "comment" : "Account, Profile, Name (DESIGN-UI.md, N1 to N4; DESIGN-NAMES.md). A network's name is what others see and can change; the address below it never does. Under the question.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A certificate makes this name public for good, even if you stop using it."
+          }
+        }
+      }
+    },
+    "name_address_publish_title" : {
+      "comment" : "Account, Profile, Name (DESIGN-UI.md, N1 to N4; DESIGN-NAMES.md). A network's name is what others see and can change; the address below it never does. The question before it. {host} is an address.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Publish %@?"
+          }
+        }
+      }
+    },
+    "name_address_retiring" : {
+      "comment" : "Account, Profile, Name (DESIGN-UI.md, N1 to N4; DESIGN-NAMES.md). A network's name is what others see and can change; the address below it never does. An address under a name the network had.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Works until %@"
+          }
+        }
+      }
+    },
+    "name_address_title" : {
+      "comment" : "Account, Profile, Name (DESIGN-UI.md, N1 to N4; DESIGN-NAMES.md). A network's name is what others see and can change; the address below it never does. Over the address <name>.ur.network, which is off at first.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Public address"
+          }
+        }
+      }
+    },
+    "name_address_waiting" : {
+      "comment" : "Account, Profile, Name (DESIGN-UI.md, N1 to N4; DESIGN-NAMES.md). A network's name is what others see and can change; the address below it never does. The name's last holder still has the address until then.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Free on %@"
+          }
+        }
+      }
+    },
+    "name_addresses" : {
+      "comment" : "Account, Profile, Name (DESIGN-UI.md, N1 to N4; DESIGN-NAMES.md). A network's name is what others see and can change; the address below it never does. The notice to the network that has the name: someone else claims it. Calm and plain; never lost or kicked off. The row and the title of the list of logins that use an address under the old name.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Addresses to change"
+          }
+        }
+      }
+    },
+    "name_addresses_count" : {
+      "comment" : "Account, Profile, Name (DESIGN-UI.md, N1 to N4; DESIGN-NAMES.md). A network's name is what others see and can change; the address below it never does. The notice to the network that has the name: someone else claims it. Calm and plain; never lost or kicked off. Over that list when it is long. {count} is over 100.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ logins"
+          }
+        }
+      }
+    },
+    "name_addresses_line" : {
+      "comment" : "Account, Profile, Name (DESIGN-UI.md, N1 to N4; DESIGN-NAMES.md). A network's name is what others see and can change; the address below it never does. The notice to the network that has the name: someone else claims it. Calm and plain; never lost or kicked off. Over that list.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "These logins use an address under your old name. Change each one at its site before mail there stops."
+          }
+        }
+      }
+    },
+    "name_addresses_none" : {
+      "comment" : "Account, Profile, Name (DESIGN-UI.md, N1 to N4; DESIGN-NAMES.md). A network's name is what others see and can change; the address below it never does. The notice to the network that has the name: someone else claims it. Calm and plain; never lost or kicked off. That list, empty.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No saved login uses an address under this name."
+          }
+        }
+      }
+    },
+    "name_addresses_search" : {
+      "comment" : "Account, Profile, Name (DESIGN-UI.md, N1 to N4; DESIGN-NAMES.md). A network's name is what others see and can change; the address below it never does. The notice to the network that has the name: someone else claims it. Calm and plain; never lost or kicked off. The search field of that list.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Search by address or site"
+          }
+        }
+      }
+    },
+    "name_case_answer" : {
+      "comment" : "A case about a network name (DESIGN-UI.md, N5): someone claims the name that another network has, and a person at URnetwork decides. The text field.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your answer"
+          }
+        }
+      }
+    },
+    "name_case_answer_line" : {
+      "comment" : "A case about a network name (DESIGN-UI.md, N5): someone claims the name that another network has, and a person at URnetwork decides.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Say how you use the name, and link to pages that show it. Leave out documents and personal details."
+          }
+        }
+      }
+    },
+    "name_case_appeal" : {
+      "comment" : "A case about a network name (DESIGN-UI.md, N5): someone claims the name that another network has, and a person at URnetwork decides. A heading and the text field.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Appeal"
+          }
+        }
+      }
+    },
+    "name_case_appeal_line" : {
+      "comment" : "A case about a network name (DESIGN-UI.md, N5): someone claims the name that another network has, and a person at URnetwork decides.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Either side can appeal until %@. A different person reads it. The name doesn’t move meanwhile."
+          }
+        }
+      }
+    },
+    "name_case_by_other_side" : {
+      "comment" : "A case about a network name (DESIGN-UI.md, N5): someone claims the name that another network has, and a person at URnetwork decides. Who wrote an entry.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The other side"
+          }
+        }
+      }
+    },
+    "name_case_by_team" : {
+      "comment" : "A case about a network name (DESIGN-UI.md, N5): someone claims the name that another network has, and a person at URnetwork decides. Who wrote an entry: URnetwork's people and the agent that helps them.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Names team"
+          }
+        }
+      }
+    },
+    "name_case_by_you" : {
+      "comment" : "A case about a network name (DESIGN-UI.md, N5): someone claims the name that another network has, and a person at URnetwork decides. Who wrote an entry.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "You"
+          }
+        }
+      }
+    },
+    "name_case_decision" : {
+      "comment" : "A case about a network name (DESIGN-UI.md, N5): someone claims the name that another network has, and a person at URnetwork decides. A heading.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Decision"
+          }
+        }
+      }
+    },
+    "name_case_decision_dismissed" : {
+      "comment" : "A case about a network name (DESIGN-UI.md, N5): someone claims the name that another network has, and a person at URnetwork decides. What was decided. The reasons follow.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nothing changes."
+          }
+        }
+      }
+    },
+    "name_case_decision_refused" : {
+      "comment" : "A case about a network name (DESIGN-UI.md, N5): someone claims the name that another network has, and a person at URnetwork decides. What was decided. The reasons follow.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The name stays where it is."
+          }
+        }
+      }
+    },
+    "name_case_decision_rename" : {
+      "comment" : "A case about a network name (DESIGN-UI.md, N5): someone claims the name that another network has, and a person at URnetwork decides. What was decided. The reasons follow.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The network needs another name."
+          }
+        }
+      }
+    },
+    "name_case_decision_reversed" : {
+      "comment" : "A case about a network name (DESIGN-UI.md, N5): someone claims the name that another network has, and a person at URnetwork decides. What was decided. The reasons follow.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The first decision was wrong, and the name goes back."
+          }
+        }
+      }
+    },
+    "name_case_decision_upheld" : {
+      "comment" : "A case about a network name (DESIGN-UI.md, N5): someone claims the name that another network has, and a person at URnetwork decides. What was decided. The reasons follow.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The name goes to the claimant."
+          }
+        }
+      }
+    },
+    "name_case_entry_answer" : {
+      "comment" : "A case about a network name (DESIGN-UI.md, N5): someone claims the name that another network has, and a person at URnetwork decides. What an entry is, where it has no text of its own or over it.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Answer"
+          }
+        }
+      }
+    },
+    "name_case_entry_ask" : {
+      "comment" : "A case about a network name (DESIGN-UI.md, N5): someone claims the name that another network has, and a person at URnetwork decides. What an entry is, where it has no text of its own or over it.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "We need something more"
+          }
+        }
+      }
+    },
+    "name_case_entry_extended" : {
+      "comment" : "A case about a network name (DESIGN-UI.md, N5): someone claims the name that another network has, and a person at URnetwork decides. What an entry is, where it has no text of its own or over it.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "7 more days to answer"
+          }
+        }
+      }
+    },
+    "name_case_entry_frozen" : {
+      "comment" : "A case about a network name (DESIGN-UI.md, N5): someone claims the name that another network has, and a person at URnetwork decides. What an entry is, where it has no text of its own or over it.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The name can’t be claimed while the case is open"
+          }
+        }
+      }
+    },
+    "name_case_entry_hidden" : {
+      "comment" : "A case about a network name (DESIGN-UI.md, N5): someone claims the name that another network has, and a person at URnetwork decides. What an entry is, where it has no text of its own or over it.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The name is hidden from public lists while a person reviews it"
+          }
+        }
+      }
+    },
+    "name_case_entry_moved" : {
+      "comment" : "A case about a network name (DESIGN-UI.md, N5): someone claims the name that another network has, and a person at URnetwork decides. What an entry is, where it has no text of its own or over it.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The name moved"
+          }
+        }
+      }
+    },
+    "name_case_entry_notice" : {
+      "comment" : "A case about a network name (DESIGN-UI.md, N5): someone claims the name that another network has, and a person at URnetwork decides. What an entry is, where it has no text of its own or over it.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The holder was told"
+          }
+        }
+      }
+    },
+    "name_case_entry_objection" : {
+      "comment" : "A case about a network name (DESIGN-UI.md, N5): someone claims the name that another network has, and a person at URnetwork decides. What an entry is, where it has no text of its own or over it.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Objection"
+          }
+        }
+      }
+    },
+    "name_case_entry_opened" : {
+      "comment" : "A case about a network name (DESIGN-UI.md, N5): someone claims the name that another network has, and a person at URnetwork decides. What an entry is, where it has no text of its own or over it.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Case opened"
+          }
+        }
+      }
+    },
+    "name_case_entry_shown" : {
+      "comment" : "A case about a network name (DESIGN-UI.md, N5): someone claims the name that another network has, and a person at URnetwork decides. What an entry is, where it has no text of its own or over it.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The name is shown again"
+          }
+        }
+      }
+    },
+    "name_case_entry_withdrawn" : {
+      "comment" : "A case about a network name (DESIGN-UI.md, N5): someone claims the name that another network has, and a person at URnetwork decides. What an entry is, where it has no text of its own or over it.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The claim was taken back"
+          }
+        }
+      }
+    },
+    "name_case_extend" : {
+      "comment" : "A case about a network name (DESIGN-UI.md, N5): someone claims the name that another network has, and a person at URnetwork decides. The button. It works once.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ask for 7 more days"
+          }
+        }
+      }
+    },
+    "name_case_ground_likeness" : {
+      "comment" : "A case about a network name (DESIGN-UI.md, N5): someone claims the name that another network has, and a person at URnetwork decides.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The claimant’s own name"
+          }
+        }
+      }
+    },
+    "name_case_ground_registered" : {
+      "comment" : "A case about a network name (DESIGN-UI.md, N5): someone claims the name that another network has, and a person at URnetwork decides.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Registered mark: %1$@, %2$@ %3$@"
+          }
+        }
+      }
+    },
+    "name_case_ground_unregistered" : {
+      "comment" : "A case about a network name (DESIGN-UI.md, N5): someone claims the name that another network has, and a person at URnetwork decides.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A mark in use: %@"
+          }
+        }
+      }
+    },
+    "name_case_kind_report" : {
+      "comment" : "A case about a network name (DESIGN-UI.md, N5): someone claims the name that another network has, and a person at URnetwork decides. What it is about, as a short line in the list.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reported"
+          }
+        }
+      }
+    },
+    "name_case_kind_rights" : {
+      "comment" : "A case about a network name (DESIGN-UI.md, N5): someone claims the name that another network has, and a person at URnetwork decides. What it is about, as a short line in the list.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Claimed by right"
+          }
+        }
+      }
+    },
+    "name_case_kind_x_claim" : {
+      "comment" : "A case about a network name (DESIGN-UI.md, N5): someone claims the name that another network has, and a person at URnetwork decides. What it is about, as a short line in the list.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Claimed with X"
+          }
+        }
+      }
+    },
+    "name_case_links" : {
+      "comment" : "A case about a network name (DESIGN-UI.md, N5): someone claims the name that another network has, and a person at URnetwork decides. A heading. The links open in the browser.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Public links"
+          }
+        }
+      }
+    },
+    "name_case_moves_on" : {
+      "comment" : "A case about a network name (DESIGN-UI.md, N5): someone claims the name that another network has, and a person at URnetwork decides.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The name moves on %@."
+          }
+        }
+      }
+    },
+    "name_case_none" : {
+      "comment" : "A case about a network name (DESIGN-UI.md, N5): someone claims the name that another network has, and a person at URnetwork decides.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This case isn’t there, or isn’t yours."
+          }
+        }
+      }
+    },
+    "name_case_search" : {
+      "comment" : "A case about a network name (DESIGN-UI.md, N5): someone claims the name that another network has, and a person at URnetwork decides. The search field of a long case.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Search this case"
+          }
+        }
+      }
+    },
+    "name_case_send_answer" : {
+      "comment" : "A case about a network name (DESIGN-UI.md, N5): someone claims the name that another network has, and a person at URnetwork decides. The button.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Send answer"
+          }
+        }
+      }
+    },
+    "name_case_send_appeal" : {
+      "comment" : "A case about a network name (DESIGN-UI.md, N5): someone claims the name that another network has, and a person at URnetwork decides. The button.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Send appeal"
+          }
+        }
+      }
+    },
+    "name_case_stage_answer" : {
+      "comment" : "A case about a network name (DESIGN-UI.md, N5): someone claims the name that another network has, and a person at URnetwork decides. A heading over a long case's messages.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The answer"
+          }
+        }
+      }
+    },
+    "name_case_stage_appeal" : {
+      "comment" : "A case about a network name (DESIGN-UI.md, N5): someone claims the name that another network has, and a person at URnetwork decides. A heading over a long case's messages.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The appeal"
+          }
+        }
+      }
+    },
+    "name_case_stage_claim" : {
+      "comment" : "A case about a network name (DESIGN-UI.md, N5): someone claims the name that another network has, and a person at URnetwork decides. A heading over a long case's messages.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The claim"
+          }
+        }
+      }
+    },
+    "name_case_stage_decision" : {
+      "comment" : "A case about a network name (DESIGN-UI.md, N5): someone claims the name that another network has, and a person at URnetwork decides. A heading over a long case's messages.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The decision"
+          }
+        }
+      }
+    },
+    "name_case_state_answering" : {
+      "comment" : "A case about a network name (DESIGN-UI.md, N5): someone claims the name that another network has, and a person at URnetwork decides. Where it is.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The holder can answer until %@."
+          }
+        }
+      }
+    },
+    "name_case_state_answering_you" : {
+      "comment" : "A case about a network name (DESIGN-UI.md, N5): someone claims the name that another network has, and a person at URnetwork decides. Where it is.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "You can answer until %@."
+          }
+        }
+      }
+    },
+    "name_case_state_appealed" : {
+      "comment" : "A case about a network name (DESIGN-UI.md, N5): someone claims the name that another network has, and a person at URnetwork decides. Where it is.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Another person is reading the appeal."
+          }
+        }
+      }
+    },
+    "name_case_state_checking" : {
+      "comment" : "A case about a network name (DESIGN-UI.md, N5): someone claims the name that another network has, and a person at URnetwork decides. Where it is.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "We’re checking the claim. Its holder isn’t told yet."
+          }
+        }
+      }
+    },
+    "name_case_state_closed" : {
+      "comment" : "A case about a network name (DESIGN-UI.md, N5): someone claims the name that another network has, and a person at URnetwork decides. Where it is.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Closed"
+          }
+        }
+      }
+    },
+    "name_case_state_decided" : {
+      "comment" : "A case about a network name (DESIGN-UI.md, N5): someone claims the name that another network has, and a person at URnetwork decides. Where it is.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Decided"
+          }
+        }
+      }
+    },
+    "name_case_state_deciding" : {
+      "comment" : "A case about a network name (DESIGN-UI.md, N5): someone claims the name that another network has, and a person at URnetwork decides. Where it is.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A person decides by %@."
+          }
+        }
+      }
+    },
+    "name_case_state_incomplete" : {
+      "comment" : "A case about a network name (DESIGN-UI.md, N5): someone claims the name that another network has, and a person at URnetwork decides. Where it is.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "We need something more by %@."
+          }
+        }
+      }
+    },
+    "name_case_title" : {
+      "comment" : "A case about a network name (DESIGN-UI.md, N5): someone claims the name that another network has, and a person at URnetwork decides. The title.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Case about %@"
+          }
+        }
+      }
+    },
+    "name_case_token_line" : {
+      "comment" : "A case about a network name (DESIGN-UI.md, N5): someone claims the name that another network has, and a person at URnetwork decides.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Put this text on the official page you linked, and leave it there until we’ve checked."
+          }
+        }
+      }
+    },
+    "name_case_token_title" : {
+      "comment" : "A case about a network name (DESIGN-UI.md, N5): someone claims the name that another network has, and a person at URnetwork decides. A heading, for a claimant who claims their own name.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Show that the page is yours"
+          }
+        }
+      }
+    },
+    "name_case_waits" : {
+      "comment" : "A case about a network name (DESIGN-UI.md, N5): someone claims the name that another network has, and a person at URnetwork decides. In the list, where the person should answer.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your answer by %@"
+          }
+        }
+      }
+    },
+    "name_case_withdraw" : {
+      "comment" : "A case about a network name (DESIGN-UI.md, N5): someone claims the name that another network has, and a person at URnetwork decides. The button.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Take back the claim"
+          }
+        }
+      }
+    },
+    "name_case_withdraw_line" : {
+      "comment" : "A case about a network name (DESIGN-UI.md, N5): someone claims the name that another network has, and a person at URnetwork decides. Under the question.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The case closes and the name stays where it is."
+          }
+        }
+      }
+    },
+    "name_case_withdraw_title" : {
+      "comment" : "A case about a network name (DESIGN-UI.md, N5): someone claims the name that another network has, and a person at URnetwork decides. The question.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Take back your claim on %@?"
+          }
+        }
+      }
+    },
+    "name_cases" : {
+      "comment" : "A case about a network name (DESIGN-UI.md, N5): someone claims the name that another network has, and a person at URnetwork decides. Over the list of cases on the page Network name.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cases"
+          }
+        }
+      }
+    },
+    "name_changed_hands" : {
+      "comment" : "Shown for 90 days where somebody buys for a network by its name, opens an invitation or a share, or signs in to a site with URnetwork: another network had this name before. Say no more than that.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This name changed hands on %@."
+          }
+        }
+      }
+    },
+    "name_claim_cancel" : {
+      "comment" : "Account, Profile, Name (DESIGN-UI.md, N1 to N4; DESIGN-NAMES.md). A network's name is what others see and can change; the address below it never does. The network's own claim. The button.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cancel claim"
+          }
+        }
+      }
+    },
+    "name_claim_cancel_line" : {
+      "comment" : "Account, Profile, Name (DESIGN-UI.md, N1 to N4; DESIGN-NAMES.md). A network's name is what others see and can change; the address below it never does. The network's own claim. Under the question.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "You can claim a name that someone has again in 30 days."
+          }
+        }
+      }
+    },
+    "name_claim_cancel_title" : {
+      "comment" : "Account, Profile, Name (DESIGN-UI.md, N1 to N4; DESIGN-NAMES.md). A network's name is what others see and can change; the address below it never does. The network's own claim. The question.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cancel your claim on %@?"
+          }
+        }
+      }
+    },
+    "name_claim_cancelled" : {
+      "comment" : "Account, Profile, Name (DESIGN-UI.md, N1 to N4; DESIGN-NAMES.md). A network's name is what others see and can change; the address below it never does. The network's own claim.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "You took back your claim on %@."
+          }
+        }
+      }
+    },
+    "name_claim_lapsed" : {
+      "comment" : "Account, Profile, Name (DESIGN-UI.md, N1 to N4; DESIGN-NAMES.md). A network's name is what others see and can change; the address below it never does. The network's own claim. A reason follows.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your claim on %@ ended."
+          }
+        }
+      }
+    },
+    "name_claim_moved" : {
+      "comment" : "Account, Profile, Name (DESIGN-UI.md, N1 to N4; DESIGN-NAMES.md). A network's name is what others see and can change; the address below it never does. The network's own claim.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ is your network’s name."
+          }
+        }
+      }
+    },
+    "name_claim_person" : {
+      "comment" : "Account, Profile, Name (DESIGN-UI.md, N1 to N4; DESIGN-NAMES.md). A network's name is what others see and can change; the address below it never does. The network's own claim.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A person decides about %@. Nothing moves until then."
+          }
+        }
+      }
+    },
+    "name_claim_refused" : {
+      "comment" : "Account, Profile, Name (DESIGN-UI.md, N1 to N4; DESIGN-NAMES.md). A network's name is what others see and can change; the address below it never does. The network's own claim. A reason follows.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ stays where it is."
+          }
+        }
+      }
+    },
+    "name_claim_rights" : {
+      "comment" : "Account, Profile, Name (DESIGN-UI.md, N1 to N4; DESIGN-NAMES.md). A network's name is what others see and can change; the address below it never does. The row that opens the claim by a trademark or one's own name.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Claim a name another way"
+          }
+        }
+      }
+    },
+    "name_claim_rights_line" : {
+      "comment" : "Account, Profile, Name (DESIGN-UI.md, N1 to N4; DESIGN-NAMES.md). A network's name is what others see and can change; the address below it never does. Under the row Claim a name another way.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "With a trademark, or because it is your own name. A person reviews it."
+          }
+        }
+      }
+    },
+    "name_claim_waiting" : {
+      "comment" : "Account, Profile, Name (DESIGN-UI.md, N1 to N4; DESIGN-NAMES.md). A network's name is what others see and can change; the address below it never does. The network's own claim.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ is yours on %2$@ unless its holder objects."
+          }
+        }
+      }
+    },
+    "name_claim_x" : {
+      "comment" : "Account, Profile, Name (DESIGN-UI.md, N1 to N4; DESIGN-NAMES.md). A network's name is what others see and can change; the address below it never does. The button that starts the claim.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Claim with X"
+          }
+        }
+      }
+    },
+    "name_claim_x_line" : {
+      "comment" : "Account, Profile, Name (DESIGN-UI.md, N1 to N4; DESIGN-NAMES.md). A network's name is what others see and can change; the address below it never does. Under the button Claim with X.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Use your X handle as your network name."
+          }
+        }
+      }
+    },
+    "name_claimed_with_x" : {
+      "comment" : "Account, Profile, Name (DESIGN-UI.md, N1 to N4; DESIGN-NAMES.md). A network's name is what others see and can change; the address below it never does. Beside the name: the person proved an X account with this name. Never say verified.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Claimed with X"
+          }
+        }
+      }
+    },
+    "name_claimed_with_x_handle" : {
+      "comment" : "Account, Profile, Name (DESIGN-UI.md, N1 to N4; DESIGN-NAMES.md). A network's name is what others see and can change; the address below it never does. What others see on invitations and when they sign in somewhere, if the person turned it on. {handle} is an X handle with its @.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Claimed with X: %@"
+          }
+        }
+      }
+    },
+    "name_decided" : {
+      "comment" : "Account, Profile, Name (DESIGN-UI.md, N1 to N4; DESIGN-NAMES.md). A network's name is what others see and can change; the address below it never does. Beside the name: a person at URnetwork decided a case about it.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Given to you by a decision"
+          }
+        }
+      }
+    },
+    "name_disclosure_accept" : {
+      "comment" : "Who reads what a person sends about a network name (names:urnetwork, DESIGN-NAMES.md section 5). Shown before a claim, an answer, a report or an appeal. The box to tick. The words link to the text.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "I’ve read who can see this"
+          }
+        }
+      }
+    },
+    "name_disclosure_agent" : {
+      "comment" : "Who reads what a person sends about a network name (names:urnetwork, DESIGN-NAMES.md section 5). Shown before a claim, an answer, a report or an appeal.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The agent sorts cases, checks what can be checked and writes the notices. Its models run on our own machines, so what you send goes to no other company."
+          }
+        }
+      }
+    },
+    "name_disclosure_kept" : {
+      "comment" : "Who reads what a person sends about a network name (names:urnetwork, DESIGN-NAMES.md section 5). Shown before a claim, an answer, a report or an appeal.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "It stays in the case’s record until 13 months after the case closes."
+          }
+        }
+      }
+    },
+    "name_disclosure_law" : {
+      "comment" : "Who reads what a person sends about a network name (names:urnetwork, DESIGN-NAMES.md section 5). Shown before a claim, an answer, a report or an appeal.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A legal demand for the record reaches what is in it."
+          }
+        }
+      }
+    },
+    "name_disclosure_other_side" : {
+      "comment" : "Who reads what a person sends about a network name (names:urnetwork, DESIGN-NAMES.md section 5). Shown before a claim, an answer, a report or an appeal.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The other side sees the grounds and the public links, never your words or your contact address."
+          }
+        }
+      }
+    },
+    "name_disclosure_person" : {
+      "comment" : "Who reads what a person sends about a network name (names:urnetwork, DESIGN-NAMES.md section 5). Shown before a claim, an answer, a report or an appeal.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A person reviews every case every day and makes every decision. A claim made with X moves a name by itself after 7 days unless someone objects."
+          }
+        }
+      }
+    },
+    "name_disclosure_private" : {
+      "comment" : "Who reads what a person sends about a network name (names:urnetwork, DESIGN-NAMES.md section 5). Shown before a claim, an answer, a report or an appeal.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your mail, files and everything else stay end-to-end encrypted. We never ask for identity documents."
+          }
+        }
+      }
+    },
+    "name_disclosure_summary" : {
+      "comment" : "Who reads what a person sends about a network name (names:urnetwork, DESIGN-NAMES.md section 5). Shown before a claim, an answer, a report or an appeal.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "What you send here isn’t end-to-end encrypted. URnetwork’s people read it, and an AI agent on our own machines helps them. Nobody reads anything else of yours."
+          }
+        }
+      }
+    },
+    "name_disclosure_title" : {
+      "comment" : "Who reads what a person sends about a network name (names:urnetwork, DESIGN-NAMES.md section 5). Shown before a claim, an answer, a report or an appeal. Its title.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Who reads this"
+          }
+        }
+      }
+    },
+    "name_error_changed" : {
+      "comment" : "Why something about a network name was not done.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Something changed meanwhile. Look at it again."
+          }
+        }
+      }
+    },
+    "name_error_email" : {
+      "comment" : "Why something about a network name was not done.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "That isn’t an email address."
+          }
+        }
+      }
+    },
+    "name_error_expired" : {
+      "comment" : "Why something about a network name was not done.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "That took too long. Start again."
+          }
+        }
+      }
+    },
+    "name_error_failed" : {
+      "comment" : "Why something about a network name was not done.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "That didn’t work. Nothing changed."
+          }
+        }
+      }
+    },
+    "name_error_limit" : {
+      "comment" : "Why something about a network name was not done.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Too many tries. Try again after %@."
+          }
+        }
+      }
+    },
+    "name_error_link" : {
+      "comment" : "Why something about a network name was not done.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Use full web addresses, one per line, at most 10."
+          }
+        }
+      }
+    },
+    "name_error_long" : {
+      "comment" : "Why something about a network name was not done.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "That’s too long."
+          }
+        }
+      }
+    },
+    "name_error_missing" : {
+      "comment" : "Why something about a network name was not done.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fill this in."
+          }
+        }
+      }
+    },
+    "name_error_name_invalid" : {
+      "comment" : "Why something about a network name was not done.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Use 5 to 50 letters, digits and hyphens, with no hyphen at the start or end."
+          }
+        }
+      }
+    },
+    "name_error_name_same" : {
+      "comment" : "Why something about a network name was not done.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "That’s the name you’re letting go."
+          }
+        }
+      }
+    },
+    "name_error_name_taken" : {
+      "comment" : "Why something about a network name was not done.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This name isn’t available."
+          }
+        }
+      }
+    },
+    "name_error_no_case" : {
+      "comment" : "Why something about a network name was not done.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This case isn’t there, or isn’t yours."
+          }
+        }
+      }
+    },
+    "name_error_not_allowed" : {
+      "comment" : "Why something about a network name was not done.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Only an Owner or Admin can do this."
+          }
+        }
+      }
+    },
+    "name_error_not_started_here" : {
+      "comment" : "Why something about a network name was not done.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "That sign-in at X wasn’t started here, so nothing changed. If someone sent you a link to it, ignore the link."
+          }
+        }
+      }
+    },
+    "name_error_offline" : {
+      "comment" : "Why something about a network name was not done.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "You’re offline. Nothing was sent."
+          }
+        }
+      }
+    },
+    "name_error_settled" : {
+      "comment" : "Why something about a network name was not done.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This is settled already."
+          }
+        }
+      }
+    },
+    "name_error_too_soon" : {
+      "comment" : "Why something about a network name was not done.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "That isn’t possible at this point."
+          }
+        }
+      }
+    },
+    "name_error_unavailable" : {
+      "comment" : "Why something about a network name was not done.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Names can’t be claimed on this server."
+          }
+        }
+      }
+    },
+    "name_error_unknown" : {
+      "comment" : "Why something about a network name was not done.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "We didn’t get an answer. The page shows how it stands now."
+          }
+        }
+      }
+    },
+    "name_error_x_cancelled" : {
+      "comment" : "Why something about a network name was not done.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "You went back at X. Nothing changed."
+          }
+        }
+      }
+    },
+    "name_error_x_failed" : {
+      "comment" : "Why something about a network name was not done.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "X didn’t confirm your account. Try again."
+          }
+        }
+      }
+    },
+    "name_error_x_off" : {
+      "comment" : "Why something about a network name was not done.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Claiming with X doesn’t work right now."
+          }
+        }
+      }
+    },
+    "name_hand_over_field" : {
+      "comment" : "Account, Profile, Name (DESIGN-UI.md, N1 to N4; DESIGN-NAMES.md). A network's name is what others see and can change; the address below it never does. The notice to the network that has the name: someone else claims it. Calm and plain; never lost or kicked off. The field.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "New network name"
+          }
+        }
+      }
+    },
+    "name_hand_over_mail" : {
+      "comment" : "Account, Profile, Name (DESIGN-UI.md, N1 to N4; DESIGN-NAMES.md). A network's name is what others see and can change; the address below it never does. The notice to the network that has the name: someone else claims it. Calm and plain; never lost or kicked off.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mail to your old address arrives until %@."
+          }
+        }
+      }
+    },
+    "name_hand_over_now" : {
+      "comment" : "Account, Profile, Name (DESIGN-UI.md, N1 to N4; DESIGN-NAMES.md). A network's name is what others see and can change; the address below it never does. The notice to the network that has the name: someone else claims it. Calm and plain; never lost or kicked off. Over the button.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ goes to the claimant now. You can’t take this back."
+          }
+        }
+      }
+    },
+    "name_hand_over_send" : {
+      "comment" : "Account, Profile, Name (DESIGN-UI.md, N1 to N4; DESIGN-NAMES.md). A network's name is what others see and can change; the address below it never does. The notice to the network that has the name: someone else claims it. Calm and plain; never lost or kicked off. The button.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Change and let %@ go"
+          }
+        }
+      }
+    },
+    "name_hand_over_title" : {
+      "comment" : "Account, Profile, Name (DESIGN-UI.md, N1 to N4; DESIGN-NAMES.md). A network's name is what others see and can change; the address below it never does. The notice to the network that has the name: someone else claims it. Calm and plain; never lost or kicked off. The sheet's title.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pick a new name"
+          }
+        }
+      }
+    },
+    "name_label_line" : {
+      "comment" : "Account, Profile, Name (DESIGN-UI.md, N1 to N4; DESIGN-NAMES.md). A network's name is what others see and can change; the address below it never does. Under the permanent address.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This address stays with your network, even if you change its name."
+          }
+        }
+      }
+    },
+    "name_label_title" : {
+      "comment" : "Account, Profile, Name (DESIGN-UI.md, N1 to N4; DESIGN-NAMES.md). A network's name is what others see and can change; the address below it never does. Over an address such as k7q2m9abcd.ur.network.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Permanent address"
+          }
+        }
+      }
+    },
+    "name_links" : {
+      "comment" : "A field of the network name forms.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Public links, one per line"
+          }
+        }
+      }
+    },
+    "name_links_line" : {
+      "comment" : "Under the field for public links in a case about a network name.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pages anyone can open. The other side sees them."
+          }
+        }
+      }
+    },
+    "name_moved_appeal" : {
+      "comment" : "Account, Profile, Name (DESIGN-UI.md, N1 to N4; DESIGN-NAMES.md). A network's name is what others see and can change; the address below it never does. Beside the button that opens the case.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "You can appeal for 6 months."
+          }
+        }
+      }
+    },
+    "name_moved_free" : {
+      "comment" : "Account, Profile, Name (DESIGN-UI.md, N1 to N4; DESIGN-NAMES.md). A network's name is what others see and can change; the address below it never does.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your next name change doesn’t count toward the daily limit."
+          }
+        }
+      }
+    },
+    "name_moved_title" : {
+      "comment" : "Account, Profile, Name (DESIGN-UI.md, N1 to N4; DESIGN-NAMES.md). A network's name is what others see and can change; the address below it never does. For 90 days after the change.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ moved to another network on %2$@"
+          }
+        }
+      }
+    },
+    "name_notice_address" : {
+      "comment" : "Account, Profile, Name (DESIGN-UI.md, N1 to N4; DESIGN-NAMES.md). A network's name is what others see and can change; the address below it never does. The notice to the network that has the name: someone else claims it. Calm and plain; never lost or kicked off. {host} is the public address under the name.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ works for 90 days after the change. Then it stops for you. Mail to it never goes to anyone else."
+          }
+        }
+      }
+    },
+    "name_notice_day" : {
+      "comment" : "Account, Profile, Name (DESIGN-UI.md, N1 to N4; DESIGN-NAMES.md). A network's name is what others see and can change; the address below it never does. The notice to the network that has the name: someone else claims it. Calm and plain; never lost or kicked off.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1 day left"
+          }
+        }
+      }
+    },
+    "name_notice_days" : {
+      "comment" : "Account, Profile, Name (DESIGN-UI.md, N1 to N4; DESIGN-NAMES.md). A network's name is what others see and can change; the address below it never does. The notice to the network that has the name: someone else claims it. Calm and plain; never lost or kicked off. {count} is 2 to 7.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ days left"
+          }
+        }
+      }
+    },
+    "name_notice_next" : {
+      "comment" : "Account, Profile, Name (DESIGN-UI.md, N1 to N4; DESIGN-NAMES.md). A network's name is what others see and can change; the address below it never does. The notice to the network that has the name: someone else claims it. Calm and plain; never lost or kicked off.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "If you do nothing, your new name is %@. You can change it at any time."
+          }
+        }
+      }
+    },
+    "name_notice_object" : {
+      "comment" : "Account, Profile, Name (DESIGN-UI.md, N1 to N4; DESIGN-NAMES.md). A network's name is what others see and can change; the address below it never does. The notice to the network that has the name: someone else claims it. Calm and plain; never lost or kicked off. The second button.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Object"
+          }
+        }
+      }
+    },
+    "name_notice_object_line" : {
+      "comment" : "Account, Profile, Name (DESIGN-UI.md, N1 to N4; DESIGN-NAMES.md). A network's name is what others see and can change; the address below it never does. The notice to the network that has the name: someone else claims it. Calm and plain; never lost or kicked off. Under the button.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The change stops, and a person decides."
+          }
+        }
+      }
+    },
+    "name_notice_objected" : {
+      "comment" : "Account, Profile, Name (DESIGN-UI.md, N1 to N4; DESIGN-NAMES.md). A network's name is what others see and can change; the address below it never does. The notice to the network that has the name: someone else claims it. Calm and plain; never lost or kicked off.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "You objected. A person decides, and your name stays until then."
+          }
+        }
+      }
+    },
+    "name_notice_person" : {
+      "comment" : "Account, Profile, Name (DESIGN-UI.md, N1 to N4; DESIGN-NAMES.md). A network's name is what others see and can change; the address below it never does. The notice to the network that has the name: someone else claims it. Calm and plain; never lost or kicked off.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A person decides. Your name stays until then."
+          }
+        }
+      }
+    },
+    "name_notice_pick" : {
+      "comment" : "Account, Profile, Name (DESIGN-UI.md, N1 to N4; DESIGN-NAMES.md). A network's name is what others see and can change; the address below it never does. The notice to the network that has the name: someone else claims it. Calm and plain; never lost or kicked off. The first button.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pick a new name"
+          }
+        }
+      }
+    },
+    "name_notice_pick_line" : {
+      "comment" : "Account, Profile, Name (DESIGN-UI.md, N1 to N4; DESIGN-NAMES.md). A network's name is what others see and can change; the address below it never does. The notice to the network that has the name: someone else claims it. Calm and plain; never lost or kicked off. Under the button.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This lets %@ go today."
+          }
+        }
+      }
+    },
+    "name_notice_stays" : {
+      "comment" : "Account, Profile, Name (DESIGN-UI.md, N1 to N4; DESIGN-NAMES.md). A network's name is what others see and can change; the address below it never does. The notice to the network that has the name: someone else claims it. Calm and plain; never lost or kicked off. {host} is the permanent address.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your network, devices, files and plan, and every address at %@."
+          }
+        }
+      }
+    },
+    "name_notice_stays_no_host" : {
+      "comment" : "Account, Profile, Name (DESIGN-UI.md, N1 to N4; DESIGN-NAMES.md). A network's name is what others see and can change; the address below it never does. The notice to the network that has the name: someone else claims it. Calm and plain; never lost or kicked off.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your network, devices, files and plan."
+          }
+        }
+      }
+    },
+    "name_notice_stays_title" : {
+      "comment" : "Account, Profile, Name (DESIGN-UI.md, N1 to N4; DESIGN-NAMES.md). A network's name is what others see and can change; the address below it never does. The notice to the network that has the name: someone else claims it. Calm and plain; never lost or kicked off. A heading.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "What stays yours"
+          }
+        }
+      }
+    },
+    "name_notice_title" : {
+      "comment" : "Account, Profile, Name (DESIGN-UI.md, N1 to N4; DESIGN-NAMES.md). A network's name is what others see and can change; the address below it never does. The notice to the network that has the name: someone else claims it. Calm and plain; never lost or kicked off. Its title.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Someone claimed %@"
+          }
+        }
+      }
+    },
+    "name_notice_waiting" : {
+      "comment" : "Account, Profile, Name (DESIGN-UI.md, N1 to N4; DESIGN-NAMES.md). A network's name is what others see and can change; the address below it never does. The notice to the network that has the name: someone else claims it. Calm and plain; never lost or kicked off.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your network’s name changes on %@ unless you object."
+          }
+        }
+      }
+    },
+    "name_notice_x" : {
+      "comment" : "Account, Profile, Name (DESIGN-UI.md, N1 to N4; DESIGN-NAMES.md). A network's name is what others see and can change; the address below it never does. The notice to the network that has the name: someone else claims it. Calm and plain; never lost or kicked off.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "They showed that they have this handle on X."
+          }
+        }
+      }
+    },
+    "name_object_line" : {
+      "comment" : "Account, Profile, Name (DESIGN-UI.md, N1 to N4; DESIGN-NAMES.md). A network's name is what others see and can change; the address below it never does. The notice to the network that has the name: someone else claims it. Calm and plain; never lost or kicked off.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Say how you use the name. Leave out documents and personal details."
+          }
+        }
+      }
+    },
+    "name_object_send" : {
+      "comment" : "Account, Profile, Name (DESIGN-UI.md, N1 to N4; DESIGN-NAMES.md). A network's name is what others see and can change; the address below it never does. The notice to the network that has the name: someone else claims it. Calm and plain; never lost or kicked off. The button.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Object"
+          }
+        }
+      }
+    },
+    "name_object_text" : {
+      "comment" : "Account, Profile, Name (DESIGN-UI.md, N1 to N4; DESIGN-NAMES.md). A network's name is what others see and can change; the address below it never does. The notice to the network that has the name: someone else claims it. Calm and plain; never lost or kicked off. The field.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your reasons (optional)"
+          }
+        }
+      }
+    },
+    "name_object_title" : {
+      "comment" : "Account, Profile, Name (DESIGN-UI.md, N1 to N4; DESIGN-NAMES.md). A network's name is what others see and can change; the address below it never does. The notice to the network that has the name: someone else claims it. Calm and plain; never lost or kicked off. The sheet's title.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Object to the claim on %@"
+          }
+        }
+      }
+    },
+    "name_offer_claim" : {
+      "comment" : "Account, Profile, Name (DESIGN-UI.md, N1 to N4; DESIGN-NAMES.md). A network's name is what others see and can change; the address below it never does. After signing in at X: what a claim would do. Nothing is claimed yet. The button.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Claim %@"
+          }
+        }
+      }
+    },
+    "name_offer_claim_person" : {
+      "comment" : "Account, Profile, Name (DESIGN-UI.md, N1 to N4; DESIGN-NAMES.md). A network's name is what others see and can change; the address below it never does. After signing in at X: what a claim would do. Nothing is claimed yet. The button, where a person decides.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ask for %@"
+          }
+        }
+      }
+    },
+    "name_offer_free" : {
+      "comment" : "Account, Profile, Name (DESIGN-UI.md, N1 to N4; DESIGN-NAMES.md). A network's name is what others see and can change; the address below it never does. After signing in at X: what a claim would do. Nothing is claimed yet.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ is free. Claim it and it’s your network’s name at once."
+          }
+        }
+      }
+    },
+    "name_offer_gives_up" : {
+      "comment" : "Account, Profile, Name (DESIGN-UI.md, N1 to N4; DESIGN-NAMES.md). A network's name is what others see and can change; the address below it never does. After signing in at X: what a claim would do. Nothing is claimed yet. The network's present name.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "You give up %@."
+          }
+        }
+      }
+    },
+    "name_offer_held" : {
+      "comment" : "Account, Profile, Name (DESIGN-UI.md, N1 to N4; DESIGN-NAMES.md). A network's name is what others see and can change; the address below it never does. After signing in at X: what a claim would do. Nothing is claimed yet.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Another network has %1$@. We tell it today. The name is yours on %2$@ unless it objects."
+          }
+        }
+      }
+    },
+    "name_offer_mine" : {
+      "comment" : "Account, Profile, Name (DESIGN-UI.md, N1 to N4; DESIGN-NAMES.md). A network's name is what others see and can change; the address below it never does. After signing in at X: what a claim would do. Nothing is claimed yet.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ is your network’s name already. Claiming it ties it to your X account."
+          }
+        }
+      }
+    },
+    "name_offer_no" : {
+      "comment" : "Account, Profile, Name (DESIGN-UI.md, N1 to N4; DESIGN-NAMES.md). A network's name is what others see and can change; the address below it never does. After signing in at X: what a claim would do. Nothing is claimed yet. A reason follows on the next line.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "You can’t claim %@ with X."
+          }
+        }
+      }
+    },
+    "name_offer_no_name" : {
+      "comment" : "Account, Profile, Name (DESIGN-UI.md, N1 to N4; DESIGN-NAMES.md). A network's name is what others see and can change; the address below it never does. After signing in at X: what a claim would do. Nothing is claimed yet. A reason follows on the next line.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ can’t be a network name."
+          }
+        }
+      }
+    },
+    "name_offer_person" : {
+      "comment" : "Account, Profile, Name (DESIGN-UI.md, N1 to N4; DESIGN-NAMES.md). A network's name is what others see and can change; the address below it never does. After signing in at X: what a claim would do. Nothing is claimed yet. A reason follows on the next line.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A person decides about %@."
+          }
+        }
+      }
+    },
+    "name_open_case" : {
+      "comment" : "Account, Profile, Name (DESIGN-UI.md, N1 to N4; DESIGN-NAMES.md). A network's name is what others see and can change; the address below it never does. The network's own claim. The button.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Open the case"
+          }
+        }
+      }
+    },
+    "name_owner_only" : {
+      "comment" : "Account, Profile, Name (DESIGN-UI.md, N1 to N4; DESIGN-NAMES.md). A network's name is what others see and can change; the address below it never does. For a member of a Team without that role.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Only an Owner or Admin can change the name."
+          }
+        }
+      }
+    },
+    "name_reason_brand" : {
+      "comment" : "Account, Profile, Name (DESIGN-UI.md, N1 to N4; DESIGN-NAMES.md). A network's name is what others see and can change; the address below it never does. Why a person decides about a name, why it can't be claimed, or how a claim ended.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "It is the name of a known brand."
+          }
+        }
+      }
+    },
+    "name_reason_claim_open" : {
+      "comment" : "Account, Profile, Name (DESIGN-UI.md, N1 to N4; DESIGN-NAMES.md). A network's name is what others see and can change; the address below it never does. Why a person decides about a name, why it can't be claimed, or how a claim ended.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "You have a claim open already."
+          }
+        }
+      }
+    },
+    "name_reason_decided" : {
+      "comment" : "Account, Profile, Name (DESIGN-UI.md, N1 to N4; DESIGN-NAMES.md). A network's name is what others see and can change; the address below it never does. Why a person decides about a name, why it can't be claimed, or how a claim ended.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A person decided about this name before."
+          }
+        }
+      }
+    },
+    "name_reason_handed_over" : {
+      "comment" : "Account, Profile, Name (DESIGN-UI.md, N1 to N4; DESIGN-NAMES.md). A network's name is what others see and can change; the address below it never does. Why a person decides about a name, why it can't be claimed, or how a claim ended.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The network that had it picked a new name."
+          }
+        }
+      }
+    },
+    "name_reason_limit" : {
+      "comment" : "Account, Profile, Name (DESIGN-UI.md, N1 to N4; DESIGN-NAMES.md). A network's name is what others see and can change; the address below it never does. Why a person decides about a name, why it can't be claimed, or how a claim ended.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A name that someone has can be claimed once in 30 days. You can claim again from %@."
+          }
+        }
+      }
+    },
+    "name_reason_objected" : {
+      "comment" : "Account, Profile, Name (DESIGN-UI.md, N1 to N4; DESIGN-NAMES.md). A network's name is what others see and can change; the address below it never does. Why a person decides about a name, why it can't be claimed, or how a claim ended.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The network that has the name objected."
+          }
+        }
+      }
+    },
+    "name_reason_open_case" : {
+      "comment" : "Account, Profile, Name (DESIGN-UI.md, N1 to N4; DESIGN-NAMES.md). A network's name is what others see and can change; the address below it never does. Why a person decides about a name, why it can't be claimed, or how a claim ended.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "There is an open case about this name."
+          }
+        }
+      }
+    },
+    "name_reason_other" : {
+      "comment" : "Account, Profile, Name (DESIGN-UI.md, N1 to N4; DESIGN-NAMES.md). A network's name is what others see and can change; the address below it never does. Why a person decides about a name, why it can't be claimed, or how a claim ended.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Open the case for the reason."
+          }
+        }
+      }
+    },
+    "name_reason_other_claim" : {
+      "comment" : "Account, Profile, Name (DESIGN-UI.md, N1 to N4; DESIGN-NAMES.md). A network's name is what others see and can change; the address below it never does. Why a person decides about a name, why it can't be claimed, or how a claim ended.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Someone else’s claim on it is open."
+          }
+        }
+      }
+    },
+    "name_reason_other_x" : {
+      "comment" : "Account, Profile, Name (DESIGN-UI.md, N1 to N4; DESIGN-NAMES.md). A network's name is what others see and can change; the address below it never does. Why a person decides about a name, why it can't be claimed, or how a claim ended.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The name was claimed with another X account before."
+          }
+        }
+      }
+    },
+    "name_reason_paused" : {
+      "comment" : "Account, Profile, Name (DESIGN-UI.md, N1 to N4; DESIGN-NAMES.md). A network's name is what others see and can change; the address below it never does. Why a person decides about a name, why it can't be claimed, or how a claim ended.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A person is looking at this claim."
+          }
+        }
+      }
+    },
+    "name_reason_refused" : {
+      "comment" : "Account, Profile, Name (DESIGN-UI.md, N1 to N4; DESIGN-NAMES.md). A network's name is what others see and can change; the address below it never does. Why a person decides about a name, why it can't be claimed, or how a claim ended.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A person decided that the name stays where it is."
+          }
+        }
+      }
+    },
+    "name_reason_released" : {
+      "comment" : "Account, Profile, Name (DESIGN-UI.md, N1 to N4; DESIGN-NAMES.md). A network's name is what others see and can change; the address below it never does. Why a person decides about a name, why it can't be claimed, or how a claim ended.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A network gave it up lately. You can claim it from %@."
+          }
+        }
+      }
+    },
+    "name_reason_reserved" : {
+      "comment" : "Account, Profile, Name (DESIGN-UI.md, N1 to N4; DESIGN-NAMES.md). A network's name is what others see and can change; the address below it never does. Why a person decides about a name, why it can't be claimed, or how a claim ended.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nobody can have this name."
+          }
+        }
+      }
+    },
+    "name_reason_same_x" : {
+      "comment" : "Account, Profile, Name (DESIGN-UI.md, N1 to N4; DESIGN-NAMES.md). A network's name is what others see and can change; the address below it never does. Why a person decides about a name, why it can't be claimed, or how a claim ended.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Another network has the name with this X account. It moves at once if that network agrees."
+          }
+        }
+      }
+    },
+    "name_reason_shape" : {
+      "comment" : "Account, Profile, Name (DESIGN-UI.md, N1 to N4; DESIGN-NAMES.md). A network's name is what others see and can change; the address below it never does. Why a person decides about a name, why it can't be claimed, or how a claim ended.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A network name can’t start or end with a hyphen, or have two in its third and fourth place."
+          }
+        }
+      }
+    },
+    "name_reason_short" : {
+      "comment" : "Account, Profile, Name (DESIGN-UI.md, N1 to N4; DESIGN-NAMES.md). A network's name is what others see and can change; the address below it never does. Why a person decides about a name, why it can't be claimed, or how a claim ended.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A network name has at least 5 characters."
+          }
+        }
+      }
+    },
+    "name_reason_standing" : {
+      "comment" : "Account, Profile, Name (DESIGN-UI.md, N1 to N4; DESIGN-NAMES.md). A network's name is what others see and can change; the address below it never does. Why a person decides about a name, why it can't be claimed, or how a claim ended.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your network is restricted, so it can’t claim a name."
+          }
+        }
+      }
+    },
+    "name_reason_time" : {
+      "comment" : "Account, Profile, Name (DESIGN-UI.md, N1 to N4; DESIGN-NAMES.md). A network's name is what others see and can change; the address below it never does. Why a person decides about a name, why it can't be claimed, or how a claim ended.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nobody objected in 7 days."
+          }
+        }
+      }
+    },
+    "name_reason_x_gone" : {
+      "comment" : "Account, Profile, Name (DESIGN-UI.md, N1 to N4; DESIGN-NAMES.md). A network's name is what others see and can change; the address below it never does. Why a person decides about a name, why it can't be claimed, or how a claim ended.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "X doesn’t show your account any more."
+          }
+        }
+      }
+    },
+    "name_reason_x_new" : {
+      "comment" : "Account, Profile, Name (DESIGN-UI.md, N1 to N4; DESIGN-NAMES.md). A network's name is what others see and can change; the address below it never does. Why a person decides about a name, why it can't be claimed, or how a claim ended.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your X account is less than 90 days old."
+          }
+        }
+      }
+    },
+    "name_reason_x_parody" : {
+      "comment" : "Account, Profile, Name (DESIGN-UI.md, N1 to N4; DESIGN-NAMES.md). A network's name is what others see and can change; the address below it never does. Why a person decides about a name, why it can't be claimed, or how a claim ended.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "X marks your account as parody."
+          }
+        }
+      }
+    },
+    "name_reason_x_renamed" : {
+      "comment" : "Account, Profile, Name (DESIGN-UI.md, N1 to N4; DESIGN-NAMES.md). A network's name is what others see and can change; the address below it never does. Why a person decides about a name, why it can't be claimed, or how a claim ended.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your X account has another handle now."
+          }
+        }
+      }
+    },
+    "name_reason_x_unread" : {
+      "comment" : "Account, Profile, Name (DESIGN-UI.md, N1 to N4; DESIGN-NAMES.md). A network's name is what others see and can change; the address below it never does. Why a person decides about a name, why it can't be claimed, or how a claim ended.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "X didn’t answer for 3 days, so nothing moved."
+          }
+        }
+      }
+    },
+    "name_report" : {
+      "comment" : "Report this name (DESIGN-UI.md, N6). The title, and the row or menu entry wherever another network's name is shown.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Report this name"
+          }
+        }
+      }
+    },
+    "name_report_email" : {
+      "comment" : "Report this name (DESIGN-UI.md, N6).",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your email address, to hear the decision (optional)"
+          }
+        }
+      }
+    },
+    "name_report_hate" : {
+      "comment" : "Report this name (DESIGN-UI.md, N6).",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hate or threats"
+          }
+        }
+      }
+    },
+    "name_report_impersonation" : {
+      "comment" : "Report this name (DESIGN-UI.md, N6).",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "It pretends to be someone else"
+          }
+        }
+      }
+    },
+    "name_report_line" : {
+      "comment" : "Report this name (DESIGN-UI.md, N6).",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "We remove your text after the first review. A report never gives you the name."
+          }
+        }
+      }
+    },
+    "name_report_name" : {
+      "comment" : "Report this name (DESIGN-UI.md, N6). The field.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The name you saw"
+          }
+        }
+      }
+    },
+    "name_report_other" : {
+      "comment" : "Report this name (DESIGN-UI.md, N6).",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Something else"
+          }
+        }
+      }
+    },
+    "name_report_phishing" : {
+      "comment" : "Report this name (DESIGN-UI.md, N6).",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Phishing or a scam"
+          }
+        }
+      }
+    },
+    "name_report_send" : {
+      "comment" : "Report this name (DESIGN-UI.md, N6). The button.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Send report"
+          }
+        }
+      }
+    },
+    "name_report_sent" : {
+      "comment" : "Report this name (DESIGN-UI.md, N6). The same for every name, also for one that nobody has: never say whether the name exists.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Thanks. A person reviews every report."
+          }
+        }
+      }
+    },
+    "name_report_text" : {
+      "comment" : "Report this name (DESIGN-UI.md, N6). The field.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Details (optional)"
+          }
+        }
+      }
+    },
+    "name_report_what" : {
+      "comment" : "Report this name (DESIGN-UI.md, N6). Over the four choices.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "What’s wrong?"
+          }
+        }
+      }
+    },
+    "name_rights_claimant" : {
+      "comment" : "The form that claims a network name by a trademark or as one's own name (DESIGN-NAMES.md, section 3).",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your name"
+          }
+        }
+      }
+    },
+    "name_rights_email" : {
+      "comment" : "The form that claims a network name by a trademark or as one's own name (DESIGN-NAMES.md, section 3).",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your email address"
+          }
+        }
+      }
+    },
+    "name_rights_email_line" : {
+      "comment" : "The form that claims a network name by a trademark or as one's own name (DESIGN-NAMES.md, section 3).",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "For our answers. The other side never sees it."
+          }
+        }
+      }
+    },
+    "name_rights_ground" : {
+      "comment" : "The form that claims a network name by a trademark or as one's own name (DESIGN-NAMES.md, section 3). Over the three choices.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Why it’s yours"
+          }
+        }
+      }
+    },
+    "name_rights_ground_likeness" : {
+      "comment" : "The form that claims a network name by a trademark or as one's own name (DESIGN-NAMES.md, section 3).",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "My own name, or one I’m known by"
+          }
+        }
+      }
+    },
+    "name_rights_ground_registered" : {
+      "comment" : "The form that claims a network name by a trademark or as one's own name (DESIGN-NAMES.md, section 3).",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A registered mark"
+          }
+        }
+      }
+    },
+    "name_rights_ground_unregistered" : {
+      "comment" : "The form that claims a network name by a trademark or as one's own name (DESIGN-NAMES.md, section 3).",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A mark I use"
+          }
+        }
+      }
+    },
+    "name_rights_leave_out" : {
+      "comment" : "The form that claims a network name by a trademark or as one's own name (DESIGN-NAMES.md, section 3).",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Leave out identity documents, photos, phone numbers, birth dates and postal addresses."
+          }
+        }
+      }
+    },
+    "name_rights_likeness_line" : {
+      "comment" : "The form that claims a network name by a trademark or as one's own name (DESIGN-NAMES.md, section 3).",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Link your official profile. We give you a text to put on it."
+          }
+        }
+      }
+    },
+    "name_rights_line" : {
+      "comment" : "The form that claims a network name by a trademark or as one's own name (DESIGN-NAMES.md, section 3).",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "It’s free. A person reviews every claim, and the network that has the name can answer for 20 days."
+          }
+        }
+      }
+    },
+    "name_rights_mark" : {
+      "comment" : "The form that claims a network name by a trademark or as one's own name (DESIGN-NAMES.md, section 3).",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The mark"
+          }
+        }
+      }
+    },
+    "name_rights_name" : {
+      "comment" : "The form that claims a network name by a trademark or as one's own name (DESIGN-NAMES.md, section 3). The field for the name that is claimed.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Network name"
+          }
+        }
+      }
+    },
+    "name_rights_no_domain" : {
+      "comment" : "The form that claims a network name by a trademark or as one's own name (DESIGN-NAMES.md, section 3).",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A web domain or an X handle alone doesn’t show that a name is yours."
+          }
+        }
+      }
+    },
+    "name_rights_number" : {
+      "comment" : "The form that claims a network name by a trademark or as one's own name (DESIGN-NAMES.md, section 3).",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Registration number"
+          }
+        }
+      }
+    },
+    "name_rights_office" : {
+      "comment" : "The form that claims a network name by a trademark or as one's own name (DESIGN-NAMES.md, section 3).",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Office, such as USPTO or EUIPO"
+          }
+        }
+      }
+    },
+    "name_rights_registered_line" : {
+      "comment" : "The form that claims a network name by a trademark or as one's own name (DESIGN-NAMES.md, section 3).",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "We look it up in the public register and write to the address given there."
+          }
+        }
+      }
+    },
+    "name_rights_represents" : {
+      "comment" : "The form that claims a network name by a trademark or as one's own name (DESIGN-NAMES.md, section 3).",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Whom you act for, if someone else"
+          }
+        }
+      }
+    },
+    "name_rights_send" : {
+      "comment" : "The form that claims a network name by a trademark or as one's own name (DESIGN-NAMES.md, section 3). The button.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Send claim"
+          }
+        }
+      }
+    },
+    "name_rights_sent" : {
+      "comment" : "The form that claims a network name by a trademark or as one's own name (DESIGN-NAMES.md, section 3).",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your claim is in"
+          }
+        }
+      }
+    },
+    "name_rights_sent_line" : {
+      "comment" : "The form that claims a network name by a trademark or as one's own name (DESIGN-NAMES.md, section 3).",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "We sent you an email with a link to the case. Keep it: the link opens the case."
+          }
+        }
+      }
+    },
+    "name_rights_text" : {
+      "comment" : "The form that claims a network name by a trademark or as one's own name (DESIGN-NAMES.md, section 3).",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "What we should know"
+          }
+        }
+      }
+    },
+    "name_rights_title" : {
+      "comment" : "The form that claims a network name by a trademark or as one's own name (DESIGN-NAMES.md, section 3). The title.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Claim a name"
+          }
+        }
+      }
+    },
+    "name_rights_unregistered_line" : {
+      "comment" : "The form that claims a network name by a trademark or as one's own name (DESIGN-NAMES.md, section 3).",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Say how you use the mark and since when, and link to pages that show it."
+          }
+        }
+      }
+    },
+    "name_show_handle" : {
+      "comment" : "Account, Profile, Name (DESIGN-UI.md, N1 to N4; DESIGN-NAMES.md). A network's name is what others see and can change; the address below it never does. A switch, off at first. {handle} is an X handle with its @.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Show %@ to others"
+          }
+        }
+      }
+    },
+    "name_show_handle_line" : {
+      "comment" : "Account, Profile, Name (DESIGN-UI.md, N1 to N4; DESIGN-NAMES.md). A network's name is what others see and can change; the address below it never does. Under the switch.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "On invitations and when you sign in to a site. It ties your network to your X account in public."
+          }
+        }
+      }
+    },
+    "name_title" : {
+      "comment" : "Account, Profile, Name (DESIGN-UI.md, N1 to N4; DESIGN-NAMES.md). A network's name is what others see and can change; the address below it never does. The page's title, and the row in Profile that opens it.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Network name"
+          }
+        }
+      }
+    },
+    "name_x_browser" : {
+      "comment" : "Account, Profile, Name (DESIGN-UI.md, N1 to N4; DESIGN-NAMES.md). A network's name is what others see and can change; the address below it never does. The sheet before the person signs in at X. While the browser is at X.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Finish in your browser"
+          }
+        }
+      }
+    },
+    "name_x_browser_line" : {
+      "comment" : "Account, Profile, Name (DESIGN-UI.md, N1 to N4; DESIGN-NAMES.md). A network's name is what others see and can change; the address below it never does. The sheet before the person signs in at X. While the browser is at X.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sign in at X there. This page goes on by itself."
+          }
+        }
+      }
+    },
+    "name_x_checking" : {
+      "comment" : "Account, Profile, Name (DESIGN-UI.md, N1 to N4; DESIGN-NAMES.md). A network's name is what others see and can change; the address below it never does. The sheet before the person signs in at X. After X, for a moment.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reading your handle"
+          }
+        }
+      }
+    },
+    "name_x_continue" : {
+      "comment" : "Account, Profile, Name (DESIGN-UI.md, N1 to N4; DESIGN-NAMES.md). A network's name is what others see and can change; the address below it never does. The sheet before the person signs in at X. The button.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Continue with X"
+          }
+        }
+      }
+    },
+    "name_x_kept" : {
+      "comment" : "Account, Profile, Name (DESIGN-UI.md, N1 to N4; DESIGN-NAMES.md). A network's name is what others see and can change; the address below it never does. The sheet before the person signs in at X.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your X user ID, your handle at each check, and the day your X account was made."
+          }
+        }
+      }
+    },
+    "name_x_kept_title" : {
+      "comment" : "Account, Profile, Name (DESIGN-UI.md, N1 to N4; DESIGN-NAMES.md). A network's name is what others see and can change; the address below it never does. The sheet before the person signs in at X. A heading.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "What we keep"
+          }
+        }
+      }
+    },
+    "name_x_learns" : {
+      "comment" : "Account, Profile, Name (DESIGN-UI.md, N1 to N4; DESIGN-NAMES.md). A network's name is what others see and can change; the address below it never does. The sheet before the person signs in at X.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "That you use URnetwork, when you sign in there and when we check your handle."
+          }
+        }
+      }
+    },
+    "name_x_learns_title" : {
+      "comment" : "Account, Profile, Name (DESIGN-UI.md, N1 to N4; DESIGN-NAMES.md). A network's name is what others see and can change; the address below it never does. The sheet before the person signs in at X. A heading.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "What X learns"
+          }
+        }
+      }
+    },
+    "name_x_moves" : {
+      "comment" : "Account, Profile, Name (DESIGN-UI.md, N1 to N4; DESIGN-NAMES.md). A network's name is what others see and can change; the address below it never does. The sheet before the person signs in at X.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "If the name is free, it’s yours at once. If someone has it, we tell them and they have 7 days to object. A person decides some claims."
+          }
+        }
+      }
+    },
+    "name_x_moves_title" : {
+      "comment" : "Account, Profile, Name (DESIGN-UI.md, N1 to N4; DESIGN-NAMES.md). A network's name is what others see and can change; the address below it never does. The sheet before the person signs in at X. A heading.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "What happens to the name"
+          }
+        }
+      }
+    },
+    "name_x_not_yet" : {
+      "comment" : "Account, Profile, Name (DESIGN-UI.md, N1 to N4; DESIGN-NAMES.md). A network's name is what others see and can change; the address below it never does. The sheet before the person signs in at X.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Signing in at X changes nothing by itself. You see the name first and then decide."
+          }
+        }
+      }
+    },
+    "name_x_open_again" : {
+      "comment" : "Account, Profile, Name (DESIGN-UI.md, N1 to N4; DESIGN-NAMES.md). A network's name is what others see and can change; the address below it never does. The sheet before the person signs in at X. The button, while the browser is at X.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Open X again"
+          }
+        }
+      }
+    },
+    "name_x_posts" : {
+      "comment" : "Account, Profile, Name (DESIGN-UI.md, N1 to N4; DESIGN-NAMES.md). A network's name is what others see and can change; the address below it never does. The sheet before the person signs in at X.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "X asks to let us read posts because it requires that for this. We never read them, and we keep no access."
+          }
+        }
+      }
+    },
+    "name_x_title" : {
+      "comment" : "Account, Profile, Name (DESIGN-UI.md, N1 to N4; DESIGN-NAMES.md). A network's name is what others see and can change; the address below it never does. The sheet before the person signs in at X. Its title.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Before you go to X"
           }
         }
       }
@@ -692144,6 +694707,17 @@
         }
       }
     },
+    "publish_name_cloud_note" : {
+      "comment" : "Public names in Bridge (BR6 in DESIGN-UI.md). A person gives a program on a port of a computer of theirs a public web address, such as demo.acme.ur.network. One line above the names of a cloud computer, and in the sheet for a new one: a rented or own computer in the cloud on which agents work.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Whoever may open an address of this enclave reaches the program on it, which its agents can change."
+          }
+        }
+      }
+    },
     "publish_name_domain" : {
       "comment" : "Public names in Bridge (BR6 in DESIGN-UI.md). A person gives a program on a port of their own computer a public web address, here one on a domain of their own, such as www.example.com. In the form: the field that chooses which domain the address is on. Its choices are the network’s name at URnetwork and the person’s own domains.",
       "localizations" : {
@@ -693050,6 +695624,17 @@
         }
       }
     },
+    "publish_name_enclave_stopped" : {
+      "comment" : "Public names in Bridge (BR6 in DESIGN-UI.md). A person gives a program on a port of a computer of theirs a public web address, such as demo.acme.ur.network. In place of the list, where the enclave whose page this is does not run. An enclave is a computer in the cloud whose memory is encrypted.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This enclave isn’t running, so its ports have no public names."
+          }
+        }
+      }
+    },
     "publish_name_ended_certificate" : {
       "comment" : "Public names in Bridge (BR6 in DESIGN-UI.md). A person gives a program on a port of their own computer a public web address, such as demo.acme.ur.network. Why a name was never opened.",
       "localizations" : {
@@ -693583,6 +696168,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "無法開放。沒有人可以存取它。"
+          }
+        }
+      }
+    },
+    "publish_name_ended_no_internet" : {
+      "comment" : "Public names in Bridge (BR6 in DESIGN-UI.md). A person gives a program on a port of a computer of theirs a public web address, such as demo.acme.ur.network. Why an address of a cloud computer ended.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ended. This enclave’s internet access was turned off."
           }
         }
       }
@@ -696268,6 +698864,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "此地址已指向你網絡的另一個頁面。"
+          }
+        }
+      }
+    },
+    "publish_name_error_no_internet" : {
+      "comment" : "Public names in Bridge (BR6 in DESIGN-UI.md). A person gives a program on a port of a computer of theirs a public web address, such as demo.acme.ur.network. In the sheet of a cloud computer, after Publish: it has no internet access, which the person chooses on its page (approval_field_internet).",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This enclave has no internet access. Choose another way under “Internet access” first."
           }
         }
       }
@@ -700027,185 +702634,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "接下來，請在「待審批請求」中批准。在此之前，不會開放任何內容。該名稱在電腦處於喚醒狀態時有效，每當 ur 或應用程式在那裏重新執行時會自動恢復。"
-          }
-        }
-      }
-    },
-    "publish_name_no_enclave" : {
-      "comment" : "Public names in Bridge (BR6 in DESIGN-UI.md). A person gives a program on a port of their own computer a public web address, such as demo.acme.ur.network. Under the row Public names of an enclave, which is off. An enclave is a computer in the cloud whose memory is encrypted.",
-      "localizations" : {
-        "ar" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "لا يمكن أن تكون لمنافذ البيئة المعزولة أسماء عامة."
-          }
-        },
-        "cs" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Porty enklávy nemohou mít veřejné názvy."
-          }
-        },
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Die Ports einer Enklave können keine öffentlichen Namen haben."
-          }
-        },
-        "el" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Οι θύρες ενός θύλακα δεν μπορούν να έχουν δημόσια ονόματα."
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "An enclave’s ports can’t have public names."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Los puertos de un enclave no pueden tener nombres públicos."
-          }
-        },
-        "es-419" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Los puertos de un enclave no pueden tener nombres públicos."
-          }
-        },
-        "es-MX" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Los puertos de un enclave no pueden tener nombres públicos."
-          }
-        },
-        "fa" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "درگاه‌های محفظه امن نمی‌توانند نام عمومی داشته باشند."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Les ports d’une enclave ne peuvent pas avoir de noms publics."
-          }
-        },
-        "he" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "לפורטים של מובלעת לא יכולים להיות שמות ציבוריים."
-          }
-        },
-        "hi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "एन्क्लेव के पोर्ट के सार्वजनिक नाम नहीं हो सकते।"
-          }
-        },
-        "id" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Port enklave tidak dapat memiliki nama publik."
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Le porte di un’enclave non possono avere nomi pubblici."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "エンクレーブのポートには公開名を付けられません。"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "엔클레이브의 포트에는 공개 이름을 지정할 수 없습니다."
-          }
-        },
-        "nl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "De poorten van een enclave kunnen geen openbare namen hebben."
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Porty enklawy nie mogą mieć nazw publicznych."
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "As portas de um enclave não podem ter nomes públicos."
-          }
-        },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "As portas de um enclave não podem ter nomes públicos."
-          }
-        },
-        "pt-PT" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "As portas de um enclave não podem ter nomes públicos."
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "У портов анклава не может быть публичных имён."
-          }
-        },
-        "sv" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "En enklavs portar kan inte ha offentliga namn."
-          }
-        },
-        "th" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "พอร์ตของเอนเคลฟมีชื่อสาธารณะไม่ได้"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Bir enklavın bağlantı noktalarının herkese açık adı olamaz."
-          }
-        },
-        "uk" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Порти анклава не можуть мати публічних імен."
-          }
-        },
-        "vi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Cổng của vùng bảo mật không thể có tên công khai."
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "飞地的端口不能有公开名称。"
-          }
-        },
-        "zh-HK" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "安全飛地的連接埠不能有公開名稱。"
           }
         }
       }
@@ -1024971,6 +1027399,83 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "URnetwork 無法在此電腦上要求解鎖，因此無法在此處顯示。"
+          }
+        }
+      }
+    },
+    "unlock_way_browser" : {
+      "comment" : "Pending approvals on Windows, Linux and the Mac: under the line that says why this computer could not ask for its unlock, one of the ways to go on (OutcomeUnlockWays). A browser that signed in on ur.io counts as a device of its own. A button or a link beside it opens ur.io.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Open ur.io in this computer’s browser and sign in. Let the browser in here, then approve it there."
+          }
+        }
+      }
+    },
+    "unlock_way_device" : {
+      "comment" : "Pending approvals on Windows, Linux and the Mac: under the line that says why this computer could not ask for its unlock, one of the ways to go on (OutcomeUnlockWays). The person has another device that can approve.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Approve it on another of your devices."
+          }
+        }
+      }
+    },
+    "unlock_way_here" : {
+      "comment" : "Pending approvals on Windows, Linux and the Mac: under the line that says why this computer could not ask for its unlock, one of the ways to go on (OutcomeUnlockWays). Nobody is at the computer’s screen, as over a remote session.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sign in at this computer’s own screen and approve it there."
+          }
+        }
+      }
+    },
+    "unlock_way_key" : {
+      "comment" : "Pending approvals on Windows, Linux and the Mac: under the line that says why this computer could not ask for its unlock, one of the ways to go on (OutcomeUnlockWays). A button or a link beside it opens the page Approval key.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Add an approval key to this device, for example a security key."
+          }
+        }
+      }
+    },
+    "unlock_way_package" : {
+      "comment" : "Pending approvals on Windows, Linux and the Mac: under the line that says why this computer could not ask for its unlock, one of the ways to go on (OutcomeUnlockWays). Linux, where the app came as an AppImage or a Flatpak. A button or a link beside it opens the download page.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Install the URnetwork package for your system. It adds the part that asks for your password."
+          }
+        }
+      }
+    },
+    "unlock_way_password" : {
+      "comment" : "Pending approvals on Windows, Linux and the Mac: under the line that says why this computer could not ask for its unlock, one of the ways to go on (OutcomeUnlockWays). The account has none, or on Windows also no PIN. A button or a link beside it opens that page of the settings.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Give your account on this computer a password in the system’s settings."
+          }
+        }
+      }
+    },
+    "unlock_way_terminal" : {
+      "comment" : "Pending approvals on Windows, Linux and the Mac: under the line that says why this computer could not ask for its unlock, one of the ways to go on (OutcomeUnlockWays). Linux, where nothing on the desktop can ask for a password. ur approve is a command and is never translated.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Open a terminal and run ur approve. It asks for your password there."
           }
         }
       }

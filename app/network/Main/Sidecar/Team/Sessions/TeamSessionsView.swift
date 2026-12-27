@@ -262,12 +262,10 @@ private struct TeamSessionAskSheet: View {
                     KitNote(text: replaces, tone: .caution)
                 }
                 if ask.isPrompt {
-                    if let session = ask.session, session.isOfOtherHarness {
-                        KitNote(text: sidecarText(
-                            "agent_access_way_asked", TeamSessionsWords.person(session.personName)
-                        ))
-                    }
                     KitNote(text: TeamSessionsWords.cannot(ask.session?.personName ?? ""))
+                    if let copy = ask.session.flatMap(TeamSessionsWords.copy) {
+                        KitNote(text: copy)
+                    }
                 }
                 if !ask.errorId.isEmpty {
                     let words = TeamSessionsWords.error(ask.errorId, answeredOnName: "")
@@ -329,8 +327,11 @@ private struct TeamSessionUsePage: View {
                             .kitOnChange(of: state) { KitAnnouncement.say($0) }
                     }
                 }
+                if let copy = TeamSessionsWords.copy(session) {
+                    KitPlainNote(text: copy)
+                }
             }
-            if let held = TeamSessionsWords.held(use.heldId, way: use.way) {
+            if let held = TeamSessionsWords.held(use.heldId) {
                 KitSection {
                     KitNote(text: held, tone: .caution)
                         .onAppear { KitAnnouncement.say(held) }
@@ -349,7 +350,6 @@ private struct TeamSessionUsePage: View {
     private var whose: String? {
         let lines = [
             session.personName.isEmpty ? nil : sidecarAddress(session.personName), TeamSessionsWords.given(session),
-            use.isPrompt ? TeamSessionsWords.tasks(use.way) : nil,
         ].compactMap { $0 }
         return lines.isEmpty ? nil : lines.joined(separator: "\n")
     }

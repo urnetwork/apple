@@ -310,6 +310,8 @@ private struct RevokeReasonStep: View {
                     }
                 }
                 KitPageNote(sidecarText("other_device_not_sure"))
+                // a plan's sign-in was on that device alone
+                KitPageNote(sidecarText("plans_lost_device"))
             }
         }
         .sheetOffTheFold(isPresented: isPicking) {

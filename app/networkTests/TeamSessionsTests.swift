@@ -256,51 +256,39 @@ struct TeamSessionsTests {
         #expect(BotRunWords.from(guest: "") == sidecarText("agent_access_from_teammate"))
     }
 
-    // MARK: a session of another maker's harness
+    // MARK: a session in another maker's harness
 
-    private func way(_ id: String, _ boundId: String, taskCount: Int64 = 0) -> TeamSessionsScreen.Way {
-        .init(id: id, boundId: boundId, taskCount: taskCount, taskMinutes: 20, harnessName: "Codex")
+    /// Only a session that is copied says so, and what the copy got stands there
+    /// once there is one.
+    @Test func aCopySaysWhatItIsAndWhatItGot() {
+        var page = TeamSessionsScreen.Page(harnessName: "Codex", isShown: true)
+        #expect(TeamSessionsWords.copy(page) == nil && TeamSessionsWords.copied(page) == nil)
+        page.isCopied = true
+        page.isShown = false
+        #expect(TeamSessionsWords.copy(page) == sidecarText("agent_access_copy_yours", sidecarName("Codex")))
+        #expect(TeamSessionsWords.copied(page) == nil)
+        page.isShown = true
+        page.copiedFileCount = 12
+        #expect(TeamSessionsWords.copied(page) == sidecarText("agent_access_copy_files", 12))
+        page.leftOutFileCount = 2
+        #expect(TeamSessionsWords.copied(page)?.contains(sidecarText("agent_access_copy_left_out", 2)) == true)
     }
 
-    /// Each way says what it means, and the one with the person's own sign-in says
-    /// what they agree to.
-    @Test func aWaySaysWhatIsAgreedTo() {
-        let program = TeamSessionsWords.note(way(SdkSidecarAgentWayProgram, SdkSidecarAgentBoundTime, taskCount: 5))
-        #expect(program.contains(sidecarText("agent_access_way_program_terms", sidecarName("Codex"))))
-        #expect(TeamSessionsWords.note(way(SdkSidecarAgentWayCopy, SdkSidecarAgentBoundSpend)) != program)
+    @Test func aTeammateReadsThatACopyIsWorkedOn() {
+        var session = TeamSessionsScreen.Session(id: "s", name: "otter", harnessName: "Codex", personName: "ana@example.com")
+        #expect(TeamSessionsWords.copy(session) == nil)
+        session.isCopied = true
+        #expect(TeamSessionsWords.copy(session) == sidecarText(
+            "agent_access_copy_theirs", TeamSessionsWords.person("ana@example.com"), sidecarName("Codex")
+        ))
     }
 
-    @Test func eachBoundHasItsWords() {
-        let bounds = [SdkSidecarAgentBoundSpend, SdkSidecarAgentBoundProgram, SdkSidecarAgentBoundTime]
-        #expect(Set(bounds.compactMap { TeamSessionsWords.bound(way("copy", $0, taskCount: 5)) }).count == bounds.count)
-        #expect(TeamSessionsWords.bound(way("copy", "a newer bound")) == nil)
-    }
-
-    /// How many tasks are left is the owner's to see. A teammate reads how many
-    /// there are.
-    @Test func aTeammateReadsHowManyTasksThereAre() {
-        #expect(TeamSessionsWords.tasks(nil) == nil)
-        #expect(TeamSessionsWords.tasks(way(SdkSidecarAgentWayCopy, SdkSidecarAgentBoundSpend)) == nil)
-        #expect(TeamSessionsWords.tasks(way(SdkSidecarAgentWayProgram, SdkSidecarAgentBoundTime, taskCount: 5)) != nil)
-    }
-
-    /// What bounds the tasks stands over Approve: a limit in dollars that isn't
-    /// measured is never named there.
-    @Test func anApprovalSaysWhatBoundsIt() {
-        var asked = ApprovalSession(levelId: SdkSidecarAgentLevelPrompt, limitText: "$5")
-        #expect(ApprovalSessionWords.bounds(asked) == [sidecarText("agent_access_limit_note_yours")])
-        asked.way = way(SdkSidecarAgentWayCopy, SdkSidecarAgentBoundSpend)
-        #expect(ApprovalSessionWords.bounds(asked).count == 2)
-        asked.limitText = ""
-        asked.way = way(SdkSidecarAgentWayProgram, SdkSidecarAgentBoundTime, taskCount: 5)
-        let bounds = ApprovalSessionWords.bounds(asked)
-        #expect(!bounds.contains(sidecarText("agent_access_limit_note_yours")))
-        #expect(bounds.contains(sidecarText("agent_access_way_program_terms", sidecarName("Codex"))))
-        #expect(!ApprovalSessionWords.facts(asked).contains { $0.label == sidecarText("agent_access_limit") })
-        // another bound is another request
+    /// Another harness, or a copy in place of the session itself, is another
+    /// request.
+    @Test func aCopyIsAPartOfWhatIsAsked() {
+        let asked = ApprovalSession(sessionName: "otter", levelId: SdkSidecarAgentLevelPrompt, harnessName: "Codex")
         var other = asked
-        other.way = way(SdkSidecarAgentWayProgram, SdkSidecarAgentBoundTime, taskCount: 9)
+        other.isCopied = true
         #expect(asked.asked != other.asked)
-        #expect(ApprovalSessionWords.bounds(ApprovalSession(levelId: SdkSidecarAgentLevelLook)).isEmpty)
     }
 }

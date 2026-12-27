@@ -154716,180 +154716,12 @@
       }
     },
     "bot_file_cant_edit" : {
-      "comment" : "Bot file editor (T43–T46). Can’t be edited here yet",
+      "comment" : "The Bot tab's file page (T43 to T46 in DESIGN-UI.md): a file that can be read here and not changed.",
       "localizations" : {
-        "ar" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "لا يمكن تعديله هنا بعد"
-          }
-        },
-        "cs" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Zatím nelze upravit zde"
-          }
-        },
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Hier noch nicht bearbeitbar"
-          }
-        },
-        "el" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Δεν είναι ακόμη δυνατή η επεξεργασία εδώ"
-          }
-        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Can’t be edited here yet"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Aún no se puede editar aquí"
-          }
-        },
-        "es-419" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Aún no se puede editar aquí"
-          }
-        },
-        "es-MX" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Aún no se puede editar aquí"
-          }
-        },
-        "fa" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "هنوز امکان ویرایش در اینجا نیست"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Modification impossible ici pour le moment"
-          }
-        },
-        "he" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "עדיין אי אפשר לערוך כאן"
-          }
-        },
-        "hi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "यहाँ अभी संपादन नहीं कर सकते"
-          }
-        },
-        "id" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Belum bisa diedit di sini"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Qui non è ancora possibile modificarlo"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "ここではまだ編集できません"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "아직 여기에서 편집할 수 없음"
-          }
-        },
-        "nl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Hier nog niet te bewerken"
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Nie można jeszcze edytować tutaj"
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ainda não é possível editar aqui"
-          }
-        },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ainda não é possível editar aqui"
-          }
-        },
-        "pt-PT" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ainda não é possível editar aqui"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Здесь пока нельзя редактировать"
-          }
-        },
-        "sv" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Kan inte redigeras här ännu"
-          }
-        },
-        "th" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "ยังแก้ไขที่นี่ไม่ได้"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Henüz burada düzenlenemez"
-          }
-        },
-        "uk" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Тут поки не можна редагувати"
-          }
-        },
-        "vi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Chưa thể chỉnh sửa tại đây"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "暂时无法在此编辑"
-          }
-        },
-        "zh-HK" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "暫時無法在此編輯"
+            "value" : "Can’t be edited here"
           }
         }
       }
@@ -244079,6 +243911,160 @@
         }
       }
     },
+    "browser_fill_connect_button" : {
+      "comment" : "URnetwork's browser extension, in its popup or in a small panel beside a field of a web page. The button that connects the browser to Burner on this computer. Keep the name Burner. The apps name this button in browsers_none.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Connect Burner"
+          }
+        }
+      }
+    },
+    "browsers_allow" : {
+      "comment" : "The desktop apps (Windows, Linux, Mac), Burner. The button under browsers_ask_body. The computer asks for its unlock next.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Allow"
+          }
+        }
+      }
+    },
+    "browsers_ask_body" : {
+      "comment" : "The desktop apps (Windows, Linux, Mac), Burner. Under browsers_ask_title. {code} is six digits in two groups.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Only allow it if you pressed Connect Burner, and the browser shows the number %@. It can then ask for your logins, and each one asks you to unlock this computer."
+          }
+        }
+      }
+    },
+    "browsers_ask_title" : {
+      "comment" : "The desktop apps (Windows, Linux, Mac), Burner. A question over any page: somebody pressed Connect Burner in a web browser on this computer.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Let %@ use Burner?"
+          }
+        }
+      }
+    },
+    "browsers_connected" : {
+      "comment" : "The desktop apps (Windows, Linux, Mac), Burner. Under a browser's name on the page Web browsers.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Connected %@"
+          }
+        }
+      }
+    },
+    "browsers_disconnect_body" : {
+      "comment" : "The desktop apps (Windows, Linux, Mac), Burner. Under browsers_disconnect_title.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "It can’t ask Burner for logins after that. What it filled in before stays on those sites."
+          }
+        }
+      }
+    },
+    "browsers_disconnect_title" : {
+      "comment" : "The desktop apps (Windows, Linux, Mac), Burner. The question before a browser loses its connection. The button is Disconnect.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Disconnect %@?"
+          }
+        }
+      }
+    },
+    "browsers_explain" : {
+      "comment" : "The desktop apps (Windows, Linux, Mac), Burner. At the top of the page Web browsers.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "URnetwork’s browser extension fills in passwords, codes, passkeys and new addresses from Burner. Each one asks you to unlock this computer."
+          }
+        }
+      }
+    },
+    "browsers_extension" : {
+      "comment" : "The desktop apps (Windows, Linux, Mac), Burner. The page Web browsers: over the names Chrome, Edge and Firefox, each a link to the extension in that browser's store.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Get the extension"
+          }
+        }
+      }
+    },
+    "browsers_line" : {
+      "comment" : "The desktop apps (Windows, Linux, Mac), Burner. Under browsers_title, in its row in Burner settings.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fill in logins on web pages"
+          }
+        }
+      }
+    },
+    "browsers_none" : {
+      "comment" : "The desktop apps (Windows, Linux, Mac), Burner. The page Web browsers, empty. Connect Burner is the button browser_fill_connect_button.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No browser is connected. Get the extension, then press Connect Burner in it."
+          }
+        }
+      }
+    },
+    "browsers_not_used" : {
+      "comment" : "The desktop apps (Windows, Linux, Mac), Burner. Under a browser's name on the page Web browsers, in the place of browsers_used.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Not used"
+          }
+        }
+      }
+    },
+    "browsers_title" : {
+      "comment" : "The desktop apps (Windows, Linux, Mac), Burner. The title of the page with the web browsers that may ask Burner for logins, and of its row in Burner settings.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Web browsers"
+          }
+        }
+      }
+    },
+    "browsers_used" : {
+      "comment" : "The desktop apps (Windows, Linux, Mac), Burner. Under a browser's name on the page Web browsers.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Last used %@"
+          }
+        }
+      }
+    },
     "burner_add_copies" : {
       "comment" : "Writing an email in the Burner tab, in the five-tab app: a new one, a reply or one sent on. Burner, a product name, is the app's private email and password manager. A button beside the To field that shows the Cc and Bcc fields. Short.",
       "localizations" : {
@@ -250014,6 +250000,364 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "即將支援開啟附件。"
+          }
+        }
+      }
+    },
+    "burner_autofill_search" : {
+      "comment" : "Burner as Android's autofill service (B8 in DESIGN-UI.md, sign-in), in the five-tab app. Burner, a product name, is the app's private email and password manager. The label of the field that searches every login Burner holds by name, user name or site.",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "البحث في بيانات تسجيل الدخول"
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hledat přihlášení"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Anmeldungen durchsuchen"
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Αναζήτηση στοιχείων σύνδεσης"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Search logins"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Buscar inicios de sesión"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Buscar inicios de sesión"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Buscar inicios de sesión"
+          }
+        },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "جستجوی ورودها"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rechercher des identifiants"
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "חיפוש פרטי התחברות"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "लॉगिन खोजें"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cari login"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cerca accessi"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ログインを検索"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "로그인 검색"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Logins zoeken"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Szukaj danych logowania"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pesquisar inícios de sessão"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pesquisar logins"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pesquisar inícios de sessão"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Поиск данных для входа"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sök inloggningar"
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ค้นหาข้อมูลเข้าสู่ระบบ"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Girişlerde ara"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Пошук даних для входу"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tìm thông tin đăng nhập"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "搜索登录信息"
+          }
+        },
+        "zh-HK" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "搜尋登入資料"
+          }
+        }
+      }
+    },
+    "burner_autofill_search_none" : {
+      "comment" : "Burner as Android's autofill service (B8 in DESIGN-UI.md, sign-in), in the five-tab app. Burner, a product name, is the app's private email and password manager. Shown under the login search when no login Burner holds matches what the person typed.",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "لا توجد بيانات تسجيل دخول مطابقة."
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Žádné přihlášení neodpovídá."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Keine passende Anmeldung."
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Κανένα στοιχείο σύνδεσης δεν ταιριάζει."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No login matches."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ningún inicio de sesión coincide."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ningún inicio de sesión coincide."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ningún inicio de sesión coincide."
+          }
+        },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "هیچ ورودی مطابقت ندارد."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aucun identifiant ne correspond."
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "אין פרטי התחברות תואמים."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "कोई लॉगिन मेल नहीं खाता।"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tidak ada login yang cocok."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nessun accesso corrisponde."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "一致するログインはありません。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "일치하는 로그인이 없습니다."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Geen login komt overeen."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Brak pasujących danych logowania."
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nenhum início de sessão corresponde."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nenhum login corresponde."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nenhum início de sessão corresponde."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Подходящих данных для входа нет."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ingen inloggning matchar."
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ไม่มีข้อมูลเข้าสู่ระบบที่ตรงกัน"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Eşleşen giriş yok."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Немає відповідних даних для входу."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Không có thông tin đăng nhập nào khớp."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "没有匹配的登录信息。"
+          }
+        },
+        "zh-HK" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "沒有相符的登入資料。"
           }
         }
       }
@@ -407834,12 +408178,12 @@
       }
     },
     "compute_pay_not_kept" : {
-      "comment" : "The compute plan sheets (T63 to T67 in DESIGN-UI.md) and the page where a Team and its seats are bought (A4): why nothing was charged. The app writes a purchase down on the device before the payment page or the store opens, so that nothing is ever paid twice. The device couldn’t: its storage is full. A line above says that nothing was charged.",
+      "comment" : "The compute plan sheets (T63 to T67 in DESIGN-UI.md) and the page where a Team and its seats are bought (A4): why nothing was charged. The app writes a purchase down on the device before the payment page or the store opens, so that nothing is ever paid twice. The device couldn’t: its storage is full, or the browser stores nothing for the site. A line above says that nothing was charged.",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "This device couldn’t save your purchase, so no payment page opened. Free up some storage and try again."
+            "value" : "This device couldn’t save your purchase, so it didn’t go ahead. Free up some storage and try again."
           }
         }
       }
@@ -412315,6 +412659,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "支付發票"
+          }
+        }
+      }
+    },
+    "compute_paygo_raise" : {
+      "comment" : "Compute plans, balance and storage (T64 and T65). The row where pay as you go has reached its cap for this month: it opens the app's own page of pay as you go, where the cap is changed.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Raise your monthly cap"
           }
         }
       }
@@ -456777,6 +457132,1084 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "你的意見未能傳送。請檢查網絡連線後再試。"
+          }
+        }
+      }
+    },
+    "file_doc_add" : {
+      "comment" : "The Bot tab's file page for a file that isn't plain text (T43 to T46 in DESIGN-UI.md): a tool with a menu: puts a table or a line into the document.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Add"
+          }
+        }
+      }
+    },
+    "file_doc_added" : {
+      "comment" : "The Bot tab's file page for a file that isn't plain text (T43 to T46 in DESIGN-UI.md): over the list of notes and drawings that were put on a PDF and aren't saved.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Added, not saved"
+          }
+        }
+      }
+    },
+    "file_doc_arrow" : {
+      "comment" : "The Bot tab's file page for a file that isn't plain text (T43 to T46 in DESIGN-UI.md): a tool for a picture: draws an arrow.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Arrow"
+          }
+        }
+      }
+    },
+    "file_doc_blur" : {
+      "comment" : "The Bot tab's file page for a file that isn't plain text (T43 to T46 in DESIGN-UI.md): a tool for a picture: makes a part of it unreadable.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Blur"
+          }
+        }
+      }
+    },
+    "file_doc_blur_note" : {
+      "comment" : "The Bot tab's file page for a file that isn't plain text (T43 to T46 in DESIGN-UI.md): shown once when a part of a picture was blurred.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Saving replaces the pixels under the blur. Nobody can bring them back."
+          }
+        }
+      }
+    },
+    "file_doc_box" : {
+      "comment" : "The Bot tab's file page for a file that isn't plain text (T43 to T46 in DESIGN-UI.md): a tool for a picture: draws a frame around something.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Box"
+          }
+        }
+      }
+    },
+    "file_doc_bring_back" : {
+      "comment" : "The Bot tab's file page for a file that isn't plain text (T43 to T46 in DESIGN-UI.md): a button: takes the changes back that another app made in the copy of the file.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bring back"
+          }
+        }
+      }
+    },
+    "file_doc_cell" : {
+      "comment" : "The Bot tab's file page for a file that isn't plain text (T43 to T46 in DESIGN-UI.md): for a screen reader: the field that shows what stands in the chosen cell of a table. {name} is the cell's name, for example \"B3\".",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cell %@"
+          }
+        }
+      }
+    },
+    "file_doc_clear" : {
+      "comment" : "The Bot tab's file page for a file that isn't plain text (T43 to T46 in DESIGN-UI.md): in the menu of selected cells: empties them.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Clear"
+          }
+        }
+      }
+    },
+    "file_doc_color_black" : {
+      "comment" : "The Bot tab's file page for a file that isn't plain text (T43 to T46 in DESIGN-UI.md): for a screen reader: a color to draw with.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Black"
+          }
+        }
+      }
+    },
+    "file_doc_color_blue" : {
+      "comment" : "The Bot tab's file page for a file that isn't plain text (T43 to T46 in DESIGN-UI.md): for a screen reader: a color to draw with.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Blue"
+          }
+        }
+      }
+    },
+    "file_doc_color_green" : {
+      "comment" : "The Bot tab's file page for a file that isn't plain text (T43 to T46 in DESIGN-UI.md): for a screen reader: a color to draw with.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Green"
+          }
+        }
+      }
+    },
+    "file_doc_color_red" : {
+      "comment" : "The Bot tab's file page for a file that isn't plain text (T43 to T46 in DESIGN-UI.md): for a screen reader: a color to draw with.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Red"
+          }
+        }
+      }
+    },
+    "file_doc_color_white" : {
+      "comment" : "The Bot tab's file page for a file that isn't plain text (T43 to T46 in DESIGN-UI.md): for a screen reader: a color to draw with.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "White"
+          }
+        }
+      }
+    },
+    "file_doc_color_yellow" : {
+      "comment" : "The Bot tab's file page for a file that isn't plain text (T43 to T46 in DESIGN-UI.md): for a screen reader: a color to draw with.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Yellow"
+          }
+        }
+      }
+    },
+    "file_doc_column_after" : {
+      "comment" : "The Bot tab's file page for a file that isn't plain text (T43 to T46 in DESIGN-UI.md): in the menu of a table's cell or of a sheet's column. After is right of it where people read from left to right.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Insert column after"
+          }
+        }
+      }
+    },
+    "file_doc_column_before" : {
+      "comment" : "The Bot tab's file page for a file that isn't plain text (T43 to T46 in DESIGN-UI.md): in the menu of a table's cell or of a sheet's column. Before is left of it where people read from left to right.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Insert column before"
+          }
+        }
+      }
+    },
+    "file_doc_column_remove" : {
+      "comment" : "The Bot tab's file page for a file that isn't plain text (T43 to T46 in DESIGN-UI.md): in the menu of a table's cell or of a sheet's column.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Delete column"
+          }
+        }
+      }
+    },
+    "file_doc_crop" : {
+      "comment" : "The Bot tab's file page for a file that isn't plain text (T43 to T46 in DESIGN-UI.md): a tool for a picture: keeps only a part of it.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Crop"
+          }
+        }
+      }
+    },
+    "file_doc_deeper" : {
+      "comment" : "The Bot tab's file page for a file that isn't plain text (T43 to T46 in DESIGN-UI.md): a tool: moves an item of a list one level deeper.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Indent"
+          }
+        }
+      }
+    },
+    "file_doc_elsewhere" : {
+      "comment" : "The Bot tab's file page for a file that isn't plain text (T43 to T46 in DESIGN-UI.md): a button: hands a private copy of the file to another app on this device, and takes the changes back.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Open in another app"
+          }
+        }
+      }
+    },
+    "file_doc_elsewhere_back" : {
+      "comment" : "The Bot tab's file page for a file that isn't plain text (T43 to T46 in DESIGN-UI.md): a line after another app changed the copy of the file.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Changed in another app. Save to keep it."
+          }
+        }
+      }
+    },
+    "file_doc_elsewhere_none" : {
+      "comment" : "The Bot tab's file page for a file that isn't plain text (T43 to T46 in DESIGN-UI.md): shown when the system has no app for the file's kind.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No app on this device opens this file."
+          }
+        }
+      }
+    },
+    "file_doc_elsewhere_out" : {
+      "comment" : "The Bot tab's file page for a file that isn't plain text (T43 to T46 in DESIGN-UI.md): a line while another app has the copy of the file.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Open in another app. What you save there comes back here."
+          }
+        }
+      }
+    },
+    "file_doc_fill" : {
+      "comment" : "The Bot tab's file page for a file that isn't plain text (T43 to T46 in DESIGN-UI.md): the button and the title of a PDF form: opens the list of its fields. {count} is how many fields the form has.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fill in (%lld)"
+          }
+        }
+      }
+    },
+    "file_doc_highlight" : {
+      "comment" : "The Bot tab's file page for a file that isn't plain text (T43 to T46 in DESIGN-UI.md): a tool for a picture: draws a wide line that lets the picture show through.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Highlight"
+          }
+        }
+      }
+    },
+    "file_doc_kept" : {
+      "comment" : "The Bot tab's file page for a file that isn't plain text (T43 to T46 in DESIGN-UI.md): a quiet row at the end of a document: what the file has besides what is shown. {names} is a list such as \"charts, comments\", from file_doc_kept_charts and its like.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Also in this file, unchanged: %@"
+          }
+        }
+      }
+    },
+    "file_doc_kept_changes" : {
+      "comment" : "The Bot tab's file page for a file that isn't plain text (T43 to T46 in DESIGN-UI.md): in a list after \"Also in this file, unchanged:\": changes that others made with change tracking on, to be accepted or refused.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "tracked changes"
+          }
+        }
+      }
+    },
+    "file_doc_kept_charts" : {
+      "comment" : "The Bot tab's file page for a file that isn't plain text (T43 to T46 in DESIGN-UI.md): in a list after \"Also in this file, unchanged:\".",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "charts"
+          }
+        }
+      }
+    },
+    "file_doc_kept_comments" : {
+      "comment" : "The Bot tab's file page for a file that isn't plain text (T43 to T46 in DESIGN-UI.md): in a list after \"Also in this file, unchanged:\".",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "comments"
+          }
+        }
+      }
+    },
+    "file_doc_kept_conditional" : {
+      "comment" : "The Bot tab's file page for a file that isn't plain text (T43 to T46 in DESIGN-UI.md): in a list after \"Also in this file, unchanged:\": colors that depend on a cell's value.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "conditional formatting"
+          }
+        }
+      }
+    },
+    "file_doc_kept_drawings" : {
+      "comment" : "The Bot tab's file page for a file that isn't plain text (T43 to T46 in DESIGN-UI.md): in a list after \"Also in this file, unchanged:\".",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "drawings"
+          }
+        }
+      }
+    },
+    "file_doc_kept_fields" : {
+      "comment" : "The Bot tab's file page for a file that isn't plain text (T43 to T46 in DESIGN-UI.md): in a list after \"Also in this file, unchanged:\": places that a word processor fills by itself, such as a table of contents or a date.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "fields"
+          }
+        }
+      }
+    },
+    "file_doc_kept_headers" : {
+      "comment" : "The Bot tab's file page for a file that isn't plain text (T43 to T46 in DESIGN-UI.md): in a list after \"Also in this file, unchanged:\": what stands at the top and the bottom of each page.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "headers and footers"
+          }
+        }
+      }
+    },
+    "file_doc_kept_macros" : {
+      "comment" : "The Bot tab's file page for a file that isn't plain text (T43 to T46 in DESIGN-UI.md): in a list after \"Also in this file, unchanged:\". Macros are small programs in a file. They are never started.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "macros (never run)"
+          }
+        }
+      }
+    },
+    "file_doc_kept_notes" : {
+      "comment" : "The Bot tab's file page for a file that isn't plain text (T43 to T46 in DESIGN-UI.md): in a list after \"Also in this file, unchanged:\".",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "footnotes"
+          }
+        }
+      }
+    },
+    "file_doc_kept_other" : {
+      "comment" : "The Bot tab's file page for a file that isn't plain text (T43 to T46 in DESIGN-UI.md): in a list after \"Also in this file, unchanged:\".",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "other parts"
+          }
+        }
+      }
+    },
+    "file_doc_kept_pivots" : {
+      "comment" : "The Bot tab's file page for a file that isn't plain text (T43 to T46 in DESIGN-UI.md): in a list after \"Also in this file, unchanged:\".",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "pivot tables"
+          }
+        }
+      }
+    },
+    "file_doc_kept_scripts" : {
+      "comment" : "The Bot tab's file page for a file that isn't plain text (T43 to T46 in DESIGN-UI.md): in a list after \"Also in this file, unchanged:\". Scripts are small programs in a PDF. They are never started.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "scripts (never run)"
+          }
+        }
+      }
+    },
+    "file_doc_kept_validation" : {
+      "comment" : "The Bot tab's file page for a file that isn't plain text (T43 to T46 in DESIGN-UI.md): in a list after \"Also in this file, unchanged:\": which values a cell may have.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "rules for cells"
+          }
+        }
+      }
+    },
+    "file_doc_less_deep" : {
+      "comment" : "The Bot tab's file page for a file that isn't plain text (T43 to T46 in DESIGN-UI.md): a tool: moves an item of a list one level back out.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Outdent"
+          }
+        }
+      }
+    },
+    "file_doc_link_address" : {
+      "comment" : "The Bot tab's file page for a file that isn't plain text (T43 to T46 in DESIGN-UI.md): the name of the field for a link's address, in the sheet of the Link tool.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Address"
+          }
+        }
+      }
+    },
+    "file_doc_location" : {
+      "comment" : "The Bot tab's file page for a file that isn't plain text (T43 to T46 in DESIGN-UI.md): a quiet line under a picture whose file has the place where it was taken.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This picture says where it was taken. What you share or export doesn’t."
+          }
+        }
+      }
+    },
+    "file_doc_note" : {
+      "comment" : "The Bot tab's file page for a file that isn't plain text (T43 to T46 in DESIGN-UI.md): a tool for a PDF: puts a note on the page.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Note"
+          }
+        }
+      }
+    },
+    "file_doc_note_place" : {
+      "comment" : "The Bot tab's file page for a file that isn't plain text (T43 to T46 in DESIGN-UI.md): shown after the Note tool was chosen, until a place on a page of the PDF is tapped or clicked.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tap where the note goes"
+          }
+        }
+      }
+    },
+    "file_doc_note_text" : {
+      "comment" : "The Bot tab's file page for a file that isn't plain text (T43 to T46 in DESIGN-UI.md): the name of the field for a note's text.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Note text"
+          }
+        }
+      }
+    },
+    "file_doc_old_results" : {
+      "comment" : "The Bot tab's file page for a file that isn't plain text (T43 to T46 in DESIGN-UI.md): a line over a workbook's cells: some formulas can't be calculated here. Those cells have a small dot.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Some results are from before your change. Another app calculates them when it opens the file."
+          }
+        }
+      }
+    },
+    "file_doc_page" : {
+      "comment" : "The Bot tab's file page for a file that isn't plain text (T43 to T46 in DESIGN-UI.md): one half of a two-part switch: the Markdown file as a page with its formatting. The other half is \"Text\" (file_doc_text).",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Page"
+          }
+        }
+      }
+    },
+    "file_doc_pen" : {
+      "comment" : "The Bot tab's file page for a file that isn't plain text (T43 to T46 in DESIGN-UI.md): a tool for a picture: draws with a finger, a pen or the mouse.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pen"
+          }
+        }
+      }
+    },
+    "file_doc_put" : {
+      "comment" : "The Bot tab's file page for a file that isn't plain text (T43 to T46 in DESIGN-UI.md): the button that leaves the drawn signature where it stands on the PDF's page.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Put it here"
+          }
+        }
+      }
+    },
+    "file_doc_read_only_damaged" : {
+      "comment" : "The Bot tab's file page for a file that isn't plain text (T43 to T46 in DESIGN-UI.md): a line over a file that can't be changed here.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This file is damaged or isn’t what its name says."
+          }
+        }
+      }
+    },
+    "file_doc_read_only_form" : {
+      "comment" : "The Bot tab's file page for a file that isn't plain text (T43 to T46 in DESIGN-UI.md): a line over a PDF with a form of an old kind (XFA).",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Only Adobe’s own app can fill in this form."
+          }
+        }
+      }
+    },
+    "file_doc_read_only_password" : {
+      "comment" : "The Bot tab's file page for a file that isn't plain text (T43 to T46 in DESIGN-UI.md): a line over a file that can be read here and not changed.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Protected with a password, so it can’t be edited here"
+          }
+        }
+      }
+    },
+    "file_doc_read_only_picture" : {
+      "comment" : "The Bot tab's file page for a file that isn't plain text (T43 to T46 in DESIGN-UI.md): a line over a picture that can't be shown.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This device can’t open pictures of this kind."
+          }
+        }
+      }
+    },
+    "file_doc_read_only_signed" : {
+      "comment" : "The Bot tab's file page for a file that isn't plain text (T43 to T46 in DESIGN-UI.md): a line over a file that can be read here and not changed.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Digitally signed. A change would break the signature."
+          }
+        }
+      }
+    },
+    "file_doc_read_only_too_large" : {
+      "comment" : "The Bot tab's file page for a file that isn't plain text (T43 to T46 in DESIGN-UI.md): a line over a file that can be read here and not changed.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Too large to edit here"
+          }
+        }
+      }
+    },
+    "file_doc_refused_gone" : {
+      "comment" : "The Bot tab's file page for a file that isn't plain text (T43 to T46 in DESIGN-UI.md): a line for six seconds after a change that wasn't made.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "That part of the file is no longer there."
+          }
+        }
+      }
+    },
+    "file_doc_refused_kept" : {
+      "comment" : "The Bot tab's file page for a file that isn't plain text (T43 to T46 in DESIGN-UI.md): a line for six seconds after a change that wasn't made.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "That part of the file can’t be changed here."
+          }
+        }
+      }
+    },
+    "file_doc_refused_letters" : {
+      "comment" : "The Bot tab's file page for a file that isn't plain text (T43 to T46 in DESIGN-UI.md): a line for six seconds after a field of a PDF form couldn't be filled.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This form has no font for those letters."
+          }
+        }
+      }
+    },
+    "file_doc_refused_name" : {
+      "comment" : "The Bot tab's file page for a file that isn't plain text (T43 to T46 in DESIGN-UI.md): a line for six seconds after a sheet or a table's column couldn't get a name.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "That name is taken or has a sign that names can’t have."
+          }
+        }
+      }
+    },
+    "file_doc_refused_shape" : {
+      "comment" : "The Bot tab's file page for a file that isn't plain text (T43 to T46 in DESIGN-UI.md): a line for six seconds after a change that wasn't made.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rows or columns can’t change there: a table, a pivot table or a formula for several cells needs them."
+          }
+        }
+      }
+    },
+    "file_doc_refused_too_large" : {
+      "comment" : "The Bot tab's file page for a file that isn't plain text (T43 to T46 in DESIGN-UI.md): a line for six seconds after a change that wasn't made.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The file would become too large to edit here."
+          }
+        }
+      }
+    },
+    "file_doc_refused_value" : {
+      "comment" : "The Bot tab's file page for a file that isn't plain text (T43 to T46 in DESIGN-UI.md): a line for six seconds after a change that wasn't made: a formula that can't be read or that uses its own cell, or a value that a form doesn't take.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "That doesn’t fit here. Check what you typed."
+          }
+        }
+      }
+    },
+    "file_doc_row_above" : {
+      "comment" : "The Bot tab's file page for a file that isn't plain text (T43 to T46 in DESIGN-UI.md): in the menu of a table's cell or of a sheet's row.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Insert row above"
+          }
+        }
+      }
+    },
+    "file_doc_row_below" : {
+      "comment" : "The Bot tab's file page for a file that isn't plain text (T43 to T46 in DESIGN-UI.md): in the menu of a table's cell or of a sheet's row.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Insert row below"
+          }
+        }
+      }
+    },
+    "file_doc_row_bullet" : {
+      "comment" : "The Bot tab's file page for a file that isn't plain text (T43 to T46 in DESIGN-UI.md): in the menu that says what a paragraph is: an item of a list with dots.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "List"
+          }
+        }
+      }
+    },
+    "file_doc_row_check" : {
+      "comment" : "The Bot tab's file page for a file that isn't plain text (T43 to T46 in DESIGN-UI.md): in the menu that says what a paragraph is: an item with a box to tick.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Checklist"
+          }
+        }
+      }
+    },
+    "file_doc_row_code" : {
+      "comment" : "The Bot tab's file page for a file that isn't plain text (T43 to T46 in DESIGN-UI.md): in the menu that says what a paragraph is: a block of program code in letters of equal width.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Code"
+          }
+        }
+      }
+    },
+    "file_doc_row_heading" : {
+      "comment" : "The Bot tab's file page for a file that isn't plain text (T43 to T46 in DESIGN-UI.md): in the menu that says what a paragraph is, and for a screen reader: a heading. {level} is 1 for the largest, up to 6.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Heading %lld"
+          }
+        }
+      }
+    },
+    "file_doc_row_line" : {
+      "comment" : "The Bot tab's file page for a file that isn't plain text (T43 to T46 in DESIGN-UI.md): in the Add menu of a document: puts a line across the page in.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Line"
+          }
+        }
+      }
+    },
+    "file_doc_row_number" : {
+      "comment" : "The Bot tab's file page for a file that isn't plain text (T43 to T46 in DESIGN-UI.md): in the menu that says what a paragraph is: an item of a list with numbers.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Numbered list"
+          }
+        }
+      }
+    },
+    "file_doc_row_picture" : {
+      "comment" : "The Bot tab's file page for a file that isn't plain text (T43 to T46 in DESIGN-UI.md): what a screen reader says for a picture in a document that has no description.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Picture"
+          }
+        }
+      }
+    },
+    "file_doc_row_remove" : {
+      "comment" : "The Bot tab's file page for a file that isn't plain text (T43 to T46 in DESIGN-UI.md): in the menu of a table's cell or of a sheet's row.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Delete row"
+          }
+        }
+      }
+    },
+    "file_doc_row_table" : {
+      "comment" : "The Bot tab's file page for a file that isn't plain text (T43 to T46 in DESIGN-UI.md): in the Add menu of a document: puts a table in.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Table"
+          }
+        }
+      }
+    },
+    "file_doc_row_text" : {
+      "comment" : "The Bot tab's file page for a file that isn't plain text (T43 to T46 in DESIGN-UI.md): in the menu that says what a paragraph is: an ordinary paragraph.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Text"
+          }
+        }
+      }
+    },
+    "file_doc_save_as" : {
+      "comment" : "The Bot tab's file page for a file that isn't plain text (T43 to T46 in DESIGN-UI.md): the save button for a picture of a kind that can't be written here: it is saved as a new file beside the original. {name} is the new file's name.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Save as %@"
+          }
+        }
+      }
+    },
+    "file_doc_sheet_add" : {
+      "comment" : "The Bot tab's file page for a file that isn't plain text (T43 to T46 in DESIGN-UI.md): the button after the last sheet of a workbook.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Add sheet"
+          }
+        }
+      }
+    },
+    "file_doc_sheet_name" : {
+      "comment" : "The Bot tab's file page for a file that isn't plain text (T43 to T46 in DESIGN-UI.md): the name of the field, when a sheet is added or renamed.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sheet name"
+          }
+        }
+      }
+    },
+    "file_doc_sheet_remove" : {
+      "comment" : "The Bot tab's file page for a file that isn't plain text (T43 to T46 in DESIGN-UI.md): in the menu of a workbook's sheet, and the button that confirms it.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Delete sheet"
+          }
+        }
+      }
+    },
+    "file_doc_sheet_remove_body" : {
+      "comment" : "The Bot tab's file page for a file that isn't plain text (T43 to T46 in DESIGN-UI.md): the question before a workbook's sheet is deleted.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Its cells go with it. Formulas in other sheets that use them show an error. You can undo this until you close the file."
+          }
+        }
+      }
+    },
+    "file_doc_sheet_remove_title" : {
+      "comment" : "The Bot tab's file page for a file that isn't plain text (T43 to T46 in DESIGN-UI.md): the title of the question before a workbook's sheet is deleted. {name} is the sheet's name.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Delete “%@”?"
+          }
+        }
+      }
+    },
+    "file_doc_sheet_rename" : {
+      "comment" : "The Bot tab's file page for a file that isn't plain text (T43 to T46 in DESIGN-UI.md): in the menu of a workbook's sheet.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rename sheet"
+          }
+        }
+      }
+    },
+    "file_doc_sign" : {
+      "comment" : "The Bot tab's file page for a file that isn't plain text (T43 to T46 in DESIGN-UI.md): a tool for a PDF: draw a signature and put it on the page.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sign"
+          }
+        }
+      }
+    },
+    "file_doc_sign_note" : {
+      "comment" : "The Bot tab's file page for a file that isn't plain text (T43 to T46 in DESIGN-UI.md): in the sheet where a signature is drawn for a PDF.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This puts a drawing of your signature on the page. It isn’t a digital certificate."
+          }
+        }
+      }
+    },
+    "file_doc_sign_size" : {
+      "comment" : "The Bot tab's file page for a file that isn't plain text (T43 to T46 in DESIGN-UI.md): for a screen reader: changes how large the drawn signature stands on the page.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Size"
+          }
+        }
+      }
+    },
+    "file_doc_style_bold" : {
+      "comment" : "The Bot tab's file page for a file that isn't plain text (T43 to T46 in DESIGN-UI.md): a tool for the selected letters.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bold"
+          }
+        }
+      }
+    },
+    "file_doc_style_code" : {
+      "comment" : "The Bot tab's file page for a file that isn't plain text (T43 to T46 in DESIGN-UI.md): a tool for the selected letters: shows them as program code.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Code"
+          }
+        }
+      }
+    },
+    "file_doc_style_italic" : {
+      "comment" : "The Bot tab's file page for a file that isn't plain text (T43 to T46 in DESIGN-UI.md): a tool for the selected letters.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Italic"
+          }
+        }
+      }
+    },
+    "file_doc_style_link" : {
+      "comment" : "The Bot tab's file page for a file that isn't plain text (T43 to T46 in DESIGN-UI.md): a tool for the selected letters: makes them lead to an address.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Link"
+          }
+        }
+      }
+    },
+    "file_doc_style_strike" : {
+      "comment" : "The Bot tab's file page for a file that isn't plain text (T43 to T46 in DESIGN-UI.md): a tool for the selected letters: a line through them.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Strikethrough"
+          }
+        }
+      }
+    },
+    "file_doc_style_underline" : {
+      "comment" : "The Bot tab's file page for a file that isn't plain text (T43 to T46 in DESIGN-UI.md): a tool for the selected letters.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Underline"
+          }
+        }
+      }
+    },
+    "file_doc_text" : {
+      "comment" : "The Bot tab's file page for a file that isn't plain text (T43 to T46 in DESIGN-UI.md): one half of a two-part switch: the Markdown file as it is written, with its signs. The other half is \"Page\" (file_doc_page).",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Text"
+          }
+        }
+      }
+    },
+    "file_doc_tools" : {
+      "comment" : "The Bot tab's file page for a file that isn't plain text (T43 to T46 in DESIGN-UI.md): what a screen reader calls the line of tools for headings, bold, lists and links.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Formatting"
+          }
+        }
+      }
+    },
+    "file_doc_turn_left" : {
+      "comment" : "The Bot tab's file page for a file that isn't plain text (T43 to T46 in DESIGN-UI.md): a tool for a picture: a quarter turn against the clock.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Turn left"
+          }
+        }
+      }
+    },
+    "file_doc_turn_right" : {
+      "comment" : "The Bot tab's file page for a file that isn't plain text (T43 to T46 in DESIGN-UI.md): a tool for a picture: a quarter turn with the clock.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Turn right"
+          }
+        }
+      }
+    },
+    "file_doc_width_middle" : {
+      "comment" : "The Bot tab's file page for a file that isn't plain text (T43 to T46 in DESIGN-UI.md): for a screen reader: how wide a drawn line is.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Medium"
+          }
+        }
+      }
+    },
+    "file_doc_width_thin" : {
+      "comment" : "The Bot tab's file page for a file that isn't plain text (T43 to T46 in DESIGN-UI.md): for a screen reader: how wide a drawn line is.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Thin"
+          }
+        }
+      }
+    },
+    "file_doc_width_wide" : {
+      "comment" : "The Bot tab's file page for a file that isn't plain text (T43 to T46 in DESIGN-UI.md): for a screen reader: how wide a drawn line is.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wide"
           }
         }
       }
@@ -528559,6 +529992,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%1$@ 上的儲存空間將於%2$@終止"
+          }
+        }
+      }
+    },
+    "migration_bar_ends" : {
+      "comment" : "The migration bar (ST1 and ST17 in DESIGN-UI.md), as migration_bar_countdown, where the app doesn't know which provider holds the storage: the network's storage is deleted {when}, a relative time the system writes, such as \"in 6 days\". The bar's button, Move, opens the migration wizard.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your network’s storage ends %@"
           }
         }
       }
@@ -605725,6 +607169,50 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "無法讀取供應商。"
+          }
+        }
+      }
+    },
+    "passkey_use_body" : {
+      "comment" : "The desktop apps (Windows, Linux, Mac), Burner. The page of one saved passkey.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Open %@ and start signing in. When the page asks for a passkey, choose the one from Burner and unlock this computer."
+          }
+        }
+      }
+    },
+    "passkey_use_connect" : {
+      "comment" : "The desktop apps (Windows, Linux, Mac), Burner. The page of one saved passkey, where no browser is connected to Burner. The button under it opens the page Web browsers.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Connect a web browser first, so that Burner can answer there."
+          }
+        }
+      }
+    },
+    "passkey_use_open" : {
+      "comment" : "The desktop apps (Windows, Linux, Mac), Burner. The button of the page of one saved passkey. It opens the site in the person's web browser.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Open %@"
+          }
+        }
+      }
+    },
+    "passkey_use_title" : {
+      "comment" : "The desktop apps (Windows, Linux, Mac), Burner. The page of one saved passkey, opened from its login.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sign in with this passkey"
           }
         }
       }
@@ -709849,6 +711337,149 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "這樣較簡單。它亦允許 URnetwork 為 %@ 取得憑證。"
+          }
+        }
+      }
+    },
+    "quick_login_copied" : {
+      "comment" : "The desktop apps (Windows, Linux, Mac), Burner. The window Find a login, after a password or a code was copied. {seconds} is at most 60.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Copied. It’s taken off the clipboard in %lld seconds."
+          }
+        }
+      }
+    },
+    "quick_login_copy_name" : {
+      "comment" : "The desktop apps (Windows, Linux, Mac), Burner. The window Find a login, an action on a login.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Copy user name"
+          }
+        }
+      }
+    },
+    "quick_login_copy_password" : {
+      "comment" : "The desktop apps (Windows, Linux, Mac), Burner. The window Find a login, an action on a login.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Copy password"
+          }
+        }
+      }
+    },
+    "quick_login_empty" : {
+      "comment" : "The desktop apps (Windows, Linux, Mac), Burner. The window Find a login, with nothing to find.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Burner has no logins."
+          }
+        }
+      }
+    },
+    "quick_login_line" : {
+      "comment" : "The desktop apps (Windows, Linux, Mac), Burner. Under quick_login_title, in its row in Burner settings.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Copy or type a login in any program"
+          }
+        }
+      }
+    },
+    "quick_login_more" : {
+      "comment" : "The desktop apps (Windows, Linux, Mac), Burner. The window Find a login, under a list of 30.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "There are more. Type another letter."
+          }
+        }
+      }
+    },
+    "quick_login_shortcut" : {
+      "comment" : "The desktop apps (Windows, Linux, Mac), Burner. Burner settings, beside the keys that open Find a login.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Shortcut"
+          }
+        }
+      }
+    },
+    "quick_login_shortcut_taken" : {
+      "comment" : "The desktop apps (Windows, Linux, Mac), Burner. Burner settings, under the shortcut of Find a login.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Another program uses %@. Choose other keys."
+          }
+        }
+      }
+    },
+    "quick_login_title" : {
+      "comment" : "The desktop apps (Windows, Linux, Mac), Burner. A small window that a shortcut opens over any program: the person types a few letters and copies or types a user name, a password or a code. Also the name of its row in Burner settings.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Find a login"
+          }
+        }
+      }
+    },
+    "quick_login_type_code" : {
+      "comment" : "The desktop apps (Windows, Linux, Mac), Burner. The window Find a login, an action on a login: types the one-time code into the window that was in front.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Type code"
+          }
+        }
+      }
+    },
+    "quick_login_type_failed" : {
+      "comment" : "The desktop apps (Windows, Linux, Mac), Burner. The window Find a login: the other program doesn't take what is typed for it.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "URnetwork can’t type into that window. Copy it instead."
+          }
+        }
+      }
+    },
+    "quick_login_type_name" : {
+      "comment" : "The desktop apps (Windows, Linux, Mac), Burner. The window Find a login, an action on a login: types it into the window that was in front.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Type user name"
+          }
+        }
+      }
+    },
+    "quick_login_type_password" : {
+      "comment" : "The desktop apps (Windows, Linux, Mac), Burner. The window Find a login, an action on a login: types it into the window that was in front.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Type password"
           }
         }
       }

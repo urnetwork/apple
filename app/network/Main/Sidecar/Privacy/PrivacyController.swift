@@ -40,7 +40,7 @@ struct PrivacyScreen: SidecarScreenValue {
 
     /// Someone who was sent the value before it was redacted, or may have
     /// been.
-    struct Copy {
+    struct Copy: Equatable {
         let provider: String
         let model: String
         /// its evidence's: A1, A2, AP, none or local
@@ -61,12 +61,30 @@ struct PrivacyScreen: SidecarScreenValue {
         let canErase: Bool
     }
 
+    /// What the redaction just made didn't reach (T39).
+    struct Reach: Equatable {
+        /// there are places no program can take it back from
+        var isUnreached = false
+        /// each who was sent it, once
+        var copies: [Copy] = []
+        /// the exports that hold it still
+        var exportCount = 0
+        /// nothing on record says that it was sent anywhere in the clear
+        var hasNeverLeft = false
+    }
+
     /// What redacting a text that the person selected would reach (T39).
     struct Preview {
         let version: Int64
         let placeCount: Int
         let runCount: Int
         let exportCount: Int
+        /// where else it stands: the memory's notes, threads, other records
+        var memoryCount = 0
+        var threadCount = 0
+        var otherCount = 0
+        /// nothing on record says that it was sent anywhere in the clear
+        var hasNeverLeft = false
         /// the counts are of all the history
         let isComplete: Bool
         /// those that have it in the name of a file
@@ -91,6 +109,14 @@ struct PrivacyScreen: SidecarScreenValue {
     var isTeamDeliveryPending = false
     /// the redaction just made left commits as they are
     var leavesCommits = false
+    var reach = Reach()
+    /// entries of the Team's record that hold a value the person redacted, and
+    /// those that are flagged to the person
+    var teamNoticeCount = 0
+    var teamFlagCount = 0
+    /// the first of those, and how many follow once some of them are erased
+    var teamFlags: [TeamFlag] = []
+    var teamFlagMoreCount = 0
     /// questions first, then what was decided; both lists as far as `narrow`
     /// leaves them
     var entries: [Entry] = []
@@ -148,6 +174,16 @@ final class PrivacyController: SidecarScreenController {
             isRescanPending: snapshot.rescanPending,
             isTeamDeliveryPending: snapshot.teamDeliveryPending,
             leavesCommits: snapshot.noteId == SdkSidecarPrivacyNoteCommits,
+            reach: .init(
+                isUnreached: !snapshot.unreached.isEmpty,
+                copies: PrivacyScreen.Copy.copies(snapshot.caveats),
+                exportCount: snapshot.exportCount,
+                hasNeverLeft: snapshot.neverLeft
+            ),
+            teamNoticeCount: snapshot.teamNoticeCount,
+            teamFlagCount: snapshot.teamFlagCount,
+            teamFlags: PrivacyScreen.teamFlags(snapshot.teamFlags),
+            teamFlagMoreCount: snapshot.teamFlagMoreCount,
             entries: Self.rows(snapshot.entries).map { .init($0.row, at: $0.index) },
             saved: Self.rows(snapshot.saved).map {
                 .init(
@@ -171,6 +207,10 @@ final class PrivacyController: SidecarScreenController {
                     placeCount: $0.placeCount,
                     runCount: $0.runCount,
                     exportCount: $0.exportCount,
+                    memoryCount: $0.memoryCount,
+                    threadCount: $0.threadCount,
+                    otherCount: $0.otherCount,
+                    hasNeverLeft: $0.neverLeft,
                     isComplete: $0.complete,
                     repositories: $0.fileRepositories.map(sidecarStrings) ?? [],
                     copies: PrivacyScreen.Copy.copies($0.caveats),

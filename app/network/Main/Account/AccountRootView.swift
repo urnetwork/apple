@@ -19,7 +19,6 @@ struct AccountRootView: View {
     @EnvironmentObject var deviceManager: DeviceManager
     @EnvironmentObject var snackbarManager: UrSnackbarManager
     @EnvironmentObject var subscriptionBalanceViewModel: SubscriptionBalanceViewModel
-    @ObservedObject private var betaChannel = BetaChannelGate.shared
     @EnvironmentObject var sidecarShell: SidecarShell
     @EnvironmentObject var subscriptionManager: AppStoreSubscriptionManager
     @EnvironmentObject var stripeSubscriptionStore: StripeSubscriptionStore
@@ -131,6 +130,9 @@ struct AccountRootView: View {
                 Spacer(minLength: 0)
              
                 VStack {
+                 
+                    // somebody claims this network's name, over the first row
+                    NameNoticeBanner { navigate(.names(.home)) }
                  
                     VStack(alignment: .leading, spacing: 0) {
                         
@@ -436,26 +438,14 @@ struct AccountRootView: View {
                     VStack(spacing: 0) {
                         // the sidecar's list, while its tabs show, in place
                         // of the rows below, which are in it, in its Account
-                        // or in Settings. Early access's preview has its one
-                        // row above them
-                        if sidecarShell.screen.isOpen || sidecarShell.screen.isPreview {
+                        // or in Settings
+                        if sidecarShell.screen.isOpen {
                             SidecarAccountRows(
                                 list: sidecarShell.accountList,
                                 selection: selection,
                                 open: { openRow($0, isGuest: isGuest) }
                             )
-                        }
-
-                        if !sidecarShell.screen.isOpen {
-                            if betaChannel.showsBeta && subscriptionBalanceViewModel.earlyAccess != nil {
-                                AccountNavLink(
-                                    name: "Beta",
-                                    iconPath: "ur.symbols.user.circle",
-                                    action: { navigate(.beta) },
-                                    isSelected: selection == .beta
-                                )
-                            }
-
+                        } else {
                             AccountNavLink(
                                 name: "Profile",
                                 iconPath: "ur.symbols.user.circle",
@@ -708,7 +698,6 @@ struct AccountRootView: View {
 //        .frame(maxWidth: 600)
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .onAppear {
-            betaChannel.resolve()
             // the plan shows: the trial's details are read again too
             subscriptionBalanceViewModel.refreshSubscriptionState()
             Task {

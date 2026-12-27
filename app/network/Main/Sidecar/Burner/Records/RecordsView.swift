@@ -74,6 +74,9 @@ private struct RecordsPage: View {
                     }
                 }
             }
+            #if os(macOS)
+            MacLoginsSection(open: open)
+            #endif
             MailAllowedSection(page: shown)
             if let screen, screen.canTurnOff || screen.isRunning(SdkSidecarMailRecordsActTurnOff) {
                 KitSection {

@@ -12,6 +12,10 @@
 	     is how both Mac builds see the same key. See BittensorLocalKeyStore. -->
 	<key>URBittensorKeyKeychainAccessGroup</key>
 	<string>$(UR_BITTENSOR_KEY_KEYCHAIN_ACCESS_GROUP)</string>
+	<!-- The Keychain group that the app shares with its AutoFill extension, and
+	     with nothing else. See FillShared. -->
+	<key>URFillKeychainAccessGroup</key>
+	<string>$(UR_FILL_KEYCHAIN_ACCESS_GROUP)</string>
 	<!-- The app's own Keychain group, its application identifier, which needs
 	     no entitlement and which no extension has. See SidecarKeychainStore. -->
 	<key>URSidecarKeychainAccessGroup</key>
@@ -22,6 +26,9 @@
 	<array>
 		<string>network.ur.update-tunnel</string>
 		<string>network.ur.sidecar-search</string>
+		<!-- sessions that go on after the person left the app (SidecarWorkTime),
+		     which iOS wants under the app's own id -->
+		<string>$(PRODUCT_BUNDLE_IDENTIFIER).sessions.*</string>
 	</array>
 	<key>CFBundleURLTypes</key>
 	<array>
@@ -49,6 +56,16 @@
 			<key>CFBundleURLSchemes</key>
 			<array>
 				<string>network.ur</string>
+			</array>
+		</dict>
+		<dict>
+			<key>CFBundleTypeRole</key>
+			<string>Editor</string>
+			<key>CFBundleURLName</key>
+			<string>ur</string>
+			<key>CFBundleURLSchemes</key>
+			<array>
+				<string>ur</string>
 			</array>
 		</dict>
 	</array>

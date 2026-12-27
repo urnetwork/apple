@@ -58,6 +58,8 @@ struct TeamRolesScreen: SidecarScreenValue {
         let isTemporary: Bool
         /// an SdkSidecarTeamAccessDevice*, "" for one that may be used
         let stateId: String
+        /// a device's: what let it in, nil where this device can't tell
+        var letIn: DeviceLetIn?
     }
 
     /// The role whose page is open.
@@ -70,6 +72,8 @@ struct TeamRolesScreen: SidecarScreenValue {
         let manages: [String]
         /// who may give the tag, as the policy writes them
         let owners: [String]
+        /// it can follow a group at the sign-in provider
+        let canFollow: Bool
         /// the first of `role.ruleCount`
         let rules: [TeamRule]
     }
@@ -155,6 +159,7 @@ final class TeamRolesController: SidecarScreenController, TeamRulesDrafting {
             role: page.row.map(role),
             manages: page.manages.map(sidecarStrings) ?? [],
             owners: page.owners.map(sidecarStrings) ?? [],
+            canFollow: page.canFollow,
             rules: sidecarValues(page.rules?.len(), { page.rules?.get($0) }, TeamRule.init)
         )
     }
@@ -193,7 +198,8 @@ final class TeamRolesController: SidecarScreenController, TeamRulesDrafting {
             deviceName: row.deviceName,
             address: row.address,
             isTemporary: row.ephemeral,
-            stateId: row.stateId
+            stateId: row.stateId,
+            letIn: row.letIn.map { DeviceLetIn($0) }
         )
     }
 

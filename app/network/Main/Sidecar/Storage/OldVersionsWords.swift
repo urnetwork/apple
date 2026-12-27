@@ -156,7 +156,7 @@ enum OldVersionsWords {
 
     /// Why something wasn't read or done. One that this app doesn't know failed.
     static func error(_ id: String) -> String {
-        sidecarText(errorWordsIds[id] ?? "old_versions_error_failed")
+        sidecarOlderUr(id) ?? sidecarText(errorWordsIds[id] ?? "old_versions_error_failed")
     }
 
     /// Of a read that says no more, it can't be reached now: nothing was tried.

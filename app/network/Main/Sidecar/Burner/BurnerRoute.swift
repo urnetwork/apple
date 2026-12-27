@@ -39,6 +39,10 @@ enum BurnerRoute: SidecarRoute {
     case blocked(filter: String = "")
     /// what a model on the device may do with the mail by itself, from B18
     case rules
+    /// what looks for spam in new mail, and who is told of it, from B18
+    case spam
+    /// the address outside the network that mail goes on to, from B18
+    case forwarding
     /// one decision of B25 by its key, changed to `choice`
     case changeSender(key: String, choice: String)
     /// B21, every domain of the network's mail
@@ -59,6 +63,14 @@ enum BurnerRoute: SidecarRoute {
     case outbox
     /// one of those, by its key
     case kept(key: String)
+    /// B8, whether Burner fills in other apps on this device
+    case fill
+    #if os(macOS)
+    /// the web browsers on this Mac that may ask Burner
+    case browsers
+    /// how a login's passkey is used, by the login's id
+    case passkey(loginId: String)
+    #endif
 
     var pane: SidecarPane {
         switch self {

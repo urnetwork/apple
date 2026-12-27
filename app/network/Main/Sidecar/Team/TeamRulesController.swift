@@ -158,7 +158,44 @@ struct TeamRulesScreen: SidecarScreenValue {
         let deviceCount: Int64
     }
 
+    /// What a save that changes a role does to the addresses of the Team's
+    /// devices.
+    struct AddressMoves {
+        /// an SdkSidecarTeamAddresses*
+        let stateId: String
+        /// the first devices to update before any address moves, and whether
+        /// there are more
+        var updates: [Subject] = []
+        var hasMoreUpdates = false
+        /// the first devices whose address lies elsewhere by the changed roles,
+        /// and how many there are
+        var moves: [AddressMove] = []
+        var moveCount: Int64 = 0
+    }
+
+    struct AddressMove {
+        let device: Subject?
+        /// the one that it leaves
+        let address: String
+        /// whose range it belongs in: SdkSidecarTeamRole* or an own role's name,
+        /// both "" for a device that belongs in no role's
+        let roleId: String
+        let roleName: String
+        let range: String
+        /// it keeps its address for now
+        let isWaiting: Bool
+    }
+
     /// A change of the rules, shown whole before it is saved.
+    /// A repo whose readers a change moves.
+    struct Repo: Identifiable {
+        let id: String
+        let addedCount: Int64
+        let removedCount: Int64
+        /// devices that may read it and get no key
+        let unseatedCount: Int64
+    }
+
     struct Change {
         let id: Int64
         /// an SdkSidecarTeamRulesOwnSessions* or Unlock*,
@@ -190,6 +227,12 @@ struct TeamRulesScreen: SidecarScreenValue {
         var people: [Named] = []
         /// how many repos other devices may read afterwards
         var repoCount: Int64 = 0
+        /// the first of them, and those that have no place for a device
+        var repos: [Repo] = []
+        /// what an SSH rule names and lets nobody into
+        var closedEnclaves: [TeamRulePart] = []
+        /// nil where it changes no role
+        var addresses: AddressMoves?
         /// why it can't be saved as it is
         var problems: [TeamRuleProblem] = []
         var failed: [FailedTest] = []
@@ -210,10 +253,6 @@ struct TeamRulesScreen: SidecarScreenValue {
         /// server doesn't confirm the address
         let devices: [String]
         let addressId: String
-
-        /// Nobody whose address isn't confirmed is given a role. Making them a
-        /// Member takes one away.
-        var isRefusedForAddress: Bool { !addressId.isEmpty && after != SdkSidecarTeamRoleMember }
     }
 
     /// An admins' change that waits for another admin.
@@ -237,6 +276,13 @@ struct TeamRulesScreen: SidecarScreenValue {
         let rightsAfter: [String]
         let rights: [TeamOwnRoleScreen.Move]
         let roleName: String
+        /// of a role that follows a group: whether it does from then on, and
+        /// which, as the provider calls it
+        var isFollowing = false
+        var followGroup = ""
+        /// what everyone may lose for good with it, as this device sees it. Who
+        /// proposed the change said yes to that
+        var losses: [InboxKeysLoss] = []
         /// how many admins a change takes, nil where that stays
         let needed: (before: Int64, after: Int64)?
         let signers: [Subject]
@@ -268,11 +314,17 @@ struct TeamRulesScreen: SidecarScreenValue {
         let stateId: String
         /// no other signature is missing with this one
         let isCompleting: Bool
+        /// how many it still takes after this one
+        let missingAfterCount: Int64
+        /// of a role that is to follow a group
+        var losing = TeamGroupRolesScreen.Losing()
         /// how it went, an SdkSidecarTeamSignature*
         let signatureId: String
         let errorId: String
         let presenceId: String
 
+        /// the provider's groups are read first: nothing can be signed meanwhile
+        var isChecking: Bool { stateId == SdkSidecarTeamStepChecking }
         var isSending: Bool { stateId == SdkSidecarTeamStepSending }
         var isDone: Bool { stateId == SdkSidecarTeamStepDone }
         var isFailed: Bool { stateId == SdkSidecarTeamStepFailed }
@@ -317,6 +369,19 @@ extension TeamRulesScreen {
     /// How the list calls a rule, nil for one that isn't in it.
     func title(ofRule id: String) -> String? {
         rules.rows.first { $0.id == id }?.title
+    }
+}
+
+extension TeamRulesScreen.Choice {
+    init(_ choice: SdkSidecarTeamAccessChoice) {
+        self.init(
+            id: choice.key, kindId: choice.kindId, roleId: choice.roleId, name: choice.name,
+            email: choice.email, address: choice.address
+        )
+    }
+
+    static func list(_ choices: SdkSidecarTeamAccessChoiceList?) -> [Self] {
+        sidecarValues(choices?.len(), { choices?.get($0) }) { Self($0) }
     }
 }
 
@@ -380,6 +445,8 @@ final class TeamRulesController: SidecarScreenController, TeamRulesDrafting {
             next.sign = snapshot.sign.map {
                 .init(
                     id: $0.id_, key: $0.key, stateId: $0.stateId, isCompleting: $0.completes,
+                    missingAfterCount: $0.missingAfter,
+                    losing: .init(people: TeamGroupRolesController.people($0.losing), isBySignIn: $0.bySignIn),
                     signatureId: $0.signatureId, errorId: $0.errorId, presenceId: $0.presenceId
                 )
             }
@@ -397,10 +464,7 @@ final class TeamRulesController: SidecarScreenController, TeamRulesDrafting {
     }
 
     private static func choice(_ choice: SdkSidecarTeamAccessChoice) -> TeamRulesScreen.Choice {
-        .init(
-            id: choice.key, kindId: choice.kindId, roleId: choice.roleId, name: choice.name,
-            email: choice.email, address: choice.address
-        )
+        TeamRulesScreen.Choice(choice)
     }
 
     private static func check(_ check: SdkSidecarTeamAccessCheck) -> TeamRulesScreen.Check {
@@ -447,7 +511,31 @@ final class TeamRulesController: SidecarScreenController, TeamRulesDrafting {
 
     /// A group's page has the same.
     static func change(_ change: SdkSidecarTeamRulesChange) -> TeamRulesScreen.Change {
-        .init(
+        // each by itself: the compiler gives up on all of it at once
+        let items: [TeamRulesScreen.Item] = sidecarValues(change.items?.len(), { change.items?.get($0) }) {
+            .init(markId: $0.markId, before: $0.before, after: $0.after, group: $0.group, email: $0.email)
+        }
+        let people: [TeamRulesScreen.Named] = sidecarValues(change.people?.len(), { change.people?.get($0) }) {
+            .init(email: $0.email, roleId: $0.roleId, deviceCount: $0.deviceCount)
+        }
+        let problems: [TeamRuleProblem] = sidecarValues(
+            change.problems?.len(), { change.problems?.get($0) }, TeamRuleProblem.init
+        )
+        let failed: [TeamRulesScreen.FailedTest] = sidecarValues(
+            change.failed?.len(), { change.failed?.get($0) }
+        ) {
+            .init(
+                id: $0.key, asker: $0.asker.map(TeamRulePart.init), check: $0.check,
+                wantsAllowed: $0.wantsAllowed, isUnknown: $0.unknown
+            )
+        }
+        let repos: [TeamRulesScreen.Repo] = sidecarValues(change.repos?.len(), { change.repos?.get($0) }) {
+            .init(
+                id: $0.repoId, addedCount: $0.addedCount, removedCount: $0.removedCount,
+                unseatedCount: $0.unseatedCount
+            )
+        }
+        return .init(
             id: change.id_,
             changeId: change.changeId,
             stateId: change.stateId,
@@ -457,34 +545,33 @@ final class TeamRulesController: SidecarScreenController, TeamRulesDrafting {
             pending: records(change.pending),
             errorId: change.errorId,
             presenceId: change.presenceId,
-            items: sidecarValues(change.items?.len(), { change.items?.get($0) }) {
-                .init(markId: $0.markId, before: $0.before, after: $0.after, group: $0.group, email: $0.email)
-            },
+            items: items,
             gains: effects(change.gains),
             loses: effects(change.loses),
             moreEffectCount: change.moreEffectCount,
-            warnings: sidecarValues(change.warnings?.len(), { change.warnings?.get($0) }) {
-                .init(
-                    id: $0.warningId, isHard: $0.hard, subjects: subjects($0.subjects),
-                    subjectCount: $0.subjectCount, parts: TeamRulePart.all($0.parts)
-                )
-            },
+            warnings: warnings(change.warnings),
             needsUnderstood: change.needsUnderstood,
             isUnderstood: change.understood,
             canConfirm: change.canConfirm,
-            people: sidecarValues(change.people?.len(), { change.people?.get($0) }) {
-                .init(email: $0.email, roleId: $0.roleId, deviceCount: $0.deviceCount)
-            },
+            people: people,
             repoCount: change.repoCount,
-            problems: sidecarValues(change.problems?.len(), { change.problems?.get($0) }, TeamRuleProblem.init),
-            failed: sidecarValues(change.failed?.len(), { change.failed?.get($0) }) {
-                .init(
-                    id: $0.key, asker: $0.asker.map(TeamRulePart.init), check: $0.check,
-                    wantsAllowed: $0.wantsAllowed, isUnknown: $0.unknown
-                )
-            },
+            repos: repos,
+            closedEnclaves: TeamRulePart.all(change.closedEnclaves),
+            addresses: change.addresses.map(addresses),
+            problems: problems,
+            failed: failed,
             departed: change.departed.map(sidecarStrings) ?? []
         )
+    }
+
+    /// The sheet of a role that follows a group has the same.
+    static func warnings(_ list: SdkSidecarTeamRulesWarningList?) -> [TeamRulesScreen.Warning] {
+        sidecarValues(list?.len(), { list?.get($0) }) {
+            .init(
+                id: $0.warningId, isHard: $0.hard, subjects: subjects($0.subjects),
+                subjectCount: $0.subjectCount, parts: TeamRulePart.all($0.parts)
+            )
+        }
     }
 
     private static func effects(_ list: SdkSidecarTeamRulesEffectList?) -> [TeamRulesScreen.Effect] {
@@ -498,6 +585,21 @@ final class TeamRulesController: SidecarScreenController, TeamRulesDrafting {
     }
 
     /// Of a person's devices, those that have one.
+    static func addresses(_ addresses: SdkSidecarTeamAddressMoves) -> TeamRulesScreen.AddressMoves {
+        .init(
+            stateId: addresses.stateId,
+            updates: subjects(addresses.updates),
+            hasMoreUpdates: addresses.moreUpdates,
+            moves: sidecarValues(addresses.moves?.len(), { addresses.moves?.get($0) }) {
+                .init(
+                    device: $0.device.map(subject), address: $0.address, roleId: $0.roleId, roleName: $0.role,
+                    range: $0.range, isWaiting: $0.waits
+                )
+            },
+            moveCount: addresses.moveCount
+        )
+    }
+
     static func names(_ devices: SdkSidecarTeamAccessSubjectList?) -> [String] {
         subjects(devices).map(\.deviceName).filter { !$0.isEmpty }
     }
@@ -525,6 +627,9 @@ final class TeamRulesController: SidecarScreenController, TeamRulesDrafting {
             rightsAfter: change.rightsAfter.map(sidecarStrings) ?? [],
             rights: TeamOwnRoleController.moves(change.people),
             roleName: change.roleName,
+            isFollowing: change.follows,
+            followGroup: change.followGroup,
+            losses: InboxKeysLoss.all(change.inboxKeys),
             needed: change.neededBefore == change.neededAfter ? nil : (change.neededBefore, change.neededAfter),
             signers: sidecarValues(change.signers?.len(), { change.signers?.get($0) }, subject),
             signedCount: change.signedCount,

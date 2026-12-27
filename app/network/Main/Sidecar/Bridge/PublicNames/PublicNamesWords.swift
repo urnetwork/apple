@@ -15,9 +15,15 @@ enum PublicNamesWords {
         switch id {
         case "": return nil
         case SdkSidecarPublishNameUnavailableOldDevice: return sidecarText("publish_name_old_device")
-        case SdkSidecarPublishNameUnavailableEnclave: return sidecarText("publish_name_no_enclave")
+        case SdkSidecarPublishNameUnavailableEnclave: return sidecarText("publish_name_enclave_stopped")
         default: return sidecarText("publish_name_none")
         }
+    }
+
+    /// Whose program a name leads to where the computer is an enclave, whose
+    /// agents can change it; nil for a computer of the person's own.
+    static func cloud(_ screen: PublicNamesScreen) -> String? {
+        screen.isCloudComputer ? sidecarText("publish_name_cloud_note") : nil
     }
 
     static func failed(_ shown: KitShown, deviceName: String) -> String {
@@ -39,8 +45,23 @@ enum PublicNamesWords {
         case SdkSidecarPublishNameStateOpen:
             return name.isUntilEnded
                 ? sidecarText("publish_name_open_until_ended") : name.until.map { sidecarText("bot_thr_until", until($0)) }
+        case SdkSidecarPublishNameStateWaiting: return name.limit?.text ?? waiting(name.waitsId)
         case SdkSidecarPublishNameStateEnded: return name.limit?.text ?? ended(name.endedId)
         default: return nil
+        }
+    }
+
+    /// Why one that was open before a restart isn't yet. It opens by itself, which
+    /// may take days.
+    private static func waiting(_ id: String) -> String {
+        switch id {
+        case SdkSidecarPublishNameWaitsNetwork: return sidecarText("publish_name_waiting_network")
+        case SdkSidecarPublishNameWaitsPortClosed: return sidecarText("publish_name_waiting_port_closed")
+        case SdkSidecarPublishNameWaitsChanged: return sidecarText("publish_name_waiting_changed")
+        case SdkSidecarPublishNameWaitsPlan: return sidecarText("publish_name_waiting_plan")
+        case SdkSidecarPublishNameWaitsRules: return sidecarText("publish_name_waiting_rules")
+        case SdkSidecarPublishNameWaitsTaken: return sidecarText("publish_name_waiting_taken")
+        default: return sidecarText("publish_name_waiting_failed")
         }
     }
 
@@ -118,6 +139,7 @@ enum PublicNamesWords {
         case SdkSidecarPublishNameEndedRules: return sidecarText("publish_name_ended_rules")
         case SdkSidecarPublishNameEndedTaken: return sidecarText("publish_name_ended_taken")
         case SdkSidecarPublishNameEndedCertificate: return sidecarText("publish_name_ended_certificate")
+        case SdkSidecarPublishNameEndedNoInternet: return sidecarText("publish_name_ended_no_internet")
         default: return sidecarText("publish_name_ended_failed")
         }
     }
@@ -191,6 +213,7 @@ enum PublicNamesWords {
             guard let until else { return sidecarText("publish_name_error_failed") }
             return sidecarText("publish_name_error_first_days", Self.until(until))
         case SdkSidecarPublishNameErrorRestricted: return sidecarText("publish_name_error_restricted")
+        case SdkSidecarPublishNameErrorNoInternet: return sidecarText("publish_name_error_no_internet")
         case SdkSidecarPublishNameErrorMapped: return sidecarText("publish_name_error_mapped")
         case SdkSidecarPublishNameErrorRefused: return sidecarText("publish_name_error_address_refused")
         default: return sidecarText("publish_name_error_failed")
@@ -202,6 +225,12 @@ enum PublicNamesWords {
         sidecarText(form.domain.isEmpty ? "publish_name_next" : "publish_name_own_next")
     }
 
+    /// A new sign-in signs out first, which would end the names of this device
+    /// that are open or on their way.
+    static func canSignOut(_ screen: PublicNamesScreen) -> Bool {
+        !screen.deviceName.isEmpty || screen.names.allSatisfy { $0.stateId == SdkSidecarPublishNameStateEnded }
+    }
+
     /// The network has no domain yet, and the person can add one.
     static func addsDomain(_ form: PublicNamesScreen.Form) -> Bool {
         form.domains.isEmpty && form.domainsReasonId == SdkSidecarPublishNameDomainsNone
@@ -211,6 +240,7 @@ enum PublicNamesWords {
     static func noDomains(_ form: PublicNamesScreen.Form) -> String? {
         switch form.domainsReasonId {
         case SdkSidecarPublishNameDomainsRole: return sidecarText("publish_name_domain_role")
+        case SdkSidecarPublishNameDomainsSignIn: return sidecarText("publish_name_domain_sign_in")
         case SdkSidecarPublishNameDomainsUnread: return sidecarText("publish_name_domain_unread")
         default: return nil
         }

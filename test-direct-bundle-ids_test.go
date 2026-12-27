@@ -37,6 +37,11 @@ const (
 	directSplitTunnel            = "com.bringyour.urnetwork.splittunnel"
 	directSplitTunnelMachService = directTeam + ".group." + directApp + ".splittunnel"
 
+	// the AutoFill extension (fill/), and the keychain group that it shares
+	// with its app alone
+	directFill         = directApp + ".fill"
+	directFillKeychain = "$(AppIdentifierPrefix)" + directFill
+
 	storeApp                    = "network.ur"
 	storeTunnel                 = "network.ur.extension"
 	storeSplitTunnel            = "network.ur.splittunnel"
@@ -52,6 +57,7 @@ const (
 	// created in the portal for the split tunnel extension (see
 	// app/splittunnel/splittunnel-direct.entitlements)
 	directSplitTunnelProfile = "URnetwork Split Tunnel Download"
+	directFillProfile        = "URnetwork Fill Download"
 	developerIdIdentity      = "Developer ID Application"
 )
 
@@ -238,7 +244,7 @@ func TestSplitTunnelTargets(t *testing.T) {
 	}
 }
 
-// Both configurations of the three direct targets sign manually with the
+// Both configurations of the four direct targets sign manually with the
 // Developer ID identity and the matching Developer ID profile: Debug too,
 // because the automatic profile fails the same entitlement check whatever
 // the configuration (an unsigned CODE_SIGNING_ALLOWED=NO build is unaffected
@@ -252,6 +258,7 @@ func TestDirectTargetsSignManuallyWithDeveloperID(t *testing.T) {
 			"URnetworkDirect":            {directApp, directAppProfile},
 			"URnetworkVPNSystem":         {directTunnel, directTunnelProfile},
 			"URnetworkSplitTunnelDirect": {directSplitTunnel, directSplitTunnelProfile},
+			"URnetworkFillDirect":        {directFill, directFillProfile},
 		} {
 			settings := targetBuildSettings(t, target, configuration)
 			if settings["CODE_SIGN_STYLE"] != "Manual" {
@@ -276,7 +283,7 @@ func TestDirectTargetsSignManuallyWithDeveloperID(t *testing.T) {
 	}
 	// the App Store targets keep automatic signing
 	for _, configuration := range []string{"Debug", "Release"} {
-		for _, target := range []string{"URnetwork", "URnetworkVPN", "URnetworkSplitTunnel"} {
+		for _, target := range []string{"URnetwork", "URnetworkVPN", "URnetworkSplitTunnel", "URnetworkFill"} {
 			settings := targetBuildSettings(t, target, configuration)
 			if settings["CODE_SIGN_STYLE"] != "Automatic" || settings["PROVISIONING_PROFILE_SPECIFIER"] != "" || settings["CODE_SIGN_IDENTITY"] != "Apple Development" {
 				t.Fatalf("%s %s is no longer automatically signed: style %q identity %q profile %q", target, configuration, settings["CODE_SIGN_STYLE"], settings["CODE_SIGN_IDENTITY"], settings["PROVISIONING_PROFILE_SPECIFIER"])
@@ -317,10 +324,11 @@ func TestDirectEntitlementsAndSysextPlistAgree(t *testing.T) {
 	}
 	// the tunnel's group stays first, since an item added with no group goes
 	// there; the second is the payout key's, shared with the App Store build on
-	// purpose (test-bittensor-local-key_test.go)
+	// purpose (test-bittensor-local-key_test.go); the third is the AutoFill
+	// extension's (test-fill-extension_test.go)
 	keychain := stringList(app["keychain-access-groups"])
-	if len(keychain) != 2 || keychain[0] != directKeychain || keychain[1] != "$(AppIdentifierPrefix)network.ur.bittensor-key" {
-		t.Fatalf("direct app keychain-access-groups = %v, want [%s, the payout key's]", keychain, directKeychain)
+	if len(keychain) != 3 || keychain[0] != directKeychain || keychain[1] != "$(AppIdentifierPrefix)network.ur.bittensor-key" || keychain[2] != directFillKeychain {
+		t.Fatalf("direct app keychain-access-groups = %v, want [%s, the payout key's, %s]", keychain, directKeychain, directFillKeychain)
 	}
 	ne := stringList(app["com.apple.developer.networking.networkextension"])
 	if !contains(ne, "packet-tunnel-provider-systemextension") || !contains(ne, "dns-settings") || contains(ne, "packet-tunnel-provider") {
@@ -360,6 +368,9 @@ func TestDirectEntitlementsAndSysextPlistAgree(t *testing.T) {
 		switch key {
 		case "com.apple.security.application-groups",
 			"com.apple.developer.associated-domains",
+			// granted since the App ID has the AutoFill Credential Provider
+			// capability
+			"com.apple.developer.authentication-services.autofill-credential-provider",
 			"com.apple.developer.networking.networkextension",
 			"com.apple.developer.system-extension.install",
 			"keychain-access-groups":
@@ -367,6 +378,10 @@ func TestDirectEntitlementsAndSysextPlistAgree(t *testing.T) {
 			// an App Sandbox entitlement (the in-app updater's persisted
 			// Applications-folder bookmark, test-direct-updater_test.go),
 			// enforced by the sandbox and never granted by a profile
+		case "com.apple.security.temporary-exception.files.home-relative-path.read-write":
+			// another of the sandbox's: the browsers' folders for the
+			// programs that answer their extensions, each of them listed in
+			// test-mac-permissions_test.go
 		default:
 			t.Fatalf("direct app carries %s, which is not in the Developer ID profile", key)
 		}
@@ -730,8 +745,17 @@ func TestBuiltDirectProduct(t *testing.T) {
 			}
 		}
 	}
-	if _, err := os.Stat(filepath.Join(app, "Contents", "PlugIns")); err == nil {
-		t.Fatal("the direct product embeds app extensions")
+	// its own AutoFill extension, and none of the App Store app's
+	extensions, err := os.ReadDir(filepath.Join(app, "Contents", "PlugIns"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(extensions) != 1 || extensions[0].Name() != "URnetworkFillDirect.appex" {
+		t.Fatalf("the direct product embeds the app extensions %v, want URnetworkFillDirect.appex alone", extensions)
+	}
+	fillBundle := filepath.Join(app, "Contents", "PlugIns", "URnetworkFillDirect.appex")
+	if fill := plistJSON(t, filepath.Join(fillBundle, "Contents", "Info.plist")); fill["CFBundleIdentifier"] != directFill {
+		t.Fatalf("the AutoFill extension's CFBundleIdentifier = %v", fill["CFBundleIdentifier"])
 	}
 	assertSystemExtensionSet(t, app, directTunnel, directSplitTunnel)
 	ext := builtSystemExtension(t, app, directTunnel, "URnetworkVPNSystem", "PacketTunnelProvider")
@@ -745,7 +769,7 @@ func TestBuiltDirectProduct(t *testing.T) {
 		t.Fatalf("built split tunnel NEMachServiceName = %v", splitTunnelNetworkExtensionValues["NEMachServiceName"])
 	}
 
-	// A signed product (the Developer ID export) embeds all three profiles;
+	// A signed product (the Developer ID export) embeds all four profiles;
 	// an unsigned build has none and skips this part.
 	sysextBundle := filepath.Join(app, "Contents", "Library", "SystemExtensions", directTunnel+".systemextension")
 	splitTunnelBundle := filepath.Join(app, "Contents", "Library", "SystemExtensions", directSplitTunnel+".systemextension")
@@ -755,7 +779,15 @@ func TestBuiltDirectProduct(t *testing.T) {
 		{app, directAppProfile, directApp, "packet-tunnel-provider-systemextension"},
 		{sysextBundle, directTunnelProfile, directTunnel, "packet-tunnel-provider-systemextension"},
 		{splitTunnelBundle, directSplitTunnelProfile, directSplitTunnel, "app-proxy-provider-systemextension"},
+		// no network extension: it is held to the AutoFill entitlement
+		{fillBundle, directFillProfile, directFill, ""},
 	} {
+		grants := func(entitlements map[string]any) bool {
+			if bundle.provider == "" {
+				return entitlements["com.apple.developer.authentication-services.autofill-credential-provider"] == true
+			}
+			return contains(stringList(entitlements["com.apple.developer.networking.networkextension"]), bundle.provider)
+		}
 		embedded := filepath.Join(bundle.path, "Contents", "embedded.provisionprofile")
 		if _, err := os.Stat(embedded); err != nil {
 			t.Logf("%s: no embedded profile (unsigned build), skipping the profile check", bundle.path)
@@ -768,12 +800,12 @@ func TestBuiltDirectProduct(t *testing.T) {
 		if entitlements["com.apple.application-identifier"] != directTeam+"."+bundle.appId {
 			t.Fatalf("%s profile com.apple.application-identifier = %v", bundle.path, entitlements["com.apple.application-identifier"])
 		}
-		if !contains(stringList(entitlements["com.apple.developer.networking.networkextension"]), bundle.provider) {
-			t.Fatalf("%s profile does not grant %s: %v", bundle.path, bundle.provider, entitlements["com.apple.developer.networking.networkextension"])
+		if !grants(entitlements) {
+			t.Fatalf("%s profile does not grant what it provides: %v", bundle.path, entitlements)
 		}
 		signed := signedEntitlements(t, bundle.path)
-		if !contains(stringList(signed["com.apple.developer.networking.networkextension"]), bundle.provider) {
-			t.Fatalf("%s is signed without %s: %v", bundle.path, bundle.provider, signed)
+		if !grants(signed) {
+			t.Fatalf("%s is signed without what it provides: %v", bundle.path, signed)
 		}
 		for _, key := range []string{"com.apple.developer.applesignin", "com.apple.developer.networking.vpn.api"} {
 			if _, present := signed[key]; present {

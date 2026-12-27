@@ -12,6 +12,21 @@ import URnetworkSdk
 @testable import URnetwork
 
 struct TeamPlanTests {
+    /// A payment that failed is said on the Team's page, before Billing is
+    /// opened, and a plan that is in order says nothing there.
+    @Test func theTeamsPageSaysThatAPaymentFailed() {
+        var screen = TeamPlanScreen()
+        screen.isPaymentDue = true
+        #expect(TeamPlanWords.standing(screen) == nil)
+        screen.shown = KitShown(body: .content)
+        screen.isPlanOn = true
+        #expect(TeamPlanWords.standing(screen) == sidecarText("team_plan_payment_due"))
+        screen.isPaymentDue = false
+        #expect(TeamPlanWords.standing(screen) == nil)
+        screen.isPlanOn = false
+        #expect(TeamPlanWords.standing(screen) == sidecarText("team_plan_none"))
+    }
+
     private func term(storePrice: String = "") -> TeamPlanScreen.Term {
         .init(
             id: SdkSidecarTeamTermMonth, isChosen: true, firstSeats: 3, storePrice: storePrice,
@@ -249,5 +264,36 @@ struct TeamPlanTests {
         #expect(screen.joinedWords == sidecarText("team_join_done"))
         screen.isWaitingForSeat = true
         #expect(screen.joinedWords == sidecarText("team_seat_waiting_self"))
+        screen.wasMember = true
+        #expect(screen.joinedWords == sidecarText("team_seat_waiting_self"))
+        screen.isWaitingForSeat = false
+        #expect(screen.joinedWords == sidecarText("team_invitation_already_member"))
+    }
+    private func invitation(
+        isAccepted: Bool = false, expiresAt: Date? = nil, nameChangedAt: Date? = nil
+    ) -> TeamJoinScreen.Invitation {
+        .init(
+            stateId: SdkSidecarTeamInvitationReady, teamName: "Team", roleId: SdkSidecarTeamRoleMember,
+            inviterEmail: "", expiresAt: expiresAt, nameChangedAt: nameChangedAt, isAccepted: isAccepted, errorId: ""
+        )
+    }
+
+    @Test func anInvitationSaysWhetherItWasUsedAndWhetherTheNameIsNew() {
+        let at = Date(timeIntervalSince1970: 1_800_000_000), day = at.formatted(date: .abbreviated, time: .omitted)
+        #expect(TeamInvitationWords.standing(invitation(isAccepted: true, expiresAt: at))
+            == sidecarText("team_invitation_accepted"))
+        #expect(TeamInvitationWords.standing(invitation(expiresAt: at)) == sidecarText("team_invitation_until", day))
+        #expect(TeamInvitationWords.nameChanged(invitation()) == nil)
+        #expect(TeamInvitationWords.nameChanged(invitation(nameChangedAt: at))
+            == sidecarText("team_invitation_name_changed", day))
+    }
+
+    /// Join's own refusals say the same, and what isn't about the invitation
+    /// isn't said to be.
+    @Test func whyAnInvitationIsRefusedIsSaidByItsName() {
+        #expect(TeamInvitationWords.refusal(SdkSidecarTeamErrorInviteOtherEmail)
+            == sidecarText("team_invitation_other_email"))
+        #expect(TeamInvitationWords.refusal("newer") == sidecarText("team_invitation_failed"))
+        #expect(TeamInvitationWords.refused(SdkSidecarTeamErrorChanged) == nil)
     }
 }

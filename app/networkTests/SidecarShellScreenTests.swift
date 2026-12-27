@@ -16,23 +16,18 @@ struct SidecarShellScreenTests {
         #expect(closed.tabs.map(\.id) == [.connect, .account, .leaderboard, .support])
         #expect(closed.tabs.allSatisfy { $0.badge == nil })
         #expect(closed.settingsGroups.isEmpty)
-        #expect(!closed.isPreview)
         #expect(closed.bar == nil)
         #expect(closed.warning == nil)
         #expect(!closed.updateRequired)
         #expect(!closed.has(.burner))
     }
 
-    /// The Mac's app can't make the code yet, so it doesn't offer to.
+    /// On a phone and a Mac alike.
     @Test func theRecoveryCodeIsAPageOverTheWindow() {
         var shell = SidecarShellScreen.closed
         shell.settingsGroups = [.init(id: "devices", rows: [.init(id: "recovery_code"), .init(id: "keep_running")])]
         #expect(SidecarSettingsRow.recoveryCode.destination == .entry(.setUp))
-        #if os(macOS)
-        #expect(shell.knownSettingsGroups.isEmpty)
-        #else
         #expect(shell.knownSettingsGroups.map { $0.rows.map(\.id) } == [["recovery_code"]])
-        #endif
     }
 
     /// Decision 1264: the line stands over what waits for the update. The VPN
@@ -83,5 +78,27 @@ struct SidecarShellScreenTests {
         let locale = Locale(identifier: "en_US")
         #expect(SidecarShellScreen.badge(count: 3, over: false, locale: locale) == "3")
         #expect(SidecarShellScreen.badge(count: 99, over: true, locale: locale) == "99+")
+    }
+
+    /// Each kind that the sdk names has a sentence, and none that it doesn't
+    /// know a name for says one.
+    @Test func eachKindOfTheMigrationBarSaysItself() {
+        for id in ["waiting", "outside", "moving", "skipped", "countdown", "ends"] {
+            guard let kind = SidecarMigrationBar.Kind(rawValue: id) else {
+                Issue.record("no kind \(id)")
+                continue
+            }
+            let bar = SidecarMigrationBar(
+                kind: kind, repoCount: 2, byteCount: 1, holderName: "phone", destinationName: "nas",
+                skippedRepoNames: ["first", "second"], daysLeft: 3
+            )
+            #expect(bar.words.count == 1)
+            #expect(bar.words.first?.isEmpty == false)
+        }
+        let ends = SidecarMigrationBar(kind: .ends, daysLeft: 3).words, day = RelativeDateTimeFormatter()
+            .localizedString(from: DateComponents(day: 3))
+        #expect(ends == [sidecarText("migration_bar_ends", day)])
+        let skipped = SidecarMigrationBar(kind: .skipped, holderName: "phone", skippedRepoNames: ["first", "second"])
+        #expect(skipped.words.first?.contains("second") == true)
     }
 }

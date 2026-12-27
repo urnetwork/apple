@@ -157,7 +157,7 @@ private struct BridgeDevicesPage: View {
     }
 
     /// What leaves the network's own devices: files to its people by link, and
-    /// devices to other networks.
+    /// devices to other networks. Then how its devices reach each other.
     @ViewBuilder
     private var shared: some View {
         links
@@ -166,6 +166,7 @@ private struct BridgeDevicesPage: View {
                 KitRow(title: sidecarText("netshare_title"), end: .go(), isWhole: true, action: onNetworkShares)
             }
         }
+        DirectLinksRow()
     }
 
     /// T3 once for each time that the core asks for it, with why one tap wasn't
@@ -226,6 +227,8 @@ private struct BridgeActs: ViewModifier {
         case change(BridgeScreen.Change)
         case stop(BridgeScreen.Enclave)
         case delete(BridgeScreen.Enclave)
+        case internet(BridgeScreen.Enclave, BridgeScreen.Internet)
+        case providerKeys(BridgeScreen.Enclave, BridgeScreen.ProviderKeys)
 
         var id: String {
             switch self {
@@ -233,6 +236,8 @@ private struct BridgeActs: ViewModifier {
             case .change(let change): return "change \(change.id)"
             case .stop(let enclave): return "stop \(enclave.id)"
             case .delete(let enclave): return "delete \(enclave.id)"
+            case .internet(let enclave, _): return "internet \(enclave.id)"
+            case .providerKeys(let enclave, _): return "keys \(enclave.id)"
             }
         }
     }
@@ -252,6 +257,13 @@ private struct BridgeActs: ViewModifier {
         if let enclave = screen.enclave, enclave.deleteStepId == SdkSidecarBridgeStepConfirm {
             return .delete(enclave)
         }
+        if let enclave = screen.enclave, let internet = enclave.internet,
+           internet.stepId == SdkSidecarBridgeStepConfirm {
+            return .internet(enclave, internet)
+        }
+        if let enclave = screen.enclave, let keys = enclave.providerKeys, keys.stepId == SdkSidecarBridgeStepConfirm {
+            return .providerKeys(enclave, keys)
+        }
         guard let change = screen.change else { return nil }
         switch change.stateId {
         case SdkSidecarBridgeStepDone:
@@ -270,6 +282,8 @@ private struct BridgeActs: ViewModifier {
         case .change(let change): controller?.close(change)
         case .stop(let enclave): controller?.cancelStop(enclave)
         case .delete(let enclave): controller?.deletion.cancel(enclave)
+        case .internet(let enclave, _): controller?.internet.cancel(enclave)
+        case .providerKeys(let enclave, _): controller?.providerKeys.cancel(enclave)
         }
     }
 
@@ -300,6 +314,20 @@ private struct BridgeActs: ViewModifier {
                 confirm: KitAction(label: sidecarText("bridge_enclave_delete"), isDanger: true) {
                     controller?.deletion.confirm(enclave)
                 },
+                onCancel: { close(asked) }
+            )
+        case .internet(let enclave, let internet):
+            SidecarQuestion(
+                title: sidecarText("approval_act_egress_change"),
+                message: BridgeInternetWords.question(internet),
+                confirm: KitAction(label: String(localized: "Change")) { controller?.internet.confirm(enclave) },
+                onCancel: { close(asked) }
+            )
+        case .providerKeys(let enclave, let keys):
+            SidecarQuestion(
+                title: sidecarText("bridge_enclave_keys_title"),
+                message: BridgeProviderKeysWords.question(keys),
+                confirm: KitAction(label: String(localized: "Allow")) { controller?.providerKeys.confirm(enclave) },
                 onCancel: { close(asked) }
             )
         case .change(let change):

@@ -78,6 +78,8 @@ struct WaitingScreen {
     /// this device started new after it lost its keys, and the old one can
     /// still come back
     var hasOldDevice = false
+    /// the key it was given lets no devices in any more, so somebody has to
+    var isKeyRefused = false
 
     /// There is something to say of it: before that the host's own state says
     /// why, or an outline stands here.

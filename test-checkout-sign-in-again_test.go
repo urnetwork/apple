@@ -186,8 +186,13 @@ func TestStripeNotSentSaysSignInAgain(t *testing.T) {
 	const portalLine = `String(localized: "Couldn't open the subscription portal. Please try again.")`
 	checkoutSignInAgainRequire(t, checkoutSignInAgainAccount, account,
 		`openURL(try await stripeSubscriptionStore.customerPortalURL()) } catch { snackbarManager.showSnackbar(message: StripeBillingError.failureText(error, failed: `+portalLine+`)) }`,
-		`openURL(url) } catch { snackbarManager.showSnackbar(message: apiFailureText(error, failed: `+portalLine+`)) }`,
 	)
+	// a plan that is billed on ur.io is named, and no page there is opened for it
+	for _, web := range []string{"createAuthCode", "manageSubscriptionOnWebURL"} {
+		if strings.Contains(account, web) {
+			t.Errorf("%s opens ur.io's Manage subscription: %s", checkoutSignInAgainAccount, web)
+		}
+	}
 	if checkoutSignInAgainCount(account, `showSnackbar(message: `+portalLine+`)`) != 0 {
 		t.Errorf("%s: Manage subscription still reads its own line whatever the call's kind", checkoutSignInAgainAccount)
 	}

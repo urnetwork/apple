@@ -179,6 +179,16 @@ final class FileEditorPicker: ObservableObject {
 final class FileEditorHost: NSObject, SdkSidecarFileHostProtocol {
     static let shared = FileEditorHost()
 
+    /// Where the copies are that another app opens: a folder that holds nothing
+    /// else, which the sdk empties itself. Nil where the system gives none.
+    static let elsewhere: URL? = {
+        let folder = FileManager.default.temporaryDirectory.appendingPathComponent("elsewhere", isDirectory: true)
+        guard (try? FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)) != nil else {
+            return nil
+        }
+        return folder
+    }()
+
     private let lock = NSLock()
     private weak var picker: FileEditorPicker?
 
@@ -243,7 +253,8 @@ enum FileEditorShares {
 }
 
 /// The copy that the system's own save sheet writes.
-private struct FileEditorDocument: FileDocument {
+// the app has a FileDocument of its own: what a page of text shows
+private struct FileEditorDocument: SwiftUI.FileDocument {
     static var readableContentTypes: [UTType] { [.data] }
 
     let content: Data

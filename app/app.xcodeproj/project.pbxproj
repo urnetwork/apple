@@ -54,6 +54,7 @@
 		B17E013B2F0000010000A03B /* network/Shared/Widgets/WidgetSnapshotSample.swift in Sources */ = {isa = PBXBuildFile; fileRef = B17E013A2F0000010000A03A /* network/Shared/Widgets/WidgetSnapshotSample.swift */; };
 		B17E01412F0000010000A041 /* extension/TunnelLocalStateIdentity.swift in Sources */ = {isa = PBXBuildFile; fileRef = B17E01402F0000010000A040 /* extension/TunnelLocalStateIdentity.swift */; };
 		B17E01432F0000010000A043 /* extension/TunnelIpv6Routes.swift in Sources */ = {isa = PBXBuildFile; fileRef = B17E01422F0000010000A042 /* extension/TunnelIpv6Routes.swift */; };
+		B17E01472F0000010000A047 /* extension/TunnelLocalAddresses.swift in Sources */ = {isa = PBXBuildFile; fileRef = B17E01462F0000010000A046 /* extension/TunnelLocalAddresses.swift */; };
 		B17E01512F0000010000A051 /* network/Shared/ViewModels/InsufficientBalancePolicy.swift in Sources */ = {isa = PBXBuildFile; fileRef = B17E01502F0000010000A050 /* network/Shared/ViewModels/InsufficientBalancePolicy.swift */; };
 		B17E01612F0000010000A061 /* network/Shared/ProvidePausePolicy.swift in Sources */ = {isa = PBXBuildFile; fileRef = B17E01602F0000010000A060 /* network/Shared/ProvidePausePolicy.swift */; };
 		B17E01622F0000010000A062 /* network/Shared/ProvidePausePolicy.swift in Sources */ = {isa = PBXBuildFile; fileRef = B17E01602F0000010000A060 /* network/Shared/ProvidePausePolicy.swift */; };
@@ -75,7 +76,9 @@
 		C5A100072F0E000100000007 /* NetworkExtension.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = D1B95A832CEBE76400542E0E /* NetworkExtension.framework */; };
 		C5A100082F0E000100000008 /* NetworkExtension.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = D1B95A832CEBE76400542E0E /* NetworkExtension.framework */; };
 		E6A100112F20000100000011 /* URnetworkLocalEngine in Frameworks */ = {isa = PBXBuildFile; productRef = E6A100012F20000100000001 /* URnetworkLocalEngine */; };
+		E6A200112F20000100000011 /* URnetworkSafetyCheck in Frameworks */ = {isa = PBXBuildFile; productRef = E6A200012F20000100000001 /* URnetworkSafetyCheck */; };
 		E6A100122F20000100000012 /* URnetworkLocalEngine in Frameworks */ = {isa = PBXBuildFile; productRef = E6A100022F20000100000002 /* URnetworkLocalEngine */; };
+		E6A200122F20000100000012 /* URnetworkSafetyCheck in Frameworks */ = {isa = PBXBuildFile; productRef = E6A200022F20000100000002 /* URnetworkSafetyCheck */; };
 		D1829C222CEBF0D700920833 /* URnetworkSdk in Frameworks */ = {isa = PBXBuildFile; productRef = D1829C212CEBF0D700920833 /* URnetworkSdk */; };
 		D196DD2D2E5CD6AD00083E0C /* libresolv.9.tbd in Frameworks */ = {isa = PBXBuildFile; fileRef = D10517532E5CD4C0002D73A5 /* libresolv.9.tbd */; };
 		D196DD2E2E5CD6C700083E0C /* libresolv.9.tbd in Frameworks */ = {isa = PBXBuildFile; fileRef = D10517532E5CD4C0002D73A5 /* libresolv.9.tbd */; };
@@ -100,6 +103,20 @@
 		DA7EC0062F15000100000006 /* network/Shared/Extensions/DateComparison.swift in Sources */ = {isa = PBXBuildFile; fileRef = DA7EC0012F15000100000001 /* network/Shared/Extensions/DateComparison.swift */; };
 		DA7EC0072F15000100000007 /* network/Shared/Extensions/DateComparison.swift in Sources */ = {isa = PBXBuildFile; fileRef = DA7EC0012F15000100000001 /* network/Shared/Extensions/DateComparison.swift */; };
 		DA7EC0082F15000100000008 /* network/Shared/Extensions/DateComparison.swift in Sources */ = {isa = PBXBuildFile; fileRef = DA7EC0012F15000100000001 /* network/Shared/Extensions/DateComparison.swift */; };
+		F11100012F40000100000014 /* URnetworkFill.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = F11100012F40000100000003 /* URnetworkFill.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
+		F11100012F40000100000015 /* URnetworkFillDirect.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = F11100012F40000100000004 /* URnetworkFillDirect.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
+		F11100012F4000010000001E /* URnetworkFillSdk in Frameworks */ = {isa = PBXBuildFile; productRef = F11100012F4000010000001C /* URnetworkFillSdk */; };
+		F11100012F4000010000001F /* URnetworkFillSdk in Frameworks */ = {isa = PBXBuildFile; productRef = F11100012F4000010000001D /* URnetworkFillSdk */; };
+		F11100012F40000100000020 /* libresolv.9.tbd in Frameworks */ = {isa = PBXBuildFile; fileRef = D10517532E5CD4C0002D73A5 /* libresolv.9.tbd */; };
+		F11100012F40000100000021 /* libresolv.9.tbd in Frameworks */ = {isa = PBXBuildFile; fileRef = D10517532E5CD4C0002D73A5 /* libresolv.9.tbd */; };
+		F11100012F4000010000002A /* network/Shared/Extensions/DateComparison.swift in Sources */ = {isa = PBXBuildFile; fileRef = DA7EC0012F15000100000001 /* network/Shared/Extensions/DateComparison.swift */; };
+		F11100012F4000010000002B /* network/Shared/Extensions/DateComparison.swift in Sources */ = {isa = PBXBuildFile; fileRef = DA7EC0012F15000100000001 /* network/Shared/Extensions/DateComparison.swift */; };
+		F11100012F40000100000023 /* network/Shared/Sidecar/Fill/FillShared.swift in Sources */ = {isa = PBXBuildFile; fileRef = F11100012F40000100000022 /* network/Shared/Sidecar/Fill/FillShared.swift */; };
+		F11100012F40000100000024 /* network/Shared/Sidecar/Fill/FillShared.swift in Sources */ = {isa = PBXBuildFile; fileRef = F11100012F40000100000022 /* network/Shared/Sidecar/Fill/FillShared.swift */; };
+		F11100012F40000100000025 /* network/Shared/DiagnosticsLogContract.swift in Sources */ = {isa = PBXBuildFile; fileRef = B17E00062F00000100000006 /* network/Shared/DiagnosticsLogContract.swift */; };
+		F11100012F40000100000026 /* network/Shared/DiagnosticsLogContract.swift in Sources */ = {isa = PBXBuildFile; fileRef = B17E00062F00000100000006 /* network/Shared/DiagnosticsLogContract.swift */; };
+		F11100012F40000100000028 /* network/Shared/Theme/AdaptiveColor.swift in Sources */ = {isa = PBXBuildFile; fileRef = F11100012F40000100000027 /* network/Shared/Theme/AdaptiveColor.swift */; };
+		F11100012F40000100000029 /* network/Shared/Theme/AdaptiveColor.swift in Sources */ = {isa = PBXBuildFile; fileRef = F11100012F40000100000027 /* network/Shared/Theme/AdaptiveColor.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -152,6 +169,20 @@
 			remoteGlobalIDString = D1B95A802CEBE76400542E0E;
 			remoteInfo = extension;
 		};
+		F11100012F40000100000019 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = D1B95A472CEBDD6900542E0E /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = F11100012F40000100000001;
+			remoteInfo = URnetworkFill;
+		};
+		F11100012F4000010000001A /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = D1B95A472CEBDD6900542E0E /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = F11100012F40000100000002;
+			remoteInfo = URnetworkFillDirect;
+		};
 /* End PBXContainerItemProxy section */
 
 /* Begin PBXCopyFilesBuildPhase section */
@@ -195,6 +226,18 @@
 			files = (
 				D1B95A8C2CEBE76400542E0E /* URnetworkVPN.appex in Embed Foundation Extensions */,
 				B17E010A2F0000010000A00B /* URnetworkWidgets.appex in Embed Foundation Extensions */,
+				F11100012F40000100000014 /* URnetworkFill.appex in Embed Foundation Extensions */,
+			);
+			name = "Embed Foundation Extensions";
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		F11100012F40000100000016 /* Embed Foundation Extensions */ = {
+			isa = PBXCopyFilesBuildPhase;
+			buildActionMask = 2147483647;
+			dstPath = "";
+			dstSubfolderSpec = 13;
+			files = (
+				F11100012F40000100000015 /* URnetworkFillDirect.appex in Embed Foundation Extensions */,
 			);
 			name = "Embed Foundation Extensions";
 			runOnlyForDeploymentPostprocessing = 0;
@@ -230,6 +273,7 @@
 		B17E013A2F0000010000A03A /* network/Shared/Widgets/WidgetSnapshotSample.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = network/Shared/Widgets/WidgetSnapshotSample.swift; sourceTree = SOURCE_ROOT; };
 		B17E01402F0000010000A040 /* extension/TunnelLocalStateIdentity.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = extension/TunnelLocalStateIdentity.swift; sourceTree = SOURCE_ROOT; };
 		B17E01422F0000010000A042 /* extension/TunnelIpv6Routes.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = extension/TunnelIpv6Routes.swift; sourceTree = SOURCE_ROOT; };
+		B17E01462F0000010000A046 /* extension/TunnelLocalAddresses.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = extension/TunnelLocalAddresses.swift; sourceTree = SOURCE_ROOT; };
 		B17E01502F0000010000A050 /* network/Shared/ViewModels/InsufficientBalancePolicy.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = network/Shared/ViewModels/InsufficientBalancePolicy.swift; sourceTree = SOURCE_ROOT; };
 		B17E01602F0000010000A060 /* network/Shared/ProvidePausePolicy.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = network/Shared/ProvidePausePolicy.swift; sourceTree = SOURCE_ROOT; };
 		E7D1A0012F12000100000001 /* network/Shared/TunnelInPlaceMessage.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = network/Shared/TunnelInPlaceMessage.swift; sourceTree = SOURCE_ROOT; };
@@ -260,6 +304,10 @@
 		D3A7E1072F10000100000007 /* network/Shared/TransportDelay/SlowInternetPillContent.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = network/Shared/TransportDelay/SlowInternetPillContent.swift; sourceTree = SOURCE_ROOT; };
 		E4B10A012F11000100000001 /* network/Shared/Widgets/WidgetOverview.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = network/Shared/Widgets/WidgetOverview.swift; sourceTree = SOURCE_ROOT; };
 		DA7EC0012F15000100000001 /* network/Shared/Extensions/DateComparison.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = network/Shared/Extensions/DateComparison.swift; sourceTree = SOURCE_ROOT; };
+		F11100012F40000100000003 /* URnetworkFill.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = URnetworkFill.appex; sourceTree = BUILT_PRODUCTS_DIR; };
+		F11100012F40000100000004 /* URnetworkFillDirect.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = URnetworkFillDirect.appex; sourceTree = BUILT_PRODUCTS_DIR; };
+		F11100012F40000100000022 /* network/Shared/Sidecar/Fill/FillShared.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = network/Shared/Sidecar/Fill/FillShared.swift; sourceTree = SOURCE_ROOT; };
+		F11100012F40000100000027 /* network/Shared/Theme/AdaptiveColor.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = network/Shared/Theme/AdaptiveColor.swift; sourceTree = SOURCE_ROOT; };
 /* End PBXFileReference section */
 
 /* Begin PBXFileSystemSynchronizedBuildFileExceptionSet section */
@@ -301,6 +349,20 @@
 				Info.plist,
 			);
 			target = D1B95A802CEBE76400542E0E /* URnetworkVPN */;
+		};
+		F11100012F40000100000012 /* Exceptions for "fill" folder in "URnetworkFill" target */ = {
+			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
+			membershipExceptions = (
+				Info.plist,
+			);
+			target = F11100012F40000100000001 /* URnetworkFill */;
+		};
+		F11100012F40000100000013 /* Exceptions for "fill" folder in "URnetworkFillDirect" target */ = {
+			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
+			membershipExceptions = (
+				Info.plist,
+			);
+			target = F11100012F40000100000002 /* URnetworkFillDirect */;
 		};
 /* End PBXFileSystemSynchronizedBuildFileExceptionSet section */
 
@@ -351,6 +413,15 @@
 			path = extension;
 			sourceTree = "<group>";
 		};
+		F11100012F40000100000011 /* fill */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			exceptions = (
+				F11100012F40000100000012 /* Exceptions for "fill" folder in "URnetworkFill" target */,
+				F11100012F40000100000013 /* Exceptions for "fill" folder in "URnetworkFillDirect" target */,
+			);
+			path = fill;
+			sourceTree = "<group>";
+		};
 /* End PBXFileSystemSynchronizedRootGroup section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -368,6 +439,7 @@
 				A1D0000B2F0D00010000000B /* GoogleSignInSwift in Frameworks */,
 				A1D0000C2F0D00010000000C /* URnetworkSdk in Frameworks */,
 				E6A100122F20000100000012 /* URnetworkLocalEngine in Frameworks */,
+				E6A200122F20000100000012 /* URnetworkSafetyCheck in Frameworks */,
 				A1D0000D2F0D00010000000D /* libresolv.9.tbd in Frameworks */,
 				A1D0000A2F0D00010000000A /* GoogleSignIn in Frameworks */,
 			);
@@ -414,6 +486,7 @@
 				17041CF92D026BE4003F4D5A /* GoogleSignInSwift in Frameworks */,
 				D1829C222CEBF0D700920833 /* URnetworkSdk in Frameworks */,
 				E6A100112F20000100000011 /* URnetworkLocalEngine in Frameworks */,
+				E6A200112F20000100000011 /* URnetworkSafetyCheck in Frameworks */,
 				D196DD2E2E5CD6C700083E0C /* libresolv.9.tbd in Frameworks */,
 				17041CF72D026BE4003F4D5A /* GoogleSignIn in Frameworks */,
 				175DEFB62D6DAB7700A9BD36 /* StoreKit.framework in Frameworks */,
@@ -444,6 +517,24 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		F11100012F40000100000007 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				F11100012F4000010000001E /* URnetworkFillSdk in Frameworks */,
+				F11100012F40000100000020 /* libresolv.9.tbd in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		F11100012F40000100000008 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				F11100012F4000010000001F /* URnetworkFillSdk in Frameworks */,
+				F11100012F40000100000021 /* libresolv.9.tbd in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 /* End PBXFrameworksBuildPhase section */
 
 /* Begin PBXGroup section */
@@ -454,6 +545,7 @@
 				B17E00042F00000100000004 /* extension/TunnelMemoryBounds.swift */,
 				B17E01402F0000010000A040 /* extension/TunnelLocalStateIdentity.swift */,
 				B17E01422F0000010000A042 /* extension/TunnelIpv6Routes.swift */,
+				B17E01462F0000010000A046 /* extension/TunnelLocalAddresses.swift */,
 				D1A60C0D2F0E000100000001 /* extension/TunnelDiagnosticLog.swift */,
 				F1E0A0012F12000100000001 /* extension/ExtensionMemoryReportHostInfo.swift */,
 				B17E00062F00000100000006 /* network/Shared/DiagnosticsLogContract.swift */,
@@ -465,6 +557,8 @@
 				A9B4C0012F14000100000001 /* network/Shared/SdkStorageBackup.swift */,
 				B17E01632F0000010000A063 /* network/Shared/ProvideChargingMonitor.swift */,
 				B17E01702F0000010000A070 /* network/Shared/HotspotProxy/HotspotProxyJoinNotice.swift */,
+				F11100012F40000100000022 /* network/Shared/Sidecar/Fill/FillShared.swift */,
+				F11100012F40000100000027 /* network/Shared/Theme/AdaptiveColor.swift */,
 				B17E01112F0000010000A012 /* network/Shared/Widgets/WidgetSnapshots.swift */,
 				B17E01142F0000010000A015 /* network/Shared/Widgets/WidgetRefresh.swift */,
 				B17E01302F0000010000A030 /* network/Shared/Widgets/WidgetTheme.swift */,
@@ -507,6 +601,7 @@
 				D1B95A852CEBE76400542E0E /* extension */,
 				1783A00E2D60111700024F80 /* URnetworkLaunchHelper */,
 				B17E01082F0000010000A009 /* widgets */,
+				F11100012F40000100000011 /* fill */,
 				C5A100252F0E000100000025 /* splittunnel */,
 				D1B95A822CEBE76400542E0E /* Frameworks */,
 				D1B95A502CEBDD6900542E0E /* Products */,
@@ -526,6 +621,8 @@
 				A1D000092F0D000100000009 /* URnetworkDirect.app */,
 				A1D000272F0D000100000027 /* com.bringyour.urnetwork.extension.systemextension */,
 				C5A100212F0E000100000021 /* network.ur.splittunnel.systemextension */,
+				F11100012F40000100000003 /* URnetworkFill.appex */,
+				F11100012F40000100000004 /* URnetworkFillDirect.appex */,
 				C5A100222F0E000100000022 /* com.bringyour.urnetwork.splittunnel.systemextension */,
 			);
 			name = Products;
@@ -574,6 +671,7 @@
 				A1D000052F0D000100000005 /* Sources */,
 				A1D000062F0D000100000006 /* Frameworks */,
 				A1D000072F0D000100000007 /* Resources */,
+				F11100012F40000100000016 /* Embed Foundation Extensions */,
 				A1D000082F0D000100000008 /* Embed System Extensions */,
 			);
 			buildRules = (
@@ -581,6 +679,7 @@
 			dependencies = (
 				A1D000122F0D000100000012 /* PBXTargetDependency */,
 				C5A100152F0E000100000015 /* PBXTargetDependency */,
+				F11100012F40000100000018 /* PBXTargetDependency */,
 			);
 			fileSystemSynchronizedGroups = (
 				D1B95A512CEBDD6900542E0E /* network */,
@@ -589,6 +688,7 @@
 			packageProductDependencies = (
 				A1D000102F0D000100000010 /* URnetworkSdk */,
 				E6A100022F20000100000002 /* URnetworkLocalEngine */,
+				E6A200022F20000100000002 /* URnetworkSafetyCheck */,
 				A1D0000E2F0D00010000000E /* GoogleSignIn */,
 				A1D0000F2F0D00010000000F /* GoogleSignInSwift */,
 			);
@@ -700,6 +800,7 @@
 			dependencies = (
 				D1B95A8B2CEBE76400542E0E /* PBXTargetDependency */,
 				B17E010B2F0000010000A00C /* PBXTargetDependency */,
+				F11100012F40000100000017 /* PBXTargetDependency */,
 				C5A100142F0E000100000014 /* PBXTargetDependency */,
 			);
 			fileSystemSynchronizedGroups = (
@@ -709,6 +810,7 @@
 			packageProductDependencies = (
 				D1829C212CEBF0D700920833 /* URnetworkSdk */,
 				E6A100012F20000100000001 /* URnetworkLocalEngine */,
+				E6A200012F20000100000001 /* URnetworkSafetyCheck */,
 				17041CF62D026BE4003F4D5A /* GoogleSignIn */,
 				17041CF82D026BE4003F4D5A /* GoogleSignInSwift */,
 			);
@@ -785,6 +887,52 @@
 			productReference = D1B95A812CEBE76400542E0E /* URnetworkVPN.appex */;
 			productType = "com.apple.product-type.app-extension";
 		};
+		F11100012F40000100000001 /* URnetworkFill */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = F11100012F4000010000000B /* Build configuration list for PBXNativeTarget "URnetworkFill" */;
+			buildPhases = (
+				F11100012F40000100000005 /* Sources */,
+				F11100012F40000100000007 /* Frameworks */,
+				F11100012F40000100000009 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			fileSystemSynchronizedGroups = (
+				F11100012F40000100000011 /* fill */,
+			);
+			name = URnetworkFill;
+			packageProductDependencies = (
+				F11100012F4000010000001C /* URnetworkFillSdk */,
+			);
+			productName = fill;
+			productReference = F11100012F40000100000003 /* URnetworkFill.appex */;
+			productType = "com.apple.product-type.app-extension";
+		};
+		F11100012F40000100000002 /* URnetworkFillDirect */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = F11100012F4000010000000C /* Build configuration list for PBXNativeTarget "URnetworkFillDirect" */;
+			buildPhases = (
+				F11100012F40000100000006 /* Sources */,
+				F11100012F40000100000008 /* Frameworks */,
+				F11100012F4000010000000A /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			fileSystemSynchronizedGroups = (
+				F11100012F40000100000011 /* fill */,
+			);
+			name = URnetworkFillDirect;
+			packageProductDependencies = (
+				F11100012F4000010000001D /* URnetworkFillSdk */,
+			);
+			productName = fill;
+			productReference = F11100012F40000100000004 /* URnetworkFillDirect.appex */;
+			productType = "com.apple.product-type.app-extension";
+		};
 /* End PBXNativeTarget section */
 
 /* Begin PBXProject section */
@@ -811,6 +959,12 @@
 						CreatedOnToolsVersion = 16.2;
 					};
 					C5A100422F0E000100000042 = {
+						CreatedOnToolsVersion = 16.2;
+					};
+					F11100012F40000100000001 = {
+						CreatedOnToolsVersion = 16.2;
+					};
+					F11100012F40000100000002 = {
 						CreatedOnToolsVersion = 16.2;
 					};
 					D1B95A4E2CEBDD6900542E0E = {
@@ -869,7 +1023,9 @@
 			packageReferences = (
 				D1829C202CEBF08F00920833 /* XCLocalSwiftPackageReference "URnetworkSdk" */,
 				E6A100032F20000100000003 /* XCLocalSwiftPackageReference "URnetworkLocalEngine" */,
+				E6A200032F20000100000003 /* XCLocalSwiftPackageReference "URnetworkSafetyCheck" */,
 				B17E00022F00000100000002 /* XCLocalSwiftPackageReference "URnetworkExtensionSdk" */,
+				F11100012F4000010000001B /* XCLocalSwiftPackageReference "URnetworkFillSdk" */,
 				17041CF52D026BE4003F4D5A /* XCRemoteSwiftPackageReference "GoogleSignIn-iOS" */,
 			);
 			preferredProjectObjectVersion = 77;
@@ -886,6 +1042,8 @@
 				A1D000012F0D000100000001 /* URnetworkDirect */,
 				A1D000202F0D000100000020 /* URnetworkVPNSystem */,
 				C5A100412F0E000100000041 /* URnetworkSplitTunnel */,
+				F11100012F40000100000001 /* URnetworkFill */,
+				F11100012F40000100000002 /* URnetworkFillDirect */,
 				C5A100422F0E000100000042 /* URnetworkSplitTunnelDirect */,
 			);
 		};
@@ -954,6 +1112,20 @@
 			runOnlyForDeploymentPostprocessing = 0;
 		};
 		D1B95A7F2CEBE76400542E0E /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		F11100012F40000100000009 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		F11100012F4000010000000A /* Resources */ = {
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
@@ -1061,6 +1233,7 @@
 				B17E00052F00000100000005 /* extension/TunnelMemoryBounds.swift in Sources */,
 				B17E01412F0000010000A041 /* extension/TunnelLocalStateIdentity.swift in Sources */,
 				B17E01432F0000010000A043 /* extension/TunnelIpv6Routes.swift in Sources */,
+				B17E01472F0000010000A047 /* extension/TunnelLocalAddresses.swift in Sources */,
 				D1A60C0D2F0E000100000002 /* extension/TunnelDiagnosticLog.swift in Sources */,
 				F1E0A0012F12000100000002 /* extension/ExtensionMemoryReportHostInfo.swift in Sources */,
 				DA7EC0072F15000100000007 /* network/Shared/Extensions/DateComparison.swift in Sources */,
@@ -1093,6 +1266,28 @@
 				D3A7E1252F10000100000025 /* network/Shared/TransportDelay/TransportDelayActivityPresenter.swift in Sources */,
 				D3A7E1262F10000100000026 /* network/Shared/TransportDelay/TransportDelaySharedState.swift in Sources */,
 				DA7EC0082F15000100000008 /* network/Shared/Extensions/DateComparison.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		F11100012F40000100000005 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				F11100012F40000100000025 /* network/Shared/DiagnosticsLogContract.swift in Sources */,
+				F11100012F4000010000002A /* network/Shared/Extensions/DateComparison.swift in Sources */,
+				F11100012F40000100000023 /* network/Shared/Sidecar/Fill/FillShared.swift in Sources */,
+				F11100012F40000100000028 /* network/Shared/Theme/AdaptiveColor.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		F11100012F40000100000006 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				F11100012F40000100000026 /* network/Shared/DiagnosticsLogContract.swift in Sources */,
+				F11100012F4000010000002B /* network/Shared/Extensions/DateComparison.swift in Sources */,
+				F11100012F40000100000024 /* network/Shared/Sidecar/Fill/FillShared.swift in Sources */,
+				F11100012F40000100000029 /* network/Shared/Theme/AdaptiveColor.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -1136,6 +1331,16 @@
 			isa = PBXTargetDependency;
 			target = D1B95A802CEBE76400542E0E /* URnetworkVPN */;
 			targetProxy = D1B95A8A2CEBE76400542E0E /* PBXContainerItemProxy */;
+		};
+		F11100012F40000100000017 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = F11100012F40000100000001 /* URnetworkFill */;
+			targetProxy = F11100012F40000100000019 /* PBXContainerItemProxy */;
+		};
+		F11100012F40000100000018 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = F11100012F40000100000002 /* URnetworkFillDirect */;
+			targetProxy = F11100012F4000010000001A /* PBXContainerItemProxy */;
 		};
 /* End PBXTargetDependency section */
 
@@ -1193,7 +1398,7 @@
 				ENABLE_RESOURCE_ACCESS_BLUETOOTH = NO;
 				ENABLE_RESOURCE_ACCESS_CALENDARS = NO;
 				ENABLE_RESOURCE_ACCESS_CAMERA = NO;
-				ENABLE_RESOURCE_ACCESS_CONTACTS = NO;
+				ENABLE_RESOURCE_ACCESS_CONTACTS = YES;
 				ENABLE_RESOURCE_ACCESS_LOCATION = NO;
 				ENABLE_RESOURCE_ACCESS_PHOTO_LIBRARY = NO;
 				ENABLE_RESOURCE_ACCESS_PRINTING = NO;
@@ -1204,8 +1409,11 @@
 				INFOPLIST_KEY_CFBundleDisplayName = URnetwork;
 				INFOPLIST_KEY_ITSAppUsesNonExemptEncryption = NO;
 				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.utilities";
+				"INFOPLIST_KEY_NSCalendarsUsageDescription[sdk=iphoneos*]" = "Calendar access is needed to add an event that you choose.";
+				"INFOPLIST_KEY_NSCalendarsUsageDescription[sdk=iphonesimulator*]" = "Calendar access is needed to add an event that you choose.";
 				"INFOPLIST_KEY_NSCameraUsageDescription[sdk=iphoneos*]" = "Camera access is needed to scan a code.";
 				"INFOPLIST_KEY_NSCameraUsageDescription[sdk=iphonesimulator*]" = "Camera access is needed to scan a code.";
+				INFOPLIST_KEY_NSContactsUsageDescription = "Contacts access is needed to leave the people you know out of the Block Wizard. Their addresses stay on this device.";
 				"INFOPLIST_KEY_UIApplicationSceneManifest_Generation[sdk=iphoneos*]" = NO;
 				"INFOPLIST_KEY_UIApplicationSceneManifest_Generation[sdk=iphonesimulator*]" = NO;
 				"INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents[sdk=iphoneos*]" = YES;
@@ -1244,6 +1452,7 @@
 				UR_GOOGLE_CLIENT_ID = "$(DIRECT_GOOGLE_CLIENT_ID)";
 				UR_GOOGLE_URL_SCHEME = "$(DIRECT_GOOGLE_URL_SCHEME)";
 				UR_BITTENSOR_KEY_KEYCHAIN_ACCESS_GROUP = "$(AppIdentifierPrefix)network.ur.bittensor-key";
+				UR_FILL_KEYCHAIN_ACCESS_GROUP = "$(AppIdentifierPrefix)com.bringyour.urnetwork.fill";
 				UR_SHARED_KEYCHAIN_ACCESS_GROUP = "$(AppIdentifierPrefix)com.bringyour.urnetwork.tunnel-credentials";
 				UR_TUNNEL_PROVIDER_BUNDLE_ID = com.bringyour.urnetwork.extension;
 				UR_WRAPPER_NAME_DEPLOYMENT_LOCATION_NO = "$(TARGET_NAME).app";
@@ -1278,7 +1487,7 @@
 				ENABLE_RESOURCE_ACCESS_BLUETOOTH = NO;
 				ENABLE_RESOURCE_ACCESS_CALENDARS = NO;
 				ENABLE_RESOURCE_ACCESS_CAMERA = NO;
-				ENABLE_RESOURCE_ACCESS_CONTACTS = NO;
+				ENABLE_RESOURCE_ACCESS_CONTACTS = YES;
 				ENABLE_RESOURCE_ACCESS_LOCATION = NO;
 				ENABLE_RESOURCE_ACCESS_PHOTO_LIBRARY = NO;
 				ENABLE_RESOURCE_ACCESS_PRINTING = NO;
@@ -1289,8 +1498,11 @@
 				INFOPLIST_KEY_CFBundleDisplayName = URnetwork;
 				INFOPLIST_KEY_ITSAppUsesNonExemptEncryption = NO;
 				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.utilities";
+				"INFOPLIST_KEY_NSCalendarsUsageDescription[sdk=iphoneos*]" = "Calendar access is needed to add an event that you choose.";
+				"INFOPLIST_KEY_NSCalendarsUsageDescription[sdk=iphonesimulator*]" = "Calendar access is needed to add an event that you choose.";
 				"INFOPLIST_KEY_NSCameraUsageDescription[sdk=iphoneos*]" = "Camera access is needed to scan a code.";
 				"INFOPLIST_KEY_NSCameraUsageDescription[sdk=iphonesimulator*]" = "Camera access is needed to scan a code.";
+				INFOPLIST_KEY_NSContactsUsageDescription = "Contacts access is needed to leave the people you know out of the Block Wizard. Their addresses stay on this device.";
 				"INFOPLIST_KEY_UIApplicationSceneManifest_Generation[sdk=iphoneos*]" = NO;
 				"INFOPLIST_KEY_UIApplicationSceneManifest_Generation[sdk=iphonesimulator*]" = NO;
 				"INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents[sdk=iphoneos*]" = YES;
@@ -1329,6 +1541,7 @@
 				UR_GOOGLE_CLIENT_ID = "$(DIRECT_GOOGLE_CLIENT_ID)";
 				UR_GOOGLE_URL_SCHEME = "$(DIRECT_GOOGLE_URL_SCHEME)";
 				UR_BITTENSOR_KEY_KEYCHAIN_ACCESS_GROUP = "$(AppIdentifierPrefix)network.ur.bittensor-key";
+				UR_FILL_KEYCHAIN_ACCESS_GROUP = "$(AppIdentifierPrefix)com.bringyour.urnetwork.fill";
 				UR_SHARED_KEYCHAIN_ACCESS_GROUP = "$(AppIdentifierPrefix)com.bringyour.urnetwork.tunnel-credentials";
 				UR_TUNNEL_PROVIDER_BUNDLE_ID = com.bringyour.urnetwork.extension;
 				UR_WRAPPER_NAME_DEPLOYMENT_LOCATION_NO = "$(TARGET_NAME).app";
@@ -1836,7 +2049,7 @@
 				ENABLE_RESOURCE_ACCESS_BLUETOOTH = NO;
 				ENABLE_RESOURCE_ACCESS_CALENDARS = NO;
 				ENABLE_RESOURCE_ACCESS_CAMERA = NO;
-				ENABLE_RESOURCE_ACCESS_CONTACTS = NO;
+				ENABLE_RESOURCE_ACCESS_CONTACTS = YES;
 				ENABLE_RESOURCE_ACCESS_LOCATION = NO;
 				ENABLE_RESOURCE_ACCESS_PHOTO_LIBRARY = NO;
 				ENABLE_RESOURCE_ACCESS_PRINTING = NO;
@@ -1847,8 +2060,11 @@
 				INFOPLIST_KEY_CFBundleDisplayName = URnetwork;
 				INFOPLIST_KEY_ITSAppUsesNonExemptEncryption = NO;
 				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.utilities";
+				"INFOPLIST_KEY_NSCalendarsUsageDescription[sdk=iphoneos*]" = "Calendar access is needed to add an event that you choose.";
+				"INFOPLIST_KEY_NSCalendarsUsageDescription[sdk=iphonesimulator*]" = "Calendar access is needed to add an event that you choose.";
 				"INFOPLIST_KEY_NSCameraUsageDescription[sdk=iphoneos*]" = "Camera access is needed to scan a code.";
 				"INFOPLIST_KEY_NSCameraUsageDescription[sdk=iphonesimulator*]" = "Camera access is needed to scan a code.";
+				INFOPLIST_KEY_NSContactsUsageDescription = "Contacts access is needed to leave the people you know out of the Block Wizard. Their addresses stay on this device.";
 				"INFOPLIST_KEY_UIApplicationSceneManifest_Generation[sdk=iphoneos*]" = NO;
 				"INFOPLIST_KEY_UIApplicationSceneManifest_Generation[sdk=iphonesimulator*]" = NO;
 				"INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents[sdk=iphoneos*]" = YES;
@@ -1887,6 +2103,7 @@
 				UR_GOOGLE_CLIENT_ID = "338638865390-tdgpupo59durdck5es80iukafh0or4uq.apps.googleusercontent.com";
 				UR_GOOGLE_URL_SCHEME = "com.googleusercontent.apps.338638865390-tdgpupo59durdck5es80iukafh0or4uq";
 				UR_BITTENSOR_KEY_KEYCHAIN_ACCESS_GROUP = "$(AppIdentifierPrefix)network.ur.bittensor-key";
+				UR_FILL_KEYCHAIN_ACCESS_GROUP = "$(AppIdentifierPrefix)network.ur.fill";
 				UR_SHARED_KEYCHAIN_ACCESS_GROUP = "$(AppIdentifierPrefix)network.ur.tunnel-credentials";
 				UR_TUNNEL_PROVIDER_BUNDLE_ID = network.ur.extension;
 				XROS_DEPLOYMENT_TARGET = 2.1;
@@ -1917,7 +2134,7 @@
 				ENABLE_RESOURCE_ACCESS_BLUETOOTH = NO;
 				ENABLE_RESOURCE_ACCESS_CALENDARS = NO;
 				ENABLE_RESOURCE_ACCESS_CAMERA = NO;
-				ENABLE_RESOURCE_ACCESS_CONTACTS = NO;
+				ENABLE_RESOURCE_ACCESS_CONTACTS = YES;
 				ENABLE_RESOURCE_ACCESS_LOCATION = NO;
 				ENABLE_RESOURCE_ACCESS_PHOTO_LIBRARY = NO;
 				ENABLE_RESOURCE_ACCESS_PRINTING = NO;
@@ -1928,8 +2145,11 @@
 				INFOPLIST_KEY_CFBundleDisplayName = URnetwork;
 				INFOPLIST_KEY_ITSAppUsesNonExemptEncryption = NO;
 				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.utilities";
+				"INFOPLIST_KEY_NSCalendarsUsageDescription[sdk=iphoneos*]" = "Calendar access is needed to add an event that you choose.";
+				"INFOPLIST_KEY_NSCalendarsUsageDescription[sdk=iphonesimulator*]" = "Calendar access is needed to add an event that you choose.";
 				"INFOPLIST_KEY_NSCameraUsageDescription[sdk=iphoneos*]" = "Camera access is needed to scan a code.";
 				"INFOPLIST_KEY_NSCameraUsageDescription[sdk=iphonesimulator*]" = "Camera access is needed to scan a code.";
+				INFOPLIST_KEY_NSContactsUsageDescription = "Contacts access is needed to leave the people you know out of the Block Wizard. Their addresses stay on this device.";
 				"INFOPLIST_KEY_UIApplicationSceneManifest_Generation[sdk=iphoneos*]" = NO;
 				"INFOPLIST_KEY_UIApplicationSceneManifest_Generation[sdk=iphonesimulator*]" = NO;
 				"INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents[sdk=iphoneos*]" = YES;
@@ -1968,6 +2188,7 @@
 				UR_GOOGLE_CLIENT_ID = "338638865390-tdgpupo59durdck5es80iukafh0or4uq.apps.googleusercontent.com";
 				UR_GOOGLE_URL_SCHEME = "com.googleusercontent.apps.338638865390-tdgpupo59durdck5es80iukafh0or4uq";
 				UR_BITTENSOR_KEY_KEYCHAIN_ACCESS_GROUP = "$(AppIdentifierPrefix)network.ur.bittensor-key";
+				UR_FILL_KEYCHAIN_ACCESS_GROUP = "$(AppIdentifierPrefix)network.ur.fill";
 				UR_SHARED_KEYCHAIN_ACCESS_GROUP = "$(AppIdentifierPrefix)network.ur.tunnel-credentials";
 				UR_TUNNEL_PROVIDER_BUNDLE_ID = network.ur.extension;
 				XROS_DEPLOYMENT_TARGET = 2.1;
@@ -2178,6 +2399,174 @@
 			};
 			name = Release;
 		};
+		F11100012F4000010000000D /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_ENTITLEMENTS = fill/fill.entitlements;
+				"CODE_SIGN_ENTITLEMENTS[sdk=macosx*]" = "fill/fill-macOS.entitlements";
+				CODE_SIGN_IDENTITY = "Apple Development";
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 0;
+				DEVELOPMENT_TEAM = 6BGU69Q742;
+				ENABLE_APP_SANDBOX = YES;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = fill/Info.plist;
+				INFOPLIST_KEY_CFBundleDisplayName = URnetwork;
+				INFOPLIST_KEY_NSHumanReadableCopyright = "";
+				IPHONEOS_DEPLOYMENT_TARGET = 16.0;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				"LD_RUNPATH_SEARCH_PATHS[sdk=macosx*]" = (
+					"$(inherited)",
+					"@executable_path/../Frameworks",
+					"@executable_path/../../../../Frameworks",
+				);
+				MACOSX_DEPLOYMENT_TARGET = 13.5;
+				MARKETING_VERSION = 0.0.0;
+				PRODUCT_BUNDLE_IDENTIFIER = network.ur.fill;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				PROVISIONING_PROFILE_SPECIFIER = "";
+				REGISTER_APP_GROUPS = NO;
+				SKIP_INSTALL = YES;
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator macosx";
+				SUPPORTS_MACCATALYST = NO;
+				SUPPORTS_MAC_DESIGNED_FOR_IPHONE_IPAD = NO;
+				SUPPORTS_XR_DESIGNED_FOR_IPHONE_IPAD = NO;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				UR_FILL_KEYCHAIN_ACCESS_GROUP = "$(AppIdentifierPrefix)network.ur.fill";
+			};
+			name = Debug;
+		};
+		F11100012F4000010000000E /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_ENTITLEMENTS = fill/fill.entitlements;
+				"CODE_SIGN_ENTITLEMENTS[sdk=macosx*]" = "fill/fill-macOS.entitlements";
+				CODE_SIGN_IDENTITY = "Apple Development";
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 0;
+				DEVELOPMENT_TEAM = 6BGU69Q742;
+				ENABLE_APP_SANDBOX = YES;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = fill/Info.plist;
+				INFOPLIST_KEY_CFBundleDisplayName = URnetwork;
+				INFOPLIST_KEY_NSHumanReadableCopyright = "";
+				IPHONEOS_DEPLOYMENT_TARGET = 16.0;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				"LD_RUNPATH_SEARCH_PATHS[sdk=macosx*]" = (
+					"$(inherited)",
+					"@executable_path/../Frameworks",
+					"@executable_path/../../../../Frameworks",
+				);
+				MACOSX_DEPLOYMENT_TARGET = 13.5;
+				MARKETING_VERSION = 0.0.0;
+				PRODUCT_BUNDLE_IDENTIFIER = network.ur.fill;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				PROVISIONING_PROFILE_SPECIFIER = "";
+				REGISTER_APP_GROUPS = NO;
+				SKIP_INSTALL = YES;
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator macosx";
+				SUPPORTS_MACCATALYST = NO;
+				SUPPORTS_MAC_DESIGNED_FOR_IPHONE_IPAD = NO;
+				SUPPORTS_XR_DESIGNED_FOR_IPHONE_IPAD = NO;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				UR_FILL_KEYCHAIN_ACCESS_GROUP = "$(AppIdentifierPrefix)network.ur.fill";
+				VALIDATE_PRODUCT = YES;
+			};
+			name = Release;
+		};
+		F11100012F4000010000000F /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_ENTITLEMENTS = "fill/fill-direct.entitlements";
+				CODE_SIGN_IDENTITY = "Developer ID Application";
+				CODE_SIGN_STYLE = Manual;
+				CURRENT_PROJECT_VERSION = 0;
+				DEVELOPMENT_TEAM = 6BGU69Q742;
+				ENABLE_APP_SANDBOX = YES;
+				ENABLE_HARDENED_RUNTIME = YES;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = fill/Info.plist;
+				INFOPLIST_KEY_CFBundleDisplayName = URnetwork;
+				INFOPLIST_KEY_NSHumanReadableCopyright = "";
+				IPHONEOS_DEPLOYMENT_TARGET = 16.0;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/../Frameworks",
+					"@executable_path/../../../../Frameworks",
+				);
+				MACOSX_DEPLOYMENT_TARGET = 13.5;
+				MARKETING_VERSION = 0.0.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.bringyour.urnetwork.fill;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				PROVISIONING_PROFILE_SPECIFIER = "URnetwork Fill Download";
+				REGISTER_APP_GROUPS = NO;
+				SDKROOT = macosx;
+				SKIP_INSTALL = YES;
+				SUPPORTED_PLATFORMS = macosx;
+				SUPPORTS_MACCATALYST = NO;
+				SUPPORTS_MAC_DESIGNED_FOR_IPHONE_IPAD = NO;
+				SUPPORTS_XR_DESIGNED_FOR_IPHONE_IPAD = NO;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "DIRECT_DOWNLOAD $(inherited)";
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				UR_FILL_KEYCHAIN_ACCESS_GROUP = "$(AppIdentifierPrefix)com.bringyour.urnetwork.fill";
+			};
+			name = Debug;
+		};
+		F11100012F40000100000010 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_ENTITLEMENTS = "fill/fill-direct.entitlements";
+				CODE_SIGN_IDENTITY = "Developer ID Application";
+				CODE_SIGN_STYLE = Manual;
+				CURRENT_PROJECT_VERSION = 0;
+				DEVELOPMENT_TEAM = 6BGU69Q742;
+				ENABLE_APP_SANDBOX = YES;
+				ENABLE_HARDENED_RUNTIME = YES;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = fill/Info.plist;
+				INFOPLIST_KEY_CFBundleDisplayName = URnetwork;
+				INFOPLIST_KEY_NSHumanReadableCopyright = "";
+				IPHONEOS_DEPLOYMENT_TARGET = 16.0;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/../Frameworks",
+					"@executable_path/../../../../Frameworks",
+				);
+				MACOSX_DEPLOYMENT_TARGET = 13.5;
+				MARKETING_VERSION = 0.0.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.bringyour.urnetwork.fill;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				PROVISIONING_PROFILE_SPECIFIER = "URnetwork Fill Download";
+				REGISTER_APP_GROUPS = NO;
+				SDKROOT = macosx;
+				SKIP_INSTALL = YES;
+				SUPPORTED_PLATFORMS = macosx;
+				SUPPORTS_MACCATALYST = NO;
+				SUPPORTS_MAC_DESIGNED_FOR_IPHONE_IPAD = NO;
+				SUPPORTS_XR_DESIGNED_FOR_IPHONE_IPAD = NO;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "DIRECT_DOWNLOAD $(inherited)";
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				UR_FILL_KEYCHAIN_ACCESS_GROUP = "$(AppIdentifierPrefix)com.bringyour.urnetwork.fill";
+				VALIDATE_PRODUCT = YES;
+			};
+			name = Release;
+		};
 /* End XCBuildConfiguration section */
 
 /* Begin XCConfigurationList section */
@@ -2280,6 +2669,24 @@
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;
 		};
+		F11100012F4000010000000B /* Build configuration list for PBXNativeTarget "URnetworkFill" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				F11100012F4000010000000D /* Debug */,
+				F11100012F4000010000000E /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		F11100012F4000010000000C /* Build configuration list for PBXNativeTarget "URnetworkFillDirect" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				F11100012F4000010000000F /* Debug */,
+				F11100012F40000100000010 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
 /* End XCConfigurationList section */
 
 /* Begin XCLocalSwiftPackageReference section */
@@ -2294,6 +2701,14 @@
 		E6A100032F20000100000003 /* XCLocalSwiftPackageReference "URnetworkLocalEngine" */ = {
 			isa = XCLocalSwiftPackageReference;
 			relativePath = URnetworkLocalEngine;
+		};
+		E6A200032F20000100000003 /* XCLocalSwiftPackageReference "URnetworkSafetyCheck" */ = {
+			isa = XCLocalSwiftPackageReference;
+			relativePath = URnetworkSafetyCheck;
+		};
+		F11100012F4000010000001B /* XCLocalSwiftPackageReference "URnetworkFillSdk" */ = {
+			isa = XCLocalSwiftPackageReference;
+			relativePath = URnetworkFillSdk;
 		};
 /* End XCLocalSwiftPackageReference section */
 
@@ -2358,6 +2773,26 @@
 			isa = XCSwiftPackageProductDependency;
 			package = E6A100032F20000100000003 /* XCLocalSwiftPackageReference "URnetworkLocalEngine" */;
 			productName = URnetworkLocalEngine;
+		};
+		E6A200012F20000100000001 /* URnetworkSafetyCheck */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = E6A200032F20000100000003 /* XCLocalSwiftPackageReference "URnetworkSafetyCheck" */;
+			productName = URnetworkSafetyCheck;
+		};
+		E6A200022F20000100000002 /* URnetworkSafetyCheck */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = E6A200032F20000100000003 /* XCLocalSwiftPackageReference "URnetworkSafetyCheck" */;
+			productName = URnetworkSafetyCheck;
+		};
+		F11100012F4000010000001C /* URnetworkFillSdk */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = F11100012F4000010000001B /* XCLocalSwiftPackageReference "URnetworkFillSdk" */;
+			productName = URnetworkFillSdk;
+		};
+		F11100012F4000010000001D /* URnetworkFillSdk */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = F11100012F4000010000001B /* XCLocalSwiftPackageReference "URnetworkFillSdk" */;
+			productName = URnetworkFillSdk;
 		};
 /* End XCSwiftPackageProductDependency section */
 	};

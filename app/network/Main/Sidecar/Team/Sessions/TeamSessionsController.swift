@@ -126,7 +126,8 @@ private extension TeamSessionsScreen.Session {
             canAsk: agent.canAsk,
             canOpen: agent.canOpen,
             canTakeBack: agent.canTakeBack,
-            isTakingBack: agent.isTakingBack
+            isTakingBack: agent.isTakingBack,
+            isCopied: agent.isCopied
         )
     }
 }
@@ -182,6 +183,10 @@ private extension TeamSessionsScreen.Page {
             canShow: page.canShow,
             showReasonId: page.showReasonId,
             isChanging: page.isChanging,
+            isCopied: page.isCopied,
+            folder: page.folder,
+            copiedFileCount: page.copiedFileCount,
+            leftOutFileCount: page.leftOutFileCount,
             access: sidecarValues(page.access?.len(), { page.access?.get($0) }) {
                 TeamSessionsScreen.Access(
                     id: $0.key, personName: $0.personName, deviceName: $0.deviceName, levelId: $0.levelId,

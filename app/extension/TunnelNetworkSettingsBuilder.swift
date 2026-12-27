@@ -40,6 +40,11 @@ struct TunnelNetworkSettingsBuild {
 /// stand-ins, public addresses inside the default routes, so DNS goes to the
 /// tunnel resolver.
 ///
+/// The addresses of the network's own devices (`bridgeRoutes`, the sdk's
+/// DeviceLocal.GetBridgeRoutes, of either family) are private ones that the
+/// exclusions would leave out: each is one more included route, and the longer
+/// prefix wins.
+///
 /// A tunnel that does not capture (up only to provide) keeps its addresses
 /// and installs no routes and no DNS, whatever it is handed, so the device's
 /// traffic keeps its native path, as android's escape mode does.
@@ -53,6 +58,7 @@ func tunnelNetworkSettings(
     ipv6PrefixLength: Int,
     excludedRoutesIpv4: [String],
     excludedRoutesIpv6: [String],
+    bridgeRoutes: [String] = [],
     dnsServers: [String],
     mtu: Int32
 ) -> TunnelNetworkSettingsBuild {
@@ -67,6 +73,7 @@ func tunnelNetworkSettings(
         ipv4Settings.includedRoutes = [NEIPv4Route.default()]
         ipv4Settings.excludedRoutes = tunnelIpv4Routes(excludedRoutesIpv4).map { $0.neRoute }
         droppedRoutesIpv4 = excludedRoutesIpv4.filter { tunnelIpv4Routes([$0]).isEmpty }
+        ipv4Settings.includedRoutes? += tunnelIpv4Routes(bridgeRoutes).map { $0.neRoute }
     }
     networkSettings.ipv4Settings = ipv4Settings
 
@@ -83,6 +90,7 @@ func tunnelNetworkSettings(
         ipv6Settings.includedRoutes = [NEIPv6Route.default()]
         ipv6Settings.excludedRoutes = tunnelIpv6Routes(excludedRoutesIpv6).map { $0.neRoute }
         droppedRoutesIpv6 = excludedRoutesIpv6.filter { tunnelIpv6Routes([$0]).isEmpty }
+        ipv6Settings.includedRoutes? += tunnelIpv6Routes(bridgeRoutes).map { $0.neRoute }
     }
     networkSettings.ipv6Settings = ipv6Settings
 

@@ -47,6 +47,7 @@ final class LostKeysController: SidecarScreenController {
             admitterId: snapshot.admitterId,
             isOffline: snapshot.offline,
             canStartNew: snapshot.canStartNew,
+            offersStart: snapshot.offersStartNew,
             codeAdmits: snapshot.codeAdmits,
             codeWaits: 0 < snapshot.codeWaitSeconds,
             codeNeeded: snapshot.codeNeeded,

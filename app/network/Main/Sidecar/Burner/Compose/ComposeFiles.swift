@@ -108,12 +108,7 @@ struct ComposeAttachButton: View {
     @State private var isPicking = false
 
     var body: some View {
-        if screen.isFilesOnReceiver {
-            KitNote(text: sidecarText(
-                "burner_attach_other_device",
-                screen.receiver.isEmpty ? sidecarText("burner_provider_other_device") : screen.receiver
-            ))
-        } else if screen.canAttach || picks.isBusy {
+        if screen.canAttach || picks.isBusy {
             KitButton(
                 action: KitAction(label: sidecarText("burner_attach_files", burnerSize(screen.filesMaxByteCount))) {
                     isPicking = true

@@ -30,6 +30,8 @@ enum TeamRoute: Hashable {
     /// Join a Team, from a network of the person's own
     case join
     case add
+    /// the invitations that nobody has used yet
+    case invites
     case authKeys
     case oauthClients
     /// the devices that wait for an approval
@@ -40,6 +42,8 @@ enum TeamRoute: Hashable {
     case sessions
     /// the identity provider and the directory sync
     case signIn
+    /// the provider's groups and the roles that follow them
+    case groupRoles
     case domains
     case audit
     /// where the audit log is sent
@@ -74,6 +78,8 @@ struct TeamArea: View {
             TeamJoinView()
         case .add:
             TeamAddView(open: open)
+        case .invites:
+            TeamInvitesView()
         case .authKeys:
             TeamAuthKeysView()
         case .oauthClients:
@@ -85,7 +91,9 @@ struct TeamArea: View {
         case .sessions:
             TeamSessionsView(open: open)
         case .signIn:
-            TeamSignInView()
+            TeamSignInView(open: open)
+        case .groupRoles:
+            TeamGroupRolesView(open: open)
         case .domains:
             TeamDomainsView()
         case .audit:

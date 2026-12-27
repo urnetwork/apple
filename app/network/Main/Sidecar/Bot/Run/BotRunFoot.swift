@@ -56,7 +56,8 @@ struct BotRunFoot: View {
         let screen = run.screen
         return thread.screen?.isReconnecting == true || screen?.notice != nil || screen?.session?.isCutOff == true
             || screen?.model.flatMap { BotRunWords.hold($0.holdId) } != nil || screen?.noModel != nil || stopIsCharged
-            || thread.screen?.waitingToGo.isEmpty == false || screen?.commands.isEmpty == false
+            || thread.screen?.waitingToGo.isEmpty == false || thread.screen?.queued.isEmpty == false
+            || screen?.commands.isEmpty == false || screen.flatMap { BotRunActWords.failed($0.acts) } != nil
             || screen?.isDraftTooLong == true
     }
 
@@ -95,7 +96,14 @@ struct BotRunFoot: View {
         if let none = screen?.noModel {
             self.none(none)
         }
-        BotWaitingToGo(texts: thread.screen?.waitingToGo ?? [])
+        BotQueuedMessages(
+            messages: thread.screen?.queued ?? [], texts: thread.screen?.waitingToGo ?? [],
+            takingBackIds: screen?.acts.takingBackIds ?? [],
+            onTakeBack: { run.controller?.takeBack($0) }
+        )
+        if let words = screen.flatMap({ BotRunActWords.failed($0.acts) }) {
+            BotFailedLine(text: words)
+        }
         if let commands = screen?.commands, !commands.isEmpty {
             KitGroup {
                 ForEach(commands, id: \.self) { command in
@@ -160,21 +168,5 @@ struct BotRunFoot: View {
         .accessibilityHint(Text(verbatim: sidecarText("dismiss")))
         .onAppear { KitAnnouncement.say(words) }
         .onChange(of: words) { KitAnnouncement.say($0) }
-    }
-}
-
-/// What the person sent that the agent hasn't taken yet.
-struct BotWaitingToGo: View {
-    @EnvironmentObject private var themeManager: ThemeManager
-
-    let texts: [String]
-
-    var body: some View {
-        ForEach(Array(texts.enumerated()), id: \.offset) { _, text in
-            Text(verbatim: sidecarText("bot_run_waiting_to_go", text))
-                .font(themeManager.currentTheme.kitDetailFont)
-                .foregroundColor(themeManager.currentTheme.textFaintColor)
-                .lineLimit(1)
-        }
     }
 }

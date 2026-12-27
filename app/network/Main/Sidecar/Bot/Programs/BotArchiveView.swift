@@ -155,6 +155,17 @@ private struct BotArchivePage: View {
             if isSharing {
                 audiences
             }
+            if screen.takesDescription {
+                KitSection {
+                    BotAnswerField(
+                        label: sidecarText("programs_share_description"), held: screen.description,
+                        isEnabled: !screen.review.isActing
+                    ) { controller?.setDescription($0) }
+                    if screen.isDescriptionTooLong {
+                        KitNote(text: sidecarText("bot_agents_too_long"), tone: .caution)
+                    }
+                }
+            }
             KitSection(note: isSharing ? BotArchiveWords.history(for: screen.contents?.audience) : nil) {
                 KitGroup {
                     KitRow(

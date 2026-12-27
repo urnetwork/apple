@@ -15,7 +15,10 @@ struct TeamProjectsView: View {
 
     var body: some View {
         SidecarScreen(open: { TeamProjectsController($0) }) { screen, controller in
-            TeamProjectsPage(screen: screen ?? TeamProjectsScreen(), controller: controller, onGone: open.back)
+            TeamProjectsPage(
+                screen: screen ?? TeamProjectsScreen(), controller: controller, onGone: open.back,
+                onFolders: { open(.storage(.folders(key: $0.id, name: $0.name))) }
+            )
                 // what the person typed is of one controller
                 .id(controller.map { ObjectIdentifier($0) })
         }
@@ -26,6 +29,8 @@ private struct TeamProjectsPage: View {
     let screen: TeamProjectsScreen
     let controller: TeamProjectsController?
     let onGone: () -> Void
+    /// a repository's rules for folders
+    let onFolders: (TeamProjectsScreen.Project) -> Void
 
     @State private var query = ""
 
@@ -82,7 +87,8 @@ private struct TeamProjectsPage: View {
             title: sidecarName(project.name),
             supporting: TeamProjectsWords.row(project),
             end: end(of: project),
-            titleLines: 2
+            titleLines: 2,
+            action: project.canOpenFolders ? { onFolders(project) } : nil
         )
         .privacySensitive()
     }
@@ -97,7 +103,7 @@ private struct TeamProjectsPage: View {
         if project.canAsk {
             return .act(KitAction(label: sidecarText("repo_access_ask")) { controller?.startAsk(project) })
         }
-        return .none
+        return project.canOpenFolders ? .go() : .none
     }
 }
 

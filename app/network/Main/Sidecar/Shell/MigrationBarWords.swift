@@ -7,14 +7,19 @@ import Foundation
 
 extension SidecarMigrationBar {
 
+    /// What it says, a line each.
+    var words: [String] {
+        kind == .planEnd ? lines.compactMap { StorageLineWords.text($0) } : [line]
+    }
+
     /// "3 repos, 1.2 GB on sam-phone aren't on nas yet"
-    func line(now: Date = Date()) -> String {
+    private var line: String {
         switch kind {
+        case .planEnd:
+            return ""
+        case .outside:
+            return sidecarText("migration_bar_outside", Self.size(byteCount))
         case .waiting:
-            // a source that names no repo or holder still knows how much
-            guard 0 < repoCount, !holderName.isEmpty, !destinationName.isEmpty else {
-                return sidecarText("migration_bar_outside", Self.size(byteCount))
-            }
             return sidecarText(
                 "migration_bar_waiting",
                 Int(repoCount), Self.size(byteCount), Self.name(holderName), Self.name(destinationName)
@@ -30,8 +35,9 @@ extension SidecarMigrationBar {
                 Self.name(skippedRepoNames.formatted(.list(type: .and))), Self.name(holderName)
             )
         case .countdown:
-            let when = endsAt.map { RelativeDateTimeFormatter().localizedString(for: $0, relativeTo: now) } ?? ""
-            return sidecarText("migration_bar_countdown", Self.name(holderName), when)
+            return sidecarText("migration_bar_countdown", Self.name(holderName), day)
+        case .ends:
+            return sidecarText("migration_bar_ends", day)
         }
     }
 
@@ -47,6 +53,11 @@ extension SidecarMigrationBar {
         case nil:
             return nil
         }
+    }
+
+    /// "in 3 days"
+    private var day: String {
+        RelativeDateTimeFormatter().localizedString(from: DateComponents(day: Int(daysLeft)))
     }
 
     private static func size(_ byteCount: Int64) -> String {

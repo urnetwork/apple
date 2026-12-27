@@ -567,6 +567,7 @@ private struct LeaderboardRow: View {
             .padding(.vertical, 8)
             
         }
+        .reportsName(leaderboardEntry.networkName, isOffered: leaderboardEntry.isPublic && !isNetworkRow)
     }
     
 }

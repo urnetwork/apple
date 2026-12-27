@@ -50,6 +50,7 @@ struct BotRunView: View {
                 onPrivacy: { deepLinkRouter.open(.place(.account([.sidecar(.privacy(.privacy))]))) },
                 onAttached: { open(.attachedRuns(runId: $0)) },
                 onKey: { open(.account(.plans(.key($0)))) },
+                onConnect: { open(.account(.connectedServices(.asked($0.service)))) },
                 onCredit: { open(.account(.computeBalance(.home))) }
             ) {
                 named(room)
@@ -65,7 +66,7 @@ struct BotRunView: View {
             pages: pages, run: pages.run, thread: pages.thread, deadline: pages.deadline, requests: pages.requests,
             attached: pages.attached, ways: ways, opened: $opened
         ))
-        .modifier(BotRunOpens(run: pages.run, open: open))
+        .modifier(BotRunOpens(run: pages.run, agentId: pages.agentId, open: open))
         .modifier(BotRunFollowing(pages: pages))
         .navigationTitle(Text(verbatim: sidecarText("tab_bot")))
         #if os(iOS)
@@ -96,6 +97,7 @@ struct BotRunView: View {
             sessions: { open(.sessions(query: "")) },
             harnesses: { open(.harnesses()) },
             models: { open(.models) },
+            plans: { open(.account(.plans(.home))) },
             agents: { open(.agents) },
             balance: { deepLinkRouter.open(.place(.account([.sidecar(.computeBalance(.home))]))) },
             programs: { open(.programs) },
@@ -121,6 +123,7 @@ struct BotRunView: View {
         BotThreadLinks(
             page: BotThreadLinks.page(openURL),
             output: { pages.thread.controller?.readOutput($0) },
+            stopJob: { pages.run.controller?.stopJob($0) },
             file: { open(.file(FileEditorTarget(words: $0, agentId: $1))) },
             leftOpen: { open(.leftOpen(agentId: pages.agentId, runId: pages.runId, itemId: $0)) },
             plan: openPlan,
@@ -168,6 +171,7 @@ private struct BotRunTranscript: View {
                 rows: thread.screen?.rows ?? SidecarRows(),
                 disclosures: lines,
                 links: links,
+                acts: run.screen?.acts,
                 hasNewest: !agentId.isEmpty,
                 onOlder: { thread.controller?.loadOlder() },
                 onNewer: { thread.controller?.loadNewer() },
@@ -331,13 +335,15 @@ private struct BotRunCards<Under: View>: View {
     let onPrivacy: () -> Void
     let onAttached: (_ runId: String) -> Void
     let onKey: (_ keyId: String) -> Void
+    let onConnect: (BotServiceAsk) -> Void
     let onCredit: () -> Void
     let under: Under
 
     init(
         pages: BotRunPages, room: BotRoom, opened: Binding<BotRunOpened?>, isWaiting: Binding<Bool>,
         onPrivacy: @escaping () -> Void, onAttached: @escaping (String) -> Void,
-        onKey: @escaping (String) -> Void, onCredit: @escaping () -> Void, @ViewBuilder under: () -> Under
+        onKey: @escaping (String) -> Void, onConnect: @escaping (BotServiceAsk) -> Void,
+        onCredit: @escaping () -> Void, @ViewBuilder under: () -> Under
     ) {
         self.pages = pages
         thread = pages.thread
@@ -355,6 +361,7 @@ private struct BotRunCards<Under: View>: View {
         self.onPrivacy = onPrivacy
         self.onAttached = onAttached
         self.onKey = onKey
+        self.onConnect = onConnect
         self.onCredit = onCredit
         self.under = under()
     }
@@ -391,13 +398,15 @@ private struct BotRunCards<Under: View>: View {
                     BotStopAsking(stateId: thread.screen?.stopAskingId ?? "") { thread.controller?.stopAskingAway() }
                     ForEach(waiting.requests) { request in
                         BotRequestCard(
-                            request: request, controller: requests.controller, onKey: onKey, onCredit: onCredit
+                            request: request, controller: requests.controller, onKey: onKey, onConnect: onConnect,
+                            onCredit: onCredit
                         ) {
                             opened = .disclosure(requestId: request.id)
                         }
                     }
                     ForEach(waiting.questions) { BotQuestionCard(question: $0, controller: questions.controller) }
-                    if let secrets, hasSecrets {
+                    // also for what a redaction just made didn't reach
+                    if let secrets, hasSecrets || secrets.reach != .init() {
                         BotPrivacyCard(
                             screen: secrets, runName: run.screen?.session?.name ?? "", controller: privacy.controller,
                             onPrivacy: onPrivacy
@@ -640,13 +649,15 @@ private struct BotRunOver: ViewModifier {
 /// first result is ready.
 private struct BotRunOpens: ViewModifier {
     @ObservedObject var run: BotHolder<BotRunController>
+    /// whose files a file's words are looked for in, "" for the person's own
+    let agentId: String
     let open: (BotRoute) -> Void
 
     func body(content: Content) -> some View {
         content
             .onChange(of: run.screen?.open) { asked in
                 guard let asked else { return }
-                if let route = BotRunRoutes.route(asked) {
+                if let route = BotRunRoutes.route(asked, agentId: agentId) {
                     open(route)
                 }
                 run.controller?.screenOpened()
@@ -661,10 +672,11 @@ private struct BotRunOpens: ViewModifier {
 
 enum BotRunRoutes {
     /// The page that a typed command opens; nil for one of a newer core.
-    static func route(_ asked: BotRunScreen.Open) -> BotRoute? {
+    static func route(_ asked: BotRunScreen.Open, agentId: String = "") -> BotRoute? {
         switch asked.id {
         case SdkSidecarBotCommandModel: return .models
         case SdkSidecarBotCommandOpen: return .sessions(query: asked.text)
+        case SdkSidecarBotOpenFile: return .file(FileEditorTarget(words: asked.text, agentId: agentId, isExact: false))
         case SdkSidecarBotCommandSkills: return .skills
         case SdkSidecarBotCommandTemplates: return .templates
         default: return nil

@@ -16,12 +16,15 @@ enum SidecarSettingsRow: String, CaseIterable {
     case lastingApprovals = "lasting_approvals"
     case modelProviders = "model_providers"
     case privacy
+    /// a phone's alone: a computer has no closed app to wake
+    case notices
     case disclosures
     case otherDevices = "other_devices"
     case recoveryCode = "recovery_code"
     case connectedServices = "connected_services"
     case calendars
     case agents
+    case assistants
     case models
     case memory
     case defaultMentor = "default_mentor"
@@ -61,6 +64,8 @@ enum SidecarSettingsRow: String, CaseIterable {
             return sidecarText("overrun_title")
         case .privacy:
             return sidecarText("private_title")
+        case .notices:
+            return sidecarText("sidecar_notices_title")
         case .disclosures:
             return sidecarText("disclosures_title")
         case .otherDevices:
@@ -73,6 +78,8 @@ enum SidecarSettingsRow: String, CaseIterable {
             return sidecarText("calendar_links_title")
         case .agents:
             return sidecarText("bot_harness_title")
+        case .assistants:
+            return sidecarText("assistants_title")
         case .models:
             return sidecarText("models_title")
         case .memory:
@@ -106,6 +113,12 @@ enum SidecarSettingsRow: String, CaseIterable {
             return .page(.sidecar(.models(.providers)))
         case .privacy:
             return .page(.sidecar(.privacy(.privacy)))
+        case .notices:
+            #if os(iOS)
+            return .page(.sidecar(.privacy(.notices)))
+            #else
+            return .here
+            #endif
         case .disclosures:
             return .page(.sidecar(.privacy(.disclosures)))
         case .otherDevices:
@@ -118,6 +131,8 @@ enum SidecarSettingsRow: String, CaseIterable {
             return .page(.sidecar(.calendars(.home)))
         case .agents:
             return .page(.sidecar(.agents(.home)))
+        case .assistants:
+            return .page(.sidecar(.agents(.assistants)))
         case .models:
             return .page(.sidecar(.models(.models)))
         case .memory:

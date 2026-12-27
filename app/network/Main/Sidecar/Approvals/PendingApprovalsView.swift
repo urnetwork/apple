@@ -29,7 +29,12 @@ struct PendingApprovalsView: View {
             PendingApprovalsList(screen: screen ?? PendingApprovalsScreen(), controller: controller)
         } detail: { screen, controller in
             if let approval = screen.detail {
-                PendingApprovalPage(screen: screen, approval: approval, controller: controller)
+                PendingApprovalPage(
+                    screen: screen, approval: approval, controller: controller,
+                    openDevice: {
+                        open(.otherDevices(.approval(approvalId: approval.approvalId, sidecarId: approval.deviceId)))
+                    }
+                )
                     // once for each such answer, and not again on the way back
                     .kitOnChange(of: screen.removal) { removal in
                         guard let removal else { return }
@@ -82,6 +87,7 @@ private struct PendingApprovalsList: View {
                     row.at.map { sidecarWhen($0) },
                     row.isRetired ? sidecarText("approval_retired") : nil,
                     row.isRefused ? sidecarText("approval_refused_here") : nil,
+                    row.isUnsent ? sidecarText("bot_run_approval_unsent") : nil,
                 ]),
                 end: .go(),
                 isSelected: row.id == besideId,
@@ -91,8 +97,9 @@ private struct PendingApprovalsList: View {
         } head: {
             KitOutcome(PendingApprovalWords.outcome(
                 id: screen.outcomeId, text: screen.outcomeText, closedId: screen.closedId,
-                presenceId: screen.outcomePresenceId, unlockId: screen.outcomeUnlockId
+                reasonId: screen.outcomeReasonId, presenceId: screen.outcomePresenceId, unlockId: screen.outcomeUnlockId
             ))
+            UnlockWayRows(ways: screen.outcomeUnlockWays)
             ComputeRequests()
             answers
             Group {
@@ -173,7 +180,10 @@ private struct PendingApprovalPage: View {
     let screen: PendingApprovalsScreen
     let approval: PendingApproval
     let controller: PendingApprovalsController?
+    /// the request of the device that waits, on the page of its own
+    let openDevice: () -> Void
 
+    @ObservedObject private var seen = ApprovalFilesSeen.shared
     @State private var confirmation: KitConfirmation?
     var room = KitFootRoom()
 
@@ -187,9 +197,10 @@ private struct PendingApprovalPage: View {
     var body: some View {
         KitScreen(title: PendingApprovalWords.title(kindId: approval.kindId, actionId: approval.actionId)) {
             KitOutcome(PendingApprovalWords.outcome(
-                id: screen.outcomeId, text: screen.outcomeText, presenceId: screen.outcomePresenceId,
-                unlockId: screen.outcomeUnlockId
+                id: screen.outcomeId, text: screen.outcomeText, reasonId: screen.outcomeReasonId,
+                presenceId: screen.outcomePresenceId, unlockId: screen.outcomeUnlockId
             ))
+            UnlockWayRows(ways: screen.outcomeUnlockWays)
             if let wants = approval.access.flatMap(ApprovalAccessWords.wants)
                 ?? approval.session.flatMap(ApprovalSessionWords.wants) {
                 KitSection { KitPlainText(text: wants) }
@@ -225,6 +236,9 @@ private struct PendingApprovalPage: View {
                 KitSection {
                     KitGroup { KitCardText(text: approval.text, isExact: true) }
                 }
+            }
+            if approval.files != nil {
+                KitSection { ApprovalFileRows(approval: approval, outcomeId: screen.outcomeId) }
             }
             ForEach(approval.events) { event in
                 KitSection { card(event) }
@@ -281,12 +295,19 @@ private struct PendingApprovalPage: View {
         .kitConfirmation($confirmation)
     }
 
-    private var promises: Bool { approval.offersApprove && (approval.access != nil || approval.session != nil) }
+    private var promises: Bool {
+        approval.offersApprove
+            && (approval.access != nil || approval.session != nil || TeamWaitingWords.invited(approval.invited) != nil)
+    }
 
-    /// What a yes ends, and what it doesn't give: directly over Approve or, where
-    /// the foot has no room, the last that is read before it. Never folded away.
+    /// What a yes ends, whom it lets into the Team and what it doesn't give:
+    /// directly over Approve or, where the foot has no room, the last that is
+    /// read before it. Never folded away.
     @ViewBuilder
     private var promise: some View {
+        if approval.offersApprove, let invited = TeamWaitingWords.invited(approval.invited) {
+            KitPlainText(text: invited)
+        }
         if approval.offersApprove, let access = approval.access {
             ApprovalAccessReplaces(access: access)
         }
@@ -378,14 +399,22 @@ private struct PendingApprovalPage: View {
 
     // MARK: the decisions
 
+    /// A no here would close the question on this device alone, so a device that
+    /// waits is refused where every other one is: on its request's own page.
     private var deny: KitAction {
-        KitAction(label: sidecarText("bot_run_deny"), isEnabled: approval.canDeny && isIdle) {
+        if PendingApprovalWords.isRefusedOnItsPage(approval) {
+            return KitAction(label: sidecarText("team_wait_refuse"), isEnabled: isIdle, run: openDevice)
+        }
+        return KitAction(label: sidecarText("bot_run_deny"), isEnabled: approval.canDeny && isIdle) {
             controller?.deny(approval)
         }
     }
 
     private var approve: KitAction {
-        KitAction(label: sidecarText("bot_run_approve"), isEnabled: approval.canApprove && isIdle, needsAll: true) {
+        KitAction(
+            label: sidecarText("bot_run_approve"),
+            isEnabled: approval.canApprove && isIdle && seen.holdsAll(of: approval), needsAll: true
+        ) {
             controller?.approve(approval)
         }
     }
@@ -395,7 +424,7 @@ private struct PendingApprovalPage: View {
         return KitAction(label: revoke.label, isDanger: true, isEnabled: isIdle) {
             confirmation = KitConfirmation(
                 title: sidecarText("approval_revoke_title"),
-                message: sidecarText("other_device_lost_effect"),
+                message: PendingApprovalWords.revokeEffect(approval),
                 action: revoke
             )
         }

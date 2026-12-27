@@ -26,6 +26,15 @@ struct TeamAddScreen: SidecarScreenValue {
         let maxUses: Int64
         let expiresAt: Date?
         let isEphemeral: Bool
+        /// what the Team calls it, "" for none, and the role of its devices
+        let name: String
+        let role: TeamRulesScreen.Choice?
+        /// it lets devices in without a question, how many more and until when
+        let isPreApproved: Bool
+        let letInLeft: Int64
+        let admitsUntil: Date?
+        /// it ended at the server, and a copy of it still lets devices in
+        let isOnlyAdmitting: Bool
         let canRevoke: Bool
     }
 
@@ -47,13 +56,29 @@ struct TeamAddScreen: SidecarScreenValue {
         let roleId: String
         let roles: [String]
         let expireDays: Int64
-        let maxExpireDays: Int64
+        /// fewest first, `expireDays` among them
+        let expireDaysChoices: [Int64]
         let isSeatsFull: Bool
 
         let uses: Int64
         let usesErrorId: String
         let expireSeconds: Int64
         let isEphemeral: Bool
+        /// the role that its devices take, nil for the person's own
+        let keyRole: TeamRulesScreen.Choice?
+        let keyRoles: [TeamRulesScreen.Choice]
+        let keyRoleReasonId: String
+        /// it lets its devices in without a question to anybody
+        let isPreApproved: Bool
+        let preApprovedReasonId: String
+        /// shortest first, `expireSeconds` among them
+        let expireSecondsChoices: [Int64]
+        let keyName: String
+        /// an SdkSidecarTeamRoleName*
+        let keyNameErrorId: String
+        let keyNameReasonId: String
+        /// once done: the key works, and its name wasn't kept
+        let isNameUnsaved: Bool
 
         let scopes: [String]
         let chosenScopes: [String]
@@ -77,6 +102,8 @@ struct TeamAddScreen: SidecarScreenValue {
     struct End: Identifiable {
         let id: Int64
         let isKey: Bool
+        /// a key that lets devices in without a question
+        let isLettingIn: Bool
         let stateId: String
         let doesKeyStillAdmit: Bool
         let refusal: TeamRefusal?
@@ -134,6 +161,12 @@ final class TeamAddController: SidecarScreenController {
                 maxUses: $0.maxUses,
                 expiresAt: sidecarDate(millis: $0.expireMillis),
                 isEphemeral: $0.ephemeral,
+                name: $0.name,
+                role: $0.role.map { TeamRulesScreen.Choice($0) },
+                isPreApproved: $0.preApproved,
+                letInLeft: $0.letInLeft,
+                admitsUntil: sidecarDate(millis: $0.admitsUntilMillis),
+                isOnlyAdmitting: $0.onlyAdmits,
                 canRevoke: $0.revokeReasonId.isEmpty
             )
         }
@@ -147,13 +180,15 @@ final class TeamAddController: SidecarScreenController {
             )
         }
         next.form = snapshot.form.map(TeamAddScreen.Form.init)
-        next.end = snapshot.end.map {
+        let keys = next.keys
+        next.end = snapshot.end.map { end in
             .init(
-                id: $0.id_,
-                isKey: $0.wayId == SdkSidecarTeamWayAuthKey,
-                stateId: $0.stateId,
-                doesKeyStillAdmit: $0.keyStillAdmits,
-                refusal: TeamRefusal(id: $0.errorId, message: $0.errorMessage)
+                id: end.id_,
+                isKey: end.wayId == SdkSidecarTeamWayAuthKey,
+                isLettingIn: keys.contains { $0.id == end.targetId && $0.isPreApproved },
+                stateId: end.stateId,
+                doesKeyStillAdmit: end.keyStillAdmits,
+                refusal: TeamRefusal(id: end.errorId, message: end.errorMessage)
             )
         }
         return next
@@ -171,6 +206,14 @@ final class TeamAddController: SidecarScreenController {
     func set(_ form: TeamAddScreen.Form, uses: Int64) { add.setUses(form.id, uses: uses) }
     func set(_ form: TeamAddScreen.Form, expireSeconds: Int64) { add.setExpireSeconds(form.id, seconds: expireSeconds) }
     func set(_ form: TeamAddScreen.Form, isEphemeral: Bool) { add.setEphemeral(form.id, ephemeral: isEphemeral) }
+    func set(_ form: TeamAddScreen.Form, keyName: String) { add.setKeyName(form.id, name: keyName) }
+    /// nil for the person's own
+    func set(_ form: TeamAddScreen.Form, keyRole: TeamRulesScreen.Choice?) {
+        add.setKeyRole(form.id, key: keyRole?.id ?? "")
+    }
+    func set(_ form: TeamAddScreen.Form, isPreApproved: Bool) {
+        add.setPreApproved(form.id, preApproved: isPreApproved)
+    }
     func set(_ form: TeamAddScreen.Form, scope: String, isChosen: Bool) {
         add.setScope(form.id, scope: scope, chosen: isChosen)
     }
@@ -193,12 +236,22 @@ private extension TeamAddScreen.Form {
         roleId = form.roleId
         roles = form.roles.map(sidecarStrings) ?? []
         expireDays = form.expireDays
-        maxExpireDays = form.maxExpireDays
+        expireDaysChoices = sidecarNumbers(form.expireDaysChoices)
         isSeatsFull = form.seatsFull
         uses = form.uses
         usesErrorId = form.usesErrorId
         expireSeconds = form.expireSeconds
         isEphemeral = form.ephemeral
+        keyRole = form.keyRole.map { TeamRulesScreen.Choice($0) }
+        keyRoles = TeamRulesScreen.Choice.list(form.keyRoles)
+        keyRoleReasonId = form.keyRoleReasonId
+        isPreApproved = form.preApproved
+        preApprovedReasonId = form.preApprovedReasonId
+        expireSecondsChoices = sidecarNumbers(form.expireSecondsChoices)
+        keyName = form.keyName
+        keyNameErrorId = form.keyNameErrorId
+        keyNameReasonId = form.keyNameReasonId
+        isNameUnsaved = form.nameUnsaved
         scopes = form.scopes.map(sidecarStrings) ?? []
         chosenScopes = form.chosenScopes.map(sidecarStrings) ?? []
         canSend = form.canSend

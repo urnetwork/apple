@@ -66,6 +66,8 @@ final class SidecarAppConnection {
     /// The open Sidecar of this sign-in, whether or not it is in its network
     /// yet. The pages that bring it in open on it, and no other.
     private(set) var opened: Ready?
+    /// whose tunnel forwards for the network, nil for nobody's
+    private var forwarding: Ready?
 
     private(set) var help = SidecarHelp()
 
@@ -106,11 +108,10 @@ final class SidecarAppConnection {
     /// A tuning ran in this app when a page last looked.
     var isTuning = false
 
+    /// what sessions go on in after the person left, nil until the host opens
+    private var workTime: SidecarWorkTime?
+
     private var sendTask = UIBackgroundTaskIdentifier.invalid
-    /// the longest a mail is given to finish while the person is away
-    private nonisolated static let sendSeconds: TimeInterval = 170
-    /// what is kept back of iOS's time to stop in
-    private nonisolated static let sendMarginSeconds: TimeInterval = 2
 
     /// nil until the host opens
     private var wakes: SidecarWakes?
@@ -123,8 +124,6 @@ final class SidecarAppConnection {
     /// the sign-in that is being signed out, whose sidecar may be open a moment
     /// longer
     private var leavingClientId = ""
-    /// iOS gives a push 30 seconds
-    private nonisolated static let wakeSeconds: TimeInterval = 25
     #else
     /// holds off App Nap and automatic termination while a sidecar is open;
     /// the Mac still sleeps when idle
@@ -205,26 +204,26 @@ final class SidecarAppConnection {
         isForeground = foreground
         guard let host else { return }
         #if os(iOS)
-        if !foreground, ready != nil {
-            SidecarSearchSchedule()?.submit()
-        }
-        let isSending = !foreground && host.getSnapshot()?.sendingMail == true
-        tellForeground(host)
         if foreground {
+            tellForeground(host)
             endSending()
+            workTime?.returned()
             followPush()
         } else {
+            if ready != nil {
+                SidecarSearchSchedule()?.submit()
+            }
+            let isSending = host.leaveForeground()
             finishPausing()
+            workTime?.left()
             if isSending {
                 finishSending(host)
             }
         }
         #else
-        if foreground {
-            // what was refused is tried again each time the person comes back
-            host.retry()
-            queue.async { host.checkClock() }
-        }
+        // a Mac's works on, and what was refused is tried again each time the
+        // person comes back
+        host.setForeground(foreground)
         #endif
     }
 
@@ -239,6 +238,20 @@ final class SidecarAppConnection {
     /// and nothing of one.
     func openSignOut() -> SignOutController? {
         host?.openSignOutViewController().map(SignOutController.init)
+    }
+
+    // MARK: filling in other apps
+
+    /// What an earlier run of the app left for the AutoFill extension goes, also
+    /// where it ended between a sign-out and that.
+    func nobodySignedIn() {
+        guard account == nil, let host = host ?? (SidecarFillHost.hasLeft ? open() : nil) else { return }
+        queue.async { host.nobodySignedIn() }
+    }
+
+    func openFillSettings() -> (() -> FillSettingsController?)? {
+        guard let host else { return nil }
+        return { host.openFillSettingsViewController().map(FillSettingsController.init) }
     }
 
     // MARK: a network that was deleted
@@ -271,34 +284,22 @@ final class SidecarAppConnection {
 
     // MARK: what earlier sign-ins left
 
-    /// Asked after what the host was told before, so that the sign-in that has
-    /// just ended doesn't count.
-    func leftData(_ networkSpace: SdkNetworkSpace?, _ answer: @escaping @MainActor (LeftDataScreen?) -> Void) {
-        guard let networkSpace, let host = host ?? (Self.hasState ? open() : nil) else {
-            answer(nil)
-            return
-        }
-        queue.async {
-            host.leftData(networkSpace, callback: SidecarLeftDataRead(answer))
-        }
+    /// Opens what asks for it. Nil where this device has nothing of a sidecar.
+    func openLeftData(of networkSpace: SdkNetworkSpace) -> (() -> LeftDataController?)? {
+        guard let host = host ?? (Self.hasState ? open() : nil) else { return nil }
+        return { host.openLeftDataViewController(networkSpace).map(LeftDataController.init) }
     }
 
-    /// The sdk refuses it while anybody is signed in, and without a row's id.
-    func eraseLeftData(
-        _ networkSpace: SdkNetworkSpace?, ids: [String], _ answer: @escaping @MainActor (_ refusedId: String) -> Void
-    ) {
-        guard let networkSpace, let host, !ids.isEmpty, let list = SdkNewStringList() else {
-            answer(Self.leftDataFailed)
-            return
-        }
-        ids.forEach { list.add($0) }
-        queue.async {
-            host.eraseLeftData(networkSpace, ids: list, callback: SidecarLeftDataErased(answer))
-        }
-    }
+    // MARK: joining a Team
 
-    /// a refusal without a code of its own
-    fileprivate nonisolated static let leftDataFailed = "failed"
+    /// Opens what joins a Team as the person who is signed in to an api, with a
+    /// Sidecar that runs or without: the host keeps the invitation in the
+    /// Keychain until the Team's Sidecar here asked to be let in by it. An app
+    /// without a host joins at the server alone.
+    func openTeamJoin() -> (SdkApi) -> SdkSidecarTeamJoinViewController? {
+        guard let host else { return { $0.openSidecarTeamJoinViewController() } }
+        return { host.openTeamJoinViewController($0) }
+    }
 
     // MARK: the host
 
@@ -319,6 +320,14 @@ final class SidecarAppConnection {
         host.setLocale(SidecarHost.languageTag)
         host.setConnect(SidecarConnectBrowser())
         host.setCloudKey(SidecarCloudKeys())
+        if let shared = FillShared() {
+            host.setFill(SidecarFillHost(shared: shared))
+            // for the app's life. Where the system holds the app still, it
+            // hears once it runs on
+            FillShared.onSaved { [queue] in
+                queue.async { host.fillChanged() }
+            }
+        }
         #if UR_PHONE_GO_APPS_OFF
         // an iPhone and iPad app without Go apps (the build setting
         // UR_PHONE_GO_APPS): the sdk shows nothing of them, and without an
@@ -334,6 +343,9 @@ final class SidecarAppConnection {
         #endif
         if let localEngine = SidecarLocalEngine.open() {
             host.setLocalInference(localEngine)
+        }
+        if let safetyCheck = SidecarSafetyCheck.open() {
+            host.setSafetyClassifier(safetyCheck)
         }
         listenerSub = host.add(SidecarAppChanges { [weak self] in
             DispatchQueue.main.async {
@@ -393,6 +405,8 @@ final class SidecarAppConnection {
         pathMonitor.start(queue: queue)
         use = SidecarUse { host.used() }
         #if os(iOS)
+        host.setGivenFolder(GivenFolderFiles())
+        workTime = SidecarWorkTime(host: host) { [weak self] in self?.finishPausing() }
         wakes = SidecarWakes(core: SidecarAppHostWakes(host), shade: notices)
         tellForeground(host)
         if 0 < searchMillis {
@@ -400,10 +414,16 @@ final class SidecarAppConnection {
             askForSearch(millis: searchMillis)
         }
         #else
-        // an app that runs means that the person signed in to the Mac. It is
-        // in front for the host as long as it runs, so nothing pauses
+        // an app that runs means that the person signed in to the Mac
         host.setUserUnlocked(true)
-        host.setForeground(true)
+        // URnetwork's extension in a web browser finds the app by a file in the
+        // browser's folder, and reaches this process through the app group's
+        queue.async {
+            guard let folder = MacNativeHost.folder else { return }
+            _ = host.serveBrowsers(folder.path)
+            MacBrowserManifests.shared.write()
+        }
+        host.setForeground(isForeground)
         #endif
         return host
     }
@@ -420,14 +440,24 @@ final class SidecarAppConnection {
             // the open app shows what waits, and no wake shows more of it
             notices.withdraw()
             queue.async { host.checkClock() }
-            // without notifications nothing wakes the closed app. The system's
-            // question for them counts as leaving, so its answer is read too.
-            // iOS has one switch for approvals and mail
-            Task { [notices] in
-                let mayNotify = await notices.mayNotify()
-                host.setNotificationsAllowed(mayNotify, mail: mayNotify)
-            }
+            // the system's question for them counts as leaving, so its answer
+            // is read too
+            noticesAllowedChanged()
         }
+    }
+
+    /// Without notifications nothing wakes the closed app.
+    func noticesAllowedChanged() {
+        guard let host else { return }
+        Task { [notices] in
+            SidecarAppHostWakes.tell(host, mayNotify: await notices.mayNotify())
+        }
+    }
+
+    /// Opens what the closed app tells of. Nil where no sidecar was ever here.
+    func openNoticeSettings() -> (() -> NoticeSettingsController?)? {
+        guard let host else { return nil }
+        return { host.openNoticeSettingsViewController().map(NoticeSettingsController.init) }
     }
 
     // MARK: a push, and the phone's own look
@@ -447,16 +477,21 @@ final class SidecarAppConnection {
         time.begin()
         time.stop = wakes.wake(
             classId: classId, version: version,
-            budgetMillis: Self.wakeBudgetMillis(remaining: UIApplication.shared.backgroundTimeRemaining)
+            budgetMillis: Self.budgetMillis(
+                SdkSidecarAppWindowWake, remaining: UIApplication.shared.backgroundTimeRemaining
+            )
         ) { outcome in
             time.end()
             ended(outcome)
         }
     }
 
-    /// `remaining` is without end while iOS still counts the app as in front.
-    nonisolated static func wakeBudgetMillis(remaining: TimeInterval) -> Int64 {
-        Int64(max(0, min(wakeSeconds, remaining - sendMarginSeconds)) * 1000)
+    /// How long the host works in a window of `kindId`, an
+    /// SdkSidecarAppWindow*. `remaining` is without end while iOS still counts
+    /// the app as in front, which the sdk hears as a system that doesn't say.
+    nonisolated static func budgetMillis(_ kindId: String, remaining: TimeInterval) -> Int64 {
+        let day: TimeInterval = 24 * 60 * 60
+        return SdkSidecarAppWindowBudgetMillis(kindId, remaining < day ? Int64(remaining * 1000) : -1)
     }
 
     /// iOS's answer to `registerForRemoteNotifications`.
@@ -511,10 +546,13 @@ final class SidecarAppConnection {
     /// A mail to an address outside URnetwork is proven and sent by this
     /// phone, and one that is cut starts over the next time the app is open.
     /// So iOS is asked for the time to finish it, and the sidecar works on for
-    /// that long. The host has to know before that the app left the screen.
+    /// that long. The host, which knows that the app left the screen, ends that
+    /// itself.
     private func finishSending(_ host: SdkSidecarAppHost) {
         endSending()
-        let budgetMillis = Self.sendBudgetMillis(remaining: UIApplication.shared.backgroundTimeRemaining)
+        let budgetMillis = Self.budgetMillis(
+            SdkSidecarAppWindowSend, remaining: UIApplication.shared.backgroundTimeRemaining
+        )
         guard 0 < budgetMillis else { return }
         sendTask = UIApplication.shared.beginBackgroundTask(withName: "sidecar mail") { [weak self] in
             self?.endSending()
@@ -526,14 +564,8 @@ final class SidecarAppConnection {
 
     private func endSending() {
         guard sendTask != .invalid else { return }
-        host?.setWindow(SdkSidecarAppWindowSend, budgetMillis: 0)
         UIApplication.shared.endBackgroundTask(sendTask)
         sendTask = .invalid
-    }
-
-    /// `remaining` is without end while iOS still counts the app as in front.
-    nonisolated static func sendBudgetMillis(remaining: TimeInterval) -> Int64 {
-        Int64(max(0, min(sendSeconds, remaining - sendMarginSeconds)) * 1000)
     }
     #else
     var quitCost: QuitCost {
@@ -653,6 +685,7 @@ final class SidecarAppConnection {
             finishPausing()
             endSending()
         }
+        workTime?.follow()
         #endif
         guard handoverCount == 0 else {
             // the one that is open is the sign-in's before
@@ -692,6 +725,7 @@ final class SidecarAppConnection {
     ) {
         guard nextState != state || nextHelp != help || !Self.isSame(nextReady, ready) || !Self.isSame(nextOpened, opened)
         else { return }
+        followForwarding(nextOpened ?? nextReady)
         state = nextState
         ready = nextReady
         opened = nextOpened
@@ -703,6 +737,23 @@ final class SidecarAppConnection {
         followPush()
         #endif
         onChange()
+    }
+
+    /// The sidecar sets the tunnel's forwarding up through the app's device,
+    /// and renews it by itself: it has the device as soon as both are there,
+    /// and none once either has gone.
+    private func followForwarding(_ next: Ready?) {
+        guard !Self.isSame(next, forwarding) else { return }
+        let last = forwarding
+        forwarding = next
+        queue.async {
+            if let last, last.id != next?.id {
+                last.sidecar.setForwardingDevice(nil)
+            }
+            if let next {
+                next.sidecar.setForwardingDevice(next.account.device)
+            }
+        }
     }
 
     private static func isSame(_ one: Ready?, _ other: Ready?) -> Bool {
@@ -724,47 +775,6 @@ private final class SidecarAppClosed: NSObject, SdkSidecarResultCallbackProtocol
     }
 }
 #endif
-
-/// What is left on this device, on an sdk thread.
-private final class SidecarLeftDataRead: NSObject, SdkSidecarLeftDataCallbackProtocol {
-    private let answer: @MainActor (LeftDataScreen?) -> Void
-
-    init(_ answer: @escaping @MainActor (LeftDataScreen?) -> Void) {
-        self.answer = answer
-    }
-
-    func result(_ left: SdkSidecarLeftData?, err: (any Error)?) {
-        let networks = left.map { left in
-            sidecarValues(left.networks?.len(), { left.networks?.get($0) }) {
-                LeftDataScreen.Network(
-                    id: $0.id_, networkId: $0.networkId, name: $0.networkName, byteCount: $0.byteCount,
-                    lastUsedAt: sidecarDate(millis: $0.lastUsedAtMillis)
-                )
-            }
-        } ?? []
-        // without a row there is nothing to ask about
-        let screen = networks.isEmpty ? nil : LeftDataScreen(networks: networks)
-        DispatchQueue.main.async { [answer] in
-            MainActor.assumeIsolated { answer(screen) }
-        }
-    }
-}
-
-private final class SidecarLeftDataErased: NSObject, SdkSidecarResultCallbackProtocol {
-    private let answer: @MainActor (String) -> Void
-
-    init(_ answer: @escaping @MainActor (String) -> Void) {
-        self.answer = answer
-    }
-
-    func result(_ result: SdkSidecarResult?, err: (any Error)?) {
-        let code = result?.code ?? ""
-        let refusedId = err == nil && result?.ok == true ? "" : code.isEmpty ? SidecarAppConnection.leftDataFailed : code
-        DispatchQueue.main.async { [answer] in
-            MainActor.assumeIsolated { answer(refusedId) }
-        }
-    }
-}
 
 /// The host's listener, on an sdk thread.
 private final class SidecarAppChanges: NSObject, SdkSidecarAppHostListenerProtocol {

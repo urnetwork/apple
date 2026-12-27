@@ -70,13 +70,30 @@ struct GoAppsTests {
         let nas = GoAppPlacesSheet.asked(places)
         places.places = [.init(id: "laptop", name: "laptop", isPicked: true)]
         #expect(nas != GoAppPlacesSheet.asked(places))
+        // the yes covers what a file that never ran asks for
+        let laptop = GoAppPlacesSheet.asked(places)
+        places.review = GoAppScreen.Review(digest: "r")
+        #expect(laptop != GoAppPlacesSheet.asked(places))
+    }
+
+    @Test func whereItDoesNotRunHereItIsRunElsewhereAndNotKeptRunning() {
+        #expect(GoAppWords.runOn(runsHere: true) == sidecarText("go_app_run_on"))
+        #expect(GoAppWords.runOn(runsHere: false) == sidecarText("go_app_run_on_other"))
+    }
+
+    @Test func aLogOfADeviceThatIsOffSaysOfWhenItIs() throws {
+        #expect(GoAppWords.log(asOf: nil, deviceName: "nas") == nil)
+        let words = try #require(GoAppWords.log(asOf: Date(timeIntervalSinceNow: -3600), deviceName: "nas"))
+        #expect(words.contains("nas"))
+        #expect(GoAppWords.noLog(KitShown(body: .unavailable), deviceName: "nas")
+            == sidecarText("go_app_log_elsewhere", sidecarName("nas")))
     }
 
     @Test func nothingRunsElsewhereBeforeADeviceIsPicked() {
         let places = GoAppScreen.Places(digest: "d", places: [.init(id: "nas", name: "nas")], canRunOn: true)
         let sheet = GoAppPlacesSheet(screen: screen(), places: places, controller: nil, onMoveStorage: {})
         #expect(!sheet.agree.isEnabled)
-        #expect(sheet.agree.label == sidecarText("go_app_run_on"))
+        #expect(sheet.agree.label == sidecarText("go_app_run_on_other"))
     }
 
     // MARK: what it asks

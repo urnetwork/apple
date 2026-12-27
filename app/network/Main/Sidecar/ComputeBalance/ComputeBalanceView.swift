@@ -11,26 +11,29 @@ import SwiftUI
 import URnetworkSdk
 
 struct ComputeBalanceView: View {
-    @ObservedObject private var beta = BetaChannelGate.shared
+    @ObservedObject private var storeTest = StoreTestBuild.shared
 
     let onCharges: () -> Void
     let onCredits: () -> Void
     let onPaygo: () -> Void
+    let onChange: () -> Void
     /// opens Storage, nil where it can't open
     let onStorage: (() -> Void)?
     /// opens a readable copy of everything, nil where it can't open
     let onTakeout: (() -> Void)?
+    /// opens a page of the card of a plan's end, nil where none can open
+    let onPlanEnd: ((StorageAct) -> Void)?
     /// opens the providers at one, "" for all of them
     let onProvider: (String) -> Void
 
     var body: some View {
-        let isBeta = beta.showsBeta
+        let isBeta = storeTest.isOn
         // the balance is the account's, with a sidecar or without
         SidecarScreen(on: .account { ComputeBalanceController($0, isBeta: isBeta) }) { screen, controller in
             ComputeBalancePage(
                 screen: screen ?? ComputeBalanceScreen(), controller: controller, onCharges: onCharges,
-                onCredits: onCredits, onPaygo: onPaygo, onStorage: onStorage, onTakeout: onTakeout,
-                onProvider: onProvider
+                onCredits: onCredits, onPaygo: onPaygo, onChange: onChange, onStorage: onStorage,
+                onTakeout: onTakeout, onPlanEnd: onPlanEnd, onProvider: onProvider
             )
         }
         // what may be sold is told as it opens
@@ -50,15 +53,16 @@ private struct ComputeBalancePage: View {
     let onCharges: () -> Void
     let onCredits: () -> Void
     let onPaygo: () -> Void
+    let onChange: () -> Void
     let onStorage: (() -> Void)?
     let onTakeout: (() -> Void)?
+    let onPlanEnd: ((StorageAct) -> Void)?
     let onProvider: (String) -> Void
-
-    private static let migrateCommand = "ur storage migrate"
 
     var body: some View {
         KitScreen(title: sidecarText("account_compute_balance")) {
             if host.ready != nil {
+                StoragePlanEndPart(onOpen: onPlanEnd)
                 // the providers' keys are the sidecar's
                 ModelProviderCards(open: onProvider)
             }
@@ -79,9 +83,9 @@ private struct ComputeBalancePage: View {
             // paying never waits for the balance's read, nor hides with it
             KitSection { pay }
             if let plans {
-                ComputePlansFollowing(plans: plans) { plan(showsPaygoOff: $0?.paygo.showsOff == true) }
+                ComputePlansFollowing(plans: plans) { plan(showsPaygoOff: $0?.paygo.showsOff == true, canChange: $0?.change.isOffered == true) }
             } else {
-                plan(showsPaygoOff: false)
+                plan(showsPaygoOff: false, canChange: false)
             }
             if let plans {
                 ComputeRenewals(plans: plans)
@@ -127,14 +131,12 @@ private struct ComputeBalancePage: View {
                 actions: []
             )
         }
-        if 0 < screen.storageDaysLeft {
+        // with a storage that this device reads, its own card says it
+        // (StoragePlanEndPart)
+        if host.ready == nil, 0 < screen.storageDaysLeft {
             KitAttention(
                 title: sidecarText("compute_storage_delete_days", Int(screen.storageDaysLeft)),
-                message: KitRules.facts([
-                    ComputeBalanceWords.time(screen.storageDeleteMillis),
-                    sidecarText("compute_storage_move_files", Self.migrateCommand),
-                ]),
-                command: Self.migrateCommand,
+                message: ComputeBalanceWords.time(screen.storageDeleteMillis),
                 actions: onTakeout.map { [KitAction(label: sidecarText("takeout_title"), run: $0)] } ?? []
             )
         }
@@ -192,9 +194,9 @@ private struct ComputeBalancePage: View {
 
     /// The plan, and pay as you go, which there can be without one.
     @ViewBuilder
-    private func plan(showsPaygoOff: Bool) -> some View {
+    private func plan(showsPaygoOff: Bool, canChange: Bool) -> some View {
         let paygo = screen.paygo.flatMap { ComputeBalanceWords.paygo($0, showsOff: showsPaygoOff) }
-        if !screen.planName.isEmpty || paygo != nil {
+        if !screen.planName.isEmpty || paygo != nil || canChange {
             KitSection {
                 KitGroup {
                     if !screen.planName.isEmpty {
@@ -210,6 +212,9 @@ private struct ComputeBalancePage: View {
                             }
                             KitRow(title: words, end: row.end, isWhole: true, action: row.action)
                         }
+                    }
+                    if canChange {
+                        KitRow(title: sidecarText("compute_change_title"), end: .go(), action: onChange)
                     }
                     if let paygo {
                         KitRow(

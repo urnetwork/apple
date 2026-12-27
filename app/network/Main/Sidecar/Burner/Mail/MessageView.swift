@@ -63,6 +63,7 @@ private struct MessagePage: View {
     @State private var showsDetails = false
     /// the file the person tapped, by its number
     @State private var opened: Int?
+    @State private var reported: NameReportSubject?
     @StateObject private var pictures = MailPictures()
 
     private var shown: KitShown { screen?.shown ?? .loading }
@@ -94,9 +95,11 @@ private struct MessagePage: View {
         .mailNotice(
             isNoticeHere ? screen?.notice : nil,
             onUndo: { controller?.undo($0) },
-            onDismiss: { controller?.dismiss($0) }
+            onDismiss: { controller?.dismiss($0) },
+            onReport: { controller?.answerReport($0, $1) }
         )
         .burnerSheet(asked, onClose: { asked = nil }) { BurnerLinkSheet(link: $0) }
+        .reportsName($reported)
         .sidecarSearch(fileQuery, in: controller) { controller?.searchFiles($0) }
         // it goes with the message, where that is erased
         .burnerSheet(openedFile, onClose: { opened = nil }) { file in
@@ -140,6 +143,10 @@ private struct MessagePage: View {
         } + [
             screen.showsText.map { isOn in
                 KitAction(label: sidecarText("burner_show_as_text"), isOn: isOn) { controller?.showAsText(!isOn) }
+            },
+            // the network whose name the sender's address is under
+            message.networkName.isEmpty ? nil : KitAction(label: sidecarText("name_report")) {
+                reported = NameReportSubject(name: message.networkName, placeId: SdkSidecarNameReportPlaceMail)
             },
         ].compactMap { $0 }
     }
@@ -264,7 +271,12 @@ private struct MessagePage: View {
                     if message.isInSpam {
                         KitRow(
                             title: sidecarText("burner_in_spam"),
-                            supporting: MailWords.spam(message.spamReason, percent: message.spamPercent)
+                            supporting: KitRules.facts([
+                                MailWords.spam(
+                                    message.spamReason, percent: message.spamPercent, modelName: message.spamModelName
+                                ),
+                                message.isSpamReported ? sidecarText("burner_spam_reported") : nil,
+                            ])
                         )
                     }
                     if message.isInTrash {
@@ -405,7 +417,7 @@ private struct MessagePage: View {
         if !message.replyFrom.isEmpty {
             return sidecarText("burner_replies_from", burnerAddress(message.replyFrom))
         }
-        return message.replyBlocked == SdkSidecarMailReplyNoAddress ? sidecarText("burner_no_reply") : nil
+        return MailWords.cannotReply(message.replyBlocked)
     }
 }
 

@@ -158,6 +158,21 @@ struct TeamAccessPagesTests {
 
     // MARK: asking to be let in
 
+    /// The Sidecar asks by the invitation that they joined with by itself. One
+    /// that the person typed stays in the field until this page asked by it.
+    @Test func theInvitationTheyJoinedWithIsUsedOnceTheDeviceWaits() {
+        var screen = TeamAskScreen()
+        #expect(!screen.isUsed(joinedWith: true))
+        screen.deviceId = SdkSidecarTeamAskWaits
+        #expect(screen.isUsed(joinedWith: true) && !screen.isUsed(joinedWith: false))
+        screen.stateId = SdkSidecarTeamStepDone
+        #expect(screen.isUsed(joinedWith: false))
+    }
+
+    @Test func anInvitationIntoThisTeamSaysThatTheyAreHere() {
+        #expect(TeamInvitationWords.refusal(SdkSidecarTeamErrorInviteHere) == sidecarText("team_join_here"))
+    }
+
     @Test func aDeviceThatAskedWaitsBeforeTheNextReadSaysSo() {
         var screen = TeamAskScreen()
         #expect(!screen.isWaiting && !screen.isSpent)
@@ -180,13 +195,9 @@ struct TeamAccessPagesTests {
 
     // MARK: changing a role, and signing another admin's change
 
-    /// An address that the server doesn't confirm is given no role, and can be
-    /// made a Member.
-    @Test func anUnconfirmedAddressIsGivenNoRole() {
+    /// An address that the server stopped confirming is another question.
+    @Test func anUnconfirmedAddressIsAskedAnew() {
         let step = SdkSidecarTeamStepConfirm, unconfirmed = SdkSidecarTeamAddressUnconfirmed
-        #expect(!roleChange(step, to: SdkSidecarTeamRoleAdmin).isRefusedForAddress)
-        #expect(roleChange(step, to: SdkSidecarTeamRoleAdmin, addressId: unconfirmed).isRefusedForAddress)
-        #expect(!roleChange(step, to: SdkSidecarTeamRoleMember, addressId: unconfirmed).isRefusedForAddress)
         #expect(
             roleChange(step, to: SdkSidecarTeamRoleAdmin).asked
                 != roleChange(step, to: SdkSidecarTeamRoleAdmin, addressId: unconfirmed).asked
@@ -203,7 +214,7 @@ struct TeamAccessPagesTests {
             choices: [roleId],
             fromRoleId: SdkSidecarTeamRoleAdmin, toRoleId: roleId, signaturesNeeded: signatures,
             needsOwner: needsOwner, needed: needed, replacesWaiting: replacesWaiting, endsInvites: endsInvites,
-            endsAt: nil, signatureId: "", errorId: "", presenceId: ""
+            endsAt: nil, signatureId: "", errorId: "", presenceId: "", canConfirm: true
         )
     }
 
@@ -253,9 +264,6 @@ struct TeamAccessPagesTests {
             TeamRulesWords.asked(waiting(signed: 1, of: 3, needsOwner: true))
                 != TeamRulesWords.asked(waiting(signed: 1, of: 3))
         )
-        // and Sign isn't said to be the last while one is missing
-        let sign = TeamRulesWords.signs(waiting(signed: 1, of: 2, needsOwner: true), sign(isCompleting: false))
-        #expect(sign == nil)
     }
 
     private func removal(needsOwner: Bool) -> TeamPeopleScreen.Removal {
@@ -290,17 +298,51 @@ struct TeamAccessPagesTests {
         )
     }
 
+    /// A signature that got no answer may count: the change is opened again to see.
+    @Test func aSignatureWithoutAnAnswerSaysThatItMayBeThere() {
+        let change = waiting(signed: 1, of: 2, reasonId: SdkSidecarTeamChangeNoAnswer)
+        #expect(TeamRulesWords.reason(change) == sidecarText("team_sign_no_answer"))
+    }
+
     /// An older URnetwork program behind the app needs a newer version, which is
     /// never said to be still to come.
     @Test func anOlderProgramIsToldToBeUpdated() {
-        let update = sidecarText("sidecar_update_required")
+        let update = sidecarText("ur_older_than_app")
         let id = SdkSidecarViewUpdateRequired
         #expect(TeamWords.reason(id) == update)
         #expect(TeamGroupWords.reason(id) == update)
         #expect(TeamOwnRoleWords.reason(id) == update)
         #expect(TeamSignatureWords.refusal(id, presenceId: "") == update)
         #expect(TeamRulesWords.reason(waiting(signed: 1, of: 2, reasonId: id)) == update)
-        #expect(TeamWords.reason(SdkSidecarViewNotBuilt) == sidecarText("coming_soon"))
+        #expect(sidecarOlderUr(id) == update)
+        #expect(sidecarOlderUr(SdkSidecarViewNotBuilt) == nil)
+        // the storage's pages, a Team's sessions and Go apps say it of an act too
+        #expect(OldVersionsWords.error(id) == update)
+        #expect(RepositoryFoldersWords.error(id) == update)
+        #expect(TeamSessionsWords.error(id, answeredOnName: "") == update)
+        #expect(GitWords.refusal(id) == update)
+        #expect(TakeoutWords.error(id) == update)
+        #expect(TeamWords.reason(SdkSidecarViewNotBuilt) == sidecarText("sidecar_state_unavailable"))
+    }
+
+    // MARK: a role that follows a group
+
+    /// Who loses the role at once is part of what the yes agrees to, whole.
+    @Test func whoLosesTheRoleIsReadBeforeTheYes() {
+        let people = ["first@example.com", "second@example.com"].map {
+            TeamGroupRolesScreen.Person(
+                id: $0, email: $0, group: "", role: nil, isChosen: false,
+                reasonId: $0.hasPrefix("second") ? SdkSidecarTeamGroupOwner : "", canTake: false
+            )
+        }
+        let lines = TeamGroupRolesWords.lines(.init(people: people, isBySignIn: true))
+        #expect(lines.count == 4)
+        #expect(lines[0] == sidecarText("team_groups_follow_losing", Int64(2)))
+        #expect(lines[1] == sidecarText("team_groups_follow_by_sign_in"))
+        #expect(lines[2].contains("first@example.com"))
+        #expect(lines[3].contains(sidecarText("team_groups_reason_owner")))
+        #expect(TeamGroupRolesWords.lines(.init()).isEmpty)
+        #expect(TeamGroupRolesWords.losingCount(.init(isBySignIn: true)) == nil)
     }
 
     /// Who can stop a recovery is said as it is: no admin stops an Owner's.
@@ -316,7 +358,6 @@ struct TeamAccessPagesTests {
     /// Whoever signs a person's recovery code reads whose it is, what it takes the
     /// place of, and when not to.
     @Test func aWaitingRecoveryCodeSaysWhenToSignIt() {
-        #expect(!TeamRulesWords.canSign(waiting(signed: 0, of: 1, changeId: SdkSidecarTeamChangeRecoveryCode)))
         var change = waiting(
             signed: 0, of: 1, changeId: SdkSidecarTeamChangeRecoveryCode,
             subject: .init(
@@ -371,17 +412,6 @@ struct TeamAccessPagesTests {
         var other = change
         other.enclaveKey = String(repeating: "0", count: 64)
         #expect(TeamRulesWords.asked(other) != TeamRulesWords.asked(change))
-
-        for miss in [
-            { $0.enclaveKeySha256 = "" }, { $0.enclaveEndsMillis = 0 }, { $0.subject = nil },
-        ] as [(SdkSidecarTeamAccessChange) -> Void] {
-            let kept = (given.enclaveKeySha256, given.enclaveEndsMillis, given.subject)
-            miss(given)
-            let missing = TeamRulesController.waiting(given)
-            #expect(!TeamRulesWords.canSign(missing))
-            #expect(TeamRulesWords.reason(missing) == sidecarText("team_change_not_shown"))
-            (given.enclaveKeySha256, given.enclaveEndsMillis, given.subject) = kept
-        }
     }
 
     /// It is listed as one that this app can't show, and Sign isn't offered.
@@ -408,8 +438,8 @@ struct TeamAccessPagesTests {
     /// The second admin is told whose address isn't confirmed, and signs nothing
     /// that gives them a role.
     @Test func aWaitingRoleForAnUnconfirmedAddressIsNotSigned() {
-        func change(after: String, addressId: String) -> TeamRulesScreen.Waiting {
-            waiting(signed: 1, of: 2, roles: [
+        func change(after: String, addressId: String, reasonId: String = "") -> TeamRulesScreen.Waiting {
+            waiting(signed: 1, of: 2, reasonId: reasonId, roles: [
                 .init(
                     person: nil, before: SdkSidecarTeamRoleAuditor, after: after, devices: ["Ada's laptop"],
                     addressId: addressId
@@ -418,8 +448,11 @@ struct TeamAccessPagesTests {
         }
         let unconfirmed = SdkSidecarTeamAddressUnconfirmed
         #expect(TeamRulesWords.canSign(change(after: SdkSidecarTeamRoleAdmin, addressId: "")))
-        #expect(!TeamRulesWords.canSign(change(after: SdkSidecarTeamRoleAdmin, addressId: unconfirmed)))
-        #expect(TeamRulesWords.reason(change(after: SdkSidecarTeamRoleAdmin, addressId: unconfirmed)) != nil)
+        let refused = change(
+            after: SdkSidecarTeamRoleAdmin, addressId: unconfirmed, reasonId: SdkSidecarTeamErrorAddressUnconfirmed
+        )
+        #expect(!TeamRulesWords.canSign(refused))
+        #expect(TeamRulesWords.reason(refused) == sidecarText("team_address_unconfirmed"))
         #expect(TeamRulesWords.canSign(change(after: SdkSidecarTeamRoleMember, addressId: unconfirmed)))
         let facts = TeamRulesWords.facts(change(after: SdkSidecarTeamRoleAdmin, addressId: ""))
         #expect(facts.contains { $0.value.contains("Ada's laptop") })
@@ -438,22 +471,35 @@ struct TeamAccessPagesTests {
         )
     }
 
-    private func sign(isCompleting: Bool) -> TeamRulesScreen.Sign {
+    /// Another admin signs only what they saw: what the change loses for good
+    /// too, and again once that is something else.
+    @Test func whatAWaitingChangeLosesIsPartOfWhatASignatureAgreesTo() {
+        var change = waiting(signed: 1, of: 2)
+        let harmless = TeamRulesWords.asked(change)
+        change.losses = [.init(kindId: SdkSidecarInboxKindGroup, keysId: SdkSidecarInboxKeysNobody)]
+        let losing = TeamRulesWords.asked(change)
+        #expect(losing != harmless)
+        #expect(losing.contains { $0.contains(sidecarText("inbox_keys_nobody")) })
+        change.losses = [.init(kindId: SdkSidecarInboxKindGroup, keysId: SdkSidecarInboxKeysWaiting)]
+        #expect(TeamRulesWords.asked(change) != losing)
+    }
+
+    private func sign(isCompleting: Bool, missing: Int64 = 0) -> TeamRulesScreen.Sign {
         .init(
-            id: 1, key: "1", stateId: SdkSidecarTeamStepConfirm, isCompleting: isCompleting, signatureId: "",
-            errorId: "", presenceId: ""
+            id: 1, key: "1", stateId: SdkSidecarTeamStepConfirm, isCompleting: isCompleting,
+            missingAfterCount: missing, signatureId: "", errorId: "", presenceId: ""
         )
     }
 
     /// Over Sign: nothing before the core has the question, and never that this
     /// one is the last where others are missing.
     @Test func whatASignatureDoesStandsOverSign() {
-        #expect(TeamRulesWords.signs(waiting(signed: 1, of: 2), nil) == nil)
-        let last = TeamRulesWords.signs(waiting(signed: 1, of: 2), sign(isCompleting: true))
+        #expect(TeamRulesWords.signs(nil) == nil)
+        let last = TeamRulesWords.signs(sign(isCompleting: true))
         #expect(last == sidecarText("team_sign_completes"))
-        let more = TeamRulesWords.signs(waiting(signed: 1, of: 4), sign(isCompleting: false))
+        let more = TeamRulesWords.signs(sign(isCompleting: false, missing: 2))
         #expect(more?.contains("2") == true)
-        #expect(TeamRulesWords.signs(waiting(signed: 1, of: 2), sign(isCompleting: false)) == nil)
+        #expect(TeamRulesWords.signs(sign(isCompleting: false)) == nil)
     }
 
     /// The same change with another signature on it is read again before Sign.

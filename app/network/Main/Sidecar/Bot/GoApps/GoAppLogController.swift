@@ -27,6 +27,8 @@ struct GoAppLogScreen: SidecarScreenValue {
     /// there is more than that
     var hasMore = false
     var canSearch = false
+    /// when the device whose log it is was last here, nil while it is
+    var asOf: Date?
     var search = ""
     var lines = SidecarRows<Line>()
 
@@ -61,6 +63,7 @@ final class GoAppLogController: SidecarScreenController {
             next.tailCount = snapshot.tailCount
             next.hasMore = snapshot.hasMore
             next.canSearch = snapshot.canSearch
+            next.asOf = sidecarDate(millis: snapshot.asOfMillis)
             next.search = snapshot.search
             return next.lines.apply(snapshot.list) { index in
                 snapshot.rows?.get(index).map {

@@ -158,12 +158,15 @@ enum TeamRolesWords {
 
     static func facts(_ holder: TeamRolesScreen.Holder) -> String? {
         guard holder.isPerson else {
-            return KitRules.facts([
+            let facts = KitRules.facts([
                 holder.address.isEmpty ? nil : sidecarAddress(holder.address),
                 holder.email.isEmpty ? nil : sidecarAddress(holder.email),
                 holder.isTemporary ? sidecarText("team_role_temporary_device") : nil,
                 state(holder.stateId),
             ])
+            // what let it in is a sentence, on a line of its own
+            let lines = [facts, holder.letIn?.words].compactMap { $0 }
+            return lines.isEmpty ? nil : lines.joined(separator: "\n")
         }
         return KitRules.facts([
             holder.isMe ? sidecarText("team_people_you") : nil,

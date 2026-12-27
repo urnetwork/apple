@@ -91,7 +91,7 @@ enum TeamRulesWords {
         // Int64 reads "+443" too, and a keyboard may write its own digits
         guard !typed.isEmpty, typed.allSatisfy(\.isWholeNumber),
               let port = Int64(typed.compactMap(\.wholeNumberValue).map(String.init).joined()),
-              (1...65535).contains(port)
+              (Int64(SdkSidecarPortMin)...Int64(SdkSidecarPortMax)).contains(port)
         else { return nil }
         return port
     }
@@ -260,6 +260,7 @@ enum TeamRulesWords {
     static let titles: [String: String] = [
         SdkSidecarTeamChangeRoles: "team_change_roles",
         SdkSidecarTeamChangeRoleRights: "team_change_role_rights",
+        SdkSidecarTeamChangeRoleFollow: "team_change_role_follow",
         SdkSidecarTeamChangeMemberAdmit: "team_change_member_admit",
         SdkSidecarTeamChangeMemberRemove: "team_remove",
         SdkSidecarTeamChangeDeviceAdmit: "team_change_device_admit",
@@ -282,7 +283,18 @@ enum TeamRulesWords {
             // of several people the page names each
             ?? (change.roles.count == 1 ? change.roles[0].person.map(subject) : nil)
             ?? (change.rights.count == 1 ? TeamWords.person(change.rights[0].email) : nil)
+            ?? follows(change)
         return KitRules.facts([whom, signatures(change)])
+    }
+
+    /// Which group a role follows from then on, or that it follows none. Nil for
+    /// every other change.
+    static func follows(_ change: TeamRulesScreen.Waiting) -> String? {
+        guard change.changeId == SdkSidecarTeamChangeRoleFollow else { return nil }
+        let role = change.roleName.isEmpty ? TeamWords.role(change.roleId) : sidecarName(change.roleName)
+        return change.isFollowing
+            ? sidecarText("team_change_role_follow_to", role, sidecarName(change.followGroup))
+            : sidecarText("team_change_role_follow_none", role)
     }
 
     static func signatures(_ change: TeamRulesScreen.Waiting) -> String {
@@ -308,11 +320,12 @@ enum TeamRulesWords {
                 value: KitRules.facts([Self.subject(subject), Self.facts(subject)]) ?? ""
             ))
         }
-        if !change.roleId.isEmpty {
-            facts.append(KitFact(label: sidecarText("team_change_role"), value: TeamWords.role(change.roleId)))
-        }
-        if !change.roleName.isEmpty {
+        if let follows = follows(change) {
+            facts.append(KitFact(label: sidecarText("team_change_role"), value: follows))
+        } else if !change.roleName.isEmpty {
             facts.append(KitFact(label: sidecarText("team_change_role"), value: sidecarName(change.roleName)))
+        } else if !change.roleId.isEmpty {
+            facts.append(KitFact(label: sidecarText("team_change_role"), value: TeamWords.role(change.roleId)))
         }
         if !change.tags.isEmpty {
             facts.append(KitFact(
@@ -402,49 +415,39 @@ enum TeamRulesWords {
             + facts(change).flatMap { [$0.label, $0.value] }
             + TeamOwnRoleWords.asked(before: change.rightsBefore, after: change.rightsAfter)
             + TeamOwnRoleWords.asked(change.rights)
-            + notes(change) + [change.enclaveKey, change.reasonId]
+            + notes(change) + InboxKeysWords.lines(change.losses) + [change.enclaveKey, change.reasonId]
             + change.signers.map { [signer($0).title, signer($0).facts ?? ""].joined(separator: " ") }
     }
 
     /// Over Sign: what this person's signature does, once the core has the
     /// question.
-    static func signs(_ change: TeamRulesScreen.Waiting, _ sign: TeamRulesScreen.Sign?) -> String? {
+    static func signs(_ sign: TeamRulesScreen.Sign?) -> String? {
         guard let sign else { return nil }
         if sign.isCompleting { return sidecarText("team_sign_completes") }
-        // this one's is still to come
-        let missing = change.neededCount - change.signedCount - 1
-        return 0 < missing ? sidecarText("team_sign_missing", missing.formatted()) : nil
+        return 0 < sign.missingAfterCount ? sidecarText("team_sign_missing", sign.missingAfterCount.formatted()) : nil
     }
 
-    /// The page says all that a signature would agree to: whose rights change
-    /// and which, for a change of those, and never a change that this app has no
-    /// words for.
+    /// This app has words for all that a signature would agree to: for the
+    /// change itself, and for each right that it gives or takes. What the change
+    /// doesn't say of itself is the sdk's to refuse.
     static func isTold(_ change: TeamRulesScreen.Waiting) -> Bool {
         guard titles[change.changeId] != nil else { return false }
         if change.changeId == SdkSidecarTeamChangeRoleRights {
             return TeamOwnRoleWords.isTold(before: change.rightsBefore, after: change.rightsAfter, change.rights)
         }
-        guard change.rights.isEmpty, change.rightsBefore.isEmpty, change.rightsAfter.isEmpty else { return false }
-        switch change.changeId {
-        // whose code it is
-        case SdkSidecarTeamChangeRecoveryCode: return change.subject != nil
-        // whose agents work on it, until when, and by which key
-        case SdkSidecarTeamChangeEnclaveAdmit:
-            return change.subject != nil && change.enclaveEndsAt != nil && !change.enclaveKey.isEmpty
-        default: return true
-        }
+        return change.rights.isEmpty && change.rightsBefore.isEmpty && change.rightsAfter.isEmpty
     }
 
     static func canSign(_ change: TeamRulesScreen.Waiting) -> Bool {
-        isTold(change) && !change.roles.contains(where: \.isRefusedForAddress)
-            && TeamOwnRoleWords.isConfirmed(change.rights)
+        change.reasonId.isEmpty && isTold(change)
     }
 
     /// Why this person can't sign it here; nil where nothing is in the way.
     static func reason(_ change: TeamRulesScreen.Waiting) -> String? {
         switch change.reasonId {
         case "" where !isTold(change): return sidecarText("team_change_not_shown")
-        case "" where !canSign(change): return sidecarText("team_address_unconfirmed")
+        case SdkSidecarTeamErrorAddressUnconfirmed: return sidecarText("team_address_unconfirmed")
+        case SdkSidecarTeamChangeNoAnswer: return sidecarText("team_sign_no_answer")
         case SdkSidecarTeamChangeSigned: return sidecarText("team_change_signed")
         case SdkSidecarTeamChangeNotCounted: return sidecarText("team_change_not_counted")
         case SdkSidecarTeamChangeNotShown: return sidecarText("team_change_not_shown")

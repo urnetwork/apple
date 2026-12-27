@@ -84,9 +84,13 @@ struct ConnectedServicesScreen: SidecarScreenValue {
 final class ConnectedServicesController: SidecarScreenController {
     private let connections: SdkSidecarConnectionsViewController
 
-    init?(_ source: SidecarSource) {
+    init?(_ source: SidecarSource, asked: AskedService? = nil) {
         guard let connections = source.sidecar.openConnectionsViewController(source.api) else { return nil }
         self.connections = connections
+        // it chooses, and the person connects
+        if let asked, asked.connection.isEmpty {
+            connections.chooseAsked(asked.serviceId, featureIds: asked.featureIds)
+        }
     }
 
     func listen(_ changed: @escaping () -> Void) -> () -> Void {
@@ -191,7 +195,12 @@ private final class ConnectedServicesChanges: NSObject, SdkSidecarConnectionsVie
     }
 }
 
-private extension ConnectedServicesScreen {
+extension ConnectedServicesScreen {
+    /// the person's connection of that label, which an agent named
+    func connection(askedAs label: String) -> Connection? {
+        label.isEmpty ? nil : rows.rows.first { $0.label == label }
+    }
+
     static func features(_ list: SdkSidecarConnectionFeatureList?) -> [Feature] {
         sidecarValues(list?.len(), { list?.get($0) }) {
             Feature(id: $0.id_, words: $0.words.isEmpty ? $0.id_ : $0.words, isOn: $0.on, canAdd: $0.canAdd)

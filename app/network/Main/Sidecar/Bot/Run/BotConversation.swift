@@ -104,6 +104,8 @@ struct BotTranscript<Head: View>: View {
     let rows: SidecarRows<BotThreadRow>
     let disclosures: [String: String]
     let links: BotThreadLinks
+    /// nil where no job can be stopped from here
+    var acts: BotRunActs?
     let hasNewest: Bool
     let onOlder: () -> Void
     let onNewer: () -> Void
@@ -131,6 +133,7 @@ struct BotTranscript<Head: View>: View {
                 text: rows.texts[row.id] ?? "",
                 disclosure: row.disclosureId.flatMap { disclosures[$0] },
                 callRowId: row.waitedCallId.flatMap(rowId(ofCall:)),
+                jobStop: BotJobStop(row, acts),
                 links: links,
                 onRow: { goal = KitWindowGoal(rowId: $0, ask: (goal?.ask ?? 0) + 1) }
             )

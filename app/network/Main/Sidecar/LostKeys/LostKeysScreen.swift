@@ -97,6 +97,9 @@ struct LostKeysScreen {
     var admitterId = ""
     var isOffline = false
     var canStartNew = false
+    /// starting new stands on the page: not where nobody could let the new
+    /// device in
+    var offersStart = true
     /// the recovery code lets the new device in by itself, and only days later
     var codeAdmits = false
     var codeWaits = false
@@ -111,9 +114,6 @@ struct LostKeysScreen {
     var isOver: Bool {
         stateId == LostKeysName.opened || stateId == LostKeysName.started || shown.body == .empty
     }
-
-    /// Not where nobody could let the new device in.
-    var offersStart: Bool { admitterId != LostKeysName.admitterNobody }
 }
 
 // MARK: what it says

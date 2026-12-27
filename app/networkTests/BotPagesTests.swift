@@ -285,6 +285,28 @@ struct BotPagesTests {
         #expect(BotLeftOpenReviewWords.note(.init(id: "some_new_fact", text: "sidecar", count: 0)) == "some new fact · sidecar")
     }
 
+    @Test func whyAReviewCannotBeConfirmedIsSaid() {
+        let ids = [
+            "approval", "returning", "enclave", "other_device", "needs_branch", "changed", "unreadable", "other_first",
+        ]
+        let said = ids.map { id in
+            var review = BotLeftOpenReview()
+            review.blockedId = id
+            review.blockedText = "laptop"
+            return BotLeftOpenReviewWords.said(review)
+        }
+        #expect(!said.contains(nil) && !said.contains(sidecarText("sidecar_state_unavailable")))
+        #expect(Set(said).count == ids.count)
+    }
+
+    @Test func aDeviceWithoutANameIsAnotherDevice() {
+        for id in ["open_harness", "returning", "other_device"] {
+            var review = BotLeftOpenReview()
+            review.blockedId = id
+            #expect(BotLeftOpenReviewWords.said(review)?.contains(sidecarText("burner_provider_other_device")) == true)
+        }
+    }
+
     @Test func aReviewIsTheSameWhileItIsReadAgain() {
         var review = BotLeftOpenReview()
         review.verbId = SdkSidecarLeftOpenDrop
@@ -423,6 +445,36 @@ struct HumanInputEntryTests {
         }
         // a service's has none of them
         #expect(HumanInputForm.facts(request { _ in }) == nil)
+    }
+
+    @Test func anAddressThatLooksLikeAnotherNamesThatOne() {
+        #expect(
+            HumanInputForm.address(flagId: SdkSidecarHumanInputAddressLookalike, resembles: "example.com")
+                == sidecarText("private_address_resembles", sidecarAddress("example.com"))
+        )
+        #expect(
+            HumanInputForm.address(flagId: SdkSidecarHumanInputAddressLookalike) == sidecarText("private_address_lookalike")
+        )
+    }
+
+    @Test func aSavedValueForAnotherPlaceIsSaidToBeUnused() {
+        func field(_ savedFor: String) -> HumanInputScreen.Field {
+            .init(label: "token", kindId: "", isSaved: false, canUseForRun: false, canSave: false, savedFor: savedFor)
+        }
+        #expect(HumanInputForm.savedElsewhere(field(""), destination: "https://a.example") == nil)
+        #expect(
+            HumanInputForm.savedElsewhere(field("https://b.example"), destination: "https://a.example")
+                == sidecarText("private_saved_elsewhere", sidecarName("token"), sidecarAddress("https://b.example"))
+        )
+        #expect(
+            HumanInputForm.savedElsewhere(field("https://a.example"), destination: "https://a.example")
+                == sidecarText("private_saved_other_connection", sidecarName("token"), sidecarAddress("https://a.example"))
+        )
+    }
+
+    @Test func aCheckThatDidNotPassIsSaidOnTheSameRequest() {
+        #expect(HumanInputForm.unverified(request()) == nil)
+        #expect(HumanInputForm.unverified(request { $0.isUnverified = true }) == sidecarText("private_unverified"))
     }
 
     private func request(_ change: (inout HumanInputScreen) -> Void = { _ in }) -> HumanInputScreen {

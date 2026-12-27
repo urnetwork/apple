@@ -133,7 +133,7 @@ enum TeamProjectsWords {
         case SdkSidecarTeamProjectErrorUnsure: return sidecarText("repo_access_error_unsure")
         case SdkSidecarTeamProjectErrorNotConfirmed: return sidecarText("repo_access_error_not_confirmed")
         case SdkSidecarTeamProjectErrorOffline: return sidecarText("bot_thr_offline")
-        default: return sidecarText("filelink_error_failed")
+        default: return sidecarOlderUr(errorId) ?? sidecarText("filelink_error_failed")
         }
     }
 

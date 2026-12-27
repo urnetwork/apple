@@ -30,9 +30,14 @@ struct StorageScreen: SidecarScreenValue {
         let capByteCount: Int64
         /// what the cap can be, smallest first; 0 is no cap
         let capChoices: [Int64]
+        /// a cache's, whose usual size can be had back
+        var hasUsualCap = false
         /// 0 when not known
         let diskByteCount: Int64
         let diskFreeByteCount: Int64
+
+        /// what the page offers, the usual size first
+        var choices: [Int64] { (hasUsualCap ? [SdkSidecarStorageCapUsual] : []) + capChoices }
     }
 
     struct Sync {
@@ -65,6 +70,14 @@ struct StorageScreen: SidecarScreenValue {
         let holderName: String
     }
 
+    /// This device's own files on their way into the network's storage.
+    struct Join: Equatable {
+        /// an SdkSidecarStorageJoin* and an SdkSidecarStorageHolder*
+        let stateId: String
+        let holderKindId: String
+        let holderName: String
+    }
+
     var version: Int64 = 0
     var shown = KitShown.loading
     /// nil when the storage doesn't say enough of it
@@ -84,9 +97,9 @@ struct StorageScreen: SidecarScreenValue {
     /// spoken of
     var backup: Backup?
     var isMissingKeys = false
-    /// why this device keeps its own storage, an SdkSidecarStorageApart*, "" for
-    /// none
-    var apartId = ""
+    /// this device has a storage of its own beside its network's: where bringing
+    /// it in stands, nil for none
+    var join: Join?
     /// why the storage on this device isn't open, an SdkSidecarStorageNotOpen*,
     /// "" for one that is. It is tried again by itself
     var notOpenId = ""
@@ -96,8 +109,19 @@ struct StorageScreen: SidecarScreenValue {
     var canPair = false
     var pairedCount: Int64 = 0
     var canExport = false
+    /// files of an export or a takeout can come back
+    var canBringBack = false
+    /// further devices may keep everything, and how many do
+    var canKeepCopies = false
+    var copyCount: Int64 = 0
     /// the plan keeps the storage with us too, and it isn't there yet
     var canMoveToHosted = false
+    /// it can come from our servers to this device, or go to another device
+    var canMoveHome = false
+    var canMoveToDevice = false
+    /// what our servers do with it now that the plan has ended, nil for a plan
+    /// that runs
+    var planEnd: StoragePlanEnd?
     /// what is with us, and what of it the plan includes, 0 for not known
     var hostedByteCount: Int64 = 0
     var includedByteCount: Int64 = 0
@@ -159,6 +183,7 @@ final class StorageController: SidecarScreenController {
                         usedByteCount: part.usedByteCount,
                         capByteCount: part.capByteCount,
                         capChoices: (0..<(part.capChoices?.len() ?? 0)).compactMap { part.capChoices?.get($0) },
+                        hasUsualCap: part.hasUsualCap,
                         diskByteCount: part.diskByteCount,
                         diskFreeByteCount: part.diskFreeByteCount
                     )
@@ -175,13 +200,22 @@ final class StorageController: SidecarScreenController {
                 fullHolderName: snapshot.fullHolderName,
                 backup: snapshot.backup.map { .init(isOn: $0.on, isApplied: $0.applied) },
                 isMissingKeys: snapshot.keysMissing,
-                apartId: snapshot.apartId,
+                join: snapshot.joinStateId.isEmpty ? nil : .init(
+                    stateId: snapshot.joinStateId, holderKindId: snapshot.joinHolderKindId,
+                    holderName: snapshot.joinHolderName
+                ),
                 notOpenId: snapshot.notOpenId,
                 unsentCount: snapshot.conflictCount,
                 canPair: snapshot.canPair,
                 pairedCount: snapshot.pairedCount,
                 canExport: snapshot.canExport,
+                canBringBack: snapshot.canBringBack,
+                canKeepCopies: snapshot.canKeepCopies,
+                copyCount: snapshot.copyCount,
                 canMoveToHosted: snapshot.canMoveToHosted,
+                canMoveHome: snapshot.canMoveHome,
+                canMoveToDevice: snapshot.canMoveToDevice,
+                planEnd: snapshot.planEnd.map { StoragePlanEnd($0) },
                 hostedByteCount: snapshot.hostedByteCount,
                 includedByteCount: snapshot.includedByteCount,
                 exportWaitsForName: snapshot.exportWaitsForName,

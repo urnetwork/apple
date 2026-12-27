@@ -2,13 +2,15 @@
 //  ConnectedAppsArea.swift
 //  URnetwork
 //
-//  The sites signed in to with URnetwork (DESIGN-UI A5).
+//  The sites signed in to with URnetwork, and the applications that may use the
+//  account (DESIGN-UI A5).
 //
 
 import SwiftUI
 
 enum ConnectedAppsRoute: Hashable {
     case home
+    case applications
 }
 
 struct ConnectedAppsArea: View {
@@ -18,7 +20,9 @@ struct ConnectedAppsArea: View {
     var body: some View {
         switch route {
         case .home:
-            ConnectedAppsView()
+            ConnectedAppsView(open: open)
+        case .applications:
+            ApplicationsView()
         }
     }
 }

@@ -124,7 +124,8 @@ struct MailRowView: View {
     private var facts: (words: String, tone: KitTone)? {
         let label = MailWords.label(row.label)
         let words = KitRules.facts([
-            MailWords.spam(row.spamReason, percent: row.spamPercent),
+            MailWords.spam(row.spamReason, percent: row.spamPercent, modelName: row.spamModelName),
+            row.isSpamReported ? sidecarText("burner_spam_reported") : nil,
             row.inboxName.isEmpty ? nil : burnerAddress(row.inboxName),
             label?.words,
             row.attachmentCount == 0 ? nil : sidecarText("burner_attachments", row.attachmentCount),
@@ -294,8 +295,18 @@ enum MailWords {
         ])
     }
 
+    /// Why a message can't be answered, nil for one that can.
+    static func cannotReply(_ replyBlocked: String) -> String? {
+        switch replyBlocked {
+        case SdkSidecarMailReplyNoAddress: return sidecarText("burner_no_reply")
+        case SdkSidecarMailReplyCategoryPaused: return sidecarText("burner_reply_category_paused")
+        case SdkSidecarMailReplyCategoryEnded: return sidecarText("burner_reply_category_ended")
+        default: return nil
+        }
+    }
+
     /// Why a message is in Spam, nil for one that isn't.
-    static func spam(_ reason: String, percent: Int) -> String? {
+    static func spam(_ reason: String, percent: Int, modelName: String) -> String? {
         switch reason {
         case "":
             return nil
@@ -303,6 +314,10 @@ enum MailWords {
             return sidecarText("burner_spam_you")
         case SdkSidecarMailSpamSenderCheck:
             return sidecarText("burner_spam_sender")
+        case SdkSidecarMailSpamModel:
+            return modelName.isEmpty
+                ? sidecarText("burner_spam_by_model_plain")
+                : sidecarText("burner_spam_by_model", sidecarName(modelName))
         case SdkSidecarMailSpamFilter:
             return percent < 0
                 ? sidecarText("burner_spam_filter_plain")
@@ -324,6 +339,37 @@ enum MailWords {
             return sidecarText("burner_folder_trash")
         default:
             return sidecarText("burner_folder_inbox")
+        }
+    }
+
+    /// What a notice says, the change first and then the report of it. None for
+    /// one that has nothing to say.
+    static func noticeLines(_ notice: MailNotice) -> [String] {
+        [
+            self.notice(notice),
+            report(notice.reportState)
+                // the button beside it needs its question where no other line stands
+                ?? (notice.change == SdkSidecarMailActReport && notice.asksReport
+                    ? reportQuestion(to: notice.reportTo) : nil),
+        ].compactMap { $0 }
+    }
+
+    /// Whether a message is reported, by whom that tells.
+    static func reportQuestion(to reportTo: String) -> String {
+        reportTo == SdkSidecarMailReportToProvider
+            ? sidecarText("burner_spam_report_ask_provider") : sidecarText("burner_spam_report_ask")
+    }
+
+    /// What became of a report, nil while there is none.
+    static func report(_ state: String) -> String? {
+        switch state {
+        case SdkSidecarMailReportSending: return sidecarText("burner_spam_report_sending")
+        case SdkSidecarMailReportSent: return sidecarText("burner_spam_reported")
+        case SdkSidecarMailReportWaiting: return sidecarText("burner_spam_report_waiting")
+        case SdkSidecarMailReportFailed: return sidecarText("burner_spam_report_failed")
+        case SdkSidecarMailReportRefused: return sidecarText("burner_spam_report_refused")
+        case SdkSidecarMailReportNobody: return sidecarText("burner_spam_report_nobody")
+        default: return nil
         }
     }
 

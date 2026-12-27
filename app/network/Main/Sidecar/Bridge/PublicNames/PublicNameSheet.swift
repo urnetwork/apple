@@ -11,21 +11,32 @@ import URnetworkSdk
 
 struct PublicNameSheet: View {
     @Environment(\.openURL) private var openURL
+    @Environment(\.sidecarSignIn) private var signIn
 
     let form: PublicNamesScreen.Form
     let controller: PublicNamesController?
     /// the page that adds a domain of the network's own
     let openDomains: () -> Void
+    /// signing out ends no name, so the sheet can offer a new sign-in
+    let canSignOut: Bool
+    /// whose program a name of an enclave leads to, nil for another computer
+    let cloudNote: String?
 
+    @State private var confirmation: KitConfirmation?
     @State private var port: String
     @State private var name: String
     /// from then on the field has what the person typed
     @State private var hasTypedPort = false
     @State private var hasTypedName = false
 
-    init(form: PublicNamesScreen.Form, controller: PublicNamesController?, openDomains: @escaping () -> Void) {
+    init(
+        form: PublicNamesScreen.Form, controller: PublicNamesController?, canSignOut: Bool, cloudNote: String?,
+        openDomains: @escaping () -> Void
+    ) {
         self.form = form
         self.controller = controller
+        self.canSignOut = canSignOut
+        self.cloudNote = cloudNote
         self.openDomains = openDomains
         _port = State(initialValue: form.portText)
         _name = State(initialValue: form.name)
@@ -75,6 +86,7 @@ struct PublicNameSheet: View {
             if isOwn {
                 way
             }
+            KitPageNote(cloudNote)
             KitSection(title: sidecarText("go_app_publish_who")) {
                 KitChoice(
                     label: sidecarText("go_app_publish_who"),
@@ -124,6 +136,7 @@ struct PublicNameSheet: View {
             }
         }
         .interactiveDismissDisabled(form.isWorking)
+        .kitConfirmation($confirmation)
         // what the sdk filled in, until the person types
         .kitOnChange(of: form.portText) { text in
             if !hasTypedPort {
@@ -174,6 +187,14 @@ struct PublicNameSheet: View {
                     KitButton(
                         action: KitAction(label: String(localized: "Retry"), isEnabled: isIdle) {
                             controller?.refresh()
+                        },
+                        weight: .text
+                    )
+                } else if form.domainsReasonId == SdkSidecarPublishNameDomainsSignIn, canSignOut, let signIn {
+                    // the new sign-in opens every page anew, and this sheet reads the domains then
+                    KitButton(
+                        action: KitAction(label: String(localized: "Sign in"), isEnabled: isIdle) {
+                            confirmation = signIn.again
                         },
                         weight: .text
                     )

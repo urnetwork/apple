@@ -103,6 +103,7 @@ private struct BurnerHomePage: View {
                 BurnerElsewhere(receiver: screen.receiver, onPair: onPair) { open(.indexer) }
             }
             indexerNotice(screen)
+            fillRow
         case SdkSidecarBurnerHomeMail:
             mail(screen)
         default:
@@ -119,8 +120,8 @@ private struct BurnerHomePage: View {
             ? KitAction(label: sidecarText("burner_records_enable")) { open(.records) } : nil
         let isAlone = screen.loginCount == 0 && screen.addLoginKey.isEmpty && screen.loginsErrorId.isEmpty
         KitSection {
-            if let rules = screen.rules {
-                BurnerNetworkRulesCard(rules: rules) { controller?.turnOnRules() }
+            if screen.isLeftOutByPolicy {
+                BurnerPolicyCard()
             } else if screen.isTurnedOff {
                 turnedOff(isInCard: !isAlone)
             } else if screen.loginsNeedMail {
@@ -148,6 +149,12 @@ private struct BurnerHomePage: View {
                 KitMessage(text: sidecarText("bot_agents_no_match"))
             }
         }
+        fillRow
+    }
+
+    /// Passwords, passkeys, codes and addresses in other apps.
+    private var fillRow: some View {
+        FillRow(isSelected: open.selected == .fill) { open(.fill) }
     }
 
     /// Every member is told that a computer in a cloud receives the network's
@@ -243,9 +250,9 @@ private struct BurnerHomePage: View {
             KitNote(text: RecordsWords.starts(startsAt))
                 .padding(.top, KitSpace.gap(.tight))
         }
-        if let rules = screen.rules {
+        if screen.isLeftOutByPolicy {
             KitSection {
-                BurnerNetworkRulesCard(rules: rules) { controller?.turnOnRules() }
+                BurnerPolicyCard()
             }
         }
         if let create = screen.create {
@@ -274,12 +281,13 @@ private struct BurnerHomePage: View {
         groups(screen)
         categories(screen)
         logins(screen)
+        fillRow
     }
 
     private func top(_ screen: BurnerHomeScreen) -> some View {
         KitGroup {
             // before the first address there is nothing to search
-            if screen.create == nil, screen.rules == nil || 0 < screen.inboxCount {
+            if screen.create == nil, !screen.isLeftOutByPolicy || 0 < screen.inboxCount {
                 KitRow(
                     title: sidecarText("burner_search_hint"),
                     action: { open(.search()) },
@@ -493,34 +501,13 @@ private struct BurnerHomePage: View {
     }
 }
 
-/// In the place of Create your address, and of turning mail on: why nobody in
-/// this network has one yet, and who changes that.
-private struct BurnerNetworkRulesCard: View {
-    let rules: BurnerNetworkRules
-    let onTurnOn: () -> Void
-
+/// In the place of Create your address, and of turning mail on: the network's own
+/// policy gives the person no address, and who changes that.
+private struct BurnerPolicyCard: View {
     var body: some View {
         KitGroup {
-            VStack(alignment: .leading, spacing: KitSpace.s) {
-                BurnerLine(text: BurnerHomeWords.rules(rules))
-                if rules.stateId == SdkSidecarMailRulesTurnOn {
-                    if rules.isPausingDevices {
-                        BurnerLine(text: sidecarText("burner_rules_older_devices"))
-                    }
-                    if let error = BurnerHomeWords.rulesError(rules.errorId) {
-                        BurnerLine(text: error, tone: .caution)
-                    }
-                    KitButton(
-                        action: KitAction(
-                            label: sidecarText("burner_rules_turn_on_button"), isEnabled: rules.canTurnOn, run: onTurnOn
-                        ),
-                        weight: .primary,
-                        isFullWidth: true,
-                        isBusy: rules.isTurningOn
-                    )
-                }
-            }
-            .padding(KitSpace.edge)
+            BurnerLine(text: sidecarText("burner_rules_policy"))
+                .padding(KitSpace.edge)
         }
     }
 }
@@ -668,25 +655,6 @@ struct BurnerReceiverLine: View {
 }
 
 enum BurnerHomeWords {
-    static func rules(_ rules: BurnerNetworkRules) -> String {
-        switch rules.stateId {
-        case SdkSidecarMailRulesTurnOn: return sidecarText("burner_rules_turn_on")
-        case SdkSidecarMailRulesAskAdmin: return sidecarText("burner_rules_ask_admin")
-        case SdkSidecarMailRulesWait: return sidecarText("burner_rules_wait")
-        case SdkSidecarMailRulesPolicy: return sidecarText("burner_rules_policy")
-        // one this build doesn't know
-        default: return sidecarText("burner_unavailable")
-        }
-    }
-
-    static func rulesError(_ errorId: String) -> String? {
-        switch errorId {
-        case SdkSidecarMailRulesErrorNone: return nil
-        case SdkSidecarMailRulesErrorOffline: return sidecarText("compute_pay_offline")
-        default: return sidecarText("burner_rules_failed")
-        }
-    }
-
     static func title(_ row: BurnerHomeScreen.Inbox) -> String {
         if row.kind == SdkSidecarMailInboxAll {
             return sidecarText("burner_all_inboxes")

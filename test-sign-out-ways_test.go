@@ -181,8 +181,20 @@ func TestADeletedNetworkIsErasedBeforeItsSignOut(t *testing.T) {
 		at = next
 	}
 	settings := files["Main/Account/Settings/SettingsView.swift"]
-	if n := strings.Count(settings, "let signIn = deviceManager.deletingSignIn Task { let result = await viewModel.deleteAccount() self.handleResult(result, signIn) }"); n != 2 {
-		t.Errorf("%d of the 2 forms take the sign-in before the server is asked", n)
+	// the sign-ins at other companies end first, which takes a while: the account that goes is the one of the yes
+	if !strings.Contains(settings, "let signIn = deviceManager.deletingSignIn isEndingSignIns = true Task { let mayDelete = await signInsLeft.end(anyway: anyway) isEndingSignIns = false guard mayDelete else { viewModel.isPresentedDeleteAccountConfirmation = true return } guard signIn.isStill(deviceManager.deletingSignIn) else { return } handleResult(await viewModel.deleteAccount(), signIn) }") {
+		t.Error("the account is deleted without its sign-ins ended, or in another sign-in than the one it was confirmed in")
+	}
+	if n := strings.Count(settings, "viewModel.deleteAccount()"); n != 1 {
+		t.Errorf("the account is deleted in %d places, want the one that looks at the sign-in", n)
+	}
+	for button, want := range map[string]int{
+		`Button("Delete account", role: .destructive) { deleteAccount() } .disabled(!signInsLeft.shown.canDelete)`: 2,
+		"if signInsLeft.shown.canDeleteAnyway { Button(role: .destructive) { deleteAccount(anyway: true) }":        2,
+	} {
+		if n := strings.Count(settings, button); n != want {
+			t.Errorf("%d of the %d forms have %s", n, want, button)
+		}
 	}
 	if !strings.Contains(settings, "case .success(let networkId): deviceManager.leaveDeletedNetwork(id: networkId, signIn, on: sidecarHost)") {
 		t.Error("the deleted account isn't left by the network the server named")

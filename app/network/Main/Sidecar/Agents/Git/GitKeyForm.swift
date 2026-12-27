@@ -15,8 +15,7 @@ import URnetworkSdk
 /// A key that the person brought, for as long as the form is open: a wrong
 /// passphrase needs it again.
 struct GitBroughtKey {
-    /// far more than any private key has. The sdk has the exact bound
-    static let maxByteCount = 64 * 1024
+    static let maxByteCount = Int(SdkSidecarGitKeyFileMaxByteCount)
 
     /// the file's, or that it was copied
     let name: String

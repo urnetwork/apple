@@ -68,7 +68,8 @@ struct KitCardText: View {
     var isCode = false
     var isExact = false
     var isMuted = false
-    /// what a person reads before they agree, in the size of a message
+    /// what a person reads before they agree, in the size of a message, or a
+    /// code that they compare, in the size of a title
     var isLarge = false
 
     var body: some View {
@@ -81,7 +82,7 @@ struct KitCardText: View {
     private var words: some View {
         if isCode || isExact {
             KitCodeText(
-                text: text, face: isCode ? .code : isLarge ? .body : .detail, isMuted: isMuted, isWords: !isCode
+                text: text, face: isCode ? isLarge ? .largeCode : .code : isLarge ? .body : .detail, isMuted: isMuted, isWords: !isCode
             )
         } else {
             Text(verbatim: text)

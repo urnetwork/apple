@@ -31,6 +31,24 @@ struct UnsentChangesScreen: Equatable, SidecarScreenValue {
     }
 
     struct Change: Identifiable, Equatable {
+        /// The sdk says what may be done, what is asked before it and what is
+        /// lost by it.
+        struct Choice: Identifiable, Equatable {
+            /// an SdkSidecarStorageConflictTake*
+            let id: String
+            /// the same, or an SdkSidecarStorageConflictLabel*
+            let labelId: String
+            /// an SdkSidecarStorageConflictAsks*, "" for no question
+            var asksId = ""
+            var isDanger = false
+            /// the version that it replaces is gone for good
+            var keepsNoOldVersions = false
+            /// the person can't see now what they would take
+            var isTheirsUnseen = false
+            /// it may be in the storage already
+            var mayBeTwice = false
+        }
+
         let id: String
         /// what the person sees of it: a choice that was made over an older
         /// one does nothing
@@ -47,14 +65,8 @@ struct UnsentChangesScreen: Equatable, SidecarScreenValue {
         /// of a changed file alone, nil where it can't be read now
         var theirs: Version?
         var isTheirsOffline = false
-        /// the other version is gone once this device's is written over it
-        var keepsNoOldVersions = false
-        // what is offered, and no more
-        var canTakeMine = false
-        var canTakeTheirs = false
-        var canTakeBoth = false
-        var canTakeAgain = false
-        var canDelete = false
+        /// what is offered, and no more
+        var choices: [Choice] = []
         var canSave = false
         /// an SdkSidecarStorageConflictTake*, being done, "" for nothing
         var takingId = ""
@@ -158,17 +170,26 @@ extension UnsentChangesScreen.Change {
             mine: row.mine.map(UnsentChangesScreen.Version.init),
             theirs: row.theirs.map(UnsentChangesScreen.Version.init),
             isTheirsOffline: row.theirsOffline,
-            keepsNoOldVersions: row.keepsNoOldVersions,
-            canTakeMine: row.canTakeMine,
-            canTakeTheirs: row.canTakeTheirs,
-            canTakeBoth: row.canTakeBoth,
-            canTakeAgain: row.canTakeAgain,
-            canDelete: row.canDelete,
+            choices: sidecarValues(row.choices?.len(), { row.choices?.get($0) }, Choice.init),
             canSave: row.canSave,
             takingId: row.takingId,
             isSaving: row.saving,
             errorId: row.errorId,
             savedPaths: row.savedPaths.map(sidecarStrings) ?? []
+        )
+    }
+}
+
+extension UnsentChangesScreen.Change.Choice {
+    init(_ choice: SdkSidecarStorageConflictChoice) {
+        self.init(
+            id: choice.takeId,
+            labelId: choice.labelId,
+            asksId: choice.asksId,
+            isDanger: choice.danger,
+            keepsNoOldVersions: choice.keepsNoOldVersions,
+            isTheirsUnseen: choice.theirsUnseen,
+            mayBeTwice: choice.mayBeTwice
         )
     }
 }

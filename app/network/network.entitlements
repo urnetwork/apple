@@ -12,6 +12,8 @@
 	<array>
 		<string>Default</string>
 	</array>
+	<key>com.apple.developer.authentication-services.autofill-credential-provider</key>
+	<true/>
 	<key>com.apple.developer.associated-domains</key>
 	<array>
 		<string>applinks:ur.io</string>
@@ -36,6 +38,7 @@
 	<array>
 		<string>$(AppIdentifierPrefix)network.ur.tunnel-credentials</string>
 		<string>$(AppIdentifierPrefix)network.ur.bittensor-key</string>
+		<string>$(AppIdentifierPrefix)network.ur.fill</string>
 	</array>
 </dict>
 </plist>

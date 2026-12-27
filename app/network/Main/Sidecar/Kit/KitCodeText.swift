@@ -24,6 +24,8 @@ typealias KitPlatformColor = NSColor
 /// Font doesn't give back.
 enum KitTextFace {
     case body, detail, code
+    /// a code to compare with another screen
+    case largeCode
 
     #if os(iOS)
     func font(at size: DynamicTypeSize) -> UIFont {
@@ -38,6 +40,9 @@ enum KitTextFace {
         case .code:
             let points = UIFont.preferredFont(forTextStyle: .callout, compatibleWith: traits).pointSize
             return .monospacedSystemFont(ofSize: points, weight: .regular)
+        case .largeCode:
+            let points = UIFont.preferredFont(forTextStyle: .title1, compatibleWith: traits).pointSize
+            return .monospacedSystemFont(ofSize: points, weight: .medium)
         }
     }
     #elseif os(macOS)
@@ -50,6 +55,8 @@ enum KitTextFace {
         case .detail: return face(12)
         case .code:
             return .monospacedSystemFont(ofSize: NSFont.preferredFont(forTextStyle: .callout).pointSize, weight: .regular)
+        case .largeCode:
+            return .monospacedSystemFont(ofSize: NSFont.preferredFont(forTextStyle: .title1).pointSize, weight: .medium)
         }
     }
     #endif

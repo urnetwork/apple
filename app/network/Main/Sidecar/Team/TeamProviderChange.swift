@@ -80,12 +80,23 @@ struct TeamProviderChange: Identifiable, Equatable {
     var hasSecret = false
     /// it is the Team's only provider, which nobody has to use from then on
     var endsRequired = false
+    /// what a removal does to the people's access, and did once it is done. Nil
+    /// while it is read, and where it can't be known
+    var effect: TeamProviderEffect?
     var people: [TeamLatePerson] = []
     var letInCount: Int64 = 0
+    /// the key it switches to is new, and the provider may not have it
+    var isKeyFresh = false
     var canSend = false
     var refusal: TeamRefusal?
 
     var isSending: Bool { stateId == SdkSidecarTeamStepSending }
+    /// what a removal does is still read, and nothing is agreed to before
+    var isChecking: Bool { stateId == SdkSidecarTeamStepChecking }
+    /// a removal that ended without one: the person opens it again
+    var isRemovalRefused: Bool {
+        actId == SdkSidecarTeamSignInRemove && stateId == SdkSidecarTeamStepFailed && !canSend
+    }
     /// it is done, or it may be: it is never sent again
     var isOver: Bool { stateId == SdkSidecarTeamStepDone || refusal?.id == SdkSidecarTeamErrorUnknown }
 
@@ -96,6 +107,8 @@ struct TeamProviderChange: Identifiable, Equatable {
         case SdkSidecarTeamSignInRequire: return sidecarText("team_provider_require_title")
         case SdkSidecarTeamSignInNotRequire: return sidecarText("team_provider_not_require_title")
         case SdkSidecarTeamSignInReadmit: return sidecarText("team_late_confirm")
+        case SdkSidecarTeamSignInNewKey: return sidecarText("team_key_new_title")
+        case SdkSidecarTeamSignInUseKey: return sidecarText("team_key_use_title")
         default: return ""
         }
     }
@@ -114,9 +127,19 @@ struct TeamProviderChange: Identifiable, Equatable {
             return [sidecarText("team_provider_not_require_effect")]
         case SdkSidecarTeamSignInReadmit:
             return [sidecarText("team_late_effect")]
+        case SdkSidecarTeamSignInNewKey:
+            return [sidecarText("team_key_new_text")]
+        case SdkSidecarTeamSignInUseKey:
+            return [sidecarText("team_key_use_text")] + (isKeyFresh ? [sidecarText("team_key_use_fresh")] : [])
         default:
             return []
         }
+    }
+
+    /// What the person agrees to: the names too, where it lets somebody in or
+    /// leaves an access open.
+    var asked: [String] {
+        [title] + effects + (effect?.asked ?? []) + people.map(\.id)
     }
 
     /// Nil for an act that this app doesn't know, which it never sends.
@@ -127,6 +150,8 @@ struct TeamProviderChange: Identifiable, Equatable {
         case SdkSidecarTeamSignInRequire: return sidecarText("team_provider_require")
         case SdkSidecarTeamSignInNotRequire: return String(localized: "Continue")
         case SdkSidecarTeamSignInReadmit: return sidecarText("team_late_let_in")
+        case SdkSidecarTeamSignInNewKey: return sidecarText("team_key_new")
+        case SdkSidecarTeamSignInUseKey: return sidecarText("team_key_use")
         default: return nil
         }
     }
@@ -138,6 +163,8 @@ struct TeamProviderChange: Identifiable, Equatable {
         case SdkSidecarTeamSignInRenew: return sidecarText("team_provider_renewed")
         case SdkSidecarTeamSignInRemove: return sidecarText("team_provider_removed")
         case SdkSidecarTeamSignInReadmit: return sidecarText("team_late_done", letInCount)
+        case SdkSidecarTeamSignInNewKey: return sidecarText("team_key_new_done")
+        case SdkSidecarTeamSignInUseKey: return sidecarText("team_key_use_done")
         default: return nil
         }
     }
@@ -147,6 +174,8 @@ struct TeamProviderChange: Identifiable, Equatable {
         switch refusal.id {
         case SdkSidecarTeamErrorOwnSignInFirst: return sidecarText("team_provider_error_own_sign_in")
         case SdkSidecarTeamErrorProviderGone, SdkSidecarTeamErrorNoProvider: return sidecarText("team_provider_error_gone")
+        case SdkSidecarTeamErrorKeyGone: return sidecarText("team_key_error_gone")
+        case SdkSidecarTeamErrorKeyWaits: return sidecarText("team_key_error_waits")
         case SdkTeamRepairErrorUsed: return sidecarText("team_repair_used")
         case SdkTeamRepairErrorOtherOwner: return sidecarText("team_repair_other_owner")
         default: return refusal.words
@@ -164,8 +193,10 @@ extension TeamProviderChange {
             needsSecret: change.needsSecret,
             hasSecret: change.hasSecret,
             endsRequired: change.endsRequired,
+            effect: change.effect.map { TeamProviderEffect($0) },
             people: TeamLatePerson.all(change.people),
             letInCount: change.letInCount,
+            isKeyFresh: change.keyFresh,
             canSend: change.canSend,
             refusal: TeamRefusal(id: change.errorId, message: change.errorMessage)
         )
@@ -187,9 +218,17 @@ struct TeamProviderChangeSheet: View {
         KitSheet(heading: change.title, request: request) {
             if let done = change.done {
                 KitSection { KitPlainText(text: done) }
+                if let effect = change.effect {
+                    TeamProviderEffectRows(effect: effect)
+                }
             } else {
                 ForEach(change.effects, id: \.self) { effect in
                     KitSection { KitPlainText(text: effect) }
+                }
+                if let effect = change.effect {
+                    TeamProviderEffectRows(effect: effect)
+                } else if change.isChecking {
+                    KitSection { KitSkeleton(count: 1) }
                 }
                 if !change.people.isEmpty {
                     KitSection {
@@ -220,6 +259,11 @@ struct TeamProviderChangeSheet: View {
         } foot: {
             if change.isOver {
                 TeamDone(run: close)
+            } else if change.isRemovalRefused {
+                KitButton(
+                    action: KitAction(label: String(localized: "Cancel"), run: close),
+                    weight: .secondary, isFullWidth: true
+                )
             } else {
                 KitButtonPair(
                     secondary: KitAction(label: String(localized: "Cancel"), isEnabled: !change.isSending, run: close),
@@ -230,7 +274,7 @@ struct TeamProviderChangeSheet: View {
                         needsAll: true,
                         run: confirm
                     ),
-                    isBusy: change.isSending
+                    isBusy: change.isSending || change.isChecking
                 )
             }
         }
@@ -251,8 +295,5 @@ struct TeamProviderChangeSheet: View {
         }
     }
 
-    /// What the person agrees to: the names too, where it lets somebody in.
-    private var request: AnyHashable {
-        AnyHashable([change.title] + change.effects + change.people.map(\.id))
-    }
+    private var request: AnyHashable { AnyHashable(change.asked) }
 }

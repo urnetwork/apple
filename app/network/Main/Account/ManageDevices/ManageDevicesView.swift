@@ -22,6 +22,7 @@ struct ManageDevicesView: View {
     @EnvironmentObject var themeManager: ThemeManager
 
     @StateObject private var store: ManageDevicesStore
+    @State private var search = ""
     /// why the list opened, above it; nil from Settings
     private let message: String?
     /// the Pro features notice's Get Pro: the app's upgrade sheet. Nil for a
@@ -42,6 +43,10 @@ struct ManageDevicesView: View {
         }
         .onAppear {
             store.start()
+        }
+        .modifier(ManageDevicesSearch(isShown: store.state.showsSearch, text: $search))
+        .onChange(of: search) { text in
+            store.search(text)
         }
         #if os(macOS)
         .toolbar {
@@ -176,9 +181,56 @@ struct ManageDevicesView: View {
                         }
                     }
                 }
+                if state.showsSearch {
+                    Section {
+                        filters(state)
+                        if let line = ManageDevicesLabels.matches(state) {
+                            Text(verbatim: line)
+                                .font(themeManager.currentTheme.secondaryBodyFont)
+                                .foregroundColor(themeManager.currentTheme.textMutedColor)
+                        }
+                    }
+                    .listRowBackground(Color.clear)
+                }
+                if let line = ManageDevicesLabels.empty(state) {
+                    stateRow {
+                        Text(verbatim: line)
+                            .font(themeManager.currentTheme.bodyFont)
+                            .foregroundColor(themeManager.currentTheme.textMutedColor)
+                            .multilineTextAlignment(.center)
+                    }
+                }
                 Section {
                     ForEach(state.devices) { device in
                         deviceRow(device, removing: state.removingClientId, now: now)
+                            .onAppear {
+                                if state.hasMore, device.id == state.devices.last?.id {
+                                    store.loadMore()
+                                }
+                                // this device stays first, whatever part
+                                // of the others is here
+                                if state.hasBefore, state.devices.prefix(2).contains(where: { $0.id == device.id }) {
+                                    store.loadBefore()
+                                }
+                            }
+                    }
+                    if state.loadingMore {
+                        HStack {
+                            Spacer(minLength: 0)
+                            ProgressView()
+                                .controlSize(.small)
+                            Spacer(minLength: 0)
+                        }
+                    } else if state.loadMoreFailed {
+                        VStack(spacing: 12) {
+                            Text("Couldn't load more devices.")
+                                .font(themeManager.currentTheme.secondaryBodyFont)
+                                .foregroundColor(themeManager.currentTheme.textMutedColor)
+                            Button("Try again") {
+                                store.loadMore()
+                            }
+                        }
+                        .frame(maxWidth: .infinity)
                     }
                 }
             }
@@ -193,6 +245,20 @@ struct ManageDevicesView: View {
         #endif
         .scrollContentBackground(.hidden)
         .background(themeManager.currentTheme.backgroundColor)
+    }
+
+    private func filters(_ state: ManageDevicesState) -> some View {
+        Picker(selection: Binding(get: { state.filterId }, set: { store.filter($0) })) {
+            Text(verbatim: ManageDevicesLabels.all(state))
+                .tag(SdkManageDevicesFilterAll)
+            Text(verbatim: ManageDevicesLabels.connected(state))
+                .tag(SdkManageDevicesFilterConnected)
+        } label: {
+            Text("Manage devices")
+        }
+        .pickerStyle(.segmented)
+        .labelsHidden()
+        .accessibilityIdentifier("acceptance.manageDevices.filter")
     }
 
     /// The main screen's Pro features words, with its Get Pro where the app
@@ -319,10 +385,59 @@ struct ManageDevicesView: View {
     }
 }
 
-/// The words of a row.
+/// The search field of a list too long to look through.
+private struct ManageDevicesSearch: ViewModifier {
+    let isShown: Bool
+    @Binding var text: String
+
+    func body(content: Content) -> some View {
+        if isShown {
+            content.searchable(text: $text, prompt: Text("Search devices"))
+        } else {
+            content
+        }
+    }
+}
+
+/// The words of a row, and of the list's counts.
 enum ManageDevicesLabels {
 
     private static let separator = " · "
+
+    static func all(_ state: ManageDevicesState) -> String {
+        state.countsMore
+            ? String(localized: "All (over \(state.totalCount))") : String(localized: "All (\(state.totalCount))")
+    }
+
+    static func connected(_ state: ManageDevicesState) -> String {
+        state.countsMore
+            ? String(localized: "Connected (over \(state.connectedCount))")
+            : String(localized: "Connected (\(state.connectedCount))")
+    }
+
+    /// How many the search found, nil for no search and where it found none.
+    static func matches(_ state: ManageDevicesState) -> String? {
+        guard !state.search.isEmpty, state.emptyId == SdkManageDevicesEmptyNone else {
+            return nil
+        }
+        return state.countsMore
+            ? String(localized: "Over \(state.matchCount) devices match")
+            : String(localized: "\(state.matchCount) devices match")
+    }
+
+    /// Why there are no rows, nil where there are some.
+    static func empty(_ state: ManageDevicesState) -> String? {
+        switch state.emptyId {
+        case SdkManageDevicesEmptyNoMatch:
+            return String(localized: "No device matches “\(state.search)”.")
+        case SdkManageDevicesEmptyNoneConnected:
+            return String(localized: "No device is connected.")
+        case SdkManageDevicesEmptyNoDevices:
+            return String(localized: "This network has no devices.")
+        default:
+            return nil
+        }
+    }
 
     /// The device's name, else what it is.
     static func title(_ device: ManagedDeviceItem) -> String {

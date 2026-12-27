@@ -156,6 +156,79 @@ func TestSidecarWordsAreInTheirTable(t *testing.T) {
 	}
 }
 
+// The arguments of a swift call, whose text begins after its first parenthesis.
+func sidecarFoundationArguments(source string) []string {
+	arguments := []string{}
+	depth, begin, quoted := 0, 0, false
+	for i := 0; i < len(source); i += 1 {
+		switch c := source[i]; {
+		case quoted && c == '\\':
+			i += 1
+		case c == '"':
+			quoted = !quoted
+		case quoted:
+		case strings.IndexByte("([{", c) != -1:
+			depth += 1
+		case c == ',' && depth == 0:
+			arguments = append(arguments, strings.TrimSpace(source[begin:i]))
+			begin = i + 1
+		case strings.IndexByte(")]}", c) != -1:
+			depth -= 1
+			if depth < 0 {
+				return append(arguments, strings.TrimSpace(source[begin:i]))
+			}
+		}
+	}
+	return nil
+}
+
+// A number where a word has a place for a text ends the app, and a text where it has one
+// for a number shows as any number. Swift's types say nothing of either.
+func TestSidecarWordsAreFilledWithTheirKind(t *testing.T) {
+	words := sidecarFoundationWords(t)
+	call := regexp.MustCompile(`sidecarText\(`)
+	id := regexp.MustCompile(`"([a-z0-9_]+)"`)
+	english := regexp.MustCompile(`(?s)"en"\s*:\s*\{.*?"value"\s*:\s*"((?:[^"\\]|\\.)*)"`)
+	place := regexp.MustCompile(`%(?:([1-9])\$)?(@|lld|ld|d)`)
+	number := regexp.MustCompile(`^Int(?:64)?\([^()]*(?:\([^()]*\))?[^()]*\)$|^\d+$`)
+	text := regexp.MustCompile(`^(?:"|sidecar[A-Z]\w*\(|burnerAddress\()|\.formatted\([^()]*\)$`)
+	found := 0
+	for path, source := range sidecarFoundationSources(t) {
+		for _, at := range call.FindAllStringIndex(source, -1) {
+			arguments := sidecarFoundationArguments(source[at[1]:])
+			if len(arguments) < 2 {
+				continue
+			}
+			for _, word := range id.FindAllStringSubmatch(arguments[0], -1) {
+				value := english.FindSubmatch(words[word[1]])
+				if value == nil {
+					continue
+				}
+				for i, match := range place.FindAllStringSubmatch(strings.ReplaceAll(string(value[1]), "%%", ""), -1) {
+					if match[1] != "" {
+						i = int(match[1][0] - '1')
+					}
+					if len(arguments)-1 <= i {
+						t.Errorf("%s gives %q no value %d", path, word[1], i+1)
+						continue
+					}
+					found += 1
+					argument := arguments[i+1]
+					if match[2] == "@" && number.MatchString(argument) {
+						t.Errorf("%s gives %q the number %s, which has a place for a text there", path, word[1], argument)
+					}
+					if match[2] != "@" && text.MatchString(argument) {
+						t.Errorf("%s gives %q the text %s, which has a place for a number there", path, word[1], argument)
+					}
+				}
+			}
+		}
+	}
+	if found < 300 {
+		t.Fatalf("the scan found only %d values: its patterns no longer match the source", found)
+	}
+}
+
 // The values of a go source's string constants whose names begin with prefix.
 func sidecarFoundationGoValues(source string, prefix string) []string {
 	constant := regexp.MustCompile(`(?m)^\s*(?:const\s+)?` + prefix + `[A-Z]\w*\s*(?:string\s*)?=\s*"([^"]*)"`)
@@ -375,6 +448,30 @@ func TestSidecarRefusalCodesAreTheSdks(t *testing.T) {
 	}
 }
 
+// A line of the sdk that the app has no words for is left out, and with it what a yes does. The ids without a text here
+// are ur.io's.
+func TestSidecarStorageLinesAreTheSdks(t *testing.T) {
+	words := sidecarFoundationWords(t)
+	swift := ""
+	for name, source := range sidecarFoundationSources(t) {
+		if strings.Contains(name, "Sidecar/Storage/") {
+			swift += source
+		}
+	}
+	id := regexp.MustCompile(`"((?:account|compute|other_device|storage|takeout)_[a-z_]+)"`)
+	for _, rel := range []string{"sdk/sidecar_storage_home.go", "sdk/sidecar_storage_move_words.go"} {
+		found := id.FindAllStringSubmatch(sidecarFoundationBeside(t, rel), -1)
+		if len(found) == 0 {
+			t.Errorf("%s names no line", rel)
+		}
+		for _, match := range found {
+			if _, ok := words[match[1]]; ok && !strings.Contains(swift, `"`+match[1]+`"`) {
+				t.Errorf("%s has the line %s, and no Swift file of Storage draws it", rel, match[1])
+			}
+		}
+	}
+}
+
 func TestSidecarKitVectorsAreAndroids(t *testing.T) {
 	want := sidecarFoundationBeside(t, "android/app/app/src/test/resources/kit/kit-vectors.json")
 	got := sidecarFoundationRead(t, "app/networkTests/Fixtures/kit-vectors.json")
@@ -405,6 +502,9 @@ func TestSidecarKeychainStoreIsMadeForTheSdkAlone(t *testing.T) {
 	slices.Sort(made)
 	want := []string{
 		"app/network/Shared/Sidecar/Core/SidecarAppConnection.swift",
+		// for the AutoFill extension: the sdk's to call as well, one in the Keychain group of the two and one in the app's own
+		"app/network/Shared/Sidecar/Core/SidecarFillHost.swift",
+		"app/network/Shared/Sidecar/Core/SidecarFillHost.swift",
 		// a Mac's sealed sign-in, whose sealer is the sdk's to call as well
 		"app/network/Shared/ViewModels/LocalStateKeychainSealer.swift",
 	}

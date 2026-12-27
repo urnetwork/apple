@@ -12,10 +12,10 @@
 import SwiftUI
 
 struct ComputeCreditsView: View {
-    @ObservedObject private var beta = BetaChannelGate.shared
+    @ObservedObject private var storeTest = StoreTestBuild.shared
 
     var body: some View {
-        let isBeta = beta.showsBeta
+        let isBeta = storeTest.isOn
         SidecarScreen(on: .account { ComputeBalanceController($0, isBeta: isBeta) }) { screen, controller in
             ComputeCreditsPage(screen: screen ?? ComputeBalanceScreen(), controller: controller)
                 .task(id: controller.map(ObjectIdentifier.init)) { controller?.setCreditsShown(true) }

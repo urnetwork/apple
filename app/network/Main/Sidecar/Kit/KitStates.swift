@@ -84,19 +84,21 @@ struct KitRead<Content: View>: View {
         case .empty:
             message(words.empty, words.emptyAction)
         case .failed:
-            message(storage ?? words.failed, shown.canRetry ? retry : nil)
+            message(cause ?? words.failed, shown.canRetry ? retry : nil)
         case .locked:
             message(words.locked, words.unlock)
         case .unavailable:
-            message(storage ?? words.unavailable, shown.canRetry ? retry : nil)
+            message(cause ?? words.unavailable, shown.canRetry ? retry : nil)
         case .notAllowed:
             message(words.notAllowed, nil)
         }
     }
 
-    /// The person's storage isn't ready, which says more than the page's own
-    /// words.
-    private var storage: String? { StorageWords.notReady(shown.errorId, deviceName: shown.errorDeviceName) }
+    /// The person's storage isn't ready, or the program behind the app is older,
+    /// which says more than the page's own words.
+    private var cause: String? {
+        StorageWords.notReady(shown.errorId, deviceName: shown.errorDeviceName) ?? sidecarOlderUr(shown.errorId)
+    }
 
     private var retry: KitAction {
         KitAction(label: String(localized: "Retry"), run: onRetry)

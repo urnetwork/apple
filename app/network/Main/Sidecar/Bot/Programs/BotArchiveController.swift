@@ -159,6 +159,11 @@ struct BotArchiveScreen: SidecarScreenValue {
     /// an SdkSidecarReviewProblem*
     var proposalProblemId = ""
     var hasHistory = false
+    /// of an import: the person can say what it does, which anyone with the link
+    /// reads. As it was typed
+    var takesDescription = false
+    var description = ""
+    var isDescriptionTooLong = false
     /// whom a link is asked for, and those to pick from, the narrowest first. The
     /// sdk keeps both while a pick is reviewed again, and has neither once a review
     /// names one that isn't known. Whom a link is for is said by the contents alone
@@ -229,6 +234,9 @@ final class BotArchiveController: SidecarScreenController {
             isDeciding: snapshot.deciding,
             proposalProblemId: snapshot.proposalProblem,
             hasHistory: snapshot.history,
+            takesDescription: snapshot.takesDescription,
+            description: snapshot.description,
+            isDescriptionTooLong: 0 < snapshot.descriptionOverCount,
             audience: BotShareAudience(snapshot.audience),
             audiences: (snapshot.audiences.map(sidecarStrings) ?? []).compactMap(BotShareAudience.init),
             review: BotReview(snapshot.review),
@@ -245,6 +253,8 @@ final class BotArchiveController: SidecarScreenController {
     func setGoal(_ goal: String) { archive.setGoal(goal) }
     func setAllowsHistory(_ allows: Bool) { archive.setAllowHistory(allows) }
     func setHistory(_ hasHistory: Bool) { archive.setHistory(hasHistory) }
+    /// The review before is given up: the link's page shows these words.
+    func setDescription(_ description: String) { archive.setDescription(description) }
 
     func reviewEditor() { archive.reviewEditor() }
     func acceptEditor(_ review: BotReview, _ ask: BotReview.Ask, _ isAccepted: Bool) {

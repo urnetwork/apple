@@ -18,6 +18,8 @@ struct BotThreadLinks {
     var page: (String) -> Void = { _ in }
     /// the whole output of a tool, by its row
     var output: (String) -> Void = { _ in }
+    /// a job of the run, by its id
+    var stopJob: (String) -> Void = { _ in }
     /// a file that an answer names, in the folder of an agent (T44)
     var file: (_ path: String, _ agentId: String) -> Void = { _, _ in }
     // nil where the session is another harness's, which has them
@@ -56,13 +58,15 @@ struct BotThreadRowView: View, Equatable {
     let disclosure: String?
     /// the card of the call that the run waited for, where it is still here
     var callRowId: String?
+    /// nil for a row whose job can't be stopped from here
+    var jobStop: BotJobStop?
     let links: BotThreadLinks
     /// goes to another row of the transcript
     var onRow: (String) -> Void = { _ in }
 
     nonisolated static func == (left: Self, right: Self) -> Bool {
         left.row == right.row && left.text == right.text && left.disclosure == right.disclosure
-            && left.callRowId == right.callRowId
+            && left.callRowId == right.callRowId && left.jobStop == right.jobStop
     }
 
     /// Text that goes on stands at the row it goes on from, and a line about
@@ -91,7 +95,9 @@ struct BotThreadRowView: View, Equatable {
         } else {
             switch row.part {
             case .tool(let tool):
-                BotToolCard(rowId: row.id, tool: tool, output: text, disclosure: disclosure, links: links)
+                BotToolCard(
+                    rowId: row.id, tool: tool, output: text, disclosure: disclosure, jobStop: jobStop, links: links
+                )
             case .status(let status):
                 if let pill = ModelTierWords.pill(status.tierId) {
                     BotStatusLine(status: status, pill: pill)
@@ -402,14 +408,14 @@ private struct BotCalendarNotAdded: View {
             Text(verbatim: sidecarText("calendar_not_added"))
                 .font(themeManager.currentTheme.kitBodyFont)
                 .foregroundColor(themeManager.currentTheme.textColor)
-            let events = BotRunWords.notAdded(notAdded)
-            if !events.isEmpty {
+            if !notAdded.titles.isEmpty || !notAdded.offer.isEmpty {
                 VStack(alignment: .leading, spacing: KitSpace.xs) {
                     Text(verbatim: sidecarText("calendar_not_added_proposed"))
                         .foregroundColor(themeManager.currentTheme.textMutedColor)
-                    ForEach(Array(events.enumerated()), id: \.offset) { _, line in
-                        Text(verbatim: line)
-                            .foregroundColor(themeManager.currentTheme.textColor)
+                    if notAdded.offer.isEmpty {
+                        titles
+                    } else {
+                        CalendarOfferEvents(offer: notAdded.offer) { titles }
                     }
                 }
                 .font(themeManager.currentTheme.kitDetailFont)
@@ -423,6 +429,13 @@ private struct BotCalendarNotAdded: View {
         .padding(.horizontal, KitSpace.edge)
         .padding(.bottom, KitSpace.m)
     }
+
+    private var titles: some View {
+        ForEach(Array(BotRunWords.notAdded(notAdded).enumerated()), id: \.offset) { _, line in
+            Text(verbatim: line)
+                .foregroundColor(themeManager.currentTheme.textColor)
+        }
+    }
 }
 
 /// A call: its name, what it was called with, how it stands; under that the
@@ -435,6 +448,7 @@ private struct BotToolCard: View {
     let tool: BotThreadTool
     let output: String
     let disclosure: String?
+    let jobStop: BotJobStop?
     let links: BotThreadLinks
 
     private static let lineCount = 3
@@ -494,6 +508,16 @@ private struct BotToolCard: View {
                 }
             } else if isOpen || !hasMore, tool.canReadOutput, 0 < tool.omittedLineCount {
                 KitRow(title: sidecarText("bot_agents_show_all"), end: .go()) { links.output(rowId) }
+            }
+            switch jobStop {
+            case .offered:
+                KitButton(action: KitAction(label: sidecarText("run_act_stop_job")) { links.stopJob(tool.jobId) }, weight: .text)
+                    .padding(.horizontal, KitSpace.edge)
+            case .running:
+                KitNote(text: sidecarText("run_act_stopping"))
+                    .padding(.bottom, KitSpace.m)
+            case nil:
+                EmptyView()
             }
         }
         .task(id: tool.search?.disclosureId) {

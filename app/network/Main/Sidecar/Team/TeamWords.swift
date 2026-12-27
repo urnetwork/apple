@@ -23,6 +23,8 @@ struct TeamRefusal: Equatable {
 
     /// The server's words, else the app's own.
     var words: String {
+        // opened again, the removal names what it loses and asks for a yes to it
+        if id == SdkSidecarTeamErrorInboxKeys { return sidecarText("team_error_changed") }
         guard message.isEmpty else { return message }
         switch id {
         case SdkSidecarTeamErrorUnknown:
@@ -45,7 +47,8 @@ extension TeamJoinScreen {
     /// Where every seat was taken, the person is in the Team and has no access
     /// yet.
     var joinedWords: String {
-        isWaitingForSeat ? sidecarText("team_seat_waiting_self") : sidecarText("team_join_done")
+        if isWaitingForSeat { return sidecarText("team_seat_waiting_self") }
+        return wasMember ? sidecarText("team_invitation_already_member") : sidecarText("team_join_done")
     }
 }
 
@@ -68,8 +71,8 @@ enum TeamWords {
     private static func unavailable(_ errorId: String) -> String? {
         switch errorId {
         case SdkSidecarTeamErrorSignedOut: return sidecarText("sidecar_state_not_signed_in")
-        case SdkSidecarViewNotBuilt: return sidecarText("coming_soon")
-        case SdkSidecarViewUpdateRequired: return sidecarText("sidecar_update_required")
+        case SdkSidecarViewNotBuilt: return sidecarText("sidecar_state_unavailable")
+        case SdkSidecarViewUpdateRequired: return sidecarText("ur_older_than_app")
         default: return nil
         }
     }
@@ -83,8 +86,8 @@ enum TeamWords {
         case SdkSidecarTeamNotOffline: return sidecarText("bot_agent_status_offline")
         // the plan isn't read yet, which the page's own read says
         case SdkSidecarTeamNotUnread: return nil
-        case SdkSidecarViewNotBuilt: return sidecarText("coming_soon")
-        case SdkSidecarViewUpdateRequired: return sidecarText("sidecar_update_required")
+        case SdkSidecarViewNotBuilt: return sidecarText("sidecar_state_unavailable")
+        case SdkSidecarViewUpdateRequired: return sidecarText("ur_older_than_app")
         default: return sidecarText("sidecar_state_unavailable")
         }
     }

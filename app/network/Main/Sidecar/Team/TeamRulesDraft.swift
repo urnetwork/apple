@@ -120,6 +120,8 @@ struct TeamRuleEditor {
     let approverCount: Int64
     /// SdkSidecarTeamRuleNoEnd for no end
     let mostMillis: Int64
+    /// the times to choose from, shortest first, `mostMillis` among them
+    let mostChoices: [Int64]
     /// what the policy says of it beside these, which stays
     let comment: String
     let keptKeys: [String]
@@ -161,6 +163,7 @@ struct TeamRuleEditor {
         approvers = TeamRulePart.all(editor.approvers)
         approverCount = editor.approverCount
         mostMillis = editor.maxDurationMillis
+        mostChoices = sidecarNumbers(editor.maxDurationChoices)
         comment = editor.comment
         keptKeys = editor.keptKeys.map(sidecarStrings) ?? []
         choiceFieldId = editor.choiceFieldId

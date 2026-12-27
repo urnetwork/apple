@@ -144,6 +144,7 @@ struct SessionsPresentationTests {
             ("auth_code", "Auth code"),
             ("device_adopt", "Device pairing"),
             ("api_key_client", "API key"),
+            ("terminal", "For one command of ur"),
             // legacy kinds and kinds this app does not know name no method
             ("legacy", nil),
             ("legacy_proxy", nil),

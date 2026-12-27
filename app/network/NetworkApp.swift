@@ -268,7 +268,7 @@ extension EnvironmentValues {
     }
 }
 
-@main
+/// Started by AppMain.
 struct NetworkApp: App {
     @Environment(\.scenePhase) private var scenePhase
     
@@ -416,6 +416,12 @@ struct NetworkApp: App {
         _sidecarShell = StateObject(wrappedValue: sidecarShell)
         if startupMode.allowsStartupInitialization && !hostsUnitTests {
             sidecarShell.follow(deviceManager)
+            #if os(macOS)
+            // with a window or without: a web browser may ask for Burner, and
+            // the shortcut opens Find a login
+            MacBrowsers.shared.follow(sidecarShell.host)
+            QuickLogin.shared.follow(sidecarShell.host)
+            #endif
         }
         #if os(macOS)
         // the app provides while the VPN is off (apple#174); only this
@@ -759,7 +765,10 @@ struct NetworkApp: App {
                 // Duo partly folded like a book; apple/DUO.md item 11)
                 .publishesSheetPlacement()
                 .onOpenURL { url in
-                    if TeamSignIn.shared.take(url) {
+                    if sidecarShell.host.takesCloudLink(url) {
+                        // the way back from AWS's console: the page that waits
+                        // for it goes on by itself
+                    } else if TeamSignIn.shared.take(url) {
                         // the return of a sign-in through a Team's own
                         // provider, which nothing else is given
                     } else if let destination = WidgetDestination(url: url) {
@@ -908,7 +917,10 @@ struct NetworkApp: App {
                     )
                 }
                 .onOpenURL { url in
-                    if TeamSignIn.shared.take(url) {
+                    if sidecarShell.host.takesCloudLink(url) {
+                        // the way back from AWS's console: the page that waits
+                        // for it goes on by itself
+                    } else if TeamSignIn.shared.take(url) {
                         // the return of a sign-in through a Team's own
                         // provider, which nothing else is given
                     } else if let destination = WidgetDestination(url: url) {
@@ -939,6 +951,10 @@ struct NetworkApp: App {
                         // login screen or the add sign-in method sheet checks
                         // it against the attempt it started
                         deepLinkRouter.open(ssoReturn)
+                    } else if isNameReturn(url) {
+                        // X handing a claim on a network name back, asked
+                        // before its sign-in: the page Name reads it
+                        deepLinkRouter.openNameReturn(url)
                     } else if let signInReturn = apiBrowserSignInReturn(url) {
                         // the api's callback handing a Microsoft or X browser
                         // sign-in back (direct-download build): the login
@@ -1042,6 +1058,7 @@ struct NetworkApp: App {
                 }
                 #endif
                 .onAppear {
+                    MacBrowsers.shared.showWindow = { showWindow() }
                     if mainWindow == nil {
                         mainWindow = NSApplication.shared.windows.first { window in
                             window.styleMask.contains(.titled) &&
@@ -1194,6 +1211,8 @@ struct NetworkApp: App {
                 }
             )
             
+            QuickLoginMenuRow()
+
             Divider()
             
             switch MenuBarConnectAction(connectViewModel.connectionStatus) {
@@ -1303,6 +1322,17 @@ struct NetworkApp: App {
         return BrowserSso.parseReturn(url)
         #else
         return nil
+        #endif
+    }
+
+    /// The return from X for a claim on a network name
+    /// (urnetwork://oauth/x-name). The other builds take it in an
+    /// authentication session (NameBrowser).
+    private func isNameReturn(_ url: URL) -> Bool {
+        #if DIRECT_DOWNLOAD
+        return SdkIsSidecarNameReturnUrl(url.absoluteString)
+        #else
+        return false
         #endif
     }
 

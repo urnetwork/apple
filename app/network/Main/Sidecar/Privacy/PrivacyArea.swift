@@ -14,6 +14,10 @@ enum PrivacyRoute: Hashable {
     case saved
     /// what each service can see, for the person and for their network
     case disclosures
+    #if os(iOS)
+    /// what the closed app tells of
+    case notices
+    #endif
 }
 
 struct PrivacyArea: View {
@@ -30,6 +34,10 @@ struct PrivacyArea: View {
             PrivacyListView(isSaved: true)
         case .disclosures:
             DisclosuresView()
+        #if os(iOS)
+        case .notices:
+            NoticeSettingsView()
+        #endif
         }
     }
 }

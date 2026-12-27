@@ -4,8 +4,8 @@
 //
 //  The plan sheets of the signed-in app (DESIGN-UI T63 to T68): one
 //  controller for as long as somebody is signed in, so that a payment outlives
-//  the page that began it. What it keeps over a restart is written at each
-//  change: a payment nobody can tell of yet must not be sold again.
+//  the page that began it. The sdk keeps it over a restart, before a page or a
+//  sheet of a store opens: nothing of a payment is kept here.
 //
 
 import Combine
@@ -44,28 +44,22 @@ final class ComputePlans: ObservableObject {
     @Published private var sheetIds: [UUID] = []
 
     private let holder: SidecarScreenHolder<Source, ComputePlansController>
-    private let kept: ComputePlansKept
     private let store: ComputeStore?
     private var app: App?
     private var following: AnyCancellable?
 
     private var person = ""
-    private var written: ComputePlansKept.Value?
-    /// the controller that was told what the app knows
+    /// the controller that was given what waited for one
     private weak var told: ComputePlansController?
-    private var guestId = SdkSidecarComputeGuestUnknown
-    private var proStore = ""
-    private var proRenewals: [String: Int64] = [:]
     /// one that ended while no controller was open: a mail app with the code
     /// closes the sidecar
     private var endedSignIn: ComputeSignInStep?
     private var asked = ComputeAsked()
 
-    init(kept: ComputePlansKept = .shared, store: ComputeStore? = ComputePlans.buildStore) {
-        self.kept = kept
+    init(store: ComputeStore? = ComputePlans.buildStore) {
         self.store = store
         holder = SidecarScreenHolder { source in
-            ComputePlansController(source.account, isBeta: source.isBeta, kept: kept.value(of: source.person))
+            ComputePlansController(source.account, isBeta: source.isBeta)
         }
         following = holder.$screen.sink { [weak self] screen in
             self?.take(screen)
@@ -92,14 +86,10 @@ final class ComputePlans: ObservableObject {
         if person != self.person {
             // nothing of one person stays for the next
             self.person = person
-            written = nil
             screen = nil
             signIn = nil
             endedSignIn = nil
             asked = ComputeAsked()
-            guestId = SdkSidecarComputeGuestUnknown
-            proStore = ""
-            proRenewals = [:]
         }
         let ready = person.isEmpty ? nil : source.map { Source(account: $0, person: person, isBeta: isBeta) }
         holder.follow(ready, id: id.map { AnyHashable([$0, AnyHashable(person), AnyHashable(isBeta)]) }, isShown: isActive)
@@ -113,29 +103,6 @@ final class ComputePlans: ObservableObject {
         }
         return GuestAccount.isGuest(guestModeClaim: claim, serverGuest: balance.isGuest)
             ? SdkSidecarComputeGuestYes : SdkSidecarComputeGuestNo
-    }
-
-    func setGuest(_ next: String) {
-        guard next != guestId else { return }
-        guestId = next
-        controller?.setGuest(next)
-    }
-
-    /// The store that renews UR Pro, "" for none.
-    func setProStore(_ store: String) {
-        guard store != proStore else { return }
-        proStore = store
-        controller?.setProStore(store)
-    }
-
-    /// When UR Pro renews, by its store. A store that isn't here doesn't renew
-    /// it.
-    func setProRenewals(_ renewals: [String: Int64]) {
-        guard renewals != proRenewals else { return }
-        let ended = proRenewals.keys.filter { renewals[$0] == nil }
-        proRenewals = renewals
-        ended.forEach { controller?.setProRenewal($0, millis: 0) }
-        renewals.forEach { controller?.setProRenewal($0.key, millis: $0.value) }
     }
 
     // MARK: what a page asks
@@ -207,7 +174,6 @@ final class ComputePlans: ObservableObject {
         // come back, although a phone closes the sidecar meanwhile
         guard let next else { return }
         screen = next
-        keep(next)
         guard let controller else { return }
         if told !== controller {
             told = controller
@@ -218,18 +184,7 @@ final class ComputePlans: ObservableObject {
         }
     }
 
-    // at once and at each change: a restart finds it
-    private func keep(_ screen: ComputePlansScreen) {
-        let value = ComputePlansKept.Value(state: screen.savedState, suggestionId: screen.suggestionId)
-        guard value != written else { return }
-        written = value
-        kept.set(value, of: person)
-    }
-
     private func begin(_ controller: ComputePlansController) {
-        controller.setGuest(guestId)
-        controller.setProStore(proStore)
-        proRenewals.forEach { controller.setProRenewal($0.key, millis: $0.value) }
         if let endedSignIn {
             self.endedSignIn = nil
             controller.done(0, kindId: endedSignIn.kindId, outcomeId: endedSignIn.outcomeId)
@@ -337,9 +292,39 @@ extension EnvironmentValues {
         get { self[ComputePlansKey.self] }
         set { self[ComputePlansKey.self] = newValue }
     }
+
+    /// The same for a sheet, which hands them to what is in it.
+    var computePlansOverSheet: ComputePlansOverSheet? {
+        get { self[ComputePlansOverSheetKey.self] }
+        set { self[ComputePlansOverSheetKey.self] = newValue }
+    }
+}
+
+/// What the plan sheets need where they open over another sheet.
+struct ComputePlansOverSheet {
+    let plans: ComputePlans
+    let urApiService: UrApiServiceProtocol
+}
+
+private struct ComputePlansOverSheetKey: EnvironmentKey {
+    static let defaultValue: ComputePlansOverSheet? = nil
 }
 
 extension View {
+    /// For what a sheet shows and a button of it opens the plan sheets from:
+    /// the app under that sheet can't open another one. `carried` is of the page
+    /// that has the sheet.
+    @ViewBuilder
+    func hasComputePlans(overSheet carried: ComputePlansOverSheet?) -> some View {
+        if let carried {
+            modifier(ComputePlansPresenting(
+                plans: carried.plans, urApiService: carried.urApiService, isOverSheet: true
+            ))
+        } else {
+            self
+        }
+    }
+
     /// Has the plan sheets over the signed-in app, for every page in it.
     func hasComputePlans(api: SdkApi, urApiService: UrApiServiceProtocol) -> some View {
         modifier(ComputePlansHost(api: api, urApiService: urApiService))
@@ -353,11 +338,17 @@ private struct ComputePlansHost: ViewModifier {
     @EnvironmentObject private var deviceManager: DeviceManager
     @EnvironmentObject private var balance: SubscriptionBalanceViewModel
     @EnvironmentObject private var connect: ConnectViewModel
-    @ObservedObject private var beta = BetaChannelGate.shared
+    @ObservedObject private var storeTest = StoreTestBuild.shared
     @StateObject private var plans = ComputePlans()
 
     let api: SdkApi
     let urApiService: UrApiServiceProtocol
+
+    #if os(iOS)
+    private static let didBecomeActive = UIApplication.didBecomeActiveNotification
+    #else
+    private static let didBecomeActive = NSApplication.didBecomeActiveNotification
+    #endif
 
     private struct Followed: Equatable {
         let sourceId: AnyHashable?
@@ -369,12 +360,13 @@ private struct ComputePlansHost: ViewModifier {
     func body(content: Content) -> some View {
         content
             .environment(\.computePlans, plans)
+            .environment(\.computePlansOverSheet, ComputePlansOverSheet(plans: plans, urApiService: urApiService))
             .modifier(ComputePlansPresenting(plans: plans, urApiService: urApiService))
             .onAppear { follow(followed) }
             .onChange(of: followed) { follow($0) }
-            .onChange(of: guestId) { plans.setGuest($0) }
-            .onChange(of: balance.currentSubscriptionStoreClass) { plans.setProStore($0) }
-            .task(id: "\(person) \(balance.currentSubscriptionStoreClass)") { await readRenewals() }
+            .onReceive(NotificationCenter.default.publisher(for: Self.didBecomeActive)) { _ in
+                plans.controller?.returned()
+            }
             .onChange(of: plans.screen?.purchase.stateId == SdkSidecarComputePurchaseDone) { isDone in
                 if isDone {
                     // the rest of the app learns of the plan
@@ -393,13 +385,9 @@ private struct ComputePlansHost: ViewModifier {
 
     private var followed: Followed {
         Followed(
-            sourceId: host.accountSource?.id, person: person, isBeta: beta.showsBeta,
+            sourceId: host.accountSource?.id, person: person, isBeta: storeTest.isOn,
             isActive: presentationActive
         )
-    }
-
-    private var guestId: String {
-        ComputePlans.guestId(claim: deviceManager.parsedJwt?.guestMode, balance: balance)
     }
 
     private func follow(_ followed: Followed) {
@@ -408,23 +396,5 @@ private struct ComputePlansHost: ViewModifier {
             isActive: followed.isActive,
             app: .init(openURL: openURL, balance: balance, connect: connect)
         )
-        plans.setGuest(guestId)
-        plans.setProStore(balance.currentSubscriptionStoreClass)
-    }
-
-    private func readRenewals() async {
-        guard !person.isEmpty, !balance.currentSubscriptionStoreClass.isEmpty else {
-            plans.setProRenewals([:])
-            return
-        }
-        // a read that failed says nothing
-        guard let windows = await ProWindowReading.read(api: api), !Task.isCancelled else { return }
-        var renewals: [String: Int64] = [:]
-        for window in windows where window.renews {
-            if let end = window.end {
-                renewals[window.storeClass] = Int64(end.timeIntervalSince1970 * 1000)
-            }
-        }
-        plans.setProRenewals(renewals)
     }
 }

@@ -90,7 +90,12 @@ struct ApprovalLines: View {
     private enum Part {
         case facts([KitFact])
         case box(label: String, text: String)
+        /// what the person compares with the other screen
+        case code(label: String, text: String)
     }
+
+    /// The core's name for the code of an assistant's sign-in.
+    static let codeLineId = "assistant_code"
 
     let lines: [ApprovalLine]
     /// what the menu of a selection offers besides. The request's own words
@@ -109,6 +114,12 @@ struct ApprovalLines: View {
                         .padding(.horizontal, KitSpace.edge)
                 }
                 .padding(.vertical, KitSpace.m)
+            case .code(let label, let text):
+                VStack(alignment: .leading, spacing: 0) {
+                    KitNote(text: label)
+                    KitCardText(text: text, isCode: true, isLarge: true)
+                }
+                .padding(.top, KitSpace.m)
             }
         }
     }
@@ -116,7 +127,10 @@ struct ApprovalLines: View {
     private var parts: [Part] {
         var parts: [Part] = []
         for line in lines {
-            if PendingApprovalWords.isBoxed(line) || selectionAction != nil && line.values.contains(where: \.isContent) {
+            if line.id == Self.codeLineId {
+                let fact = PendingApprovalWords.fact(line)
+                parts.append(.code(label: fact.label, text: fact.value))
+            } else if PendingApprovalWords.isBoxed(line) || selectionAction != nil && line.values.contains(where: \.isContent) {
                 let fact = PendingApprovalWords.fact(line)
                 parts.append(.box(label: fact.label, text: fact.value))
             } else if case .facts(let facts)? = parts.last {

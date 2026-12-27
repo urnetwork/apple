@@ -10,8 +10,8 @@
 //  - macOS has neither option for a pasteboard item. The copy is kept to
 //    this Mac (currentHostOnly), carries the nspasteboard.org concealed
 //    marker, which clipboard managers honor by neither recording nor showing
-//    it, and is cleared after the same time unless something else was copied
-//    since. That clear runs only while the app does.
+//    it, and is cleared after the same time, or as the app quits, unless
+//    something else was copied since.
 //
 
 import Foundation
@@ -61,6 +61,18 @@ enum SensitivePasteboard {
         }
     }
 
+    /// the last copy that isn't cleared yet
+    @MainActor private static var held: (pasteboard: NSPasteboard, changeCount: Int)?
+
+    /// The app quits: nothing would clear it later.
+    @MainActor
+    static func clearHeld() {
+        if let held, held.pasteboard.changeCount == held.changeCount {
+            held.pasteboard.clearContents()
+        }
+        held = nil
+    }
+
     /// Puts `secret` on `pasteboard` for this Mac only, concealed, and clears
     /// it after `lifetime` unless something else was copied since. False when
     /// the pasteboard didn't take it.
@@ -69,12 +81,14 @@ enum SensitivePasteboard {
     static func copy(
         _ secret: String,
         to pasteboard: NSPasteboard = .general,
+        lifetime: TimeInterval = lifetime,
         schedule: Schedule = scheduleOnMainQueue
     ) -> Bool {
         _ = pasteboard.prepareForNewContents(with: .currentHostOnly)
         let isTaken = pasteboard.setString(secret, forType: .string)
         pasteboard.setData(Data(), forType: concealedType)
         let written = pasteboard.changeCount
+        held = (pasteboard, written)
         schedule(lifetime) {
             // anything copied since is the user's, and stays
             if pasteboard.changeCount == written {

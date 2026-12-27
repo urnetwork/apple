@@ -140,7 +140,9 @@ private struct BotAgentPage: View {
                     BotAgentAccess(name: name)
                         // its sections stand apart by themselves, and it may have none
                         .padding(.top, -KitSpace.gap(.block))
-                    if let screen, screen.facts != nil, screen.shown.body == .content {
+                    if let screen, let facts = screen.facts, screen.shown.body == .content {
+                        BotAgentAddress(name: name, isEnded: facts.isRetired)
+                            .padding(.top, -KitSpace.gap(.block))
                         BotAgentEnd(name: name, end: screen.end) { agent.controller?.end() }
                     }
                 }

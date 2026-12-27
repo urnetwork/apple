@@ -4,6 +4,11 @@
 <dict>
 	<key>URSharedKeychainAccessGroup</key>
 	<string>$(AppIdentifierPrefix)network.ur.tunnel-credentials</string>
+	<!-- The extension's own Keychain group, its application identifier, which
+	     needs no entitlement and which the app does not have. See
+	     TunnelForwardKeyStore. -->
+	<key>URForwardKeychainAccessGroup</key>
+	<string>$(AppIdentifierPrefix)$(PRODUCT_BUNDLE_IDENTIFIER)</string>
 	<key>ITSAppUsesNonExemptEncryption</key>
 	<false/>
 	<key>NSExtension</key>

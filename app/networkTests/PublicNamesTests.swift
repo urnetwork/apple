@@ -120,13 +120,41 @@ struct PublicNamesTests {
     @Test func eachStateSaysItsOwn() {
         let ids = [
             SdkSidecarPublishNameStateAsking, SdkSidecarPublishNameStateOpening, SdkSidecarPublishNameStateOpen,
-            SdkSidecarPublishNameStateEnded,
+            SdkSidecarPublishNameStateWaiting, SdkSidecarPublishNameStateEnded,
         ]
         #expect(Set(ids.compactMap { PublicNamesWords.state(name($0)) }).count == ids.count)
         // one of a newer sdk is never said to be up
         #expect(PublicNamesWords.state(name("new")) == nil)
         // a limit of the network says itself what ended the address
         var limited = name(SdkSidecarPublishNameStateEnded, endedId: SdkSidecarPublishNameEndedRefused)
+        limited.limit = LimitLine(plain: "plain", offer: "plain")
+        #expect(PublicNamesWords.state(limited) == "plain")
+    }
+
+    /// One that was open before a restart opens by itself: it says what it waits for
+    /// and never that it is up or has ended.
+    @Test func aNameThatWaitsAfterARestartSaysForWhat() {
+        func waiting(_ waitsId: String) -> PublicNamesScreen.Name {
+            var waiting = name(SdkSidecarPublishNameStateWaiting)
+            waiting.waitsId = waitsId
+            waiting.isUntilEnded = true
+            return waiting
+        }
+        let ids = [
+            SdkSidecarPublishNameWaitsNetwork, SdkSidecarPublishNameWaitsPortClosed, SdkSidecarPublishNameWaitsChanged,
+            SdkSidecarPublishNameWaitsPlan, SdkSidecarPublishNameWaitsRules, SdkSidecarPublishNameWaitsTaken,
+            SdkSidecarPublishNameWaitsFailed,
+        ]
+        for id in ids {
+            #expect(PublicNamesWords.state(waiting(id)) == sidecarText("publish_name_waiting_\(id)"))
+        }
+        #expect(Set(ids.compactMap { PublicNamesWords.state(waiting($0)) }).count == ids.count)
+        for id in ["", "newer"] {
+            #expect(PublicNamesWords.state(waiting(id)) == sidecarText("publish_name_waiting_failed"))
+        }
+        // nothing opens it now, whatever the sdk sent with it
+        #expect(PublicNamesWords.address(waiting(SdkSidecarPublishNameWaitsNetwork)) == nil)
+        var limited = waiting(SdkSidecarPublishNameWaitsPlan)
         limited.limit = LimitLine(plain: "plain", offer: "plain")
         #expect(PublicNamesWords.state(limited) == "plain")
     }
@@ -209,7 +237,9 @@ struct PublicNamesTests {
         let none = form(domainsReasonId: SdkSidecarPublishNameDomainsNone)
         #expect(PublicNamesWords.addsDomain(none))
         #expect(PublicNamesWords.noDomains(none) == nil)
-        for id in [SdkSidecarPublishNameDomainsRole, SdkSidecarPublishNameDomainsUnread] {
+        for id in [
+            SdkSidecarPublishNameDomainsRole, SdkSidecarPublishNameDomainsSignIn, SdkSidecarPublishNameDomainsUnread,
+        ] {
             #expect(!PublicNamesWords.addsDomain(form(domainsReasonId: id)))
             #expect(PublicNamesWords.noDomains(form(domainsReasonId: id)) != nil)
         }
@@ -218,6 +248,27 @@ struct PublicNamesTests {
             #expect(PublicNamesWords.noDomains(form(domainsReasonId: id)) == nil)
         }
         #expect(!PublicNamesWords.addsDomain(form(domains: ["example.test"])))
+    }
+
+    /// A new sign-in signs out first: never while a name of this device needs it.
+    @Test func aNewSignInIsOfferedOnlyWhereItEndsNoName() {
+        #expect(PublicNamesWords.noDomains(form(domainsReasonId: SdkSidecarPublishNameDomainsSignIn))
+            == sidecarText("publish_name_domain_sign_in"))
+        var screen = PublicNamesScreen()
+        #expect(PublicNamesWords.canSignOut(screen))
+        screen.names = [name(SdkSidecarPublishNameStateEnded)]
+        #expect(PublicNamesWords.canSignOut(screen))
+        for stateId in [
+            SdkSidecarPublishNameStateOpen, SdkSidecarPublishNameStateOpening, SdkSidecarPublishNameStateAsking,
+            SdkSidecarPublishNameStateWaiting,
+        ] {
+            screen.names = [name(SdkSidecarPublishNameStateEnded), name(stateId)]
+            screen.deviceName = ""
+            #expect(!PublicNamesWords.canSignOut(screen))
+            // another computer goes on without this app
+            screen.deviceName = "Studio"
+            #expect(PublicNamesWords.canSignOut(screen))
+        }
     }
 
     /// Another domain, way or terms is another request.

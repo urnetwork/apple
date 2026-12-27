@@ -10,9 +10,14 @@ import SwiftUI
 import URnetworkSdk
 
 struct DisclosuresView: View {
+    /// the one that it opens at, "" for the list
+    var disclosureId = ""
+    /// the person accepted one of them here
+    var onAccepted: (() -> Void)?
+
     var body: some View {
         SidecarDetailScreen(
-            open: DisclosuresController.init,
+            open: { DisclosuresController($0, disclosureId: disclosureId) },
             detailId: { $0.detail?.key },
             onCloseDetail: { $0.closeDetail() }
         ) { screen, controller in
@@ -20,6 +25,11 @@ struct DisclosuresView: View {
         } detail: { screen, controller in
             if let detail = screen.detail {
                 DisclosurePage(detail: detail, noticeId: screen.noticeId, controller: controller)
+                    .kitOnChange(of: detail.acknowledgedAt) { at in
+                        if at != nil {
+                            onAccepted?()
+                        }
+                    }
             }
         }
     }
@@ -29,9 +39,13 @@ struct DisclosuresView: View {
 struct DisclosuresSheet: View {
     @Environment(\.dismiss) private var dismiss
 
+    /// the one that it opens at, "" for the list
+    var disclosureId = ""
+    var onAccepted: (() -> Void)?
+
     var body: some View {
         NavigationStack {
-            DisclosuresView()
+            DisclosuresView(disclosureId: disclosureId, onAccepted: onAccepted)
                 .toolbar {
                     ToolbarItem(placement: .cancellationAction) {
                         Button("Close") { dismiss() }

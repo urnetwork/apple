@@ -29,6 +29,12 @@ enum ComputePlanWords {
         sidecarDate(millis: millis)?.formatted(date: .abbreviated, time: .omitted) ?? ""
     }
 
+    /// What comes at the end of the month paid for, nil where it isn't known.
+    static func monthEnd(_ millis: Int64, isLast: Bool) -> String? {
+        guard millis != 0 else { return nil }
+        return isLast ? sidecarText("site_sub_ends_on", date(millis)) : sidecarText("compute_tier_renews", date(millis))
+    }
+
     static func title(_ screen: ComputePlansScreen) -> String {
         switch screen.sheetId {
         case SdkSidecarComputeSheetPlans:
@@ -121,6 +127,13 @@ enum ComputePlanWords {
         }
     }
 
+    /// The way back to the choices from a page or an invoice that waits, nil where
+    /// there is none to leave.
+    static func otherChoice(_ purchase: ComputePlansScreen.Purchase) -> String? {
+        guard !purchase.otherChoiceId.isEmpty else { return nil }
+        return 0 < purchase.credits ? sidecarText("compute_pay_other_credit") : sidecarText("compute_pay_other_plan")
+    }
+
     /// Of one that isn't done. `error` has the words of what is bought beside
     /// the ones here.
     static func said(
@@ -175,6 +188,9 @@ enum ComputePlanWords {
         switch errorId {
         case SdkSidecarComputeErrorOfferChanged: return sidecarText("compute_pay_offer_changed")
         case SdkSidecarComputeErrorOffline: return sidecarText("compute_pay_offline")
+        case SdkSidecarComputeErrorNotKept: return sidecarText("compute_pay_not_kept")
+        // on another device's or member's page; none was sold here
+        case SdkSidecarComputeErrorPlanPaid: return sidecarText("compute_pay_plan_paid")
         case SdkSidecarComputeErrorBusy: return sidecarText("compute_redeem_rate_limited")
         case SdkSidecarComputeErrorMayNotBuy: return sidecarText("compute_may_not_buy")
         case SdkSidecarComputeErrorSalesClosed: return sidecarText("compute_sales_closed")

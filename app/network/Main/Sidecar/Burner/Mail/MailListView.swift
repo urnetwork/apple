@@ -56,7 +56,10 @@ private struct MailListPage: View {
 
     var body: some View {
         list
-            .mailNotice(screen?.notice, onUndo: { controller?.undo($0) }, onDismiss: { controller?.dismiss($0) })
+            .mailNotice(
+                screen?.notice, onUndo: { controller?.undo($0) }, onDismiss: { controller?.dismiss($0) },
+                onReport: { controller?.answerReport($0, $1) }
+            )
             .burnerFoot(isShown: screen?.isPaused == true) {
                 // several pages held none of this list's mail: the person says
                 // whether to look on

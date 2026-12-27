@@ -44,11 +44,16 @@ struct MigrationBar: View {
 
     var body: some View {
         HStack(spacing: KitSpace.s) {
-            Text(verbatim: bar.line())
-                .font(themeManager.currentTheme.kitDetailFont)
-                .foregroundColor(themeManager.currentTheme.textColor)
-                .frame(maxWidth: .infinity, alignment: .leading)
-                .accessibilityAddTraits(.updatesFrequently)
+            VStack(alignment: .leading, spacing: 0) {
+                ForEach(bar.words, id: \.self) { words in
+                    Text(verbatim: words)
+                        .font(themeManager.currentTheme.kitDetailFont)
+                        .foregroundColor(themeManager.currentTheme.textColor)
+                }
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .accessibilityElement(children: .combine)
+            .accessibilityAddTraits(.updatesFrequently)
             if let label = bar.actionLabel {
                 KitButton(action: KitAction(label: label) { open(bar.screenId) }, weight: .text)
             }

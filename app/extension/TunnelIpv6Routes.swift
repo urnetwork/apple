@@ -192,8 +192,8 @@ private func tunnelIpv6Text(_ bytes: [UInt8]) -> String? {
 /// The signature the provider compares to decide whether a settings plan is
 /// already applied. Every input that changes the NE settings is in it: both
 /// tunnel addresses, the DNS servers in order, the MTU, and whether the tunnel
-/// takes the device's traffic. The excluded routes are not: they are the
-/// sdk's constant list. `ipv6Address` is nil when the tunnel advertises no
+/// takes the device's traffic, and the routes to the network's own devices.
+/// The excluded routes are not: they are the sdk's constant list. `ipv6Address` is nil when the tunnel advertises no
 /// IPv6 interface. A tunnel that takes no traffic (up only to provide)
 /// installs no routes and is spelled `routes=off`.
 func tunnelNetworkSettingsSignature(
@@ -201,8 +201,10 @@ func tunnelNetworkSettingsSignature(
     ipv6Address: String?,
     dnsServers: [String],
     mtu: Int32,
-    capture: Bool = true
+    capture: Bool = true,
+    bridgeRoutes: [String] = []
 ) -> String {
-    let routes = capture ? "" : "|routes=off"
+    let bridge = bridgeRoutes.isEmpty ? "" : "|bridge=\(bridgeRoutes.sorted().joined(separator: ","))"
+    let routes = (capture ? "" : "|routes=off") + bridge
     return "v4=\(ipv4Address)|v6=\(ipv6Address ?? "off")|dns=\(dnsServers.joined(separator: ","))|mtu=\(mtu)\(routes)"
 }

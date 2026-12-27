@@ -38,9 +38,10 @@ private struct PrivacyPages<Content: View>: View {
     var body: some View {
         SidecarDetailScreen(
             open: PrivacyController.init,
-            // an entry or a saved secret, by its key
+            // an entry, a saved secret or a flagged entry of the Team's, by its key
             detailId: { screen, openKey in
                 let isHere = screen.entries.contains { $0.id == openKey } || screen.saved.contains { $0.id == openKey }
+                    || screen.teamFlags.contains { $0.id == openKey }
                 return isHere ? openKey : nil
             }
         ) { screen, controller, open in
@@ -50,6 +51,8 @@ private struct PrivacyPages<Content: View>: View {
                 PrivacyEntryPage(entry: entry, screen: screen, controller: controller)
             } else if let secret = screen.saved.first(where: { $0.id == openKey }) {
                 SavedSecretPage(secret: secret, screen: screen, controller: controller)
+            } else if let flag = screen.teamFlags.first(where: { $0.id == openKey }) {
+                PrivacyTeamFlagPage(flag: flag)
             }
         }
     }
@@ -66,11 +69,12 @@ private struct PrivacyList: View {
         KitScreen(title: sidecarText("private_title")) {
             // what is still to be done, in full: an earlier copy is never said
             // to be gone
+            ForEach(PrivacyWords.reach(screen.reach), id: \.self) { KitPageNote($0) }
             KitPageNote(screen.leavesCommits ? sidecarText("private_commits") : nil)
             KitPageNote(screen.isDeviceOnly ? sidecarText("private_local") : nil)
             KitPageNote(screen.isRewritePending ? sidecarText("private_copies") : nil)
             KitPageNote(screen.isRescanPending ? sidecarText("private_rescan") : nil)
-            KitPageNote(screen.isTeamDeliveryPending ? sidecarText("private_team_pending") : nil)
+            ForEach(PrivacyWords.team(screen), id: \.self) { KitPageNote($0) }
             // the device's prompt for its key stops the page for a moment, and
             // what is read again then leaves the key's question open
             if SidecarPresenceKeys.isSupported {
@@ -84,6 +88,7 @@ private struct PrivacyList: View {
                 found
                 saved
             }
+            PrivacyTeamFlagSection(screen: screen, onOpen: onOpen)
         }
     }
 
@@ -399,6 +404,26 @@ private struct SavedSecretPage: View {
 }
 
 enum PrivacyWords {
+    /// What the redaction just made didn't reach: what left the history before
+    /// it, the exports, and who was sent the value.
+    static func reach(_ reach: PrivacyScreen.Reach) -> [String] {
+        [
+            reach.isUnreached ? sidecarText("private_unreached") : nil,
+            0 < reach.exportCount ? sidecarText("private_exports_hold", reach.exportCount) : nil,
+            reach.hasNeverLeft ? sidecarText("private_never_left") : nil,
+        ].compactMap { $0 } + reach.copies.map(BotPrivacyWords.copy)
+    }
+
+    /// The Team is said to have been told only once every notice went out.
+    static func team(_ screen: PrivacyScreen) -> [String] {
+        [
+            screen.isTeamDeliveryPending
+                ? sidecarText("private_team_pending")
+                : 0 < screen.teamNoticeCount ? sidecarText("private_team_told", screen.teamNoticeCount) : nil,
+            0 < screen.teamFlagCount ? sidecarText("private_team_flagged", screen.teamFlagCount) : nil,
+        ].compactMap { $0 }
+    }
+
     /// The kinds of what was found, in the order of the list.
     static func counts(_ screen: PrivacyScreen) -> [KitCount<String>] {
         [

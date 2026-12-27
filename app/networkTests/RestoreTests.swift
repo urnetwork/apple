@@ -28,7 +28,7 @@ struct RestoreTests {
 
     /// What runs comes before what was there: a second press would do nothing.
     @Test func whatRunsIsShownWithHowFarItIs() {
-        let bytes = sidecarText("bot_work_of", sidecarSize(1_000_000), sidecarSize(4_000_000))
+        let bytes = sidecarText("takeout_progress", sidecarSize(1_000_000), sidecarSize(4_000_000))
         let restoring = RestoreScreen(
             stateId: SdkSidecarStorageRestoreReady, export: made, actId: SdkSidecarStorageRestoreActRestore,
             doneByteCount: 1_000_000, totalByteCount: 4_000_000
@@ -94,6 +94,11 @@ struct RestoreTests {
         again.devices = [.init(id: "another", admittedAt: nil)]
         #expect(!again.isSame(as: made))
         #expect(!made.isSame(as: nil))
+        // the box was ticked without the sentence about the apps
+        var signedOut = made
+        signedOut.signOutHintId = SdkSidecarSignOutHintEnds
+        #expect(!signedOut.isSame(as: made))
+        #expect(made.signOut == nil && signedOut.signOut == sidecarText("storage_restore_none_left_signs_out"))
     }
 
     /// What was written goes away, and nothing else can be pressed meanwhile.

@@ -23,7 +23,7 @@ struct ProviderKeysSection: View {
     var body: some View {
         KitSection(title: sidecarText("provider_keys_title"), note: sidecarText("provider_keys_about")) {
             // a key's own page beside it says them
-            if besideId == nil || besideId == SdkSidecarPersonalPlanGoogle {
+            if besideId == nil {
                 ProviderKeyNotices(screen: screen, controller: controller)
             }
             KitRead(
@@ -52,7 +52,7 @@ struct ProviderKeysSection: View {
             supporting: ProviderKeysWords.row(key),
             end: key.canConnect
                 ? .act(KitAction(label: sidecarText("plans_connect"), isEnabled: isFree) { controller?.connect(key) })
-                : ProviderKeysWords.needsPerson(key) ? .goStatus(.caution, "") : .go(),
+                : 0 < key.asksCount ? .goStatus(.caution, "") : .go(),
             isSelected: key.id == besideId,
             isEnabled: isFree,
             pill: ModelTierWords.pill(key.tierId),

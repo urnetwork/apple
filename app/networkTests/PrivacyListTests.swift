@@ -82,4 +82,67 @@ struct PrivacyListTests {
             #expect(PrivacyWords.nothing(isSaved: isSaved, total: 120) == sidecarText("bot_agents_no_match"))
         }
     }
+
+    // MARK: what a redaction doesn't reach (T39)
+
+    @Test func whatARedactionDidNotReachIsSaid() {
+        #expect(PrivacyWords.reach(.init()).isEmpty)
+        let copy = PrivacyScreen.Copy(provider: "A provider", model: "", label: "", at: nil, isExposed: true)
+        let words = PrivacyWords.reach(.init(isUnreached: true, copies: [copy], exportCount: 2))
+        #expect(words.contains(sidecarText("private_unreached")))
+        #expect(words.contains(sidecarText("private_exports_hold", 2)))
+        #expect(words.contains { $0.contains(sidecarText("private_sent")) })
+        #expect(!words.contains(sidecarText("private_never_left")))
+        #expect(PrivacyWords.reach(.init(hasNeverLeft: true)) == [sidecarText("private_never_left")])
+    }
+
+    /// While a notice is on its way nobody is said to have been told.
+    @Test func theTeamIsToldOnceEveryNoticeWentOut() {
+        var screen = PrivacyScreen()
+        #expect(PrivacyWords.team(screen).isEmpty)
+        screen.teamNoticeCount = 3
+        #expect(PrivacyWords.team(screen) == [sidecarText("private_team_told", 3)])
+        screen.isTeamDeliveryPending = true
+        #expect(PrivacyWords.team(screen) == [sidecarText("private_team_pending")])
+        screen.teamFlagCount = 1
+        #expect(PrivacyWords.team(screen).last == sidecarText("private_team_flagged", 1))
+    }
+
+    // MARK: the entries of the Team's record that are flagged to the person
+
+    /// Only an Owner or an Admin is given what erases an entry, exactly as it is
+    /// typed. Its author reads who can.
+    @Test func onlyWhoMayEraseAFlaggedEntryIsGivenTheCommand() {
+        let command = "ur record erase --log=a --entry=b"
+        let list = SdkSidecarPrivacyTeamFlagList()
+        for (id, eraseCommand) in [("b", command), ("c", "")] {
+            let flag = SdkSidecarPrivacyTeamFlag()
+            let fields = SdkStringList()
+            fields?.add("ContextBody.project")
+            flag.entryId = id
+            flag.fields = fields
+            flag.canErase = !eraseCommand.isEmpty
+            flag.eraseCommand = eraseCommand
+            list.add(flag)
+        }
+        let flags = PrivacyScreen.teamFlags(list)
+        #expect(flags.map(\.entryId) == ["b", "c"] && flags.map(\.eraseCommand) == [command, ""])
+        #expect(PrivacyTeamFlagWords.erase(flags[0]) == sidecarText("private_flag_erase"))
+        #expect(PrivacyTeamFlagWords.erase(flags[1]) == sidecarText("private_flag_others"))
+        #expect(PrivacyTeamFlagWords.title(flags[1]).contains("c"))
+        #expect(PrivacyTeamFlagWords.fields(flags[0])?.contains("ContextBody.project") == true)
+        #expect(PrivacyScreen.teamFlags(nil).isEmpty)
+    }
+
+    /// How many aren't listed is said under those that are.
+    @Test func whatFollowsIsSaidUnderTheFlaggedEntries() {
+        var screen = PrivacyScreen()
+        screen.teamFlagMoreCount = 3
+        #expect(PrivacyTeamFlagWords.more(screen) == nil)
+        screen.teamFlags = [.init(entryId: "b", fields: [], eraseCommand: "")]
+        #expect(PrivacyTeamFlagWords.more(screen) == sidecarText("private_flags_more", 3))
+        #expect(PrivacyTeamFlagWords.fields(screen.teamFlags[0]) == nil)
+        screen.teamFlagMoreCount = 0
+        #expect(PrivacyTeamFlagWords.more(screen) == nil)
+    }
 }

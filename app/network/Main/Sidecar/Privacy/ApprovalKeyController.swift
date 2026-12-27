@@ -24,6 +24,9 @@ struct ApprovalKeyScreen: SidecarScreenValue {
     var expiresAt: Date?
     var canAdd = false
     var canRemove = false
+    /// this is the person's only device and they have no recovery code: they
+    /// are asked for one before the first key
+    var asksRecoveryCode = false
     var others: [Other] = []
     /// the change that is out, an SdkSidecarPresenceAct*, and the key on
     /// another device it is of
@@ -60,6 +63,7 @@ final class ApprovalKeyController: SidecarScreenController {
             expiresAt: sidecarDate(millis: snapshot.expiresAtMillis),
             canAdd: snapshot.canAdd,
             canRemove: snapshot.canRemove,
+            asksRecoveryCode: snapshot.asksRecoveryCode,
             others: sidecarValues(snapshot.others?.len(), { snapshot.others?.get($0) }) {
                 .init(id: $0.key, deviceName: $0.deviceName, expiresAt: sidecarDate(millis: $0.expiresAtMillis))
             },
@@ -76,6 +80,10 @@ final class ApprovalKeyController: SidecarScreenController {
 
     /// The device then asks for the person itself.
     func add() { key.add() }
+
+    /// The same for a person who was asked for a recovery code and goes on
+    /// without one.
+    func addWithoutRecoveryCode() { key.addWithoutRecoveryCode() }
 
     /// `other` is nil for this device's own key.
     func remove(_ other: ApprovalKeyScreen.Other?) { key.remove(other?.id ?? "") }

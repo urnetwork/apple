@@ -84,7 +84,7 @@ private struct TeamRoleRightsPage: View {
         .sidecarSheet(
             screen.rightsChange, id: { "\($0.id)" }, onClose: { screen.rightsChange.map { controller?.close($0) } }
         ) { change in
-            TeamRightsChangeSheet(change: change, controller: controller)
+            TeamRightsChangeSheet(change: change, roleName: screen.role?.name ?? "", controller: controller)
         }
         .teamOwnRolesTurnOn(screen, controller: controller)
     }
@@ -130,6 +130,8 @@ private struct TeamRoleRightsPage: View {
 /// became of it.
 private struct TeamRightsChangeSheet: View {
     let change: TeamOwnRoleScreen.RightsChange
+    /// written by a person
+    let roleName: String
     let controller: TeamOwnRoleController?
 
     private var isSending: Bool { change.stateId == SdkSidecarTeamStepSending }
@@ -149,6 +151,7 @@ private struct TeamRightsChangeSheet: View {
                 KitSection { KitSkeleton(count: 3) }
             } else {
                 TeamRightsMoves(before: change.before, after: change.after, people: change.people)
+                TeamFollowsGroup(role: sidecarName(roleName), group: change.followsGroup)
                 ForEach(TeamOwnRoleWords.notes(change), id: \.self) { KitPageNote($0) }
             }
         } foot: {
@@ -166,7 +169,7 @@ private struct TeamRightsChangeSheet: View {
                         primary: KitAction(
                             label: String(localized: "Change"),
                             isEnabled: change.stateId == SdkSidecarTeamStepConfirm
-                                && TeamOwnRoleWords.canSign(change),
+                                && TeamOwnRoleWords.isTold(change),
                             needsAll: true
                         ) { controller?.confirm(change) },
                         isBusy: isSending

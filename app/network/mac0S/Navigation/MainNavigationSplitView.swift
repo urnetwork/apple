@@ -147,6 +147,8 @@ struct MainNavigationSplitView: View {
                 .migrationBar()
                 .deviceLimitBar(over: selectedTab)
                 .updateRequiredBar(over: selectedTab)
+                .deviceClockBar()
+                .readsDeviceClock()
         }
         // the screens' objects handed to the sheet (signedInSheet), the Pro
         // celebration's included, which this list had left out
@@ -225,6 +227,13 @@ struct MainNavigationSplitView: View {
             case .feedback(let rating, let reason, let token):
                 deepLinkRouter.open(.survey)
                 deepLinkRouter.prefillFeedback(FeedbackPrefill(rating: rating, reason: reason, token: token))
+            }
+        }
+        // X handing a claim on a network name back: Account opens the page Name,
+        // which reads it
+        .onReceive(deepLinkRouter.$pendingNameReturn) { returned in
+            if returned != nil {
+                selectedTab = .account
             }
         }
         // the ur.io Top 200 page's app link: Account > Sign fleet binding with
@@ -411,9 +420,7 @@ struct MainNavigationSplitView: View {
                 SidecarTabPage(
                     tab: tab,
                     navigators: sidecarNavigators,
-                    api: api,
-                    urApiService: urApiService,
-                    device: device
+                    urApiService: urApiService
                 )
                 .background(themeManager.currentTheme.backgroundColor)
             }

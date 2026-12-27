@@ -2,8 +2,8 @@
 //  ComputePlansTests.swift
 //  networkTests
 //
-//  What the plan sheets say of a payment, what the store is asked and what is
-//  kept over a restart (DESIGN-UI T63 to T68).
+//  What the plan sheets say of a payment and what the store is asked
+//  (DESIGN-UI T63 to T68).
 //
 
 import Foundation
@@ -23,6 +23,13 @@ struct ComputePlansTests {
             id: id, name: name, isCompute: true, priceStateId: SdkSidecarComputePriceMonth, monthNanoUsd: 5_000_000_000,
             storePrice: "", credits: 5, isCurrent: false, isChosen: false, productId: ""
         )
+    }
+
+    @Test func aCancelledPlanEndsAndDoesNotRenew() {
+        let date = ComputePlanWords.date(1_800_000_000_000)
+        #expect(ComputePlanWords.monthEnd(0, isLast: true) == nil)
+        #expect(ComputePlanWords.monthEnd(1_800_000_000_000, isLast: false) == sidecarText("compute_tier_renews", date))
+        #expect(ComputePlanWords.monthEnd(1_800_000_000_000, isLast: true) == sidecarText("site_sub_ends_on", date))
     }
 
     // MARK: what is said of a payment
@@ -105,6 +112,17 @@ struct ComputePlansTests {
         #expect(ComputePlanWords.said(done).why == sidecarText("compute_pay_close_page"))
     }
 
+    /// While a page or an invoice waits, the choices are one press away, and only
+    /// then.
+    @Test func aPageThatWaitsCanBeLeftForAnotherChoice() {
+        var purchase = ComputePlansScreen.Purchase(stateId: SdkSidecarComputePurchaseBrowser, planId: "mini")
+        #expect(ComputePlanWords.otherChoice(purchase) == nil)
+        purchase.otherChoiceId = SdkSidecarComputeButtonReady
+        #expect(ComputePlanWords.otherChoice(purchase) == sidecarText("compute_pay_other_plan"))
+        purchase.credits = 20
+        #expect(ComputePlanWords.otherChoice(purchase) == sidecarText("compute_pay_other_credit"))
+    }
+
     @Test func aLimitSaysWhatWorksNow() {
         let said = ComputePlanWords.said(screen {
             $0.stateId = SdkSidecarComputePurchaseFailed
@@ -170,23 +188,15 @@ struct ComputePlansTests {
         #expect(ComputePlanWords.reason("") == nil)
     }
 
-    // MARK: what is kept
+    // MARK: a payment that the device can't keep
 
-    @Test func whatIsKeptIsEachPersonsOwn() throws {
-        let folder = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString, isDirectory: true)
-        defer { try? FileManager.default.removeItem(at: folder) }
-        let kept = ComputePlansKept(folder: folder)
-        let value = ComputePlansKept.Value(state: "a payment on its way", suggestionId: "next")
-        kept.set(value, of: "one")
-        #expect(kept.value(of: "one") == value)
-        #expect(kept.value(of: "two") == .init())
-        // and it is there for the next start
-        #expect(ComputePlansKept(folder: folder).value(of: "one") == value)
-        // nobody signed in keeps nothing, and no file names its person
-        kept.set(value, of: "")
-        let names = try FileManager.default.contentsOfDirectory(atPath: folder.path)
-        #expect(names.count == 1)
-        #expect(names.allSatisfy { !$0.contains("one") })
+    /// It isn't begun, and the person hears why under "nothing was charged".
+    @Test func aDeviceThatCannotKeepAPaymentSaysSo() {
+        #expect(ComputePlanWords.error(SdkSidecarComputeErrorNotKept) == sidecarText("compute_pay_not_kept"))
+    }
+
+    @Test func aPlanThatWasJustPaidForElsewhereIsSaid() {
+        #expect(ComputePlanWords.error(SdkSidecarComputeErrorPlanPaid) == sidecarText("compute_pay_plan_paid"))
     }
 
     @Test func whatWasAskedOpensOnceAndOnlySoon() {

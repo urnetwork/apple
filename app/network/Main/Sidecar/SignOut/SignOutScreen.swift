@@ -58,6 +58,11 @@ struct SignOutScreen: Equatable {
     var unsavedChangeCount = 0
     /// there may be more of them
     var isChangesUnread = false
+    /// the shared inboxes and what else everyone may lose with this device, each
+    /// by its name and with what becomes of it
+    var losses: [String] = []
+    /// this device can't tell what it takes along
+    var isLossesUnread = false
     /// where the network's storage stays: a device by its name, or with
     /// URnetwork. Neither while that isn't known
     var storageDevice = ""
@@ -194,6 +199,13 @@ extension SignOutScreen {
         }
         if isChangesUnread {
             lines.append(sidecarText("sign_out_unsaved_changes_unknown"))
+        }
+        // the yes stands for each of them
+        if !losses.isEmpty {
+            lines += [sidecarText("other_device_lose")] + losses
+        }
+        if isLossesUnread {
+            lines.append(sidecarText("sign_out_lost_unread"))
         }
         if isStorageHosted {
             lines.append(sidecarText("sign_out_storage_hosted"))

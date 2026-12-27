@@ -237,6 +237,7 @@ enum TeamPlanWords {
         case SdkSidecarTeamPlanErrorSeatsMoved, SdkSidecarTeamPlanErrorQuoteOld:
             return sidecarText("team_seats_changed")
         case SdkSidecarTeamPlanErrorPayment: return sidecarText("team_seats_refused")
+        case SdkSidecarComputeErrorNotKept: return sidecarText("compute_pay_not_kept")
         default: return nil
         }
     }

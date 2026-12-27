@@ -77,7 +77,7 @@ enum ComputeBalanceWords {
     static func plan(_ screen: ComputeBalanceScreen) -> String? {
         KitRules.facts([
             screen.planCredits == 0 ? nil : sidecarText("compute_tier_monthly", screen.planCredits.formatted()),
-            screen.planRenewMillis == 0 ? nil : sidecarText("compute_tier_renews", date(screen.planRenewMillis)),
+            ComputePlanWords.monthEnd(screen.planRenewMillis, isLast: screen.isPlanEnding),
         ])
     }
 

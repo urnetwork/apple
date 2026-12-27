@@ -13,12 +13,12 @@ import URnetworkSdk
 enum GoAppWords {
     // MARK: a read
 
-    /// `none` is what the page says where there is no such Go app. What no
-    /// core has yet, it says is not available yet.
+    /// `none` is what the page says where there is no such Go app. An iPhone and
+    /// an iPad build and run none.
     static func read(_ shown: KitShown, none: String, failed: String) -> KitReadWords {
         .page(
             empty: none, failed: failed,
-            unavailable: shown.errorId == SdkSidecarViewNotBuilt ? sidecarText("not_available_yet") : none
+            unavailable: shown.errorId == SdkSidecarViewNotBuilt ? sidecarText("go_app_not_here") : none
         )
     }
 
@@ -102,8 +102,8 @@ enum GoAppWords {
         case SdkSidecarGoAppErrorFull: return sidecarText("go_app_new_full")
         case SdkSidecarGoAppErrorTeamNotReady: return sidecarText("go_app_new_team")
         case SdkSidecarStaleOffline: return sidecarText("go_app_new_offline")
-        case SdkSidecarViewNotBuilt: return sidecarText("not_available_yet")
-        default: return failed(make.errorText)
+        case SdkSidecarViewNotBuilt: return sidecarText("go_app_not_here")
+        default: return sidecarOlderUr(make.errorId) ?? failed(make.errorText)
         }
     }
 
@@ -123,6 +123,11 @@ enum GoAppWords {
 
     /// "As of 3 hr. ago", nil for a device that is on.
     static func seen(_ at: Date?) -> String? { at.map { sidecarText("go_app_last_seen", sidecarWhen($0)) } }
+
+    /// The way to another device, where it goes on beside this one.
+    static func runOn(runsHere: Bool) -> String {
+        runsHere ? sidecarText("go_app_run_on") : sidecarText("go_app_run_on_other")
+    }
 
     static func until(_ at: Date?) -> String? { at.map { sidecarText("go_app_until", BotProgramWords.time($0)) } }
 
@@ -356,8 +361,8 @@ enum GoAppWords {
         case SdkSidecarGoAppErrorNewerApp: return sidecarText("go_app_error_newer")
         case SdkSidecarStaleOffline: return sidecarText("connected_apps_unconfirmed")
         // this device can't build or run one
-        case SdkSidecarViewNotBuilt: return sidecarText("not_available_yet")
-        default: return failed(problem.text)
+        case SdkSidecarViewNotBuilt: return sidecarText("go_app_not_here")
+        default: return sidecarOlderUr(problem.errorId) ?? failed(problem.text)
         }
     }
 
@@ -367,10 +372,15 @@ enum GoAppWords {
 
     // MARK: the log
 
+    /// The log of a device that is off, as it was then; nil for one that goes on.
+    static func log(asOf at: Date?, deviceName: String) -> String? {
+        at.map { sidecarText("go_app_log_as_of", sidecarName(deviceName), sidecarWhen($0)) }
+    }
+
     /// Why it can't be read.
     static func noLog(_ shown: KitShown, deviceName: String) -> String {
         if shown.errorId == SdkSidecarViewNotBuilt {
-            return sidecarText("not_available_yet")
+            return sidecarText("go_app_not_here")
         }
         return deviceName.isEmpty
             ? sidecarText("go_app_log_failed") : sidecarText("go_app_log_elsewhere", sidecarName(deviceName))

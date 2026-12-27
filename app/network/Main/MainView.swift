@@ -231,7 +231,6 @@ struct MainView: View {
                 .allowsHitTesting(false)
                 .accessibilityHidden(true)
         )
-        .tellsSidecarOfBeta(device: device)
         .hasComputePlans(api: api, urApiService: urApiService)
         .bringsSidecarBack(urApiService: urApiService, signOut: signOutOfApp)
         // a guest that has paid adds a sign-in: asked after the payment, at

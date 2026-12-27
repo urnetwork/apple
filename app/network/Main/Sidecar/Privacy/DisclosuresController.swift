@@ -47,9 +47,12 @@ struct DisclosuresScreen: SidecarScreenValue {
 final class DisclosuresController: SidecarScreenController {
     private let disclosures: SdkSidecarDisclosuresViewController
 
-    init?(_ source: SidecarSource) {
+    init?(_ source: SidecarSource, disclosureId: String = "") {
         guard let disclosures = source.sidecar.openDisclosuresViewController(source.api) else { return nil }
         self.disclosures = disclosures
+        if !disclosureId.isEmpty {
+            disclosures.openDisclosure(disclosureId)
+        }
     }
 
     func listen(_ changed: @escaping () -> Void) -> () -> Void {

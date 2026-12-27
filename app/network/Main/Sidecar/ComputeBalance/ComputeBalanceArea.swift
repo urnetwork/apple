@@ -16,9 +16,13 @@ enum ComputeBalanceRoute: Hashable {
     case credits
     /// credit that is added by itself
     case paygo
+    /// another monthly plan
+    case change
 }
 
 struct ComputeBalanceArea: View {
+    @EnvironmentObject private var deepLinkRouter: DeepLinkRouter
+
     let route: ComputeBalanceRoute
     let open: SidecarAccountOpen
     /// False over a screen that has to be finished first, such as the
@@ -32,8 +36,10 @@ struct ComputeBalanceArea: View {
                 onCharges: { open(.computeBalance(.charges)) },
                 onCredits: { open(.computeBalance(.credits)) },
                 onPaygo: { open(.computeBalance(.paygo)) },
+                onChange: { open(.computeBalance(.change)) },
                 onStorage: leaves ? { open(.storage(.home)) } : nil,
                 onTakeout: leaves ? { open(.storage(.takeout)) } : nil,
+                onPlanEnd: leaves ? { open.planEnd($0, on: deepLinkRouter) } : nil,
                 onProvider: { open(.models($0.isEmpty ? .providers : .provider($0))) }
             )
         case .charges:
@@ -42,6 +48,8 @@ struct ComputeBalanceArea: View {
             ComputeCreditsView()
         case .paygo:
             ComputePaygoView()
+        case .change:
+            ComputeChangeView()
         }
     }
 }
@@ -50,14 +58,14 @@ struct ComputeBalanceArea: View {
 /// nothing where the read failed, which the page itself says.
 struct ComputeBalanceRowValue: View {
     @EnvironmentObject private var host: SidecarHost
-    @ObservedObject private var beta = BetaChannelGate.shared
+    @ObservedObject private var storeTest = StoreTestBuild.shared
 
     /// the size of the amount that comes
     private static let sampleNanoUsd: Int64 = 1_000_000_000_000
 
     var body: some View {
         if host.accountSource != nil {
-            let isBeta = beta.showsBeta
+            let isBeta = storeTest.isOn
             SidecarScreen(on: .account { ComputeBalanceController($0, isBeta: isBeta) }) { screen, _ in
                 switch screen?.shown.body ?? .skeleton {
                 case .skeleton:

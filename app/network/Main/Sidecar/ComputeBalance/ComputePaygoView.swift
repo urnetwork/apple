@@ -35,12 +35,6 @@ private struct ComputePaygoFollowing: View {
         let isOnScreen: Bool
     }
 
-    #if os(iOS)
-    private static let didBecomeActive = UIApplication.didBecomeActiveNotification
-    #else
-    private static let didBecomeActive = NSApplication.didBecomeActiveNotification
-    #endif
-
     var body: some View {
         let controller = plans.controller
         let held = plans.screen?.paygo ?? .init()
@@ -88,9 +82,6 @@ private struct ComputePaygoFollowing: View {
             if isOnScreen {
                 ComputePaygoVisit.shown(held, acts: controller)
             }
-        }
-        .onReceive(NotificationCenter.default.publisher(for: Self.didBecomeActive)) { _ in
-            ComputePaygoVisit.returned(held, acts: controller)
         }
     }
 }

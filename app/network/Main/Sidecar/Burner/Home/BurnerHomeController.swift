@@ -70,10 +70,9 @@ struct BurnerHomeScreen: SidecarScreenValue {
     var indexerNotice: IndexerNotice?
     /// when mail starts to come in here, nil for nothing to wait for
     var startsAt: Date?
-    /// what stands between the person and an address in a network that is older
-    /// than mail's rules, nil for nothing. Then neither `create` nor turning
-    /// mail on is offered
-    var rules: BurnerNetworkRules?
+    /// the network's own policy gives the person no address. Then neither `create`
+    /// nor turning mail on is offered
+    var isLeftOutByPolicy = false
     /// the person's first address, nil once they have one
     var create: BurnerAddressForm?
     var newInbox: BurnerNewInbox?
@@ -129,20 +128,6 @@ struct BurnerReceiver: Equatable {
     var words: String {
         name.isEmpty ? sidecarText("burner_provider_other_device") : name
     }
-}
-
-/// Mail in a network that is older than mail's rules (sdk,
-/// sidecar_mail_rules_older.go; owner decision 1241): nobody has an address
-/// there until an Owner or Admin turns the rules on, once for everyone.
-struct BurnerNetworkRules: Equatable {
-    /// an SdkSidecarMailRules* value
-    var stateId = ""
-    var canTurnOn = false
-    var isTurningOn = false
-    /// devices of the network stop syncing until they are updated
-    var isPausingDevices = false
-    /// an SdkSidecarMailRulesError* value
-    var errorId = SdkSidecarMailRulesErrorNone
 }
 
 /// A form that makes an address (sdk, sidecar_mail_address_form.go).
@@ -223,12 +208,7 @@ final class BurnerHomeController: SidecarScreenController {
         next.isTurnedOff = snapshot.turnedOff
         next.indexerNotice = snapshot.indexerNotice.map(IndexerNotice.init)
         next.startsAt = sidecarDate(millis: snapshot.startsAtMillis)
-        next.rules = snapshot.rules.map {
-            .init(
-                stateId: $0.stateId, canTurnOn: $0.canTurnOn, isTurningOn: $0.turningOn,
-                isPausingDevices: 0 < $0.pausingCount || $0.pausingMore, errorId: $0.errorId
-            )
-        }
+        next.isLeftOutByPolicy = snapshot.policyLeavesMailOut
         next.create = snapshot.create.map(BurnerAddressForm.init)
         next.newInbox = snapshot.newInbox.flatMap(BurnerNewInbox.init)
         next.canAddInbox = snapshot.canAddInbox
@@ -294,8 +274,6 @@ final class BurnerHomeController: SidecarScreenController {
     // MARK: what the person does. Each returns at once
 
     func retry() { home.refresh() }
-
-    func turnOnRules() { home.turnOnMailRules() }
 
     /// The person read this very notice: a newer one is shown again.
     func dismiss(_ notice: IndexerNotice) { home.dismissIndexerNotice(notice.key) }

@@ -7,6 +7,7 @@
 //
 
 import Foundation
+import URnetworkSdk
 
 extension KitReadWords {
     /// A page's read. Where its controller says no more, a thing that isn't
@@ -27,6 +28,13 @@ extension KitReadWords {
             emptyAction: emptyAction
         )
     }
+}
+
+/// The program that the app works with on a Mac doesn't know what the page asks:
+/// it is older, and only its update helps. Nil for every other reason. Never said
+/// to be still to come.
+func sidecarOlderUr(_ errorId: String) -> String? {
+    errorId == SdkSidecarViewUpdateRequired ? sidecarText("ur_older_than_app") : nil
 }
 
 /// "Offline · Updated 3 hr. ago": why what is shown is old, and when it is

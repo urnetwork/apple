@@ -44,15 +44,35 @@
   one, so both builds see the same key. "URnetwork Download" grants the team's
   whole keychain prefix. The first group stays first: an item added with no group
   goes there.
+  The temporary exception is for the folder of each web browser in which it looks
+  for the programs that may answer its extensions: the app writes one small file
+  there (MacBrowserManifests), so that URnetwork's extension finds Burner. It is a
+  sandbox entitlement that no profile lists. The App Store build asks the person
+  for the folder instead.
+  autofill-credential-provider lets the app hand the system its suggestions and
+  open the system's switch for Burner's AutoFill extension
+  (fill/fill-direct.entitlements). "URnetwork Download" grants it once the App ID
+  has the AutoFill Credential Provider capability and the profile was made again
+  after that. The third keychain group is what the two share (FillShared.swift).
 -->
 <plist version="1.0">
 <dict>
 	<key>com.apple.security.files.bookmarks.app-scope</key>
 	<true/>
+	<key>com.apple.security.temporary-exception.files.home-relative-path.read-write</key>
+	<array>
+		<string>/Library/Application Support/Google/Chrome/NativeMessagingHosts/</string>
+		<string>/Library/Application Support/Chromium/NativeMessagingHosts/</string>
+		<string>/Library/Application Support/Microsoft Edge/NativeMessagingHosts/</string>
+		<string>/Library/Application Support/BraveSoftware/Brave-Browser/NativeMessagingHosts/</string>
+		<string>/Library/Application Support/Mozilla/NativeMessagingHosts/</string>
+	</array>
 	<key>com.apple.security.application-groups</key>
 	<array>
 		<string>6BGU69Q742.group.com.bringyour.urnetwork</string>
 	</array>
+	<key>com.apple.developer.authentication-services.autofill-credential-provider</key>
+	<true/>
 	<key>com.apple.developer.associated-domains</key>
 	<array>
 		<string>applinks:ur.io</string>
@@ -69,6 +89,7 @@
 	<array>
 		<string>$(AppIdentifierPrefix)com.bringyour.urnetwork.tunnel-credentials</string>
 		<string>$(AppIdentifierPrefix)network.ur.bittensor-key</string>
+		<string>$(AppIdentifierPrefix)com.bringyour.urnetwork.fill</string>
 	</array>
 </dict>
 </plist>

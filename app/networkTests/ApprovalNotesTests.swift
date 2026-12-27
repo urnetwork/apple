@@ -12,6 +12,20 @@ import URnetworkSdk
 /// words for still shows, in the core's English.
 struct ApprovalNotesTests {
 
+    /// Each way that the sdk names has its line, and an app from the App Store
+    /// leads to no page that sells.
+    @Test func whatHelpsWhereAComputerCannotAskHasWords() {
+        let words = [
+            SdkSidecarUnlockWayDevice, SdkSidecarUnlockWayPackage, SdkSidecarUnlockWayPassword,
+            SdkSidecarUnlockWayTerminal, SdkSidecarUnlockWayHere, SdkSidecarUnlockWayKey, SdkSidecarUnlockWayBrowser,
+        ].map(UnlockWay.words)
+        #expect(!words.contains(nil))
+        #expect(Set(words).count == words.count)
+        #expect(UnlockWay.words("newer") == nil)
+        #expect(UnlockWay.site(for: .appStore) == nil)
+        #expect(UnlockWay.site(for: .direct) != nil)
+    }
+
     private func note(_ id: String, field: String = "", values: [ApprovalValue] = []) -> ApprovalNote {
         ApprovalNote(id: id, fieldId: field, values: values, text: "The core's English.")
     }
@@ -61,6 +75,38 @@ struct ApprovalNotesTests {
         // what came from outside never stands in it
         let outside = note("does_recover_from", values: [value("content", text: "now")])
         #expect(ApprovalNoteWords.sentence(outside) == "The core's English.")
+    }
+
+    /// Which browsers a yes signs out: the only one by its name and the day of
+    /// its last use, or how many there are.
+    @Test func whomAYesSignsOutIsSaid() {
+        let day = value("day", id: "day", text: "the core's day", number: 1_766_000_000_000)
+        let device = value("device", id: "device", text: "Safari on Desk")
+        for id in ["signs_out_browser", "signs_out_their_browser"] {
+            let sentence = ApprovalNoteWords.sentence(note(id, values: [device, day]))
+            #expect(sentence.contains("Safari on Desk") && sentence.contains(ApprovalNoteWords.value(day) ?? "none"))
+            #expect(!sentence.contains("%") && sentence != "The core's English.")
+            #expect(ApprovalNoteWords.sentence(note(id, values: [device])) == "The core's English.")
+        }
+        for id in ["signs_out_browsers", "signs_out_their_browsers"] {
+            let sentence = ApprovalNoteWords.sentence(
+                note(id, values: [value("count", id: "count", number: 3), value("count", id: "days", number: 90)])
+            )
+            #expect(sentence.contains(3.formatted()) && sentence.contains(90.formatted()))
+            #expect(!sentence.contains("%"))
+            #expect(ApprovalNoteWords.sentence(note(id, values: [value("count", number: 3)])) == "The core's English.")
+        }
+    }
+
+    /// A line for each of several, the day without a time.
+    @Test func eachBrowserThatIsSignedOutHasALine() {
+        let day = value("day", id: "day", text: "the core's day", number: 1_766_000_000_000)
+        let fact = PendingApprovalWords.fact(
+            line("signs_out", name: "Also signs out", values: [value("device", text: "Safari on Desk"), day])
+        )
+        #expect(fact.label == sidecarText("approval_field_signs_out"))
+        #expect(fact.value == "Safari on Desk\n" + Date(timeIntervalSince1970: 1_766_000_000)
+            .formatted(date: .abbreviated, time: .omitted))
     }
 
     @Test func whatTheRequestHoldsStandsBesideTheSentence() {
@@ -148,6 +194,36 @@ struct ApprovalNotesTests {
         #expect(facts.count == 2)
         #expect(facts.first?.value.contains("Ada's laptop") == true)
         #expect(PendingApproval(detail).asked == asked)
+    }
+
+    /// The address of the invitation is shown over Approve, and is part of the
+    /// yes; one that the request only claims is neither.
+    @Test func approvingAnInvitedPersonsDeviceSaysWhomItLetsIn() {
+        let detail = SdkSidecarApprovalDetail()
+        detail.claimedMemberEmail = "lee@example.test"
+        let claimed = PendingApproval(detail)
+        #expect(claimed.invited == nil)
+        #expect(TeamWaitingWords.invited(claimed.invited) == nil)
+
+        detail.invited = true
+        detail.invitedEmail = "kim@example.test"
+        detail.givesRoleId = SdkSidecarTeamRoleMember
+        let invited = PendingApproval(detail)
+        #expect(TeamWaitingWords.invited(invited.invited) == sidecarText(
+            "team_waiting_invited_note", TeamWords.person("kim@example.test"), TeamWords.role(SdkSidecarTeamRoleMember)
+        ))
+        #expect(invited.asked != claimed.asked)
+
+        detail.invitedEmail = "lee@example.test"
+        #expect(PendingApproval(detail).asked != invited.asked)
+        detail.invitedEmail = "kim@example.test"
+        detail.givesRoleId = SdkSidecarTeamRoleItAdmin
+        #expect(PendingApproval(detail).asked != invited.asked)
+        detail.givesRoleId = SdkSidecarTeamRoleMember
+        detail.inTeam = true
+        #expect(PendingApproval(detail).asked != invited.asked)
+        // who is in the Team already gets nothing new with another device
+        #expect(TeamWaitingWords.invited(PendingApproval(detail).invited) == nil)
     }
 
     /// A run's card names the devices too, where they are known.

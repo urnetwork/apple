@@ -34,6 +34,8 @@ struct BotRunScreen: SidecarScreenValue {
     struct Model {
         let name: String
         let shortName: String
+        /// whose plan of the person's own answers, "" for none
+        let planName: String
         /// an SdkSidecarBotModelSeen*
         let seenId: String
         /// an SdkSidecarBotHold*, "" while it can be sent to
@@ -64,7 +66,7 @@ struct BotRunScreen: SidecarScreenValue {
         let version: Int64
         /// an SdkSidecarBotModelChange*
         let stateId: String
-        /// as every screen names it
+        /// as every screen names it, or its id
         let fromModelName: String
         let toModel: String
         let toModelName: String
@@ -134,6 +136,7 @@ struct BotRunScreen: SidecarScreenValue {
     var compact: Compact?
     var open: Open?
     var firstPass: FirstPass?
+    var acts = BotRunActs()
 }
 
 final class BotRunController: SidecarScreenController {
@@ -181,6 +184,7 @@ final class BotRunController: SidecarScreenController {
         next.compact = snapshot.compact.map(BotRunScreen.Compact.init)
         next.open = snapshot.open.map { .init(id: $0.id_, text: $0.text) }
         next.firstPass = snapshot.firstPass.map { .init(agentId: $0.agentId, runId: $0.runId) }
+        next.acts = snapshot.acts.map { BotRunActs($0) } ?? .init()
         return next
     }
 
@@ -196,6 +200,10 @@ final class BotRunController: SidecarScreenController {
     /// The message waits for all of the work under way.
     func queue() { run.queue() }
     func stopTurn() { run.stopTurn() }
+    /// The run goes on without it.
+    func stopJob(_ jobId: String) { run.stopJob(jobId) }
+    /// Its text comes back into the draft.
+    func takeBack(_ message: BotQueuedMessage) { run.takeBack(message.id) }
     /// Has a session that was cut off go on, with `words` as the person's message.
     /// What the composer holds stays.
     func goOn(_ words: String) { run.go(on: words) }
@@ -274,6 +282,7 @@ private extension BotRunScreen.Model {
     init(_ model: SdkSidecarBotRunModel) {
         name = model.name
         shortName = model.shortName
+        planName = model.planName
         seenId = model.seen
         holdId = model.holdReason
         localModel = model.localModel
@@ -291,9 +300,9 @@ private extension BotRunScreen.ModelChange {
     init(_ change: SdkSidecarBotRunModelChange) {
         version = change.version
         stateId = change.state
-        fromModelName = change.fromModelName
+        fromModelName = change.fromModelName.isEmpty ? change.fromModel : change.fromModelName
         toModel = change.toModel
-        toModelName = change.toModelName
+        toModelName = change.toModelName.isEmpty ? change.toModel : change.toModelName
         contextTokens = change.contextTokens
         writeNanoUsd = change.writeNanoUsd
         readNanoUsd = change.readNanoUsd

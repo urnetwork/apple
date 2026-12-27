@@ -21,6 +21,16 @@ struct ComputeBalanceTests {
         )
     }
 
+    /// A plan whose renewal is off ends on its day, and never says that it renews.
+    @Test func aCancelledPlanEnds() {
+        var screen = ComputeBalanceScreen()
+        screen.planRenewMillis = 1_800_000_000_000
+        let date = ComputePlanWords.date(screen.planRenewMillis)
+        #expect(ComputeBalanceWords.plan(screen) == sidecarText("compute_tier_renews", date))
+        screen.isPlanEnding = true
+        #expect(ComputeBalanceWords.plan(screen) == sidecarText("site_sub_ends_on", date))
+    }
+
     @Test func promotionalCreditIsAPartOfTheBalance() {
         var screen = ComputeBalanceScreen()
         #expect(ComputeBalanceWords.balance(screen) == nil)

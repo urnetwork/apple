@@ -39,6 +39,8 @@ private enum StorageDetail: Equatable {
 }
 
 struct StorageView: View {
+    @EnvironmentObject private var deepLinkRouter: DeepLinkRouter
+
     let open: SidecarAccountOpen
 
     var body: some View {
@@ -57,17 +59,24 @@ struct StorageView: View {
                 controller: controller,
                 openDetail: { openDetail($0.key) },
                 openPairing: { open(.storage(.pairing)) },
-                openMove: { open(.storage(.moveTo(.pro))) },
+                openMove: { open(.storage(.moveTo($0))) },
                 openMachines: { open(.cloud(.machines(machineId: ""))) },
                 openOldVersions: { open(.storage(.oldVersions)) },
                 openUnsentChanges: { open(.storage(.unsentChanges)) },
-                openTakeout: { open(.storage(.takeout)) }
+                openTakeout: { open(.storage(.takeout)) },
+                openJoin: { open(.storage(.join)) },
+                openBringBack: { open(.storage(.bringBack)) },
+                openCopies: { open(.storage(.copies)) },
+                onPlanEnd: { open.planEnd($0, on: deepLinkRouter) }
             )
         } detail: { screen, openKey, controller in
             switch openKey.flatMap(StorageDetail.init(key:)) {
             case .repository(let id):
                 if let repository = screen.repository(id) {
-                    RepositoryPage(repository: repository, actId: screen.actId, controller: controller)
+                    RepositoryPage(
+                        repository: repository, actId: screen.actId, controller: controller,
+                        openFolders: { open(.storage(.folders(key: repository.id, name: repository.name))) }
+                    )
                 }
             case .cap:
                 if let part = screen.part {
@@ -92,13 +101,18 @@ private struct StoragePage: View {
     let controller: StorageController?
     let openDetail: (StorageDetail) -> Void
     let openPairing: () -> Void
-    /// moving the storage to our servers
-    let openMove: () -> Void
+    /// moving the storage
+    let openMove: (StorageMoveLook) -> Void
     /// the machines in the person's own cloud (CL10)
     let openMachines: () -> Void
     let openOldVersions: () -> Void
     let openUnsentChanges: () -> Void
     let openTakeout: () -> Void
+    let openJoin: () -> Void
+    let openBringBack: () -> Void
+    let openCopies: () -> Void
+    /// a page that the card of a plan's end opens
+    let onPlanEnd: (StorageAct) -> Void
 
     private var openRepositoryId: String? {
         guard case .repository(let id) = besideId.flatMap(StorageDetail.init(key:)) else { return nil }
@@ -114,6 +128,9 @@ private struct StoragePage: View {
         KitScreen(title: sidecarText("account_storage")) {
             SidecarWarningLine(place: .storage)
             StorageNotice(id: screen.noticeId, text: screen.noticeText) { controller?.dismissNotice() }
+            if let planEnd = screen.planEnd {
+                StoragePlanEndCard(planEnd: planEnd, onOpen: onPlanEnd)
+            }
             if let notOpen = StorageWords.notOpen(screen.notOpenId) {
                 KitSection {
                     KitMessage(text: notOpen, isInCard: true)
@@ -155,8 +172,18 @@ private struct StoragePage: View {
                 }
             }
             if screen.shown.body == .content {
-                if let apart = StorageWords.apart(screen.apartId) {
-                    KitPageNote(apart)
+                if let join = screen.join {
+                    KitSection {
+                        KitGroup {
+                            KitRow(
+                                title: sidecarText("storage_join_title"),
+                                supporting: StorageJoinWords.row(join),
+                                end: .go(),
+                                isWhole: true,
+                                action: openJoin
+                            )
+                        }
+                    }
                 }
                 ForEach(Array(StorageWords.about(screen).enumerated()), id: \.offset) { _, line in
                     KitPageNote(line)
@@ -261,13 +288,29 @@ private struct StoragePage: View {
         KitSection {
             KitGroup {
                 if screen.canMoveToHosted {
-                    KitRow(title: sidecarText("storage_move_to_urnetwork"), end: .go(), action: openMove)
+                    KitRow(title: sidecarText("storage_move_to_urnetwork"), end: .go(), action: { openMove(.pro) })
+                }
+                if screen.canMoveHome {
+                    KitRow(title: sidecarText("storage_home_row"), end: .go(), action: { openMove(.home) })
+                }
+                if screen.canMoveToDevice {
+                    KitRow(title: sidecarText("storage_device_row"), end: .go(), action: { openMove(.device) })
                 }
                 if screen.canPair {
                     KitRow(
                         title: sidecarText("storage_pair_title"),
                         end: .go(screen.pairedCount == 0 ? nil : screen.pairedCount.formatted()),
                         action: openPairing
+                    )
+                }
+                if screen.canKeepCopies {
+                    KitRow(
+                        title: sidecarText("storage_copy_title"),
+                        supporting: screen.copyCount == 0
+                            ? sidecarText("storage_copy_none") : sidecarText("storage_copy_count", screen.copyCount),
+                        end: .go(),
+                        isWhole: true,
+                        action: openCopies
                     )
                 }
                 if screen.canExport {
@@ -278,6 +321,9 @@ private struct StoragePage: View {
                         isSelected: besideId == StorageDetail.export.key,
                         action: { openDetail(.export) }
                     )
+                }
+                if screen.canBringBack {
+                    KitRow(title: sidecarText("storage_back_title"), end: .go(), action: openBringBack)
                 }
                 TakeoutRow(onOpen: openTakeout)
             }
@@ -343,9 +389,9 @@ private struct StorageCapPage: View {
             KitPageNote(sidecarText("storage_used_now", sidecarSize(part.usedByteCount)))
             KitSection {
                 KitGroup {
-                    ForEach(part.capChoices, id: \.self) { byteCount in
+                    ForEach(part.choices, id: \.self) { byteCount in
                         KitRow(
-                            title: byteCount == 0 ? sidecarText("storage_cap_none") : sidecarSize(byteCount),
+                            title: StorageWords.capChoice(byteCount),
                             end: .choice(isChosen: byteCount == chosen),
                             isEnabled: !isSaving,
                             action: { choice.wrappedValue = byteCount }
@@ -365,6 +411,15 @@ private struct StorageCapPage: View {
             return part.id == SdkSidecarStoragePartStore
                 ? sidecarText("storage_cap_store_note")
                 : sidecarText("storage_cap_cache_note")
+        }
+    }
+}
+
+/// The export as a page of its own, where another page leads to it.
+struct StorageExportView: View {
+    var body: some View {
+        SidecarScreen(open: StorageController.init) { screen, controller in
+            StorageExportPage(screen: screen ?? StorageScreen(), controller: controller)
         }
     }
 }

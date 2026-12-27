@@ -56,6 +56,8 @@ struct ModelSettingsScreen: SidecarScreenValue {
         /// the least a search costs, an exact decimal number of dollars, "" for not
         /// known
         var usdPerSearch = ""
+        /// its privacy tier, an SdkSidecarModelTier*, "" where nothing says one
+        var tierId = ""
         /// why it can't be chosen, an SdkSidecarModelSearchEngine*, "" where it can
         var stateId = ""
     }
@@ -278,7 +280,7 @@ final class ModelSettingsController: SidecarScreenController {
             )
             next.searchEngineId = snapshot.searchEngine
             next.searchEngines = sidecarValues(snapshot.searchEngines?.len(), { snapshot.searchEngines?.get($0) }) {
-                .init(id: $0.id_, name: $0.name, usdPerSearch: $0.usdPerSearch, stateId: $0.stateId)
+                .init(id: $0.id_, name: $0.name, usdPerSearch: $0.usdPerSearch, tierId: $0.tierId, stateId: $0.stateId)
             }
             next.allowsEvery = snapshot.allowsEvery
             next.allowedCount = snapshot.allowedCount

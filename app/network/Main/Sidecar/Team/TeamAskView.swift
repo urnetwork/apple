@@ -40,6 +40,8 @@ private struct TeamAskPage: View {
     @State private var invite = ""
     /// a device that waits already asks once more, with another invitation
     @State private var isAskingAgain = false
+    /// the field has the invitation that they joined with
+    @State private var isJoinedWith = false
 
     private var isFormShown: Bool { !screen.isIn && (!screen.isWaiting || isAskingAgain) }
 
@@ -78,10 +80,11 @@ private struct TeamAskPage: View {
                     controller?.set(invite: invite)
                 }
             }
-            .onChange(of: screen.isSpent) { isSpent in
-                if isSpent {
+            .onChange(of: screen.isUsed(joinedWith: isJoinedWith)) { isUsed in
+                if isUsed {
                     TeamInvitationHeld.shared.forget()
                     invite = ""
+                    isJoinedWith = false
                     isAskingAgain = false
                 }
             }
@@ -119,6 +122,9 @@ private struct TeamAskPage: View {
         if screen.isIn {
             KitSection { KitPlainText(text: sidecarText("team_ask_in")) }
         } else {
+            if screen.isKeyRefused {
+                KitSection { KitMessage(text: sidecarText("device_key_refused"), isInCard: true) }
+            }
             if screen.isWaiting {
                 waiting
             }
@@ -193,6 +199,7 @@ private struct TeamAskPage: View {
         guard let controller, invite.isEmpty, !screen.isSpent else { return }
         if let held = TeamInvitationHeld.shared.invitation(for: signIn) {
             invite = held.text
+            isJoinedWith = true
             controller.set(invite: held.text)
         }
     }

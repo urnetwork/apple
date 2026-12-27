@@ -25,12 +25,23 @@ import (
 //   - the two network settings: the app connects out, and accepts connections
 //     from the person's own devices and for the local proxy; the tunnel does
 //     both, and the split tunnel only connects out.
+//   - temporary-exception.files.home-relative-path.read-write, the direct app
+//     alone: the one folder of each web browser where it looks for the programs
+//     that answer its extensions. The app writes a file there that names its own
+//     program, so that URnetwork's extension finds Burner
+//     (MacBrowserManifests.swift). The App Store app has none: the person picks
+//     the folder.
+//
+// autofill-credential-provider is Apple's to grant: the person can have Burner
+// fill their logins in other apps, once they turn it on in the system's
+// settings. The extension that does it has no network at all.
 //
 // associated-domains is Apple's to grant: links to ur.io alone may open the
 // app, and only at a section (test-section-links_test.go).
 func TestMacAppsHoldExactlyThesePermissions(t *testing.T) {
 	const (
 		bookmarks = "com.apple.security.files.bookmarks.app-scope"
+		browsers  = "com.apple.security.temporary-exception.files.home-relative-path.read-write"
 		groups    = "com.apple.security.application-groups"
 		extension = "com.apple.developer.networking.networkextension"
 		install   = "com.apple.developer.system-extension.install"
@@ -38,6 +49,7 @@ func TestMacAppsHoldExactlyThesePermissions(t *testing.T) {
 		sustained = "com.apple.developer.sustained-execution"
 		domains   = "com.apple.developer.associated-domains"
 		keychain  = "keychain-access-groups"
+		autofill  = "com.apple.developer.authentication-services.autofill-credential-provider"
 
 		forMac = "CODE_SIGN_ENTITLEMENTS[sdk=macosx*]"
 		only   = "CODE_SIGN_ENTITLEMENTS"
@@ -46,10 +58,12 @@ func TestMacAppsHoldExactlyThesePermissions(t *testing.T) {
 		incoming = "ENABLE_INCOMING_NETWORK_CONNECTIONS"
 		outgoing = "ENABLE_OUTGOING_NETWORK_CONNECTIONS"
 		picked   = "ENABLE_USER_SELECTED_FILES"
+		// the Block Wizard leaves out the people in the contacts, once the person said yes to the system's question
+		contacts = "ENABLE_RESOURCE_ACCESS_CONTACTS"
 	)
 	storeGroup := []any{"6BGU69Q742.group.network.ur"}
 	directGroup := []any{"6BGU69Q742.group.com.bringyour.urnetwork"}
-	app := map[string]string{sandbox: "YES", incoming: "YES", outgoing: "YES", picked: "readwrite"}
+	app := map[string]string{sandbox: "YES", incoming: "YES", outgoing: "YES", picked: "readwrite", contacts: "YES"}
 	tunnel := map[string]string{sandbox: "YES", incoming: "YES", outgoing: "YES"}
 	splitTunnel := map[string]string{sandbox: "YES", outgoing: "YES"}
 	for _, part := range []struct {
@@ -64,7 +78,8 @@ func TestMacAppsHoldExactlyThesePermissions(t *testing.T) {
 				groups:                                storeGroup,
 				extension:                             []any{"dns-settings", "packet-tunnel-provider", "dns-proxy", "app-proxy-provider"},
 				install:                               true,
-				keychain:                              []any{"$(AppIdentifierPrefix)network.ur.tunnel-credentials", "$(AppIdentifierPrefix)network.ur.bittensor-key"},
+				keychain:                              []any{"$(AppIdentifierPrefix)network.ur.tunnel-credentials", "$(AppIdentifierPrefix)network.ur.bittensor-key", "$(AppIdentifierPrefix)network.ur.fill"},
+				autofill:                              true,
 				"aps-environment":                     "development",
 				"com.apple.developer.aps-environment": "development",
 				"com.apple.developer.applesignin":     []any{"Default"},
@@ -93,14 +108,30 @@ func TestMacAppsHoldExactlyThesePermissions(t *testing.T) {
 			entitlements: map[string]any{groups: storeGroup, extension: []any{"packet-tunnel-provider"}},
 		},
 		{
+			target: "URnetworkFill", setting: forMac, file: "fill/fill-macOS.entitlements", settings: map[string]string{sandbox: "YES"},
+			entitlements: map[string]any{groups: storeGroup, autofill: true, keychain: []any{"$(AppIdentifierPrefix)network.ur.fill"}},
+		},
+		{
+			target: "URnetworkFillDirect", setting: only, file: "fill/fill-direct.entitlements", settings: map[string]string{sandbox: "YES"},
+			entitlements: map[string]any{groups: directGroup, autofill: true, keychain: []any{"$(AppIdentifierPrefix)com.bringyour.urnetwork.fill"}},
+		},
+		{
 			target: "URnetworkDirect", setting: only, file: "network/network-macOS-direct.entitlements", settings: app,
 			entitlements: map[string]any{
 				bookmarks: true,
+				browsers: []any{
+					"/Library/Application Support/Google/Chrome/NativeMessagingHosts/",
+					"/Library/Application Support/Chromium/NativeMessagingHosts/",
+					"/Library/Application Support/Microsoft Edge/NativeMessagingHosts/",
+					"/Library/Application Support/BraveSoftware/Brave-Browser/NativeMessagingHosts/",
+					"/Library/Application Support/Mozilla/NativeMessagingHosts/",
+				},
 				domains:   []any{"applinks:ur.io"},
 				groups:    directGroup,
 				extension: []any{"packet-tunnel-provider-systemextension", "dns-settings", "app-proxy-provider-systemextension"},
 				install:   true,
-				keychain:  []any{"$(AppIdentifierPrefix)com.bringyour.urnetwork.tunnel-credentials", "$(AppIdentifierPrefix)network.ur.bittensor-key"},
+				autofill:  true,
+				keychain:  []any{"$(AppIdentifierPrefix)com.bringyour.urnetwork.tunnel-credentials", "$(AppIdentifierPrefix)network.ur.bittensor-key", "$(AppIdentifierPrefix)com.bringyour.urnetwork.fill"},
 			},
 		},
 		{

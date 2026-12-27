@@ -195,7 +195,8 @@ private struct BotSkillGetPage: View {
         switch fieldId {
         case SdkSidecarSkillFieldSetupHosts, SdkSidecarSkillFieldRuntimeHosts, SdkSidecarSkillFieldEnv:
             return .names
-        case SdkSidecarSkillFieldIdleStop, SdkSidecarSkillFieldBudget: return .amount
+        case SdkSidecarSkillFieldIdleStop, SdkSidecarSkillFieldSetupMinutes, SdkSidecarSkillFieldBudget:
+            return .amount
         default: return .name
         }
     }

@@ -133,6 +133,13 @@ struct AccountNavStackView: View {
                 viewModel.leaveComputeBalance()
             }
         }
+        // a claim on a name comes back from X, in the build whose browser is
+        // the default one: to its page, which reads it
+        .onReceive(deepLinkRouter.$pendingNameReturn) { returned in
+            if returned != nil {
+                viewModel.open(.names(.home))
+            }
+        }
         // an onboarding email's widgets link lands on Account > Widgets, a
         // Top 200 sign link on Account > Sign fleet binding
         .onReceive(deepLinkRouter.$pendingAccountPath) { path in
@@ -152,6 +159,14 @@ struct AccountNavStackView: View {
         #else
         return isRegularWidth
         #endif
+    }
+
+    /// Without a way to sign in the network still has the name it was given, and
+    /// its first own one holds back no old one (NetworkNameEditSheet).
+    private var isNameGiven: Bool {
+        guard let networkUser = networkUserViewModel.networkUser else { return false }
+        let ways = ["email", "phone", "google", "apple", "microsoft", "x", "solana"]
+        return !ways.contains { authTypesContains(networkUser.authTypes, $0) }
     }
 
     private var isGuest: Bool {
@@ -248,38 +263,19 @@ struct AccountNavStackView: View {
     private func destination(_ path: AccountNavigationPath, networkName: String) -> some View {
         switch path {
 
-        case .beta:
-            BetaScreen(
-                api: api,
-                device: device,
-                deviceManager: deviceManager,
-                balance: subscriptionBalanceViewModel,
-                urApiService: urApiService,
-                networkName: networkName
-            )
-            .id(ObjectIdentifier(device))
-            .background(themeManager.currentTheme.backgroundColor.ignoresSafeArea())
-
         case .profile:
             ProfileView(
                 api: api,
                 back: viewModel.back,
                 networkName: networkName,
                 userAuth: networkUserViewModel.networkUser.flatMap(passwordResetUserAuth),
-                needsNameClaim: {
-                    guard let networkUser = networkUserViewModel.networkUser else { return false }
-                    let hasIdentityMethod = authTypesContains(networkUser.authTypes, "email")
-                        || authTypesContains(networkUser.authTypes, "phone")
-                        || authTypesContains(networkUser.authTypes, "google")
-                        || authTypesContains(networkUser.authTypes, "apple")
-                        || authTypesContains(networkUser.authTypes, "microsoft")
-                        || authTypesContains(networkUser.authTypes, "x")
-                        || authTypesContains(networkUser.authTypes, "solana")
-                    return !hasIdentityMethod
-                }()
+                openName: { viewModel.navigate(.names(.home)) }
             )
             .background(themeManager.currentTheme.backgroundColor)
             .navigationTitle("Profile")
+
+        case .names(let route):
+            NamesArea(route: route, api: api, isNameGiven: isNameGiven) { viewModel.navigate(.names($0)) }
 
         case .sessions:
 

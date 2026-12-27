@@ -29,6 +29,8 @@ struct BotThreadScreen: SidecarScreenValue {
         var steer = false
         var stop = false
         var answer = false
+        var stopJob = false
+        var takeBack = false
     }
 
     /// What became of what the person told it.
@@ -67,8 +69,12 @@ struct BotThreadScreen: SidecarScreenValue {
     /// was away
     var stopAskingId = ""
     var isRunning = false
-    /// what the person sent that the agent hasn't taken yet
+    /// what the agent hasn't been given yet, in the order in which it is. From
+    /// a device from before it, only the person's texts are in `waitingToGo`
+    var queued: [BotQueuedMessage] = []
     var waitingToGo: [String] = []
+    /// of a session elsewhere: the bot's own are its run's
+    var acts = BotRunActs()
     var isOlderUnavailable = false
     /// earlier messages are still on their way here
     var isIncomplete = false
@@ -166,6 +172,8 @@ struct BotThreadTool {
     struct NotAdded {
         let count: Int
         let titles: [String]
+        /// what opens their card, "" where none can be added by hand
+        var offer = ""
     }
 
     let callId: String
@@ -178,6 +186,8 @@ struct BotThreadTool {
     /// of the output's beginning, which the row leaves out
     let omittedLineCount: Int
     let canReadOutput: Bool
+    /// what it runs as in the background, "" for none
+    var jobId = ""
     let diff: Diff?
     let search: Search?
     /// what became of a parked one, once that was decided
@@ -226,6 +236,9 @@ struct BotThreadApproval {
     /// more
     var devices: [String] = []
     var hasMoreDevices = false
+    /// the person answered it on this device, and the answer goes out by itself
+    /// once the network takes it
+    var isUnsent = false
 }
 
 /// A dialog. One of this device's own run that waits is BotRequestsScreen's.
@@ -369,6 +382,10 @@ final class BotThreadController: SidecarScreenController {
             next.stopAskingId = snapshot.stopAskingId
             next.isRunning = snapshot.running
             next.waitingToGo = (snapshot.steering.map(sidecarStrings) ?? []) + (snapshot.followUp.map(sidecarStrings) ?? [])
+            next.queued = sidecarValues(snapshot.queued?.len(), { snapshot.queued?.get($0) }) {
+                BotQueuedMessage(id: $0.id_, howId: $0.how, text: $0.text, canTakeBack: $0.canTakeBack)
+            }
+            next.acts = snapshot.acts.map { BotRunActs($0) } ?? .init()
             next.isOlderUnavailable = snapshot.olderUnavailable
             next.isIncomplete = snapshot.incomplete
             next.output = snapshot.output.map { BotThreadScreen.Output($0, held: next.output) }
@@ -396,6 +413,8 @@ final class BotThreadController: SidecarScreenController {
     /// `howId` is an SdkSidecarThreadSay*.
     func say(_ text: String, howId: String) { thread.say(howId, text: text) }
     func stopTurn() { thread.stopTurn() }
+    func stopJob(_ jobId: String) { thread.stopJob(jobId) }
+    func takeBack(_ message: BotQueuedMessage) { thread.takeBack(message.id) }
     func answer(_ requestId: String, _ answer: BotThreadAnswer) {
         thread.answerDialog(requestId, responseJson: answer.json)
     }
@@ -442,7 +461,10 @@ private final class BotThreadChanges: NSObject, SdkSidecarThreadListenerProtocol
 
 private extension BotThreadScreen.Can {
     init(_ can: SdkSidecarThreadCan) {
-        self.init(prompt: can.prompt, steer: can.steer, stop: can.stop, answer: can.answer)
+        self.init(
+            prompt: can.prompt, steer: can.steer, stop: can.stop, answer: can.answer, stopJob: can.stopJob,
+            takeBack: can.takeBack
+        )
     }
 }
 
@@ -507,7 +529,8 @@ private extension BotThreadPart {
                 approvalId: approval.approvalId, request: PendingApproval(approval), isShortened: approval.shortened,
                 isTainted: approval.tainted, stateId: approval.state, isAutomatic: approval.automatic,
                 note: approval.note, isParked: approval.parked, isChanged: approval.changed,
-                devices: approval.answerDevices.map(sidecarStrings) ?? [], hasMoreDevices: approval.answerDevicesMore
+                devices: approval.answerDevices.map(sidecarStrings) ?? [], hasMoreDevices: approval.answerDevicesMore,
+                isUnsent: approval.answerUnsent
             ))
         } else if let request = row.request {
             self = .request(BotThreadRequest(
@@ -548,6 +571,7 @@ private extension BotThreadTool {
         durationMillis = tool.durationMillis
         omittedLineCount = tool.omittedLineCount
         canReadOutput = tool.canReadOutput
+        jobId = tool.jobId
         diff = tool.diff.map { diff in
             Diff(
                 lines: sidecarValues(diff.lines?.len(), { diff.lines?.get($0) }) {
@@ -572,7 +596,9 @@ private extension BotThreadTool {
         needsId = tool.needs
         needsOf = tool.needsOf
         mail = tool.mail.map { Mail(address: $0.address, sender: $0.sender, subject: $0.subject) }
-        notAdded = tool.calendarNotAdded.map { NotAdded(count: $0.count, titles: $0.titles.map(sidecarStrings) ?? []) }
+        notAdded = tool.calendarNotAdded.map { 
+            NotAdded(count: $0.count, titles: $0.titles.map(sidecarStrings) ?? [], offer: $0.offer)
+        }
     }
 }
 

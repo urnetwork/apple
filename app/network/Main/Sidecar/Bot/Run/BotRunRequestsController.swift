@@ -44,6 +44,12 @@ struct BotRequestsScreen: SidecarScreenValue {
         var keyStop: KeyStop?
         /// nobody can tell whether the call that failed was charged
         var maybeCharged = false
+        /// when waiting for the plan asks its company again, and the company's
+        /// page of what is left, "" for none
+        var retryAt: Date?
+        var usageUrl = ""
+        /// whose plan it is, "" for none
+        var planCompany = ""
         /// of the harness's own question, by their names: the model and who runs
         /// it, "" for none
         var model = ""
@@ -56,6 +62,8 @@ struct BotRequestsScreen: SidecarScreenValue {
         var buyer = ""
         /// what "confirm_settings" keeps, each as it holds until then
         var settings: [SettingToConfirm] = []
+        /// of a "connect" request, nil where it can't be read
+        var connect: BotServiceAsk?
     }
 
     /// Why one of the person's provider keys stopped a run.
@@ -198,6 +206,9 @@ extension BotRequestsScreen.Request {
         text = request.text
         plan = request.plan
         resetAt = sidecarDate(millis: request.resetMillis)
+        retryAt = sidecarDate(millis: request.retryMillis)
+        usageUrl = request.usageUrl
+        planCompany = request.planCompany
         review = request.review.map(BotVerdict.init)
         canAlwaysWait = request.canAlwaysWait
         isAlwaysWait = request.alwaysWait
@@ -221,5 +232,6 @@ extension BotRequestsScreen.Request {
         reasonId = request.reason
         buyer = request.buyer
         settings = sidecarValues(request.settings?.len(), { request.settings?.get($0) }) { SettingToConfirm($0) }
+        connect = request.connect.map(BotServiceAsk.init)
     }
 }

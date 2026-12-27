@@ -45,6 +45,10 @@ struct MailToolsScreen: SidecarScreenValue {
     /// many of its rules are on
     var canRule = false
     var rulesOnCount = 0
+    /// mail can go on to an address outside the network, and how that stands,
+    /// an SdkSidecarMailForwarding* value, "" while it isn't known
+    var canForward = false
+    var forwardingId = ""
     var calendarShown = KitShown.loading
     var calendars: [LinkedCalendar] = []
     /// an SdkSidecarAutoApproval* value, "" while it isn't known
@@ -52,11 +56,13 @@ struct MailToolsScreen: SidecarScreenValue {
 }
 
 final class MailToolsController: SidecarScreenController {
+    private let sidecar: SdkSidecar
     private let tools: SdkSidecarMailToolsViewController
 
     /// `address` is "" for the inboxes to choose from.
     init?(_ source: SidecarSource, address: String, groupRepoId: String) {
         guard let tools = source.sidecar.openMailToolsViewController(source.api) else { return nil }
+        sidecar = source.sidecar
         self.tools = tools
         tools.show(address, groupRepoId: groupRepoId)
     }
@@ -66,7 +72,12 @@ final class MailToolsController: SidecarScreenController {
         return { sub?.close() }
     }
 
-    func start() { tools.start() }
+    /// On the holder's queue: the senders are counted without the people the
+    /// person knows.
+    func start() {
+        CleanupContacts.handOver(to: sidecar)
+        tools.start()
+    }
     func stop() { tools.stop() }
     func close() { tools.close() }
 
@@ -90,6 +101,8 @@ final class MailToolsController: SidecarScreenController {
         next.cleanupCount = snapshot.cleanupCount
         next.canRule = snapshot.canRule
         next.rulesOnCount = Int(snapshot.rulesOnCount)
+        next.canForward = snapshot.canForward
+        next.forwardingId = snapshot.forwardingId
         next.calendarShown = KitShown(snapshot.calendarRead)
         next.calendars = burnerValues(snapshot.calendars?.len()) { index in
             snapshot.calendars?.get(index).map {
@@ -125,8 +138,16 @@ final class MailToolsController: SidecarScreenController {
     func loadMore() { tools.loadMore() }
     /// Counts the senders to review again.
     func countCleanup() { tools.countCleanup() }
+    /// Asks the person whether the app may read their contacts, then counts
+    /// without them.
+    func askContacts() async {
+        await CleanupContacts.ask(for: sidecar)
+        tools.countCleanup()
+    }
     /// Counts the rules again: one was turned on or off on their page.
     func countRules() { tools.countRules() }
+    /// How forwarding stands, back from its page.
+    func readForwarding() { tools.readForwarding() }
 }
 
 /// On an sdk thread.

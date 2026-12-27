@@ -15,6 +15,12 @@ enum PendingApprovalWords {
     static let denying = SdkSidecarDecisionDeny
     static let revoking = SdkSidecarDecisionRevoke
 
+    /// What revoking the device of a request does, for the question before it.
+    static func revokeEffect(_ approval: PendingApproval) -> String {
+        [sidecarText("other_device_lost_effect"), OtherDevicesWords.signOut(approval.signOutHintId)]
+            .compactMap { $0 }.joined(separator: "\n\n")
+    }
+
     /// A line that says nothing to a person but which item it is.
     static func isForSupport(_ line: ApprovalLine) -> Bool {
         line.id == SdkSidecarApprovalFieldProposal
@@ -76,6 +82,11 @@ enum PendingApprovalWords {
             return ApprovalSessionWords.lines(session, lines)
         }
         return approval.access.map { ApprovalAccessWords.lines($0, lines) } ?? lines
+    }
+
+    /// A device that waits to be let in, whose request has a page of its own.
+    static func isRefusedOnItsPage(_ approval: PendingApproval) -> Bool {
+        approval.kindId == SdkSidecarApprovalKindAdmission && !approval.approvalId.isEmpty && !approval.deviceId.isEmpty
     }
 
     /// What a device that asks to be let in says of itself.
@@ -147,6 +158,10 @@ enum PendingApprovalWords {
         case "mail_unsubscribe": return sidecarText("approval_act_mail_unsubscribe")
         case "delivery_review": return sidecarText("approval_act_delivery_review")
         case "threads_finish": return sidecarText("approval_act_threads_finish")
+        case "git_repository_use": return sidecarText("approval_act_git_repository_use")
+        case "git_push": return sidecarText("approval_act_git_push")
+        case "assistant_use": return sidecarText("approval_act_assistant_use")
+        case "given_folder_change": return sidecarText("approval_act_given_folder_change")
         default: return nil
         }
     }
@@ -267,7 +282,8 @@ enum PendingApprovalWords {
     /// What came of the last decision, or why the item that was open is no
     /// longer shown; nil for nothing to say.
     static func outcome(
-        id: String, text: String, closedId: String = "", presenceId: String = "", unlockId: String = ""
+        id: String, text: String, closedId: String = "", reasonId: String = "", presenceId: String = "",
+        unlockId: String = ""
     ) -> String? {
         switch id {
         case SdkSidecarApprovalsOutcomeNone:
@@ -282,8 +298,12 @@ enum PendingApprovalWords {
         case SdkSidecarApprovalsOutcomeEnded: return sidecarText("approval_outcome_ended")
         // the removal's own page says it
         case SdkSidecarApprovalsOutcomeLosesFiles: return nil
+        case SdkSidecarApprovalsOutcomeUnsent: return sidecarText("bot_run_approval_unsent")
+        case SdkSidecarApprovalsOutcomeFiles: return sidecarText("approval_files_first")
         case SdkSidecarApprovalsOutcomeUnknown: return sidecarText("approval_outcome_unknown")
-        default: return text.isEmpty ? sidecarText("approval_outcome_refused") : text
+        default:
+            return StorageWords.notReady(reasonId, deviceName: "")
+                ?? (text.isEmpty ? sidecarText("approval_outcome_refused") : text)
         }
     }
 }

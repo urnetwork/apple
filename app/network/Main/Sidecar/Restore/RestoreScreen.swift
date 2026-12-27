@@ -32,12 +32,21 @@ struct RestoreScreen {
         var needByteCount: Int64 = 0
         var freeByteCount: Int64 = -1
         var hasRoom = true
+        /// what its devices' apps go through as they lose their access, an
+        /// SdkSidecarSignOutHint*
+        var signOutHintId = ""
         /// if it is restored now
         var wait = RestoreWait()
 
-        /// It is of the same devices at the same time, whatever room there is now.
+        /// It is of the same devices at the same time and does the same to them,
+        /// whatever room there is now.
         func isSame(as other: Export?) -> Bool {
-            madeAt == other?.madeAt && devices == other?.devices
+            madeAt == other?.madeAt && devices == other?.devices && signOutHintId == other?.signOutHintId
+        }
+
+        /// Under the devices that lose their access, nil for nothing to say.
+        var signOut: String? {
+            signOutHintId == SdkSidecarSignOutHintEnds ? sidecarText("storage_restore_none_left_signs_out") : nil
         }
 
         /// Why it can't be restored here, an SdkSidecarStorageRestoreError id:
@@ -143,7 +152,7 @@ struct RestoreScreen {
         }
         return .working(
             .filled(KitPart(filled: Double(doneByteCount) / Double(totalByteCount)).clean),
-            count: sidecarText("bot_work_of", sidecarSize(doneByteCount), sidecarSize(totalByteCount)),
+            count: sidecarText("takeout_progress", sidecarSize(doneByteCount), sidecarSize(totalByteCount)),
             line: line
         )
     }

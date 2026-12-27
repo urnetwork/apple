@@ -237,7 +237,7 @@ private struct TeamRuleFieldSheet: View {
     private var most: some View {
         KitSection {
             KitGroup {
-                ForEach(TeamRuleEditorWords.mosts(with: rule.mostMillis), id: \.self) { millis in
+                ForEach(rule.mostChoices, id: \.self) { millis in
                     KitRow(
                         title: TeamRuleEditorWords.most(millis),
                         end: .choice(isChosen: millis == rule.mostMillis),

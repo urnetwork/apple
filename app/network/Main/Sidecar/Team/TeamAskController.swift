@@ -24,6 +24,8 @@ struct TeamAskScreen: SidecarScreenValue {
     /// an SdkSidecarTeamStep*, of asking
     var stateId = ""
     var refusal: TeamRefusal?
+    /// the key it was given lets no devices in any more
+    var isKeyRefused = false
 
     var isAsking: Bool { stateId == SdkSidecarTeamStepSending }
     /// The invitation was used, and the sdk needs it no more.
@@ -33,6 +35,11 @@ struct TeamAskScreen: SidecarScreenValue {
     var isIn: Bool { deviceId == SdkSidecarTeamAskIn }
     /// The invitation has done its part.
     var isSpent: Bool { isAsked || isIn }
+
+    /// The invitation in the field did its part, by this page or without it:
+    /// where this device kept the one they joined with, the Sidecar asks by it
+    /// by itself.
+    func isUsed(joinedWith: Bool) -> Bool { isSpent || joinedWith && isWaiting }
 
     /// What is wrong with the invitation that was typed, nil for nothing.
     var inviteError: String? {
@@ -72,7 +79,8 @@ final class TeamAskController: SidecarScreenController {
             inviteErrorId: snapshot.inviteErrorId,
             canAsk: snapshot.canAsk,
             stateId: snapshot.stateId,
-            refusal: TeamRefusal(id: snapshot.errorId, message: snapshot.errorMessage)
+            refusal: TeamRefusal(id: snapshot.errorId, message: snapshot.errorMessage),
+            isKeyRefused: snapshot.keyRefused
         )
     }
 

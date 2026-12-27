@@ -28,15 +28,19 @@ struct YesWaitsTests {
     private func waiting(
         id: Int64 = 1, email: String = "kim@example.test", number: [String] = ["00001", "00002"], reads: String = "",
         reason: String = "", browserNote: String = "", browserText: String = "",
-        state: String = SdkSidecarTeamStepConfirm
+        state: String = SdkSidecarTeamStepConfirm, invited: TeamInvited? = nil,
+        errorId: String = "", canRefuse: Bool = false, isRefusing: Bool = false, wasMismatch: Bool = false
     ) -> TeamWaitingScreen.Request {
         .init(
             id: id,
             device: .init(
                 id: "d1", version: 1, memberId: "m1", memberEmail: email, isMine: true, raisedAt: nil, signatureCount: 0,
-                signaturesNeeded: 1, reasonId: reason, isBrowser: !browserNote.isEmpty
+                signaturesNeeded: 1, reasonId: reason, isBrowser: !browserNote.isEmpty,
+                invited: invited
             ),
-            safetyNumber: number, browserNoteId: browserNote, browserNoteText: browserText, canApprove: true, readsId: reads, stateId: state, refusal: nil
+            safetyNumber: number, browserNoteId: browserNote, browserNoteText: browserText, canApprove: true, readsId: reads, stateId: state,
+            refusal: TeamRefusal(id: errorId, message: ""), canRefuse: canRefuse, isRefusing: isRefusing,
+            wasMismatch: wasMismatch
         )
     }
 
@@ -66,6 +70,103 @@ struct YesWaitsTests {
         // a newer core's, which this app has no words for
         let newer = waiting(browserNote: "does_something_new", browserText: "In English.")
         #expect(TeamWaitingWords.browser(newer) == "In English.")
+    }
+
+    /// A yes names the browsers that it signs out: they stand there first, also
+    /// for a browser that can only read, and another list asks again.
+    @Test func whomAYesSignsOutIsSaidBeforeIt() {
+        func signingOut(_ names: [String]) -> TeamWaitingScreen.Request {
+            var request = waiting()
+            request.signsOut = .init(
+                noteId: names.count == 1 ? SdkSidecarApprovalNoteSignsOutBrowser : SdkSidecarApprovalNoteSignsOutBrowsers,
+                noteText: "In English.", days: 90,
+                browsers: names.map { .init(name: $0, lastUseMillis: 1_766_000_000_000) }
+            )
+            return request
+        }
+        #expect(!TeamWaitingWords.saysBefore(waiting()))
+        let one = signingOut(["Safari on Desk"])
+        #expect(TeamWaitingWords.browser(one) == nil && TeamWaitingWords.saysBefore(one))
+        #expect(TeamWaitingWords.signsOut(one)?.contains("Safari on Desk") == true)
+        #expect(TeamWaitingWords.signedOut(one).isEmpty)
+        let two = signingOut(["Safari on Desk", "Firefox"])
+        #expect(TeamWaitingWords.signsOut(two)?.contains(2.formatted()) == true)
+        #expect(TeamWaitingWords.signedOut(two).count == 2)
+        #expect(waits(one.asked, after: waiting().asked))
+        #expect(waits(two.asked, after: one.asked))
+        #expect(waits(signingOut(["Safari on Desk", "Opera"]).asked, after: two.asked))
+        #expect(!waits(signingOut(["Safari on Desk", "Firefox"]).asked, after: two.asked))
+    }
+
+    /// Letting an invited person's first device in lets the person in too, so who
+    /// and as what is part of what is approved.
+    @Test func anInvitedPersonIsLetInByWhoTheyAreAndAsWhat() {
+        let kim = TeamInvited(
+            email: "kim@example.test", roleId: SdkSidecarTeamRoleMember, isInTeam: false
+        )
+        let seen = waiting(email: "", invited: kim).asked
+        #expect(!waits(waiting(email: "", invited: kim).asked, after: seen))
+        #expect(waits(waiting(email: "").asked, after: seen))
+        #expect(waits(waiting(email: "", invited: .init(
+            email: "kim@example.test", roleId: SdkSidecarTeamRoleItAdmin, isInTeam: false
+        )).asked, after: seen))
+
+        #expect(TeamWaitingWords.invited(waiting(email: "", invited: kim).device.invited) == sidecarText(
+            "team_waiting_invited_note", TeamWords.person("kim@example.test"), TeamWords.role(SdkSidecarTeamRoleMember)
+        ))
+        // one who is in the Team already gets nothing new with another device
+        let standing = TeamInvited(
+            email: "kim@example.test", roleId: SdkSidecarTeamRoleMember, isInTeam: true
+        )
+        #expect(TeamWaitingWords.invited(waiting(invited: standing).device.invited) == nil)
+        #expect(TeamWaitingWords.invited(waiting().device.invited) == nil)
+        #expect(waits(waiting(email: "", invited: standing).asked, after: seen))
+
+        let device = waiting(email: "lee@example.test", invited: kim).device
+        #expect(TeamWaitingWords.name(of: device) == TeamWords.person("kim@example.test"))
+        let facts = TeamWaitingWords.facts(of: device, reason: nil) ?? ""
+        #expect(facts.contains(TeamWords.role(SdkSidecarTeamRoleMember)))
+        // it is signed in as somebody else than the invitation names
+        #expect(facts.contains(sidecarAddress("lee@example.test")))
+        #expect(TeamWaitingWords.approved(SdkSidecarTeamApprovedInvited) != nil)
+    }
+
+    // MARK: refusing a device that waits
+
+    @Test func aDeviceIsRefusedOnlyAfterAQuestion() {
+        #expect(!waiting(canRefuse: true).asksRefusal)
+        #expect(waiting(state: SdkSidecarTeamStepRefuse, canRefuse: true).asksRefusal)
+        #expect(waiting(state: SdkSidecarTeamStepSending, isRefusing: true).asksRefusal)
+        // an approval that is on its way is no refusal
+        #expect(!waiting(state: SdkSidecarTeamStepSending).asksRefusal)
+        #expect(!waiting(state: SdkSidecarTeamStepFailed, isRefusing: true).asksRefusal)
+    }
+
+    /// One whose number was another one is never offered for approval again, also
+    /// where refusing it failed.
+    @Test func aRefusalThatFailedDoesntBringTheApprovalBack() {
+        let mismatch = waiting(state: SdkSidecarTeamStepMismatch)
+        for state in [SdkSidecarTeamStepRefuse, SdkSidecarTeamStepSending, SdkSidecarTeamStepFailed] {
+            #expect(TeamWaitingWords.wasMismatch(mismatch, id: 1, stateId: state))
+        }
+        #expect(TeamWaitingWords.wasMismatch(waiting(wasMismatch: true), id: 1, stateId: SdkSidecarTeamStepFailed))
+        #expect(!TeamWaitingWords.wasMismatch(mismatch, id: 2, stateId: SdkSidecarTeamStepFailed))
+        #expect(!TeamWaitingWords.wasMismatch(waiting(), id: 1, stateId: SdkSidecarTeamStepFailed))
+        #expect(waiting(state: SdkSidecarTeamStepFailed, wasMismatch: true).asked == nil)
+    }
+
+    @Test func aRefusalThatFailedSaysWhy() {
+        let why = [
+            SdkSidecarTeamErrorWaitingSettled: "team_wait_admitted",
+            SdkSidecarTeamErrorWaitingGone: "team_wait_gone",
+            SdkSidecarTeamErrorWaitingForbidden: "team_wait_refuse_other",
+        ]
+        for (errorId, key) in why {
+            #expect(TeamWaitingWords.refusal(waiting(errorId: errorId)) == sidecarText(key))
+        }
+        #expect(TeamWaitingWords.refusal(waiting()) == nil)
+        #expect(TeamWaitingWords.refusesElsewhere(SdkSidecarTeamWaitingOther) == sidecarText("team_wait_refuse_other"))
+        #expect(TeamWaitingWords.refusesElsewhere("") == nil)
     }
 
     // MARK: a person who is removed

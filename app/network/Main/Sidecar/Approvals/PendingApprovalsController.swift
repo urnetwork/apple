@@ -24,6 +24,8 @@ struct PendingApprovalsScreen: SidecarScreenValue {
         let isRefused: Bool
         /// nobody waits for the answer any more
         var isRetired = false
+        /// answered here, and the answer has not gone out
+        var isUnsent = false
     }
 
     var version: Int64 = 0
@@ -39,10 +41,16 @@ struct PendingApprovalsScreen: SidecarScreenValue {
     /// what came of the last one, an SdkSidecarApprovalsOutcome*
     var outcomeId = ""
     var outcomeText = ""
+    /// why the person's storage can't take one that was refused, an
+    /// SdkSidecarVault* or SdkSidecarStorage* value
+    var outcomeReasonId = ""
     /// why the person's check did not pass, an SdkSidecarPresenceKey*
     var outcomePresenceId = ""
     /// why this Mac was not unlocked for it, an SdkSidecarUnlock*
     var outcomeUnlockId = ""
+    /// what the person can do then, SdkSidecarUnlockWay* values, the nearest
+    /// first; none for what their next try answers
+    var outcomeUnlockWays: [String] = []
     /// the removal to open for an alarm whose answer would have lost files, nil
     /// for none: nothing was signed yet
     var removal: OtherDevicesView.Alarm?
@@ -86,6 +94,8 @@ struct PendingApproval {
     let memberId: String
     /// what the request to let a device in says of it, which nobody has checked
     var claimed = Claimed()
+    /// whom letting this device in lets into the Team with it, by the invitation that this device sent; nil for nobody
+    var invited: TeamInvited?
     let at: Date?
     /// lines of digit groups, "" for none
     let safetyNumber: String
@@ -116,6 +126,9 @@ struct PendingApproval {
     var access: ApprovalAccess?
     /// the use of a session that a teammate asks for, nil for every other item
     var session: ApprovalSession?
+    /// of a message to support, each to be seen whole before a yes; nil for
+    /// every other item
+    var files: ApprovalFiles?
     let events: [Event]
     let oldDevices: [OldDevice]
     let asksPresence: Bool
@@ -127,6 +140,8 @@ struct PendingApproval {
     let canApprove: Bool
     let canDeny: Bool
     let canRevoke: Bool
+    /// what revoking the device does to its app, an SdkSidecarSignOutHint*
+    var signOutHintId = ""
     /// The run that asked has ended, so an approval would do nothing. The
     /// request stays the same one.
     var isRetired = false
@@ -146,7 +161,8 @@ struct PendingApproval {
             asked += [event.id.description, event.operationId, event.title]
             asked += event.warnings.flatMap(\.asked) + event.lines.flatMap(\.asked)
         }
-        return asked + oldDevices.map(\.id) + (access?.asked ?? []) + (session?.asked ?? [])
+        return asked + oldDevices.map(\.id) + (invited?.asked ?? []) + (access?.asked ?? []) + (session?.asked ?? [])
+            + (files?.asked ?? [])
     }
 }
 
@@ -186,8 +202,10 @@ final class PendingApprovalsController: SidecarScreenController {
             next.decidingId = snapshot.decidingId
             next.outcomeId = snapshot.outcomeId
             next.outcomeText = snapshot.outcomeText
+            next.outcomeReasonId = snapshot.outcomeReasonId
             next.outcomePresenceId = snapshot.outcomePresenceId
             next.outcomeUnlockId = snapshot.outcomeUnlockId
+            next.outcomeUnlockWays = snapshot.outcomeUnlockWays.map(sidecarStrings) ?? []
             next.removal = PendingApprovalWords.removal(
                 outcomeId: snapshot.outcomeId, alarmId: snapshot.outcomeAlarmId, deviceKey: snapshot.outcomeDeviceKey
             )
@@ -202,7 +220,8 @@ final class PendingApprovalsController: SidecarScreenController {
                         subject: $0.subject,
                         at: sidecarDate(millis: $0.atMillis),
                         isRefused: $0.refused || !$0.elsewhereId.isEmpty,
-                        isRetired: $0.retired
+                        isRetired: $0.retired,
+                        isUnsent: $0.answerUnsent
                     )
                 }
             }
@@ -282,6 +301,7 @@ extension PendingApproval {
         supportLines = ApprovalLine.list(detail.supportFields)
         access = detail.access.map(ApprovalAccess.init)
         session = detail.agent.map(ApprovalSession.init)
+        files = detail.files.map(ApprovalFiles.init)
         events = sidecarValues(detail.events?.len(), { detail.events?.get($0) }) {
             Event(
                 id: $0.index,
@@ -301,6 +321,9 @@ extension PendingApproval {
         claimed = Claimed(
             deviceName: detail.claimedDeviceName, memberEmail: detail.claimedMemberEmail, isMine: detail.claimedMemberMine
         )
+        if detail.invited {
+            invited = TeamInvited(email: detail.invitedEmail, roleId: detail.givesRoleId, isInTeam: detail.inTeam)
+        }
         asksPresence = detail.asksPresence
         asksCompare = detail.asksCompare
         isCompared = detail.compared
@@ -308,6 +331,7 @@ extension PendingApproval {
         canApprove = detail.canApprove && reasons.isEmpty
         canDeny = detail.canDeny
         canRevoke = detail.canRevoke
+        signOutHintId = detail.signOutHintId
         isRetired = detail.retired
     }
 

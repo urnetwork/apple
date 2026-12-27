@@ -109,23 +109,28 @@ final class SidecarHost: ObservableObject {
         connection.openDeletedNetwork()
     }
 
-    /// What earlier sign-ins left on this device, nil for nothing.
-    func leftData(_ networkSpace: SdkNetworkSpace?, _ answer: @escaping @MainActor (LeftDataScreen?) -> Void) {
-        connection.leftData(networkSpace, answer)
+    /// For the signed-out app: nobody is signed in, so nothing of anybody fills
+    /// in other apps.
+    func nobodySignedIn() {
+        connection.nobodySignedIn()
     }
 
-    /// Erases what is left of the rows that the person at the device left chosen,
-    /// and of no other. `answer` gets "", or why something of them is left.
-    func eraseLeftData(
-        _ networkSpace: SdkNetworkSpace?, _ answered: LeftDataScreen,
-        _ answer: @escaping @MainActor (_ refusedId: String) -> Void
-    ) {
-        connection.eraseLeftData(networkSpace, ids: answered.chosenIds) { refusedId in
-            if refusedId.isEmpty {
-                LeftBehind.forget(answered)
-            }
-            answer(refusedId)
-        }
+    /// Opens Burner's page about filling in other apps, off the main actor. Nil
+    /// before this device has anything of a sidecar.
+    func openFillSettings() -> (() -> FillSettingsController?)? {
+        connection.openFillSettings()
+    }
+
+    /// For the signed-out app: what asks about the data that earlier sign-ins
+    /// left on this device, nil where it has nothing of a sidecar.
+    func openLeftData(of networkSpace: SdkNetworkSpace) -> (() -> LeftDataController?)? {
+        connection.openLeftData(of: networkSpace)
+    }
+
+    /// What joins a Team with the sign-in of an api, and keeps the invitation
+    /// for the Team's Sidecar here.
+    func openTeamJoin() -> (SdkApi) -> SdkSidecarTeamJoinViewController? {
+        connection.openTeamJoin()
     }
 
     #if os(iOS)
@@ -155,6 +160,12 @@ final class SidecarHost: ObservableObject {
             }
         }
     }
+
+    /// Settings, Notifications.
+    func openNoticeSettings() -> (() -> NoticeSettingsController?)? { connection.openNoticeSettings() }
+
+    /// The person answered the system's question for notifications.
+    func noticesAllowedChanged() { connection.noticesAllowedChanged() }
 
     /// The phone's push token, which iOS gave.
     func setPushToken(_ token: Data) {
@@ -187,6 +198,14 @@ final class SidecarHost: ObservableObject {
 
     /// Signing out asks what goes with this device, which is in its network.
     var asksAtSignOut: Bool { ready != nil }
+
+    /// The link in AWS's console, with which the system opened the app: true
+    /// where a sign-in waited for it. It is a secret of a few minutes and is
+    /// never logged.
+    func takesCloudLink(_ url: URL) -> Bool {
+        guard CloudLink.isOne(url), let sidecar = ready?.sidecar else { return false }
+        return sidecar.cloudConsoleLink(url.absoluteString)
+    }
 
     /// What the pages open on that bring a device into its network.
     var openedSource: SidecarSource? { opened.flatMap(Self.source(of:)) }

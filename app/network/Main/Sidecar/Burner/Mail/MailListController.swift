@@ -45,6 +45,9 @@ struct MailRow: SidecarRow, CustomStringConvertible {
     /// where that isn't known
     let spamReason: String
     let spamPercent: Int
+    /// the model that found it, "" for none or an unknown one
+    let spamModelName: String
+    let isSpamReported: Bool
     /// Not spam is offered: the person didn't say themselves that it is
     let canNotSpam: Bool
     /// the rule that left its list with it, an SdkSidecarMailRule* name, ""
@@ -70,6 +73,8 @@ struct MailRow: SidecarRow, CustomStringConvertible {
         codeText = row.codeText
         spamReason = row.spamReason
         spamPercent = row.spamPercent
+        spamModelName = row.spamModelName
+        isSpamReported = row.spamReported
         canNotSpam = row.canNotSpam
         unsubscribedRuleId = row.unsubscribedRuleId
     }
@@ -86,6 +91,16 @@ struct MailNotice: Equatable {
     let isUndo: Bool
     let canUndo: Bool
     let isNotLearned: Bool
+    /// it is in Spam and can be reported: nothing is without the person's answer
+    let asksReport: Bool
+    /// whom a report tells, an SdkSidecarMailReportTo* value
+    let reportTo: String
+    /// they have read what a report sends
+    let isReportNoticeSeen: Bool
+    /// what became of a report, an SdkSidecarMailReport* state, "" for none, and
+    /// the approval that it waits for
+    let reportState: String
+    let reportApprovalId: String
 
     init(_ notice: SdkSidecarMailNotice) {
         number = notice.number
@@ -94,6 +109,11 @@ struct MailNotice: Equatable {
         isUndo = notice.undoes
         canUndo = notice.canUndo
         isNotLearned = notice.notLearned
+        asksReport = notice.asksReport
+        reportTo = notice.reportTo
+        isReportNoticeSeen = notice.reportNoticeSeen
+        reportState = notice.reportState
+        reportApprovalId = notice.reportApprovalId
     }
 }
 
@@ -273,6 +293,9 @@ final class MailListController: SidecarScreenController {
     func change(_ change: String, of id: String) { list.change(change, key: id) }
     func undo(_ notice: MailNotice) { list.undo(notice.number) }
     func dismiss(_ notice: MailNotice) { list.dismissNotice(notice.number) }
+    func answerReport(_ notice: MailNotice, _ isReported: Bool) {
+        list.answerSpamReport(notice.number, report: isReported)
+    }
 
     /// The message beside one of the list's, "" for none. It works while the
     /// list is covered.

@@ -108,9 +108,10 @@ struct TeamRulesReviewPage: View {
     @ViewBuilder
     private var about: some View {
         KitPageNote(change.changeId == SdkSidecarTeamRulesStart ? sidecarText("team_rules_start_about") : nil)
-        if !change.warnings.isEmpty || change.needsUnderstood {
-            warnings
-        }
+        TeamRulesWarnings(
+            warnings: change.warnings, needsUnderstood: change.needsUnderstood, isUnderstood: change.isUnderstood,
+            onUnderstand: isSaving ? nil : drafting.map { drafting in { drafting.understand(change, isUnderstood: $0) } }
+        )
         effects("team_rules_gains", change.gains)
         effects("team_rules_loses", change.loses)
         KitPageNote(
@@ -118,6 +119,25 @@ struct TeamRulesReviewPage: View {
                 ? sidecarText("team_rules_effects_more", change.moreEffectCount.formatted()) : nil
         )
         KitPageNote(0 < change.repoCount ? sidecarText("team_rules_repos", change.repoCount.formatted()) : nil)
+        if !change.repos.isEmpty {
+            KitSection(title: sidecarText("team_rules_repos_moved")) {
+                KitRows(rows: change.repos) { repo in
+                    KitRow(
+                        title: sidecarAddress(repo.id), supporting: TeamRulesReviewWords.repo(repo), isWhole: true
+                    )
+                }
+            }
+        }
+        if !change.closedEnclaves.isEmpty {
+            KitSection(title: sidecarText("team_rules_closed_enclaves")) {
+                KitRows(rows: change.closedEnclaves) { KitRow(title: TeamRuleEditorWords.title($0), isWhole: true) }
+            }
+            KitNote(text: sidecarText("team_rules_closed_enclaves_why"), tone: .caution)
+                .padding(.top, KitSpace.gap(.tight))
+        }
+        if let addresses = change.addresses {
+            TeamAddressMovesSection(addresses: addresses)
+        }
         if !change.people.isEmpty {
             KitSection(title: sidecarText("team_rules_people")) {
                 KitGroup {
@@ -139,34 +159,6 @@ struct TeamRulesReviewPage: View {
         TeamRulesOthersChanges(change: change)
     }
 
-    /// The hard ones first, over the one switch that is for them.
-    private var warnings: some View {
-        Group {
-            let hard = change.warnings.filter(\.isHard)
-            KitSection {
-                KitGroup {
-                    ForEach(Array(hard.enumerated()), id: \.offset) { _, warning in
-                        KitRow(title: TeamRulesReviewWords.warning(warning), isWhole: true)
-                    }
-                    if change.needsUnderstood {
-                        KitRow(
-                            title: sidecarText("bot_run_understand"),
-                            end: .toggle(isOn: change.isUnderstood) {
-                                drafting?.understand(change, isUnderstood: $0)
-                            },
-                            isEnabled: !isSaving && drafting != nil,
-                            isWhole: true
-                        )
-                    }
-                }
-            }
-            let others = change.warnings.filter { !$0.isHard }
-            ForEach(Array(others.enumerated()), id: \.offset) { _, warning in
-                KitPageNote(TeamRulesReviewWords.warning(warning))
-            }
-        }
-    }
-
     @ViewBuilder
     private func effects(_ title: String, _ effects: [TeamRulesScreen.Effect]) -> some View {
         if !effects.isEmpty {
@@ -181,6 +173,40 @@ struct TeamRulesReviewPage: View {
                     }
                 }
             }
+        }
+    }
+}
+
+/// What to think of twice before a change of the Team's rules: the hard ones
+/// first, over the one switch that is for them.
+struct TeamRulesWarnings: View {
+    let warnings: [TeamRulesScreen.Warning]
+    let needsUnderstood: Bool
+    let isUnderstood: Bool
+    /// nil while it can't be answered
+    let onUnderstand: ((Bool) -> Void)?
+
+    var body: some View {
+        let hard = warnings.filter(\.isHard)
+        if !hard.isEmpty || needsUnderstood {
+            KitSection {
+                KitGroup {
+                    ForEach(Array(hard.enumerated()), id: \.offset) { _, warning in
+                        KitRow(title: TeamRulesReviewWords.warning(warning), isWhole: true)
+                    }
+                    if needsUnderstood {
+                        KitRow(
+                            title: sidecarText("bot_run_understand"),
+                            end: .toggle(isOn: isUnderstood) { onUnderstand?($0) },
+                            isEnabled: onUnderstand != nil,
+                            isWhole: true
+                        )
+                    }
+                }
+            }
+        }
+        ForEach(Array(warnings.filter { !$0.isHard }.enumerated()), id: \.offset) { _, warning in
+            KitPageNote(TeamRulesReviewWords.warning(warning))
         }
     }
 }
@@ -229,7 +255,19 @@ enum TeamRulesReviewWords {
             + change.items.flatMap { [$0.markId, $0.group, $0.email, $0.before, $0.after] }
             + change.warnings.map(warning)
             + change.gains.map(line) + ["-"] + change.loses.map(line)
+            + change.repos.map { [$0.id, repo($0)].joined(separator: ": ") }
+            + change.closedEnclaves.map(\.id)
+            + (change.addresses.map(TeamAddressMovesWords.lines) ?? [])
             + TeamRulesWords.others(change)
+    }
+
+    /// Who can read it from then on, who no longer, and who waits for a key.
+    static func repo(_ repo: TeamRulesScreen.Repo) -> String {
+        [
+            repo.addedCount == 0 ? nil : sidecarText("team_rules_repo_gains", repo.addedCount.formatted()),
+            repo.removedCount == 0 ? nil : sidecarText("team_rules_repo_loses", repo.removedCount.formatted()),
+            repo.unseatedCount == 0 ? nil : sidecarText("team_rules_repo_unseated", repo.unseatedCount.formatted()),
+        ].compactMap { $0 }.joined(separator: "\n")
     }
 
     private static func line(_ effect: TeamRulesScreen.Effect) -> String {
@@ -242,12 +280,13 @@ enum TeamRulesReviewWords {
             && change.warnings.allSatisfy { warnings.contains($0.id) }
             && change.items.allSatisfy { TeamRuleEditorWords.mark($0.markId) != nil }
             && (change.gains + change.loses).allSatisfy { effects.contains($0.kindId) }
+            && change.addresses.map(TeamAddressMovesWords.isTold) != false
     }
 
     private static let warnings: Set<String> = [
         SdkSidecarTeamRulesWarnYou, SdkSidecarTeamRulesWarnAdmins, SdkSidecarTeamRulesWarnNobody,
         SdkSidecarTeamRulesWarnOwn, SdkSidecarTeamRulesWarnOutside, SdkSidecarTeamRulesWarnEveryone,
-        SdkSidecarTeamRulesWarnApprover,
+        SdkSidecarTeamRulesWarnApprover, SdkSidecarTeamRulesWarnFollows,
     ]
 
     private static let effects: Set<String> = [
@@ -291,6 +330,7 @@ enum TeamRulesReviewWords {
         case SdkSidecarTeamRulesWarnOutside: return sidecarText("team_rules_warn_outside", parts)
         case SdkSidecarTeamRulesWarnEveryone: return sidecarText("team_rules_warn_everyone")
         case SdkSidecarTeamRulesWarnApprover: return sidecarText("team_rules_warn_approver", parts)
+        case SdkSidecarTeamRulesWarnFollows: return sidecarText("team_rules_warn_follows_group", subjects, parts)
         // one of a newer sdk: whom and what it names, and Save stays off (isTold)
         default: return KitRules.facts([subjects, parts]) ?? sidecarText("team_change_not_shown")
         }

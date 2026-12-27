@@ -25,6 +25,10 @@ struct ApprovalSession: Equatable {
     /// what they have there now, which an approval ends
     var replaces = false
     var replacesUntil: Date?
+    /// the harness it is in, "" where it isn't known here, and whether that is
+    /// another maker's: a copy of the session is worked on, not it
+    var harnessName = ""
+    var isCopied = false
 
     var isPrompt: Bool { levelId == SdkSidecarAgentLevelPrompt }
 
@@ -33,7 +37,7 @@ struct ApprovalSession: Equatable {
         [
             personName, deviceName, sessionName, levelId, limitText, reason,
             until?.timeIntervalSince1970.description ?? "", replaces.description,
-            replacesUntil?.timeIntervalSince1970.description ?? "",
+            replacesUntil?.timeIntervalSince1970.description ?? "", harnessName, isCopied.description,
         ]
     }
 }
@@ -49,7 +53,9 @@ extension ApprovalSession {
             until: sidecarDate(millis: agent.untilMillis),
             reason: agent.reason,
             replaces: agent.replaces,
-            replacesUntil: sidecarDate(millis: agent.replacesUntilMillis)
+            replacesUntil: sidecarDate(millis: agent.replacesUntilMillis),
+            harnessName: agent.harnessName,
+            isCopied: agent.isCopied
         )
     }
 }
@@ -118,6 +124,9 @@ struct ApprovalSessionPromise: View {
     var body: some View {
         if let replaces = ApprovalSessionWords.replaces(session) {
             KitPlainText(text: replaces)
+        }
+        if session.isCopied {
+            KitPlainText(text: sidecarText("agent_access_copy_asked", TeamSessionsWords.harness(session.harnessName)))
         }
         if session.isPrompt {
             KitPlainText(text: sidecarText("agent_access_cant_yours"))

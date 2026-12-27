@@ -9,10 +9,10 @@
 
 import Combine
 import Foundation
+import URnetworkSdk
 
 struct BotProgramFile: Equatable {
-    /// larger than any program's file
-    static let maxByteCount = 64 * 1024 * 1024
+    static let maxByteCount = Int(SdkSidecarProgramFileMaxByteCount)
     static let name = "program.agentx"
 
     let url: URL

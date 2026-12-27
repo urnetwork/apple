@@ -98,6 +98,12 @@ struct BurnerArea: View {
             ComposeView(place: .kept(key: key), open: open)
         case .outbox:
             OutboxView(open: open)
+        #if os(macOS)
+        case .browsers:
+            BrowsersView()
+        case .passkey(let loginId):
+            PasskeyUseView(loginId: loginId, open: open)
+        #endif
         case .category(let label, let isAddingSite):
             CategoryView(label: label, isAddingSite: isAddingSite, open: open)
         case .newCategory:
@@ -118,6 +124,10 @@ struct BurnerArea: View {
             BlockedView(filter: filter, open: open)
         case .rules:
             RulesView(open: open, onModels: openModels)
+        case .spam:
+            MailSpamView(onModels: openModels)
+        case .forwarding:
+            ForwardingView()
         case .records:
             RecordsView(open: open)
         case .recordsDomain(let domain):
@@ -126,8 +136,11 @@ struct BurnerArea: View {
             RemovedDeletionsView(onLeave: { open.close() })
         case .indexer:
             IndexerView(places: IndexerPlaces(
-                onPair: pair, onMove: openStorage, onCredits: openCredits, onCloud: openCloud
+                onPair: pair, onMove: openStorage, onCredits: openCredits, onCloud: openCloud,
+                onMailRecords: { open(.records) }
             ))
+        case .fill:
+            FillSettingsView(onPair: pair)
         case .search(let address, let category, let groupRepoId):
             SearchView(address: address, category: category, groupRepoId: groupRepoId, open: open)
         }

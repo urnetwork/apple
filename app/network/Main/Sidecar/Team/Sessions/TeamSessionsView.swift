@@ -263,6 +263,9 @@ private struct TeamSessionAskSheet: View {
                 }
                 if ask.isPrompt {
                     KitNote(text: TeamSessionsWords.cannot(ask.session?.personName ?? ""))
+                    if let copy = ask.session.flatMap(TeamSessionsWords.copy) {
+                        KitNote(text: copy)
+                    }
                 }
                 if !ask.errorId.isEmpty {
                     let words = TeamSessionsWords.error(ask.errorId, answeredOnName: "")
@@ -323,6 +326,9 @@ private struct TeamSessionUsePage: View {
                         KitRow(title: state, end: stateEnd, isWhole: true)
                             .kitOnChange(of: state) { KitAnnouncement.say($0) }
                     }
+                }
+                if let copy = TeamSessionsWords.copy(session) {
+                    KitPlainNote(text: copy)
                 }
             }
             if let held = TeamSessionsWords.held(use.heldId) {

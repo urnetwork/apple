@@ -93,6 +93,9 @@ private struct WaitingPage: View {
 
     @ViewBuilder
     private func content(_ screen: WaitingScreen) -> some View {
+        if screen.isKeyRefused {
+            KitSection { KitMessage(text: sidecarText("device_key_refused"), isInCard: true) }
+        }
         if let line = screen.line {
             KitSection { KitPlainText(text: line) }
         }

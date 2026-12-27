@@ -105,7 +105,7 @@ struct ComputePlanSheet: View {
                 if let enclaveWhy, let launch = screen.launch, launch.stateId != SdkSidecarComputeLaunchStarted {
                     KitPageNote(enclaveWhy)
                 }
-                ComputePlanBody(screen: screen, controller: controller, onCloud: openCloud)
+                ComputePlanBody(screen: screen, controller: controller, onCloud: openCloud, onPaygo: openPaygo)
             } foot: {
                 ComputePlanFoot(screen: screen, controller: controller)
             }
@@ -121,6 +121,12 @@ struct ComputePlanSheet: View {
             .sidecar(.cloud(.setup(purposeId: purposeId, machineId: ""))),
         ])))
     }
+
+    /// Pay as you go's own page, where its limit is raised.
+    private func openPaygo() {
+        controller?.dismiss()
+        deepLinkRouter.open(.place(.account([.sidecar(.computeBalance(.paygo))])))
+    }
 }
 
 /// A sheet's inside, without its foot.
@@ -128,15 +134,16 @@ struct ComputePlanBody: View {
     let screen: ComputePlansScreen
     let controller: ComputePlansController?
     let onCloud: () -> Void
+    let onPaygo: () -> Void
 
     var body: some View {
-        if let storage = screen.storage {
+        if let storage = screen.storage, !screen.isPaymentOnly {
             ComputeStorageCost(storage: storage)
         }
         if let launch = screen.launch {
             ComputeEnclaveView(screen: screen, launch: launch, controller: controller, onCloud: onCloud)
-        } else if screen.isUnsettled {
-            ComputeUnsettled(screen: screen, controller: controller)
+        } else if screen.isPaymentOnly || screen.isUnsettled {
+            ComputePayment(screen: screen, controller: controller)
         } else if isDone, let balance = screen.purchase.balanceNanoUsd {
             // credit came: the balance as it is now, where the amount to buy was
             KitSection {
@@ -145,18 +152,23 @@ struct ComputePlanBody: View {
         } else if screen.plans.isEmpty {
             unread
         } else {
+            if screen.hasPageLeft {
+                KitPageNote(sidecarText("compute_pay_left_page"))
+            }
             sheet
         }
         if isDone {
             ComputeOtherRenewals(screen: screen, controller: controller)
         }
         ComputeManageFailed(screen: screen)
-        #if DIRECT_DOWNLOAD
-        // a store's build links to no payment elsewhere
-        if screen.raisesCap, screen.canBuy {
-            ComputeRaiseCap()
+        if screen.raisesCap, screen.canBuy, !screen.isPaymentOnly {
+            // pay as you go reached its limit
+            KitSection {
+                KitGroup {
+                    KitRow(title: sidecarText("compute_paygo_raise"), end: .go(), isWhole: true, action: onPaygo)
+                }
+            }
         }
-        #endif
     }
 
     private var isDone: Bool { screen.purchase.stateId == SdkSidecarComputePurchaseDone }
@@ -269,6 +281,9 @@ struct ComputePlanFoot: View {
             if button.actId == SdkSidecarComputeActCheck {
                 check
             } else {
+                if !screen.purchase.otherChoiceId.isEmpty {
+                    checkFailed
+                }
                 actions
             }
         }
@@ -307,6 +322,16 @@ struct ComputePlanFoot: View {
         )
     }
 
+    /// Why the last look at a payment didn't answer.
+    @ViewBuilder
+    private var checkFailed: some View {
+        if !screen.purchase.checkErrorId.isEmpty {
+            KitNote(
+                text: ComputePlanWords.error(screen.purchase.checkErrorId) ?? sidecarText("compute_pay_check_failed")
+            )
+        }
+    }
+
     /// After a payment that is not confirmed yet nothing is left to do here,
     /// so Done leads, and looking again only reads.
     @ViewBuilder
@@ -315,11 +340,7 @@ struct ComputePlanFoot: View {
         if screen.purchase.moneyMovedId == SdkSidecarComputeMoneyYes {
             KitNote(text: sidecarText("compute_pay_no_second_charge"))
         }
-        if !screen.purchase.checkErrorId.isEmpty {
-            KitNote(
-                text: ComputePlanWords.error(screen.purchase.checkErrorId) ?? sidecarText("compute_pay_check_failed")
-            )
-        }
+        checkFailed
         KitButton(
             action: KitAction(label: String(localized: "Done")) { controller?.dismiss() },
             weight: .primary,

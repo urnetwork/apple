@@ -10,12 +10,24 @@ import SwiftUI
 import URnetworkSdk
 
 struct ConnectedServicesView: View {
+    /// what an agent asked for, nil for a page that the person opened
+    let asked: AskedService?
     /// sets the calendar of that key up again, in Calendars
     let onSetAgain: (_ key: String) -> Void
 
+    /// the connection that an agent wants more of, "" once another was opened
+    /// or the person went back
+    @State private var askedLabel: String
+
+    init(asked: AskedService?, onSetAgain: @escaping (_ key: String) -> Void) {
+        self.asked = asked
+        self.onSetAgain = onSetAgain
+        _askedLabel = State(initialValue: asked?.connection ?? "")
+    }
+
     var body: some View {
         SidecarDetailScreen(
-            open: ConnectedServicesController.init,
+            open: { ConnectedServicesController($0, asked: asked) },
             // a service to connect, else the connection the page opened
             detailId: { screen, openKey in
                 screen.service.map { ConnectedServicesList.detailId(ofService: $0.id) }
@@ -23,8 +35,10 @@ struct ConnectedServicesView: View {
                         screen.rows.rows.contains { $0.id == key }
                             || screen.removed.contains { RemovedAccessSection.detailId(of: $0) == key } ? key : nil
                     }
+                    ?? screen.connection(askedAs: askedLabel)?.id
             },
             onCloseDetail: { controller in
+                askedLabel = ""
                 controller.cancelSignIn()
                 controller.closeService()
             }
@@ -36,14 +50,17 @@ struct ConnectedServicesView: View {
                 openConnection: { connection in
                     controller?.cancelSignIn()
                     controller?.closeService()
+                    askedLabel = ""
                     open(connection.id)
                 },
                 openRemoved: { entry in
                     controller?.cancelSignIn()
                     controller?.closeService()
+                    askedLabel = ""
                     open(RemovedAccessSection.detailId(of: entry))
                 },
                 openService: { service in
+                    askedLabel = ""
                     controller?.cancelSignIn()
                     open(nil)
                     controller?.chooseService(service)
@@ -52,7 +69,8 @@ struct ConnectedServicesView: View {
         } detail: { screen, openKey, controller in
             if let service = screen.service {
                 ConnectServicePage(screen: screen, service: service, controller: controller)
-            } else if let connection = screen.rows.rows.first(where: { $0.id == openKey }) {
+            } else if let connection = screen.rows.rows.first(where: { $0.id == openKey })
+                ?? (openKey == nil ? screen.connection(askedAs: askedLabel) : nil) {
                 ConnectionPage(screen: screen, connection: connection, controller: controller)
             } else if let entry = screen.removed.first(where: { RemovedAccessSection.detailId(of: $0) == openKey }) {
                 RemovedAccessPage(screen: screen, entry: entry, controller: controller, onSetAgain: onSetAgain)

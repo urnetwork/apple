@@ -43,6 +43,15 @@ struct TeamPeopleScreen: SidecarScreenValue {
         var canRestore = false
     }
 
+    /// What may be lost for good by a removal or another role.
+    struct LostKeys: Equatable {
+        var losses: [InboxKeysLoss] = []
+        /// it waits for a yes of its own to them
+        var asks = false
+        /// the person gave it
+        var isAccepted = false
+    }
+
     /// Another built-in role for a person, from choosing it to what became of
     /// it.
     struct RoleChange: Identifiable {
@@ -71,26 +80,30 @@ struct TeamPeopleScreen: SidecarScreenValue {
         let needed: (before: Int64, after: Int64)?
         let replacesWaiting: Bool
         let endsInvites: Bool
+        /// the group at the provider that the role follows, "" for none: whoever
+        /// left it loses the role again
+        var followsGroup = ""
+        var keys = LostKeys()
         /// once it waits for other admins
         let endsAt: Date?
         /// how it went, an SdkSidecarTeamSignature*
         let signatureId: String
         let errorId: String
         let presenceId: String
-
-        /// Nobody whose address isn't confirmed is given a role. Making them a
-        /// Member takes one away.
-        var isRefusedForAddress: Bool { !addressId.isEmpty && toRoleId != SdkSidecarTeamRoleMember }
+        /// the page says what the change does, nobody whose address isn't
+        /// confirmed gets more by it, and what it loses has its own yes
+        let canConfirm: Bool
 
         /// All that Change role decides, which has to have been on the screen.
-        /// Nil before it was worked out, and once it is over.
+        /// The yes to what is lost is no part of it, or the sheet would have to
+        /// be read again for it. Nil before it was worked out, and once it is over.
         var asked: [String]? {
             guard stateId == SdkSidecarTeamStepConfirm || stateId == SdkSidecarTeamStepSending else { return nil }
             return [
                 "\(id)", memberId, email, fromRoleId, toRoleId, "\(signaturesNeeded)", "\(needsOwner)",
                 "\(needed?.before ?? 0)", "\(needed?.after ?? 0)", "\(replacesWaiting)", "\(endsInvites)",
-                addressId,
-            ] + devices
+                addressId, followsGroup,
+            ] + devices + InboxKeysWords.lines(keys.losses)
         }
     }
 
@@ -108,6 +121,9 @@ struct TeamPeopleScreen: SidecarScreenValue {
         let deviceCount: Int64
         let agentCount: Int64
         let projectCount: Int64
+        var keys = LostKeys()
+        /// the plan is there, and what it loses for good has its own yes
+        var canConfirm = false
         /// how it went, an SdkSidecarTeamSignature*
         let signatureId: String
         let doesKeyStillAdmit: Bool
@@ -117,15 +133,15 @@ struct TeamPeopleScreen: SidecarScreenValue {
         /// whose removals the admins sign first
         var unsignedMemberIds: [String] = []
 
-        /// All that Remove decides, which has to have been on the screen. Nil
-        /// before it was checked, when nothing is said yet, and once it is
-        /// over.
+        /// All that Remove decides, which has to have been on the screen, without
+        /// the yes to what is lost. Nil before it was checked, when nothing is
+        /// said yet, and once it is over.
         var asked: [String]? {
             guard stateId == SdkSidecarTeamStepConfirm || stateId == SdkSidecarTeamStepSending else { return nil }
             return [
                 "\(id)", memberId, email, "\(signaturesNeeded)", "\(needsOwner)", "\(deviceCount)", "\(agentCount)",
                 "\(projectCount)",
-            ]
+            ] + InboxKeysWords.lines(keys.losses)
         }
     }
 
@@ -228,6 +244,10 @@ final class TeamPeopleController: SidecarScreenController {
                     deviceCount: $0.deviceCount,
                     agentCount: $0.agentCount,
                     projectCount: $0.projectCount,
+                    keys: .init(
+                        losses: InboxKeysLoss.all($0.inboxKeys), asks: $0.asksLoseKeys, isAccepted: $0.losesKeys
+                    ),
+                    canConfirm: $0.canConfirm,
                     signatureId: $0.signatureId,
                     doesKeyStillAdmit: $0.keyStillAdmits,
                     refusal: TeamRefusal(id: $0.errorId, message: $0.errorMessage),
@@ -280,10 +300,15 @@ final class TeamPeopleController: SidecarScreenController {
             needed: change.neededAfter == 0 ? nil : (change.neededBefore, change.neededAfter),
             replacesWaiting: change.replacesWaiting,
             endsInvites: change.endsInvites,
+            followsGroup: change.followsGroup,
+            keys: .init(
+                losses: InboxKeysLoss.all(change.inboxKeys), asks: change.asksLoseKeys, isAccepted: change.losesKeys
+            ),
             endsAt: sidecarDate(millis: change.endsMillis),
             signatureId: change.signatureId,
             errorId: change.errorId,
-            presenceId: change.presenceId
+            presenceId: change.presenceId,
+            canConfirm: change.canConfirm
         )
     }
 
@@ -297,6 +322,10 @@ final class TeamPeopleController: SidecarScreenController {
     func open(_ person: TeamPeopleScreen.Person) { people.openPerson(person.id) }
     func closePerson() { people.closePerson() }
     func askRemoval(memberId: String) { people.openRemoval(memberId) }
+    /// The person's yes, or its end, to what the removal loses for good.
+    func setLosesKeys(_ loses: Bool, by removal: TeamPeopleScreen.Removal) {
+        people.setRemovalLosesKeys(removal.id, loses: loses)
+    }
     func confirm(_ removal: TeamPeopleScreen.Removal) { people.confirmRemoval(removal.id) }
     func close(_ removal: TeamPeopleScreen.Removal) { people.cancelRemoval(removal.id) }
     /// Ends the access of the person whose removal waits, which closes it.
@@ -312,6 +341,10 @@ final class TeamPeopleController: SidecarScreenController {
     /// Works out what it does, and signs nothing.
     func choose(roleId: String, for change: TeamPeopleScreen.RoleChange) {
         people.chooseRole(change.id, roleId: roleId)
+    }
+    /// As for a removal.
+    func setLosesKeys(_ loses: Bool, by change: TeamPeopleScreen.RoleChange) {
+        people.setRoleChangeLosesKeys(change.id, loses: loses)
     }
     func confirm(_ change: TeamPeopleScreen.RoleChange) { people.confirmRoleChange(change.id) }
     func close(_ change: TeamPeopleScreen.RoleChange) { people.cancelRoleChange(change.id) }

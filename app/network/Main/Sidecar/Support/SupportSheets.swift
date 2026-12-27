@@ -95,6 +95,7 @@ struct SupportAgentsSheet: View {
                     )
                 }
             }
+            SupportAutomaticSection()
         } foot: {
             KitButton(action: KitAction(label: String(localized: "Close"), run: onClose), isFullWidth: true)
         }
@@ -115,6 +116,8 @@ struct SupportErasureSheet: View {
             KitSection {
                 KitPlainText(text: line)
             }
+            KitPageNote(erasure.waits ? sidecarText("support_record_waiting") : nil)
+            KitPageNote(0 < erasure.unreadCount ? sidecarText("support_record_unread") : nil)
             KitPageNote(erasure.isKeptByTeam ? sidecarText("support_erase_team") : nil)
         } foot: {
             if isOffered || hasFailed {

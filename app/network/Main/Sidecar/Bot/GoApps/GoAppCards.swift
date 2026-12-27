@@ -349,41 +349,7 @@ struct GoAppReviewSheet: View {
         KitSheet(
             heading: sidecarText("go_app_run_title", sidecarName(screen.name)), request: AnyHashable(review.digest)
         ) {
-            if !review.agentName.isEmpty {
-                KitSection {
-                    KitNote(text: sidecarText("go_app_agent_built", sidecarName(review.agentName)), tone: .caution)
-                }
-            }
-            KitSection(
-                title: sidecarText("go_app_may"), note: review.needsBudget ? sidecarText("go_app_needs_budget") : nil
-            ) {
-                KitGroup {
-                    if review.areas.isEmpty {
-                        KitRow(title: sidecarText("go_app_may_nothing"), isWhole: true)
-                    }
-                    ForEach(Array(review.areas.enumerated()), id: \.offset) { _, area in
-                        KitRow(title: GoAppWords.area(area), isWhole: true)
-                    }
-                }
-            }
-            if !review.changes.isEmpty {
-                KitSection(title: sidecarText("go_app_changes")) {
-                    KitRows(rows: review.changes, content: change)
-                }
-            }
-            if !review.permissions.isEmpty {
-                KitSection(title: sidecarText("go_app_allowed_before")) {
-                    KitNote(text: sidecarText("go_app_allowed_before_body"))
-                        .padding(.bottom, KitSpace.m)
-                    KitRows(rows: review.permissions) { permission in
-                        KitRow(
-                            title: GoAppWords.title(permission), supporting: GoAppWords.allows(permission),
-                            end: .toggle(isOn: permission.isKept) { controller?.keep(permission, $0) },
-                            isEnabled: !screen.isMaking
-                        )
-                    }
-                }
-            }
+            GoAppReviewParts(screen: screen, review: review, controller: controller)
         } foot: {
             VStack(alignment: .leading, spacing: KitSpace.s) {
                 GoAppSheetProblem(problem: screen.problem(of: SdkSidecarGoAppDoRun))
@@ -398,6 +364,51 @@ struct GoAppReviewSheet: View {
 
     var agree: KitAction {
         KitAction(label: sidecarText("programs_run"), needsAll: true) { controller?.confirmRun(review) }
+    }
+}
+
+/// What the person says yes to with a run of a file that never ran.
+private struct GoAppReviewParts: View {
+    let screen: GoAppScreen
+    let review: GoAppScreen.Review
+    let controller: GoAppController?
+
+    var body: some View {
+        if !review.agentName.isEmpty {
+            KitSection {
+                KitNote(text: sidecarText("go_app_agent_built", sidecarName(review.agentName)), tone: .caution)
+            }
+        }
+        KitSection(
+            title: sidecarText("go_app_may"), note: review.needsBudget ? sidecarText("go_app_needs_budget") : nil
+        ) {
+            KitGroup {
+                if review.areas.isEmpty {
+                    KitRow(title: sidecarText("go_app_may_nothing"), isWhole: true)
+                }
+                ForEach(Array(review.areas.enumerated()), id: \.offset) { _, area in
+                    KitRow(title: GoAppWords.area(area), isWhole: true)
+                }
+            }
+        }
+        if !review.changes.isEmpty {
+            KitSection(title: sidecarText("go_app_changes")) {
+                KitRows(rows: review.changes, content: change)
+            }
+        }
+        if !review.permissions.isEmpty {
+            KitSection(title: sidecarText("go_app_allowed_before")) {
+                KitNote(text: sidecarText("go_app_allowed_before_body"))
+                    .padding(.bottom, KitSpace.m)
+                KitRows(rows: review.permissions) { permission in
+                    KitRow(
+                        title: GoAppWords.title(permission), supporting: GoAppWords.allows(permission),
+                        end: .toggle(isOn: permission.isKept) { controller?.keep(permission, $0) },
+                        isEnabled: !screen.isMaking
+                    )
+                }
+            }
+        }
     }
 
     /// A file of the source that changed, and its lines once it is opened.
@@ -424,7 +435,7 @@ struct GoAppPlacesSheet: View {
     let onMoveStorage: () -> Void
 
     var body: some View {
-        KitSheet(heading: sidecarText("go_app_run_on"), request: Self.asked(places)) {
+        KitSheet(heading: GoAppWords.runOn(runsHere: places.runsHere), request: Self.asked(places)) {
             KitSection {
                 KitRead(
                     shown: places.shown,
@@ -444,6 +455,10 @@ struct GoAppPlacesSheet: View {
                     KitButton(action: KitAction(label: sidecarText("storage_move_title"), run: onMoveStorage), weight: .text)
                 }
             }
+            // the one yes covers a file that never ran, too
+            if let review = places.review {
+                GoAppReviewParts(screen: screen, review: review, controller: controller)
+            }
         } foot: {
             if !places.places.isEmpty {
                 VStack(alignment: .leading, spacing: KitSpace.s) {
@@ -457,7 +472,7 @@ struct GoAppPlacesSheet: View {
     var agree: KitAction {
         KitAction(
             label: places.picked.map { sidecarText("go_app_run_on_start", sidecarName($0.name)) }
-                ?? sidecarText("go_app_run_on"),
+                ?? GoAppWords.runOn(runsHere: places.runsHere),
             isEnabled: places.canRunOn && places.picked != nil, needsAll: true
         ) {
             if let picked = places.picked {
@@ -466,9 +481,9 @@ struct GoAppPlacesSheet: View {
         }
     }
 
-    /// Another device is another request.
+    /// Another device is another request, and so is what it asks for.
     static func asked(_ places: GoAppScreen.Places) -> AnyHashable {
-        AnyHashable([places.digest, places.picked?.id ?? ""])
+        AnyHashable([places.digest, places.picked?.id ?? "", places.review?.digest ?? ""])
     }
 
     private func place(_ place: GoAppScreen.Place) -> some View {

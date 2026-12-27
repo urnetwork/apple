@@ -15,6 +15,11 @@ func sidecarStrings(_ list: SdkStringList) -> [String] {
     (0..<list.len()).map { list.get($0) }
 }
 
+func sidecarNumbers(_ list: SdkInt64List?) -> [Int64] {
+    guard let list else { return [] }
+    return (0..<list.len()).map { list.get($0) }
+}
+
 /// Nil for the sdk's 0, which is no time.
 func sidecarDate(millis: Int64) -> Date? {
     millis == 0 ? nil : Date(timeIntervalSince1970: Double(millis) / 1000)

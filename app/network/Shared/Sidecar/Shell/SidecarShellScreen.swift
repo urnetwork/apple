@@ -56,9 +56,6 @@ struct SidecarShellScreen: SidecarScreenValue, Equatable {
     var version: Int64
     /// the sidecar's tabs show, and the host may run a Sidecar
     var isOpen = false
-    /// the sidecar's tabs show, and explain the early access that would open
-    /// them
-    var isPreview = false
     var tabs: [Tab]
     var settingsGroups: [Group] = []
     /// by the area's name; none while they are not known
@@ -72,6 +69,9 @@ struct SidecarShellScreen: SidecarScreenValue, Equatable {
     /// the network has as many devices connected as its plan allows, so this
     /// one isn't
     var deviceLimit: LimitLine?
+    /// this device has a storage of its own beside its network's, and the page
+    /// that brings it in opens by itself. The sdk remembers that it did
+    var opensStorageJoin = false
 
     /// The shipped app: what shows until the controller first answers, and
     /// where a network has no sidecar.
@@ -104,9 +104,15 @@ struct SidecarMigrationBar: Equatable {
     /// a kind of the sdk's storage bar
     enum Kind: String {
         case waiting
+        /// how much isn't in the storage, and not whose or where
+        case outside
         case moving
         case skipped
         case countdown
+        /// a countdown whose holder isn't known
+        case ends
+        /// the plan has ended, and our servers delete the files soon
+        case planEnd = "plan_end"
     }
 
     /// what its button does, an SdkSidecarShellBarAction… name
@@ -123,8 +129,10 @@ struct SidecarMigrationBar: Equatable {
     var holderName = ""
     var destinationName = ""
     var skippedRepoNames: [String] = []
-    /// a countdown's or a grace's end
-    var endsAt: Date?
+    /// until a countdown's or a grace's end, 1 at the least; 0 for none
+    var daysLeft: Int64 = 0
+    /// what a plan's end says, a title and a sentence
+    var lines: [StorageLine] = []
     var action: Action?
     /// the screen its button opens
     var screenId = ""

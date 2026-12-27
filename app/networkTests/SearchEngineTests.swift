@@ -48,6 +48,53 @@ struct SearchEngineTests {
         #expect(options[2].detail == sidecarText("models_search_engine_not_offered", sidecarName("Parallel")))
     }
 
+    /// Its tier is what holds it off, so the tier is named and not the company, and Automatic doesn't count it.
+    @Test func oneWhoseTierIsOffNamesTheTier() {
+        let companies = [
+            ("Parallel", SdkSidecarModelTierNotPrivate, "model_tier_not_private"),
+            ("Brave", SdkSidecarModelTierLight, "model_tier_light"),
+        ]
+        for (company, tierId, tier) in companies {
+            let other = company == "Brave" ? "Parallel" : "Brave"
+            var off = screen()
+            off.searchEngines = [
+                .init(id: SdkSidecarModelSearchEngineAuto),
+                .init(id: other.lowercased(), name: other),
+                .init(
+                    id: company.lowercased(), name: company, tierId: tierId, stateId: SdkSidecarModelSearchEngineTierOff
+                ),
+            ]
+            let options = ModelSearchEngineWords.options(off)
+            #expect(options.map(\.isEnabled) == [true, true, false])
+            #expect(options[2].detail == sidecarText("models_search_engine_tier_off", sidecarText(tier)))
+            #expect(options[2].detail?.contains(company) == false)
+            #expect(options[0].detail == sidecarText("models_search_engine_one_note", sidecarName(other)))
+        }
+    }
+
+    /// A tier that this build has no name for is never put into the sentence.
+    @Test func aTierWithoutANameSaysOnlyThatItIsNotOffered() {
+        for tierId in ["", "a newer tier"] {
+            var off = screen()
+            off.searchEngines = [
+                .init(id: SdkSidecarModelSearchEngineAuto),
+                .init(
+                    id: SdkSidecarModelSearchEngineParallel, name: "Parallel",
+                    tierId: tierId, stateId: SdkSidecarModelSearchEngineTierOff
+                ),
+            ]
+            #expect(detail(off, SdkSidecarModelSearchEngineParallel)
+                == sidecarText("models_search_engine_not_offered", sidecarName("Parallel")))
+        }
+    }
+
+    @Test func aCompanysTierStandsBesideItsName() {
+        let engine = ModelSettingsScreen.SearchEngine(
+            id: SdkSidecarModelSearchEngineBrave, name: "Brave", tierId: SdkSidecarModelTierLight
+        )
+        #expect(ModelSearchEngineWords.label(engine).contains(sidecarText("model_tier_light")))
+    }
+
     @Test func aPriceStandsOnlyWhereItIsKnown() throws {
         let options = ModelSearchEngineWords.options(screen())
         let price = try #require(ModelWords.searchPrice(usd: "0.005"))

@@ -74,6 +74,7 @@ private struct StorageCopiesPage: View {
     private var lost: some View {
         let old = sidecarName(screen.takeOverOldName)
         KitPageNote(sidecarText("storage_copy_lost_stays", old))
+        KitPageNote(OtherDevicesWords.signOut(screen.signOutHintId))
         // the device's unlock is the question
         KitButton(
             action: KitAction(
@@ -142,11 +143,14 @@ private struct StorageTakeOverSheet: View {
     var body: some View {
         KitSheet(
             heading: sidecarText("storage_copy_take_over_title", sidecarName(question.deviceName)),
-            request: AnyHashable(question.version)
+            request: AnyHashable([String(question.version), question.signOutHintId])
         ) {
             KitSection {
                 VStack(alignment: .leading, spacing: KitSpace.l) {
                     KitPlainText(text: StorageCopiesWords.takeOverBody(question))
+                    if let signOut = OtherDevicesWords.signOut(question.signOutHintId) {
+                        KitPlainText(text: signOut)
+                    }
                     KitPlainText(text: StorageCopiesWords.takeOverTime(question))
                 }
                 .padding(.horizontal, KitSpace.edge)
@@ -227,6 +231,7 @@ enum StorageCopiesWords {
         case SdkSidecarStorageCopyBehind: return row.currentAt.map { sidecarText("storage_copy_behind", until($0)) }
         case SdkSidecarStorageCopyFull: return sidecarText("storage_copy_full", device)
         case SdkSidecarStorageCopyDamaged: return sidecarText("storage_copy_damaged")
+        case SdkSidecarStorageCopyAhead: return sidecarText("storage_copy_ahead")
         case SdkSidecarStorageCopyLeaving: return sidecarText("storage_copy_leaving")
         default: return nil
         }

@@ -448,6 +448,30 @@ func TestSidecarRefusalCodesAreTheSdks(t *testing.T) {
 	}
 }
 
+// A line of the sdk that the app has no words for is left out, and with it what a yes does. The ids without a text here
+// are ur.io's.
+func TestSidecarStorageLinesAreTheSdks(t *testing.T) {
+	words := sidecarFoundationWords(t)
+	swift := ""
+	for name, source := range sidecarFoundationSources(t) {
+		if strings.Contains(name, "Sidecar/Storage/") {
+			swift += source
+		}
+	}
+	id := regexp.MustCompile(`"((?:account|compute|other_device|storage|takeout)_[a-z_]+)"`)
+	for _, rel := range []string{"sdk/sidecar_storage_home.go", "sdk/sidecar_storage_move_words.go"} {
+		found := id.FindAllStringSubmatch(sidecarFoundationBeside(t, rel), -1)
+		if len(found) == 0 {
+			t.Errorf("%s names no line", rel)
+		}
+		for _, match := range found {
+			if _, ok := words[match[1]]; ok && !strings.Contains(swift, `"`+match[1]+`"`) {
+				t.Errorf("%s has the line %s, and no Swift file of Storage draws it", rel, match[1])
+			}
+		}
+	}
+}
+
 func TestSidecarKitVectorsAreAndroids(t *testing.T) {
 	want := sidecarFoundationBeside(t, "android/app/app/src/test/resources/kit/kit-vectors.json")
 	got := sidecarFoundationRead(t, "app/networkTests/Fixtures/kit-vectors.json")

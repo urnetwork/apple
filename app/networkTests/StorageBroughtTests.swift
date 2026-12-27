@@ -178,6 +178,10 @@ struct StorageBroughtTests {
         #expect(StorageCopiesWords.row(copy(SdkSidecarStorageCopyCurrent, currentAt: at, unreadCount: 2)) != current)
     }
 
+    @Test func aCopyThatIsAheadSaysThatItStays() {
+        #expect(StorageCopiesWords.row(copy(SdkSidecarStorageCopyAhead)) == sidecarText("storage_copy_ahead"))
+    }
+
     /// The question names both devices and the last moment that isn't lost, with
     /// its time on another day too.
     @Test func takingOverSaysWhatIsLost() {

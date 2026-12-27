@@ -286,6 +286,7 @@ private struct RestorePage: View {
                     )
                 }
             }
+            KitPageNote(export.signOut)
             KitSection {
                 RestoreWords(
                     label: sidecarText("storage_restore"), error: screen.error, isEnabled: isAlone, isBusy: false,

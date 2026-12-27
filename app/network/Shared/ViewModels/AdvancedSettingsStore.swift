@@ -96,6 +96,10 @@ struct AdvancedPanel {
     let maxProvidersUpperBound: Int
     let residentialOnly: Bool
     let uniqueIp: Bool
+    // Unique IP's New address: whether it can be pressed, and the note under
+    // it, an AdvancedNewAddressNote* value
+    let newAddressEnabled: Bool
+    let newAddressNote: String
     let chips: [AdvancedSummaryChip]
     // "" for any carrier
     let carrierId: String
@@ -265,6 +269,11 @@ final class AdvancedSettingsStore: ObservableObject {
         controller?.setUniqueIp(uniqueIp)
     }
 
+    /// Another exit for this device while Unique IP is on.
+    func requestNewAddress() {
+        controller?.requestNewAddress()
+    }
+
     /// "" with "" is any carrier.
     func setCarrier(id: String, name: String) {
         controller?.setCarrier(id, carrierName: name)
@@ -369,6 +378,8 @@ final class AdvancedSettingsStore: ObservableObject {
             maxProvidersUpperBound: snapshot.maxProvidersUpperBound,
             residentialOnly: snapshot.residentialOnly,
             uniqueIp: snapshot.uniqueIp,
+            newAddressEnabled: snapshot.newAddressEnabled,
+            newAddressNote: snapshot.newAddressNote,
             chips: chips(snapshot.chips),
             carrierId: snapshot.carrierId,
             carrierName: snapshot.carrierName,

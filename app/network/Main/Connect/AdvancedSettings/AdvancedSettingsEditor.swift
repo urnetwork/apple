@@ -172,6 +172,9 @@ struct AdvancedSettingsEditor: View {
                     }
                 }
             )
+            if panel.uniqueIp {
+                newAddress(panel)
+            }
             switch panel.exitFilterStatus {
             case SdkExitFilterStatusUpgradeRequired:
                 // the server refused the filter: the network is not on Pro
@@ -191,6 +194,72 @@ struct AdvancedSettingsEditor: View {
             default:
                 EmptyView()
             }
+        }
+    }
+
+    /// Unique IP's New address, in the secondary style, and the sdk's note
+    /// under it (AdvancedNewAddressNote*). The note's place is as tall as the
+    /// longest one in the language, so a note that comes, changes or goes moves
+    /// nothing under it.
+    private func newAddress(_ panel: AdvancedPanel) -> some View {
+        VStack(alignment: .leading, spacing: 6) {
+            Button(action: { advancedSettingsStore.requestNewAddress() }) {
+                Text("New address")
+                    .font(themeManager.currentTheme.bodyFont)
+                    .foregroundColor(themeManager.currentTheme.textColor)
+                    .frame(maxWidth: .infinity, minHeight: 44)
+                    .overlay(
+                        RoundedRectangle(cornerRadius: 12)
+                            .stroke(ThemePalette.accentMarkColor, lineWidth: 1)
+                    )
+                    .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            .disabled(!panel.newAddressEnabled)
+            .opacity(panel.newAddressEnabled ? 1 : 0.5)
+
+            ZStack(alignment: .topLeading) {
+                ForEach(Self.newAddressNotes, id: \.self) { note in
+                    newAddressNote(note)
+                        .hidden()
+                }
+                newAddressNote(panel.newAddressNote)
+            }
+        }
+    }
+
+    // every note, for the room the note's place keeps
+    private static let newAddressNotes = [
+        SdkAdvancedNewAddressNoteNotConnected,
+        SdkAdvancedNewAddressNoteChanging,
+        SdkAdvancedNewAddressNoteChanged,
+        SdkAdvancedNewAddressNoteUnconfirmed,
+        SdkAdvancedNewAddressNoteRateLimited,
+        SdkAdvancedNewAddressNoteNoSupply,
+        SdkAdvancedNewAddressNoteFailed,
+    ]
+
+    /// What became of New address; what went wrong has the look of the exit
+    /// filter's lines.
+    @ViewBuilder
+    private func newAddressNote(_ name: String) -> some View {
+        switch name {
+        case SdkAdvancedNewAddressNoteNotConnected:
+            note(Text("Works while you're connected to a location."))
+        case SdkAdvancedNewAddressNoteChanging:
+            note(Text("Changing address…"))
+        case SdkAdvancedNewAddressNoteChanged:
+            note(Text("Address changed."))
+        case SdkAdvancedNewAddressNoteUnconfirmed:
+            note(Text("We couldn't confirm that the address changed."))
+        case SdkAdvancedNewAddressNoteRateLimited:
+            status(Text("You can get a new address once a minute and up to 60 times a day. Try again later."))
+        case SdkAdvancedNewAddressNoteNoSupply:
+            status(Text("No other unique IP is available in this location right now. This device keeps its current one."))
+        case SdkAdvancedNewAddressNoteFailed:
+            status(Text("Couldn't change the address. Try again in a minute."))
+        default:
+            EmptyView()
         }
     }
 

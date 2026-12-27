@@ -38,11 +38,6 @@ extension LoginInitialView {
         // build); the other builds run it in an authentication session
         let apiBrowserSignInAttempts = ApiBrowserSignInAttempts()
 
-        /// The single sign-on stack the screen shows, in order: the sdk's
-        /// default list of the providers this build runs (SsoSignInStack),
-        /// with no request to the api.
-        let ssoProviders: [SsoProvider]
-        
         @Published var userAuth: String = "" {
             didSet {
                 // one rule on every app (the sdk's ClassifyUserAuth)
@@ -181,11 +176,8 @@ extension LoginInitialView {
         
         let domain = "LoginInitialViewModel"
         
-        /// `buildSsoProviders` replaces this build's single sign-on providers
-        /// in tests.
-        init(urApiService: UrApiServiceProtocol, buildSsoProviders: [SsoProvider] = SsoSignInStack.buildProviders) {
+        init(urApiService: UrApiServiceProtocol) {
             self.urApiService = urApiService
-            self.ssoProviders = SsoSignInStack.providers(buildProviders: buildSsoProviders)
             self.bittensorConnector = BittensorWalletConnector(
                 fetchChallenge: { args in
                     try await urApiService.authWalletChallenge(args)

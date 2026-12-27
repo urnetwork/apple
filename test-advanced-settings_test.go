@@ -915,7 +915,7 @@ func TestAdvancedEditorReadsOnlyTheController(t *testing.T) {
 	for _, use := range regexp.MustCompile(`advancedSettingsStore\.([a-zA-Z]+)`).FindAllStringSubmatch(editor, -1) {
 		switch use[1] {
 		case "panel", "stepMinProviders", "stepMaxProviders", "setResidentialOnly",
-			"setUniqueIp", "setCarrier", "setCarriersWanted", "reloadCarriers", "setFixedIpBackup",
+			"setUniqueIp", "requestNewAddress", "setCarrier", "setCarriersWanted", "reloadCarriers", "setFixedIpBackup",
 			"setPostQuantumEncryption", "resetToDefaults",
 			"testConnectedProviders", "stopTest", "removeProvider", "removeSlowProviders":
 		default:
@@ -956,8 +956,10 @@ func TestAdvancedRowsFromTheSdksReasons(t *testing.T) {
 			t.Errorf("the editor is not %s", want)
 		}
 	}
+	// Unique IP's own button is there while its switch is on
+	rows := strings.Replace(editor, "if panel.uniqueIp { newAddress(panel) }", "", 1)
 	for _, gone := range []string{"fixedIpOn", "panel.uniqueIp ?", "panel.uniqueIp ||", "if panel.uniqueIp {", "fixedIpBackupAvailable"} {
-		if strings.Contains(editor, gone) {
+		if strings.Contains(rows, gone) {
 			t.Errorf("the editor still decides a row itself: %q", gone)
 		}
 	}
@@ -1054,6 +1056,45 @@ func TestAdvancedPanelOpenOnlyWhileShown(t *testing.T) {
 	advancedInOrder(t, "AdvancedSettingsStore.adopt", store,
 		"private func adopt(_ controller: SdkAdvancedSettingsViewController) {",
 		"if carriersWanted { controller.setCarriersWanted(true) }")
+}
+
+// Unique IP has a New address button (sdk RequestNewAddress), right under its
+// switch and only while the switch is on. The sdk says whether it can be
+// pressed and what came of it (NewAddressEnabled, NewAddressNote,
+// AdvancedNewAddressNote*): the editor has words for every note, and keeps the
+// room of the longest one, so the rows below stand still.
+func TestAdvancedNewAddress(t *testing.T) {
+	store := advancedRead(t, advancedStore)
+	advancedInOrder(t, "AdvancedPanel's new address", store,
+		"func requestNewAddress() { controller?.requestNewAddress() }",
+		"newAddressEnabled: snapshot.newAddressEnabled, newAddressNote: snapshot.newAddressNote,")
+
+	editor := advancedRead(t, advancedEditor)
+	advancedInOrder(t, "exitTypeSection", editor,
+		"isOn: panel.uniqueIp,",
+		"if panel.uniqueIp { newAddress(panel) }",
+		"switch panel.exitFilterStatus {")
+	advancedInOrder(t, "newAddress", advancedBody(t, editor, "private func newAddress(_ panel: AdvancedPanel) -> some View {"),
+		"Button(action: { advancedSettingsStore.requestNewAddress() }) {",
+		`Text("New address")`,
+		"minHeight: 44",
+		".disabled(!panel.newAddressEnabled) .opacity(panel.newAddressEnabled ? 1 : 0.5)",
+		"ForEach(Self.newAddressNotes, id: \\.self) { note in newAddressNote(note) .hidden() } newAddressNote(panel.newAddressNote)")
+	advancedInOrder(t, "newAddressNote", advancedBody(t, editor, "private func newAddressNote(_ name: String) -> some View {"),
+		"switch name {",
+		`case SdkAdvancedNewAddressNoteNotConnected: note(Text("Works while you're connected to a location."))`,
+		`case SdkAdvancedNewAddressNoteChanging: note(Text("Changing address…"))`,
+		`case SdkAdvancedNewAddressNoteChanged: note(Text("Address changed."))`,
+		`case SdkAdvancedNewAddressNoteUnconfirmed: note(Text("We couldn't confirm that the address changed."))`,
+		`case SdkAdvancedNewAddressNoteRateLimited: status(Text("You can get a new address once a minute and up to 60 times a day. Try again later."))`,
+		`case SdkAdvancedNewAddressNoteNoSupply: status(Text("No other unique IP is available in this location right now. This device keeps its current one."))`,
+		`case SdkAdvancedNewAddressNoteFailed: status(Text("Couldn't change the address. Try again in a minute."))`,
+		"default: EmptyView()")
+	// every note with words keeps its room
+	names := advancedSection(t, "the editor", editor, "private static let newAddressNotes = [", "]")
+	if n := strings.Count(names, "SdkAdvancedNewAddressNote"); n != 7 {
+		t.Errorf("the note's place is sized for %d notes, want 7", n)
+	}
 }
 
 // The body of the function that `head` opens in normalized `source`, to its

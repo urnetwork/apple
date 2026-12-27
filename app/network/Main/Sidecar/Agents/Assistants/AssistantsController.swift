@@ -114,7 +114,7 @@ final class AssistantsController: SidecarScreenController {
     /// These ask first: the question comes back in the screen's `review`.
     func askTurnOn() { assistants.askTurnOn() }
     func askTurnOff() { assistants.askTurnOff() }
-    func askTurnOn(_ cloud: AssistantsScreen.Cloud) { assistants.askTurnOnCloud(cloud.id) }
+    func askTurnOn(_ cloud: AssistantsScreen.Cloud) { assistants.askTurn(onCloud: cloud.id) }
     func askTurnOff(_ cloud: AssistantsScreen.Cloud) { assistants.askTurnOffCloud(cloud.id) }
     func askRemove(_ assistant: AssistantsScreen.Approval) { assistants.askRemove(assistant.id) }
     func confirm(_ review: AssistantsScreen.Review) { assistants.confirm(review.id) }

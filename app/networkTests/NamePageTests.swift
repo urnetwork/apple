@@ -104,4 +104,31 @@ struct NamePageTests {
         // a day that isn't known isn't left empty in a sentence
         #expect(NameWords.state(SdkSidecarNameCaseDeciding, isHolder: true, answerBy: nil, decideBy: nil) == nil)
     }
+
+    // MARK: long lists
+
+    /// The sites are headings only where the list is long enough for them, and
+    /// their order is the one given.
+    @Test func addressesStandUnderTheirSites() {
+        var screen = NameAddressesScreen()
+        screen.uses = [
+            .init(id: "1", address: "a@x.ur.network", site: "shop.example", startsGroup: true),
+            .init(id: "2", address: "b@x.ur.network", site: "shop.example"),
+            .init(id: "3", address: "c@x.ur.network", site: "bank.example", startsGroup: true),
+        ]
+        #expect(screen.groups.map(\.site) == [""])
+        screen.sizeId = SdkSidecarNameSizeMedium
+        #expect(screen.groups.map(\.site) == ["shop.example", "bank.example"])
+        #expect(screen.groups.map { $0.uses.map(\.id) } == [["1", "2"], ["3"]])
+        screen.uses = []
+        #expect(screen.groups.isEmpty)
+    }
+
+    @Test func aLongCaseStandsUnderItsStages() {
+        let first = NameCaseScreen.Entry(id: "1", stageId: SdkSidecarNameStageAnswer, startsStage: true)
+        let next = NameCaseScreen.Entry(id: "2", stageId: SdkSidecarNameStageAnswer)
+        #expect(NameWords.heading(first, sizeId: SdkSidecarNameSizeSmall) == nil)
+        #expect(NameWords.heading(first, sizeId: SdkSidecarNameSizeLarge) == sidecarText("name_case_stage_answer"))
+        #expect(NameWords.heading(next, sizeId: SdkSidecarNameSizeLarge) == nil)
+    }
 }

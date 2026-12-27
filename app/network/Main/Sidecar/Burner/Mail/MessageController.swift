@@ -15,6 +15,8 @@ struct MessageScreen: SidecarScreenValue, CustomStringConvertible {
         /// the sender's own claim, and the address that it is beside
         let senderName: String
         let senderAddress: String
+        /// whose address that is, "" for one under no network's name
+        let networkName: String
         let senderInitial: String
         let senderColor: Int
         let subject: String
@@ -183,6 +185,7 @@ final class MessageController: SidecarScreenController {
         .init(
             senderName: message.senderName,
             senderAddress: message.senderAddress,
+            networkName: message.sent ? "" : SdkSidecarNameOfMailAddress(message.senderAddress),
             senderInitial: message.senderInitial,
             senderColor: message.senderColor,
             subject: message.subject,

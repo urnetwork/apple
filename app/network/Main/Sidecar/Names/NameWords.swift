@@ -173,6 +173,19 @@ enum NameWords {
         }
     }
 
+    /// Over the first entry of a stage, where the case is long enough for
+    /// headings; nil for a stage that this build has no words for.
+    static func heading(_ entry: NameCaseScreen.Entry, sizeId: String) -> String? {
+        guard entry.startsStage, sizeId != SdkSidecarNameSizeSmall else { return nil }
+        switch entry.stageId {
+        case SdkSidecarNameStageClaim: return sidecarText("name_case_stage_claim")
+        case SdkSidecarNameStageAnswer: return sidecarText("name_case_stage_answer")
+        case SdkSidecarNameStageDecision: return sidecarText("name_case_stage_decision")
+        case SdkSidecarNameStageAppeal: return sidecarText("name_case_stage_appeal")
+        default: return nil
+        }
+    }
+
     /// Where it is, with the day that goes with it; nil for a state that this
     /// build has no words for.
     static func state(_ stateId: String, isHolder: Bool, answerBy: Date?, decideBy: Date?) -> String? {

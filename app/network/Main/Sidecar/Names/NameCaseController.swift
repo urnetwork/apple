@@ -19,6 +19,10 @@ struct NameCaseScreen: SidecarScreenValue {
         var kindId = ""
         var text = ""
         var links: [String] = []
+        /// an SdkSidecarNameStage*, and whether it is the first shown of its
+        /// stage, which has the heading over it
+        var stageId = ""
+        var startsStage = false
     }
 
     struct Decision: Equatable {
@@ -56,8 +60,10 @@ struct NameCaseScreen: SidecarScreenValue {
     var answerBy: Date?
     var decideBy: Date?
     var appealBy: Date?
-    /// oldest first
+    /// oldest first, those that the search leaves
     var entries: [Entry] = []
+    /// an SdkSidecarNameSize*, by the number of all
+    var sizeId = SdkSidecarNameSizeSmall
     var decision: Decision?
     var appeal: Appeal?
     /// what the text field is for: an SdkSidecarNameWrites*
@@ -69,6 +75,10 @@ struct NameCaseScreen: SidecarScreenValue {
     var sentVersion: Int64 = 0
     var canExtend = false
     var canWithdraw = false
+    /// a name that was given to somebody without a network waits until then,
+    /// nil for none, and whoever is signed in can have it for this network now
+    var takeBy: Date?
+    var canTake = false
     var isWorking = false
     var errorId = ""
 }
@@ -107,6 +117,9 @@ final class NameCaseController: SidecarScreenController {
     func send(_ writesId: String) { nameCase.send(writesId) }
     func extend() { nameCase.extend() }
     func withdraw() { nameCase.withdraw() }
+    func search(_ text: String) { nameCase.setQuery(text) }
+    /// The network's present name goes for it.
+    func take() { nameCase.take() }
 }
 
 /// The controller's listener, on an sdk thread.
@@ -142,9 +155,10 @@ private extension NameCaseScreen {
         entries = sidecarValues(snapshot.entries?.len(), { snapshot.entries?.get($0) }) {
             Entry(
                 id: $0.id_, at: sidecarDate(millis: $0.timeMillis), byId: $0.byId, kindId: $0.kindId, text: $0.text,
-                links: $0.links.map(sidecarStrings) ?? []
+                links: $0.links.map(sidecarStrings) ?? [], stageId: $0.stageId, startsStage: $0.startsStage
             )
         }
+        sizeId = snapshot.sizeId
         decision = snapshot.decision.map(Decision.init)
         appeal = snapshot.appeal.map {
             Appeal(
@@ -159,6 +173,8 @@ private extension NameCaseScreen {
         sentVersion = snapshot.sentVersion
         canExtend = snapshot.canExtend
         canWithdraw = snapshot.canWithdraw
+        takeBy = sidecarDate(millis: snapshot.takeByMillis)
+        canTake = snapshot.canTake
         isWorking = snapshot.working
         errorId = snapshot.errorId
     }

@@ -3,7 +3,8 @@
 //  URnetwork
 //
 //  The pages about a network's name, under Account's Profile. They need the
-//  sign-in alone, so they are there on a device where no Sidecar runs too.
+//  sign-in alone, so they are there on a device where no Sidecar runs too; only
+//  the list of addresses reads the saved logins of one.
 //
 
 import SwiftUI
@@ -16,6 +17,8 @@ enum NamesRoute: Hashable {
     case nameCase(id: String)
     /// a name claimed by a mark, or as one's own name
     case rights
+    /// the saved logins that use an address under a name which goes
+    case addresses(host: String)
 }
 
 struct NamesArea: View {
@@ -33,6 +36,8 @@ struct NamesArea: View {
             NameCaseView(caseId: id)
         case .rights:
             NameRightsView(open: open)
+        case .addresses(let host):
+            NameAddressesView(host: host)
         }
     }
 }

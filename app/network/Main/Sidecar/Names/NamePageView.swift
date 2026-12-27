@@ -248,6 +248,7 @@ private struct NamePage: View {
                         supporting: sidecarText("name_address_retiring", NameWords.day(old.until)), isWhole: true,
                         titleLines: 2
                     )
+                    NameAddressesRow(host: old.host, open: open)
                 }
             }
         }

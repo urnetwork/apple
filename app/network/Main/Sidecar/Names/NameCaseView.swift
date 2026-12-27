@@ -25,6 +25,7 @@ private struct NameCasePage: View {
     let controller: NameCaseController?
 
     @State private var confirmation: KitConfirmation?
+    @State private var query = ""
 
     private var isIdle: Bool { !screen.isWorking && controller != nil }
     private var isHolder: Bool { screen.roleId == SdkSidecarNameCaseRoleHolder }
@@ -64,6 +65,7 @@ private struct NameCasePage: View {
             }
         }
         .kitConfirmation($confirmation)
+        .kitOnChange(of: query) { controller?.search($0) }
     }
 
     private var words: KitReadWords {
@@ -92,15 +94,19 @@ private struct NameCasePage: View {
 
     // MARK: what was written
 
-    /// A long case stands under its days.
+    /// A long case stands under its stages, and a very long one can be searched.
     @ViewBuilder
     private var entries: some View {
-        let isByDay = KitRules.tier(count: screen.entries.count) != .small
-        let days = isByDay ? SupportDays.names(screen.entries.map { ($0.id, $0.at) }) : [:]
-        ForEach(Array(screen.entries.enumerated()), id: \.element.id) { index, entry in
-            let day = days[entry.id] ?? ""
-            let isFirst = index == 0 || days[screen.entries[index - 1].id] != days[entry.id]
-            KitSection(title: isFirst && !day.isEmpty ? day : nil) {
+        if screen.sizeId == SdkSidecarNameSizeLarge {
+            KitSection {
+                KitSearch(text: $query, label: sidecarText("name_case_search"))
+            }
+            if screen.entries.isEmpty {
+                KitPageNote(sidecarText("repo_access_no_match"))
+            }
+        }
+        ForEach(screen.entries) { entry in
+            KitSection(title: NameWords.heading(entry, sizeId: screen.sizeId)) {
                 NameEntryCard(entry: entry)
             }
         }
@@ -125,6 +131,18 @@ private struct NameCasePage: View {
 
     @ViewBuilder
     private var acts: some View {
+        if screen.canTake {
+            KitSection {
+                KitButton(
+                    action: KitAction(
+                        label: sidecarText("name_case_take", NameWords.name(screen.name)), isEnabled: isIdle, run: askTake
+                    ),
+                    weight: .primary, isFullWidth: true
+                )
+            }
+        } else if let takeBy = screen.takeBy {
+            KitPageNote(sidecarText("name_case_take_by", NameWords.name(screen.name), NameWords.day(takeBy)))
+        }
         if screen.canExtend || screen.canWithdraw {
             KitSection {
                 KitGroup {
@@ -140,6 +158,14 @@ private struct NameCasePage: View {
                 }
             }
         }
+    }
+
+    private func askTake() {
+        confirmation = KitConfirmation(
+            title: sidecarText("name_case_take_title", NameWords.name(screen.name)),
+            message: sidecarText("name_case_take_line"),
+            action: KitAction(label: sidecarText("name_case_take", NameWords.name(screen.name))) { controller?.take() }
+        )
     }
 
     private func askWithdraw() {

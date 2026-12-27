@@ -73,6 +73,7 @@ struct NameNoticeSection: View {
         KitSection(title: sidecarText("name_notice_stays_title")) {
             KitGroup {
                 KitCardText(text: NameWords.stays(notice).joined(separator: "\n"))
+                NameAddressesRow(host: notice.addressHost, open: open)
             }
         }
     }

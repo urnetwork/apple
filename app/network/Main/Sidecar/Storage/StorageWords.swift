@@ -15,7 +15,7 @@ enum StorageWords {
     static func notice(_ id: String, _ text: String) -> String? {
         switch id {
         case SdkSidecarStorageNoticeNone: return nil
-        case SdkSidecarStorageNoticeNoUnlock: return sidecarText("set_up_error_no_unlock")
+        case SdkSidecarStorageNoticeNoUnlock: return sidecarText("approval_unlock_unsupported")
         case SdkSidecarStorageNoticeRefused: return text.isEmpty ? sidecarText("storage_act_refused") : text
         default: return sidecarText("storage_act_check")
         }

@@ -9,7 +9,7 @@ import URnetworkSdk
 @testable import URnetwork
 
 /// Mail that the network's storage takes nothing of now: it stands over the
-/// list and is no part of it. MailWaiting takes no act, so none of it can open.
+/// list and is no part of it. MailWaiting takes no act of a message, so none of it can open.
 struct MailWaitingTests {
 
     private func row(_ id: String, inbox: String = "", files: Int = 0) -> MailRow {

@@ -17,6 +17,8 @@ struct ComputeBalanceView: View {
     let onCredits: () -> Void
     /// opens Storage, nil where it can't open
     let onStorage: (() -> Void)?
+    /// opens a readable copy of everything, nil where it can't open
+    let onTakeout: (() -> Void)?
     /// opens the providers at one, "" for all of them
     let onProvider: (String) -> Void
 
@@ -26,7 +28,8 @@ struct ComputeBalanceView: View {
         SidecarScreen(on: .account { ComputeBalanceController($0, isBeta: isBeta) }) { screen, controller in
             ComputeBalancePage(
                 screen: screen ?? ComputeBalanceScreen(), controller: controller, onCharges: onCharges,
-                onCredits: onCredits, onStorage: onStorage, onProvider: onProvider
+                onCredits: onCredits, onStorage: onStorage, onTakeout: onTakeout,
+                onProvider: onProvider
             )
         }
         // what may be sold is told as it opens
@@ -46,6 +49,7 @@ private struct ComputeBalancePage: View {
     let onCharges: () -> Void
     let onCredits: () -> Void
     let onStorage: (() -> Void)?
+    let onTakeout: (() -> Void)?
     let onProvider: (String) -> Void
 
     private static let migrateCommand = "ur storage migrate"
@@ -125,7 +129,7 @@ private struct ComputeBalancePage: View {
                     sidecarText("compute_storage_move_files", Self.migrateCommand),
                 ]),
                 command: Self.migrateCommand,
-                actions: []
+                actions: onTakeout.map { [KitAction(label: sidecarText("takeout_title"), run: $0)] } ?? []
             )
         }
     }

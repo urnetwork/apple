@@ -369223,6 +369223,94 @@
         }
       }
     },
+    "calendar_offer_added" : {
+      "comment" : "In the thread of an agent, under a step in which it wanted to add events to the person’s calendar and no linked calendar took them (calendar_not_added): a card for each event, with the buttons Add and No. After Add: the event is in the person’s calendar.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Added to your calendar"
+          }
+        }
+      }
+    },
+    "calendar_offer_declined" : {
+      "comment" : "In the thread of an agent, under a step in which it wanted to add events to the person’s calendar and no linked calendar took them (calendar_not_added): a card for each event, with the buttons Add and No. After No. A button Undo follows.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Not added"
+          }
+        }
+      }
+    },
+    "calendar_offer_failed" : {
+      "comment" : "In the thread of an agent, under a step in which it wanted to add events to the person’s calendar and no linked calendar took them (calendar_not_added): a card for each event, with the buttons Add and No. After Add or No: the answer couldn’t be kept.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your answer couldn’t be saved."
+          }
+        }
+      }
+    },
+    "calendar_offer_not_opened" : {
+      "comment" : "In the thread of an agent, under a step in which it wanted to add events to the person’s calendar and no linked calendar took them (calendar_not_added): a card for each event, with the buttons Add and No. After Add: this device has no app for calendar files.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No app on this device opens calendar files."
+          }
+        }
+      }
+    },
+    "calendar_offer_open_again" : {
+      "comment" : "In the thread of an agent, under a step in which it wanted to add events to the person’s calendar and no linked calendar took them (calendar_not_added): a card for each event, with the buttons Add and No. The button after Add: gives the event to the calendar app once more.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Open again"
+          }
+        }
+      }
+    },
+    "calendar_offer_opened" : {
+      "comment" : "In the thread of an agent, under a step in which it wanted to add events to the person’s calendar and no linked calendar took them (calendar_not_added): a card for each event, with the buttons Add and No. After Add, on any of the person’s devices: a calendar app was given the event, or a browser downloaded it as a file, and the person saves it in the calendar app. A button Open again follows.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Save the event in your calendar app to add it."
+          }
+        }
+      }
+    },
+    "calendar_offer_people" : {
+      "comment" : "In the thread of an agent, under a step in which it wanted to add events to the person’s calendar and no linked calendar took them (calendar_not_added): a card for each event, with the buttons Add and No. Whom the agent named for the event. people are names or email addresses, joined such as “ana@example.com and Ben”.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The agent named %@. Adding the event invites nobody."
+          }
+        }
+      }
+    },
+    "calendar_offer_undo" : {
+      "comment" : "In the thread of an agent, under a step in which it wanted to add events to the person’s calendar and no linked calendar took them (calendar_not_added): a card for each event, with the buttons Add and No. The button after No: the person can decide again.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Undo"
+          }
+        }
+      }
+    },
     "calendar_remove_note" : {
       "comment" : "A page of the person’s calendars that their AI agents may use (calendar_links_title). Under the question calendar_remove_title.",
       "localizations" : {
@@ -371204,6 +371292,17 @@
         }
       }
     },
+    "cloud_console_open_again" : {
+      "comment" : "While AWS's console waits for the person's approval of the stack: a button that opens its page once more.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Open the AWS console again"
+          }
+        }
+      }
+    },
     "cloud_cost" : {
       "comment" : "A cloud machine's facts: the name beside its estimated cost.",
       "localizations" : {
@@ -371737,6 +371836,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "刪除這部機器？"
+          }
+        }
+      }
+    },
+    "cloud_delete_ends_indexer" : {
+      "comment" : "In the question before a cloud machine that is the network's indexer is deleted, under cloud_delete_means.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your network then has no indexer until you set up another one."
           }
         }
       }
@@ -372636,6 +372746,28 @@
         }
       }
     },
+    "cloud_emptied_google_line" : {
+      "comment" : "Under cloud_emptied_line, for Google Cloud, above the button Delete the rest, which opens Google's sign-in first.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deleting them needs your Google sign-in once more."
+          }
+        }
+      }
+    },
+    "cloud_emptied_line" : {
+      "comment" : "On such a machine's page and card. {cloud} is Google Cloud or AWS.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The machine and its disk are deleted and cost nothing now. Some free parts are left at %@."
+          }
+        }
+      }
+    },
     "cloud_error_access_removed" : {
       "comment" : "A cloud machine this device can no longer manage: its key was removed in the cloud's console. cloud is the cloud's name.",
       "localizations" : {
@@ -372990,6 +373122,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "加入的裝置不是你建立的機器，因此未獲批准。"
+          }
+        }
+      }
+    },
+    "cloud_error_console_link" : {
+      "comment" : "Under that field, for a text that isn't this stack's link.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "That isn’t this machine’s link. Copy the whole link behind Return to the app."
           }
         }
       }
@@ -373889,6 +374032,17 @@
         }
       }
     },
+    "cloud_error_left" : {
+      "comment" : "A delete of a cloud machine that stopped before its end. {cloud} is Google Cloud or AWS.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The machine and its disk are deleted and cost nothing now. %@ kept some free parts. Delete the rest later."
+          }
+        }
+      }
+    },
     "cloud_error_no_browser" : {
       "comment" : "Cloud setup needs a browser to sign in with, and this device has none.",
       "localizations" : {
@@ -374064,6 +374218,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "登入需要瀏覽器，但此裝置沒有瀏覽器。"
+          }
+        }
+      }
+    },
+    "cloud_error_not_confirmed" : {
+      "comment" : "A delete of a cloud machine that asked for the person's key (a fingerprint, a passkey, a security key) and didn't get it.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your key wasn’t confirmed, so nothing was deleted."
           }
         }
       }
@@ -374959,6 +375124,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "在完成之前，Google 結束了你的登入。沒有遺失任何內容。請重新登入 Google 以繼續。"
+          }
+        }
+      }
+    },
+    "cloud_finish_delete" : {
+      "comment" : "The button that deletes what is left of such a machine.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Delete the rest"
           }
         }
       }
@@ -377298,6 +377474,94 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "A1 · Google Cloud。你的裝置會檢查它開機載入的所有內容。"
+          }
+        }
+      }
+    },
+    "cloud_left_costs" : {
+      "comment" : "In that list, under a part that may still be there and that the cloud bills for: nobody but the person can tell. A button beside it opens its page at the cloud.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "It may still be there and cost money. Look, and delete it there."
+          }
+        }
+      }
+    },
+    "cloud_left_free" : {
+      "comment" : "In that list, under a part that the cloud kept and that is free.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Left there. It costs nothing."
+          }
+        }
+      }
+    },
+    "cloud_left_indexer" : {
+      "comment" : "After a delete of a cloud machine that was the network's indexer, by a member who may not end that. Owner and Admin are roles, Indexer as elsewhere.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your network still counts this machine as its indexer. An Owner or Admin has to end that before another one can be set up."
+          }
+        }
+      }
+    },
+    "cloud_left_maybe" : {
+      "comment" : "In that list, under a part that may still be there and is free.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "It may still be there. It costs nothing."
+          }
+        }
+      }
+    },
+    "cloud_left_open" : {
+      "comment" : "The button beside a part of that list: opens its page in the cloud's own console. {cloud} is Google Cloud or AWS.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Open at %@"
+          }
+        }
+      }
+    },
+    "cloud_left_title" : {
+      "comment" : "After a delete of a cloud machine, over the list of what may still be in the person's own account. {cloud} is Google Cloud or AWS.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Still at %@"
+          }
+        }
+      }
+    },
+    "cloud_link_field" : {
+      "comment" : "The label of that field. Return to the app is the name of an output of the AWS stack and stays in English there.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The link behind Return to the app"
+          }
+        }
+      }
+    },
+    "cloud_link_hand_in" : {
+      "comment" : "Under cloud_waits_console_line: opens a field for the link behind Return to the app, for a person whose browser didn't open the app.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The link didn’t open the app?"
           }
         }
       }
@@ -379987,6 +380251,105 @@
         }
       }
     },
+    "cloud_part_access" : {
+      "comment" : "As cloud_part_vm: the role at the cloud that let the person's devices start, stop and delete the machine. It costs nothing.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your devices’ access"
+          }
+        }
+      }
+    },
+    "cloud_part_address" : {
+      "comment" : "As cloud_part_vm: the machine's public IP address, which the cloud bills by the hour.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Its public address"
+          }
+        }
+      }
+    },
+    "cloud_part_boot_disk" : {
+      "comment" : "As cloud_part_vm: the small disk that the machine starts from, of about 20 GB, which comes and goes with it.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Its small start disk"
+          }
+        }
+      }
+    },
+    "cloud_part_costs" : {
+      "comment" : "In that list, beside a part that the cloud bills for while it is there.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Costs money"
+          }
+        }
+      }
+    },
+    "cloud_part_disk" : {
+      "comment" : "As cloud_part_vm: the disk that holds the person's sealed data.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Its disk with your data"
+          }
+        }
+      }
+    },
+    "cloud_part_network" : {
+      "comment" : "As cloud_part_vm: the machine's own network and firewall in the cloud. It costs nothing.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Its network"
+          }
+        }
+      }
+    },
+    "cloud_part_stack" : {
+      "comment" : "As cloud_part_vm: AWS's own entry for all of it together, a CloudFormation stack. Stack is AWS's word. It costs nothing.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The stack at AWS"
+          }
+        }
+      }
+    },
+    "cloud_part_vm" : {
+      "comment" : "A cloud machine's page (CL10) and what a delete left: the machine itself, first in the list of what it consists of in the person's own Google Cloud or AWS account.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The machine"
+          }
+        }
+      }
+    },
+    "cloud_parts_title" : {
+      "comment" : "On a cloud machine's page (CL10), over the list of what it consists of in the person's own account. {cloud} is Google Cloud or AWS.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "What it has at %@"
+          }
+        }
+      }
+    },
     "cloud_price_about" : {
       "comment" : "Cloud setup, over the Create button: the cloud's list-price estimate. price is money, cloud the cloud's name.",
       "localizations" : {
@@ -380166,6 +380529,17 @@
         }
       }
     },
+    "cloud_price_address" : {
+      "comment" : "As cloud_price_boot_disk: the machine's public IP address.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Public address"
+          }
+        }
+      }
+    },
     "cloud_price_billed_to" : {
       "comment" : "Cloud setup, over the Create button: the cloud's list-price estimate and the project it is billed to. price is money, cloud the cloud's name, account the project's name.",
       "localizations" : {
@@ -380341,6 +380715,28 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "按 %2$@ 定價每月約 %1$@，由 %2$@ 向 %3$@ 收費。流量另計。"
+          }
+        }
+      }
+    },
+    "cloud_price_boot_disk" : {
+      "comment" : "In the cloud setup's price (CL6), a line under the machine and the disk: the small disk that the machine starts from.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Small start disk"
+          }
+        }
+      }
+    },
+    "cloud_price_date" : {
+      "comment" : "Under the cloud setup's price: the day of the cloud's published prices that it is counted from. {cloud} is AWS or Google Cloud, {date} a date without a time.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@’s prices of %2$@"
           }
         }
       }
@@ -384641,6 +385037,17 @@
         }
       }
     },
+    "cloud_setup_test_version" : {
+      "comment" : "In the cloud setup (CL1), in place of the cloud cards, in a build that isn't a release: it lacks the names that Google and AWS know the released apps by. Nobody with a released app sees it.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This is a test version, which can’t make a machine in a cloud. The released app can."
+          }
+        }
+      }
+    },
     "cloud_setup_title" : {
       "comment" : "The cloud setup wizard's first screen (CL1 in DESIGN-UI.md), Choose a cloud, which makes an indexer or an enclave (a sealed, confidential machine) in the person's own Google Cloud project or AWS account, billed by that cloud and never through URnetwork. Google Cloud, Google, AWS and URnetwork are product and company names. The screen's title.",
       "localizations" : {
@@ -385711,6 +386118,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "已刪除"
+          }
+        }
+      }
+    },
+    "cloud_state_emptied" : {
+      "comment" : "A cloud machine's state in the list: the machine and its disk are deleted, and something free is left to delete.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deleted, costs nothing"
           }
         }
       }
@@ -457334,6 +457752,17 @@
         }
       }
     },
+    "file_doc_copy" : {
+      "comment" : "The Bot tab's file page for a file that isn't plain text (T43 to T46 in DESIGN-UI.md): in the bar over selected text or cells: puts them on the clipboard.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Copy"
+          }
+        }
+      }
+    },
     "file_doc_crop" : {
       "comment" : "The Bot tab's file page for a file that isn't plain text (T43 to T46 in DESIGN-UI.md): a tool for a picture: keeps only a part of it.",
       "localizations" : {
@@ -457345,6 +457774,17 @@
         }
       }
     },
+    "file_doc_cut" : {
+      "comment" : "The Bot tab's file page for a file that isn't plain text (T43 to T46 in DESIGN-UI.md): in the bar over selected text: takes it out and puts it on the clipboard.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cut"
+          }
+        }
+      }
+    },
     "file_doc_deeper" : {
       "comment" : "The Bot tab's file page for a file that isn't plain text (T43 to T46 in DESIGN-UI.md): a tool: moves an item of a list one level deeper.",
       "localizations" : {
@@ -457352,6 +457792,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Indent"
+          }
+        }
+      }
+    },
+    "file_doc_delete" : {
+      "comment" : "The Bot tab's file page for a file that isn't plain text (T43 to T46 in DESIGN-UI.md): in the bar over selected text: takes it out.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Delete"
           }
         }
       }
@@ -457660,6 +458111,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Page"
+          }
+        }
+      }
+    },
+    "file_doc_paste" : {
+      "comment" : "The Bot tab's file page for a file that isn't plain text (T43 to T46 in DESIGN-UI.md): in the bar over selected text or cells: puts what is on the clipboard there.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Paste"
           }
         }
       }
@@ -499112,181 +499574,24 @@
         }
       }
     },
-    "go_app_log_elsewhere" : {
-      "comment" : "Android Go apps (T76 in DESIGN-UI.md): small programs a person writes in the Go language, builds in the app and runs on their own devices. \"Go\" is the name of the language, \"ur\" the name of a command; keep both. In the place of the log: it ran on another device.",
+    "go_app_log_as_of" : {
+      "comment" : "Go apps (T76 in DESIGN-UI.md): small programs a person writes in the Go language, builds in the app and runs on their own devices. \"Go\" is the name of the language; keep it. Over the log: it ran on another device, which is off now and left the end of its log behind. time is a date or “9 min. ago”.",
       "localizations" : {
-        "ar" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "سجله على %@، ولا يمكن لهذا التطبيق قراءته من هنا بعد."
-          }
-        },
-        "cs" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Protokol je na zařízení %@ a tato aplikace ho odsud zatím nemůže číst."
-          }
-        },
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Das Protokoll liegt auf %@, und diese App kann es von hier noch nicht lesen."
-          }
-        },
-        "el" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Το αρχείο καταγραφής είναι στη συσκευή %@ και αυτή η εφαρμογή δεν μπορεί ακόμα να το διαβάσει από εδώ."
-          }
-        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Its log is on %@, and this app can’t read it from here yet."
+            "value" : "%1$@ is off. This is its log as of %2$@."
           }
-        },
-        "es" : {
+        }
+      }
+    },
+    "go_app_log_elsewhere" : {
+      "comment" : "Android Go apps (T76 in DESIGN-UI.md): small programs a person writes in the Go language, builds in the app and runs on their own devices. \"Go\" is the name of the language, \"ur\" the name of a command; keep both. In the place of the log: it ran on another device, which is off now, and nothing of the log was left behind.",
+      "localizations" : {
+        "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Su registro está en %@, y esta app todavía no puede leerlo desde aquí."
-          }
-        },
-        "es-419" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Su registro está en %@, y esta app todavía no puede leerlo desde aquí."
-          }
-        },
-        "es-MX" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Su registro está en %@, y esta app todavía no puede leerlo desde aquí."
-          }
-        },
-        "fa" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "گزارش آن روی %@ است و این برنامه هنوز نمی‌تواند از اینجا آن را بخواند."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Son journal est sur %@, et cette appli ne peut pas encore le lire d’ici."
-          }
-        },
-        "he" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "היומן שלה נמצא ב-%@, והאפליקציה הזאת עוד לא יכולה לקרוא אותו מכאן."
-          }
-        },
-        "hi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "इसका लॉग %@ पर है, और यह ऐप उसे अभी यहाँ से नहीं पढ़ सकता।"
-          }
-        },
-        "id" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Lognya ada di %@, dan aplikasi ini belum dapat membacanya dari sini."
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Il suo log è su %@, e questa app non può ancora leggerlo da qui."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "ログは %@ にあり、このアプリはまだここから読み込めません。"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "로그는 %@에 있으며 이 앱은 아직 여기서 읽을 수 없습니다."
-          }
-        },
-        "nl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Het logboek staat op %@, en deze app kan het hier nog niet lezen."
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Dziennik jest na %@, a ta aplikacja nie może go jeszcze stąd odczytać."
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "O registo está em %@, e esta app ainda não o consegue ler a partir daqui."
-          }
-        },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "O log dele está em %@, e este app ainda não consegue lê-lo daqui."
-          }
-        },
-        "pt-PT" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "O registo está em %@, e esta app ainda não o consegue ler a partir daqui."
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Логи находятся на %@, и это приложение пока не может читать их отсюда."
-          }
-        },
-        "sv" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Loggen finns på %@, och den här appen kan inte läsa den härifrån än."
-          }
-        },
-        "th" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "บันทึกอยู่บน %@ และแอปนี้ยังอ่านจากที่นี่ไม่ได้"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Günlüğü %@ cihazında ve bu uygulama onu henüz buradan okuyamıyor."
-          }
-        },
-        "uk" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Журнал зберігається на %@, і цей застосунок поки не може читати його звідси."
-          }
-        },
-        "vi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Nhật ký nằm trên %@, và ứng dụng này chưa thể đọc từ đây."
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "它的日志在 %@ 上，此应用目前还无法从这里读取。"
-          }
-        },
-        "zh-HK" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "它的記錄檔在 %@ 上，此應用程式暫時無法從這裡讀取。"
+            "value" : "%@ is off, and none of this log was kept."
           }
         }
       }
@@ -505405,6 +505710,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "你的電腦都沒有執行 ur。請從 ur.io/cli 安裝。"
+          }
+        }
+      }
+    },
+    "go_app_run_on_other" : {
+      "comment" : "Go apps (T77 in DESIGN-UI.md): small programs a person writes in the Go language, builds in the app and runs on their own devices. \"Go\" is the name of the language; keep it. The row and the title of the sheet where another device is picked to run it on, while it doesn’t run on this one. A list of devices follows.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Run on another device"
           }
         }
       }
@@ -731969,17 +732285,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Change the rule"
-          }
-        }
-      }
-    },
-    "repo_folders_error_content" : {
-      "comment" : "A repository's page \"Rules for folders\" (who can change files in which folders). Why files weren't put back.",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "What the files held before is no longer there, so they can’t be put back."
           }
         }
       }

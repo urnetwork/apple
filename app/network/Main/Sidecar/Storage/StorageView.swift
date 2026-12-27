@@ -389,9 +389,9 @@ private struct StorageCapPage: View {
             KitPageNote(sidecarText("storage_used_now", sidecarSize(part.usedByteCount)))
             KitSection {
                 KitGroup {
-                    ForEach(part.capChoices, id: \.self) { byteCount in
+                    ForEach(part.choices, id: \.self) { byteCount in
                         KitRow(
-                            title: byteCount == 0 ? sidecarText("storage_cap_none") : sidecarSize(byteCount),
+                            title: StorageWords.capChoice(byteCount),
                             end: .choice(isChosen: byteCount == chosen),
                             isEnabled: !isSaving,
                             action: { choice.wrappedValue = byteCount }

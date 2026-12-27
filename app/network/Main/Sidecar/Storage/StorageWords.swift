@@ -138,7 +138,16 @@ enum StorageWords {
     }
 
     static func cap(_ byteCount: Int64) -> String {
-        byteCount == 0 ? sidecarText("storage_cap_none") : sidecarText("storage_cap_of", sidecarSize(byteCount))
+        byteCount <= 0 ? capChoice(byteCount) : sidecarText("storage_cap_of", sidecarSize(byteCount))
+    }
+
+    /// A cap to choose. The usual size is an id, and no size.
+    static func capChoice(_ byteCount: Int64) -> String {
+        switch byteCount {
+        case SdkSidecarStorageCapUsual: return sidecarText("storage_cache_default")
+        case 0: return sidecarText("storage_cap_none")
+        default: return sidecarSize(byteCount)
+        }
     }
 
     /// The day a grace or a provider's disk ends.

@@ -266,7 +266,13 @@ struct TeamSessionsTests {
         page.isCopied = true
         page.isShown = false
         let yours = sidecarText("agent_access_copy_yours", sidecarName("Codex"))
+        #expect(TeamSessionsWords.copy(page) == yours)
+        page.canShow = true
         #expect(TeamSessionsWords.copy(page) == yours + "\n" + sidecarText("agent_access_copy_no_folder"))
+        // the session is over and its copy goes on: files were copied
+        page.isShown = true
+        #expect(TeamSessionsWords.copy(page) == yours)
+        page.isShown = false
         page.folder = "/home/ana/shop"
         #expect(TeamSessionsWords.copy(page)
             == yours + "\n" + sidecarText("agent_access_copy_folder", sidecarAddress("/home/ana/shop")))

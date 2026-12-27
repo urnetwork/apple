@@ -85336,6 +85336,17 @@
         }
       }
     },
+    "approval_note_does_assistant_code" : {
+      "comment" : "Pending approvals, one request (T6 in DESIGN-UI.md): an assistant outside URnetwork, such as Claude, asks to use the person's network through a computer of theirs. A sentence under the request's name, always shown, beside the line Code with six digits that the browser shows too: the person compares them before they approve.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Approve only if your browser shows this code now. Somebody else who has the address can ask too."
+          }
+        }
+      }
+    },
     "approval_note_does_assistant_read" : {
       "comment" : "Pending approvals, one request (T6 in DESIGN-UI.md): an assistant outside URnetwork, such as Claude, asks to use the person's network through a computer of theirs. A sentence under the request's name: what approving does.",
       "localizations" : {

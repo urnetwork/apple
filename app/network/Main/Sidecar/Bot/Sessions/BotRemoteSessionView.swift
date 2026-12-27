@@ -67,6 +67,7 @@ private struct BotRemoteSessionPage: View {
                 rows: screen?.rows ?? SidecarRows(),
                 disclosures: requests.screen?.disclosureLines ?? [:],
                 links: links,
+                acts: screen?.can.stopJob == true ? screen?.acts : nil,
                 hasNewest: true,
                 onOlder: { controller?.loadOlder() },
                 onNewer: { controller?.loadNewer() },
@@ -96,6 +97,12 @@ private struct BotRemoteSessionPage: View {
             BotOutputSheet(output: output) { controller?.readOutput(output.key, from: $0) }
         }
         .onChange(of: screen?.told.sentCount ?? 0) { draft.arrived(count: $0) }
+        .kitOnChange(of: screen?.acts.returnedCount ?? 0) { count in
+            // one that opened again counts from nothing
+            if 0 < count, let acts = screen?.acts {
+                draft.text = SdkSidecarReturnedDraft(acts.returnedText, draft.text)
+            }
+        }
         .modifier(BotPlaceFollowing { host, isShown, _ in
             requests.follow(host.source, id: host.ready.map { AnyHashable($0.id) }, isShown: isShown)
         })
@@ -108,6 +115,7 @@ private struct BotRemoteSessionPage: View {
             deviceName: session.holderName,
             page: BotThreadLinks.page(openURL),
             output: { controller?.readOutput($0) },
+            stopJob: { controller?.stopJob($0) },
             disclosure: { requests.controller?.readDisclosure($0) }
         )
     }
@@ -207,8 +215,14 @@ private struct BotRemoteSessionPage: View {
         } else if screen.isReconnecting {
             KitStaleLine(text: sidecarText("sidecar_state_offline"))
         }
-        BotWaitingToGo(texts: screen.waitingToGo)
+        BotQueuedMessages(
+            messages: screen.queued, texts: screen.waitingToGo, takingBackIds: screen.acts.takingBackIds,
+            onTakeBack: screen.can.takeBack ? { controller?.takeBack($0) } : nil
+        )
         if let words = BotRemoteWords.failed(screen) {
+            BotFailedLine(text: words)
+        }
+        if let words = BotRunActWords.failed(screen.acts) {
             BotFailedLine(text: words)
         }
         if screen.isLive {
@@ -228,6 +242,7 @@ private struct BotRemoteSessionPage: View {
             isSending: screen.told.isSending,
             // it takes text again by itself once the other side is reached
             isOff: !screen.can.prompt && !screen.isReconnecting,
+            focusCount: screen.acts.returnedCount,
             onSend: { controller?.say(draft.send(), howId: BotRemoteWords.howId(screen)) }
         )
     }
@@ -245,21 +260,4 @@ private struct BotRemoteAnswers: BotRequestAnswering {
     func cancel(_ key: String) { controller.answer(key, .cancelled) }
     /// only a plan of this device's own has it
     func setAlwaysWait(plan: String, _ waits: Bool) {}
-}
-
-/// Something the person said that didn't arrive, or may not have.
-private struct BotFailedLine: View {
-    @EnvironmentObject private var themeManager: ThemeManager
-
-    let text: String
-
-    var body: some View {
-        Text(verbatim: text)
-            .font(themeManager.currentTheme.kitDetailFont)
-            .foregroundColor(themeManager.currentTheme.dangerColor)
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .fixedSize(horizontal: false, vertical: true)
-            .onAppear { KitAnnouncement.say(text) }
-            .onChange(of: text) { KitAnnouncement.say($0) }
-    }
 }

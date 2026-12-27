@@ -134,6 +134,7 @@ struct BotRunScreen: SidecarScreenValue {
     var compact: Compact?
     var open: Open?
     var firstPass: FirstPass?
+    var acts = BotRunActs()
 }
 
 final class BotRunController: SidecarScreenController {
@@ -181,6 +182,7 @@ final class BotRunController: SidecarScreenController {
         next.compact = snapshot.compact.map(BotRunScreen.Compact.init)
         next.open = snapshot.open.map { .init(id: $0.id_, text: $0.text) }
         next.firstPass = snapshot.firstPass.map { .init(agentId: $0.agentId, runId: $0.runId) }
+        next.acts = snapshot.acts.map { BotRunActs($0) } ?? .init()
         return next
     }
 
@@ -196,6 +198,10 @@ final class BotRunController: SidecarScreenController {
     /// The message waits for all of the work under way.
     func queue() { run.queue() }
     func stopTurn() { run.stopTurn() }
+    /// The run goes on without it.
+    func stopJob(_ jobId: String) { run.stopJob(jobId) }
+    /// Its text comes back into the draft.
+    func takeBack(_ message: BotQueuedMessage) { run.takeBack(message.id) }
     /// Has a session that was cut off go on, with `words` as the person's message.
     /// What the composer holds stays.
     func goOn(_ words: String) { run.go(on: words) }

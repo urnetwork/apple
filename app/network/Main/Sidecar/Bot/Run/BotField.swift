@@ -23,11 +23,20 @@ struct BotComposer: View {
     let canSend: Bool
     let isSending: Bool
     var isOff = false
+    /// the field takes the keyboard each time that this rises
+    var focusCount: Int64 = 0
     let onSend: () -> Void
+
+    @FocusState private var isFocused: Bool
 
     var body: some View {
         if !isOff {
             field
+                .kitOnChange(of: focusCount) { count in
+                    if 0 < count {
+                        isFocused = true
+                    }
+                }
         } else if !text.isEmpty {
             HStack(alignment: .bottom, spacing: KitSpace.s) {
                 KitScrollPart(most: 6 * lineHeight, name: prompt) {
@@ -51,6 +60,7 @@ struct BotComposer: View {
                 axis: .vertical
             )
             .textFieldStyle(.plain)
+            .focused($isFocused)
             .lineLimit(1...6)
             .font(themeManager.currentTheme.kitBodyFont)
             .foregroundColor(ThemePalette.typedTextColor)

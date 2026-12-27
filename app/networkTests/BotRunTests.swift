@@ -68,6 +68,44 @@ struct BotRunTests {
         #expect(wait != view(row("a"), ""))
     }
 
+    // MARK: one job, one message (T25)
+
+    private func job(_ stateId: String, id: String = "job") -> BotThreadRow {
+        row("tool", part: .tool(BotThreadTool(
+            callId: "call", name: "shell", summary: "", stateId: stateId, durationMillis: -1, omittedLineCount: 0,
+            canReadOutput: false, jobId: id, diff: nil, search: nil, parkedOutcomeId: ""
+        )))
+    }
+
+    @MainActor
+    @Test func onlyAJobThatWaitsOrRunsBehindCanBeStopped() {
+        let acts = BotRunActs()
+        #expect(BotJobStop(job(SdkSidecarThreadToolBackground), acts) == .offered)
+        #expect(BotJobStop(job(SdkSidecarThreadToolQueued), acts) == .offered)
+        #expect(BotJobStop(job(SdkSidecarThreadToolRunning), acts) == nil)
+        #expect(BotJobStop(job(SdkSidecarThreadToolBackground, id: ""), acts) == nil)
+        // a session elsewhere that doesn't take it
+        #expect(BotJobStop(job(SdkSidecarThreadToolBackground), nil) == nil)
+        #expect(BotJobStop(job(SdkSidecarThreadToolBackground), BotRunActs(stoppingJobIds: ["job"])) == .running)
+        // the row is drawn again for it, without another version of its own
+        var view = BotThreadRowView(row: job(SdkSidecarThreadToolBackground), text: "", disclosure: nil, links: .init())
+        let offered = view
+        view.jobStop = .running
+        #expect(view != offered)
+    }
+
+    @Test func anActThatDidNothingSaysWhy() {
+        #expect(BotRunActWords.failed(.init()) == nil)
+        func words(_ actId: String, _ failedId: String) -> String? {
+            BotRunActWords.failed(.init(failedActId: actId, failedId: failedId))
+        }
+        #expect(words(SdkSidecarRunActStopJob, SdkSidecarRunActRefused) == sidecarText("run_act_failed_refused_job"))
+        #expect(words(SdkSidecarRunActTakeBack, SdkSidecarRunActRefused)
+            == sidecarText("run_act_failed_refused_message"))
+        // it may have been done: never that it wasn't
+        #expect(words(SdkSidecarRunActTakeBack, "newer") == sidecarText("run_act_failed_unsure"))
+    }
+
     @MainActor
     @Test func textThatGoesOnStandsAtTheRowItGoesOnFrom() {
         #expect(BotThreadRowView.gap(over: row("a", continues: true)) == 0)

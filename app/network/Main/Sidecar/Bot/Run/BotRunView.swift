@@ -121,6 +121,7 @@ struct BotRunView: View {
         BotThreadLinks(
             page: BotThreadLinks.page(openURL),
             output: { pages.thread.controller?.readOutput($0) },
+            stopJob: { pages.run.controller?.stopJob($0) },
             file: { open(.file(FileEditorTarget(words: $0, agentId: $1))) },
             leftOpen: { open(.leftOpen(agentId: pages.agentId, runId: pages.runId, itemId: $0)) },
             plan: openPlan,
@@ -168,6 +169,7 @@ private struct BotRunTranscript: View {
                 rows: thread.screen?.rows ?? SidecarRows(),
                 disclosures: lines,
                 links: links,
+                acts: run.screen?.acts,
                 hasNewest: !agentId.isEmpty,
                 onOlder: { thread.controller?.loadOlder() },
                 onNewer: { thread.controller?.loadNewer() },

@@ -57,14 +57,16 @@ final class SsoSignInMethodsModel: ObservableObject {
         }
         close()
         self.networkSpace = networkSpace
-        guard let controller = networkSpace?.openSignInMethodsViewController(
-            SsoSignInStack.stringList(buildProviders.map { $0.rawValue })
+        // Swift splits the binding's names at "In": openSignInMethodsViewController,
+        // addSignInMethodsListener and the listener's signInMethodsChanged
+        guard let controller = networkSpace?.openSign(
+            inMethodsViewController: SsoSignInStack.stringList(buildProviders.map { $0.rawValue })
         ) else {
             return
         }
         self.controller = controller
         let generation = self.generation
-        controllerSub = controller.add(SignInMethodsListener { [weak self] in
+        controllerSub = controller.addSign(SignInMethodsListener { [weak self] in
             DispatchQueue.main.async {
                 MainActor.assumeIsolated {
                     self?.update(generation: generation)
@@ -112,7 +114,6 @@ private final class SignInMethodsListener: NSObject, SdkSignInMethodsListenerPro
         self.callback = callback
     }
 
-    // signInMethodsChanged: of the binding; Swift splits the name at "In"
     func sign(inMethodsChanged snapshot: SdkSignInMethodsSnapshot?) {
         callback()
     }

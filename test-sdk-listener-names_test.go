@@ -13,7 +13,8 @@ import (
 // with a preposition between its words is split there, and what follows goes
 // to the argument's label. signInMethodsChanged: of the sdk's binding is
 // sign(inMethodsChanged:) in Swift. A listener that implements the binding's
-// own spelling doesn't compile, which only an Xcode build would say.
+// own spelling, or a call that uses it, doesn't compile, which only an Xcode
+// build would say.
 
 // The prepositions Swift splits a name at, those a listener's name can hold.
 var listenerNamePrepositions = map[string]bool{
@@ -62,8 +63,23 @@ func splitListenerMethods(source string) (split []string, readCount int) {
 	return
 }
 
+// A call that opens one of the sdk's controllers or adds a listener to one.
+var sdkControllerCall = regexp.MustCompile(`\.(open\w+ViewController|add\w+Listener)\(`)
+
+// The controller calls of a source that don't have Swift's name, and how many
+// calls were read.
+func splitControllerCalls(source string) (split []string, readCount int) {
+	for _, match := range sdkControllerCall.FindAllStringSubmatch(source, -1) {
+		readCount++
+		if splitsInSwift(match[1]) {
+			split = append(split, match[1])
+		}
+	}
+	return
+}
+
 func TestSdkListenersHaveSwiftsNames(t *testing.T) {
-	readCount := 0
+	readCount, callCount := 0, 0
 	err := filepath.WalkDir("app", func(path string, entry fs.DirEntry, err error) error {
 		if err != nil || entry.IsDir() || !strings.HasSuffix(path, ".swift") {
 			return err
@@ -77,6 +93,11 @@ func TestSdkListenersHaveSwiftsNames(t *testing.T) {
 		for _, method := range split {
 			t.Errorf("%s: %s is split at its preposition in Swift, so the sdk's protocol asks for the split name", path, method)
 		}
+		calls, count := splitControllerCalls(string(source))
+		callCount += count
+		for _, call := range calls {
+			t.Errorf("%s: %s is split at its preposition in Swift, so the sdk has it by the split name only", path, call)
+		}
 		return nil
 	})
 	if err != nil {
@@ -84,6 +105,9 @@ func TestSdkListenersHaveSwiftsNames(t *testing.T) {
 	}
 	if readCount < 50 {
 		t.Fatalf("only %d listener methods read, the search no longer finds them", readCount)
+	}
+	if callCount < 20 {
+		t.Fatalf("only %d controller calls read, the search no longer finds them", callCount)
 	}
 }
 
@@ -96,5 +120,9 @@ func TestSplitListenerNameIsFound(t *testing.T) {
 	}
 	if split, _ := splitListenerMethods(strings.Replace(listener, "%(_ snapshot", "sign(inMethodsChanged snapshot", 1)); len(split) != 0 {
 		t.Errorf("Swift's own name is reported: %v", split)
+	}
+	calls, count := splitControllerCalls("space?.openSignInMethodsViewController(list)\nspace?.openWalletViewController()\ncontroller.addSignInMethodsListener(it)\nspace?.openSign(inMethodsViewController: list)\n")
+	if strings.Join(calls, " ") != "openSignInMethodsViewController addSignInMethodsListener" || count != 3 {
+		t.Errorf("found the calls %v in %d", calls, count)
 	}
 }

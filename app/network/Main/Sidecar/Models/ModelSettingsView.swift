@@ -281,7 +281,7 @@ enum ModelSearchEngineWords {
         guard engine.id != SdkSidecarModelSearchEngineAuto else { return sidecarText("models_search_engine_auto") }
         let price = ModelWords.searchPrice(usd: engine.usdPerSearch)
             .map { sidecarText("models_search_engine_price", $0) }
-        return KitRules.facts([name(engine), price]) ?? name(engine)
+        return KitRules.facts([name(engine), ModelTierWords.pill(engine.tierId)?.words, price]) ?? name(engine)
     }
 
     private static func name(_ engine: ModelSettingsScreen.SearchEngine) -> String {
@@ -294,6 +294,7 @@ enum ModelSearchEngineWords {
         switch engine.stateId {
         case "": break
         case SdkSidecarModelSearchEngineTeamOff: return sidecarText("models_search_engine_team_off", name(engine))
+        case SdkSidecarModelSearchEngineTierOff: return sidecarText("models_search_engine_tier_off", name(engine))
         // whatever the reason, it can't be chosen
         default: return sidecarText("models_search_engine_not_offered", name(engine))
         }

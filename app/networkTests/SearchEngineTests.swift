@@ -48,6 +48,23 @@ struct SearchEngineTests {
         #expect(options[2].detail == sidecarText("models_search_engine_not_offered", sidecarName("Parallel")))
     }
 
+    /// Its tier is what holds it off, which nobody has to guess, and Automatic
+    /// doesn't count it.
+    @Test func oneWhoseTierIsOffSaysSo() {
+        let off = screen(parallel: SdkSidecarModelSearchEngineTierOff)
+        let options = ModelSearchEngineWords.options(off)
+        #expect(options.map(\.isEnabled) == [true, true, false])
+        #expect(options[2].detail == sidecarText("models_search_engine_tier_off", sidecarName("Parallel")))
+        #expect(options[0].detail == sidecarText("models_search_engine_one_note", sidecarName("Brave")))
+    }
+
+    @Test func aCompanysTierStandsBesideItsName() {
+        let engine = ModelSettingsScreen.SearchEngine(
+            id: SdkSidecarModelSearchEngineBrave, name: "Brave", tierId: SdkSidecarModelTierLight
+        )
+        #expect(ModelSearchEngineWords.label(engine).contains(sidecarText("model_tier_light")))
+    }
+
     @Test func aPriceStandsOnlyWhereItIsKnown() throws {
         let options = ModelSearchEngineWords.options(screen())
         let price = try #require(ModelWords.searchPrice(usd: "0.005"))

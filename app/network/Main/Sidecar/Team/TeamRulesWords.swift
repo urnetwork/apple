@@ -447,7 +447,7 @@ enum TeamRulesWords {
         switch change.reasonId {
         case "" where !isTold(change): return sidecarText("team_change_not_shown")
         case SdkSidecarTeamErrorAddressUnconfirmed: return sidecarText("team_address_unconfirmed")
-        case SdkSidecarTeamChangeNoAnswer: return sidecarText("storage_act_check")
+        case SdkSidecarTeamChangeNoAnswer: return sidecarText("team_sign_no_answer")
         case SdkSidecarTeamChangeSigned: return sidecarText("team_change_signed")
         case SdkSidecarTeamChangeNotCounted: return sidecarText("team_change_not_counted")
         case SdkSidecarTeamChangeNotShown: return sidecarText("team_change_not_shown")

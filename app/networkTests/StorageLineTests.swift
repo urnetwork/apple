@@ -87,6 +87,19 @@ struct StorageLineTests {
         #expect(StorageLineWords.text(done)?.contains(sidecarText("storage_hosted")) == true)
     }
 
+    /// The folder that is checked at its destination, and where its old copy goes from.
+    @Test func whatIsFreedIsNamedWithItsPlace() {
+        let there = StorageMoveScreen.Place(id: "a", storeId: SdkSidecarStorageStoreIsland, name: "Desk")
+        let hosted = StorageMoveScreen.Place(id: "b", storeId: SdkSidecarStorageStoreHosted, name: "")
+        let freeing = line("storage_move_freeing")
+        let named = StorageLineWords.text(freeing, from: there) ?? ""
+        #expect(named.contains(phone) && named.contains("Desk") && !named.contains("%"))
+        #expect(StorageLineWords.text(freeing, from: hosted)?.contains(sidecarText("storage_hosted")) == true)
+        #expect(StorageLineWords.text(freeing) == sidecarText("storage_move_clearing"))
+        #expect(text("storage_move_freeing_here").contains(phone))
+        #expect(StorageLinesView.parts([freeing], from: there).map(\.text) == [named])
+    }
+
     /// A sentence of a newer sdk leaves no hole and no key.
     @Test func aNewSentenceIsLeftOut() {
         let parts = StorageLinesView.parts([

@@ -124,7 +124,7 @@ struct StorageMovePage: View {
     private func asked(_ move: StorageMoveScreen.Move) -> some View {
         KitScreen(title: sidecarText("storage_move_title")) {
             StorageNotice(id: screen.noticeId, text: screen.noticeText) { controller?.dismissNotice() }
-            StorageLinesView(lines: move.lines, to: move.to)
+            StorageLinesView(lines: move.lines, from: move.from, to: move.to)
             places(move, title: nil)
             others(move)
             KitRequestEnd()
@@ -213,7 +213,8 @@ struct StorageMovePage: View {
             .padding(.top, KitSpace.gap(.block))
         } else {
             StorageLinesView(
-                lines: move.lines, to: move.to, barWordId: "storage_move_title", startsSection: 1 < screen.moves.count
+                lines: move.lines, from: move.from, to: move.to, barWordId: "storage_move_title",
+                startsSection: 1 < screen.moves.count
             )
             if move.isReviewed {
                 KitGroup { KitFacts(facts: StorageMoveWords.facts(move)) }

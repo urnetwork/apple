@@ -103,14 +103,16 @@ enum StorageMoveWords {
     /// for, or that it is done.
     static func news(_ move: StorageMoveScreen.Move) -> String? {
         let tones = [SdkSidecarStorageLineToneWaiting, SdkSidecarStorageLineToneGood]
-        return move.lines.first { tones.contains($0.toneId) }.flatMap { StorageLineWords.text($0, to: move.to) }
+        return move.lines.first { tones.contains($0.toneId) }.flatMap {
+            StorageLineWords.text($0, from: move.from, to: move.to)
+        }
     }
 
     /// What the device's own lock asks: the question that the person answered, or
     /// else the page's title.
     static func prompt(_ button: StorageButton, of move: StorageMoveScreen.Move) -> String {
         let title = button.question.first ?? move.lines.first { $0.toneId == SdkSidecarStorageLineToneTitle }
-        return title.flatMap { StorageLineWords.text($0, to: move.to) } ?? sidecarText("storage_move_title")
+        return title.flatMap { StorageLineWords.text($0, from: move.from, to: move.to) } ?? sidecarText("storage_move_title")
     }
 
     // MARK: the devices

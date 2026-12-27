@@ -2165,6 +2165,185 @@
         }
       }
     },
+    "%@ billed today for your first year, then %@/year. Cancel anytime." : {
+      "comment" : "Price line of the yearly plan without a free trial, with the welcome offer on the first year. {first_year_price} is paid today and {yearly_price} is what each later year costs; both are formatted prices, for example $30 and $40.",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ يُحصَّل اليوم للسنة الأولى، ثم %2$@/سنة. ألغِ في أي وقت."
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ účtováno dnes za první rok, potom %2$@/rok. Zrušit můžete kdykoli."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ werden heute für dein erstes Jahr abgerechnet, danach %2$@/Jahr. Jederzeit kündbar."
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ χρεώνονται σήμερα για τον πρώτο χρόνο, μετά %2$@/έτος. Ακύρωση οποιαδήποτε στιγμή."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ billed today for your first year, then %2$@/year. Cancel anytime."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ cobrados hoy por el primer año y después %2$@/año. Cancela cuando quieras."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ cobrados hoy por el primer año y después %2$@/año. Cancela cuando quieras."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ cobrados hoy por el primer año y después %2$@/año. Cancela cuando quieras."
+          }
+        },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ امروز برای سال اول پرداخت می‌شود، سپس %2$@ در سال. هر زمان که بخواهید لغو کنید."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ facturés aujourd’hui pour la première année, puis %2$@/an. Annulable à tout moment."
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ מחויב היום על השנה הראשונה, ואחר כך %2$@ לשנה. אפשר לבטל בכל עת."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "पहले साल के लिए आज %1$@ का बिल, फिर %2$@/साल। कभी भी रद्द करें।"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ ditagih hari ini untuk tahun pertama Anda, lalu %2$@/tahun. Batalkan kapan saja."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ addebitati oggi per il primo anno, poi %2$@/anno. Annulla quando vuoi."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "最初の 1 年分として本日 %1$@ を請求し、その後は %2$@/年。いつでもキャンセルできます。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "첫해 요금 %1$@ 오늘 청구, 이후 %2$@/년. 언제든지 취소할 수 있습니다."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ wordt vandaag in rekening gebracht voor je eerste jaar, daarna %2$@/jaar. Altijd opzegbaar."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ płatne dziś za pierwszy rok, potem %2$@/rok. Anuluj w dowolnym momencie."
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ cobrados hoje pelo primeiro ano, depois %2$@/ano. Cancele quando quiser."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ cobrados hoje pelo primeiro ano, depois %2$@/ano. Cancele quando quiser."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ cobrados hoje pelo primeiro ano, depois %2$@/ano. Cancele quando quiser."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ списывается сегодня за первый год, затем %2$@/год. Отменить можно в любой момент."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ debiteras i dag för ditt första år, sedan %2$@/år. Avsluta när som helst."
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "เรียกเก็บ %1$@ วันนี้สำหรับปีแรก จากนั้น %2$@/ปี ยกเลิกได้ทุกเมื่อ"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "İlk yılınız için bugün %1$@ faturalandırılır, ardından %2$@/yıl. İstediğiniz zaman iptal edin."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ списується сьогодні за перший рік, потім %2$@/рік. Скасувати можна будь-коли."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ được tính phí hôm nay cho năm đầu tiên, sau đó %2$@/năm. Hủy bất cứ lúc nào."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "今天收取首年费用 %1$@，之后 %2$@/年。可随时取消。"
+          }
+        },
+        "zh-HK" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "今天收取首年費用 %1$@，之後 %2$@/年。可隨時取消。"
+          }
+        }
+      }
+    },
     "%@ billed today, then every year. Cancel anytime." : {
       "comment" : "Plan picker terms line for the yearly plan without a trial or offer. {yearly_price} is a formatted price, for example $59.99.",
       "localizations" : {
@@ -140212,6 +140391,7 @@
     },
     "Fallback enabled (temporary)" : {
       "comment" : "Connect drawer: note under the post quantum encryption toggle. Plaintext fallback applies when the provider does not support the e2e sessions.",
+      "extractionState" : "stale",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -145045,6 +145225,185 @@
         }
       }
     },
+    "Free trial already used" : {
+      "comment" : "Title of the question asked when no free trial started because the card or the account already had one. Shown after the payment form closes, with the price line, the button plan_change_pay and Not now.",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تم استخدام التجربة المجانية من قبل"
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zkušební období zdarma už bylo využito"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kostenlose Testphase bereits genutzt"
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Η δωρεάν δοκιμή έχει ήδη χρησιμοποιηθεί"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Free trial already used"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Prueba gratuita ya utilizada"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Prueba gratuita ya utilizada"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Prueba gratuita ya utilizada"
+          }
+        },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "دورهٔ آزمایشی رایگان قبلاً استفاده شده است"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Essai gratuit déjà utilisé"
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "תקופת הניסיון בחינם כבר נוצלה"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "मुफ़्त ट्रायल पहले ही इस्तेमाल हो चुका है"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Uji coba gratis sudah digunakan"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Prova gratuita già usata"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "無料トライアルは利用済みです"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "무료 체험을 이미 사용했습니다"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gratis proefperiode al gebruikt"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bezpłatny okres próbny już wykorzystany"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Teste grátis já utilizado"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Teste grátis já utilizado"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Teste grátis já utilizado"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Бесплатный пробный период уже использован"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gratis provperiod redan använd"
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ใช้การทดลองใช้ฟรีไปแล้ว"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ücretsiz deneme zaten kullanıldı"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Безкоштовний пробний період уже використано"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Đã dùng thử miễn phí rồi"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "免费试用已使用过"
+          }
+        },
+        "zh-HK" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "免費試用已使用過"
+          }
+        }
+      }
+    },
     "Free trial ends %@. It won't renew, so you won't be charged." : {
       "comment" : "Status line on the account and plan screens while the account is in a store's free trial (App Store, Google Play or card), when the customer has turned off renewal: the plan ends with the trial and nothing is charged. \"Free trial\" is the plan's state (the account is on a free trial), not a plan name: use the free trial word of offer_timeline_trial_starts. {date} is the day the trial ends, formatted by the app for the reader's locale. It = the plan.",
       "localizations" : {
@@ -145936,6 +146295,185 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "免費試用開始"
+          }
+        }
+      }
+    },
+    "Free trials need a card" : {
+      "comment" : "Title of the question asked when no free trial started because the person paid with something that is not a card, for example Amazon Pay or a bank account in Link. Shown after the payment form closes, with the price line, the button plan_change_pay and Not now.",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "التجربة المجانية تتطلب بطاقة"
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zkušební období zdarma vyžaduje kartu"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Für die kostenlose Testphase ist eine Karte nötig"
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Η δωρεάν δοκιμή χρειάζεται κάρτα"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Free trials need a card"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La prueba gratuita necesita una tarjeta"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La prueba gratuita necesita una tarjeta"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La prueba gratuita necesita una tarjeta"
+          }
+        },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "دورهٔ آزمایشی رایگان به کارت نیاز دارد"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "L’essai gratuit nécessite une carte"
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "לתקופת ניסיון בחינם צריך כרטיס"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "मुफ़्त ट्रायल के लिए कार्ड ज़रूरी है"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Uji coba gratis memerlukan kartu"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La prova gratuita richiede una carta"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "無料トライアルにはカードが必要です"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "무료 체험에는 카드가 필요합니다"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Voor de gratis proefperiode is een kaart nodig"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bezpłatny okres próbny wymaga karty"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O teste grátis precisa de um cartão"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O teste grátis precisa de um cartão"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O teste grátis precisa de um cartão"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Для бесплатного пробного периода нужна карта"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gratis provperiod kräver ett kort"
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "การทดลองใช้ฟรีต้องใช้บัตร"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ücretsiz deneme için kart gerekir"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Для безкоштовного пробного періоду потрібна картка"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dùng thử miễn phí cần có thẻ"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "免费试用需要银行卡"
+          }
+        },
+        "zh-HK" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "免費試用需要銀行卡"
           }
         }
       }
@@ -196497,6 +197035,185 @@
         }
       }
     },
+    "Nothing was charged. You're on the free plan." : {
+      "comment" : "Short notice after Not now on the question of trial_used_title or trial_needs_card_title.",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "لم يُخصم أي مبلغ. أنت على الخطة المجانية."
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nic vám nebylo účtováno. Máte bezplatný tarif."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Es wurde nichts berechnet. Du nutzt den kostenlosen Plan."
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Δεν χρεωθήκατε τίποτα. Έχετε το δωρεάν πρόγραμμα."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nothing was charged. You're on the free plan."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No se te ha cobrado nada. Tienes el plan gratuito."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No se te cobró nada. Tienes el plan gratuito."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No se te cobró nada. Tienes el plan gratuito."
+          }
+        },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "هیچ مبلغی از شما دریافت نشد. شما از طرح رایگان استفاده می‌کنید."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rien n’a été débité. Vous avez l’offre gratuite."
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "לא חויבתם בדבר. אתם בתוכנית החינמית."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "कोई शुल्क नहीं लिया गया। आप मुफ़्त प्लान पर हैं।"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Anda tidak ditagih apa pun. Anda memakai paket gratis."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Non ti è stato addebitato nulla. Hai il piano gratuito."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "料金は請求されていません。現在は無料プランをご利用中です。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "청구된 금액은 없습니다. 현재 무료 요금제를 사용 중입니다."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Er is niets in rekening gebracht. Je hebt het gratis abonnement."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nic nie zostało pobrane. Masz darmowy plan."
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nada foi cobrado. Tem o plano gratuito."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nada foi cobrado. Você está no plano gratuito."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nada foi cobrado. Tem o plano gratuito."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ничего не списано. У вас бесплатный тариф."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Inget har debiterats. Du har gratisplanen."
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ไม่มีการเรียกเก็บเงิน คุณใช้แพ็กเกจฟรีอยู่"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sizden ücret alınmadı. Ücretsiz plandasınız."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Нічого не списано. У вас безкоштовний тариф."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bạn chưa bị tính phí. Bạn đang dùng gói miễn phí."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "未产生任何扣款。您正在使用免费方案。"
+          }
+        },
+        "zh-HK" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "沒有扣款。你正在使用免費計劃。"
+          }
+        }
+      }
+    },
     "Nothing was converted" : {
       "comment" : "Convert SN25α to TAO screen, title when nothing was converted. The text under it says why.",
       "localizations" : {
@@ -219644,7 +220361,7 @@
       }
     },
     "Post Quantum Encryption" : {
-      "comment" : "Connect drawer: post quantum encryption toggle label.",
+      "comment" : "Advanced provider settings (a screen opened from the connect drawer): the label of the post quantum encryption switch, its last row.",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -273534,6 +274251,185 @@
         }
       }
     },
+    "Skip the trial and pay now" : {
+      "comment" : "Second button of the plan screen, under start_free_trial, for the yearly plan paid by card: the first year is charged now, without the free trial. plan_terms_yearly_billed_today or plan_terms_first_year_billed_today stands below it.",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تخطي التجربة والدفع الآن"
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Přeskočit zkušební období a zaplatit hned"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Testphase überspringen und jetzt bezahlen"
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Παράλειψη δοκιμής και πληρωμή τώρα"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Skip the trial and pay now"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Omitir la prueba y pagar ahora"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Omitir la prueba y pagar ahora"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Omitir la prueba y pagar ahora"
+          }
+        },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "رد کردن دورهٔ آزمایشی و پرداخت همین حالا"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Passer l’essai et payer maintenant"
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "דילוג על תקופת הניסיון ותשלום עכשיו"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ट्रायल छोड़ें और अभी भुगतान करें"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lewati uji coba dan bayar sekarang"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Salta la prova e paga ora"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "トライアルなしで今すぐ支払う"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "체험을 건너뛰고 지금 결제"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Proefperiode overslaan en nu betalen"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pomiń okres próbny i zapłać teraz"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Saltar o teste e pagar agora"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pular o teste e pagar agora"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Saltar o teste e pagar agora"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Пропустить пробный период и оплатить сейчас"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hoppa över provperioden och betala nu"
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ข้ามการทดลองใช้และชำระเงินตอนนี้"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Denemeyi atla ve şimdi öde"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Пропустити пробний період і оплатити зараз"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bỏ qua dùng thử và thanh toán ngay"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "跳过试用，立即付款"
+          }
+        },
+        "zh-HK" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "略過試用，立即付款"
+          }
+        }
+      }
+    },
     "Slow internet" : {
       "comment" : "Status label while the user's own network is slowing traffic (URnetwork measured a high upload or download delay). Shown in the amber pill at the top of the connect screen (also the Mac toolbar and menu bar, and the Windows and Linux connect page), as the title of the details sheet that pill opens, as the title of the iPhone notification, and as the Android VPN notification title. It describes the user's internet connection, not a URnetwork fault. Keep it short: it sits in a small pill beside an icon.",
       "localizations" : {
@@ -280395,6 +281291,185 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "從預設開始"
+          }
+        }
+      }
+    },
+    "Start the free trial with a card" : {
+      "comment" : "Second button of the question trial_needs_card_title, between plan_change_pay and not_now: opens the card form again to start the free trial, this time with a card.",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "بدء التجربة المجانية ببطاقة"
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zahájit zkušební období zdarma s kartou"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kostenlose Testphase mit einer Karte starten"
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Έναρξη δωρεάν δοκιμής με κάρτα"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Start the free trial with a card"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Empezar la prueba gratuita con una tarjeta"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Comenzar la prueba gratuita con una tarjeta"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Comenzar la prueba gratuita con una tarjeta"
+          }
+        },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "شروع دورهٔ آزمایشی رایگان با کارت"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Commencer l’essai gratuit avec une carte"
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "התחלת תקופת ניסיון חינם עם כרטיס"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "कार्ड से मुफ़्त ट्रायल शुरू करें"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mulai uji coba gratis dengan kartu"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Inizia la prova gratuita con una carta"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "カードで無料トライアルを開始"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "카드로 무료 체험 시작"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gratis proefperiode met een kaart starten"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rozpocznij bezpłatny okres próbny z kartą"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Iniciar teste grátis com um cartão"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Iniciar teste grátis com um cartão"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Iniciar teste grátis com um cartão"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Начать бесплатный пробный период с картой"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Starta gratis provperiod med ett kort"
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "เริ่มทดลองใช้ฟรีด้วยบัตร"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ücretsiz denemeyi kartla başlat"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Почати безкоштовний пробний період із карткою"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bắt đầu dùng thử miễn phí bằng thẻ"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "使用银行卡开始免费试用"
+          }
+        },
+        "zh-HK" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "使用銀行卡開始免費試用"
           }
         }
       }
@@ -291681,6 +292756,185 @@
         }
       }
     },
+    "The free trial needs a card. One free trial per account and per card." : {
+      "comment" : "Small line under the free trial on the plan screen: another way to pay, for example Klarna, starts no trial. The first sentence is trial_needs_card_title as a statement.",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "التجربة المجانية تتطلب بطاقة. تجربة مجانية واحدة لكل حساب ولكل بطاقة."
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zkušební období zdarma vyžaduje kartu. Jedno zkušební období zdarma na účet a na kartu."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Für die kostenlose Testphase ist eine Karte nötig. Eine kostenlose Testphase pro Konto und pro Karte."
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Η δωρεάν δοκιμή χρειάζεται κάρτα. Μία δωρεάν δοκιμή ανά λογαριασμό και ανά κάρτα."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The free trial needs a card. One free trial per account and per card."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La prueba gratuita necesita una tarjeta. Una prueba gratuita por cuenta y por tarjeta."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La prueba gratuita necesita una tarjeta. Una prueba gratuita por cuenta y por tarjeta."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La prueba gratuita necesita una tarjeta. Una prueba gratuita por cuenta y por tarjeta."
+          }
+        },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "دورهٔ آزمایشی رایگان به کارت نیاز دارد. یک دورهٔ آزمایشی رایگان برای هر حساب و هر کارت."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "L’essai gratuit nécessite une carte. Un essai gratuit par compte et par carte."
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "לתקופת ניסיון בחינם צריך כרטיס. תקופת ניסיון אחת בחינם לכל חשבון ולכל כרטיס."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "मुफ़्त ट्रायल के लिए कार्ड ज़रूरी है। हर खाते और हर कार्ड पर एक मुफ़्त ट्रायल।"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Uji coba gratis memerlukan kartu. Satu uji coba gratis per akun dan per kartu."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La prova gratuita richiede una carta. Una prova gratuita per account e per carta."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "無料トライアルにはカードが必要です。無料トライアルは、アカウントごと、カードごとに 1 回です。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "무료 체험에는 카드가 필요합니다. 무료 체험은 계정당, 카드당 한 번입니다."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Voor de gratis proefperiode is een kaart nodig. Eén gratis proefperiode per account en per kaart."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bezpłatny okres próbny wymaga karty. Jeden bezpłatny okres próbny na konto i na kartę."
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O teste grátis precisa de um cartão. Um teste grátis por conta e por cartão."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O teste grátis precisa de um cartão. Um teste grátis por conta e por cartão."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O teste grátis precisa de um cartão. Um teste grátis por conta e por cartão."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Для бесплатного пробного периода нужна карта. Один бесплатный пробный период на аккаунт и на карту."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gratis provperiod kräver ett kort. En gratis provperiod per konto och per kort."
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "การทดลองใช้ฟรีต้องใช้บัตร ทดลองใช้ฟรีได้หนึ่งครั้งต่อบัญชีและต่อบัตร"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ücretsiz deneme için kart gerekir. Hesap başına ve kart başına bir ücretsiz deneme."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Для безкоштовного пробного періоду потрібна картка. Один безкоштовний пробний період на обліковий запис і на картку."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dùng thử miễn phí cần có thẻ. Mỗi tài khoản và mỗi thẻ được dùng thử miễn phí một lần."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "免费试用需要银行卡。每个账户和每张卡各限一次免费试用。"
+          }
+        },
+        "zh-HK" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "免費試用需要銀行卡。每個帳戶和每張卡各限一次免費試用。"
+          }
+        }
+      }
+    },
     "The internet can't reach this device on TCP port 443. Allow or forward TCP 443 (and UDP 443 and 4053), or turn Extender off: %@" : {
       "comment" : "Extender status when the operator's required test could not reach this device from the internet on TCP port 443, usually because a firewall rejects it or a router doesn't forward the port, and no family is active. The extender is an optional extra on top of providing, so this tells the user what it needs and that they can turn it off. 'Extender' names the Extender switch; use its label. The argument is the operator's technical reason.",
       "localizations" : {
@@ -301392,6 +302646,543 @@
         }
       }
     },
+    "This account already had a free trial, so nothing was charged. Try again to subscribe without the free days." : {
+      "comment" : "Why a free trial did not start, on a screen that cannot ask the question of trial_used_title: the account already had one. Try again names the button Try again (try_again), which opens the yearly plan without free days.",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "سبق أن حصل هذا الحساب على تجربة مجانية، لذا لم يُخصم أي مبلغ. حاول مرة أخرى للاشتراك بدون الأيام المجانية."
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tento účet už měl zkušební období zdarma, takže vám nebylo nic účtováno. Zkuste to znovu a pořiďte si předplatné bez dnů zdarma."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mit diesem Konto wurde schon eine kostenlose Testphase genutzt, daher wurde nichts berechnet. Versuche es erneut, um ein Abo ohne die kostenlosen Tage abzuschließen."
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Αυτός ο λογαριασμός είχε ήδη δωρεάν δοκιμή, οπότε δεν χρεωθήκατε τίποτα. Δοκιμάστε ξανά για να εγγραφείτε χωρίς τις δωρεάν ημέρες."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This account already had a free trial, so nothing was charged. Try again to subscribe without the free days."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esta cuenta ya tuvo una prueba gratuita, así que no se te ha cobrado nada. Inténtalo de nuevo para suscribirte sin los días gratuitos."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esta cuenta ya tuvo una prueba gratuita, así que no se te cobró nada. Inténtalo de nuevo para suscribirte sin los días gratuitos."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esta cuenta ya tuvo una prueba gratuita, así que no se te cobró nada. Inténtalo de nuevo para suscribirte sin los días gratuitos."
+          }
+        },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "این حساب قبلاً یک دورهٔ آزمایشی رایگان داشته است، بنابراین هیچ مبلغی از شما دریافت نشد. برای خرید اشتراک بدون روزهای رایگان، دوباره تلاش کنید."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ce compte a déjà eu un essai gratuit, rien n’a donc été débité. Réessayez pour vous abonner sans les jours gratuits."
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "לחשבון הזה כבר הייתה תקופת ניסיון בחינם, ולכן לא חויבתם בדבר. נסו שוב כדי להירשם למינוי בלי הימים החינמיים."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "इस खाते पर मुफ़्त ट्रायल पहले ही मिल चुका है, इसलिए कोई शुल्क नहीं लिया गया। मुफ़्त दिनों के बिना सदस्यता लेने के लिए फिर से कोशिश करें।"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Akun ini sudah pernah mendapat uji coba gratis, jadi Anda tidak ditagih apa pun. Coba lagi untuk berlangganan tanpa hari gratis."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Questo account ha già avuto una prova gratuita, quindi non ti è stato addebitato nulla. Riprova per abbonarti senza i giorni gratuiti."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "このアカウントでは無料トライアルをすでに利用しているため、料金は請求されていません。無料期間なしで購読するには、もう一度お試しください。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이 계정으로 이미 무료 체험을 사용했으므로 청구된 금액은 없습니다. 무료 기간 없이 구독하려면 다시 시도하세요."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Met dit account is al een gratis proefperiode gebruikt, dus er is niets in rekening gebracht. Probeer het opnieuw om een abonnement te nemen zonder de gratis dagen."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "To konto miało już bezpłatny okres próbny, więc nic nie zostało pobrane. Spróbuj ponownie, aby wykupić subskrypcję bez darmowych dni."
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esta conta já teve um teste grátis, por isso nada foi cobrado. Tente novamente para subscrever sem os dias grátis."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esta conta já teve um teste grátis, então nada foi cobrado. Tente de novo para assinar sem os dias grátis."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esta conta já teve um teste grátis, por isso nada foi cobrado. Tente novamente para subscrever sem os dias grátis."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "В этом аккаунте уже был бесплатный пробный период, поэтому ничего не списано. Попробуйте ещё раз, чтобы оформить подписку без бесплатных дней."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Det här kontot har redan haft en gratis provperiod, så inget har debiterats. Försök igen för att prenumerera utan gratisdagarna."
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "บัญชีนี้เคยใช้การทดลองใช้ฟรีแล้ว จึงไม่มีการเรียกเก็บเงิน ลองอีกครั้งเพื่อสมัครสมาชิกโดยไม่มีวันใช้ฟรี"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bu hesapla daha önce ücretsiz deneme kullanıldı, bu yüzden sizden ücret alınmadı. Ücretsiz günler olmadan abone olmak için tekrar deneyin."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "У цьому обліковому записі вже був безкоштовний пробний період, тож нічого не списано. Спробуйте ще раз, щоб оформити підписку без безкоштовних днів."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tài khoản này đã từng dùng thử miễn phí nên bạn chưa bị tính phí. Hãy thử lại để đăng ký mà không có ngày miễn phí."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "此账户已使用过免费试用，因此未产生任何扣款。请重试，以便在没有免费天数的情况下订阅。"
+          }
+        },
+        "zh-HK" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "此帳戶已使用過免費試用，因此沒有扣款。請再試一次，以便在沒有免費日數的情況下訂閱。"
+          }
+        }
+      }
+    },
+    "This account already had a free trial, so we didn't start a new one. Nothing was charged. Do you want to subscribe now?" : {
+      "comment" : "The question under trial_used_title when the account already had a free trial, with whatever card. The person can subscribe now, without free days, or say Not now.",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "سبق أن حصل هذا الحساب على تجربة مجانية، لذا لم نبدأ تجربة جديدة. لم يُخصم أي مبلغ. هل تريد الاشتراك الآن؟"
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tento účet už měl zkušební období zdarma, takže jsme nové nezahájili. Nic vám nebylo účtováno. Chcete si předplatné pořídit teď?"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mit diesem Konto wurde schon eine kostenlose Testphase genutzt, daher haben wir keine neue gestartet. Es wurde nichts berechnet. Möchtest du jetzt ein Abo abschließen?"
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Αυτός ο λογαριασμός είχε ήδη δωρεάν δοκιμή, οπότε δεν ξεκινήσαμε νέα. Δεν χρεωθήκατε τίποτα. Θέλετε να εγγραφείτε τώρα;"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This account already had a free trial, so we didn't start a new one. Nothing was charged. Do you want to subscribe now?"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esta cuenta ya tuvo una prueba gratuita, así que no hemos empezado otra. No se te ha cobrado nada. ¿Quieres suscribirte ahora?"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esta cuenta ya tuvo una prueba gratuita, así que no comenzamos otra. No se te cobró nada. ¿Quieres suscribirte ahora?"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esta cuenta ya tuvo una prueba gratuita, así que no comenzamos otra. No se te cobró nada. ¿Quieres suscribirte ahora?"
+          }
+        },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "این حساب قبلاً یک دورهٔ آزمایشی رایگان داشته است، بنابراین دورهٔ جدیدی شروع نکردیم. هیچ مبلغی از شما دریافت نشد. می‌خواهید اکنون اشتراک بخرید؟"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ce compte a déjà eu un essai gratuit, nous n’en avons donc pas commencé de nouveau. Rien n’a été débité. Voulez-vous vous abonner maintenant ?"
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "לחשבון הזה כבר הייתה תקופת ניסיון בחינם, ולכן לא התחלנו תקופה חדשה. לא חויבתם בדבר. רוצים להירשם למינוי עכשיו?"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "इस खाते पर मुफ़्त ट्रायल पहले ही मिल चुका है, इसलिए हमने नया ट्रायल शुरू नहीं किया। कोई शुल्क नहीं लिया गया। क्या आप अभी सदस्यता लेना चाहते हैं?"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Akun ini sudah pernah mendapat uji coba gratis, jadi kami tidak memulai yang baru. Anda tidak ditagih apa pun. Ingin berlangganan sekarang?"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Questo account ha già avuto una prova gratuita, quindi non ne abbiamo iniziata un’altra. Non ti è stato addebitato nulla. Vuoi abbonarti ora?"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "このアカウントでは無料トライアルをすでに利用しているため、新しいトライアルは開始していません。料金は請求されていません。今すぐ購読しますか？"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이 계정으로 이미 무료 체험을 사용했으므로 새 체험을 시작하지 않았습니다. 청구된 금액은 없습니다. 지금 구독하시겠습니까?"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Met dit account is al een gratis proefperiode gebruikt, dus we hebben geen nieuwe gestart. Er is niets in rekening gebracht. Wil je nu een abonnement nemen?"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "To konto miało już bezpłatny okres próbny, więc nie rozpoczęliśmy nowego. Nic nie zostało pobrane. Czy chcesz teraz wykupić subskrypcję?"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esta conta já teve um teste grátis, por isso não iniciámos outro. Nada foi cobrado. Quer subscrever agora?"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esta conta já teve um teste grátis, então não iniciamos outro. Nada foi cobrado. Quer assinar agora?"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esta conta já teve um teste grátis, por isso não iniciámos outro. Nada foi cobrado. Quer subscrever agora?"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "В этом аккаунте уже был бесплатный пробный период, поэтому новый мы не начали. Ничего не списано. Хотите оформить подписку сейчас?"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Det här kontot har redan haft en gratis provperiod, så vi startade ingen ny. Inget har debiterats. Vill du prenumerera nu?"
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "บัญชีนี้เคยใช้การทดลองใช้ฟรีแล้ว เราจึงไม่ได้เริ่มการทดลองใช้ใหม่ ไม่มีการเรียกเก็บเงิน คุณต้องการสมัครสมาชิกตอนนี้ไหม"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bu hesapla daha önce ücretsiz deneme kullanıldı, bu yüzden yenisini başlatmadık. Sizden ücret alınmadı. Şimdi abone olmak ister misiniz?"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "У цьому обліковому записі вже був безкоштовний пробний період, тож новий ми не почали. Нічого не списано. Хочете оформити підписку зараз?"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tài khoản này đã từng dùng thử miễn phí nên chúng tôi không bắt đầu lượt mới. Bạn chưa bị tính phí. Bạn có muốn đăng ký ngay bây giờ không?"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "此账户已使用过免费试用，因此我们没有开始新的试用。未产生任何扣款。您想现在订阅吗？"
+          }
+        },
+        "zh-HK" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "此帳戶已使用過免費試用，因此我們沒有開始新的試用。沒有扣款。你想現在訂閱嗎？"
+          }
+        }
+      }
+    },
+    "This account already had its free trial." : {
+      "comment" : "Small line on the plan screen, in place of the free trial, once the account had its free trial.",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "سبق أن حصل هذا الحساب على تجربته المجانية."
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tento účet už své zkušební období zdarma měl."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mit diesem Konto wurde die kostenlose Testphase schon genutzt."
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Αυτός ο λογαριασμός είχε ήδη τη δωρεάν δοκιμή του."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This account already had its free trial."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esta cuenta ya tuvo su prueba gratuita."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esta cuenta ya tuvo su prueba gratuita."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esta cuenta ya tuvo su prueba gratuita."
+          }
+        },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "این حساب قبلاً دورهٔ آزمایشی رایگان خود را داشته است."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ce compte a déjà eu son essai gratuit."
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "לחשבון הזה כבר הייתה תקופת הניסיון בחינם שלו."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "इस खाते पर मुफ़्त ट्रायल पहले ही मिल चुका है।"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Akun ini sudah mendapat uji coba gratisnya."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Questo account ha già avuto la sua prova gratuita."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "このアカウントでは無料トライアルをすでに利用しています。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이 계정으로 이미 무료 체험을 사용했습니다."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Met dit account is de gratis proefperiode al gebruikt."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "To konto miało już swój bezpłatny okres próbny."
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esta conta já teve o seu teste grátis."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esta conta já teve o seu teste grátis."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esta conta já teve o seu teste grátis."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "В этом аккаунте бесплатный пробный период уже был."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Det här kontot har redan haft sin gratis provperiod."
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "บัญชีนี้ใช้การทดลองใช้ฟรีไปแล้ว"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bu hesapla ücretsiz deneme zaten kullanıldı."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "У цьому обліковому записі безкоштовний пробний період уже був."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tài khoản này đã dùng thử miễn phí rồi."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "此账户的免费试用已使用过。"
+          }
+        },
+        "zh-HK" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "此帳戶的免費試用已使用過。"
+          }
+        }
+      }
+    },
     "This address belongs to another adblock provider. Choose that adblock provider instead." : {
       "comment" : "DNS settings, Use my account: error id the sdk returns when the pasted DNS address or hostname belongs to another adblock provider in the list. \"Adblock provider\" is what the app calls these DNS companies (AdGuard, Control D, Quad9, Cloudflare, DNS4EU, NextDNS): say it in full both times, never with the word the app uses for URnetwork's providers, which are the bandwidth providers.",
       "localizations" : {
@@ -302463,6 +304254,364 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "此綁定屬於另一部裝置。裝置只會簽署包含其自身客戶端 ID 和客戶端金鑰的綁定。"
+          }
+        }
+      }
+    },
+    "This card already had a free trial, so nothing was charged. Try again to subscribe without the free days." : {
+      "comment" : "Why a free trial did not start, on a screen that cannot ask the question of trial_used_title: the card already had one. Try again names the button Try again (try_again), which opens the yearly plan without free days.",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "سبق أن حصلت هذه البطاقة على تجربة مجانية، لذا لم يُخصم أي مبلغ. حاول مرة أخرى للاشتراك بدون الأيام المجانية."
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tato karta už měla zkušební období zdarma, takže vám nebylo nic účtováno. Zkuste to znovu a pořiďte si předplatné bez dnů zdarma."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mit dieser Karte wurde schon eine kostenlose Testphase genutzt, daher wurde nichts berechnet. Versuche es erneut, um ein Abo ohne die kostenlosen Tage abzuschließen."
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Αυτή η κάρτα είχε ήδη δωρεάν δοκιμή, οπότε δεν χρεωθήκατε τίποτα. Δοκιμάστε ξανά για να εγγραφείτε χωρίς τις δωρεάν ημέρες."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This card already had a free trial, so nothing was charged. Try again to subscribe without the free days."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esta tarjeta ya tuvo una prueba gratuita, así que no se te ha cobrado nada. Inténtalo de nuevo para suscribirte sin los días gratuitos."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esta tarjeta ya tuvo una prueba gratuita, así que no se te cobró nada. Inténtalo de nuevo para suscribirte sin los días gratuitos."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esta tarjeta ya tuvo una prueba gratuita, así que no se te cobró nada. Inténtalo de nuevo para suscribirte sin los días gratuitos."
+          }
+        },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "این کارت قبلاً یک دورهٔ آزمایشی رایگان داشته است، بنابراین هیچ مبلغی از شما دریافت نشد. برای خرید اشتراک بدون روزهای رایگان، دوباره تلاش کنید."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cette carte a déjà eu un essai gratuit, rien n’a donc été débité. Réessayez pour vous abonner sans les jours gratuits."
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "לכרטיס הזה כבר הייתה תקופת ניסיון בחינם, ולכן לא חויבתם בדבר. נסו שוב כדי להירשם למינוי בלי הימים החינמיים."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "इस कार्ड पर मुफ़्त ट्रायल पहले ही मिल चुका है, इसलिए कोई शुल्क नहीं लिया गया। मुफ़्त दिनों के बिना सदस्यता लेने के लिए फिर से कोशिश करें।"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kartu ini sudah pernah mendapat uji coba gratis, jadi Anda tidak ditagih apa pun. Coba lagi untuk berlangganan tanpa hari gratis."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Questa carta ha già avuto una prova gratuita, quindi non ti è stato addebitato nulla. Riprova per abbonarti senza i giorni gratuiti."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "このカードでは無料トライアルをすでに利用しているため、料金は請求されていません。無料期間なしで購読するには、もう一度お試しください。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이 카드로 이미 무료 체험을 사용했으므로 청구된 금액은 없습니다. 무료 기간 없이 구독하려면 다시 시도하세요."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Met deze kaart is al een gratis proefperiode gebruikt, dus er is niets in rekening gebracht. Probeer het opnieuw om een abonnement te nemen zonder de gratis dagen."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ta karta miała już bezpłatny okres próbny, więc nic nie zostało pobrane. Spróbuj ponownie, aby wykupić subskrypcję bez darmowych dni."
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Este cartão já teve um teste grátis, por isso nada foi cobrado. Tente novamente para subscrever sem os dias grátis."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Este cartão já teve um teste grátis, então nada foi cobrado. Tente de novo para assinar sem os dias grátis."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Este cartão já teve um teste grátis, por isso nada foi cobrado. Tente novamente para subscrever sem os dias grátis."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "С этой картой уже был бесплатный пробный период, поэтому ничего не списано. Попробуйте ещё раз, чтобы оформить подписку без бесплатных дней."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Det här kortet har redan haft en gratis provperiod, så inget har debiterats. Försök igen för att prenumerera utan gratisdagarna."
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "บัตรนี้เคยใช้การทดลองใช้ฟรีแล้ว จึงไม่มีการเรียกเก็บเงิน ลองอีกครั้งเพื่อสมัครสมาชิกโดยไม่มีวันใช้ฟรี"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bu kartla daha önce ücretsiz deneme kullanıldı, bu yüzden sizden ücret alınmadı. Ücretsiz günler olmadan abone olmak için tekrar deneyin."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "З цією карткою вже був безкоштовний пробний період, тож нічого не списано. Спробуйте ще раз, щоб оформити підписку без безкоштовних днів."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Thẻ này đã từng dùng thử miễn phí nên bạn chưa bị tính phí. Hãy thử lại để đăng ký mà không có ngày miễn phí."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "此卡已使用过免费试用，因此未产生任何扣款。请重试，以便在没有免费天数的情况下订阅。"
+          }
+        },
+        "zh-HK" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "此卡已使用過免費試用，因此沒有扣款。請再試一次，以便在沒有免費日數的情況下訂閱。"
+          }
+        }
+      }
+    },
+    "This card already had a free trial, so we didn't start a new one. Nothing was charged. Do you want to subscribe now?" : {
+      "comment" : "The question under trial_used_title when the card already had a free trial, on this or another account. The person can subscribe now, without free days, or say Not now.",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "سبق أن حصلت هذه البطاقة على تجربة مجانية، لذا لم نبدأ تجربة جديدة. لم يُخصم أي مبلغ. هل تريد الاشتراك الآن؟"
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tato karta už měla zkušební období zdarma, takže jsme nové nezahájili. Nic vám nebylo účtováno. Chcete si předplatné pořídit teď?"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mit dieser Karte wurde schon eine kostenlose Testphase genutzt, daher haben wir keine neue gestartet. Es wurde nichts berechnet. Möchtest du jetzt ein Abo abschließen?"
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Αυτή η κάρτα είχε ήδη δωρεάν δοκιμή, οπότε δεν ξεκινήσαμε νέα. Δεν χρεωθήκατε τίποτα. Θέλετε να εγγραφείτε τώρα;"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This card already had a free trial, so we didn't start a new one. Nothing was charged. Do you want to subscribe now?"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esta tarjeta ya tuvo una prueba gratuita, así que no hemos empezado otra. No se te ha cobrado nada. ¿Quieres suscribirte ahora?"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esta tarjeta ya tuvo una prueba gratuita, así que no comenzamos otra. No se te cobró nada. ¿Quieres suscribirte ahora?"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esta tarjeta ya tuvo una prueba gratuita, así que no comenzamos otra. No se te cobró nada. ¿Quieres suscribirte ahora?"
+          }
+        },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "این کارت قبلاً یک دورهٔ آزمایشی رایگان داشته است، بنابراین دورهٔ جدیدی شروع نکردیم. هیچ مبلغی از شما دریافت نشد. می‌خواهید اکنون اشتراک بخرید؟"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cette carte a déjà eu un essai gratuit, nous n’en avons donc pas commencé de nouveau. Rien n’a été débité. Voulez-vous vous abonner maintenant ?"
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "לכרטיס הזה כבר הייתה תקופת ניסיון בחינם, ולכן לא התחלנו תקופה חדשה. לא חויבתם בדבר. רוצים להירשם למינוי עכשיו?"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "इस कार्ड पर मुफ़्त ट्रायल पहले ही मिल चुका है, इसलिए हमने नया ट्रायल शुरू नहीं किया। कोई शुल्क नहीं लिया गया। क्या आप अभी सदस्यता लेना चाहते हैं?"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kartu ini sudah pernah mendapat uji coba gratis, jadi kami tidak memulai yang baru. Anda tidak ditagih apa pun. Ingin berlangganan sekarang?"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Questa carta ha già avuto una prova gratuita, quindi non ne abbiamo iniziata un’altra. Non ti è stato addebitato nulla. Vuoi abbonarti ora?"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "このカードでは無料トライアルをすでに利用しているため、新しいトライアルは開始していません。料金は請求されていません。今すぐ購読しますか？"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이 카드로 이미 무료 체험을 사용했으므로 새 체험을 시작하지 않았습니다. 청구된 금액은 없습니다. 지금 구독하시겠습니까?"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Met deze kaart is al een gratis proefperiode gebruikt, dus we hebben geen nieuwe gestart. Er is niets in rekening gebracht. Wil je nu een abonnement nemen?"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ta karta miała już bezpłatny okres próbny, więc nie rozpoczęliśmy nowego. Nic nie zostało pobrane. Czy chcesz teraz wykupić subskrypcję?"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Este cartão já teve um teste grátis, por isso não iniciámos outro. Nada foi cobrado. Quer subscrever agora?"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Este cartão já teve um teste grátis, então não iniciamos outro. Nada foi cobrado. Quer assinar agora?"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Este cartão já teve um teste grátis, por isso não iniciámos outro. Nada foi cobrado. Quer subscrever agora?"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "С этой картой уже был бесплатный пробный период, поэтому новый мы не начали. Ничего не списано. Хотите оформить подписку сейчас?"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Det här kortet har redan haft en gratis provperiod, så vi startade ingen ny. Inget har debiterats. Vill du prenumerera nu?"
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "บัตรนี้เคยใช้การทดลองใช้ฟรีแล้ว เราจึงไม่ได้เริ่มการทดลองใช้ใหม่ ไม่มีการเรียกเก็บเงิน คุณต้องการสมัครสมาชิกตอนนี้ไหม"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bu kartla daha önce ücretsiz deneme kullanıldı, bu yüzden yenisini başlatmadık. Sizden ücret alınmadı. Şimdi abone olmak ister misiniz?"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "З цією карткою вже був безкоштовний пробний період, тож новий ми не почали. Нічого не списано. Хочете оформити підписку зараз?"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Thẻ này đã từng dùng thử miễn phí nên chúng tôi không bắt đầu lượt mới. Bạn chưa bị tính phí. Bạn có muốn đăng ký ngay bây giờ không?"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "此卡已使用过免费试用，因此我们没有开始新的试用。未产生任何扣款。您想现在订阅吗？"
+          }
+        },
+        "zh-HK" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "此卡已使用過免費試用，因此我們沒有開始新的試用。沒有扣款。你想現在訂閱嗎？"
           }
         }
       }
@@ -308550,6 +310699,185 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "這是你目前正在使用的工作階段。此應用程式將會登出。"
+          }
+        }
+      }
+    },
+    "This isn't a card, so we didn't start a free trial. Nothing was charged. Do you want to subscribe now?" : {
+      "comment" : "The question under trial_needs_card_title. The person can subscribe now with the same way to pay, without free days, or say Not now.",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "هذه ليست بطاقة، لذا لم نبدأ تجربة مجانية. لم يُخصم أي مبلغ. هل تريد الاشتراك الآن؟"
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Toto není karta, takže jsme zkušební období zdarma nezahájili. Nic vám nebylo účtováno. Chcete si předplatné pořídit teď?"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Das ist keine Karte, daher haben wir keine kostenlose Testphase gestartet. Es wurde nichts berechnet. Möchtest du jetzt ein Abo abschließen?"
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Αυτό δεν είναι κάρτα, οπότε δεν ξεκινήσαμε δωρεάν δοκιμή. Δεν χρεωθήκατε τίποτα. Θέλετε να εγγραφείτε τώρα;"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This isn't a card, so we didn't start a free trial. Nothing was charged. Do you want to subscribe now?"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esto no es una tarjeta, así que no hemos empezado la prueba gratuita. No se te ha cobrado nada. ¿Quieres suscribirte ahora?"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esto no es una tarjeta, así que no comenzamos la prueba gratuita. No se te cobró nada. ¿Quieres suscribirte ahora?"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esto no es una tarjeta, así que no comenzamos la prueba gratuita. No se te cobró nada. ¿Quieres suscribirte ahora?"
+          }
+        },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "این کارت نیست، بنابراین دورهٔ آزمایشی رایگان را شروع نکردیم. هیچ مبلغی از شما دریافت نشد. می‌خواهید اکنون اشتراک بخرید؟"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ce n’est pas une carte, nous n’avons donc pas commencé d’essai gratuit. Rien n’a été débité. Voulez-vous vous abonner maintenant ?"
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "זה לא כרטיס, ולכן לא התחלנו תקופת ניסיון בחינם. לא חויבתם בדבר. רוצים להירשם למינוי עכשיו?"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "यह कार्ड नहीं है, इसलिए हमने मुफ़्त ट्रायल शुरू नहीं किया। कोई शुल्क नहीं लिया गया। क्या आप अभी सदस्यता लेना चाहते हैं?"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ini bukan kartu, jadi kami tidak memulai uji coba gratis. Anda tidak ditagih apa pun. Ingin berlangganan sekarang?"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Questa non è una carta, quindi non abbiamo iniziato la prova gratuita. Non ti è stato addebitato nulla. Vuoi abbonarti ora?"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "これはカードではないため、無料トライアルは開始していません。料金は請求されていません。今すぐ購読しますか？"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "카드가 아니므로 무료 체험을 시작하지 않았습니다. 청구된 금액은 없습니다. 지금 구독하시겠습니까?"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dit is geen kaart, dus we hebben geen gratis proefperiode gestart. Er is niets in rekening gebracht. Wil je nu een abonnement nemen?"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "To nie jest karta, więc nie rozpoczęliśmy bezpłatnego okresu próbnego. Nic nie zostało pobrane. Czy chcesz teraz wykupić subskrypcję?"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Isto não é um cartão, por isso não iniciámos o teste grátis. Nada foi cobrado. Quer subscrever agora?"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Isto não é um cartão, então não iniciamos o teste grátis. Nada foi cobrado. Quer assinar agora?"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Isto não é um cartão, por isso não iniciámos o teste grátis. Nada foi cobrado. Quer subscrever agora?"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Это не карта, поэтому мы не начали бесплатный пробный период. Ничего не списано. Хотите оформить подписку сейчас?"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Det här är inget kort, så vi startade ingen gratis provperiod. Inget har debiterats. Vill du prenumerera nu?"
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "นี่ไม่ใช่บัตร เราจึงไม่ได้เริ่มการทดลองใช้ฟรี ไม่มีการเรียกเก็บเงิน คุณต้องการสมัครสมาชิกตอนนี้ไหม"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bu bir kart değil, bu yüzden ücretsiz denemeyi başlatmadık. Sizden ücret alınmadı. Şimdi abone olmak ister misiniz?"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Це не картка, тож ми не почали безкоштовний пробний період. Нічого не списано. Хочете оформити підписку зараз?"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Đây không phải là thẻ nên chúng tôi không bắt đầu dùng thử miễn phí. Bạn chưa bị tính phí. Bạn có muốn đăng ký ngay bây giờ không?"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "这不是银行卡，因此我们没有开始免费试用。未产生任何扣款。您想现在订阅吗？"
+          }
+        },
+        "zh-HK" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "這不是銀行卡，因此我們沒有開始免費試用。沒有扣款。你想現在訂閱嗎？"
           }
         }
       }
@@ -361544,181 +363872,181 @@
         }
       }
     },
-    "When the kill switch is off, traffic that URnetwork safety rules keep off the network, such as unrecognized encrypted protocols, bypasses the VPN and uses your local public IP. With the kill switch on, that traffic is blocked." : {
-      "comment" : "Explains that, with the kill switch off, traffic URnetwork safety rules keep off the network (such as unrecognized encrypted protocols) bypasses the VPN.",
+    "When the kill switch is off, some traffic that URnetwork safety rules keep off the network, such as SSH, FTP and unrecognized encrypted protocols, bypasses the VPN and uses your local public IP. Other traffic these rules refuse is blocked while you're connected. With the kill switch on, all of it is blocked." : {
+      "comment" : "Explains that, with the kill switch off, some traffic URnetwork safety rules keep off the network (SSH, FTP and unrecognized encrypted protocols) bypasses the VPN, and other traffic they refuse is blocked while connected.",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "عند تعطيل مفتاح الإيقاف، تتجاوز حركة المرور التي تُبقيها قواعد أمان URnetwork خارج الشبكة، مثل البروتوكولات المشفرة غير المعروفة، شبكة VPN وتستخدم عنوان IP العام المحلي لديك. عند تشغيل مفتاح الإيقاف، تُحظر حركة المرور هذه."
+            "value" : "عند تعطيل مفتاح الإيقاف، يتجاوز بعض حركة المرور التي تُبقيها قواعد أمان URnetwork خارج الشبكة، مثل SSH وFTP والبروتوكولات المشفرة غير المعروفة، شبكة VPN ويستخدم عنوان IP العام المحلي لديك. أما بقية حركة المرور التي ترفضها هذه القواعد فتُحظر أثناء اتصالك. وعند تشغيل مفتاح الإيقاف، تُحظر كلها."
           }
         },
         "cs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Když je kill switch vypnutý, provoz, který bezpečnostní pravidla URnetwork drží mimo síť, například nerozpoznané šifrované protokoly, obchází VPN a používá vaši místní veřejnou IP. Se zapnutým kill switchem je tento provoz blokován."
+            "value" : "Když je kill switch vypnutý, část provozu, který bezpečnostní pravidla URnetwork drží mimo síť, například SSH, FTP a nerozpoznané šifrované protokoly, obchází VPN a používá vaši místní veřejnou IP. Ostatní provoz, který tato pravidla odmítají, je blokován, dokud jste připojeni. Se zapnutým kill switchem je blokován veškerý tento provoz."
           }
         },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Wenn der Kill switch deaktiviert ist, umgeht Datenverkehr, den die Sicherheitsregeln von URnetwork aus dem Netzwerk heraushalten, etwa nicht erkannte verschlüsselte Protokolle, das VPN und nutzt deine lokale öffentliche IP. Bei aktiviertem Kill switch wird dieser Datenverkehr blockiert."
+            "value" : "Wenn der Kill switch deaktiviert ist, umgeht ein Teil des Datenverkehrs, den die Sicherheitsregeln von URnetwork aus dem Netzwerk heraushalten, etwa SSH, FTP und nicht erkannte verschlüsselte Protokolle, das VPN und nutzt deine lokale öffentliche IP. Anderer Datenverkehr, den diese Regeln ablehnen, wird blockiert, solange du verbunden bist. Bei aktiviertem Kill switch wird all dieser Datenverkehr blockiert."
           }
         },
         "el" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Όταν το Kill switch είναι ανενεργό, η κίνηση που οι κανόνες ασφαλείας του URnetwork κρατούν εκτός δικτύου, όπως μη αναγνωρισμένα κρυπτογραφημένα πρωτόκολλα, παρακάμπτει το VPN και χρησιμοποιεί την τοπική δημόσια IP σας. Με το Kill switch ενεργό, αυτή η κίνηση αποκλείεται."
+            "value" : "Όταν το Kill switch είναι ανενεργό, μέρος της κίνησης που οι κανόνες ασφαλείας του URnetwork κρατούν εκτός δικτύου, όπως SSH, FTP και μη αναγνωρισμένα κρυπτογραφημένα πρωτόκολλα, παρακάμπτει το VPN και χρησιμοποιεί την τοπική δημόσια IP σας. Η υπόλοιπη κίνηση που απορρίπτουν αυτοί οι κανόνες αποκλείεται όσο είστε συνδεδεμένοι. Με το Kill switch ενεργό, αποκλείεται όλη αυτή η κίνηση."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "When the kill switch is off, traffic that URnetwork safety rules keep off the network, such as unrecognized encrypted protocols, bypasses the VPN and uses your local public IP. With the kill switch on, that traffic is blocked."
+            "value" : "When the kill switch is off, some traffic that URnetwork safety rules keep off the network, such as SSH, FTP and unrecognized encrypted protocols, bypasses the VPN and uses your local public IP. Other traffic these rules refuse is blocked while you're connected. With the kill switch on, all of it is blocked."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Con el Kill switch desactivado, el tráfico que las reglas de seguridad de URnetwork mantienen fuera de la red, como protocolos cifrados no reconocidos, evita la VPN y usa tu IP pública local. Con el Kill switch activado, ese tráfico se bloquea."
+            "value" : "Con el Kill switch desactivado, parte del tráfico que las reglas de seguridad de URnetwork mantienen fuera de la red, como SSH, FTP y protocolos cifrados no reconocidos, evita la VPN y usa tu IP pública local. El resto del tráfico que estas reglas rechazan se bloquea mientras la conexión esté activa. Con el Kill switch activado, se bloquea todo ese tráfico."
           }
         },
         "es-419" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Con el Kill switch desactivado, el tráfico que las reglas de seguridad de URnetwork mantienen fuera de la red, como protocolos cifrados no reconocidos, evita la VPN y usa tu IP pública local. Con el Kill switch activado, ese tráfico se bloquea."
+            "value" : "Con el Kill switch desactivado, parte del tráfico que las reglas de seguridad de URnetwork mantienen fuera de la red, como SSH, FTP y protocolos cifrados no reconocidos, evita la VPN y usa tu IP pública local. El resto del tráfico que estas reglas rechazan se bloquea mientras la conexión esté activa. Con el Kill switch activado, se bloquea todo ese tráfico."
           }
         },
         "es-MX" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Con el Kill switch desactivado, el tráfico que las reglas de seguridad de URnetwork mantienen fuera de la red, como protocolos cifrados no reconocidos, evita la VPN y usa tu IP pública local. Con el Kill switch activado, ese tráfico se bloquea."
+            "value" : "Con el Kill switch desactivado, parte del tráfico que las reglas de seguridad de URnetwork mantienen fuera de la red, como SSH, FTP y protocolos cifrados no reconocidos, evita la VPN y usa tu IP pública local. El resto del tráfico que estas reglas rechazan se bloquea mientras la conexión esté activa. Con el Kill switch activado, se bloquea todo ese tráfico."
           }
         },
         "fa" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "وقتی کلید قطع اضطراری خاموش است، ترافیکی که قوانین ایمنی URnetwork آن را از شبکه دور نگه می‌دارند، مانند پروتکل‌های رمزنگاری‌شدهٔ شناسایی‌نشده، VPN را دور می‌زند و از IP عمومی محلی شما استفاده می‌کند. وقتی کلید قطع اضطراری روشن است، این ترافیک مسدود می‌شود."
+            "value" : "وقتی کلید قطع اضطراری خاموش است، بخشی از ترافیکی که قوانین ایمنی URnetwork آن را از شبکه دور نگه می‌دارند، مانند SSH، FTP و پروتکل‌های رمزنگاری‌شدهٔ شناسایی‌نشده، VPN را دور می‌زند و از IP عمومی محلی شما استفاده می‌کند. بقیهٔ ترافیکی که این قوانین رد می‌کنند، تا وقتی متصل هستید مسدود می‌شود. وقتی کلید قطع اضطراری روشن است، همهٔ این ترافیک مسدود می‌شود."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Quand le Kill switch est désactivé, le trafic que les règles de sécurité d’URnetwork tiennent hors du réseau, comme les protocoles chiffrés non reconnus, contourne le VPN et utilise votre IP publique locale. Avec le Kill switch activé, ce trafic est bloqué."
+            "value" : "Quand le Kill switch est désactivé, une partie du trafic que les règles de sécurité d’URnetwork tiennent hors du réseau, comme SSH, FTP et les protocoles chiffrés non reconnus, contourne le VPN et utilise votre IP publique locale. Le reste du trafic que ces règles refusent est bloqué tant que la connexion est active. Avec le Kill switch activé, tout ce trafic est bloqué."
           }
         },
         "he" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "כשהקיל סוויץ' כבוי, תעבורה שכללי הבטיחות של URnetwork מרחיקים מהרשת, כמו פרוטוקולים מוצפנים לא מזוהים, עוקפת את ה-VPN ומשתמשת בכתובת ה-IP הציבורית המקומית שלכם. כשהקיל סוויץ' מופעל, התעבורה הזו נחסמת."
+            "value" : "כשהקיל סוויץ' כבוי, חלק מהתעבורה שכללי הבטיחות של URnetwork מרחיקים מהרשת, כמו SSH, FTP ופרוטוקולים מוצפנים לא מזוהים, עוקף את ה-VPN ומשתמש בכתובת ה-IP הציבורית המקומית שלכם. שאר התעבורה שהכללים האלה דוחים נחסמת כל עוד אתם מחוברים. כשהקיל סוויץ' מופעל, כל התעבורה הזו נחסמת."
           }
         },
         "hi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "किल स्विच बंद होने पर, वह ट्रैफ़िक जिसे URnetwork के सुरक्षा नियम नेटवर्क से बाहर रखते हैं, जैसे अपरिचित एन्क्रिप्टेड प्रोटोकॉल, VPN को बायपास करता है और आपके स्थानीय सार्वजनिक IP का इस्तेमाल करता है। किल स्विच चालू होने पर वह ट्रैफ़िक ब्लॉक हो जाता है।"
+            "value" : "किल स्विच बंद होने पर, URnetwork के सुरक्षा नियम जिस ट्रैफ़िक को नेटवर्क से बाहर रखते हैं, उसका कुछ हिस्सा, जैसे SSH, FTP और अपरिचित एन्क्रिप्टेड प्रोटोकॉल, VPN को बायपास करता है और आपके स्थानीय सार्वजनिक IP का इस्तेमाल करता है। ये नियम जो बाकी ट्रैफ़िक अस्वीकार करते हैं, वह आपके कनेक्ट रहने तक ब्लॉक रहता है। किल स्विच चालू होने पर यह सारा ट्रैफ़िक ब्लॉक हो जाता है।"
           }
         },
         "id" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Saat Kill switch nonaktif, lalu lintas yang dijauhkan dari jaringan oleh aturan keamanan URnetwork, seperti protokol terenkripsi yang tidak dikenali, melewati VPN dan memakai IP publik lokal Anda. Dengan Kill switch aktif, lalu lintas itu diblokir."
+            "value" : "Saat Kill switch nonaktif, sebagian lalu lintas yang dijauhkan dari jaringan oleh aturan keamanan URnetwork, seperti SSH, FTP, dan protokol terenkripsi yang tidak dikenali, melewati VPN dan memakai IP publik lokal Anda. Lalu lintas lain yang ditolak aturan ini diblokir selama Anda terhubung. Dengan Kill switch aktif, semua lalu lintas itu diblokir."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Con il Kill switch disattivato, il traffico che le regole di sicurezza di URnetwork tengono fuori dalla rete, come i protocolli cifrati non riconosciuti, aggira la VPN e usa il tuo IP pubblico locale. Con il Kill switch attivo, quel traffico viene bloccato."
+            "value" : "Con il Kill switch disattivato, parte del traffico che le regole di sicurezza di URnetwork tengono fuori dalla rete, come SSH, FTP e i protocolli cifrati non riconosciuti, aggira la VPN e usa il tuo IP pubblico locale. Il resto del traffico che queste regole rifiutano viene bloccato finché la connessione è attiva. Con il Kill switch attivo, tutto questo traffico viene bloccato."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "キルスイッチがオフのとき、URnetwork の安全ルールによってネットワークから除外されるトラフィック（認識できない暗号化プロトコルなど）は VPN を経由せず、あなたのローカルのパブリック IP を使います。キルスイッチがオンのときは、そのトラフィックはブロックされます。"
+            "value" : "キルスイッチがオフのとき、URnetwork の安全ルールによってネットワークから除外されるトラフィックの一部（SSH、FTP、認識できない暗号化プロトコルなど）は VPN を経由せず、あなたのローカルのパブリック IP を使います。これらのルールが拒否するその他のトラフィックは、接続している間はブロックされます。キルスイッチがオンのときは、これらのトラフィックはすべてブロックされます。"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "킬 스위치가 꺼져 있으면, 인식할 수 없는 암호화 프로토콜처럼 URnetwork 안전 규칙이 네트워크에서 차단하는 트래픽은 VPN을 우회해 로컬 공인 IP를 사용합니다. 킬 스위치가 켜져 있으면 그 트래픽은 차단됩니다."
+            "value" : "킬 스위치가 꺼져 있으면, SSH, FTP, 인식할 수 없는 암호화 프로토콜처럼 URnetwork 안전 규칙이 네트워크에서 차단하는 트래픽 중 일부는 VPN을 우회해 로컬 공인 IP를 사용합니다. 이 규칙이 거부하는 나머지 트래픽은 연결되어 있는 동안 차단됩니다. 킬 스위치가 켜져 있으면 이 트래픽은 모두 차단됩니다."
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Als de Kill switch uit staat, gaat verkeer dat de veiligheidsregels van URnetwork van het netwerk weren, zoals niet-herkende versleutelde protocollen, buiten de VPN om en gebruikt het je lokale openbare IP. Met de Kill switch aan wordt dat verkeer geblokkeerd."
+            "value" : "Als de Kill switch uit staat, gaat een deel van het verkeer dat de veiligheidsregels van URnetwork van het netwerk weren, zoals SSH, FTP en niet-herkende versleutelde protocollen, buiten de VPN om en gebruikt het je lokale openbare IP. Ander verkeer dat deze regels weigeren, wordt geblokkeerd zolang je verbonden bent. Met de Kill switch aan wordt al dit verkeer geblokkeerd."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Gdy Kill switch jest wyłączony, ruch, który reguły bezpieczeństwa URnetwork trzymają poza siecią, na przykład nierozpoznane szyfrowane protokoły, omija VPN i używa twojego lokalnego publicznego adresu IP. Przy włączonym Kill switchu ten ruch jest blokowany."
+            "value" : "Gdy Kill switch jest wyłączony, część ruchu, który reguły bezpieczeństwa URnetwork trzymają poza siecią, na przykład SSH, FTP i nierozpoznane szyfrowane protokoły, omija VPN i używa twojego lokalnego publicznego adresu IP. Pozostały ruch odrzucany przez te reguły jest blokowany, gdy masz aktywne połączenie. Przy włączonym Kill switchu cały ten ruch jest blokowany."
           }
         },
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Com o Kill switch desativado, o tráfego que as regras de segurança da URnetwork mantêm fora da rede, como protocolos encriptados não reconhecidos, contorna a VPN e usa o seu IP público local. Com o Kill switch ativado, esse tráfego é bloqueado."
+            "value" : "Com o Kill switch desativado, parte do tráfego que as regras de segurança da URnetwork mantêm fora da rede, como SSH, FTP e protocolos encriptados não reconhecidos, contorna a VPN e usa o seu IP público local. O restante tráfego que estas regras recusam é bloqueado enquanto a ligação estiver ativa. Com o Kill switch ativado, todo esse tráfego é bloqueado."
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Com o Kill switch desativado, o tráfego que as regras de segurança da URnetwork mantêm fora da rede, como protocolos criptografados não reconhecidos, contorna a VPN e usa seu IP público local. Com o Kill switch ativado, esse tráfego é bloqueado."
+            "value" : "Com o Kill switch desativado, parte do tráfego que as regras de segurança da URnetwork mantêm fora da rede, como SSH, FTP e protocolos criptografados não reconhecidos, contorna a VPN e usa seu IP público local. O restante do tráfego que essas regras recusam é bloqueado enquanto a conexão estiver ativa. Com o Kill switch ativado, todo esse tráfego é bloqueado."
           }
         },
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Com o Kill switch desativado, o tráfego que as regras de segurança da URnetwork mantêm fora da rede, como protocolos encriptados não reconhecidos, contorna a VPN e usa o seu IP público local. Com o Kill switch ativado, esse tráfego é bloqueado."
+            "value" : "Com o Kill switch desativado, parte do tráfego que as regras de segurança da URnetwork mantêm fora da rede, como SSH, FTP e protocolos encriptados não reconhecidos, contorna a VPN e usa o seu IP público local. O restante tráfego que estas regras recusam é bloqueado enquanto a ligação estiver ativa. Com o Kill switch ativado, todo esse tráfego é bloqueado."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Когда Kill switch выключен, трафик, который правила безопасности URnetwork не пропускают в сеть, например нераспознанные зашифрованные протоколы, идёт в обход VPN и использует ваш локальный публичный IP. Когда Kill switch включён, такой трафик блокируется."
+            "value" : "Когда Kill switch выключен, часть трафика, который правила безопасности URnetwork не пропускают в сеть, например SSH, FTP и нераспознанные зашифрованные протоколы, идёт в обход VPN и использует ваш локальный публичный IP. Остальной трафик, который эти правила отклоняют, блокируется, пока вы подключены. Когда Kill switch включён, блокируется весь такой трафик."
           }
         },
         "sv" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "När Kill switch är av går trafik som URnetworks säkerhetsregler håller borta från nätverket, som okända krypterade protokoll, förbi VPN:en och använder din lokala offentliga IP. Med Kill switch på blockeras den trafiken."
+            "value" : "När Kill switch är av går en del av den trafik som URnetworks säkerhetsregler håller borta från nätverket, som SSH, FTP och okända krypterade protokoll, förbi VPN:en och använder din lokala offentliga IP. Annan trafik som reglerna nekar blockeras medan du är ansluten. Med Kill switch på blockeras all sådan trafik."
           }
         },
         "th" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "เมื่อปิดสวิตช์หยุดการเชื่อมต่อ ทราฟฟิกที่กฎความปลอดภัยของ URnetwork กันไว้นอกเครือข่าย เช่น โปรโตคอลเข้ารหัสที่ไม่รู้จัก จะข้าม VPN และใช้ IP สาธารณะในพื้นที่ของคุณ เมื่อเปิดสวิตช์หยุดการเชื่อมต่อ ทราฟฟิกนั้นจะถูกบล็อก"
+            "value" : "เมื่อปิดสวิตช์หยุดการเชื่อมต่อ ทราฟฟิกบางส่วนที่กฎความปลอดภัยของ URnetwork กันไว้นอกเครือข่าย เช่น SSH, FTP และโปรโตคอลเข้ารหัสที่ไม่รู้จัก จะข้าม VPN และใช้ IP สาธารณะในพื้นที่ของคุณ ทราฟฟิกอื่นที่กฎเหล่านี้ปฏิเสธจะถูกบล็อกขณะที่คุณเชื่อมต่ออยู่ เมื่อเปิดสวิตช์หยุดการเชื่อมต่อ ทราฟฟิกทั้งหมดนี้จะถูกบล็อก"
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Kill switch kapalıyken, tanınmayan şifreli protokoller gibi URnetwork'ün güvenlik kurallarının ağdan uzak tuttuğu trafik VPN'in dışından geçer ve yerel genel IP adresinizi kullanır. Kill switch açıkken bu trafik engellenir."
+            "value" : "Kill switch kapalıyken, URnetwork'ün güvenlik kurallarının ağdan uzak tuttuğu trafiğin bir kısmı (SSH, FTP ve tanınmayan şifreli protokoller gibi) VPN'in dışından geçer ve yerel genel IP adresinizi kullanır. Bu kuralların reddettiği diğer trafik, bağlı olduğunuz sürece engellenir. Kill switch açıkken bu trafiğin tamamı engellenir."
           }
         },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Коли Kill switch вимкнено, трафік, який правила безпеки URnetwork тримають поза мережею, як-от нерозпізнані зашифровані протоколи, оминає VPN і використовує вашу локальну публічну IP. Коли Kill switch увімкнено, цей трафік блокується."
+            "value" : "Коли Kill switch вимкнено, частина трафіку, який правила безпеки URnetwork тримають поза мережею, як-от SSH, FTP і нерозпізнані зашифровані протоколи, оминає VPN і використовує вашу локальну публічну IP. Решта трафіку, який ці правила відхиляють, блокується, поки ви підключені. Коли Kill switch увімкнено, блокується весь такий трафік."
           }
         },
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Khi Kill switch tắt, lưu lượng bị các quy tắc an toàn của URnetwork giữ ngoài mạng, chẳng hạn các giao thức mã hóa không nhận diện được, sẽ đi vòng qua VPN và dùng IP công khai cục bộ của bạn. Khi Kill switch bật, lưu lượng đó bị chặn."
+            "value" : "Khi Kill switch tắt, một phần lưu lượng bị các quy tắc an toàn của URnetwork giữ ngoài mạng, chẳng hạn SSH, FTP và các giao thức mã hóa không nhận diện được, sẽ đi vòng qua VPN và dùng IP công khai cục bộ của bạn. Lưu lượng khác mà các quy tắc này từ chối sẽ bị chặn khi bạn đang kết nối. Khi Kill switch bật, toàn bộ lưu lượng đó bị chặn."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "关闭断网保护时，被 URnetwork 安全规则挡在网络之外的流量（例如无法识别的加密协议）会绕过 VPN 并使用您本地的公网 IP。开启断网保护时，这些流量会被阻止。"
+            "value" : "关闭断网保护时，被 URnetwork 安全规则挡在网络之外的部分流量（例如 SSH、FTP 和无法识别的加密协议）会绕过 VPN 并使用您本地的公网 IP。这些规则拒绝的其他流量在您连接期间会被阻止。开启断网保护时，所有这些流量都会被阻止。"
           }
         },
         "zh-HK" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "關閉斷線開關 (Kill switch) 時，被 URnetwork 安全規則擋在網絡之外的流量（例如無法識別的加密協定）會繞過 VPN 並使用你本地的公共 IP。開啟斷線開關時，這些流量會被封鎖。"
+            "value" : "關閉斷線開關 (Kill switch) 時，被 URnetwork 安全規則擋在網絡之外的部分流量（例如 SSH、FTP 和無法識別的加密協定）會繞過 VPN 並使用你本地的公共 IP。這些規則拒絕的其他流量在你連線期間會被封鎖。開啟斷線開關時，所有這些流量都會被封鎖。"
           }
         }
       }

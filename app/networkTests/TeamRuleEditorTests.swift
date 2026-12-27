@@ -165,6 +165,10 @@ struct TeamRuleEditorTests {
             .init(markId: SdkSidecarTeamRulesMarkRemoved, before: "{}", after: "", group: "", email: ""),
         ]
         #expect(TeamRulesReviewWords.asked(other) != TeamRulesReviewWords.asked(one))
+        // whoever leaves the group that a role follows loses the role
+        var follows = other
+        follows.items[0].followsGroup = "support-team"
+        #expect(TeamRulesReviewWords.asked(follows) != TeamRulesReviewWords.asked(other))
     }
 
     /// Whose repos move and which cloud computers nobody gets into is part of

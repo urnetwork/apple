@@ -98,6 +98,7 @@ private struct TeamOwnRoleForm: View {
                 isEnabled: canEdit
             )
         }
+        TeamFollowsGroup(role: title, group: role.followsGroup)
         KitSection {
             KitGroup {
                 KitRow(

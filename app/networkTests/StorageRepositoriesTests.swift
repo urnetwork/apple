@@ -53,11 +53,7 @@ struct StorageRepositoriesTests {
         #expect(!repository().keepsOffline)
     }
 
-    @Test func aStorageOfItsOwnAndOneThatIsNotOpenSayWhy() {
-        #expect(StorageWords.apart("") == nil)
-        #expect(StorageWords.apart("a newer reason") == nil)
-        #expect(StorageWords.apart(SdkSidecarStorageApartKeeps) == sidecarText("storage_apart_keeps_own"))
-        #expect(StorageWords.apart(SdkSidecarStorageApartOutside) == sidecarText("storage_apart_outside"))
+    @Test func aStorageThatIsNotOpenSaysWhy() {
         #expect(StorageWords.notOpen(SdkSidecarStorageNotOpenNone) == nil)
         #expect(StorageWords.notOpen(SdkSidecarStorageNotOpenHeld) == sidecarText("storage_not_open_held"))
         #expect(StorageWords.notOpen("a newer reason") == sidecarText("storage_not_open_failed"))

@@ -61,7 +61,10 @@ struct StorageView: View {
                 openMachines: { open(.cloud(.machines(machineId: ""))) },
                 openOldVersions: { open(.storage(.oldVersions)) },
                 openUnsentChanges: { open(.storage(.unsentChanges)) },
-                openTakeout: { open(.storage(.takeout)) }
+                openTakeout: { open(.storage(.takeout)) },
+                openJoin: { open(.storage(.join)) },
+                openBringBack: { open(.storage(.bringBack)) },
+                openCopies: { open(.storage(.copies)) }
             )
         } detail: { screen, openKey, controller in
             switch openKey.flatMap(StorageDetail.init(key:)) {
@@ -99,6 +102,9 @@ private struct StoragePage: View {
     let openOldVersions: () -> Void
     let openUnsentChanges: () -> Void
     let openTakeout: () -> Void
+    let openJoin: () -> Void
+    let openBringBack: () -> Void
+    let openCopies: () -> Void
 
     private var openRepositoryId: String? {
         guard case .repository(let id) = besideId.flatMap(StorageDetail.init(key:)) else { return nil }
@@ -155,8 +161,18 @@ private struct StoragePage: View {
                 }
             }
             if screen.shown.body == .content {
-                if let apart = StorageWords.apart(screen.apartId) {
-                    KitPageNote(apart)
+                if !screen.joinStateId.isEmpty {
+                    KitSection {
+                        KitGroup {
+                            KitRow(
+                                title: sidecarText("storage_join_title"),
+                                supporting: StorageJoinWords.row(screen.joinStateId),
+                                end: .go(),
+                                isWhole: true,
+                                action: openJoin
+                            )
+                        }
+                    }
                 }
                 ForEach(Array(StorageWords.about(screen).enumerated()), id: \.offset) { _, line in
                     KitPageNote(line)
@@ -270,6 +286,16 @@ private struct StoragePage: View {
                         action: openPairing
                     )
                 }
+                if screen.canKeepCopies {
+                    KitRow(
+                        title: sidecarText("storage_copy_title"),
+                        supporting: screen.copyCount == 0
+                            ? sidecarText("storage_copy_none") : sidecarText("storage_copy_count", screen.copyCount),
+                        end: .go(),
+                        isWhole: true,
+                        action: openCopies
+                    )
+                }
                 if screen.canExport {
                     KitRow(
                         title: sidecarText("programs_export"),
@@ -278,6 +304,9 @@ private struct StoragePage: View {
                         isSelected: besideId == StorageDetail.export.key,
                         action: { openDetail(.export) }
                     )
+                }
+                if screen.canBringBack {
+                    KitRow(title: sidecarText("storage_back_title"), end: .go(), action: openBringBack)
                 }
                 TakeoutRow(onOpen: openTakeout)
             }

@@ -84,9 +84,9 @@ struct StorageScreen: SidecarScreenValue {
     /// spoken of
     var backup: Backup?
     var isMissingKeys = false
-    /// why this device keeps its own storage, an SdkSidecarStorageApart*, "" for
-    /// none
-    var apartId = ""
+    /// this device has a storage of its own beside its network's: where bringing
+    /// it in stands, an SdkSidecarStorageJoin*, "" for none
+    var joinStateId = ""
     /// why the storage on this device isn't open, an SdkSidecarStorageNotOpen*,
     /// "" for one that is. It is tried again by itself
     var notOpenId = ""
@@ -96,6 +96,11 @@ struct StorageScreen: SidecarScreenValue {
     var canPair = false
     var pairedCount: Int64 = 0
     var canExport = false
+    /// files of an export or a takeout can come back
+    var canBringBack = false
+    /// further devices may keep everything, and how many do
+    var canKeepCopies = false
+    var copyCount: Int64 = 0
     /// the plan keeps the storage with us too, and it isn't there yet
     var canMoveToHosted = false
     /// what is with us, and what of it the plan includes, 0 for not known
@@ -175,12 +180,15 @@ final class StorageController: SidecarScreenController {
                 fullHolderName: snapshot.fullHolderName,
                 backup: snapshot.backup.map { .init(isOn: $0.on, isApplied: $0.applied) },
                 isMissingKeys: snapshot.keysMissing,
-                apartId: snapshot.apartId,
+                joinStateId: snapshot.joinStateId,
                 notOpenId: snapshot.notOpenId,
                 unsentCount: snapshot.conflictCount,
                 canPair: snapshot.canPair,
                 pairedCount: snapshot.pairedCount,
                 canExport: snapshot.canExport,
+                canBringBack: snapshot.canBringBack,
+                canKeepCopies: snapshot.canKeepCopies,
+                copyCount: snapshot.copyCount,
                 canMoveToHosted: snapshot.canMoveToHosted,
                 hostedByteCount: snapshot.hostedByteCount,
                 includedByteCount: snapshot.includedByteCount,

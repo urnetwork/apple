@@ -85736,6 +85736,17 @@
         }
       }
     },
+    "approval_note_does_git_away" : {
+      "comment" : "Pending approvals, one request (T6 in DESIGN-UI.md): a sentence under the request’s name: a cloud computer of the person’s needs a git repository, whose SSH key only their own devices have, and none of them answered it. Whoever approves on a device lets that one answer.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A cloud computer needs this repository now. Your SSH key stays on your devices, and none of them answered. Keep the app open after you approve."
+          }
+        }
+      }
+    },
     "approval_note_does_git_cloud" : {
       "comment" : "Pending approvals, one request (T6 in DESIGN-UI.md): a sentence under the request’s name: what approving does, for a repository that agents on the person’s cloud computers ask for.",
       "localizations" : {
@@ -408114,6 +408125,17 @@
         }
       }
     },
+    "compute_pay_not_kept" : {
+      "comment" : "The compute plan sheets (T63 to T67 in DESIGN-UI.md) and the page where a Team and its seats are bought (A4): why nothing was charged. The app writes a purchase down on the device before the payment page or the store opens, so that nothing is ever paid twice. The device couldn’t: its storage is full. A line above says that nothing was charged.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This device couldn’t save your purchase, so no payment page opened. Free up some storage and try again."
+          }
+        }
+      }
+    },
     "compute_pay_offer_changed" : {
       "comment" : "The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: why nothing was charged: the price or the plan is not the one that was shown. The new one is shown now.",
       "localizations" : {
@@ -482925,6 +482947,28 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "新增儲存庫"
+          }
+        }
+      }
+    },
+    "git_repository_cloud" : {
+      "comment" : "Settings > Agents > Git and sign-ins (T78 to T84 in DESIGN-UI.md): git repositories on hosts outside URnetwork, opened with an SSH key. A switch on the page of one repository. Cloud computers are the person’s rented or own computers in the cloud on which agents work.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Agents on your cloud computers too"
+          }
+        }
+      }
+    },
+    "git_repository_cloud_note" : {
+      "comment" : "Settings > Agents > Git and sign-ins (T78 to T84 in DESIGN-UI.md): git repositories on hosts outside URnetwork, opened with an SSH key. Under the switch git_repository_cloud. Each time an agent there opens the repository, one of the person’s phones or computers makes the signature.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your SSH key never leaves your devices: one of them signs, so one has to be online. What agents read in the cloud can reach the internet. Each push still asks you."
           }
         }
       }
@@ -697088,6 +697132,17 @@
         }
       }
     },
+    "publish_name_cloud_note" : {
+      "comment" : "Public names in Bridge (BR6 in DESIGN-UI.md). A person gives a program on a port of a computer of theirs a public web address, such as demo.acme.ur.network. One line above the names of a cloud computer, and in the sheet for a new one: a rented or own computer in the cloud on which agents work.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Whoever may open an address of this enclave reaches the program on it, which its agents can change."
+          }
+        }
+      }
+    },
     "publish_name_domain" : {
       "comment" : "Public names in Bridge (BR6 in DESIGN-UI.md). A person gives a program on a port of their own computer a public web address, here one on a domain of their own, such as www.example.com. In the form: the field that chooses which domain the address is on. Its choices are the network’s name at URnetwork and the person’s own domains.",
       "localizations" : {
@@ -697994,6 +698049,17 @@
         }
       }
     },
+    "publish_name_enclave_stopped" : {
+      "comment" : "Public names in Bridge (BR6 in DESIGN-UI.md). A person gives a program on a port of a computer of theirs a public web address, such as demo.acme.ur.network. In place of the list, where the enclave whose page this is does not run. An enclave is a computer in the cloud whose memory is encrypted.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This enclave isn’t running, so its ports have no public names."
+          }
+        }
+      }
+    },
     "publish_name_ended_certificate" : {
       "comment" : "Public names in Bridge (BR6 in DESIGN-UI.md). A person gives a program on a port of their own computer a public web address, such as demo.acme.ur.network. Why a name was never opened.",
       "localizations" : {
@@ -698527,6 +698593,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "無法開放。沒有人可以存取它。"
+          }
+        }
+      }
+    },
+    "publish_name_ended_no_internet" : {
+      "comment" : "Public names in Bridge (BR6 in DESIGN-UI.md). A person gives a program on a port of a computer of theirs a public web address, such as demo.acme.ur.network. Why an address of a cloud computer ended.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ended. This enclave’s internet access was turned off."
           }
         }
       }
@@ -701212,6 +701289,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "此地址已指向你網絡的另一個頁面。"
+          }
+        }
+      }
+    },
+    "publish_name_error_no_internet" : {
+      "comment" : "Public names in Bridge (BR6 in DESIGN-UI.md). A person gives a program on a port of a computer of theirs a public web address, such as demo.acme.ur.network. In the sheet of a cloud computer, after Publish: it has no internet access, which the person chooses on its page (approval_field_internet).",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This enclave has no internet access. Choose another way under “Internet access” first."
           }
         }
       }
@@ -704971,185 +705059,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "接下來，請在「待審批請求」中批准。在此之前，不會開放任何內容。該名稱在電腦處於喚醒狀態時有效，每當 ur 或應用程式在那裏重新執行時會自動恢復。"
-          }
-        }
-      }
-    },
-    "publish_name_no_enclave" : {
-      "comment" : "Public names in Bridge (BR6 in DESIGN-UI.md). A person gives a program on a port of their own computer a public web address, such as demo.acme.ur.network. Under the row Public names of an enclave, which is off. An enclave is a computer in the cloud whose memory is encrypted.",
-      "localizations" : {
-        "ar" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "لا يمكن أن تكون لمنافذ البيئة المعزولة أسماء عامة."
-          }
-        },
-        "cs" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Porty enklávy nemohou mít veřejné názvy."
-          }
-        },
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Die Ports einer Enklave können keine öffentlichen Namen haben."
-          }
-        },
-        "el" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Οι θύρες ενός θύλακα δεν μπορούν να έχουν δημόσια ονόματα."
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "An enclave’s ports can’t have public names."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Los puertos de un enclave no pueden tener nombres públicos."
-          }
-        },
-        "es-419" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Los puertos de un enclave no pueden tener nombres públicos."
-          }
-        },
-        "es-MX" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Los puertos de un enclave no pueden tener nombres públicos."
-          }
-        },
-        "fa" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "درگاه‌های محفظه امن نمی‌توانند نام عمومی داشته باشند."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Les ports d’une enclave ne peuvent pas avoir de noms publics."
-          }
-        },
-        "he" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "לפורטים של מובלעת לא יכולים להיות שמות ציבוריים."
-          }
-        },
-        "hi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "एन्क्लेव के पोर्ट के सार्वजनिक नाम नहीं हो सकते।"
-          }
-        },
-        "id" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Port enklave tidak dapat memiliki nama publik."
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Le porte di un’enclave non possono avere nomi pubblici."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "エンクレーブのポートには公開名を付けられません。"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "엔클레이브의 포트에는 공개 이름을 지정할 수 없습니다."
-          }
-        },
-        "nl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "De poorten van een enclave kunnen geen openbare namen hebben."
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Porty enklawy nie mogą mieć nazw publicznych."
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "As portas de um enclave não podem ter nomes públicos."
-          }
-        },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "As portas de um enclave não podem ter nomes públicos."
-          }
-        },
-        "pt-PT" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "As portas de um enclave não podem ter nomes públicos."
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "У портов анклава не может быть публичных имён."
-          }
-        },
-        "sv" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "En enklavs portar kan inte ha offentliga namn."
-          }
-        },
-        "th" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "พอร์ตของเอนเคลฟมีชื่อสาธารณะไม่ได้"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Bir enklavın bağlantı noktalarının herkese açık adı olamaz."
-          }
-        },
-        "uk" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Порти анклава не можуть мати публічних імен."
-          }
-        },
-        "vi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Cổng của vùng bảo mật không thể có tên công khai."
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "飞地的端口不能有公开名称。"
-          }
-        },
-        "zh-HK" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "安全飛地的連接埠不能有公開名稱。"
           }
         }
       }
@@ -782721,21 +782630,9 @@
       "comment" : "What comes into the network's storage, a line each, on Bring this device's files in and Bring files back.",
       "localizations" : {
         "en" : {
-          "variations" : {
-            "plural" : {
-            "one" : {
-              "stringUnit" : {
-                "state" : "translated",
-                "value" : "%lld mail address"
-              }
-            },
-            "other" : {
-              "stringUnit" : {
-                "state" : "translated",
-                "value" : "%lld mail addresses"
-              }
-            }
-            }
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mail addresses"
           }
         }
       }
@@ -782744,21 +782641,9 @@
       "comment" : "What comes into the network's storage, a line each, on Bring this device's files in and Bring files back.",
       "localizations" : {
         "en" : {
-          "variations" : {
-            "plural" : {
-            "one" : {
-              "stringUnit" : {
-                "state" : "translated",
-                "value" : "%lld agent"
-              }
-            },
-            "other" : {
-              "stringUnit" : {
-                "state" : "translated",
-                "value" : "%lld agents"
-              }
-            }
-            }
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Agents"
           }
         }
       }
@@ -782767,44 +782652,9 @@
       "comment" : "What comes into the network's storage, a line each, on Bring this device's files in and Bring files back.",
       "localizations" : {
         "en" : {
-          "variations" : {
-            "plural" : {
-            "one" : {
-              "stringUnit" : {
-                "state" : "translated",
-                "value" : "%lld message"
-              }
-            },
-            "other" : {
-              "stringUnit" : {
-                "state" : "translated",
-                "value" : "%lld messages"
-              }
-            }
-            }
-          }
-        }
-      }
-    },
-    "storage_brought_programs" : {
-      "comment" : "What comes into the network's storage, a line each, on Bring this device's files in and Bring files back.",
-      "localizations" : {
-        "en" : {
-          "variations" : {
-            "plural" : {
-            "one" : {
-              "stringUnit" : {
-                "state" : "translated",
-                "value" : "%lld program"
-              }
-            },
-            "other" : {
-              "stringUnit" : {
-                "state" : "translated",
-                "value" : "%lld programs"
-              }
-            }
-            }
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mail"
           }
         }
       }
@@ -782849,7 +782699,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Device names and rules"
+            "value" : "Device names"
           }
         }
       }
@@ -838286,6 +838136,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "只有此裝置保存着你的網絡儲存空間，因此它建立了新的儲存空間。舊儲存空間會留在這裡，直至你重新打開或將其刪除。"
+          }
+        }
+      }
+    },
+    "storage_stays_access" : {
+      "comment" : "Why something didn't come into the network's storage. It is whole where it was. Under the line of a rule or tag of the device's own",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "It says who may do what. Add it in your network’s rules if you want it there."
           }
         }
       }

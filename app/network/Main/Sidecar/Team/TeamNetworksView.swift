@@ -54,6 +54,11 @@ private struct TeamNetworksPage: View {
                         }
                     }
                 }
+                if screen.hasMoreNetworks {
+                    KitSection {
+                        KitNote(text: sidecarText("team_network_more"))
+                    }
+                }
                 if !screen.closedNetworks.isEmpty {
                     KitSection(title: sidecarText("team_networks_closed")) {
                         KitGroup {

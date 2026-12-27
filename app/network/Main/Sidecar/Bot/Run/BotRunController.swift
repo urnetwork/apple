@@ -66,7 +66,7 @@ struct BotRunScreen: SidecarScreenValue {
         let version: Int64
         /// an SdkSidecarBotModelChange*
         let stateId: String
-        /// as every screen names it
+        /// as every screen names it, or its id
         let fromModelName: String
         let toModel: String
         let toModelName: String
@@ -300,9 +300,9 @@ private extension BotRunScreen.ModelChange {
     init(_ change: SdkSidecarBotRunModelChange) {
         version = change.version
         stateId = change.state
-        fromModelName = change.fromModelName
+        fromModelName = change.fromModelName.isEmpty ? change.fromModel : change.fromModelName
         toModel = change.toModel
-        toModelName = change.toModelName
+        toModelName = change.toModelName.isEmpty ? change.toModel : change.toModelName
         contextTokens = change.contextTokens
         writeNanoUsd = change.writeNanoUsd
         readNanoUsd = change.readNanoUsd

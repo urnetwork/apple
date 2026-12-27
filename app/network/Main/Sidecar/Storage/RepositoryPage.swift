@@ -40,9 +40,11 @@ struct RepositoryPage: View {
                     }
                 }
             }
-            KitSection {
-                KitGroup {
-                    KitRow(title: sidecarText("repo_folders_title"), end: .go(), action: openFolders)
+            if repository.canOpenFolders {
+                KitSection {
+                    KitGroup {
+                        KitRow(title: sidecarText("repo_folders_title"), end: .go(), action: openFolders)
+                    }
                 }
             }
             SidecarScreen(

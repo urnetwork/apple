@@ -31,9 +31,8 @@ struct TeamProjectsScreen: SidecarScreenValue {
         var isClosed = false
         var canTakeBack = false
         var isTakingBack = false
-
-        /// They can read it now, and so see its rules for folders.
-        var isOpen: Bool { [SdkSidecarTeamProjectAllowed, SdkSidecarTeamProjectOwn].contains(stateId) }
+        /// this person can read it, and so see its rules for folders
+        var canOpenFolders = false
     }
 
     /// The sheet that asks. `id` is this opening's own, which each of its calls
@@ -216,7 +215,8 @@ private extension TeamProjectsScreen.Project {
             canAsk: project.canAsk,
             isClosed: project.closed,
             canTakeBack: project.canTakeBack,
-            isTakingBack: project.isTakingBack
+            isTakingBack: project.isTakingBack,
+            canOpenFolders: project.canOpenFolders
         )
     }
 }

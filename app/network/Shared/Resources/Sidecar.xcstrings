@@ -402826,6 +402826,17 @@
         }
       }
     },
+    "delete_account_take_out_first" : {
+      "comment" : "The page that deletes the person's account, right after each of the three sentences delete_account_storage_*, in place of delete_account_save_first where the app has takeout_title's page.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Take out what you want to keep first. Once the account is gone, nobody can open what is left here."
+          }
+        }
+      }
+    },
     "delete_account_team_too_few" : {
       "comment" : "The page that deletes the person's account, before the delete button (DESIGN-UI.md, TM1). The deletion isn't held up by it. {team} is a Team's name, as a person wrote it. The button beside it opens that Team.",
       "localizations" : {
@@ -726859,6 +726870,648 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "這不是舊裝置的密碼短語。"
+          }
+        }
+      }
+    },
+    "takeout_about" : {
+      "comment" : "Account > Storage, Take everything out (takeout_title): the page's first text.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Copies your files, repositories, mail, sessions and programs into files that open with ordinary programs. Nothing here is changed or deleted."
+          }
+        }
+      }
+    },
+    "takeout_before_delete" : {
+      "comment" : "The page that deletes the person's account, a button beside the delete button that opens takeout_title's page.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Take everything out first"
+          }
+        }
+      }
+    },
+    "takeout_begin" : {
+      "comment" : "Account > Storage, Take everything out (takeout_title): the page's one button. It opens the system's folder picker first.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Take everything out"
+          }
+        }
+      }
+    },
+    "takeout_done" : {
+      "comment" : "Account > Storage, Take everything out (takeout_title): it is done.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your copy is ready"
+          }
+        }
+      }
+    },
+    "takeout_done_line" : {
+      "comment" : "Account > Storage, Take everything out (takeout_title): under takeout_done; {size} is the copy's size.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@. Start with the file README.txt."
+          }
+        }
+      }
+    },
+    "takeout_error_busy" : {
+      "comment" : "Account > Storage, Take everything out (takeout_title), an error: a copy runs already, in another window or by ur.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A copy is being made already."
+          }
+        }
+      }
+    },
+    "takeout_error_failed" : {
+      "comment" : "Account > Storage, Take everything out (takeout_title), an error: anything else.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The copy stopped. Try again."
+          }
+        }
+      }
+    },
+    "takeout_error_folder" : {
+      "comment" : "Account > Storage, Take everything out (takeout_title), an error: the chosen place can't be written.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The folder can’t be written to. Choose another one."
+          }
+        }
+      }
+    },
+    "takeout_error_folder_gone" : {
+      "comment" : "Account > Storage, Take everything out (takeout_title), an error: the place of a stopped copy isn't there, as a disk that was unplugged.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The folder of this copy isn’t there. Connect the disk, or start a new copy."
+          }
+        }
+      }
+    },
+    "takeout_error_folder_other" : {
+      "comment" : "Account > Storage, Take everything out (takeout_title), an error: the person chose another folder to go on in.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This folder has no unfinished copy of yours. Choose the one you started in, or start a new copy."
+          }
+        }
+      }
+    },
+    "takeout_error_locked" : {
+      "comment" : "Account > Storage, Take everything out (takeout_title), an error: the app's own network is locked or signed out.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Unlock the app first."
+          }
+        }
+      }
+    },
+    "takeout_error_network" : {
+      "comment" : "Account > Storage, Take everything out (takeout_title), an error: nothing could be read for a long time.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your storage can’t be reached. Go on when you’re connected."
+          }
+        }
+      }
+    },
+    "takeout_error_no_room" : {
+      "comment" : "Account > Storage, Take everything out (takeout_title), an error: the disk is full.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "There’s no more room there. Make some and go on, or start a new copy elsewhere."
+          }
+        }
+      }
+    },
+    "takeout_error_person_only" : {
+      "comment" : "Account > Storage, Take everything out (takeout_title), an error: something else than the person's own app or terminal asked.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Only you can start this, in the app or in a terminal."
+          }
+        }
+      }
+    },
+    "takeout_error_typed" : {
+      "comment" : "Account > Storage, Take everything out (takeout_title), an error: the word typed under takeout_type_word is another one.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "That isn’t the word."
+          }
+        }
+      }
+    },
+    "takeout_error_unavailable" : {
+      "comment" : "Account > Storage, Take everything out (takeout_title), an error: this device can't do it now.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This isn’t available here right now."
+          }
+        }
+      }
+    },
+    "takeout_error_unlock" : {
+      "comment" : "Account > Storage, Take everything out (takeout_title), an error: the person didn't unlock.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nothing was copied, because your device wasn’t unlocked."
+          }
+        }
+      }
+    },
+    "takeout_go_on" : {
+      "comment" : "Account > Storage, Take everything out (takeout_title): a copy that stopped goes on.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Go on"
+          }
+        }
+      }
+    },
+    "takeout_left_calendars" : {
+      "comment" : "Account > Storage, Take everything out (takeout_title), takeout_left_title: calendars are only linked.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Calendars. They’re only linked here, so export them where you keep them."
+          }
+        }
+      }
+    },
+    "takeout_left_elsewhere" : {
+      "comment" : "Account > Storage, Take everything out (takeout_title), takeout_left_title: folders that only another device of the person has, or that can't be opened here.",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+            "one" : {
+              "stringUnit" : {
+                "state" : "translated",
+                "value" : "%lld folder that this device can’t open"
+              }
+            },
+            "other" : {
+              "stringUnit" : {
+                "state" : "translated",
+                "value" : "%lld folders that this device can’t open"
+              }
+            }
+            }
+          }
+        }
+      }
+    },
+    "takeout_left_logins" : {
+      "comment" : "Account > Storage, Take everything out (takeout_title), takeout_left_title: while the switch takeout_logins is off.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Saved logins, unless you include them"
+          }
+        }
+      }
+    },
+    "takeout_left_logins_here" : {
+      "comment" : "Account > Storage, Take everything out (takeout_title), takeout_left_title: this place can't ask who the person is well enough to write passwords.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Saved logins. Take them out in an app that can ask for your device’s unlock."
+          }
+        }
+      }
+    },
+    "takeout_left_mail_elsewhere" : {
+      "comment" : "Account > Storage, Take everything out (takeout_title), takeout_left_title: another device of the person receives and keeps the mail.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your mail is kept on another device. Take it out there too."
+          }
+        }
+      }
+    },
+    "takeout_left_old_versions" : {
+      "comment" : "Account > Storage, Take everything out (takeout_title), takeout_left_title: the copy has each file as it is now.",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+            "one" : {
+              "stringUnit" : {
+                "state" : "translated",
+                "value" : "%lld older version of a file"
+              }
+            },
+            "other" : {
+              "stringUnit" : {
+                "state" : "translated",
+                "value" : "%lld older versions of files"
+              }
+            }
+            }
+          }
+        }
+      }
+    },
+    "takeout_left_passkeys" : {
+      "comment" : "Account > Storage, Take everything out (takeout_title), takeout_left_title: passkeys can't leave.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Passkeys. They can’t be copied, so add another way to sign in at those sites first."
+          }
+        }
+      }
+    },
+    "takeout_left_team" : {
+      "comment" : "Account > Storage, Take everything out (takeout_title), takeout_left_title: things of the person's Team that they can open. {count} is how many folders.",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+            "one" : {
+              "stringUnit" : {
+                "state" : "translated",
+                "value" : "%lld folder of your Team. Its Owner can take it out."
+              }
+            },
+            "other" : {
+              "stringUnit" : {
+                "state" : "translated",
+                "value" : "%lld folders of your Team. Its Owner can take them out."
+              }
+            }
+            }
+          }
+        }
+      }
+    },
+    "takeout_left_title" : {
+      "comment" : "Account > Storage, Take everything out (takeout_title): over the list of what the copy leaves out.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Not in the copy"
+          }
+        }
+      }
+    },
+    "takeout_left_unread" : {
+      "comment" : "Account > Storage, Take everything out (takeout_title), takeout_left_title: things that couldn't be read, after the copy ran.",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+            "one" : {
+              "stringUnit" : {
+                "state" : "translated",
+                "value" : "%lld thing that couldn’t be read"
+              }
+            },
+            "other" : {
+              "stringUnit" : {
+                "state" : "translated",
+                "value" : "%lld things that couldn’t be read"
+              }
+            }
+            }
+          }
+        }
+      }
+    },
+    "takeout_logins" : {
+      "comment" : "Account > Storage, Take everything out (takeout_title): a switch, off at first.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Include saved logins"
+          }
+        }
+      }
+    },
+    "takeout_logins_warning" : {
+      "comment" : "Account > Storage, Take everything out (takeout_title): under the switch takeout_logins, always shown.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your passwords are written as plain text. Anyone who has the file can sign in as you. Delete it once you’ve moved them."
+          }
+        }
+      }
+    },
+    "takeout_measuring" : {
+      "comment" : "Account > Storage, Take everything out (takeout_title): it counts what there is, before the person can start.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Counting what you have"
+          }
+        }
+      }
+    },
+    "takeout_needs" : {
+      "comment" : "Account > Storage, Take everything out (takeout_title): the room the copy needs and what is free in the chosen place.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Needs %1$@. %2$@ is free there."
+          }
+        }
+      }
+    },
+    "takeout_no_room" : {
+      "comment" : "Account > Storage, Take everything out (takeout_title): the chosen place is too full. The button stays off.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "There isn’t enough room there. The copy needs %1$@, and %2$@ is free."
+          }
+        }
+      }
+    },
+    "takeout_open_folder" : {
+      "comment" : "Account > Storage, Take everything out (takeout_title): opens the finished copy in the system's file manager.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Open the folder"
+          }
+        }
+      }
+    },
+    "takeout_part_files" : {
+      "comment" : "Account > Storage, Take everything out (takeout_title): a part of the copy, the person's files.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Files"
+          }
+        }
+      }
+    },
+    "takeout_part_logins" : {
+      "comment" : "Account > Storage, Take everything out (takeout_title): a part of the copy, user names and passwords.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Saved logins"
+          }
+        }
+      }
+    },
+    "takeout_part_mail" : {
+      "comment" : "Account > Storage, Take everything out (takeout_title): a part of the copy.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mail"
+          }
+        }
+      }
+    },
+    "takeout_part_programs" : {
+      "comment" : "Account > Storage, Take everything out (takeout_title): a part of the copy, the person's programs for agents.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Programs"
+          }
+        }
+      }
+    },
+    "takeout_part_repositories" : {
+      "comment" : "Account > Storage, Take everything out (takeout_title): a part of the copy, git repositories.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Repositories"
+          }
+        }
+      }
+    },
+    "takeout_part_sessions" : {
+      "comment" : "Account > Storage, Take everything out (takeout_title): a part of the copy, the conversations with the person's agents.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sessions"
+          }
+        }
+      }
+    },
+    "takeout_part_settings" : {
+      "comment" : "Account > Storage, Take everything out (takeout_title): a part of the copy, what the person's agents remember and the settings.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Notes and settings"
+          }
+        }
+      }
+    },
+    "takeout_parts" : {
+      "comment" : "Account > Storage, Take everything out (takeout_title): where the copy can't be a folder, on phones and in a browser. {size} is the most one file has.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "It’s saved as ZIP files of up to %@. Unpack them all into the same folder."
+          }
+        }
+      }
+    },
+    "takeout_plain" : {
+      "comment" : "Account > Storage, Take everything out (takeout_title): a caution above the button, before the person chooses where the copy goes.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The copy isn’t encrypted. Anyone who has it can read all of it."
+          }
+        }
+      }
+    },
+    "takeout_plan_ended" : {
+      "comment" : "Account > Storage, Take everything out (takeout_title): the row's line where the plan has ended or isn't paid, and the network can only be read.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your plan has ended. You can still read and take out everything here."
+          }
+        }
+      }
+    },
+    "takeout_progress" : {
+      "comment" : "Account > Storage, Take everything out (takeout_title): how far it is, and the row's line while it runs.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ of %2$@"
+          }
+        }
+      }
+    },
+    "takeout_row_line" : {
+      "comment" : "Account > Storage, Take everything out (takeout_title): under the row's title.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A copy you can read without the app"
+          }
+        }
+      }
+    },
+    "takeout_running" : {
+      "comment" : "Account > Storage, Take everything out (takeout_title): it runs; {part} is one of takeout_part_*.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Copying: %@"
+          }
+        }
+      }
+    },
+    "takeout_size_about" : {
+      "comment" : "Account > Storage, Take everything out (takeout_title): how large a part or the whole copy is, where it is known only roughly.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "About %@"
+          }
+        }
+      }
+    },
+    "takeout_start_over" : {
+      "comment" : "Account > Storage, Take everything out (takeout_title): beside takeout_go_on, begins a new copy and leaves the old one as it is.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Start a new copy"
+          }
+        }
+      }
+    },
+    "takeout_stopped" : {
+      "comment" : "Account > Storage, Take everything out (takeout_title): it stopped before its end.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The copy isn’t finished"
+          }
+        }
+      }
+    },
+    "takeout_stopped_line" : {
+      "comment" : "Account > Storage, Take everything out (takeout_title): under takeout_stopped.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "What’s there stays. If you go on, only the rest is copied."
+          }
+        }
+      }
+    },
+    "takeout_title" : {
+      "comment" : "Account > Storage, Take everything out (takeout_title): the row's and the page's title. It copies everything that the person has into plain files.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Take everything out"
+          }
+        }
+      }
+    },
+    "takeout_type_word" : {
+      "comment" : "Account > Storage, Take everything out (takeout_title): this computer can't ask for the person's unlock, so they type a word. {word} is an English word, in every language, as the person has to type it.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This computer can’t ask for your password. Type %@ to go on. Saved logins stay out of the copy."
+          }
+        }
+      }
+    },
+    "takeout_waiting" : {
+      "comment" : "Account > Storage, Take everything out (takeout_title): the network or the device that holds the storage can't be reached. It goes on by itself.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Waiting for the connection"
           }
         }
       }

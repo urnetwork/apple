@@ -415,7 +415,7 @@ enum TeamRulesWords {
             + facts(change).flatMap { [$0.label, $0.value] }
             + TeamOwnRoleWords.asked(before: change.rightsBefore, after: change.rightsAfter)
             + TeamOwnRoleWords.asked(change.rights)
-            + notes(change) + [change.enclaveKey, change.reasonId]
+            + notes(change) + InboxKeysWords.lines(change.losses) + [change.enclaveKey, change.reasonId]
             + change.signers.map { [signer($0).title, signer($0).facts ?? ""].joined(separator: " ") }
     }
 

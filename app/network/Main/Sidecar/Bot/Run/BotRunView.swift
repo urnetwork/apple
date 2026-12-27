@@ -400,7 +400,8 @@ private struct BotRunCards<Under: View>: View {
                         }
                     }
                     ForEach(waiting.questions) { BotQuestionCard(question: $0, controller: questions.controller) }
-                    if let secrets, hasSecrets {
+                    // also for what a redaction just made didn't reach
+                    if let secrets, hasSecrets || secrets.reach != .init() {
                         BotPrivacyCard(
                             screen: secrets, runName: run.screen?.session?.name ?? "", controller: privacy.controller,
                             onPrivacy: onPrivacy

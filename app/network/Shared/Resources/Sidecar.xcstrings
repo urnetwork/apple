@@ -387880,185 +387880,6 @@
         }
       }
     },
-    "cloud_setup_empty" : {
-      "comment" : "The cloud setup wizard's first screen (CL1 in DESIGN-UI.md), Choose a cloud, which makes an indexer or an enclave (a sealed, confidential machine) in the person's own Google Cloud project or AWS account, billed by that cloud and never through URnetwork. Google Cloud, Google, AWS and URnetwork are product and company names. Shown in place of the cards when this device's app can set up no cloud yet.",
-      "localizations" : {
-        "ar" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "لا يمكن إعداد أي سحابة من هذا الجهاز بعد."
-          }
-        },
-        "cs" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Z tohoto zařízení zatím nelze nastavit žádný cloud."
-          }
-        },
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Auf diesem Gerät lässt sich noch keine Cloud einrichten."
-          }
-        },
-        "el" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Δεν μπορεί να ρυθμιστεί κανένα cloud από αυτή τη συσκευή ακόμη."
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "No cloud can be set up from this device yet."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Todavía no se puede configurar ninguna nube desde este dispositivo."
-          }
-        },
-        "es-419" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Todavía no se puede configurar ninguna nube desde este dispositivo."
-          }
-        },
-        "es-MX" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Todavía no se puede configurar ninguna nube desde este dispositivo."
-          }
-        },
-        "fa" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "هنوز هیچ ابری را نمی‌توان از این دستگاه راه‌اندازی کرد."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Aucun cloud ne peut encore être configuré depuis cet appareil."
-          }
-        },
-        "he" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "עדיין אי אפשר להגדיר ענן מהמכשיר הזה."
-          }
-        },
-        "hi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "इस डिवाइस से अभी कोई क्लाउड सेट अप नहीं किया जा सकता।"
-          }
-        },
-        "id" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Belum ada cloud yang bisa disiapkan dari perangkat ini."
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Da questo dispositivo non si può ancora configurare nessun cloud."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "このデバイスからはまだクラウドを設定できません。"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "아직 이 기기에서 설정할 수 있는 클라우드가 없습니다."
-          }
-        },
-        "nl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Op dit apparaat kan nog geen cloud worden ingesteld."
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Z tego urządzenia nie można jeszcze skonfigurować żadnej chmury."
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ainda não é possível configurar nenhuma nuvem a partir deste dispositivo."
-          }
-        },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ainda não é possível configurar nenhuma nuvem neste dispositivo."
-          }
-        },
-        "pt-PT" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ainda não é possível configurar nenhuma nuvem a partir deste dispositivo."
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "С этого устройства пока нельзя настроить ни одно облако."
-          }
-        },
-        "sv" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Inget moln kan ställas in från den här enheten än."
-          }
-        },
-        "th" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "ยังไม่สามารถตั้งค่าคลาวด์จากอุปกรณ์นี้ได้"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Bu cihazdan henüz hiçbir bulut kurulamıyor."
-          }
-        },
-        "uk" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "З цього пристрою поки не можна налаштувати жодну хмару."
-          }
-        },
-        "vi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Chưa thể thiết lập đám mây nào từ thiết bị này."
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "目前还无法从此设备设置任何云平台。"
-          }
-        },
-        "zh-HK" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "目前還無法從此裝置設定任何雲端平台。"
-          }
-        }
-      }
-    },
     "cloud_setup_entry" : {
       "comment" : "Burner's indexer setup (B10 in DESIGN-UI.md): the row that opens the cloud setup wizard (CL1), to make an indexer or an enclave in the person's own Google Cloud or AWS account.",
       "localizations" : {
@@ -635885,6 +635706,29 @@
         }
       }
     },
+    "private_exports_hold" : {
+      "comment" : "After a redaction (DESIGN-UI T39): how many exports of runs, files that the person made earlier, hold the value still. A redaction doesn’t change them.",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+            "one" : {
+              "stringUnit" : {
+                "state" : "translated",
+                "value" : "%lld earlier export still contains it."
+              }
+            },
+            "other" : {
+              "stringUnit" : {
+                "state" : "translated",
+                "value" : "%lld earlier exports still contain it."
+              }
+            }
+            }
+          }
+        }
+      }
+    },
     "private_found_at" : {
       "comment" : "Settings > Privacy, one secret: the label before when it was found",
       "localizations" : {
@@ -637145,6 +636989,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "還有 %lld 個在等待"
+          }
+        }
+      }
+    },
+    "private_never_left" : {
+      "comment" : "A text or secret that is redacted from history (DESIGN-UI T39): nothing on record says that it was sent anywhere unencrypted.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "It never left your devices in the clear."
           }
         }
       }
@@ -641320,6 +641175,29 @@
         }
       }
     },
+    "private_team_flagged" : {
+      "comment" : "Settings > Privacy: entries of the Team’s shared record hold a value that somebody redacted. This person can erase them, or wrote them, and is told of it.",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+            "one" : {
+              "stringUnit" : {
+                "state" : "translated",
+                "value" : "%lld entry of the Team’s record that you wrote or can erase holds a value that somebody redacted."
+              }
+            },
+            "other" : {
+              "stringUnit" : {
+                "state" : "translated",
+                "value" : "%lld entries of the Team’s record that you wrote or can erase hold a value that somebody redacted."
+              }
+            }
+            }
+          }
+        }
+      }
+    },
     "private_team_pending" : {
       "comment" : "No prepared Team notice has left this device.",
       "localizations" : {
@@ -641495,6 +641373,29 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "團隊通知有待傳送。尚未傳送任何通知。"
+          }
+        }
+      }
+    },
+    "private_team_told" : {
+      "comment" : "Settings > Privacy: entries of the Team’s shared record hold a value that the person redacted. The Team’s Owners and Admins, and the authors of those entries, were told of it.",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+            "one" : {
+              "stringUnit" : {
+                "state" : "translated",
+                "value" : "%lld entry of the Team’s record holds a value you redacted. Its Owners and Admins, who can erase it, and its author were told."
+              }
+            },
+            "other" : {
+              "stringUnit" : {
+                "state" : "translated",
+                "value" : "%lld entries of the Team’s record hold a value you redacted. Its Owners and Admins, who can erase them, and their authors were told."
+              }
+            }
+            }
           }
         }
       }

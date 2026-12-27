@@ -82,4 +82,29 @@ struct PrivacyListTests {
             #expect(PrivacyWords.nothing(isSaved: isSaved, total: 120) == sidecarText("bot_agents_no_match"))
         }
     }
+
+    // MARK: what a redaction doesn't reach (T39)
+
+    @Test func whatARedactionDidNotReachIsSaid() {
+        #expect(PrivacyWords.reach(.init()).isEmpty)
+        let copy = PrivacyScreen.Copy(provider: "A provider", model: "", label: "", at: nil, isExposed: true)
+        let words = PrivacyWords.reach(.init(isUnreached: true, copies: [copy], exportCount: 2))
+        #expect(words.contains(sidecarText("private_unreached")))
+        #expect(words.contains(sidecarText("private_exports_hold", 2)))
+        #expect(words.contains { $0.contains(sidecarText("private_sent")) })
+        #expect(!words.contains(sidecarText("private_never_left")))
+        #expect(PrivacyWords.reach(.init(hasNeverLeft: true)) == [sidecarText("private_never_left")])
+    }
+
+    /// While a notice is on its way nobody is said to have been told.
+    @Test func theTeamIsToldOnceEveryNoticeWentOut() {
+        var screen = PrivacyScreen()
+        #expect(PrivacyWords.team(screen).isEmpty)
+        screen.teamNoticeCount = 3
+        #expect(PrivacyWords.team(screen) == [sidecarText("private_team_told", 3)])
+        screen.isTeamDeliveryPending = true
+        #expect(PrivacyWords.team(screen) == [sidecarText("private_team_pending")])
+        screen.teamFlagCount = 1
+        #expect(PrivacyWords.team(screen).last == sidecarText("private_team_flagged", 1))
+    }
 }

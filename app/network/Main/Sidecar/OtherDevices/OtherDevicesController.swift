@@ -38,6 +38,9 @@ struct OtherDevicesScreen: SidecarScreenValue {
         let idText: String
         let canChoose: Bool
         let isOn: Bool
+        /// what may lose its keys with the device, of SdkSidecarRevokeEffectLose
+        /// alone
+        var loss: InboxKeysLoss?
     }
 
     /// What no device opens any more once the plan is signed.
@@ -70,6 +73,9 @@ struct OtherDevicesScreen: SidecarScreenValue {
         /// had it before this; nil for a device that brought none
         var keepsFrom: Date?
         var canPreview = false
+        /// what the removal does to the device's app, an SdkSidecarSignOutHint*,
+        /// known with the plan
+        var signOutHintId = ""
         var undoneFrom: Date?
         var plan = SidecarRows<PlanRow>()
         /// how many lines each effect has, by its id
@@ -114,6 +120,8 @@ struct OtherDevicesScreen: SidecarScreenValue {
     var outcomeKeptId = ""
     /// the settings that weren't kept, an SdkSidecarSetting* each
     var outcomeSetAgain: [String] = []
+    /// our servers refused to sign its app out
+    var isOutcomeStillSignedIn = false
     /// how many things removed devices may still open
     var removedShown = KitShown.loading
     var removedCount = 0
@@ -144,6 +152,7 @@ final class OtherDevicesController: SidecarScreenController {
             next.outcomeName = snapshot.outcomeName
             next.outcomeKeptId = snapshot.outcomeKeptId
             next.outcomeSetAgain = snapshot.outcomeSetAgain.map(sidecarStrings) ?? []
+            next.isOutcomeStillSignedIn = snapshot.outcomeStillSignedIn
             next.removedShown = KitShown(snapshot.replacesRead)
             next.thisLetIn = snapshot.thisLetIn.map { DeviceLetIn($0) }
             next.removedCount = snapshot.replaces?.len() ?? 0
@@ -184,6 +193,7 @@ final class OtherDevicesController: SidecarScreenController {
         next.heldAt = sidecarDate(millis: revocation.heldAtMillis)
         next.keepsFrom = sidecarDate(millis: revocation.keepsFromMillis)
         next.canPreview = revocation.canPreview
+        next.signOutHintId = revocation.signOutHintId
         next.undoneFrom = sidecarDate(millis: revocation.sinceAtMillis)
         next.counts = [
             SdkSidecarRevokeEffectVoid: revocation.voidCount,
@@ -191,6 +201,7 @@ final class OtherDevicesController: SidecarScreenController {
             SdkSidecarRevokeEffectReseal: revocation.resealCount,
             SdkSidecarRevokeEffectStands: revocation.standsCount,
             SdkSidecarRevokeEffectKey: revocation.keyCount,
+            SdkSidecarRevokeEffectLose: revocation.loseCount,
         ]
         next.lost = revocation.lossId.isEmpty ? nil : .init(
             id: revocation.lossId,
@@ -220,7 +231,9 @@ final class OtherDevicesController: SidecarScreenController {
                     name: $0.name,
                     idText: $0.idText,
                     canChoose: $0.canChoose,
-                    isOn: $0.on
+                    isOn: $0.on,
+                    loss: $0.effectId == SdkSidecarRevokeEffectLose
+                        ? .init(kindId: $0.inboxId, keysId: $0.keysId, name: $0.name) : nil
                 )
             }
         }

@@ -422,6 +422,19 @@ struct TeamAccessPagesTests {
         )
     }
 
+    /// Another admin signs only what they saw: what the change loses for good
+    /// too, and again once that is something else.
+    @Test func whatAWaitingChangeLosesIsPartOfWhatASignatureAgreesTo() {
+        var change = waiting(signed: 1, of: 2)
+        let harmless = TeamRulesWords.asked(change)
+        change.losses = [.init(kindId: SdkSidecarInboxKindGroup, keysId: SdkSidecarInboxKeysNobody)]
+        let losing = TeamRulesWords.asked(change)
+        #expect(losing != harmless)
+        #expect(losing.contains { $0.contains(sidecarText("inbox_keys_nobody")) })
+        change.losses = [.init(kindId: SdkSidecarInboxKindGroup, keysId: SdkSidecarInboxKeysWaiting)]
+        #expect(TeamRulesWords.asked(change) != losing)
+    }
+
     private func sign(isCompleting: Bool, missing: Int64 = 0) -> TeamRulesScreen.Sign {
         .init(
             id: 1, key: "1", stateId: SdkSidecarTeamStepConfirm, isCompleting: isCompleting,

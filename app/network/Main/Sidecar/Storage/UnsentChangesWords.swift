@@ -163,7 +163,8 @@ enum UnsentChangesWords {
     ]
 
     static func error(_ change: Change) -> String? {
-        change.errorId.isEmpty ? nil : sidecarText(errorWordsIds[change.errorId] ?? "unsent_error_failed")
+        change.errorId.isEmpty
+            ? nil : sidecarOlderUr(change.errorId) ?? sidecarText(errorWordsIds[change.errorId] ?? "unsent_error_failed")
     }
 
     /// The folder alone: its whole path is the person's own business.

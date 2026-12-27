@@ -43,7 +43,7 @@ enum GitWords {
         case SdkSidecarGitRefusedUnreachable: return sidecarText("git_refused_unreachable")
         case SdkSidecarGitRefusedWhichKey: return sidecarText("git_key_choose")
         case SdkSidecarGitRefusedWrongPassphrase: return sidecarText("git_refused_wrong_passphrase")
-        default: return sidecarText("something_went_wrong")
+        default: return sidecarOlderUr(id) ?? sidecarText("something_went_wrong")
         }
     }
 

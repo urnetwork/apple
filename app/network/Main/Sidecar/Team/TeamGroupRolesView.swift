@@ -221,6 +221,34 @@ private extension View {
     }
 }
 
+/// Who loses the role as soon as it follows the group, each whole and never cut
+/// short, and what a sign-in without groups does. Said before any yes to it.
+struct TeamGroupLosing: View {
+    let losing: TeamGroupRolesScreen.Losing
+
+    var body: some View {
+        if let count = TeamGroupRolesWords.losingCount(losing) {
+            KitSection {
+                KitNote(text: count, tone: .caution)
+                    .padding(.bottom, KitSpace.s)
+                KitGroup {
+                    ForEach(losing.people) { person in
+                        KitRow(
+                            title: TeamWords.person(person.email),
+                            supporting: TeamGroupRolesWords.reason(person.reasonId),
+                            isWhole: true
+                        )
+                    }
+                }
+            }
+            .privacySensitive()
+        }
+        if losing.isBySignIn {
+            KitSection { KitNote(text: sidecarText("team_groups_follow_by_sign_in"), tone: .caution) }
+        }
+    }
+}
+
 /// What a press would do, and then what became of it.
 private struct TeamGroupChangeSheet: View {
     let change: TeamGroupRolesScreen.Change
@@ -234,6 +262,8 @@ private struct TeamGroupChangeSheet: View {
                 KitSection {
                     ForEach(TeamGroupRolesWords.effects(change), id: \.self) { KitPlainText(text: $0) }
                 }
+                TeamGroupLosing(losing: change.losing)
+                ForEach(TeamGroupRolesWords.counts(change), id: \.self) { KitPageNote($0) }
                 if !change.people.isEmpty {
                     KitSection {
                         KitGroup {
@@ -255,6 +285,13 @@ private struct TeamGroupChangeSheet: View {
                     onUnderstand: change.isSending
                         ? nil : controller.map { controller in { controller.understand(change, isUnderstood: $0) } }
                 )
+                if let addresses = change.addresses {
+                    TeamAddressMovesSection(addresses: addresses)
+                }
+                TeamKeysLoss(
+                    keys: change.keys, yes: sidecarText("team_role_change_anyway"),
+                    isEnabled: !change.isSending && controller != nil
+                ) { controller?.setLosesKeys($0, by: change) }
                 KitOutcome(TeamGroupRolesWords.refusal(change))
             }
         } foot: {
@@ -268,7 +305,8 @@ private struct TeamGroupChangeSheet: View {
                     primary: KitAction(
                         label: TeamGroupRolesWords.act(change),
                         isDanger: change.actId == SdkSidecarTeamGroupTake,
-                        isEnabled: change.canSend && controller != nil,
+                        isEnabled: change.canSend && controller != nil
+                            && change.addresses.map(TeamAddressMovesWords.isTold) != false,
                         needsAll: true
                     ) { controller?.confirm(change) },
                     isBusy: change.isSending

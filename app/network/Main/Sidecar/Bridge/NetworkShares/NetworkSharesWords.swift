@@ -238,7 +238,7 @@ enum NetworkSharesWords {
         case SdkSidecarNetworkShareOutcomeNoCode: return sidecarText("netshare_no_code")
         case SdkSidecarNetworkShareOutcomeOffline: return sidecarText("netshare_offline")
         case SdkSidecarNetworkShareOutcomeUnsure: return sidecarText("netshare_notice_unsure")
-        default: return sidecarText("storage_act_refused")
+        default: return sidecarOlderUr(notice.outcomeId) ?? sidecarText("storage_act_refused")
         }
     }
 }

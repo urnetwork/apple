@@ -96,11 +96,28 @@ struct TeamRoleChangeSheet: View {
             KitSection {
                 KitGroup { KitFacts(facts: [TeamRoleChangeWords.fact(change)]) }
             }
+            TeamFollowsGroup(role: TeamWords.role(change.toRoleId), group: change.followsGroup)
             ForEach(TeamRoleChangeWords.notes(change), id: \.self) { KitPageNote($0) }
             TeamKeysLoss(
                 keys: change.keys, yes: sidecarText("team_role_change_anyway"),
                 isEnabled: !isSending && controller != nil
             ) { controller?.setLosesKeys($0, by: change) }
+        }
+    }
+}
+
+/// A role that follows a group at the provider and is given by hand: whoever has
+/// left the group loses it again. Nothing where it follows none.
+struct TeamFollowsGroup: View {
+    /// in the words of the person's language, or as its people wrote it
+    let role: String
+    let group: String
+
+    var body: some View {
+        if !group.isEmpty {
+            KitSection {
+                KitNote(text: sidecarText("team_role_change_follows_group", role, sidecarName(group)), tone: .caution)
+            }
         }
     }
 }
@@ -177,8 +194,8 @@ enum TeamSignatureWords {
         case SdkSidecarTeamRolesOnNotYet: return sidecarText("sidecar_state_unavailable")
         case SdkSidecarTeamAccessUpgrade: return sidecarText("team_roles_upgrade")
         case SdkSidecarTeamRoleNotAdmitted: return sidecarText("team_role_not_let_in")
-        case SdkSidecarViewNotBuilt: return sidecarText("coming_soon")
-        case SdkSidecarViewUpdateRequired: return sidecarText("sidecar_update_required")
+        case SdkSidecarViewNotBuilt: return sidecarText("sidecar_state_unavailable")
+        case SdkSidecarViewUpdateRequired: return sidecarText("ur_older_than_app")
         // one whose outcome isn't known is never said to be refused
         default: return TeamRefusal(id: errorId, message: "")?.words ?? sidecarText("storage_act_refused")
         }

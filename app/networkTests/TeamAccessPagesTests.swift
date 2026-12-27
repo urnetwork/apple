@@ -286,14 +286,42 @@ struct TeamAccessPagesTests {
     /// An older URnetwork program behind the app needs a newer version, which is
     /// never said to be still to come.
     @Test func anOlderProgramIsToldToBeUpdated() {
-        let update = sidecarText("sidecar_update_required")
+        let update = sidecarText("ur_older_than_app")
         let id = SdkSidecarViewUpdateRequired
         #expect(TeamWords.reason(id) == update)
         #expect(TeamGroupWords.reason(id) == update)
         #expect(TeamOwnRoleWords.reason(id) == update)
         #expect(TeamSignatureWords.refusal(id, presenceId: "") == update)
         #expect(TeamRulesWords.reason(waiting(signed: 1, of: 2, reasonId: id)) == update)
-        #expect(TeamWords.reason(SdkSidecarViewNotBuilt) == sidecarText("coming_soon"))
+        #expect(sidecarOlderUr(id) == update)
+        #expect(sidecarOlderUr(SdkSidecarViewNotBuilt) == nil)
+        // the storage's pages, a Team's sessions and Go apps say it of an act too
+        #expect(OldVersionsWords.error(id) == update)
+        #expect(RepositoryFoldersWords.error(id) == update)
+        #expect(TeamSessionsWords.error(id, answeredOnName: "") == update)
+        #expect(GitWords.refusal(id) == update)
+        #expect(TakeoutWords.error(id) == update)
+        #expect(TeamWords.reason(SdkSidecarViewNotBuilt) == sidecarText("sidecar_state_unavailable"))
+    }
+
+    // MARK: a role that follows a group
+
+    /// Who loses the role at once is part of what the yes agrees to, whole.
+    @Test func whoLosesTheRoleIsReadBeforeTheYes() {
+        let people = ["first@example.com", "second@example.com"].map {
+            TeamGroupRolesScreen.Person(
+                id: $0, email: $0, group: "", role: nil, isChosen: false,
+                reasonId: $0.hasPrefix("second") ? SdkSidecarTeamGroupOwner : "", canTake: false
+            )
+        }
+        let lines = TeamGroupRolesWords.lines(.init(people: people, isBySignIn: true))
+        #expect(lines.count == 4)
+        #expect(lines[0] == sidecarText("team_groups_follow_losing", Int64(2)))
+        #expect(lines[1] == sidecarText("team_groups_follow_by_sign_in"))
+        #expect(lines[2].contains("first@example.com"))
+        #expect(lines[3].contains(sidecarText("team_groups_reason_owner")))
+        #expect(TeamGroupRolesWords.lines(.init()).isEmpty)
+        #expect(TeamGroupRolesWords.losingCount(.init(isBySignIn: true)) == nil)
     }
 
     /// Who can stop a recovery is said as it is: no admin stops an Owner's.

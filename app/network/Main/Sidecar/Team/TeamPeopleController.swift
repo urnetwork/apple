@@ -80,6 +80,9 @@ struct TeamPeopleScreen: SidecarScreenValue {
         let needed: (before: Int64, after: Int64)?
         let replacesWaiting: Bool
         let endsInvites: Bool
+        /// the group at the provider that the role follows, "" for none: whoever
+        /// left it loses the role again
+        var followsGroup = ""
         var keys = LostKeys()
         /// once it waits for other admins
         let endsAt: Date?
@@ -99,7 +102,7 @@ struct TeamPeopleScreen: SidecarScreenValue {
             return [
                 "\(id)", memberId, email, fromRoleId, toRoleId, "\(signaturesNeeded)", "\(needsOwner)",
                 "\(needed?.before ?? 0)", "\(needed?.after ?? 0)", "\(replacesWaiting)", "\(endsInvites)",
-                addressId,
+                addressId, followsGroup,
             ] + devices + InboxKeysWords.lines(keys.losses)
         }
     }
@@ -297,6 +300,7 @@ final class TeamPeopleController: SidecarScreenController {
             needed: change.neededAfter == 0 ? nil : (change.neededBefore, change.neededAfter),
             replacesWaiting: change.replacesWaiting,
             endsInvites: change.endsInvites,
+            followsGroup: change.followsGroup,
             keys: .init(
                 losses: InboxKeysLoss.all(change.inboxKeys), asks: change.asksLoseKeys, isAccepted: change.losesKeys
             ),

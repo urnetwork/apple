@@ -42,6 +42,16 @@ struct TeamGroupRolesScreen: SidecarScreenValue {
         let canTake: Bool
     }
 
+    /// What a role that is to follow a group takes away at once: said before the
+    /// yes on the page that begins it, and on another admin's before theirs.
+    struct Losing: Equatable {
+        /// who has the role though they left the group. One with a reason keeps it
+        /// until a person takes it
+        var people: [Person] = []
+        /// somebody whose sign-in names no groups counts as in none
+        var isBySignIn = false
+    }
+
     /// What a press does, shown before it, and what became of it.
     struct Change: Identifiable {
         let id: Int64
@@ -54,6 +64,7 @@ struct TeamGroupRolesScreen: SidecarScreenValue {
         let isManaging: Bool
         let lackCount: Int64
         let besideCount: Int64
+        var losing = Losing()
         let people: [Person]
         let neededCount: Int64
         /// it is done, and waits for the other Owners and Admins
@@ -65,6 +76,10 @@ struct TeamGroupRolesScreen: SidecarScreenValue {
         var warnings: [TeamRulesScreen.Warning] = []
         var needsUnderstood = false
         var isUnderstood = false
+        /// what it does to the addresses of the Team's devices, nil for nothing
+        var addresses: TeamRulesScreen.AddressMoves?
+        /// what may be lost for good with the roles, and the yes to it
+        var keys = TeamPeopleScreen.LostKeys()
         let canSend: Bool
         var errorId = ""
         /// the server's words
@@ -78,7 +93,8 @@ struct TeamGroupRolesScreen: SidecarScreenValue {
         /// what a yes agrees to: another of it takes the press anew
         var asked: [String] {
             [actId, group, role?.id ?? "", neededCount.description] + people.flatMap { [$0.id, $0.role?.id ?? ""] }
-                + warnings.map(TeamRulesReviewWords.warning)
+                + warnings.map(TeamRulesReviewWords.warning) + TeamGroupRolesWords.lines(losing)
+                + (addresses.map(TeamAddressMovesWords.lines) ?? []) + InboxKeysWords.lines(keys.losses)
         }
     }
 
@@ -136,9 +152,15 @@ final class TeamGroupRolesController: SidecarScreenController {
                     id: change.id_, actId: change.actId, stateId: change.stateId, group: change.group,
                     role: change.role.map { TeamRulesScreen.Choice($0) }, isManaging: change.manages,
                     lackCount: change.lackCount, besideCount: change.besideCount,
+                    losing: .init(people: Self.people(change.losing), isBySignIn: change.bySignIn),
                     people: Self.people(change.people), neededCount: change.neededCount, isWaiting: change.waits,
                     isPending: change.pending, warnings: TeamRulesController.warnings(change.warnings),
                     needsUnderstood: change.needsUnderstood, isUnderstood: change.understood,
+                    addresses: change.addresses.map(TeamRulesController.addresses),
+                    keys: .init(
+                        losses: InboxKeysLoss.all(change.inboxKeys), asks: change.asksLoseKeys,
+                        isAccepted: change.losesKeys
+                    ),
                     canSend: change.canSend, errorId: change.errorId, errorMessage: change.errorMessage,
                     presenceId: change.presenceId
                 )
@@ -149,7 +171,8 @@ final class TeamGroupRolesController: SidecarScreenController {
         }
     }
 
-    private static func people(_ list: SdkSidecarTeamGroupPersonList?) -> [TeamGroupRolesScreen.Person] {
+    /// The page of a waiting change has the same.
+    static func people(_ list: SdkSidecarTeamGroupPersonList?) -> [TeamGroupRolesScreen.Person] {
         sidecarValues(list?.len(), { list?.get($0) }) { person in
             .init(
                 id: person.key, email: person.email, group: person.group,
@@ -174,6 +197,10 @@ final class TeamGroupRolesController: SidecarScreenController {
     func askTake(_ person: TeamGroupRolesScreen.Person) { groups.openTake(person.id) }
     func understand(_ change: TeamGroupRolesScreen.Change, isUnderstood: Bool) {
         groups.setChangeUnderstood(change.id, understood: isUnderstood)
+    }
+    /// The person's yes, or its end, to what the roles lose for good.
+    func setLosesKeys(_ loses: Bool, by change: TeamGroupRolesScreen.Change) {
+        groups.setChangeLosesKeys(change.id, loses: loses)
     }
     func confirm(_ change: TeamGroupRolesScreen.Change) { groups.confirmChange(change.id) }
     func close(_ change: TeamGroupRolesScreen.Change) { groups.closeChange(change.id) }

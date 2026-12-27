@@ -180,6 +180,7 @@ enum LastingApprovalsWords {
         case SdkSidecarStandingOutcomeUnsure: return "approvals_lasting_unsure"
         // it stands until the person says yes to one more request
         case SdkSidecarStandingOutcomeAsks: return "approvals_lasting_asks"
+        case SdkSidecarViewUpdateRequired: return "ur_older_than_app"
         default: return "approvals_lasting_still"
         }
     }

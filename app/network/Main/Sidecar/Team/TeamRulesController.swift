@@ -303,11 +303,15 @@ struct TeamRulesScreen: SidecarScreenValue {
         let isCompleting: Bool
         /// how many it still takes after this one
         let missingAfterCount: Int64
+        /// of a role that is to follow a group
+        var losing = TeamGroupRolesScreen.Losing()
         /// how it went, an SdkSidecarTeamSignature*
         let signatureId: String
         let errorId: String
         let presenceId: String
 
+        /// the provider's groups are read first: nothing can be signed meanwhile
+        var isChecking: Bool { stateId == SdkSidecarTeamStepChecking }
         var isSending: Bool { stateId == SdkSidecarTeamStepSending }
         var isDone: Bool { stateId == SdkSidecarTeamStepDone }
         var isFailed: Bool { stateId == SdkSidecarTeamStepFailed }
@@ -429,6 +433,7 @@ final class TeamRulesController: SidecarScreenController, TeamRulesDrafting {
                 .init(
                     id: $0.id_, key: $0.key, stateId: $0.stateId, isCompleting: $0.completes,
                     missingAfterCount: $0.missingAfter,
+                    losing: .init(people: TeamGroupRolesController.people($0.losing), isBySignIn: $0.bySignIn),
                     signatureId: $0.signatureId, errorId: $0.errorId, presenceId: $0.presenceId
                 )
             }
@@ -550,7 +555,7 @@ final class TeamRulesController: SidecarScreenController, TeamRulesDrafting {
     }
 
     /// Of a person's devices, those that have one.
-    private static func addresses(_ addresses: SdkSidecarTeamAddressMoves) -> TeamRulesScreen.AddressMoves {
+    static func addresses(_ addresses: SdkSidecarTeamAddressMoves) -> TeamRulesScreen.AddressMoves {
         .init(
             stateId: addresses.stateId,
             updates: subjects(addresses.updates),

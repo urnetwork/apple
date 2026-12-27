@@ -87,6 +87,8 @@ struct TeamOwnRoleScreen: SidecarScreenValue {
         /// one has to
         let needsOwner: Bool
         let replacesWaiting: Bool
+        /// as TeamPeopleScreen.RoleChange has it
+        var followsGroup = ""
         let endsAt: Date?
         /// how it went, an SdkSidecarTeamSignature*
         let signatureId: String
@@ -224,6 +226,7 @@ final class TeamOwnRoleController: SidecarScreenController, TeamRulesDrafting {
             after: change.rightsAfter.map(sidecarStrings) ?? [], people: moves(change.people),
             signaturesNeeded: change.signaturesNeeded, needsOwner: change.needsOwner,
             replacesWaiting: change.replacesWaiting,
+            followsGroup: change.followsGroup,
             endsAt: sidecarDate(millis: change.endsMillis), signatureId: change.signatureId,
             errorId: change.errorId, presenceId: change.presenceId
         )

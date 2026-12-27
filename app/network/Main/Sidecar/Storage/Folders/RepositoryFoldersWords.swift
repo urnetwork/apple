@@ -226,7 +226,7 @@ enum RepositoryFoldersWords {
     // MARK: the question and what came of it
 
     static func error(_ errorId: String) -> String {
-        sidecarText(errorWordsIds[errorId] ?? "repo_folders_error_failed")
+        sidecarOlderUr(errorId) ?? sidecarText(errorWordsIds[errorId] ?? "repo_folders_error_failed")
     }
 
     private static let errorWordsIds = [

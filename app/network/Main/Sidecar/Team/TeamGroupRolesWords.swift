@@ -80,10 +80,28 @@ enum TeamGroupRolesWords {
         return [
             effect,
             change.isManaging ? sidecarText("team_groups_follow_manages") : nil,
+        ].compactMap { $0 }
+    }
+
+    /// Under who loses the role: who doesn't have it, who keeps it, and how many
+    /// signatures it takes.
+    static func counts(_ change: TeamGroupRolesScreen.Change) -> [String] {
+        [
             0 < change.lackCount ? sidecarText("team_groups_follow_lack", Int(change.lackCount)) : nil,
             0 < change.besideCount ? sidecarText("team_groups_follow_beside", Int(change.besideCount)) : nil,
             1 < change.neededCount ? sidecarText("team_groups_signatures", Int(change.neededCount)) : nil,
         ].compactMap { $0 }
+    }
+
+    /// How many lose the role at once, nil for nobody.
+    static func losingCount(_ losing: TeamGroupRolesScreen.Losing) -> String? {
+        losing.people.isEmpty ? nil : sidecarText("team_groups_follow_losing", Int64(losing.people.count))
+    }
+
+    /// All that a yes agrees to of it.
+    static func lines(_ losing: TeamGroupRolesScreen.Losing) -> [String] {
+        [losingCount(losing), losing.isBySignIn ? sidecarText("team_groups_follow_by_sign_in") : nil].compactMap { $0 }
+            + losing.people.map { [$0.id, $0.email, reason($0.reasonId) ?? ""].joined(separator: "\n") }
     }
 
     /// Why it wasn't done, nil for nothing.

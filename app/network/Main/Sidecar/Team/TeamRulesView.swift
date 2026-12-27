@@ -444,7 +444,12 @@ private struct TeamWaitingChangePage: View {
     private var content: some View {
         if let change {
             page(change)
-                .kitFoot(isShown: hasFoot(change), request: AnyHashable(TeamRulesWords.asked(change))) {
+                .kitFoot(
+                    isShown: hasFoot(change),
+                    request: AnyHashable(
+                        TeamRulesWords.asked(change) + (sign.map { TeamGroupRolesWords.lines($0.losing) } ?? [])
+                    )
+                ) {
                     foot(change)
                 }
                 .onAppear { ask(change) }
@@ -475,6 +480,11 @@ private struct TeamWaitingChangePage: View {
             }
             TeamRightsMoves(before: change.rightsBefore, after: change.rightsAfter, people: change.rights)
             ForEach(TeamRulesWords.notes(change), id: \.self) { KitPageNote($0) }
+            if let sign, sign.isChecking {
+                KitSection { KitSkeleton(count: 1) }
+            } else if let sign, !sign.isDone {
+                TeamGroupLosing(losing: sign.losing)
+            }
             if !change.losses.isEmpty {
                 KitSection(title: sidecarText("team_loses_title")) { InboxKeysRows(losses: change.losses) }
             }
@@ -500,7 +510,8 @@ private struct TeamWaitingChangePage: View {
     }
 
     private func hasFoot(_ change: TeamRulesScreen.Waiting) -> Bool {
-        canSign(change) || (sign?.isDone != true && TeamRulesWords.reason(change) != nil)
+        canSign(change) && sign?.isChecking != true
+            || (sign?.isDone != true && TeamRulesWords.reason(change) != nil)
     }
 
     @ViewBuilder

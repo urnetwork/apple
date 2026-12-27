@@ -121,6 +121,7 @@ enum TeamOwnRoleWords {
     static func asked(_ change: TeamOwnRoleScreen.RightsChange) -> [String]? {
         guard isAsked(change.stateId) else { return nil }
         return ["\(change.id)"] + asked(before: change.before, after: change.after) + asked(change.people) + notes(change)
+            + [change.followsGroup]
     }
 
     private static func isAsked(_ stateId: String) -> Bool {

@@ -259,7 +259,7 @@ enum TeamRulesReviewWords {
     private static let warnings: Set<String> = [
         SdkSidecarTeamRulesWarnYou, SdkSidecarTeamRulesWarnAdmins, SdkSidecarTeamRulesWarnNobody,
         SdkSidecarTeamRulesWarnOwn, SdkSidecarTeamRulesWarnOutside, SdkSidecarTeamRulesWarnEveryone,
-        SdkSidecarTeamRulesWarnApprover,
+        SdkSidecarTeamRulesWarnApprover, SdkSidecarTeamRulesWarnFollows,
     ]
 
     private static let effects: Set<String> = [
@@ -303,6 +303,7 @@ enum TeamRulesReviewWords {
         case SdkSidecarTeamRulesWarnOutside: return sidecarText("team_rules_warn_outside", parts)
         case SdkSidecarTeamRulesWarnEveryone: return sidecarText("team_rules_warn_everyone")
         case SdkSidecarTeamRulesWarnApprover: return sidecarText("team_rules_warn_approver", parts)
+        case SdkSidecarTeamRulesWarnFollows: return sidecarText("team_rules_warn_follows_group", subjects, parts)
         // one of a newer sdk: whom and what it names, and Save stays off (isTold)
         default: return KitRules.facts([subjects, parts]) ?? sidecarText("team_change_not_shown")
         }

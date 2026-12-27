@@ -127,7 +127,7 @@ enum TakeoutWords {
         case "person_only": return sidecarText("takeout_error_person_only")
         case "unavailable": return sidecarText("takeout_error_unavailable")
         case _ where errorId.hasPrefix("UNLOCK_"): return UnlockWords.refusal(errorId)
-        default: return sidecarText("takeout_error_failed")
+        default: return sidecarOlderUr(errorId) ?? sidecarText("takeout_error_failed")
         }
     }
 }

@@ -507518,6 +507518,17 @@
         }
       }
     },
+    "go_app_not_here" : {
+      "comment" : "A Go app’s page and the list of Go apps, in the place of what this device can’t do: an iPhone or iPad neither builds nor runs one, and neither does a browser. Go is a programming language, never translated.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This device can’t build or run Go apps. Use a computer of yours."
+          }
+        }
+      }
+    },
     "go_app_nothing_allowed" : {
       "comment" : "Android Go apps (T76 in DESIGN-UI.md): small programs a person writes in the Go language, builds in the app and runs on their own devices. \"Go\" is the name of the language, \"ur\" the name of a command; keep both. The person allowed it nothing yet.",
       "localizations" : {

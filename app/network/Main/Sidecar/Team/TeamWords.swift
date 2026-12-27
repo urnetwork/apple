@@ -70,8 +70,8 @@ enum TeamWords {
     private static func unavailable(_ errorId: String) -> String? {
         switch errorId {
         case SdkSidecarTeamErrorSignedOut: return sidecarText("sidecar_state_not_signed_in")
-        case SdkSidecarViewNotBuilt: return sidecarText("coming_soon")
-        case SdkSidecarViewUpdateRequired: return sidecarText("sidecar_update_required")
+        case SdkSidecarViewNotBuilt: return sidecarText("sidecar_state_unavailable")
+        case SdkSidecarViewUpdateRequired: return sidecarText("ur_older_than_app")
         default: return nil
         }
     }
@@ -85,8 +85,8 @@ enum TeamWords {
         case SdkSidecarTeamNotOffline: return sidecarText("bot_agent_status_offline")
         // the plan isn't read yet, which the page's own read says
         case SdkSidecarTeamNotUnread: return nil
-        case SdkSidecarViewNotBuilt: return sidecarText("coming_soon")
-        case SdkSidecarViewUpdateRequired: return sidecarText("sidecar_update_required")
+        case SdkSidecarViewNotBuilt: return sidecarText("sidecar_state_unavailable")
+        case SdkSidecarViewUpdateRequired: return sidecarText("ur_older_than_app")
         default: return sidecarText("sidecar_state_unavailable")
         }
     }

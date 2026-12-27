@@ -101,6 +101,9 @@ struct RemovedDeletionsTests {
         #expect(refused(SdkSidecarUnlockDeclined) == nil)
         #expect(refused(SdkSidecarUnlockNotSetUp) == sidecarText("unlock_not_set_up"))
         #expect(refused(SdkSidecarUnlockTooMany) == sidecarText("unlock_too_many"))
+        for errorId in [SdkSidecarUnlockNoAgent, SdkSidecarUnlockNotInstalled, SdkSidecarUnlockUnsupported] {
+            #expect(refused(errorId) == sidecarText("approval_unlock_unsupported"))
+        }
         #expect(refused("") == sidecarText("connections_refused"))
     }
 }

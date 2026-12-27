@@ -216,7 +216,14 @@ enum RemovedDeletionsWords {
         case SdkSidecarRemovedDeletionsNoticeKept: return sidecarText("removed_deletions_kept")
         case SdkSidecarRemovedDeletionsNoticeChanged: return sidecarText("removed_deletions_changed")
         case SdkSidecarRemovedDeletionsNoticeCheck: return sidecarText("connections_check")
-        default: return UnlockWords.refusal(screen.noticeErrorId)
+        default: break
+        }
+        switch screen.noticeErrorId {
+        case SdkSidecarUnlockNoAgent, SdkSidecarUnlockNotInstalled, SdkSidecarUnlockUnsupported:
+            // the same deletions stand on the person's other devices
+            return sidecarText("approval_unlock_unsupported")
+        default:
+            return UnlockWords.refusal(screen.noticeErrorId)
         }
     }
 }

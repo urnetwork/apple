@@ -33,6 +33,7 @@ struct ComputeBalanceArea: View {
                 onCredits: { open(.computeBalance(.credits)) },
                 onPaygo: { open(.computeBalance(.paygo)) },
                 onStorage: leaves ? { open(.storage(.home)) } : nil,
+                onTakeout: leaves ? { open(.storage(.takeout)) } : nil,
                 onProvider: { open(.models($0.isEmpty ? .providers : .provider($0))) }
             )
         case .charges:

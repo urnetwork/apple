@@ -30,6 +30,8 @@ struct MailListView: View {
 }
 
 private struct MailListPage: View {
+    @EnvironmentObject private var deepLinkRouter: DeepLinkRouter
+
     let screen: MailListScreen?
     let controller: MailListController?
     let place: MailPlace
@@ -188,7 +190,9 @@ private struct MailListPage: View {
             }
         }
         if let screen, screen.hasWaiting {
-            MailWaiting(rows: screen.waiting, hasMore: screen.hasMoreWaiting)
+            MailWaiting(rows: screen.waiting, hasMore: screen.hasMoreWaiting) {
+                deepLinkRouter.open(.place(.account([.sidecar(.storage(.takeout))])))
+            }
         }
         KitRead(
             shown: shown,

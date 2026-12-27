@@ -135,12 +135,13 @@ struct MailRowView: View {
 
 /// The mail that the mailbox can't take in for now, over the list and apart
 /// from it. This device has no such message yet, so none of it opens: each is
-/// text, with no act.
+/// text, with no act. What is there already can be taken out.
 struct MailWaiting: View {
     @EnvironmentObject private var themeManager: ThemeManager
 
     let rows: [MailRow]
     let hasMore: Bool
+    let onTakeout: () -> Void
 
     var body: some View {
         KitSection(title: sidecarText("burner_mail_waits")) {
@@ -152,6 +153,7 @@ struct MailWaiting: View {
             if hasMore {
                 KitNote(text: sidecarText("burner_mail_waits_more"))
             }
+            KitButton(action: KitAction(label: sidecarText("takeout_title"), run: onTakeout), weight: .text)
         }
     }
 

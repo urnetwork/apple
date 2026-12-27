@@ -30,12 +30,12 @@ final class RestoreController: SidecarScreenController {
         // a restore goes on without its page, and reads on
         let isRestoring = restore.getSnapshot()?.actId == SdkSidecarStorageRestoreActRestore
         restore.close()
-        RestoreFolder.leave(self, isStillRead: isRestoring)
+        PickedFolder.restore.leave(self, isStillRead: isRestoring)
     }
 
     func read(after held: RestoreScreen?) -> RestoreScreen? {
         guard let snapshot = restore.getSnapshot() else { return nil }
-        RestoreFolder.follow(self, isRead: snapshot.holdsFolder)
+        PickedFolder.restore.follow(self, isRead: snapshot.holdsFolder)
         return RestoreScreen(
             version: snapshot.version,
             shown: KitShown(snapshot.read),
@@ -62,7 +62,7 @@ final class RestoreController: SidecarScreenController {
 
     func retry() { restore.refresh() }
     func check(_ folder: URL) {
-        RestoreFolder.hold(folder)
+        PickedFolder.restore.hold(folder)
         restore.check(folder.path)
     }
     func cancel() { restore.cancel() }
@@ -91,47 +91,6 @@ private extension RestoreScreen.Export {
                 lapsesAt: sidecarDate(millis: export.lapsesAtMillis)
             )
         )
-    }
-}
-
-/// The folder an export is read from. The system lets this app into a folder of
-/// the person's only while it says that it uses it, and a restore goes on after
-/// its page closes: the folder stays in use until no controller reads it any
-/// more, or another is picked.
-///
-/// A controller counts from the first time it says that it reads. One that only
-/// just opened doesn't know yet of a restore that runs, and the set-up page's
-/// never reads: neither may take the folder from the one that does.
-private enum RestoreFolder {
-    private static let lock = NSLock()
-    private static var held: URL?
-    private static var readers: Set<ObjectIdentifier> = []
-
-    static func hold(_ folder: URL) {
-        let isHeld = folder.startAccessingSecurityScopedResource()
-        lock.withLock {
-            held?.stopAccessingSecurityScopedResource()
-            held = isHeld ? folder : nil
-            readers = []
-        }
-    }
-
-    static func follow(_ reader: RestoreController, isRead: Bool) {
-        if isRead {
-            lock.withLock { _ = readers.insert(ObjectIdentifier(reader)) }
-        } else {
-            leave(reader, isStillRead: false)
-        }
-    }
-
-    /// The reader's page is gone, or its export is. `isStillRead` for a restore
-    /// that goes on, whose end the next page sees.
-    static func leave(_ reader: RestoreController, isStillRead: Bool) {
-        lock.withLock {
-            guard readers.remove(ObjectIdentifier(reader)) != nil, readers.isEmpty, !isStillRead else { return }
-            held?.stopAccessingSecurityScopedResource()
-            held = nil
-        }
     }
 }
 

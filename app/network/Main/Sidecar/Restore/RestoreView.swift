@@ -340,7 +340,7 @@ private struct RestorePage: View {
 
 /// The field for the 12 words. A secret: this field alone has them, and they go
 /// once they were used. A typing mistake stays to be corrected.
-private struct RestoreWords: View {
+struct RestoreWords: View {
     let label: String
     let error: String?
     let isEnabled: Bool

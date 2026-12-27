@@ -24,6 +24,12 @@ enum StorageRoute: Hashable {
     /// a readable copy of everything. A link may open the page, and never begins
     /// a copy
     case takeout
+    /// this device's own files into the network's storage
+    case join
+    /// files of an export or a takeout back into the storage in use
+    case bringBack
+    /// further devices that keep everything
+    case copies
 }
 
 /// What a storage moves to our servers for.
@@ -52,6 +58,12 @@ struct StorageArea: View {
             UnsentChangesView()
         case .takeout:
             TakeoutView()
+        case .join:
+            StorageJoinView(onLeave: open.back)
+        case .bringBack:
+            StorageBringBackView()
+        case .copies:
+            StorageCopiesView()
         }
     }
 }

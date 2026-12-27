@@ -1,0 +1,126 @@
+//
+//  StorageCopiesController.swift
+//  URnetwork
+//
+//  Account > Storage > Full copies, as the sdk's controller has it
+//  (sidecar_storage_copies_view_controller.go).
+//
+
+import Foundation
+import URnetworkSdk
+
+struct StorageCopiesScreen: SidecarScreenValue {
+    /// One device and its copy.
+    struct Row: Identifiable, Equatable {
+        let id: String
+        /// an SdkSidecarStorageCopyGroup*
+        let groupId: String
+        let deviceName: String
+        let isThisDevice: Bool
+        /// an SdkSidecarStorageCopy* value, "" for no copy
+        let stateId: String
+        let doneByteCount: Int64
+        let totalByteCount: Int64
+        /// repositories that it may not read and doesn't hold
+        let unreadCount: Int64
+        /// everything until then is in it, nil before the first pass
+        let currentAt: Date?
+        /// an SdkSidecarStorageCopyAction*
+        let actionId: String
+        let canRemove: Bool
+    }
+
+    var version: Int64 = 0
+    var shown = KitShown.loading
+    /// the network keeps its own storage
+    var isOffered = false
+    var holderName = ""
+    /// nil while the holder is online
+    var awaySince: Date?
+    var isHolderRemoved = false
+    var rows: [Row] = []
+    /// an SdkSidecarStorageTakeOver*
+    var takeOverId = ""
+    var takeOverName = ""
+    var progress = StorageBrought.Progress()
+    /// an SdkSidecarStorageCopyAction*, and the row it is for
+    var actId = ""
+    var actKey = ""
+    /// an SdkSidecarStorageNotice*
+    var noticeId = ""
+    var noticeText = ""
+}
+
+final class StorageCopiesController: SidecarScreenController {
+    private let copies: SdkSidecarStorageCopiesViewController
+
+    init?(_ source: SidecarSource) {
+        guard let copies = source.sidecar.openStorageCopiesViewController(source.api) else { return nil }
+        self.copies = copies
+    }
+
+    func listen(_ changed: @escaping () -> Void) -> () -> Void {
+        let sub = copies.add(StorageCopiesChanges(changed))
+        return { sub?.close() }
+    }
+
+    func start() { copies.start() }
+    func stop() { copies.stop() }
+    func close() { copies.close() }
+
+    func read(after held: StorageCopiesScreen?) -> StorageCopiesScreen? {
+        copies.getSnapshot().map { snapshot in
+            StorageCopiesScreen(
+                version: snapshot.version,
+                shown: KitShown(snapshot.read),
+                isOffered: snapshot.offered,
+                holderName: snapshot.holderName,
+                awaySince: sidecarDate(millis: snapshot.awaySinceMillis),
+                isHolderRemoved: snapshot.holderRemoved,
+                rows: sidecarValues(snapshot.rows?.len(), { snapshot.rows?.get($0) }) {
+                    StorageCopiesScreen.Row(
+                        id: $0.key, groupId: $0.groupId, deviceName: $0.deviceName, isThisDevice: $0.thisDevice,
+                        stateId: $0.stateId, doneByteCount: $0.doneByteCount, totalByteCount: $0.totalByteCount,
+                        unreadCount: $0.unreadCount, currentAt: sidecarDate(millis: $0.currentAtMillis),
+                        actionId: $0.actionId, canRemove: $0.canRemove
+                    )
+                },
+                takeOverId: snapshot.takeOverId,
+                takeOverName: snapshot.takeOverName,
+                progress: StorageBrought.Progress(
+                    doneByteCount: snapshot.doneByteCount, totalByteCount: snapshot.totalByteCount,
+                    waitsId: snapshot.waitsId
+                ),
+                actId: snapshot.actId,
+                actKey: snapshot.actKey,
+                noticeId: snapshot.noticeId,
+                noticeText: snapshot.noticeText
+            )
+        }
+    }
+
+    // MARK: what the person does. Each returns at once
+
+    func refresh() { copies.refresh() }
+    /// The device keeps a full copy from now on.
+    func keep(on row: StorageCopiesScreen.Row) { copies.add(row.id) }
+    /// Once the person said yes to it: the device deletes its copy.
+    func remove(_ row: StorageCopiesScreen.Row) { copies.remove(row.id) }
+    /// Once the person said yes to it: the lost holder can't come back into the
+    /// storage.
+    func takeOver(_ row: StorageCopiesScreen.Row) { copies.takeOver(row.id) }
+    func dismissNotice() { copies.dismissNotice() }
+}
+
+/// The controller's listener, on an sdk thread.
+private final class StorageCopiesChanges: NSObject, SdkSidecarStorageCopiesViewListenerProtocol {
+    private let changed: () -> Void
+
+    init(_ changed: @escaping () -> Void) {
+        self.changed = changed
+    }
+
+    func storageCopiesViewChanged() {
+        changed()
+    }
+}

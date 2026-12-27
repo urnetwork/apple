@@ -21,16 +21,6 @@ enum StorageWords {
         }
     }
 
-    /// Why this device keeps its own storage; nil for none, and for a reason
-    /// that this build doesn't know. Nothing is lost by it.
-    static func apart(_ id: String) -> String? {
-        switch id {
-        case SdkSidecarStorageApartKeeps: return sidecarText("storage_apart_keeps_own")
-        case SdkSidecarStorageApartOutside: return sidecarText("storage_apart_outside")
-        default: return nil
-        }
-    }
-
     /// Why the storage on this device isn't open; nil for one that is. It is
     /// tried again by itself.
     static func notOpen(_ id: String) -> String? {

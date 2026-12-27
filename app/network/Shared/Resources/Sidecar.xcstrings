@@ -85358,6 +85358,28 @@
         }
       }
     },
+    "approval_note_does_assistants_open" : {
+      "comment" : "Pending approvals, one request (T6 in DESIGN-UI.md): a cloud computer of the person's asks for a public address at which outside assistants such as Claude reach it. A sentence under the request's name: what approving does.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Claude, ChatGPT and other assistants can then ask to use your network through this cloud computer. You approve each one by itself."
+          }
+        }
+      }
+    },
+    "approval_note_does_assistants_provider" : {
+      "comment" : "Pending approvals, one request (T6 in DESIGN-UI.md): a cloud computer of the person's asks for a public address at which outside assistants such as Claude reach it. A sentence under the request's name: who else could read it.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "If this computer runs on Cathedral, URnetwork’s account key and Cathedral’s staff can run commands on it, so they could read what an assistant reads there."
+          }
+        }
+      }
+    },
     "approval_note_does_attached_task" : {
       "comment" : "Pending approvals, and the card of a request in a run: what approving does, a sentence under the request’s name. The values stand on lines of their own. A task for a coding agent’s session that runs on another of the person’s devices.",
       "localizations" : {
@@ -133764,6 +133786,83 @@
         }
       }
     },
+    "assistants_cloud_asked" : {
+      "comment" : "Settings > Agents > Assistants, the part about the person's cloud computers, which may serve these assistants as a computer of their own does. Under its name, while the request to turn it on waits; leads to Approvals.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Waiting for your approval. You find the request under Approvals."
+          }
+        }
+      }
+    },
+    "assistants_cloud_cathedral" : {
+      "comment" : "Settings > Agents > Assistants, the part about the person's cloud computers, which may serve these assistants as a computer of their own does. In the question before one is turned on, above the button, where its provider is Cathedral.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "On Cathedral, URnetwork’s account key and Cathedral’s staff can run commands on this computer, so they could read what an assistant reads there."
+          }
+        }
+      }
+    },
+    "assistants_cloud_turn_on_ask" : {
+      "comment" : "Settings > Agents > Assistants, the part about the person's cloud computers, which may serve these assistants as a computer of their own does. The title of the question before one is turned on. {name} is the name the person gave it.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Let assistants use %@?"
+          }
+        }
+      }
+    },
+    "assistants_cloud_turn_on_body" : {
+      "comment" : "Settings > Agents > Assistants, the part about the person's cloud computers, which may serve these assistants as a computer of their own does. The question before one is turned on.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Assistants such as Claude or ChatGPT can then ask to read your files, mail, sessions or devices through this cloud computer, as far as it can read them itself. You approve each one by itself, and choose what it reads and until when. What it reads goes to the company that runs it. To turn this on, you approve one more request under Approvals."
+          }
+        }
+      }
+    },
+    "assistants_clouds" : {
+      "comment" : "Settings > Agents > Assistants, the part about the person's cloud computers, which may serve these assistants as a computer of their own does. Its heading.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cloud computers"
+          }
+        }
+      }
+    },
+    "assistants_clouds_note" : {
+      "comment" : "Settings > Agents > Assistants, the part about the person's cloud computers, which may serve these assistants as a computer of their own does. Once below the list.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A cloud computer answers assistants while it runs. While they use it, it doesn’t stop as idle, and each hour costs the same as before. When it stops, its assistants are removed."
+          }
+        }
+      }
+    },
+    "assistants_clouds_unread" : {
+      "comment" : "Settings > Agents > Assistants, the part about the person's cloud computers, which may serve these assistants as a computer of their own does. In place of the list, while it can't be read.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your cloud computers can’t be read now."
+          }
+        }
+      }
+    },
     "assistants_computers" : {
       "comment" : "Settings > Agents > Assistants: assistants outside URnetwork, such as Claude and ChatGPT, that the person lets use their network through a computer of theirs. The title of the list of the person's other computers that are turned on.",
       "localizations" : {
@@ -133946,7 +134045,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "This is a cloud computer. Turn this on at a computer of your own."
+            "value" : "This is a cloud computer. Turn this on in the URnetwork app on one of your devices."
           }
         }
       }
@@ -133958,6 +134057,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Sign in on this computer first."
+          }
+        }
+      }
+    },
+    "assistants_refused_no_internet" : {
+      "comment" : "Settings > Agents > Assistants, the part about the person's cloud computers, which may serve these assistants as a computer of their own does. In place of the switch, while its internet access is off.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This cloud computer has no internet access, so assistants can’t reach it. Turn its internet access on first."
           }
         }
       }
@@ -133980,6 +134090,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "A phone or tablet can’t serve assistants. Turn this on in URnetwork on your computer. You approve and remove assistants here."
+          }
+        }
+      }
+    },
+    "assistants_refused_unreachable" : {
+      "comment" : "Settings > Agents > Assistants, the part about the person's cloud computers, which may serve these assistants as a computer of their own does. In place of the switch, while it doesn't answer.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This cloud computer can’t be reached now."
           }
         }
       }
@@ -832685,6 +832806,50 @@
         }
       }
     },
+    "storage_part_done" : {
+      "comment" : "The end of storage_part_moving.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your own passwords, mail and sessions are on %@ now."
+          }
+        }
+      }
+    },
+    "storage_part_done_urnetwork" : {
+      "comment" : "The end of storage_part_moving_urnetwork.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your own passwords, mail and sessions are with URnetwork now."
+          }
+        }
+      }
+    },
+    "storage_part_moving" : {
+      "comment" : "Title of a move that a member’s device makes by itself after the network’s storage went to {device}.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your own passwords, mail and sessions are moving to %@, where the network’s storage is now."
+          }
+        }
+      }
+    },
+    "storage_part_moving_urnetwork" : {
+      "comment" : "As storage_part_moving, after the storage went to URnetwork.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your own passwords, mail and sessions are moving to URnetwork, where the network’s storage is now."
+          }
+        }
+      }
+    },
     "storage_part_store" : {
       "comment" : "Account > Storage: the row for the storage this device holds",
       "localizations" : {
@@ -847564,6 +847729,50 @@
         }
       }
     },
+    "storage_stays_devices" : {
+      "comment" : "Beside storage_stays_people: folders of the person’s own that only the devices {names} can move, a list. Opening the app there moves them.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Some of your own folders stay with URnetwork until you open URnetwork on %@."
+          }
+        }
+      }
+    },
+    "storage_stays_devices_device" : {
+      "comment" : "As storage_stays_devices, for a storage that moves away from {device}.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Some of your own folders stay on %1$@ until you open URnetwork on %2$@."
+          }
+        }
+      }
+    },
+    "storage_stays_devices_unnamed" : {
+      "comment" : "As storage_stays_devices, where a device has no name.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Some of your own folders stay with URnetwork until you open URnetwork on the device that made them."
+          }
+        }
+      }
+    },
+    "storage_stays_devices_unnamed_device" : {
+      "comment" : "As storage_stays_devices_device, where a device has no name.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Some of your own folders stay on %@ until you open URnetwork on the device that made them."
+          }
+        }
+      }
+    },
     "storage_stays_differs" : {
       "comment" : "Why something didn't come into the network's storage. It is whole where it was.",
       "localizations" : {
@@ -847575,6 +847784,17 @@
         }
       }
     },
+    "storage_stays_keep_on" : {
+      "comment" : "After storage_stays_people_device and storage_stays_devices_device: the device that still holds the folders that stay.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Keep %@ on until then."
+          }
+        }
+      }
+    },
     "storage_stays_left_out" : {
       "comment" : "Why something didn't come into the network's storage. It is whole where it was.",
       "localizations" : {
@@ -847582,6 +847802,50 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "You left it out."
+          }
+        }
+      }
+    },
+    "storage_stays_lost" : {
+      "comment" : "Beside storage_stays_people: folders of members none of whose devices is in the network any more. {names} is a list of members.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Some folders of %@ stay with URnetwork. No device that’s left can open or move them."
+          }
+        }
+      }
+    },
+    "storage_stays_lost_device" : {
+      "comment" : "As storage_stays_lost, for a storage that moves away from {device}.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Some folders of %2$@ stay on %1$@. No device that’s left can open or move them."
+          }
+        }
+      }
+    },
+    "storage_stays_lost_unnamed" : {
+      "comment" : "As storage_stays_lost, where a member has no name.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Some folders of other members stay with URnetwork. No device that’s left can open or move them."
+          }
+        }
+      }
+    },
+    "storage_stays_lost_unnamed_device" : {
+      "comment" : "As storage_stays_lost_device, where a member has no name.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Some folders of other members stay on %@. No device that’s left can open or move them."
           }
         }
       }
@@ -847604,6 +847868,50 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "It’s another person’s. Their device brings it."
+          }
+        }
+      }
+    },
+    "storage_stays_people" : {
+      "comment" : "Before the yes to a move of the network’s storage to a device, and at its end: what other members keep with URnetwork meanwhile. {names} is a list of members.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "What only its owner can move stays with URnetwork: passwords, mail, sessions and folders of %@. It follows by itself once they open URnetwork on a device of theirs."
+          }
+        }
+      }
+    },
+    "storage_stays_people_device" : {
+      "comment" : "As storage_stays_people, for a storage that moves away from {device}.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "What only its owner can move stays on %1$@: passwords, mail, sessions and folders of %2$@. It follows by itself once they open URnetwork on a device of theirs."
+          }
+        }
+      }
+    },
+    "storage_stays_people_unnamed" : {
+      "comment" : "As storage_stays_people, where a member has no name.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "What only its owner can move stays with URnetwork: passwords, mail, sessions and folders of other members. It follows by itself once they open URnetwork on a device of theirs."
+          }
+        }
+      }
+    },
+    "storage_stays_people_unnamed_device" : {
+      "comment" : "As storage_stays_people_device, where a member has no name.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "What only its owner can move stays on %@: passwords, mail, sessions and folders of other members. It follows by itself once they open URnetwork on a device of theirs."
           }
         }
       }
@@ -847637,6 +847945,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Another device never finished it here."
+          }
+        }
+      }
+    },
+    "storage_stays_until" : {
+      "comment" : "After storage_stays_people and storage_stays_devices, once a plan has ended: the day on which URnetwork deletes the folders that are still there, such as 27 March.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "URnetwork deletes what’s still there on %@."
           }
         }
       }
@@ -1018802,6 +1019121,160 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "草稿：此儲存庫的需要"
+          }
+        }
+      }
+    },
+    "templates_repository_access" : {
+      "comment" : "New from template (T51 in DESIGN-UI.md), the form for one template. The button under templates_repository_enclave: it opens the repository’s page in Storage, where the person says who may write to it.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Change who can write"
+          }
+        }
+      }
+    },
+    "templates_repository_browser" : {
+      "comment" : "New from template (T51 in DESIGN-UI.md), the form for one template. The person asked for the plan and there is none for the repository they typed; this says why, under the repository’s field, and a button or another repository is the way on. Shown on ur.io alone, which reads no git host for the person. ur is the name of the command-line program; keep it as it is.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A repository on a git host needs the app or ur. Here you can pick one in your storage."
+          }
+        }
+      }
+    },
+    "templates_repository_connect" : {
+      "comment" : "New from template (T51 in DESIGN-UI.md), the form for one template. The person asked for the plan and there is none for the repository they typed; this says why, under the repository’s field, and a button or another repository is the way on. The repository is on a git host, such as GitHub, and is read through a connection of the person’s. The button templates_repository_connections stands under it.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "None of your connections reads this repository. Connect its git host, then try again."
+          }
+        }
+      }
+    },
+    "templates_repository_connections" : {
+      "comment" : "New from template (T51 in DESIGN-UI.md), the form for one template. The button under a sentence that says why a repository on a git host gets no plan, such as templates_repository_connect: it opens the page with the person’s connections, where one is added or changed.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Open Connections"
+          }
+        }
+      }
+    },
+    "templates_repository_empty" : {
+      "comment" : "New from template (T51 in DESIGN-UI.md), the form for one template. The person asked for the plan and there is none for the repository they typed; this says why, under the repository’s field, and a button or another repository is the way on. The repository is empty, or has no main branch.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This repository has no files on its main branch. Add some first."
+          }
+        }
+      }
+    },
+    "templates_repository_enclave" : {
+      "comment" : "New from template (T51 in DESIGN-UI.md), the form for one template. The person asked for the plan and there is none for the repository they typed; this says why, under the repository’s field, and a button or another repository is the way on. The repository is in the person’s own storage. enclave is the name of the cloud computer that their agents run in. The button templates_repository_access stands under it.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ can’t write to this repository. Give it access as a writer first."
+          }
+        }
+      }
+    },
+    "templates_repository_host" : {
+      "comment" : "New from template (T51 in DESIGN-UI.md), the form for one template. The person asked for the plan and there is none for the repository they typed; this says why, under the repository’s field, and a button or another repository is the way on. The repository’s git host is one that the app can’t open a draft pull request on.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A template opens draft pull requests, and this repository’s host can’t take one from here."
+          }
+        }
+      }
+    },
+    "templates_repository_large" : {
+      "comment" : "New from template (T51 in DESIGN-UI.md), the form for one template. The person asked for the plan and there is none for the repository they typed; this says why, under the repository’s field, and a button or another repository is the way on. The repository has too many files, or too much in them.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This repository is larger than a template can read."
+          }
+        }
+      }
+    },
+    "templates_repository_models" : {
+      "comment" : "New from template (T51 in DESIGN-UI.md), the form for one template. The person asked for the plan and there is none for the repository they typed; this says why, under the repository’s field, and a button or another repository is the way on. connection is the name the person gave a connection whose service allows only some AI models to read its data. The button templates_repository_connections stands under it.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ lets only some models read what it answers, so a template can’t work on its repositories."
+          }
+        }
+      }
+    },
+    "templates_repository_name" : {
+      "comment" : "New from template (T51 in DESIGN-UI.md), the form for one template. The person asked for the plan and there is none for the repository they typed; this says why, under the repository’s field, and a button or another repository is the way on. What the person typed names no repository. Keep acme/api as it is: it is an example of how to write one.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pick a repository of yours, or type the owner and name of one on your git host, as in acme/api."
+          }
+        }
+      }
+    },
+    "templates_repository_read" : {
+      "comment" : "New from template (T51 in DESIGN-UI.md), the form for one template. The person asked for the plan and there is none for the repository they typed; this says why, under the repository’s field, and a button or another repository is the way on. connection is the name the person gave the connection to the repository’s git host, which refused. The button templates_repository_connections stands under it.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ can’t read this repository’s files."
+          }
+        }
+      }
+    },
+    "templates_repository_renamed" : {
+      "comment" : "New from template (T51 in DESIGN-UI.md), the form for one template. The person asked for the plan and there is none for the repository they typed; this says why, under the repository’s field, and a button or another repository is the way on. The repository was renamed or moved on its git host. name is its owner and name there, as in acme/api.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Its host calls this repository %@ now."
+          }
+        }
+      }
+    },
+    "templates_repository_two_connections" : {
+      "comment" : "New from template (T51 in DESIGN-UI.md), the form for one template. The person asked for the plan and there is none for the repository they typed; this says why, under the repository’s field, and a button or another repository is the way on. connection and other are the names the person gave two connections. The button templates_repository_connections stands under it.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ and %2$@ both read this repository. Turn one of them off for service calls first."
+          }
+        }
+      }
+    },
+    "templates_repository_write" : {
+      "comment" : "New from template (T51 in DESIGN-UI.md), the form for one template. The person asked for the plan and there is none for the repository they typed; this says why, under the repository’s field, and a button or another repository is the way on. connection is the name the person gave the connection that reads the repository. The button templates_repository_connections stands under it.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ can’t write to this repository. Allow it to write first."
           }
         }
       }

@@ -21,12 +21,14 @@ struct BotSessionsView: View {
     let onFile: (_ path: String, _ agentId: String) -> Void
     let onNew: () -> Void
     let onCompact: () -> Void
+    /// what the record holds of a session, by its run
+    let onErase: (_ runId: String) -> Void
 
     var body: some View {
         SidecarScreen(open: BotSessionsController.init) { screen, controller in
             BotSessionsPage(
                 screen: screen, controller: controller, words: words, currentAgentId: currentAgentId,
-                onFile: onFile, onNew: onNew, onCompact: onCompact
+                onFile: onFile, onNew: onNew, onCompact: onCompact, onErase: onErase
             )
             .modifier(BotSessionOpening(screen: screen, controller: controller, onOpen: onOpen))
         }
@@ -46,6 +48,7 @@ private struct BotSessionsPage: View {
     let onFile: (_ path: String, _ agentId: String) -> Void
     let onNew: () -> Void
     let onCompact: () -> Void
+    let onErase: (_ runId: String) -> Void
 
     @State private var query: String
     /// the clock the rows' times and headings are drawn against
@@ -58,7 +61,8 @@ private struct BotSessionsPage: View {
         currentAgentId: String,
         onFile: @escaping (_ path: String, _ agentId: String) -> Void,
         onNew: @escaping () -> Void,
-        onCompact: @escaping () -> Void
+        onCompact: @escaping () -> Void,
+        onErase: @escaping (_ runId: String) -> Void
     ) {
         self.screen = screen
         self.controller = controller
@@ -66,6 +70,7 @@ private struct BotSessionsPage: View {
         self.onFile = onFile
         self.onNew = onNew
         self.onCompact = onCompact
+        self.onErase = onErase
         _query = State(initialValue: words)
     }
 
@@ -107,7 +112,7 @@ private struct BotSessionsPage: View {
         ) { session in
             BotSessionRow(
                 session: session, now: now, isJoinDenied: screen?.joinDeniedById.isEmpty == false,
-                controller: controller, onFile: onFile, onCompact: onCompact
+                controller: controller, onFile: onFile, onCompact: onCompact, onErase: onErase
             )
         } head: {
             VStack(alignment: .leading, spacing: KitSpace.s) {
@@ -185,6 +190,7 @@ private struct BotSessionRow: View {
     let controller: BotSessionsController?
     let onFile: (_ path: String, _ agentId: String) -> Void
     let onCompact: () -> Void
+    let onErase: (_ runId: String) -> Void
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
@@ -194,6 +200,13 @@ private struct BotSessionRow: View {
                 supportingShort: session.isCurrent ? BotSessionWords.facts(session, now: now, hasTime: false) : nil,
                 end: end
             )
+            // the page that it opens asks, and says what goes
+            .contextMenu {
+                Button(role: .destructive) { onErase(session.id) } label: {
+                    Text(verbatim: sidecarText("record_erase_menu"))
+                }
+            }
+            .accessibilityAction(named: Text(verbatim: sidecarText("record_erase_menu"))) { onErase(session.id) }
             ForEach(Array(session.files.enumerated()), id: \.offset) { _, file in
                 KitRow(
                     title: BotSessionWords.fileName(file.path), supporting: sidecarAddress(file.path), end: .go()

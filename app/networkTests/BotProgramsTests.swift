@@ -532,6 +532,43 @@ struct BotProgramsTests {
         #expect(BotTemplateWords.wayOn(few)?.contains(".ur/evals/tasks") == true)
     }
 
+    /// Nobody reads the id of a repository of theirs.
+    @Test func aRepositoryOfOnesOwnGoesByItsName() {
+        #expect(BotTemplateWords.place("0a1b-2c3d", name: "Notes").contains("Notes"))
+        #expect(!BotTemplateWords.place("0a1b-2c3d", name: "Notes").contains("0a1b"))
+        #expect(BotTemplateWords.place("acme/api", name: "").contains("acme/api"))
+    }
+
+    /// Why a repository gets no plan names what it is about, and leads to the page
+    /// that changes it.
+    @Test func whyARepositoryGetsNoPlanIsSaid() {
+        func problem(_ id: String, _ wayId: String = "") -> BotTemplatesScreen.RepositoryProblem {
+            .init(id: id, wayId: wayId, name: "Work", other: "Home", repositoryKey: "a1")
+        }
+        for id in [
+            SdkSidecarTemplateRepositoryTwoConnections, SdkSidecarTemplateRepositoryModels,
+            SdkSidecarTemplateRepositoryWrite, SdkSidecarTemplateRepositoryRead, SdkSidecarTemplateRepositoryRenamed,
+            SdkSidecarTemplateRepositoryEnclave,
+        ] {
+            #expect(BotTemplateWords.repository(problem(id))?.contains("Work") == true)
+        }
+        #expect(
+            BotTemplateWords.repository(problem(SdkSidecarTemplateRepositoryTwoConnections))?.contains("Home") == true
+        )
+        for id in [
+            SdkSidecarTemplateRepositoryConnect, SdkSidecarTemplateRepositoryHost, SdkSidecarTemplateRepositoryEmpty,
+            SdkSidecarTemplateRepositoryLarge, SdkSidecarTemplateRepositoryName, SdkSidecarTemplateRepositoryBrowser,
+        ] {
+            #expect(BotTemplateWords.repository(problem(id))?.contains("Work") == false)
+        }
+        #expect(BotTemplateWords.repository(problem("new")) == nil)
+        let connections = problem(SdkSidecarTemplateRepositoryConnect, SdkSidecarTemplateRepositoryWayConnections)
+        #expect(BotTemplateWords.repositoryWay(connections)?.route == .connectedServices(.home))
+        let access = problem(SdkSidecarTemplateRepositoryEnclave, SdkSidecarTemplateRepositoryWayAccess)
+        #expect(BotTemplateWords.repositoryWay(access)?.route == .storage(.repository(key: "a1")))
+        #expect(BotTemplateWords.repositoryWay(problem(SdkSidecarTemplateRepositoryEmpty)) == nil)
+    }
+
     @Test func aRulesVerdictSaysHowMuch() {
         func effect(_ verdictId: String, gain: Int) -> BotTemplateResultsScreen.Effect {
             .init(

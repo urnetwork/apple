@@ -14,7 +14,7 @@ struct PrivacyView: View {
     let open: SidecarAccountOpen
 
     var body: some View {
-        PrivacyPages { screen, controller, onOpen in
+        PrivacyPages(onErase: { open(.privacy(.erase($0))) }) { screen, controller, onOpen in
             PrivacyList(screen: screen, controller: controller, onList: { open(.privacy($0)) }, onOpen: onOpen)
         }
     }
@@ -23,9 +23,10 @@ struct PrivacyView: View {
 /// One of the two lists, long or beside a long one.
 struct PrivacyListView: View {
     let isSaved: Bool
+    let open: SidecarAccountOpen
 
     var body: some View {
-        PrivacyPages { screen, controller, onOpen in
+        PrivacyPages(onErase: { open(.privacy(.erase($0))) }) { screen, controller, onOpen in
             PrivacyLongList(isSaved: isSaved, screen: screen, controller: controller, onOpen: onOpen)
         }
     }
@@ -33,6 +34,7 @@ struct PrivacyListView: View {
 
 /// A list, and the entry or the saved secret that was opened from it.
 private struct PrivacyPages<Content: View>: View {
+    let onErase: (RecordEraseTarget) -> Void
     @ViewBuilder let content: (PrivacyScreen, PrivacyController?, @escaping (String) -> Void) -> Content
 
     var body: some View {
@@ -52,7 +54,7 @@ private struct PrivacyPages<Content: View>: View {
             } else if let secret = screen.saved.first(where: { $0.id == openKey }) {
                 SavedSecretPage(secret: secret, screen: screen, controller: controller)
             } else if let flag = screen.teamFlags.first(where: { $0.id == openKey }) {
-                PrivacyTeamFlagPage(flag: flag)
+                PrivacyTeamFlagPage(flag: flag, onErase: onErase)
             }
         }
     }
@@ -61,7 +63,7 @@ private struct PrivacyPages<Content: View>: View {
 private struct PrivacyList: View {
     let screen: PrivacyScreen
     let controller: PrivacyController?
-    /// opens the page of one of the two lists
+    /// opens the page of one of the two lists, or the one that erases
     let onList: (PrivacyRoute) -> Void
     let onOpen: (String) -> Void
 
@@ -87,6 +89,13 @@ private struct PrivacyList: View {
             } else {
                 found
                 saved
+            }
+            KitSection {
+                KitGroup {
+                    KitRow(
+                        title: sidecarText("record_erase_title"), end: .go(), action: { onList(.erase(.find)) }
+                    )
+                }
             }
             PrivacyTeamFlagSection(screen: screen, onOpen: onOpen)
         }

@@ -210,6 +210,17 @@
         }
       }
     },
+    "fill_passkey_approval" : {
+      "comment" : "The page that Burner shows over another app when it fills there, on iPhone, iPad and Mac (AutoFill) and on Android (Credential Manager). The page, where ur.io asks for a passkey that approves things in the person’s name (their approval key), which Burner never saves or uses, so that it stays with the device’s own unlock (face, finger or PIN). The system’s other places for passkeys are one step back. {site} is ur.io or a name under it.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This is your approval key for %@. It stays with this device’s own unlock, so Burner doesn’t save or use it. Go back and choose another option."
+          }
+        }
+      }
+    },
     "fill_passkey_body" : {
       "comment" : "The page that Burner shows over another app or Safari when it fills there, on iPhone, iPad and Mac (AutoFill). Under fill_passkey_title. {site} is the site’s host, such as example.com.",
       "localizations" : {

@@ -167,6 +167,7 @@ struct AssistantsWordsTests {
         let known = [
             SdkSidecarAssistantsRefusedPhone, SdkSidecarAssistantsRefusedPage, SdkSidecarAssistantsRefusedEnclave,
             SdkSidecarAssistantsRefusedNetwork, SdkSidecarAssistantsRefusedApp, SdkSidecarAssistantsRefusedDevice,
+            SdkSidecarAssistantsRefusedNoInternet, SdkSidecarAssistantsRefusedUnreachable,
         ].map(AssistantsWords.refusal)
         #expect(Set(known).count == known.count)
         #expect(AssistantsWords.refusal("of a newer sdk") == sidecarText("assistants_refused_device"))
@@ -184,6 +185,29 @@ struct AssistantsWordsTests {
         #expect(AssistantsWords.question(remove)?.title == LastingApprovalsWords.ask(assistant))
         #expect(AssistantsWords.question(remove)?.body == LastingApprovalsWords.consequence(assistant))
         #expect(AssistantsWords.question(.init(id: "r", actId: "newer", assistantCount: 1, assistant: nil)) == nil)
+    }
+
+    /// A cloud computer is asked about by its name, and what others can read on it
+    /// stands before the yes.
+    @Test func aCloudComputerIsAskedAboutByItsName() {
+        let cloud = AssistantsScreen.Cloud(id: "k", name: "workshop", status: .init(), actId: "")
+        var review = AssistantsScreen.Review(
+            id: "r", actId: SdkSidecarAssistantsActTurnOn, assistantCount: 0, assistant: nil, cloud: cloud
+        )
+        #expect(AssistantsWords.question(review)?.title.contains("workshop") == true)
+        #expect(AssistantsWords.question(review)?.body == sidecarText("assistants_cloud_turn_on_body"))
+        review.warningId = SdkSidecarAssistantsWarningCathedral
+        #expect(AssistantsWords.question(review)?.body.contains(sidecarText("assistants_cloud_cathedral")) == true)
+        // no yes past a warning that this version can't say
+        review.warningId = "of a newer sdk"
+        #expect(AssistantsWords.question(review) == nil)
+        let asked = AssistantsWords.notice(
+            .init(id: SdkSidecarAssistantsNoticeAsked, outcomeId: "", assistant: nil, cloud: cloud)
+        )
+        #expect(asked.contains("workshop") && asked.contains(sidecarText("assistants_cloud_asked")))
+        #expect(
+            AssistantsWords.here(.init(stateId: SdkSidecarAssistantsAsked)) == sidecarText("assistants_cloud_asked")
+        )
     }
 
     /// Only what is gone is said to be removed.

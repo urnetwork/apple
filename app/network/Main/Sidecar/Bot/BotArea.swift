@@ -84,11 +84,13 @@ struct BotArea: View {
                 onOpen: run(agentId:),
                 onFile: { open(.file(FileEditorTarget(words: $0, agentId: $1))) },
                 onNew: { run(command: SdkSidecarBotCommandNew) },
-                onCompact: { run(command: SdkSidecarBotCommandCompact) }
+                onCompact: { run(command: SdkSidecarBotCommandCompact) },
+                onErase: { open(.account(.privacy(.erase(.session(runId: $0))))) }
             )
         case .remoteSession(let session):
             BotRemoteSessionView(
                 session: session, onLeave: open.close, onCredit: { open(.account(.computeBalance(.home))) },
+                onErase: { open(.account(.privacy(.erase(.message(runId: $0, entryIds: $1))))) },
                 onSupport: { deepLinkRouter.open(.place(.support([]))) }
             )
         case .harnesses(let openId):

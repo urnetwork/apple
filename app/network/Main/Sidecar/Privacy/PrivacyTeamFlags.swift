@@ -16,15 +16,20 @@ extension PrivacyScreen {
         /// the key that opens its page, which no other row of Privacy has
         var id: String { "flag " + entryId }
         let entryId: String
+        /// the log it is in
+        let logId: String
         /// the entry's fields that hold the value, as the record names them
         let fields: [String]
-        /// what erases it in a terminal, "" where only others may
-        let eraseCommand: String
+        /// the person may erase it, else others alone
+        let canErase: Bool
     }
 
     static func teamFlags(_ list: SdkSidecarPrivacyTeamFlagList?) -> [TeamFlag] {
         sidecarValues(list?.len(), { list?.get($0) }) {
-            TeamFlag(entryId: $0.entryId, fields: $0.fields.map(sidecarStrings) ?? [], eraseCommand: $0.eraseCommand)
+            TeamFlag(
+                entryId: $0.entryId, logId: $0.logId, fields: $0.fields.map(sidecarStrings) ?? [],
+                canErase: $0.canErase
+            )
         }
     }
 }
@@ -52,25 +57,27 @@ struct PrivacyTeamFlagSection: View {
     }
 }
 
-/// One entry: what holds the value, and who can erase it, with the command that
-/// does where the person may.
+/// One entry: what holds the value, and the way to erase it, or who can.
 struct PrivacyTeamFlagPage: View {
     let flag: PrivacyScreen.TeamFlag
+    /// opens what would go. Nothing is erased before the yes there
+    let onErase: (RecordEraseTarget) -> Void
 
     var body: some View {
         KitScreen(title: sidecarText("private_flags_title")) {
             KitSection(note: PrivacyTeamFlagWords.fields(flag)) {
                 KitCode(text: flag.entryId)
             }
-            KitPageNote(PrivacyTeamFlagWords.erase(flag))
-            if !flag.eraseCommand.isEmpty {
+            if flag.canErase {
                 KitSection {
-                    KitCode(text: flag.eraseCommand)
+                    KitButton(
+                        action: KitAction(label: sidecarText("record_erase_menu"), isDanger: true) {
+                            onErase(.teamEntry(logId: flag.logId, entryId: flag.entryId))
+                        }
+                    )
                 }
-                KitButton(
-                    action: KitAction(label: String(localized: "Copy")) { KitCopy.copy(flag.eraseCommand) },
-                    weight: .text
-                )
+            } else {
+                KitPageNote(sidecarText("private_flag_others"))
             }
         }
     }
@@ -84,11 +91,6 @@ enum PrivacyTeamFlagWords {
     static func fields(_ flag: PrivacyScreen.TeamFlag) -> String? {
         flag.fields.isEmpty
             ? nil : sidecarText("private_flag_fields", flag.fields.map(sidecarAddress).formatted(.list(type: .and)))
-    }
-
-    /// Only an Owner or an Admin may, and with ur alone: no app does it.
-    static func erase(_ flag: PrivacyScreen.TeamFlag) -> String {
-        sidecarText(flag.eraseCommand.isEmpty ? "private_flag_others" : "private_flag_erase")
     }
 
     /// Those that aren't listed.

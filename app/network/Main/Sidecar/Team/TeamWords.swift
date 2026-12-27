@@ -14,17 +14,23 @@ import URnetworkSdk
 struct TeamRefusal: Equatable {
     let id: String
     let message: String
+    /// an SdkSidecarPresenceKey*, of SdkSidecarTeamErrorPresence alone
+    let presenceId: String
 
-    init?(id: String, message: String) {
+    init?(id: String, message: String, presenceId: String = "") {
         guard !id.isEmpty else { return nil }
         self.id = id
         self.message = message
+        self.presenceId = presenceId
     }
 
     /// The server's words, else the app's own.
     var words: String {
         // opened again, the removal names what it loses and asks for a yes to it
         if id == SdkSidecarTeamErrorInboxKeys { return sidecarText("team_error_changed") }
+        // the person's own unlock wasn't given or failed. What the core said of
+        // it is for its log
+        if id == SdkSidecarTeamErrorPresence { return TeamSignatureWords.refusal(id, presenceId: presenceId) }
         guard message.isEmpty else { return message }
         switch id {
         case SdkSidecarTeamErrorUnknown:

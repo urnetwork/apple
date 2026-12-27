@@ -35,6 +35,17 @@ struct AssistantsScreen: SidecarScreenValue {
         let address: String
     }
 
+    /// One of the person's cloud computers that run now. It has no screen, so any
+    /// device of theirs turns it on.
+    struct Cloud: Identifiable {
+        /// what its buttons name
+        let id: String
+        let name: String
+        let status: Here
+        /// what runs for its switch, an SdkSidecarAssistantsAct*, "" for nothing
+        let actId: String
+    }
+
     /// The question before the switch is changed or an assistant removed.
     struct Review: Identifiable {
         /// what the answer names
@@ -43,6 +54,10 @@ struct AssistantsScreen: SidecarScreenValue {
         let actId: String
         let assistantCount: Int64
         let assistant: Approval?
+        /// the cloud computer that the switch is about, nil for this computer's
+        var cloud: Cloud?
+        /// an SdkSidecarAssistantsWarning*, "" for none
+        var warningId = ""
     }
 
     struct Notice {
@@ -51,6 +66,8 @@ struct AssistantsScreen: SidecarScreenValue {
         /// an SdkSidecarStandingOutcome*, of a removal
         let outcomeId: String
         let assistant: Approval?
+        /// nil for this computer's
+        var cloud: Cloud?
     }
 
     var version: Int64 = 0
@@ -58,6 +75,9 @@ struct AssistantsScreen: SidecarScreenValue {
     var here = Here()
     var computers: [Computer] = []
     var isComputersUnread = false
+    /// by name, on or off
+    var clouds: [Cloud] = []
+    var isCloudsUnread = false
     /// those that are let in, on any computer
     var assistants: [Approval] = []
     var isAssistantsUnread = false
@@ -91,14 +111,17 @@ final class AssistantsController: SidecarScreenController {
     // MARK: what the person does. Each returns at once
 
     func refresh() { assistants.refresh() }
-    /// The three ask first: the question comes back in the screen's `review`.
+    /// These ask first: the question comes back in the screen's `review`.
     func askTurnOn() { assistants.askTurnOn() }
     func askTurnOff() { assistants.askTurnOff() }
+    func askTurnOn(_ cloud: AssistantsScreen.Cloud) { assistants.askTurn(onCloud: cloud.id) }
+    func askTurnOff(_ cloud: AssistantsScreen.Cloud) { assistants.askTurnOffCloud(cloud.id) }
     func askRemove(_ assistant: AssistantsScreen.Approval) { assistants.askRemove(assistant.id) }
     func confirm(_ review: AssistantsScreen.Review) { assistants.confirm(review.id) }
     func cancelReview() { assistants.cancelReview() }
     /// New assistants' requests are taken for a while.
     func connect() { assistants.connect() }
+    func connect(_ cloud: AssistantsScreen.Cloud) { assistants.connectCloud(cloud.id) }
     func dismissNotice() { assistants.dismissNotice() }
 }
 
@@ -119,28 +142,46 @@ private extension AssistantsScreen {
     init(_ snapshot: SdkSidecarAssistantsSnapshot) {
         version = snapshot.version
         shown = KitShown(snapshot.read)
-        here = snapshot.here.map {
-            Here(
-                stateId: $0.stateId, refusalId: $0.refusalId, address: $0.address,
-                windowEndsAt: sidecarDate(millis: $0.windowEndMillis), waitingCount: $0.waitingCount,
-                canTurnOn: $0.canTurnOn, canTurnOff: $0.canTurnOff, canConnect: $0.canConnect
-            )
-        } ?? Here()
+        here = snapshot.here.map(Here.init) ?? Here()
         computers = sidecarValues(snapshot.computers?.len(), { snapshot.computers?.get($0) }) {
             Computer(id: $0.deviceId, name: $0.deviceName, address: $0.address)
         }
         isComputersUnread = snapshot.computersUnread
+        clouds = sidecarValues(snapshot.clouds?.len(), { snapshot.clouds?.get($0) }) { Cloud($0) }
+        isCloudsUnread = snapshot.cloudsUnread
         assistants = sidecarValues(snapshot.assistants?.len(), { snapshot.assistants?.get($0) }) { Approval($0) }
         isAssistantsUnread = snapshot.assistantsUnread
         actId = snapshot.actId
         review = snapshot.review.map {
             Review(
                 id: $0.revision, actId: $0.actId, assistantCount: $0.assistantCount,
-                assistant: $0.assistant.map { Approval($0) }
+                assistant: $0.assistant.map { Approval($0) }, cloud: $0.cloud.map(Cloud.init), warningId: $0.warningId
             )
         }
         notice = snapshot.notice.map {
-            Notice(id: $0.id_, outcomeId: $0.outcomeId, assistant: $0.assistant.map { Approval($0) })
+            Notice(
+                id: $0.id_, outcomeId: $0.outcomeId, assistant: $0.assistant.map { Approval($0) },
+                cloud: $0.cloud.map(Cloud.init)
+            )
         }
+    }
+}
+
+private extension AssistantsScreen.Here {
+    init(_ here: SdkSidecarAssistantsHere) {
+        self.init(
+            stateId: here.stateId, refusalId: here.refusalId, address: here.address,
+            windowEndsAt: sidecarDate(millis: here.windowEndMillis), waitingCount: here.waitingCount,
+            canTurnOn: here.canTurnOn, canTurnOff: here.canTurnOff, canConnect: here.canConnect
+        )
+    }
+}
+
+private extension AssistantsScreen.Cloud {
+    init(_ cloud: SdkSidecarAssistantsCloud) {
+        self.init(
+            id: cloud.key, name: cloud.name, status: cloud.status.map(AssistantsScreen.Here.init) ?? .init(),
+            actId: cloud.actId
+        )
     }
 }

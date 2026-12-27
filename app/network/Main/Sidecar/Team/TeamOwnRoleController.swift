@@ -24,6 +24,9 @@ struct TeamOwnRoleScreen: SidecarScreenValue {
         let isNew: Bool
         /// an SdkSidecarTeamRoleName*, "" for a name that the policy takes
         let nameErrorId: String
+        /// the group at the sign-in provider that it follows, as the provider called
+        /// it, "" for none: whoever leaves the group loses the role
+        var followsGroup = ""
     }
 
     /// Something that the role's people may manage.
@@ -209,7 +212,7 @@ final class TeamOwnRoleController: SidecarScreenController, TeamRulesDrafting {
             id: role.key, name: role.name, isForPeople: role.forPeople, isForDevices: role.forDevices,
             rangeSize: role.rangeSize,
             rangeSizes: (0..<(role.rangeSizes?.len() ?? 0)).compactMap { role.rangeSizes?.get($0) },
-            isNew: role.newMark, nameErrorId: role.nameErrorId
+            isNew: role.newMark, nameErrorId: role.nameErrorId, followsGroup: role.followsGroup
         )
     }
 

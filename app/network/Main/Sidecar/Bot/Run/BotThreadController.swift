@@ -100,6 +100,10 @@ struct BotThreadRow: SidecarRow, Equatable {
     /// an SdkSidecarThreadGone* for a row whose text isn't there, "" for others
     let goneId: String
     let part: BotThreadPart?
+    /// the run it is of, and what the record keeps of it: "" while there is
+    /// nothing to erase
+    var runId = ""
+    var entryIds = ""
 
     /// The sdk never gives other content under the same key and version.
     static func == (left: BotThreadRow, right: BotThreadRow) -> Bool {
@@ -511,6 +515,8 @@ extension BotThreadRow {
         isUntrusted = row.untrusted
         goneId = row.gone
         part = BotThreadPart(row)
+        runId = row.runId
+        entryIds = row.entryIds
     }
 }
 

@@ -22,6 +22,8 @@ struct BotThreadLinks {
     var stopJob: (String) -> Void = { _ in }
     /// a file that an answer names, in the folder of an agent (T44)
     var file: (_ path: String, _ agentId: String) -> Void = { _, _ in }
+    /// what the record holds of a message
+    var erase: (_ runId: String, _ entryIds: String) -> Void = { _, _ in }
     // nil where the session is another harness's, which has them
     /// something the run left open (T35)
     var leftOpen: ((String) -> Void)?
@@ -86,6 +88,12 @@ struct BotThreadRowView: View, Equatable {
         content
             .frame(maxWidth: .infinity, alignment: .leading)
             .padding(.top, Self.gap(over: row))
+            .environment(\.botErase, erase)
+    }
+
+    /// Nil while the record holds nothing of it.
+    private var erase: (() -> Void)? {
+        row.entryIds.isEmpty ? nil : { [row, links] in links.erase(row.runId, row.entryIds) }
     }
 
     @ViewBuilder
@@ -315,6 +323,7 @@ private struct BotFoldable<Head: View, Folded: View, Whole: View>: View {
                             // a text view of the system's would take the touch
                             folded
                                 .environment(\.botRedaction, nil)
+                                .environment(\.botErase, nil)
                         }
                     }
                     .frame(maxWidth: .infinity, minHeight: KitSpace.target, alignment: .leading)

@@ -17,6 +17,8 @@ struct BotRemoteSessionView: View {
     let onLeave: () -> Void
     /// the balance that an enclave runs on
     let onCredit: () -> Void
+    /// what the record holds of a message
+    let onErase: (_ runId: String, _ entryIds: String) -> Void
     /// a message to Support, where a hold stopped the enclave
     let onSupport: () -> Void
 
@@ -24,7 +26,7 @@ struct BotRemoteSessionView: View {
         SidecarScreen(open: { BotThreadController($0, session: session) }) { screen, controller in
             BotRemoteSessionPage(
                 session: session, screen: screen, controller: controller, onLeave: onLeave, onCredit: onCredit,
-                onSupport: onSupport
+                onErase: onErase, onSupport: onSupport
             )
             #if os(iOS)
             // its own bar stands there, and leaves it
@@ -52,6 +54,7 @@ private struct BotRemoteSessionPage: View {
     let controller: BotThreadController?
     let onLeave: () -> Void
     let onCredit: () -> Void
+    let onErase: (_ runId: String, _ entryIds: String) -> Void
     let onSupport: () -> Void
 
     var body: some View {
@@ -116,6 +119,7 @@ private struct BotRemoteSessionPage: View {
             page: BotThreadLinks.page(openURL),
             output: { controller?.readOutput($0) },
             stopJob: { controller?.stopJob($0) },
+            erase: onErase,
             disclosure: { requests.controller?.readDisclosure($0) }
         )
     }

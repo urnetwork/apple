@@ -393504,6 +393504,270 @@
         }
       }
     },
+    "compute_change_at_renewal" : {
+      "comment" : "The page “Change plan”, opened from the compute balance (T7 in DESIGN-UI.md): a network pays for one compute plan a month (Compute Mini, Compute Pro or Compute Ultra), and this is where a person changes to another one. A button beside a plan, and the button that confirms it: the plan starts when the present one renews, and nothing is charged before.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Start at the renewal"
+          }
+        }
+      }
+    },
+    "compute_change_ends" : {
+      "comment" : "The page “Change plan”, opened from the compute balance (T7 in DESIGN-UI.md): a network pays for one compute plan a month (Compute Mini, Compute Pro or Compute Ultra), and this is where a person changes to another one. The first line: the plan was ended, and it lasts until the days that were paid for are over. {plan}, {next} and {other} are plans’ names, {date} is a day and {price} an amount with its currency.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ ends on %2$@."
+          }
+        }
+      }
+    },
+    "compute_change_in_app_store" : {
+      "comment" : "The page “Change plan”, opened from the compute balance (T7 in DESIGN-UI.md): a network pays for one compute plan a month (Compute Mini, Compute Pro or Compute Ultra), and this is where a person changes to another one. Instead of the choices, above a button that opens Apple’s page of the person’s subscriptions. App Store is Apple’s name; keep it.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The App Store bills this plan. Choose another one in your Apple subscriptions."
+          }
+        }
+      }
+    },
+    "compute_change_in_google_play" : {
+      "comment" : "The page “Change plan”, opened from the compute balance (T7 in DESIGN-UI.md): a network pays for one compute plan a month (Compute Mini, Compute Pro or Compute Ultra), and this is where a person changes to another one. Instead of the choices, in an app that didn’t come from Google Play. Google Play is a name; keep it.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Google Play bills this plan. Change it in the URnetwork app from Google Play."
+          }
+        }
+      }
+    },
+    "compute_change_in_google_play_page" : {
+      "comment" : "The page “Change plan”, opened from the compute balance (T7 in DESIGN-UI.md): a network pays for one compute plan a month (Compute Mini, Compute Pro or Compute Ultra), and this is where a person changes to another one. Instead of the choices, above a button that opens Google Play’s page of the person’s subscriptions: the plan was ended there. Google Play is a name; keep it.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This plan ends. To change it, renew it in Google Play first."
+          }
+        }
+      }
+    },
+    "compute_change_keep_plan" : {
+      "comment" : "The page “Change plan”, opened from the compute balance (T7 in DESIGN-UI.md): a network pays for one compute plan a month (Compute Mini, Compute Pro or Compute Ultra), and this is where a person changes to another one. A button beside the present plan while another one waits for the renewal, and the button that confirms it: the change is taken back.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Keep this plan"
+          }
+        }
+      }
+    },
+    "compute_change_line_change" : {
+      "comment" : "The page “Change plan”, opened from the compute balance (T7 in DESIGN-UI.md): a network pays for one compute plan a month (Compute Mini, Compute Pro or Compute Ultra), and this is where a person changes to another one. The question before a change is made. {plan}, {next} and {other} are plans’ names, {date} is a day and {price} an amount with its currency.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ stays until %2$@. From then on it is %3$@ at %4$@ a month. Nothing is charged now."
+          }
+        }
+      }
+    },
+    "compute_change_line_change_instead" : {
+      "comment" : "The page “Change plan”, opened from the compute balance (T7 in DESIGN-UI.md): a network pays for one compute plan a month (Compute Mini, Compute Pro or Compute Ultra), and this is where a person changes to another one. The question before a change is made, where another change, to {other}, waits already. {plan}, {next} and {other} are plans’ names, {date} is a day and {price} an amount with its currency.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ stays until %2$@. From then on it is %3$@ at %4$@ a month, and not %5$@. Nothing is charged now."
+          }
+        }
+      }
+    },
+    "compute_change_line_changed" : {
+      "comment" : "The page “Change plan”, opened from the compute balance (T7 in DESIGN-UI.md): a network pays for one compute plan a month (Compute Mini, Compute Pro or Compute Ultra), and this is where a person changes to another one. After a change was made. {plan}, {next} and {other} are plans’ names, {date} is a day and {price} an amount with its currency.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ starts on %2$@. Nothing was charged."
+          }
+        }
+      }
+    },
+    "compute_change_line_changed_later" : {
+      "comment" : "The page “Change plan”, opened from the compute balance (T7 in DESIGN-UI.md): a network pays for one compute plan a month (Compute Mini, Compute Pro or Compute Ultra), and this is where a person changes to another one. After a change was made while the month’s renewal was being charged: that renewal is still the old plan’s, so the new plan starts a month later. {plan}, {next} and {other} are plans’ names, {date} is a day and {price} an amount with its currency.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ starts on %2$@. Nothing was charged. A renewal was already under way, so this holds from the one after it."
+          }
+        }
+      }
+    },
+    "compute_change_line_keep" : {
+      "comment" : "The page “Change plan”, opened from the compute balance (T7 in DESIGN-UI.md): a network pays for one compute plan a month (Compute Mini, Compute Pro or Compute Ultra), and this is where a person changes to another one. The question before a change to {other}, which waits for the renewal, is taken back. {plan}, {next} and {other} are plans’ names, {date} is a day and {price} an amount with its currency.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ stays, at %2$@ a month, and renews on %3$@. The change to %4$@ is taken back. Nothing is charged now."
+          }
+        }
+      }
+    },
+    "compute_change_line_kept" : {
+      "comment" : "The page “Change plan”, opened from the compute balance (T7 in DESIGN-UI.md): a network pays for one compute plan a month (Compute Mini, Compute Pro or Compute Ultra), and this is where a person changes to another one. After a change was taken back, or a plan that was ended goes on after all. {plan}, {next} and {other} are plans’ names, {date} is a day and {price} an amount with its currency.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ stays and renews on %2$@. Nothing was charged."
+          }
+        }
+      }
+    },
+    "compute_change_line_kept_later" : {
+      "comment" : "The page “Change plan”, opened from the compute balance (T7 in DESIGN-UI.md): a network pays for one compute plan a month (Compute Mini, Compute Pro or Compute Ultra), and this is where a person changes to another one. As compute_change_line_kept, while the month’s renewal was being charged. {plan}, {next} and {other} are plans’ names, {date} is a day and {price} an amount with its currency.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ stays and renews on %2$@. Nothing was charged. A renewal was already under way, so this holds from the one after it."
+          }
+        }
+      }
+    },
+    "compute_change_line_renew" : {
+      "comment" : "The page “Change plan”, opened from the compute balance (T7 in DESIGN-UI.md): a network pays for one compute plan a month (Compute Mini, Compute Pro or Compute Ultra), and this is where a person changes to another one. The question before a plan that was ended goes on after all. {plan}, {next} and {other} are plans’ names, {date} is a day and {price} an amount with its currency.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ doesn’t end. It renews on %2$@, at %3$@ a month. Nothing is charged now."
+          }
+        }
+      }
+    },
+    "compute_change_line_store_asks_others" : {
+      "comment" : "The page “Change plan”, opened from the compute balance (T7 in DESIGN-UI.md): a network pays for one compute plan a month (Compute Mini, Compute Pro or Compute Ultra), and this is where a person changes to another one. Google Play asks somebody else first, as a parent. Google Play is a name; keep it.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Google Play waits for someone’s approval of this change."
+          }
+        }
+      }
+    },
+    "compute_change_line_store_has_it" : {
+      "comment" : "The page “Change plan”, opened from the compute balance (T7 in DESIGN-UI.md): a network pays for one compute plan a month (Compute Mini, Compute Pro or Compute Ultra), and this is where a person changes to another one. After the person confirmed the change in Google Play’s own sheet, until our service has heard of it. Google Play is a name; keep it.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Google Play has your change. It shows here in a moment."
+          }
+        }
+      }
+    },
+    "compute_change_next" : {
+      "comment" : "The page “Change plan”, opened from the compute balance (T7 in DESIGN-UI.md): a network pays for one compute plan a month (Compute Mini, Compute Pro or Compute Ultra), and this is where a person changes to another one. Beside the plan in the list that was chosen and starts when the plan renews.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Starts at the renewal"
+          }
+        }
+      }
+    },
+    "compute_change_now" : {
+      "comment" : "The page “Change plan”, opened from the compute balance (T7 in DESIGN-UI.md): a network pays for one compute plan a month (Compute Mini, Compute Pro or Compute Ultra), and this is where a person changes to another one. A button beside a larger plan: it starts today, and the difference is charged for the days that are left.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Start today"
+          }
+        }
+      }
+    },
+    "compute_change_now_price" : {
+      "comment" : "The page “Change plan”, opened from the compute balance (T7 in DESIGN-UI.md): a network pays for one compute plan a month (Compute Mini, Compute Pro or Compute Ultra), and this is where a person changes to another one. Under the button “Start today”. {price} is the most that is charged at once. {plan}, {next} and {other} are plans’ names, {date} is a day and {price} an amount with its currency.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "At most %@ for the rest of this month."
+          }
+        }
+      }
+    },
+    "compute_change_payer" : {
+      "comment" : "The page “Change plan”, opened from the compute balance (T7 in DESIGN-UI.md): a network pays for one compute plan a month (Compute Mini, Compute Pro or Compute Ultra), and this is where a person changes to another one. The change was refused: the plan is paid with the card of another member of the network.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Another member’s card pays for this plan. Only they can change it."
+          }
+        }
+      }
+    },
+    "compute_change_renew_plan" : {
+      "comment" : "The page “Change plan”, opened from the compute balance (T7 in DESIGN-UI.md): a network pays for one compute plan a month (Compute Mini, Compute Pro or Compute Ultra), and this is where a person changes to another one. A button beside the present plan, which was ended, and the button that confirms it: the plan renews and doesn’t end.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Renew after all"
+          }
+        }
+      }
+    },
+    "compute_change_renews" : {
+      "comment" : "The page “Change plan”, opened from the compute balance (T7 in DESIGN-UI.md): a network pays for one compute plan a month (Compute Mini, Compute Pro or Compute Ultra), and this is where a person changes to another one. The first line: the plan goes on as it is. {plan}, {next} and {other} are plans’ names, {date} is a day and {price} an amount with its currency.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ renews on %2$@, at %3$@ a month."
+          }
+        }
+      }
+    },
+    "compute_change_title" : {
+      "comment" : "The page “Change plan”, opened from the compute balance (T7 in DESIGN-UI.md): a network pays for one compute plan a month (Compute Mini, Compute Pro or Compute Ultra), and this is where a person changes to another one. The row that opens the page, and its title.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Change plan"
+          }
+        }
+      }
+    },
+    "compute_change_waits" : {
+      "comment" : "The page “Change plan”, opened from the compute balance (T7 in DESIGN-UI.md): a network pays for one compute plan a month (Compute Mini, Compute Pro or Compute Ultra), and this is where a person changes to another one. The first line: another plan was chosen, which starts at the next renewal. {plan}, {next} and {other} are plans’ names, {date} is a day and {price} an amount with its currency.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ stays until %2$@. From then on it is %3$@ at %4$@ a month."
+          }
+        }
+      }
+    },
     "compute_charge_asked" : {
       "comment" : "The compute balance page (T7 in DESIGN-UI.md): beside a charge for a model's answer, where another model answered than the one that was asked. {model} is the asked model's name.",
       "localizations" : {
@@ -787428,6 +787692,116 @@
         }
       }
     },
+    "storage_device_blocked_away" : {
+      "comment" : "The move page, before the yes: the chosen device hasn’t been online lately.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ isn’t online. Open URnetwork there, then try again."
+          }
+        }
+      }
+    },
+    "storage_device_blocked_none" : {
+      "comment" : "The move page: there is no other device that can hold the storage.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "None of your other devices can hold your storage. Add a phone or a computer first."
+          }
+        }
+      }
+    },
+    "storage_device_choose" : {
+      "comment" : "The move page: above the list of devices that can hold the storage.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Choose the device that will hold your storage."
+          }
+        }
+      }
+    },
+    "storage_device_offer_enclave" : {
+      "comment" : "The move page, before the yes: the storage goes to a cloud computer of the person’s.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ then holds it, encrypted so that only your devices can read it. Before you delete that cloud computer or stop paying for it, move the storage away, or everything that’s only there is lost."
+          }
+        }
+      }
+    },
+    "storage_device_offer_one_copy" : {
+      "comment" : "As storage_home_offer_one_copy, for another device.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "From then on %@ alone holds it. If it breaks or gets lost, everything that’s only there is lost too."
+          }
+        }
+      }
+    },
+    "storage_device_offer_reach" : {
+      "comment" : "As storage_home_offer_reach, for another device.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your other devices can open it while %@ is on and online."
+          }
+        }
+      }
+    },
+    "storage_device_offer_reach_phone" : {
+      "comment" : "As storage_home_offer_reach_phone, for another device.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your other devices can open it only while URnetwork is open on %@."
+          }
+        }
+      }
+    },
+    "storage_device_offer_size" : {
+      "comment" : "The move page, before the yes: what goes to another device, with its size.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your settings, mail, sessions and files move to %1$@ (%2$@)."
+          }
+        }
+      }
+    },
+    "storage_device_row" : {
+      "comment" : "Storage page: the row that opens the page where the storage moves to another device of the person. Also that page’s title.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Move to another device"
+          }
+        }
+      }
+    },
+    "storage_device_wait" : {
+      "comment" : "The move page: the other device hasn’t answered.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ isn’t online. Open URnetwork there, and the move goes on."
+          }
+        }
+      }
+    },
     "storage_devices_own" : {
       "comment" : "Account > Storage, when the person's devices each keep their own storage: they can be paired, or one of them can keep it for all (Choose where your storage is)",
       "localizations" : {
@@ -787972,6 +788346,117 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "你的資料保存在你的索引器安全飛地上，位於 %1$@ 的磁碟中。它是密封的：%1$@ 只能看到大小和時間，看不到內容。"
+          }
+        }
+      }
+    },
+    "storage_end_days" : {
+      "comment" : "The card after a plan’s end: how many days are left.",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+            "one" : {
+              "stringUnit" : {
+                "state" : "translated",
+                "value" : "%lld day left"
+              }
+            },
+            "other" : {
+              "stringUnit" : {
+                "state" : "translated",
+                "value" : "%lld days left"
+              }
+            }
+            }
+          }
+        }
+      }
+    },
+    "storage_end_deleted" : {
+      "comment" : "The card after a plan’s end, once the files are deleted.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "What was stored with URnetwork has been deleted."
+          }
+        }
+      }
+    },
+    "storage_end_held" : {
+      "comment" : "The card after a plan’s end while no day is set.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "URnetwork still has your mail, sessions and files. No day is set for deleting them, and we’ll email you before one is."
+          }
+        }
+      }
+    },
+    "storage_end_kept" : {
+      "comment" : "The card and the bar after a plan’s end, with the day on which everything is deleted, such as 27 March.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "URnetwork keeps your mail, sessions and files until %@. Then they’re deleted for good."
+          }
+        }
+      }
+    },
+    "storage_end_moving" : {
+      "comment" : "The card after a plan’s end, while the storage moves to a device of the person’s.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your storage is moving to a device of yours. Nothing is deleted meanwhile."
+          }
+        }
+      }
+    },
+    "storage_end_read_only" : {
+      "comment" : "The card after a plan’s end: what still works.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "You can still read everything. New mail and files need a plan or credit."
+          }
+        }
+      }
+    },
+    "storage_end_renew" : {
+      "comment" : "The card after a plan’s end: the button that opens the plans.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Choose a plan"
+          }
+        }
+      }
+    },
+    "storage_end_title" : {
+      "comment" : "The card on Storage and Compute balance, and the bar, after a plan’s end.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your plan has ended"
+          }
+        }
+      }
+    },
+    "storage_end_today" : {
+      "comment" : "The card after a plan’s end, once the day has come.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The last day has come. URnetwork can delete your mail, sessions and files at any moment."
           }
         }
       }
@@ -790120,6 +790605,160 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%@ 上的儲存空間已滿"
+          }
+        }
+      }
+    },
+    "storage_home_blocked_device" : {
+      "comment" : "The move page, where this device can’t hold the storage, such as a small browser page.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Open URnetwork on the phone or computer that should hold your storage, and move it there."
+          }
+        }
+      }
+    },
+    "storage_home_blocked_plan" : {
+      "comment" : "The move page: the plan includes storage with URnetwork, so it can’t leave while the plan runs.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your plan keeps its storage with URnetwork. Once the plan has ended, you can move it to a device of yours."
+          }
+        }
+      }
+    },
+    "storage_home_done" : {
+      "comment" : "The move page, at the end.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your storage is on this device now."
+          }
+        }
+      }
+    },
+    "storage_home_done_there" : {
+      "comment" : "The move page, at the end, for another device.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your storage is on %@ now."
+          }
+        }
+      }
+    },
+    "storage_home_offer_one_copy" : {
+      "comment" : "The move page, before the yes: what it means that one device holds everything.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "From then on this device alone holds it. If it breaks or gets lost, everything that’s only there is lost too."
+          }
+        }
+      }
+    },
+    "storage_home_offer_proof" : {
+      "comment" : "The move page, before the yes: when the old copy is deleted.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The copy where it is now is deleted only once the new one was read back whole and both are the same."
+          }
+        }
+      }
+    },
+    "storage_home_offer_reach" : {
+      "comment" : "The move page, before the yes, on a computer: when the person’s other devices can open the files.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your other devices can open it while this device is on and online."
+          }
+        }
+      }
+    },
+    "storage_home_offer_reach_phone" : {
+      "comment" : "The move page, before the yes, on a phone: when the person’s other devices can open the files.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your other devices can open it only while URnetwork is open on this phone."
+          }
+        }
+      }
+    },
+    "storage_home_offer_size" : {
+      "comment" : "The move page, before the yes: what comes to this device, with its size.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your settings, mail, sessions and files come to this device (%@)."
+          }
+        }
+      }
+    },
+    "storage_home_offer_time" : {
+      "comment" : "The move page, before the yes: how long it takes, such as 20 minutes.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "It takes about %@, and you can use everything meanwhile. Near the end, changes wait until it’s done."
+          }
+        }
+      }
+    },
+    "storage_home_row" : {
+      "comment" : "Storage page and the card after a plan's end: the row and the button that open the page where the storage moves from URnetwork, or from another device, to this device. Also that page's title.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Move to this device"
+          }
+        }
+      }
+    },
+    "storage_home_second_copy" : {
+      "comment" : "The move page, before the yes and once it is done: how to have a second copy.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Keep a second copy: export it to a drive, or turn on full copies on another of your devices."
+          }
+        }
+      }
+    },
+    "storage_home_second_export" : {
+      "comment" : "The move page, once it is done: the button that opens the export.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Export a copy"
+          }
+        }
+      }
+    },
+    "storage_home_second_title" : {
+      "comment" : "The move page, once the storage is on a device: the title over the advice to make a second copy.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Make a second copy"
           }
         }
       }
@@ -797896,6 +798535,72 @@
         }
       }
     },
+    "storage_move_cancel" : {
+      "comment" : "The move page: the button that takes a move back.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cancel the move"
+          }
+        }
+      }
+    },
+    "storage_move_cancel_body" : {
+      "comment" : "The question before a move is taken back.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your storage stays where it is. What was copied for the move is deleted again."
+          }
+        }
+      }
+    },
+    "storage_move_cancel_title" : {
+      "comment" : "The question before a move is taken back: its title.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cancel the move?"
+          }
+        }
+      }
+    },
+    "storage_move_changing_over" : {
+      "comment" : "The move page: the title for the few minutes in which the storage changes its place.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Changing over. What you write now is saved on your devices and sent afterwards."
+          }
+        }
+      }
+    },
+    "storage_move_checking" : {
+      "comment" : "The move page: the title while the new copy is read back and compared.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Checking that nothing is missing"
+          }
+        }
+      }
+    },
+    "storage_move_clearing" : {
+      "comment" : "The move page: the title while the old copy is deleted, after the new one was checked.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deleting the old copy"
+          }
+        }
+      }
+    },
     "storage_move_closed" : {
       "comment" : "Move storage: below what the move waits for. One folder is closed for changes on this device meanwhile. {name} = the folder.",
       "localizations" : {
@@ -798071,6 +798776,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "對 %@ 的變更要等到那時才會進行。你可以讀取該資料夾。"
+          }
+        }
+      }
+    },
+    "storage_move_copying" : {
+      "comment" : "The move page: the title while everything is copied.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Copying everything"
           }
         }
       }
@@ -809026,6 +809742,17 @@
         }
       }
     },
+    "storage_move_offer_way_back" : {
+      "comment" : "The move page to URnetwork, before the yes: the way back.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Once your plan has ended, you can move it back to a device of yours."
+          }
+        }
+      }
+    },
     "storage_move_open_there" : {
       "comment" : "On another device: the phone that does the moving is away.",
       "localizations" : {
@@ -809559,6 +810286,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "暫停"
+          }
+        }
+      }
+    },
+    "storage_move_paused" : {
+      "comment" : "The move page: the title while the person has paused the move.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Paused"
           }
         }
       }
@@ -812602,6 +813340,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "此裝置正在切換，大約需要一分鐘。你可以讀取所有內容。你現在寫的內容會先保存在這裏，之後再傳送。"
+          }
+        }
+      }
+    },
+    "storage_move_time_left" : {
+      "comment" : "The move page: how long the rest takes, such as 5 minutes.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "About %@ left"
           }
         }
       }

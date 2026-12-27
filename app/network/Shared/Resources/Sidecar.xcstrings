@@ -385862,185 +385862,6 @@
         }
       }
     },
-    "cloud_setup_empty" : {
-      "comment" : "The cloud setup wizard's first screen (CL1 in DESIGN-UI.md), Choose a cloud, which makes an indexer or an enclave (a sealed, confidential machine) in the person's own Google Cloud project or AWS account, billed by that cloud and never through URnetwork. Google Cloud, Google, AWS and URnetwork are product and company names. Shown in place of the cards when this device's app can set up no cloud yet.",
-      "localizations" : {
-        "ar" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "لا يمكن إعداد أي سحابة من هذا الجهاز بعد."
-          }
-        },
-        "cs" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Z tohoto zařízení zatím nelze nastavit žádný cloud."
-          }
-        },
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Auf diesem Gerät lässt sich noch keine Cloud einrichten."
-          }
-        },
-        "el" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Δεν μπορεί να ρυθμιστεί κανένα cloud από αυτή τη συσκευή ακόμη."
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "No cloud can be set up from this device yet."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Todavía no se puede configurar ninguna nube desde este dispositivo."
-          }
-        },
-        "es-419" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Todavía no se puede configurar ninguna nube desde este dispositivo."
-          }
-        },
-        "es-MX" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Todavía no se puede configurar ninguna nube desde este dispositivo."
-          }
-        },
-        "fa" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "هنوز هیچ ابری را نمی‌توان از این دستگاه راه‌اندازی کرد."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Aucun cloud ne peut encore être configuré depuis cet appareil."
-          }
-        },
-        "he" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "עדיין אי אפשר להגדיר ענן מהמכשיר הזה."
-          }
-        },
-        "hi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "इस डिवाइस से अभी कोई क्लाउड सेट अप नहीं किया जा सकता।"
-          }
-        },
-        "id" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Belum ada cloud yang bisa disiapkan dari perangkat ini."
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Da questo dispositivo non si può ancora configurare nessun cloud."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "このデバイスからはまだクラウドを設定できません。"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "아직 이 기기에서 설정할 수 있는 클라우드가 없습니다."
-          }
-        },
-        "nl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Op dit apparaat kan nog geen cloud worden ingesteld."
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Z tego urządzenia nie można jeszcze skonfigurować żadnej chmury."
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ainda não é possível configurar nenhuma nuvem a partir deste dispositivo."
-          }
-        },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ainda não é possível configurar nenhuma nuvem neste dispositivo."
-          }
-        },
-        "pt-PT" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ainda não é possível configurar nenhuma nuvem a partir deste dispositivo."
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "С этого устройства пока нельзя настроить ни одно облако."
-          }
-        },
-        "sv" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Inget moln kan ställas in från den här enheten än."
-          }
-        },
-        "th" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "ยังไม่สามารถตั้งค่าคลาวด์จากอุปกรณ์นี้ได้"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Bu cihazdan henüz hiçbir bulut kurulamıyor."
-          }
-        },
-        "uk" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "З цього пристрою поки не можна налаштувати жодну хмару."
-          }
-        },
-        "vi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Chưa thể thiết lập đám mây nào từ thiết bị này."
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "目前还无法从此设备设置任何云平台。"
-          }
-        },
-        "zh-HK" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "目前還無法從此裝置設定任何雲端平台。"
-          }
-        }
-      }
-    },
     "cloud_setup_entry" : {
       "comment" : "Burner's indexer setup (B10 in DESIGN-UI.md): the row that opens the cloud setup wizard (CL1), to make an indexer or an enclave in the person's own Google Cloud or AWS account.",
       "localizations" : {
@@ -789881,6 +789702,28 @@
         }
       }
     },
+    "storage_copy_lost_remove" : {
+      "comment" : "Account > Storage > Full copies: further devices that keep everything the network stores. The button under storage_copy_lost_stays: removes the lost device {old} from the network",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Remove %@"
+          }
+        }
+      }
+    },
+    "storage_copy_lost_stays" : {
+      "comment" : "Account > Storage > Full copies: further devices that keep everything the network stores. Once the copy took over, where removing the lost device {old} still needs the person's passkey. Above the button storage_copy_lost_remove",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ still has access to your network. Remove it so that it can’t bring old files back."
+          }
+        }
+      }
+    },
     "storage_copy_none" : {
       "comment" : "Account > Storage > Full copies: further devices that keep everything the network stores. On the row and the page where no copy is whole",
       "localizations" : {
@@ -789948,12 +789791,12 @@
       }
     },
     "storage_copy_take_over_body" : {
-      "comment" : "Account > Storage > Full copies: further devices that keep everything the network stores. The question's first line, under storage_copy_take_over_title. {old} is the lost device",
+      "comment" : "Account > Storage > Full copies: further devices that keep everything the network stores. The question's first line, under storage_copy_take_over_title. {old} is the lost device, which is removed from the network",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$@ keeps your network’s storage from now on, and %2$@ can’t be used for storage again."
+            "value" : "%1$@ keeps your network’s storage from now on, and %2$@ loses its access to your network."
           }
         }
       }

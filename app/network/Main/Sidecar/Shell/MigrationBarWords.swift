@@ -35,8 +35,9 @@ extension SidecarMigrationBar {
                 Self.name(skippedRepoNames.formatted(.list(type: .and))), Self.name(holderName)
             )
         case .countdown:
-            let when = RelativeDateTimeFormatter().localizedString(from: DateComponents(day: Int(daysLeft)))
-            return sidecarText("migration_bar_countdown", Self.name(holderName), when)
+            return sidecarText("migration_bar_countdown", Self.name(holderName), day)
+        case .ends:
+            return sidecarText("migration_bar_ends", day)
         }
     }
 
@@ -52,6 +53,11 @@ extension SidecarMigrationBar {
         case nil:
             return nil
         }
+    }
+
+    /// "in 3 days"
+    private var day: String {
+        RelativeDateTimeFormatter().localizedString(from: DateComponents(day: Int(daysLeft)))
     }
 
     private static func size(_ byteCount: Int64) -> String {

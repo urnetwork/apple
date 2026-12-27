@@ -15,6 +15,8 @@ struct BotRunWays {
     let sessions: () -> Void
     let harnesses: () -> Void
     let models: () -> Void
+    /// the person's own plans at other companies
+    let plans: () -> Void
     let agents: () -> Void
     let balance: () -> Void
     let programs: () -> Void
@@ -127,7 +129,7 @@ private struct BotRunPills: View {
     @Environment(\.displayScale) private var displayScale
 
     private enum Pill: Hashable {
-        case harness, model, agents, balance, leftOpen, kept
+        case harness, model, plan, agents, balance, leftOpen, kept
     }
 
     @FocusState private var focused: Pill?
@@ -190,6 +192,9 @@ private struct BotRunPills: View {
                 widest: widest,
                 action: ways.models
             )
+            if let planName = run?.model?.planName, !planName.isEmpty {
+                pill(.plan, sidecarText("plans_using", sidecarName(planName)), widest: widest, action: ways.plans)
+            }
             agents(widest: widest)
             if let balance = run?.balanceNanoUsd {
                 pill(.balance, KitMoney.text(nanoUsd: balance, form: .balance), widest: widest, action: ways.balance)

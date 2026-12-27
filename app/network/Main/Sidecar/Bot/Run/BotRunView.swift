@@ -96,6 +96,7 @@ struct BotRunView: View {
             sessions: { open(.sessions(query: "")) },
             harnesses: { open(.harnesses()) },
             models: { open(.models) },
+            plans: { open(.account(.plans(.home))) },
             agents: { open(.agents) },
             balance: { deepLinkRouter.open(.place(.account([.sidecar(.computeBalance(.home))]))) },
             programs: { open(.programs) },

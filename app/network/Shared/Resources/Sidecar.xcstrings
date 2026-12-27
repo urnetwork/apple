@@ -65322,6 +65322,17 @@
         }
       }
     },
+    "approval_field_signs_out" : {
+      "comment" : "Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line, one for each browser that approving also signs out (approval_note_signs_out_browsers). Before the browser's name and the day it was last used.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Also signs out"
+          }
+        }
+      }
+    },
     "approval_field_size" : {
       "comment" : "Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before the name of a cloud machine’s size, such as cpu-2.",
       "localizations" : {
@@ -101058,6 +101069,74 @@
         }
       }
     },
+    "approval_note_signs_out_browser" : {
+      "comment" : "The approval of a new device that is a web browser, shown before the button that approves, below approval_note_does_admit_browser. Approving also removes one browser of the reader that was not used for a long time. Signs out: the browser loses its access, as a device that is removed does; it can be let in again. {device} is the name of that browser, {day} is a day as the app writes one, with no time of day.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This also signs out %1$@, last used on %2$@."
+          }
+        }
+      }
+    },
+    "approval_note_signs_out_browsers" : {
+      "comment" : "The approval of a new device that is a web browser, shown before the button that approves, below approval_note_does_admit_browser. Approving also removes several browsers of the reader. Signs out: the browser loses its access, as a device that is removed does; it can be let in again. {count} is how many, 2 or more; {days} is a number of days, 14 or more, 90 as a rule. Their names stand below.",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+            "one" : {
+              "stringUnit" : {
+                "state" : "translated",
+                "value" : "This also signs out %1$lld browser you haven't used for %2$lld days."
+              }
+            },
+            "other" : {
+              "stringUnit" : {
+                "state" : "translated",
+                "value" : "This also signs out %1$lld browsers you haven't used for %2$lld days."
+              }
+            }
+            }
+          }
+        }
+      }
+    },
+    "approval_note_signs_out_their_browser" : {
+      "comment" : "The approval of a new device that is a web browser, shown before the button that approves, below approval_note_does_admit_browser. An admin lets in the browser of a colleague, which also removes one browser of that colleague that was not used for a long time. Signs out: the browser loses its access, as a device that is removed does; it can be let in again. Their: the colleague's. {device} is the start of that browser's id, such as 01931f2c, {day} is a day as the app writes one, with no time of day.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This also signs out their browser %1$@, last used on %2$@."
+          }
+        }
+      }
+    },
+    "approval_note_signs_out_their_browsers" : {
+      "comment" : "The approval of a new device that is a web browser, shown before the button that approves, below approval_note_does_admit_browser. An admin lets in the browser of a colleague, which also removes several browsers of that colleague. Signs out: the browser loses its access, as a device that is removed does; it can be let in again. They: the colleague. {count} is how many, 2 or more; {days} is a number of days, 14 or more, 90 as a rule. The browsers stand below.",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+            "one" : {
+              "stringUnit" : {
+                "state" : "translated",
+                "value" : "This also signs out %1$lld browser they haven't used for %2$lld days."
+              }
+            },
+            "other" : {
+              "stringUnit" : {
+                "state" : "translated",
+                "value" : "This also signs out %1$lld browsers they haven't used for %2$lld days."
+              }
+            }
+            }
+          }
+        }
+      }
+    },
     "approval_note_support_files" : {
       "comment" : "Pending approvals, and the card of a request in a run: why this device does not offer Approve for this request. It stands where the button would be. An agent asks to send a message with files to URnetwork’s support, and this page can’t show the files, so they can’t be approved here.",
       "localizations" : {
@@ -108638,6 +108717,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "星期五"
+          }
+        }
+      }
+    },
+    "approval_word_from_assistant" : {
+      "comment" : "Pending approvals, one request (T6 in DESIGN-UI.md): a line's value. After Why it asks. An assistant of another company, such as Claude or ChatGPT, that the person connected.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "An assistant outside URnetwork asks"
           }
         }
       }
@@ -349809,7 +349899,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Your filter always runs. A model also reads new mail that your filter lets through. It never reads mail with sign-in codes, from your contacts, or from people you wrote to lately."
+            "value" : "Your filter always runs. A model also reads new mail that your filter lets through. It never reads mail with a sign-in code or link. It reads mail from people you wrote to lately only if the sender check failed."
           }
         }
       }
@@ -360498,185 +360588,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "此裝置無法變更你的日曆。請使用你的其他裝置。"
-          }
-        }
-      }
-    },
-    "calendar_add_error_private_name" : {
-      "comment" : "Adding a calendar for the person’s AI agents to use (calendar_add). An error: the address is a name that only the person’s own network answers, for example a NAS at home. Only URnetwork’s program for computers reaches it yet. ur is that program’s command and isn’t translated.",
-      "localizations" : {
-        "ar" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "هذا العنوان داخل شبكتك الخاصة. يعمل حاليًا في تطبيق سطح المكتب لنظامي Windows أو Linux، وفي ur."
-          }
-        },
-        "cs" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tato adresa je ve vaší vlastní síti. Zatím funguje v počítačové aplikaci pro Windows nebo Linux a v ur."
-          }
-        },
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Diese Adresse liegt in deinem eigenen Netzwerk. Vorerst funktioniert das in der Desktop-App für Windows oder Linux und in ur."
-          }
-        },
-        "el" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Αυτή η διεύθυνση είναι στο δικό σας δίκτυο. Προς το παρόν λειτουργεί στην εφαρμογή υπολογιστή για Windows ή Linux και στο ur."
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "This address is in your own network. For now it works in the desktop app for Windows or Linux, and in ur."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Esta dirección está en tu propia red. Por ahora funciona en la app de escritorio para Windows o Linux, y en ur."
-          }
-        },
-        "es-419" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Esta dirección está en tu propia red. Por ahora funciona en la app de escritorio para Windows o Linux, y en ur."
-          }
-        },
-        "es-MX" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Esta dirección está en tu propia red. Por ahora funciona en la app de escritorio para Windows o Linux, y en ur."
-          }
-        },
-        "fa" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "این نشانی در شبکهٔ خود شماست. فعلاً در برنامهٔ رایانه برای Windows یا Linux و در ur کار می‌کند."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Cette adresse est dans votre propre réseau. Pour l’instant, elle fonctionne dans l’application de bureau pour Windows ou Linux, et dans ur."
-          }
-        },
-        "he" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "הכתובת הזאת נמצאת ברשת שלך. בינתיים היא פועלת באפליקציה למחשב ל־Windows או ל־Linux, וב־ur."
-          }
-        },
-        "hi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "यह पता आपके अपने नेटवर्क में है। फ़िलहाल यह Windows या Linux के डेस्कटॉप ऐप में और ur में काम करता है।"
-          }
-        },
-        "id" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Alamat ini ada di jaringan Anda sendiri. Untuk saat ini, alamat ini berfungsi di aplikasi desktop untuk Windows atau Linux, dan di ur."
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Questo indirizzo è nella tua rete. Per ora funziona nell’app desktop per Windows o Linux e in ur."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "このアドレスは自分のネットワーク内にあります。現在は Windows または Linux のデスクトップアプリと ur で使えます。"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "이 주소는 내 네트워크 안에 있습니다. 지금은 Windows 또는 Linux용 데스크톱 앱과 ur에서 작동합니다."
-          }
-        },
-        "nl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Dit adres ligt in je eigen netwerk. Voorlopig werkt het in de desktop-app voor Windows of Linux, en in ur."
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ten adres jest w Twojej własnej sieci. Na razie działa on w aplikacji na komputer z Windows lub Linux oraz w ur."
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Este endereço está na sua própria rede. Por agora, funciona na app de computador para Windows ou Linux e no ur."
-          }
-        },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Este endereço está na sua própria rede. Por enquanto, ele funciona no app de computador para Windows ou Linux e no ur."
-          }
-        },
-        "pt-PT" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Este endereço está na sua própria rede. Por agora, funciona na app de computador para Windows ou Linux e no ur."
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Этот адрес находится в вашей собственной сети. Пока он работает в приложении для Windows или Linux и в ur."
-          }
-        },
-        "sv" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Den här adressen finns i ditt eget nätverk. Tills vidare fungerar den i skrivbordsappen för Windows eller Linux och i ur."
-          }
-        },
-        "th" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "ที่อยู่นี้อยู่ในเครือข่ายของคุณเอง ขณะนี้ใช้ได้ในแอปเดสก์ท็อปสำหรับ Windows หรือ Linux และใน ur"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Bu adres kendi ağınızda. Şimdilik Windows veya Linux için masaüstü uygulamasında ve ur içinde çalışır."
-          }
-        },
-        "uk" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ця адреса розташована у вашій власній мережі. Поки що вона працює в застосунку для Windows або Linux та в ur."
-          }
-        },
-        "vi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Địa chỉ này nằm trong mạng riêng của bạn. Hiện tại, địa chỉ hoạt động trong ứng dụng máy tính cho Windows hoặc Linux và trong ur."
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "此地址位于你自己的网络中。目前它可在 Windows 或 Linux 的桌面应用以及 ur 中使用。"
-          }
-        },
-        "zh-HK" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "此地址位於你自己的網絡中。目前它可在 Windows 或 Linux 的桌面應用程式以及 ur 中使用。"
           }
         }
       }

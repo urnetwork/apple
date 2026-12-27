@@ -183,6 +183,13 @@ enum StorageLineWords {
             return sidecarText("storage_move_offer_nothing_yet", button(line.buttonWordId) ?? "")
         case "storage_move_offer_paired": return sidecarText("storage_move_offer_paired", StorageWords.day(at))
         case "storage_move_wait_credit": return sidecarText("storage_move_wait_credit", money)
+        case "storage_stays_devices_device":
+            return sidecarText("storage_stays_devices_device", device, StorageMoveWords.list(line.names))
+        case "storage_stays_lost_device":
+            return sidecarText("storage_stays_lost_device", device, StorageMoveWords.list(line.names))
+        case "storage_stays_people_device":
+            return sidecarText("storage_stays_people_device", device, StorageMoveWords.list(line.names))
+        case "storage_stays_until": return sidecarText("storage_stays_until", StorageWords.day(at))
         case "storage_move_wait_session": return sidecarText("storage_move_wait_session", sidecarName(line.name))
         case "storage_move_wait_session_more":
             return sidecarText("storage_move_wait_session_more", sidecarName(line.name), line.count)
@@ -246,6 +253,8 @@ enum StorageLineWords {
         "storage_move_stopped", "storage_move_switch", "storage_move_title", "storage_move_together",
         "storage_move_unpaid", "storage_move_wait_approval", "storage_move_wait_connection", "storage_move_wait_first",
         "storage_move_wait_payment", "storage_move_wait_room", "storage_move_wait_server",
+        "storage_part_done_urnetwork", "storage_part_moving_urnetwork", "storage_stays_devices_unnamed",
+        "storage_stays_lost_unnamed", "storage_stays_people_unnamed",
     ]
 
     /// With a device alone.
@@ -254,18 +263,20 @@ enum StorageLineWords {
         "storage_device_blocked_away", "storage_device_offer_enclave", "storage_device_offer_one_copy",
         "storage_device_offer_reach", "storage_device_offer_reach_phone", "storage_device_wait",
         "storage_home_done_there", "storage_move_blocked_device", "storage_move_blocked_let_in",
-        "storage_move_blocked_repo_admin", "storage_move_blocked_update", "storage_move_done_by",
+        "storage_move_blocked_update", "storage_move_done_by",
         "storage_move_done_by_phone", "storage_move_left_body", "storage_move_lost_gone", "storage_move_lost_title",
         "storage_move_offer_follows", "storage_move_offer_let_in", "storage_move_offer_there",
         "storage_move_open_there", "storage_move_removed_body", "storage_move_removed_title",
         "storage_move_still_works_there", "storage_move_stopped_there", "storage_move_unpaid_there",
-        "storage_move_wait_room_there",
+        "storage_move_wait_room_there", "storage_part_done", "storage_part_moving",
+        "storage_stays_devices_unnamed_device", "storage_stays_keep_on", "storage_stays_lost_unnamed_device",
+        "storage_stays_people_unnamed_device",
     ]
 
     /// With a list of names.
     static let ofNames: Set<String> = [
         "storage_move_depositing", "storage_move_readers", "storage_move_reconnect", "storage_move_trash",
-        "storage_move_whole_arrival",
+        "storage_move_whole_arrival", "storage_stays_devices", "storage_stays_lost", "storage_stays_people",
     ]
 
     /// With one size.

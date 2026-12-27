@@ -73,7 +73,10 @@ struct StorageLineTests {
         }
         #expect(text("storage_move_wait_session_more").contains("2"))
         #expect(text("storage_end_days").contains("2"))
-        for id in ["storage_end_kept", "storage_move_offer_paired", "storage_move_lost_changes"] {
+        for id in ["storage_stays_devices_device", "storage_stays_lost_device", "storage_stays_people_device"] {
+            #expect(text(id).contains(phone) && text(id).contains("Notes") && text(id).contains("Photos"))
+        }
+        for id in ["storage_end_kept", "storage_move_offer_paired", "storage_move_lost_changes", "storage_stays_until"] {
             #expect(text(id).contains("2025"))
         }
     }

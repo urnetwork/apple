@@ -175,17 +175,6 @@ enum StorageMoveWords {
         ])
     }
 
-    // MARK: notes
-
-    /// The repos that can only be read while they move, said before the yes;
-    /// nil for none.
-    static func wholeArrivals(_ repos: [StorageMoveScreen.Repo], in move: StorageMoveScreen.Move) -> String? {
-        let names = repos.filter(\.isWholeArrival).map {
-            $0.name.isEmpty ? kind($0.kindId) ?? sidecarText("storage_kind_files") : $0.name
-        }
-        return move.canStart && !names.isEmpty ? sidecarText("storage_move_whole_arrival", list(names)) : nil
-    }
-
     // MARK: a clash
 
     static func clash(_ clash: StorageMoveScreen.Clash, in move: StorageMoveScreen.Move) -> [KitFact] {

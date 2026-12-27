@@ -252,6 +252,7 @@ enum StorageLineWords {
     /// With a list of names.
     static let ofNames: Set<String> = [
         "storage_move_depositing", "storage_move_readers", "storage_move_reconnect", "storage_move_trash",
+        "storage_move_whole_arrival",
     ]
 
     /// With one size.

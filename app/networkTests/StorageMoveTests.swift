@@ -164,22 +164,6 @@ struct StorageMoveTests {
         #expect(offer.take(after: here) == nil)
     }
 
-    /// What can only be read meanwhile is named before the yes: each repo whose
-    /// changes wait until it is there.
-    @Test func whatIsClosedMeanwhileIsNamed() {
-        func repo(_ name: String, isWhole: Bool) -> StorageMoveScreen.Repo {
-            .init(
-                id: name, version: 1, name: name, kindId: "general", stateId: "", byteCount: 1, isWholeArrival: isWhole,
-                text: ""
-            )
-        }
-        let asked = move(SdkSidecarStorageMoveStepReview, canStart: true)
-        let words = StorageMoveWords.wholeArrivals([repo("notes", isWhole: true), repo("photos", isWhole: false)], in: asked)
-        #expect(words?.contains("notes") == true && words?.contains("photos") == false)
-        #expect(StorageMoveWords.wholeArrivals([repo("photos", isWhole: false)], in: asked) == nil)
-        #expect(StorageMoveWords.wholeArrivals([repo("notes", isWhole: true)], in: move()) == nil)
-    }
-
     // MARK: a device that is lost
 
     /// What can't be kept is named, with why.

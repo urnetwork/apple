@@ -160,8 +160,6 @@ struct StorageMoveScreen: SidecarScreenValue {
         /// an SdkSidecarStorageMoveRepo*
         let stateId: String
         let byteCount: Int64
-        /// changes to it wait until all of it has arrived
-        var isWholeArrival = false
         let text: String
     }
 
@@ -237,7 +235,6 @@ final class StorageMoveController: SidecarScreenController {
                         kindId: $0.kindId,
                         stateId: $0.stateId,
                         byteCount: $0.byteCount,
-                        isWholeArrival: $0.wholeArrival,
                         text: $0.text
                     )
                 }

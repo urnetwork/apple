@@ -161,11 +161,10 @@ struct StorageMovePage: View {
             }
             if let move {
                 others(move)
-                if screen.clash == nil, move.canStart, 1 < move.places.count {
+                if screen.clash == nil, move.isReviewed {
                     places(move, title: sidecarText("storage_move_where"))
                 }
                 devices(move)
-                KitPageNote(StorageMoveWords.wholeArrivals(screen.repos.rows, in: move))
                 if move.stepId == SdkSidecarStorageMoveStepLost {
                     lost(move)
                 }

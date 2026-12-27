@@ -461305,6 +461305,182 @@
         }
       }
     },
+    "enclave_reopen_ending" : {
+      "comment" : "The one line about the network's storage in an enclave (a locked computer) in the person's own Google Cloud project or AWS account, on the first page, the storage page and wherever the storage is missed. The cloud restarts such a computer by itself, and then its disk is locked. State ending, with the button enclave_reopen_update. {cloud} is Google Cloud or AWS. {date} is a day.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The computer in %1$@ that holds your storage needs a newer version by %2$@. Your storage is closed for some minutes while it changes over."
+          }
+        }
+      }
+    },
+    "enclave_reopen_error_again" : {
+      "comment" : "The one line about the network's storage in an enclave (a locked computer) in the person's own Google Cloud project or AWS account, on the first page, the storage page and wherever the storage is missed. The cloud restarts such a computer by itself, and then its disk is locked. ErrorIds enclave_store_done and enclave_store_late.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "That took too long or was used already. Unlock it once more."
+          }
+        }
+      }
+    },
+    "enclave_reopen_error_evidence" : {
+      "comment" : "The one line about the network's storage in an enclave (a locked computer) in the person's own Google Cloud project or AWS account, on the first page, the storage page and wherever the storage is missed. The cloud restarts such a computer by itself, and then its disk is locked. ErrorId CLOUD_EVIDENCE on this line.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The computer couldn't prove what runs on it, so it was stopped. Your storage is still on its disk, and locked."
+          }
+        }
+      }
+    },
+    "enclave_reopen_error_moved" : {
+      "comment" : "The one line about the network's storage in an enclave (a locked computer) in the person's own Google Cloud project or AWS account, on the first page, the storage page and wherever the storage is missed. The cloud restarts such a computer by itself, and then its disk is locked. ErrorId enclave_store_moved.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The storage is on another computer now."
+          }
+        }
+      }
+    },
+    "enclave_reopen_error_older" : {
+      "comment" : "The one line about the network's storage in an enclave (a locked computer) in the person's own Google Cloud project or AWS account, on the first page, the storage page and wherever the storage is missed. The cloud restarts such a computer by itself, and then its disk is locked. ErrorId enclave_store_older.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This disk holds an older state of your storage than your devices have seen, so it stays locked. Nothing was opened or deleted."
+          }
+        }
+      }
+    },
+    "enclave_reopen_error_other" : {
+      "comment" : "The one line about the network's storage in an enclave (a locked computer) in the person's own Google Cloud project or AWS account, on the first page, the storage page and wherever the storage is missed. The cloud restarts such a computer by itself, and then its disk is locked. ErrorId enclave_store_other.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This isn't the computer or the disk that held your storage, so it stays locked. Nothing was opened or deleted."
+          }
+        }
+      }
+    },
+    "enclave_reopen_error_signer" : {
+      "comment" : "The one line about the network's storage in an enclave (a locked computer) in the person's own Google Cloud project or AWS account, on the first page, the storage page and wherever the storage is missed. The cloud restarts such a computer by itself, and then its disk is locked. ErrorId enclave_store_signer.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Only a device of the network's owner can open the storage."
+          }
+        }
+      }
+    },
+    "enclave_reopen_locked" : {
+      "comment" : "The one line about the network's storage in an enclave (a locked computer) in the person's own Google Cloud project or AWS account, on the first page, the storage page and wherever the storage is missed. The cloud restarts such a computer by itself, and then its disk is locked. State locked, with the button enclave_reopen_unlock. {cloud} is Google Cloud or AWS.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The computer in %@ that holds your storage has restarted and is locked. Your storage opens again once you unlock it on one of your devices."
+          }
+        }
+      }
+    },
+    "enclave_reopen_locked_elsewhere" : {
+      "comment" : "The one line about the network's storage in an enclave (a locked computer) in the person's own Google Cloud project or AWS account, on the first page, the storage page and wherever the storage is missed. The cloud restarts such a computer by itself, and then its disk is locked. State locked_elsewhere: this device can't open it. No button.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The computer that holds your storage is locked or doesn't answer. A device of the network's owner can open it."
+          }
+        }
+      }
+    },
+    "enclave_reopen_move_out" : {
+      "comment" : "The one line about the network's storage in an enclave (a locked computer) in the person's own Google Cloud project or AWS account, on the first page, the storage page and wherever the storage is missed. The cloud restarts such a computer by itself, and then its disk is locked. State move_out, with a link to moving the storage. {cloud} is Google Cloud or AWS. {date} is a day.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The computer in %1$@ that holds your storage can't be opened again after %2$@. Move your storage to another device by then."
+          }
+        }
+      }
+    },
+    "enclave_reopen_opening" : {
+      "comment" : "The one line about the network's storage in an enclave (a locked computer) in the person's own Google Cloud project or AWS account, on the first page, the storage page and wherever the storage is missed. The cloud restarts such a computer by itself, and then its disk is locked. State opening: nothing to press. {cloud} is Google Cloud or AWS.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The computer in %@ is starting and proving what runs on it. This takes a few minutes, then your storage can open."
+          }
+        }
+      }
+    },
+    "enclave_reopen_ready" : {
+      "comment" : "The one line about the network's storage in an enclave (a locked computer) in the person's own Google Cloud project or AWS account, on the first page, the storage page and wherever the storage is missed. The cloud restarts such a computer by itself, and then its disk is locked. State ready, with the button enclave_reopen_unlock: the last step. {cloud} is Google Cloud or AWS.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The computer in %@ has proved what runs on it. Unlock it to open your storage."
+          }
+        }
+      }
+    },
+    "enclave_reopen_sign_in" : {
+      "comment" : "The one line about the network's storage in an enclave (a locked computer) in the person's own Google Cloud project or AWS account, on the first page, the storage page and wherever the storage is missed. The cloud restarts such a computer by itself, and then its disk is locked. The button in place of enclave_reopen_unlock where this device has to sign in to the cloud first. {cloud} is Google Cloud or AWS.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sign in to %@"
+          }
+        }
+      }
+    },
+    "enclave_reopen_silent" : {
+      "comment" : "The one line about the network's storage in an enclave (a locked computer) in the person's own Google Cloud project or AWS account, on the first page, the storage page and wherever the storage is missed. The cloud restarts such a computer by itself, and then its disk is locked. State silent, with the button enclave_reopen_unlock. {cloud} is Google Cloud or AWS.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The computer in %@ that holds your storage doesn't answer. If that goes on, unlock it here to start it again."
+          }
+        }
+      }
+    },
+    "enclave_reopen_unlock" : {
+      "comment" : "The one line about the network's storage in an enclave (a locked computer) in the person's own Google Cloud project or AWS account, on the first page, the storage page and wherever the storage is missed. The cloud restarts such a computer by itself, and then its disk is locked. The button that opens the storage again. It may start the computer, and asks for the device's unlock.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Unlock"
+          }
+        }
+      }
+    },
+    "enclave_reopen_update" : {
+      "comment" : "The one line about the network's storage in an enclave (a locked computer) in the person's own Google Cloud project or AWS account, on the first page, the storage page and wherever the storage is missed. The cloud restarts such a computer by itself, and then its disk is locked. The button in state ending: brings the computer to a newer version.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Update"
+          }
+        }
+      }
+    },
     "expanded" : {
       "comment" : "Screen reader state of a row that shows or hides a section below it (Advanced, Why?): the section is shown. The counterpart of collapsed. Windows: the Sessions page's group headings (Hosted proxies (N)...), read as the heading's item status.",
       "localizations" : {
@@ -795682,7 +795858,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ will also be able to manage what your other devices made, and that stays so after the move."
+            "value" : "%@ will also be able to manage what your other devices made, and your Team’s mail settings if nobody else can anymore. That stays so after the move."
           }
         }
       }
@@ -798627,12 +798803,12 @@
       }
     },
     "storage_home_offer_admin" : {
-      "comment" : "The move page, before the yes: this device becomes an admin of folders and vaults that only the person’s other devices manage now, for good.",
+      "comment" : "The move page, before the yes: this device becomes an admin of folders and vaults that only the person’s other devices manage now, for good, and in a Team of the shared mail settings and inboxes whose maker has left it. \"If\" says that this may not be the case.",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "This device will also be able to manage what your other devices made, and that stays so after the move."
+            "value" : "This device will also be able to manage what your other devices made, and your Team’s mail settings if nobody else can anymore. That stays so after the move."
           }
         }
       }
@@ -832806,6 +832982,50 @@
         }
       }
     },
+    "storage_part_done" : {
+      "comment" : "The end of storage_part_moving.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your own passwords, mail and sessions are on %@ now."
+          }
+        }
+      }
+    },
+    "storage_part_done_urnetwork" : {
+      "comment" : "The end of storage_part_moving_urnetwork.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your own passwords, mail and sessions are with URnetwork now."
+          }
+        }
+      }
+    },
+    "storage_part_moving" : {
+      "comment" : "Title of a move that a member’s device makes by itself after the network’s storage went to {device}.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your own passwords, mail and sessions are moving to %@, where the network’s storage is now."
+          }
+        }
+      }
+    },
+    "storage_part_moving_urnetwork" : {
+      "comment" : "As storage_part_moving, after the storage went to URnetwork.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your own passwords, mail and sessions are moving to URnetwork, where the network’s storage is now."
+          }
+        }
+      }
+    },
     "storage_part_store" : {
       "comment" : "Account > Storage: the row for the storage this device holds",
       "localizations" : {
@@ -847685,6 +847905,50 @@
         }
       }
     },
+    "storage_stays_devices" : {
+      "comment" : "Beside storage_stays_people: folders of the person’s own that only the devices {names} can move, a list. Opening the app there moves them.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Some of your own folders stay with URnetwork until you open URnetwork on %@."
+          }
+        }
+      }
+    },
+    "storage_stays_devices_device" : {
+      "comment" : "As storage_stays_devices, for a storage that moves away from {device}.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Some of your own folders stay on %1$@ until you open URnetwork on %2$@."
+          }
+        }
+      }
+    },
+    "storage_stays_devices_unnamed" : {
+      "comment" : "As storage_stays_devices, where a device has no name.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Some of your own folders stay with URnetwork until you open URnetwork on the device that made them."
+          }
+        }
+      }
+    },
+    "storage_stays_devices_unnamed_device" : {
+      "comment" : "As storage_stays_devices_device, where a device has no name.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Some of your own folders stay on %@ until you open URnetwork on the device that made them."
+          }
+        }
+      }
+    },
     "storage_stays_differs" : {
       "comment" : "Why something didn't come into the network's storage. It is whole where it was.",
       "localizations" : {
@@ -847696,6 +847960,17 @@
         }
       }
     },
+    "storage_stays_keep_on" : {
+      "comment" : "After storage_stays_people_device and storage_stays_devices_device: the device that still holds the folders that stay.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Keep %@ on until then."
+          }
+        }
+      }
+    },
     "storage_stays_left_out" : {
       "comment" : "Why something didn't come into the network's storage. It is whole where it was.",
       "localizations" : {
@@ -847703,6 +847978,50 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "You left it out."
+          }
+        }
+      }
+    },
+    "storage_stays_lost" : {
+      "comment" : "Beside storage_stays_people: folders of members none of whose devices is in the network any more. {names} is a list of members.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Some folders of %@ stay with URnetwork. No device that’s left can open or move them."
+          }
+        }
+      }
+    },
+    "storage_stays_lost_device" : {
+      "comment" : "As storage_stays_lost, for a storage that moves away from {device}.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Some folders of %2$@ stay on %1$@. No device that’s left can open or move them."
+          }
+        }
+      }
+    },
+    "storage_stays_lost_unnamed" : {
+      "comment" : "As storage_stays_lost, where nobody's name is known, as for a folder that only a machine looks after.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No person’s device can open or move some folders any more. They stay with URnetwork."
+          }
+        }
+      }
+    },
+    "storage_stays_lost_unnamed_device" : {
+      "comment" : "As storage_stays_lost_device, where nobody's name is known, as for a folder that only a machine looks after.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No person’s device can open or move some folders any more. They stay on %@."
           }
         }
       }
@@ -847725,6 +848044,50 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "It’s another person’s. Their device brings it."
+          }
+        }
+      }
+    },
+    "storage_stays_people" : {
+      "comment" : "Before the yes to a move of the network’s storage to a device, and at its end: what other members keep with URnetwork meanwhile. {names} is a list of members.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "What only its owner can move stays with URnetwork: passwords, mail, sessions and folders of %@. It follows by itself once they open URnetwork on a device of theirs."
+          }
+        }
+      }
+    },
+    "storage_stays_people_device" : {
+      "comment" : "As storage_stays_people, for a storage that moves away from {device}.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "What only its owner can move stays on %1$@: passwords, mail, sessions and folders of %2$@. It follows by itself once they open URnetwork on a device of theirs."
+          }
+        }
+      }
+    },
+    "storage_stays_people_unnamed" : {
+      "comment" : "As storage_stays_people, where a member has no name.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "What only its owner can move stays with URnetwork: passwords, mail, sessions and folders of other members. It follows by itself once they open URnetwork on a device of theirs."
+          }
+        }
+      }
+    },
+    "storage_stays_people_unnamed_device" : {
+      "comment" : "As storage_stays_people_device, where a member has no name.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "What only its owner can move stays on %@: passwords, mail, sessions and folders of other members. It follows by itself once they open URnetwork on a device of theirs."
           }
         }
       }
@@ -847758,6 +848121,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Another device never finished it here."
+          }
+        }
+      }
+    },
+    "storage_stays_until" : {
+      "comment" : "After storage_stays_people and storage_stays_devices, once a plan has ended: the day on which URnetwork deletes the folders that are still there, such as 27 March.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "URnetwork deletes what’s still there on %@."
           }
         }
       }

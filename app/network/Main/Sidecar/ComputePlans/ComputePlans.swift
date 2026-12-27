@@ -4,8 +4,8 @@
 //
 //  The plan sheets of the signed-in app (DESIGN-UI T63 to T68): one
 //  controller for as long as somebody is signed in, so that a payment outlives
-//  the page that began it. What it keeps over a restart is written at each
-//  change: a payment nobody can tell of yet must not be sold again.
+//  the page that began it. The sdk keeps it over a restart, before a page or a
+//  sheet of a store opens: nothing of a payment is kept here.
 //
 
 import Combine
@@ -44,13 +44,11 @@ final class ComputePlans: ObservableObject {
     @Published private var sheetIds: [UUID] = []
 
     private let holder: SidecarScreenHolder<Source, ComputePlansController>
-    private let kept: ComputePlansKept
     private let store: ComputeStore?
     private var app: App?
     private var following: AnyCancellable?
 
     private var person = ""
-    private var written: ComputePlansKept.Value?
     /// the controller that was told what the app knows
     private weak var told: ComputePlansController?
     private var guestId = SdkSidecarComputeGuestUnknown
@@ -61,11 +59,10 @@ final class ComputePlans: ObservableObject {
     private var endedSignIn: ComputeSignInStep?
     private var asked = ComputeAsked()
 
-    init(kept: ComputePlansKept = .shared, store: ComputeStore? = ComputePlans.buildStore) {
-        self.kept = kept
+    init(store: ComputeStore? = ComputePlans.buildStore) {
         self.store = store
         holder = SidecarScreenHolder { source in
-            ComputePlansController(source.account, isBeta: source.isBeta, kept: kept.value(of: source.person))
+            ComputePlansController(source.account, isBeta: source.isBeta)
         }
         following = holder.$screen.sink { [weak self] screen in
             self?.take(screen)
@@ -92,7 +89,6 @@ final class ComputePlans: ObservableObject {
         if person != self.person {
             // nothing of one person stays for the next
             self.person = person
-            written = nil
             screen = nil
             signIn = nil
             endedSignIn = nil
@@ -207,7 +203,6 @@ final class ComputePlans: ObservableObject {
         // come back, although a phone closes the sidecar meanwhile
         guard let next else { return }
         screen = next
-        keep(next)
         guard let controller else { return }
         if told !== controller {
             told = controller
@@ -216,14 +211,6 @@ final class ComputePlans: ObservableObject {
         for handoff in next.handoffs {
             run(handoff, controller)
         }
-    }
-
-    // at once and at each change: a restart finds it
-    private func keep(_ screen: ComputePlansScreen) {
-        let value = ComputePlansKept.Value(state: screen.savedState, suggestionId: screen.suggestionId)
-        guard value != written else { return }
-        written = value
-        kept.set(value, of: person)
     }
 
     private func begin(_ controller: ComputePlansController) {

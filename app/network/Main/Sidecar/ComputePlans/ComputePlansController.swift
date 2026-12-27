@@ -353,12 +353,10 @@ struct ComputePlansScreen: SidecarScreenValue {
     /// the cheapest first
     var sellers: [Seller] = []
     var storage: StorageCost?
-    /// an SdkSidecarComputeSuggestion*, which the app keeps
+    /// an SdkSidecarComputeSuggestion*
     var suggestionId = ""
     var paygo = Paygo()
     var handoffs: [Handoff] = []
-    /// what the app keeps for the next start, and never reads
-    var savedState = ""
 
     func plan(_ id: String) -> Plan? {
         plans.first { $0.id == id }
@@ -372,8 +370,8 @@ final class ComputePlansController: SidecarScreenController {
     /// the network's, to report a store's purchase with
     private let api: SdkApi
 
-    /// `kept` is what this person's sheets were left with.
-    init?(_ source: SidecarAccountSource, isBeta: Bool, kept: ComputePlansKept.Value) {
+    /// What this person's sheets were left with is there by itself.
+    init?(_ source: SidecarAccountSource, isBeta: Bool) {
         let opened: SdkSidecarComputePlansViewController?
         switch source {
         case .sidecar(let source):
@@ -388,10 +386,6 @@ final class ComputePlansController: SidecarScreenController {
         self.plans = plans
         api = source.api
         plans.setBuild(AppClientInfo.buildDistribution, beta: isBeta)
-        plans.setSuggestion(kept.suggestionId)
-        if !kept.state.isEmpty {
-            plans.restoreState(kept.state)
-        }
     }
 
     func listen(_ changed: @escaping () -> Void) -> () -> Void {
@@ -404,7 +398,7 @@ final class ComputePlansController: SidecarScreenController {
     func close() { plans.close() }
 
     func read(after held: ComputePlansScreen?) -> ComputePlansScreen? {
-        plans.getSnapshotSince(held?.version ?? 0).map { ComputePlansScreen($0, savedState: plans.savedState()) }
+        plans.getSnapshotSince(held?.version ?? 0).map(ComputePlansScreen.init)
     }
 
     // MARK: what the app knows
@@ -500,7 +494,7 @@ private final class ComputePlansChanges: NSObject, SdkSidecarComputePlansListene
 // MARK: from the sdk's values
 
 private extension ComputePlansScreen {
-    init(_ snapshot: SdkSidecarComputePlansSnapshot, savedState: String) {
+    init(_ snapshot: SdkSidecarComputePlansSnapshot) {
         version = snapshot.version
         shown = KitShown(snapshot.read)
         sheetId = snapshot.sheet
@@ -571,7 +565,6 @@ private extension ComputePlansScreen {
         handoffs = sidecarValues(snapshot.handoffs?.len(), { snapshot.handoffs?.get($0) }) {
             Handoff($0)
         }
-        self.savedState = savedState
     }
 }
 

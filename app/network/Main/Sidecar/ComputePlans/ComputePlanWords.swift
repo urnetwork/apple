@@ -175,6 +175,7 @@ enum ComputePlanWords {
         switch errorId {
         case SdkSidecarComputeErrorOfferChanged: return sidecarText("compute_pay_offer_changed")
         case SdkSidecarComputeErrorOffline: return sidecarText("compute_pay_offline")
+        case SdkSidecarComputeErrorNotKept: return sidecarText("compute_pay_not_kept")
         case SdkSidecarComputeErrorBusy: return sidecarText("compute_redeem_rate_limited")
         case SdkSidecarComputeErrorMayNotBuy: return sidecarText("compute_may_not_buy")
         case SdkSidecarComputeErrorSalesClosed: return sidecarText("compute_sales_closed")

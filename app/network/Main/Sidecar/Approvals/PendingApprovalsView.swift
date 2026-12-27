@@ -175,6 +175,7 @@ private struct PendingApprovalPage: View {
     let controller: PendingApprovalsController?
 
     @State private var confirmation: KitConfirmation?
+    var room = KitFootRoom()
 
     private var isIdle: Bool { screen.decidingId.isEmpty && controller != nil }
     /// Why it is decided on another device, unless what the person can do here
@@ -239,6 +240,10 @@ private struct PendingApprovalPage: View {
                     }
                 }
             }
+            if room.isTight, promises {
+                VStack(alignment: .leading, spacing: KitSpace.s) { promise }
+                    .padding(.top, KitSpace.gap(.block))
+            }
             KitRequestEnd()
             if !ids.isEmpty {
                 KitSection(title: sidecarText("approval_for_support")) {
@@ -267,17 +272,27 @@ private struct PendingApprovalPage: View {
                 if approval.offersApprove, !approval.unlockCode.isEmpty {
                     KitNote(text: UnlockWords.code(approval.unlockCode))
                 }
-                // directly over Approve, and never folded away
-                if approval.offersApprove, let access = approval.access {
-                    ApprovalAccessReplaces(access: access)
-                }
-                if approval.offersApprove, let session = approval.session {
-                    ApprovalSessionPromise(session: session)
+                if !room.isTight {
+                    promise
                 }
                 decisions
             }
         }
         .kitConfirmation($confirmation)
+    }
+
+    private var promises: Bool { approval.offersApprove && (approval.access != nil || approval.session != nil) }
+
+    /// What a yes ends, and what it doesn't give: directly over Approve or, where
+    /// the foot has no room, the last that is read before it. Never folded away.
+    @ViewBuilder
+    private var promise: some View {
+        if approval.offersApprove, let access = approval.access {
+            ApprovalAccessReplaces(access: access)
+        }
+        if approval.offersApprove, let session = approval.session {
+            ApprovalSessionPromise(session: session)
+        }
     }
 
     @ViewBuilder

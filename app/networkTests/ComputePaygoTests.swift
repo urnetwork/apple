@@ -101,12 +101,8 @@ struct ComputePaygoTests {
             let page = ComputePaygoPage(paygo(stateId), acts: Acts())
             #expect(page.state != nil)
             #expect(page.isSuspended == (stateId == SdkSidecarComputePaygoSuspended))
-            #expect(page.rule == sidecarText("site_compute_paygo_rule", dollars(10)))
-            #expect(page.limits.map(\.label) == [
-                sidecarText("site_compute_paygo_threshold"), sidecarText("site_compute_paygo_bill"),
-                sidecarText("site_compute_paygo_cap"),
-            ])
-            #expect(page.limits.map(\.value) == [dollars(5), dollars(50), dollars(100)])
+            #expect(page.rule == nil)
+            #expect(page.limits.isEmpty)
             #expect(page.setUp == nil)
             #expect(page.turnOff == nil)
             #expect(page.web == nil)
@@ -115,6 +111,49 @@ struct ComputePaygoTests {
             #expect(page.reason == nil)
             #expect(page.pageFailed == nil)
         }
+    }
+
+    @Test func whatItCostsShowsWhereItCanBeTurnedOn() {
+        let page = ComputePaygoPage(paygo { $0.showsTerms = true }, acts: Acts())
+        #expect(page.rule == sidecarText("site_compute_paygo_rule", dollars(10)))
+        #expect(page.limits.map(\.label) == [
+            sidecarText("site_compute_paygo_threshold"), sidecarText("site_compute_paygo_bill"),
+            sidecarText("site_compute_paygo_cap"),
+        ])
+        #expect(page.limits.map(\.value) == [dollars(5), dollars(50), dollars(100)])
+    }
+
+    /// The App Store's build tells the sdk that it is one, whatever is set, and the
+    /// sdk decides by that what it may do. What it then says of a plan that no
+    /// store bills names no place, and its row opens none.
+    @Test func theAppStoresBuildNamesNoOtherWayToPay() {
+        #if DIRECT_DOWNLOAD
+        #expect(AppClientInfo.buildDistribution == SdkClientDistributionMacDirect)
+        #else
+        #expect(AppClientInfo.buildDistribution == SdkClientDistributionAppStore)
+        #endif
+        let elsewhere = SdkSidecarComputeMarketElsewhere
+        let plan = ComputePlansScreen.OtherPlan(
+            name: "Compute Mini", marketId: elsewhere, renewalId: SdkSidecarComputeRenewalStopping, endMillis: 1_790_000_000_000
+        )
+        let seats = TeamPlanScreen.Seats(
+            paid: 5, used: 4, next: 5, addReasonId: SdkSidecarTeamReasonElsewhere, least: 3, most: 100
+        )
+        let words = [
+            ComputePlanWords.market(elsewhere), TeamPlanWords.market(elsewhere), ComputePlanWords.takesOver(plan),
+            TeamPlanWords.reason(SdkSidecarTeamReasonElsewhere),
+        ] + TeamPlanWords.reasons(seats)
+        #expect(words.count == 5)
+        for word in words {
+            #expect(word?.isEmpty == false)
+            #expect(word?.contains("ur.io") == false)
+        }
+        #expect(ComputePlanWords.opening(elsewhere) {}.action == nil)
+        #expect(ComputePlanWords.opening("app_store") {}.action != nil)
+        // nothing on the page of it does anything but turn it off
+        let page = ComputePaygoPage(paygo { $0.canTurnOff = true }, acts: Acts())
+        #expect([page.setUp, page.web, page.billing, page.pay].allSatisfy { $0 == nil })
+        #expect(page.turnOff != nil)
     }
 
     @Test func beforeItWasReadThereIsNothing() {

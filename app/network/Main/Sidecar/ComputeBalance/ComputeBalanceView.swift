@@ -201,9 +201,10 @@ private struct ComputeBalancePage: View {
                             )
                         }
                         if let words = ComputePlanWords.market(screen.planMarketId) {
-                            KitRow(title: words, end: .go(), isWhole: true) {
+                            let row = ComputePlanWords.opening(screen.planMarketId) {
                                 plans?.controller?.manageRenewal(screen.planMarketId)
                             }
+                            KitRow(title: words, end: row.end, isWhole: true, action: row.action)
                         }
                     }
                     if let paygo {

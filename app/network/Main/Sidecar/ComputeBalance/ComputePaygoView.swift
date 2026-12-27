@@ -107,7 +107,9 @@ private struct ComputePaygoStanding: View {
                 if let pay = page.pay {
                     KitButton(action: pay, weight: .primary, isBusy: page.isPageOpening)
                 }
-                KitPlainNote(text: page.rule)
+                if let rule = page.rule {
+                    KitPlainNote(text: rule)
+                }
             }
         }
     }
@@ -118,9 +120,11 @@ private struct ComputePaygoChanges: View {
     let page: ComputePaygoPage
 
     var body: some View {
-        KitSection {
-            KitGroup {
-                ForEach(page.limits, id: \.label) { KitRow(title: $0.label, end: .value($0.value), isWhole: true) }
+        if !page.limits.isEmpty {
+            KitSection {
+                KitGroup {
+                    ForEach(page.limits, id: \.label) { KitRow(title: $0.label, end: .value($0.value), isWhole: true) }
+                }
             }
         }
         if let setUp = page.setUp {

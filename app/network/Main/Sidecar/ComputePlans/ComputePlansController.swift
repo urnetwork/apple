@@ -151,6 +151,9 @@ struct ComputePlansScreen: SidecarScreenValue {
     struct Paygo {
         /// the balance's page has a row of it while it is off too
         var showsOff = false
+        /// how it works, what a block costs and the limits, which a store's build
+        /// doesn't say
+        var showsTerms = false
         var isOpen = false
         var shown = KitShown.loading
         /// an SdkSidecarComputePaygo*, "" until it was read
@@ -578,7 +581,7 @@ private extension ComputePlansScreen.OtherPlan {
 private extension ComputePlansScreen.Paygo {
     init(_ paygo: SdkSidecarComputePaygo) {
         self.init(
-            showsOff: paygo.showsOff, isOpen: paygo.open, shown: KitShown(paygo.read), stateId: paygo.state,
+            showsOff: paygo.showsOff, showsTerms: paygo.showsTerms, isOpen: paygo.open, shown: KitShown(paygo.read), stateId: paygo.state,
             blockNanoUsd: paygo.blockNanoUsd, addedNanoUsd: paygo.addedNanoUsd,
             thresholdNanoUsd: paygo.thresholdNanoUsd, billAtNanoUsd: paygo.billAtNanoUsd, capNanoUsd: paygo.capNanoUsd,
             canTurnOn: paygo.canTurnOn, canTurnOff: paygo.canTurnOff, webId: paygo.webId, reasonId: paygo.reasonId,

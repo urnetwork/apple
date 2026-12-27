@@ -49,8 +49,8 @@ struct ComputePaygoPage {
     /// how it stands, nil until it was read
     let state: String?
     let isSuspended: Bool
-    /// what it does, and its limits as they are
-    var rule = ""
+    /// what it does, and its limits as they are. A store's build says neither
+    var rule: String?
     var limits: [KitFact] = []
     /// pays the invoice that wasn't
     var pay: KitAction?
@@ -75,11 +75,13 @@ struct ComputePaygoPage {
         isSuspended = paygo.stateId == SdkSidecarComputePaygoSuspended
         isPageOpening = paygo.pageStateId == SdkSidecarComputeActionSending
         guard state != nil else { return }
-        rule = sidecarText("site_compute_paygo_rule", KitMoney.text(nanoUsd: paygo.blockNanoUsd, form: .balance))
-        limits = [
-            (SdkSidecarComputePaygoThreshold, paygo.thresholdNanoUsd), (SdkSidecarComputePaygoBillAt, paygo.billAtNanoUsd),
-            (SdkSidecarComputePaygoCap, paygo.capNanoUsd),
-        ].map { KitFact(label: Self.limit($0.0), value: KitMoney.text(nanoUsd: $0.1, form: .balance)) }
+        if paygo.showsTerms {
+            rule = sidecarText("site_compute_paygo_rule", KitMoney.text(nanoUsd: paygo.blockNanoUsd, form: .balance))
+            limits = [
+                (SdkSidecarComputePaygoThreshold, paygo.thresholdNanoUsd), (SdkSidecarComputePaygoBillAt, paygo.billAtNanoUsd),
+                (SdkSidecarComputePaygoCap, paygo.capNanoUsd),
+            ].map { KitFact(label: Self.limit($0.0), value: KitMoney.text(nanoUsd: $0.1, form: .balance)) }
+        }
         if paygo.canTurnOn {
             setUp = KitAction(label: sidecarText("site_compute_paygo_setup"), isEnabled: acts != nil) {
                 acts?.askPaygo(SdkSidecarComputePaygoOn)

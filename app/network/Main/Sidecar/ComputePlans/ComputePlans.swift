@@ -26,9 +26,6 @@ final class ComputePlans: ObservableObject {
     struct App {
         /// opens a payment's page: whether a browser took it
         var openPage: (URL) async -> Bool
-        /// ur.io's page of the subscription, signed in with a code made for
-        /// this once
-        var signedInPage: () async -> URL
         /// reads again whether the network is a guest's
         var checkGuest: () -> Void
         /// runs a store's purchase where the store can be reached, or not at
@@ -272,7 +269,6 @@ extension ComputePlans.App {
                     openURL(url) { opened.resume(returning: $0) }
                 }
             },
-            signedInPage: { await balance.updatePaymentMethodURL() },
             checkGuest: {
                 Task { await balance.fetchSubscriptionBalance() }
             },

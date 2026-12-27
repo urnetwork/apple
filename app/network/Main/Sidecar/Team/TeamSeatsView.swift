@@ -87,13 +87,14 @@ struct TeamSeatsView: View {
                 KitGroup {
                     ForEach(Array(screen.subscriptions.enumerated()), id: \.offset) { _, subscription in
                         let market = TeamPlanWords.market(subscription.marketId)
+                        let isOpening = market != nil && ComputePlanWords.opens(subscription.marketId)
                         KitRow(
                             title: TeamPlanWords.term(subscription.termId),
                             supporting: [TeamPlanWords.end(of: subscription), market].compactMap { $0 }
                                 .joined(separator: "\n"),
-                            end: market == nil ? .none : .go(),
+                            end: isOpening ? .go() : .none,
                             isWhole: true,
-                            action: market == nil ? nil : { controller?.manageRenewal(subscription.marketId) }
+                            action: isOpening ? { controller?.manageRenewal(subscription.marketId) } : nil
                         )
                     }
                 }

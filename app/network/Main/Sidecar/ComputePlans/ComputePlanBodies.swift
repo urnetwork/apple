@@ -147,9 +147,8 @@ private struct ComputePlanElsewhere: View {
         if let plan = screen.takesOver, let words = ComputePlanWords.market(plan.marketId) {
             KitSection {
                 KitGroup {
-                    KitRow(title: plan.name, supporting: words, end: .go(), isWhole: true) {
-                        controller?.manageRenewal(plan.marketId)
-                    }
+                    let row = ComputePlanWords.opening(plan.marketId) { controller?.manageRenewal(plan.marketId) }
+                    KitRow(title: plan.name, supporting: words, end: row.end, isWhole: true, action: row.action)
                 }
             }
         }
@@ -222,9 +221,10 @@ struct ComputePlanInForce: View {
                         isWhole: true
                     )
                     if let words = ComputePlanWords.market(screen.paidMarketId) {
-                        KitRow(title: words, end: .go(), isWhole: true) {
+                        let row = ComputePlanWords.opening(screen.paidMarketId) {
                             controller?.manageRenewal(screen.paidMarketId)
                         }
+                        KitRow(title: words, end: row.end, isWhole: true, action: row.action)
                     }
                 }
             }
@@ -392,20 +392,24 @@ struct ComputeOtherRenewals: View {
             KitSection {
                 KitGroup {
                     if isOtherOn, let other = screen.otherPlan {
+                        let row = ComputePlanWords.opening(other.marketId) { controller?.manageRenewal(other.marketId) }
                         KitRow(
                             title: sidecarText("compute_other_renews", other.name, ComputePlanWords.date(other.endMillis)),
                             supporting: ComputePlanWords.market(other.marketId),
-                            end: .go(),
-                            isWhole: true
-                        ) { controller?.manageRenewal(other.marketId) }
+                            end: row.end,
+                            isWhole: true,
+                            action: row.action
+                        )
                     }
                     ForEach(screen.proRenewals) { renewal in
+                        let row = ComputePlanWords.opening(renewal.marketId) { controller?.manageRenewal(renewal.marketId) }
                         KitRow(
                             title: ComputePlanWords.proRenewal(renewal),
                             supporting: plan.map { sidecarText("compute_plan_includes_pro", $0) },
-                            end: .go(),
-                            isWhole: true
-                        ) { controller?.manageRenewal(renewal.marketId) }
+                            end: row.end,
+                            isWhole: true,
+                            action: row.action
+                        )
                     }
                 }
             }

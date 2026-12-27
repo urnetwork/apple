@@ -243,10 +243,11 @@ private struct TeamPlanOffer: View {
             ForEach(screen.notes.filter(\.isEndedByPerson)) { note in
                 KitSection {
                     KitGroup {
+                        let row = ComputePlanWords.opening(note.marketId) { controller?.manageRenewal(note.marketId) }
                         KitRow(
                             title: String(localized: "Pro"), supporting: TeamPlanWords.market(note.marketId),
-                            end: .go(), isWhole: true
-                        ) { controller?.manageRenewal(note.marketId) }
+                            end: row.end, isWhole: true, action: row.action
+                        )
                     }
                 }
             }

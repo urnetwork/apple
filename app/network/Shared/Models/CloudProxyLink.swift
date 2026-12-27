@@ -61,7 +61,7 @@ enum HostedProxiesEntry: Equatable {
         case .site:
             return String(localized: "Opens ur.io in your browser.")
         case .upgrade:
-            return String(localized: "Hosted proxies are part of Pro.")
+            return String(localized: "Get hosted proxies with UR Pro.")
         }
     }
 

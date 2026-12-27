@@ -44,7 +44,7 @@ struct ExtenderResetWiringTests {
     }
 
     // the button follows Share and Import in their group, is off until the
-    // settings load and while a reset runs, and a press only asks
+    // settings load and while a change runs, and a press only asks
     @Test func theButtonBesideShareAndImportOnlyAsks() throws {
         let view = try Self.view()
         let group = try Self.section(view, from: "text: \"Share extenders\"", to: "Divider()")
@@ -55,7 +55,7 @@ struct ExtenderResetWiringTests {
         let button = try Self.section(view, from: "text: \"\(Self.button)\"", to: ")\n")
         #expect(button.contains("action: { store.requestResetExtenders() }"))
         #expect(button.contains("style: .outlineSecondary"))
-        #expect(button.contains("enabled: store.loaded,"))
+        #expect(button.contains("enabled: store.loaded && changeOffered,"))
         #expect(button.contains("isProcessing: store.resettingExtenders"))
     }
 
@@ -85,11 +85,18 @@ struct ExtenderResetWiringTests {
         """))
     }
 
-    // a save while the reset runs would write the values from before it back
-    @Test func saveWaitsForTheReset() throws {
+    // one change at a time: a save while the reset runs would write the values
+    // from before it back
+    @Test func saveAndImportWaitForTheReset() throws {
         let view = try Self.view()
+        #expect(view.contains("store.changing == nil && !controlDohStore.saving"))
         let save = try Self.section(view, from: "text: \"Save\"", to: ")\n")
-        #expect(save.contains("enabled: store.loaded && !store.resettingExtenders"))
+        #expect(save.contains("enabled: store.loaded && changeOffered,"))
+        #expect(save.contains("isProcessing: store.changing == .save"))
+        let importButton = try Self.section(view, from: "text: \"Import extenders\"", to: ")\n")
+        #expect(importButton.contains("enabled: changeOffered,"))
+        #expect(importButton.contains("isProcessing: store.changing == .importShare"))
+        #expect(view.contains("enabled: store.loaded && controlDohStore.loaded && store.changing == nil"))
     }
 
     // a literal that is not exactly the catalog key shows untranslated

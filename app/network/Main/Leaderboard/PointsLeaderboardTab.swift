@@ -227,11 +227,9 @@ struct PointsLeaderboardTab: View {
                         }
                     }
                 },
-                onDismiss: {
-                    emojiSaveError = nil
-                    showEmojiSheet = false
-                }
+                onDismiss: closeEmojiSheet
             )
+            .onSheetClose(closeEmojiSheet)
             .environmentObject(ThemeManager.sheet)
             #if os(iOS)
             .presentationDetents([.large])
@@ -255,6 +253,12 @@ struct PointsLeaderboardTab: View {
                 Text("Close")
             }
         }
+    }
+
+    /// The next opening starts without this one's error.
+    private func closeEmojiSheet() {
+        emojiSaveError = nil
+        showEmojiSheet = false
     }
 
     /// pull to refresh: ask the controller for a fresh first page and hold the

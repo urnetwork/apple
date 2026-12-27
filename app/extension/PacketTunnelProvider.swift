@@ -329,7 +329,7 @@ class PacketTunnelProvider: NEPacketTunnelProvider {
         var close: (() -> Void)?
         var snapshotWriter: WidgetSnapshotWriter?
         #if os(iOS)
-        // the slow internet Live Activity (TransportDelayActivityController)
+        // the slow internet notice (TransportDelayActivityController)
         var transportDelayActivity: TransportDelayActivityController?
         // the connections the re-engagement reminders count
         // (TunnelReengageRecorder)
@@ -2105,8 +2105,8 @@ class PacketTunnelProvider: NEPacketTunnelProvider {
             let snapshotWriter = WidgetSnapshotWriter(device: device, logger: logger)
             snapshotWriter.start()
 #if os(iOS)
-            // the slow internet Live Activity, from the device's transport
-            // delay listener (apple/DELAY.md §5.5, spike S1)
+            // the slow internet notice, from the device's transport delay
+            // listener (apple/DELAY.md §5.5)
             let transportDelayActivity = TransportDelayActivityController(device: device, diagnosticLog: diagnosticLog)
             transportDelayActivity.start()
             // a connection this tunnel holds with the app closed counts for
@@ -2239,7 +2239,7 @@ class PacketTunnelProvider: NEPacketTunnelProvider {
                     // the widgets now that NEVPNStatus reads connected
                     snapshotWriter.tunnelStarted()
 #if os(iOS)
-                    // and the slow internet Live Activity may show
+                    // and the slow internet notice may show
                     transportDelayActivity.tunnelStarted()
                     // and a connection it holds restarts the quiet stretch
                     reengageRecorder?.tunnelStarted()
@@ -3126,7 +3126,7 @@ class PacketTunnelProvider: NEPacketTunnelProvider {
                     snapshotWriter.tunnelStopped()
                 }
                 #if os(iOS)
-                // ends the slow internet Live Activity at once; synchronous
+                // ends the slow internet notice at once; synchronous
                 // for the same reason
                 retiringProvider?.transportDelayActivity?.tunnelStopped()
                 // records the end of a connection the tunnel held, as the

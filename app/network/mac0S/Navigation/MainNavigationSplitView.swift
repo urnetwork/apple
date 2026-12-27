@@ -43,6 +43,9 @@ struct MainNavigationSplitView: View {
     let isPro: Bool
     // owned by ContentView; finishing the introduction writes it back
     let introductionComplete: Binding<Bool>
+    /// the plan is known and isn't Pro
+    private let introductionCanShow: Bool
+    private let introductionReturn = IntroductionReturn()
 
     var iconWidth: CGFloat = 16
     
@@ -84,6 +87,11 @@ struct MainNavigationSplitView: View {
 
         self.isPro = isPro
         self.introductionComplete = introductionComplete
+        self.introductionCanShow = IntroductionGate.shouldDisplay(
+            introductionComplete: false,
+            isPro: isPro,
+            balanceUnavailable: errorFetchingSubscriptionBalance
+        )
 
         /**
          * Prompt introduction (mirrors iOS MainTabView gating)
@@ -154,22 +162,13 @@ struct MainNavigationSplitView: View {
         // celebration's included, which this list had left out
         .signedInSheet(
             isPresented: $displayIntroduction,
-            // a sheet the system dismisses, Escape included, still counts as finished
-            onDismiss: {
-                IntroductionGate.finish(
-                    introductionComplete: introductionComplete,
-                    persist: deviceManager.completeIntroFunnel
-                )
-            }
+            onDismiss: introductionClosed
         ) {
             IntroductionView(
                 close: {
                     // finished or skipped: persist it before the sheet goes
                     // away, so a rebuilt split view never re-prompts
-                    IntroductionGate.finish(
-                        introductionComplete: introductionComplete,
-                        persist: deviceManager.completeIntroFunnel
-                    )
+                    finishIntroduction()
                     displayIntroduction = false
                 },
                 totalReferrals: referralLinkViewModel.totalReferrals,
@@ -187,6 +186,17 @@ struct MainNavigationSplitView: View {
         }
         .onAppear {
             setPresentationActive(presentationActive)
+            if isPro {
+                introductionReturn.hasPro(networkId: networkId)
+            }
+            if introductionCanShow, introductionReturn.isDue(networkId: networkId) {
+                displayIntroduction = true
+            }
+        }
+        .onChange(of: isPro) { isPro in
+            if isPro {
+                introductionReturn.hasPro(networkId: networkId)
+            }
         }
         // a widget tap lands on the connect tab. The dashboard widget does
         // exactly what the Connect sidebar item does; the providers and
@@ -450,6 +460,34 @@ struct MainNavigationSplitView: View {
     /// cannot diverge.
     private func selectConnectTab() {
         selectedTab = .connect
+    }
+
+    private var networkId: String? {
+        deviceManager.parsedJwt?.networkId?.idStr
+    }
+
+    private func finishIntroduction() {
+        introductionReturn.clear()
+        IntroductionGate.finish(
+            introductionComplete: introductionComplete,
+            persist: deviceManager.completeIntroFunnel
+        )
+    }
+
+    private func introductionClosed() {
+        let closing = introductionReturn.closed(
+            networkId: networkId,
+            introductionComplete: introductionComplete.wrappedValue
+        )
+        switch closing {
+        case .nothing:
+            break
+        case .returns:
+            // for this start only: nothing is persisted
+            introductionComplete.wrappedValue = true
+        case .finishes:
+            finishIntroduction()
+        }
     }
 
     private func setPresentationActive(_ active: Bool) {

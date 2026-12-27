@@ -188,7 +188,7 @@ struct ConnectButtonView: View {
             Spacer().frame(height: SplitLayout.canvasStatusGap * canvasScale)
             
             TunnelStartFailingReader(vpnManager: deviceManager.vpnManager) { tunnelStartFailing in
-                ConnectStatusIndicator(
+                let status = ConnectStatusIndicator(
                     connectionStatus: connectionStatus,
                     displayReconnectTunnel: displayReconnectTunnel,
                     contractStatus: contractStatus,
@@ -201,6 +201,11 @@ struct ConnectButtonView: View {
                     displayState: displayState,
                     tunnelStartFailing: tunnelStartFailing
                 )
+                VStack(spacing: 0) {
+                    status
+                    // its place is always kept, so the canvas never moves
+                    OptimizeLineHost(covered: !status.isProviderStatus)
+                }
             }
             // the connect screen sizes the canvas to the room this leaves
             .background(
@@ -212,8 +217,6 @@ struct ConnectButtonView: View {
                 }
             )
 
-            Spacer().frame(height: SplitLayout.canvasStatusBottomGap * canvasScale)
-            
         }
         .padding(SplitLayout.canvasBlockPadding)
         .onChange(of: connectionStatus) { status in
@@ -269,7 +272,8 @@ struct TunnelStartFailingReader<Content: View>: View {
     }
 }
 
-/// The measured height of the connect status line under the canvas.
+/// The measured height of the status under the canvas: the status line and
+/// the Optimize line's place.
 struct ConnectStatusHeightPreferenceKey: PreferenceKey {
     static var defaultValue: CGFloat = 0
     static func reduce(value: inout CGFloat, nextValue: () -> CGFloat) {
@@ -314,4 +318,5 @@ func connectCanvasShowsWarning(
         tunnelConnected: .constant(true)
     )
     .environmentObject(ProCelebrationState())
+    .environmentObject(OptimizeStore())
 }

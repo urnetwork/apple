@@ -64,3 +64,47 @@ func TestVerifyRefusalIsTheSdksKind(t *testing.T) {
 		t.Error("CreateNetworkVerifyView.swift does not show verifyFailureText")
 	}
 }
+
+// An email or phone added to an account has the same code step, and its sheet
+// words a failed verify the same way. It showed one English line for a wrong
+// code, too many tries, no answer and a busy server alike, and the service
+// handed it the server's words as an NSError, which names no kind. The line of
+// any other failure is in the string catalog too.
+func TestAddedSignInVerifyIsWordedAsTheVerifyStep(t *testing.T) {
+	_, source, _, _ := runtime.Caller(0)
+	read := func(rel string) string {
+		data, err := os.ReadFile(filepath.Join(filepath.Dir(source), "app/network", rel))
+		if err != nil {
+			t.Fatal(err)
+		}
+		return string(data)
+	}
+	const service = "Shared/Services/UrApiService/UrApiService.swift"
+	code := read(service)
+	start := strings.Index(code, "func authVerify(_ args: SdkAuthVerifyArgs)")
+	if start < 0 {
+		t.Fatalf("%s has no authVerify", service)
+	}
+	verify := code[start:]
+	if end := strings.Index(verify[1:], "\n    func "); 0 < end {
+		verify = verify[:end+1]
+	}
+	if !strings.Contains(verify, "kind: SdkVerifyRefusalKindForError(nil, true, resultError.code, resultError.message)") {
+		t.Errorf("%s authVerify does not throw the refusal's kind", service)
+	}
+	if strings.Contains(verify, "NSLocalizedDescriptionKey: resultError.message") {
+		t.Errorf("%s authVerify still throws the refusal as an NSError", service)
+	}
+	const added = "Main/Account/Settings/AddedSignInVerifyModel.swift"
+	if !strings.Contains(read(added), "return verifyFailureText(error)") {
+		t.Errorf("%s does not word a failed verify with verifyFailureText", added)
+	}
+	const generic = "Something went wrong. Please try again later."
+	const step = "Authenticate/CreateNetworkVerify/CreateNetworkVerifyViewModel.swift"
+	if !strings.Contains(read(step), "default:\n        return String(localized: \""+generic+"\")") {
+		t.Errorf("%s shows a line outside the string catalog for any other failure", step)
+	}
+	if !strings.Contains(read("Shared/Resources/Localizable.xcstrings"), "\n    \""+generic+"\" : {") {
+		t.Errorf("Localizable.xcstrings has no %q", generic)
+	}
+}

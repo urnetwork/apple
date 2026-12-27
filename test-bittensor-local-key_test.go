@@ -951,7 +951,9 @@ func TestBittensorKeyCardComesFromTheFlow(t *testing.T) {
 		"key: keyModel.card,",
 		"keyModel.consentRead(status, fromEpoch: fromEpoch)",
 		"BittensorKeyScreen(model: keyModel, dismiss: keyModel.closeScreen)",
-		".interactiveDismissDisabled(keyModel.screen.busy)",
+		".sheetWaits(keyModel.screen.busy)",
+		// an unsaved phrase is only in memory
+		".sheetHeld(keyModel.screen.saveNow)",
 	} {
 		if !strings.Contains(view, line) {
 			t.Errorf("Earnings lost %q", line)

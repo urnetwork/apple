@@ -57,9 +57,7 @@ import URnetworkSdk
                 presentedStatsSheet = .providerLocations
             case .contracts:
                 presentedStatsSheet = .clientContracts
-            case .connect, .slowInternet, .compute:
-                // the slow internet Live Activity lands here too: the pill
-                // is the whole story
+            case .connect, .compute:
                 break
             }
         }
@@ -208,7 +206,7 @@ import URnetworkSdk
                                 selectedWindowType: $deviceManager.selectedWindowType,
                                 fixedIpSize: $deviceManager.fixedIpSize,
                                 allowDirect: $deviceManager.allowDirect,
-                                postQuantumEncryption: $deviceManager.postQuantumEncryption,
+                                turnOffPostQuantum: { deviceManager.turnOffPostQuantum() },
                                 dailyBalanceByteCount: subscriptionBalanceViewModel.startBalanceByteCount,
                                 balanceFiguresLoad: subscriptionBalanceViewModel.balanceFiguresLoad,
                                 openStatsSheet: { sheet in

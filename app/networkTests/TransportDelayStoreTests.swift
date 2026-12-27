@@ -406,23 +406,4 @@ struct TransportDelayStoreTests {
         store.reset()
         await settle()
     }
-
-    // the Developer screen's episode stands in for the device's reading while
-    // its slow part plays, so a phone test shows the pill through each level
-    @Test func theEpisodeStandsInForTheDeviceWhileItPlays() {
-        let device = TransportDelayReading(upQuality: 0.25, upDelayMillis: 150)
-        let startedAt = Date(timeIntervalSince1970: 1_800_000_000)
-        let reading = { (elapsed: TimeInterval) in
-            TransportDelayStore.reading(device: device, simulationStartedAt: startedAt, now: startedAt.addingTimeInterval(elapsed))
-        }
-        #expect(TransportDelayStore.reading(device: device, simulationStartedAt: nil, now: startedAt) == device)
-        // a delayed start has not begun
-        #expect(reading(-30) == device)
-        #expect(reading(0).level == 2)
-        #expect(reading(40).level == 4)
-        #expect(reading(55).level == 3)
-        #expect(reading(55) == TransportDelaySimulation.reading(elapsed: 55))
-        // after the slow part, the device again
-        #expect(reading(75) == device)
-    }
 }

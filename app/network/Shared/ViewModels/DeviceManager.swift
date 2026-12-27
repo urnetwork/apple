@@ -428,6 +428,9 @@ class DeviceManager: ObservableObject {
     
     let domain = "GlobalStore"
     let startupMode: AppStartupMode
+    /// the changes of the space's extenders, which outlive the screens that
+    /// make them
+    let extenderChanges = ExtenderChanges()
     private(set) var startupInitializationInvocationCount = 0
     private(set) var vpnManagerInitializationInvocationCount = 0
     
@@ -788,6 +791,10 @@ class DeviceManager: ObservableObject {
 
     private var isLoadingFromDevice = false
 
+    // the profile was saved after the device being brought up may have read it
+    // (DeviceBringUp.run): the publish applies the saved one (publishDevice)
+    private var isPerformanceProfileNewerThanBringUp = false
+
     private func withDeviceStateLoad(_ load: () -> Void) {
         let wasLoadingFromDevice = isLoadingFromDevice
         isLoadingFromDevice = true
@@ -803,7 +810,7 @@ class DeviceManager: ObservableObject {
             // which (CanUseFixedIp: Auto, Web and Streaming all keep it)
             if !SdkCanUseFixedIp(selectedWindowType.rawValue) && fixedIpSize != false {
                 self.fixedIpSize = false
-                // this will trigger createPerformanceProfile
+                // this will trigger propagatePerformanceProfileToDevice
                 return
             }
             
@@ -825,28 +832,38 @@ class DeviceManager: ObservableObject {
         }
     }
 
-    // the sdk's default (SdkDefaultPostQuantumEncryption: on) until the device
-    // answers, and for a device that holds no profile
-    @Published var postQuantumEncryption: Bool = SdkDefaultPostQuantumEncryption.boolValue {
-        didSet {
-            guard !isLoadingFromDevice else { return }
-            propagatePerformanceProfileToDevice()
-        }
+    /// The post-quantum encryption of the profile the app connects with, for
+    /// the location list. Read only: the Advanced editor's switch and
+    /// turnOffPostQuantum change the sdk's saved value, and the profile built
+    /// with it brings it here. The sdk's default
+    /// (SdkDefaultPostQuantumEncryption: on) until the device answers, and for
+    /// a device that holds no profile.
+    @Published private(set) var postQuantumEncryption: Bool = SdkDefaultPostQuantumEncryption.boolValue
+
+    /// The no post-quantum exits notice's Turn off post-quantum: the sdk's
+    /// saved value, as the Advanced editor's switch changes it. The profile is
+    /// built again as for each change of the advanced settings
+    /// (followAdvancedProviderSettings).
+    func turnOffPostQuantum() {
+        writeSetting("post-quantum encryption", localState: { localState in
+            try localState.setPostQuantumEncryption(false)
+        })
     }
 
-    /// The profile of the drawer's options, as the sdk builds it with the
-    /// advanced provider settings (LocalState.BuildPerformanceProfile): always
-    /// a profile, even for window type auto, so the orthogonal settings (allow
-    /// direct, post quantum encryption) persist and apply in every mode; Web
-    /// and Streaming keep the fewest to the most providers, or one exit with
-    /// Fixed IP. With no advanced setting chosen it is the profile the app
-    /// built itself before (2 to 4, 1 with Fixed IP).
-    private func createPerformanceProfile(
+    /// The profile of the drawer's options with the advanced settings, which
+    /// the sdk builds and saves to the app's storage in one step
+    /// (LocalState.SaveConnectOptionsPerformanceProfile), so a change of the
+    /// advanced settings made meanwhile is never saved over:
+    /// always a profile, even for window type auto, so the orthogonal settings
+    /// (allow direct, and the saved post-quantum encryption) persist and apply
+    /// in every mode; Web and Streaming keep the fewest to the most providers,
+    /// or one exit with Fixed IP. With no advanced setting chosen it is the
+    /// profile the app built itself before (2 to 4, 1 with Fixed IP).
+    private func savePerformanceProfile(
         localState: SdkLocalState,
         windowType: WindowType,
         isFixedSize: Bool,
-        allowDirect: Bool,
-        postQuantumEncryption: Bool
+        allowDirect: Bool
     ) -> SdkPerformanceProfile? {
         let sdkWindowType: String
         switch windowType {
@@ -857,49 +874,46 @@ class DeviceManager: ObservableObject {
         case .speed:
             sdkWindowType = SdkWindowTypeSpeed
         }
-        return localState.buildPerformanceProfile(
-            sdkWindowType,
-            fixedIp: isFixedSize,
-            allowDirect: allowDirect,
-            postQuantumEncryption: postQuantumEncryption
-        )
+        do {
+            return try localState.saveConnectOptionsPerformanceProfile(
+                sdkWindowType,
+                fixedIp: isFixedSize,
+                allowDirect: allowDirect
+            )
+        } catch {
+            print("error saving the performance profile: \(error)")
+            return nil
+        }
     }
     
-    /// Propagates UI state to device and storage (one direction only). The
-    /// sdk builds the profile from the space's local state; without one there
-    /// is no profile to save and no device to apply it to.
+    /// Propagates UI state to storage and device (one direction only). The
+    /// sdk builds the profile from the space's local state and saves it there;
+    /// without one there is no profile to save and no device to apply it to.
+    /// The save is independent of the device: a user choice made while the app
+    /// is recreating its DeviceRemote must not be discarded just because that
+    /// short-lived presentation gap has no device yet.
     private func propagatePerformanceProfileToDevice() {
         guard let localState = asyncLocalState?.getLocalState(),
-              let profile = createPerformanceProfile(
+              let profile = savePerformanceProfile(
                 localState: localState,
                 windowType: selectedWindowType,
                 isFixedSize: fixedIpSize,
-                allowDirect: allowDirect,
-                postQuantumEncryption: postQuantumEncryption
+                allowDirect: allowDirect
               ) else {
             return
         }
-        let plan = PerformanceProfilePropagationPlan(hasLiveDevice: device != nil)
+        isPerformanceProfileNewerThanBringUp = true
+        if postQuantumEncryption != profile.postQuantumEncryption {
+            postQuantumEncryption = profile.postQuantumEncryption
+        }
+        // saved above; the live device, when there is one, on its write queue
+        guard PerformanceProfilePropagationPlan(hasLiveDevice: device != nil).applyLive else {
+            return
+        }
         let performanceProfile = DeviceWorkValue(value: profile)
-
-        // Save to storage, and update the live device when available
-        // (writeSetting). Persistence is intentionally independent: a user
-        // choice made while the app is recreating its DeviceRemote must not
-        // be discarded just because that short-lived presentation gap has no
-        // device yet.
-        var writeLocalState: ((SdkLocalState) throws -> Void)? = nil
-        if plan.persist {
-            writeLocalState = { localState in
-                try localState.setPerformanceProfile(performanceProfile.value)
-            }
-        }
-        var writeDevice: (@Sendable (SdkDeviceRemote) -> Void)? = nil
-        if plan.applyLive {
-            writeDevice = { device in
-                device.setPerformanceProfile(performanceProfile.value)
-            }
-        }
-        writeSetting("performance profile", localState: writeLocalState, device: writeDevice)
+        writeSetting("performance profile", device: { device in
+            device.setPerformanceProfile(performanceProfile.value)
+        })
     }
     
     /// Follows the advanced provider settings of the space's local state: the
@@ -1206,6 +1220,8 @@ class DeviceManager: ObservableObject {
             markInitializedWithoutDevice()
             return nil
         }
+        // the bring-up reads every profile saved before this
+        isPerformanceProfileNewerThanBringUp = false
         let follow = DeviceBringUpFollow(
             follow: DeviceFollow(),
             vpnFollow: startupMode.allowsVPNProfileSystemAccess ? VPNDeviceFollow() : nil,
@@ -1313,7 +1329,13 @@ class DeviceManager: ObservableObject {
                 self.allowProvidingCell = provideNetworkMode == .All
             }
         }
-        applyPerformanceProfile(built.performanceProfile)
+        if isPerformanceProfileNewerThanBringUp {
+            // chosen while the device was brought up: the choice stays shown,
+            // and the device takes it
+            propagatePerformanceProfileToDevice()
+        } else {
+            applyPerformanceProfile(built.performanceProfile)
+        }
 
         self.deviceInitialized = true
         if startupMode.allowsVPNProfileSystemAccess {
@@ -2098,7 +2120,6 @@ private struct DeviceBringUp: @unchecked Sendable {
         let canShowRatingDialog = localState.getCanShowRatingDialog()
         let canPromptIntroFunnel = localState.getCanPromptIntroFunnel()
         let allowForeground = localState.getAllowForeground()
-        let performanceProfile = localState.getPerformanceProfile()
 
         let provideControlModeStr = localState.getProvideControlMode()
         let provideControlMode = ProvideControlMode(rawValue: provideControlModeStr)
@@ -2234,7 +2255,9 @@ private struct DeviceBringUp: @unchecked Sendable {
         device.setVpnInterfaceWhileOffline(vpnInterfaceWhileOffline)
         device.setBlockerEnabled(blockerEnabled)
 
-        if (performanceProfile != nil) {
+        // read as the device takes it, so a change saved while the device was
+        // built is in it
+        if let performanceProfile = localState.getPerformanceProfile() {
             device.setPerformanceProfile(performanceProfile)
         }
 
@@ -2624,7 +2647,7 @@ extension DeviceManager {
         }
     }
 
-    /// A checked empty store permits sign-in; unavailable storage preserves the session.
+    /// A store read without a client credential permits sign-in; unavailable storage preserves the session.
     /// Only bootstrap and construction are replaceable so tests can avoid native profiles/RPC.
     ///
     /// The stored authentication is read from the local state's files on the
@@ -2655,10 +2678,10 @@ extension DeviceManager {
             guard let self, self.storedAuthenticationStartupOwner === owner,
                   self.networkSpace === networkSpace, !self.isLoggingOut else { return }
             switch stored {
-            case .unavailable, .incomplete:
+            case .unavailable:
                 // the saved session is kept, and the startup can be retried
                 self.failStoredAuthenticationStartup()
-            case .empty:
+            case .signIn:
                 self.retireStoredAuthenticationStartup()
                 self.markInitializedWithoutDevice()
             case .client(let clientJwt):
@@ -3539,6 +3562,9 @@ extension DeviceManager {
     func logout(finished: (() -> Void)? = nil) -> Bool {
         guard beginLogout(), let owner = logoutOwner else { return false }
         owner.finished = finished
+        #if os(macOS)
+        SheetDrafts.shared.clearAll()
+        #endif
         // The server half first, while the API still holds the network
         // credential that setByJwt(nil) clears: the sdk removes this device's
         // client and revokes the session. Sign out has already disconnected

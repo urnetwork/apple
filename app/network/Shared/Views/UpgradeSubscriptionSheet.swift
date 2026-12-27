@@ -491,6 +491,7 @@ struct UpgradeSubscriptionSheet: View {
         }
         .frame(maxWidth: .infinity)
         .animation(.easeIn(duration: 0.25), value: succeeded)
+        .onSheetClose(close)
         // the celebration draws over the sheet, which sits above the app root
         .proCelebrationLayer()
         .onChange(of: purchaseConfirmed) { _ in

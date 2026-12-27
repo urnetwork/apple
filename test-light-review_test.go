@@ -626,9 +626,9 @@ func TestLightReviewControlsAndFloatingSurfaces(t *testing.T) {
 }
 
 // A slow provider's row says "Slow" in both appearances, and a row waiting
-// for its test "Waiting", each from the Advanced table: the Dynamic Island's
-// "Slow" is the internet's, and Localizable's "Waiting" the desktop menu's
-// badge (German "Ausstehend", pending, where the speed check waits: "Wartet").
+// for its test "Waiting", each from the Advanced table: Localizable's "Waiting"
+// is the desktop menu's badge (German "Ausstehend", pending, where the speed
+// check waits: "Wartet").
 func TestLightReviewSpeedCheckSaysSlow(t *testing.T) {
 	editor := reviewCode(reviewRead(t, "app/network/Main/Connect/AdvancedSettings/AdvancedSettingsEditor.swift"))
 	if !strings.Contains(editor, `if slow { parts.append(String(localized: "Slow", table: "Advanced")) }`) {
@@ -659,9 +659,6 @@ func TestLightReviewSpeedCheckSaysSlow(t *testing.T) {
 	slow, ok := advanced.Strings["Slow"]
 	if !ok || len(slow.Localizations) < 29 {
 		t.Fatalf("Advanced.xcstrings has no Slow in the app's 29 languages")
-	}
-	if slow.Localizations["ru"].StringUnit.Value == localizable.Strings["Slow"].Localizations["ru"].StringUnit.Value {
-		t.Error("the speed check's Slow reads as the Dynamic Island's")
 	}
 	waiting, ok := advanced.Strings["Waiting"]
 	if !ok || len(waiting.Localizations) < 29 {

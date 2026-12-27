@@ -62,6 +62,8 @@ struct StripeCheckoutView: View {
             .frame(minWidth: 480, minHeight: 560)
         }
         .background(themeManager.currentTheme.backgroundColor)
+        // closing would lose the typed card or break off the bank's check
+        .sheetHeld(true)
     }
 }
 

@@ -42,7 +42,9 @@ struct ImportExtendersView: View {
     @State private var decision: ExtenderImportDecision? = nil
     @State private var useSettings: Bool = false
     /// what went wrong with the last attempt, nil when nothing did
-    @State private var failure: LocalizedStringKey? = nil
+    @State private var failure: LocalizedStringResource? = nil
+    /// whether the sheet still shows, for an import that ends after it closed
+    @StateObject private var presence = ExtenderImportPresence()
 
     @State private var photoItem: PhotosPickerItem? = nil
     @State private var confirming: Bool = false
@@ -81,6 +83,12 @@ struct ImportExtendersView: View {
 
             }
 
+        }
+        .onAppear {
+            presence.isShown = true
+        }
+        .onDisappear {
+            presence.isShown = false
         }
         .onChange(of: photoItem) { item in
             guard let item else { return }
@@ -142,6 +150,7 @@ struct ImportExtendersView: View {
             text: "Scan QR code",
             action: startScanning,
             style: .outlineSecondary,
+            enabled: store.changing == nil,
             leadingSystemImage: "qrcode.viewfinder"
         )
         #endif
@@ -156,6 +165,7 @@ struct ImportExtendersView: View {
             .padding(.vertical, 10)
         }
         .buttonStyle(.bordered)
+        .disabled(store.changing != nil)
 
         #if os(macOS)
         // K8: macOS has photos and files, and no camera
@@ -163,6 +173,7 @@ struct ImportExtendersView: View {
             text: "Choose file",
             action: { choosingFile = true },
             style: .outlineSecondary,
+            enabled: store.changing == nil,
             leadingSystemImage: "folder"
         )
         #endif
@@ -171,6 +182,7 @@ struct ImportExtendersView: View {
             text: "Paste share text",
             action: pasteShareText,
             style: .outlineSecondary,
+            enabled: store.changing == nil,
             leadingSystemImage: "doc.on.clipboard"
         )
     }
@@ -204,7 +216,7 @@ struct ImportExtendersView: View {
                 .foregroundColor(themeManager.currentTheme.textColor)
 
             if hasSettings {
-                UrSwitchToggle(isOn: $useSettings) {
+                UrSwitchToggle(isOn: $useSettings, isEnabled: store.changing == nil) {
                     Text("Use extender settings")
                         .font(themeManager.currentTheme.bodyFont)
                         .foregroundColor(themeManager.currentTheme.textColor)
@@ -232,7 +244,8 @@ struct ImportExtendersView: View {
             UrButton(
                 text: "Import extenders",
                 action: confirmOrImport,
-                enabled: extenderImportAllowed(decision, useSettings: useSettings)
+                enabled: extenderImportAllowed(decision, useSettings: useSettings) && store.changing == nil,
+                isProcessing: store.changing == .importShare
             )
         }
     }
@@ -277,18 +290,36 @@ struct ImportExtendersView: View {
         // the refusal message names the payload's network, so read it before
         // the decision is cleared
         let networkHost = payloadNetworkHost
-        switch store.importShare(payload, useSettings: useSettings) {
-        case .imported(let count):
-            onImported()
-            snackbarManager.showSnackbar(
-                message: String(localized: "Imported \(count) extenders")
-            )
-            dismiss()
-        case .failed(let error):
-            decision = nil
-            failure = error == SdkExtenderImportErrorForeignHost
-                ? "This code is for \(networkHost), not this network. Use extender settings to switch networks."
-                : "This code is not an extender share."
+        let payload = self.payload
+        let useSettings = self.useSettings
+        // held here: the sheet can close before the import ends, and its
+        // outcome then shows on the screen behind it
+        let store = self.store
+        let snackbarManager = self.snackbarManager
+        let presence = self.presence
+        failure = nil
+        Task {
+            guard let outcome = await store.importShare(payload, useSettings: useSettings) else {
+                return
+            }
+            switch outcome {
+            case .imported(let count):
+                onImported()
+                snackbarManager.showSnackbar(
+                    message: String(localized: "Imported \(count) extenders")
+                )
+                if presence.isShown {
+                    dismiss()
+                }
+            case .failed(let error):
+                let message = extenderImportFailure(error: error, networkHost: networkHost)
+                if presence.isShown {
+                    decision = nil
+                    failure = message
+                } else {
+                    snackbarManager.showSnackbar(message: String(localized: message))
+                }
+            }
         }
     }
 
@@ -371,6 +402,26 @@ struct ImportExtendersView: View {
         decode(text)
     }
     #endif
+}
+
+/// Whether the import sheet shows, held apart from the view, whose own state
+/// ends with it.
+@MainActor
+private final class ExtenderImportPresence: ObservableObject {
+    var isShown = false
+}
+
+/// What a failed import says: the sdk's refusals, or, with no error id, that
+/// there was nothing to import into.
+func extenderImportFailure(error: String, networkHost: String) -> LocalizedStringResource {
+    switch error {
+    case "":
+        return "Something went wrong. Please try again later."
+    case SdkExtenderImportErrorForeignHost:
+        return "This code is for \(networkHost), not this network. Use extender settings to switch networks."
+    default:
+        return "This code is not an extender share."
+    }
 }
 
 /// The first QR payload in an image, or nil when it carries none (K8: Vision

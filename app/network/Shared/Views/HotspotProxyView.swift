@@ -155,6 +155,9 @@ struct HotspotProxyView: View {
         ) { device in
             HotspotProxyDeviceSheetView(store: store, device: device)
                 .environmentObject(themeManager)
+                #if os(macOS)
+                .modifier(SheetDismissal())
+                #endif
         }
     }
 
@@ -497,6 +500,18 @@ struct HotspotProxyDeviceSheetView: View {
         _label = State(initialValue: device.label)
     }
 
+    /// each device has its own
+    private var draftName: String {
+        "\(SheetDraftName.hotspotDeviceName).\(device.address)"
+    }
+
+    private func rename() {
+        #if os(macOS)
+        SheetDrafts.shared.clear(draftName)
+        #endif
+        store.renameDevice(label)
+    }
+
     var body: some View {
         NavigationStack {
             ScrollView {
@@ -522,15 +537,12 @@ struct HotspotProxyDeviceSheetView: View {
                     }
                     .textFieldStyle(.roundedBorder)
                     .autocorrectionDisabled()
-                    .onSubmit {
-                        store.renameDevice(label)
-                    }
+                    .onSubmit(rename)
+                    .keepsSheetDraft($label, as: draftName)
 
                     UrButton(
                         text: "Rename",
-                        action: {
-                            store.renameDevice(label)
-                        },
+                        action: rename,
                         style: .secondary
                     )
 

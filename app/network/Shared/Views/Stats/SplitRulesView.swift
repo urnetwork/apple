@@ -905,6 +905,16 @@ struct SplitRuleEditorView: View {
         ruleId != nil
     }
 
+    /// A new rule that opened empty: a stray close keeps its draft. One that
+    /// opened on hosts of its own opens on them again.
+    private var isWrittenByHand: Bool {
+        ruleId == nil && candidates.isEmpty
+    }
+
+    private func draftName(_ name: String) -> String? {
+        isWrittenByHand ? name : nil
+    }
+
     private var editableCandidates: [String] {
         addedHosts + candidates
     }
@@ -944,6 +954,16 @@ struct SplitRuleEditorView: View {
     /// Makes or changes the rule. From a preset kept whole in bypass, the
     /// rule is the sdk's preset rule (its origin names the preset).
     private func save() {
+        #if os(macOS)
+        if isWrittenByHand {
+            SheetDrafts.shared.clear(
+                SheetDraftName.splitRuleHosts,
+                SheetDraftName.splitRuleSelection,
+                SheetDraftName.splitRuleMode,
+                SheetDraftName.splitRuleTyped
+            )
+        }
+        #endif
         let hosts = editableCandidates.filter { selection.contains($0) }
         if let ruleId {
             splitRulesStore.updateHostRule(id: ruleId, hosts: hosts, mode: mode)
@@ -1041,6 +1061,10 @@ struct SplitRuleEditorView: View {
 
         }
         .background(themeManager.currentTheme.backgroundColor)
+        .keepsSheetDraft($addedHosts, as: draftName(SheetDraftName.splitRuleHosts))
+        .keepsSheetDraft($selection, as: draftName(SheetDraftName.splitRuleSelection))
+        .keepsSheetDraft($mode, as: draftName(SheetDraftName.splitRuleMode))
+        .keepsSheetDraft($newHost, as: draftName(SheetDraftName.splitRuleTyped))
     }
 
     /**

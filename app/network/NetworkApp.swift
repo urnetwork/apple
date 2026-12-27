@@ -357,6 +357,8 @@ struct NetworkApp: App {
     // the connect drawer's advanced provider settings, from the local state
     // of the network space in use (AdvancedSettingsStore)
     @StateObject var advancedSettingsStore = AdvancedSettingsStore()
+    // the connect screen's Optimize line, set up and suspended with it
+    @StateObject var optimizeStore = OptimizeStore()
     // the dialog that asks whether to send the crash report, for the app's
     // run: the sdk's controller on the store opened below
     // (CrashReportPrompt)
@@ -480,10 +482,6 @@ struct NetworkApp: App {
             connectViewModel?.signOutStarted(device: device)
             // and ends its Top 200 claim here, with the claim's notification
             top200ClaimStore?.signedOut()
-            #if os(iOS)
-            // and ends the slow internet Live Activity at once
-            TransportDelayActivityAppDriver.shared.signedOut()
-            #endif
             // and clears the re-engagement state the app and the tunnel
             // share, with its reminders
             Reengagement.shared.signedOut()
@@ -585,6 +583,7 @@ struct NetworkApp: App {
             resetDeviceStores()
             // signed out: the Advanced panel goes with the account
             advancedSettingsStore.reset()
+            optimizeStore.reset()
         case .suspend:
             windowSetup.cancel()
             connectViewModel.suspend(api: deviceManager.api, device: device)
@@ -622,6 +621,7 @@ struct NetworkApp: App {
 
     private func setupDeviceStores(_ device: SdkDeviceRemote) {
         deviceStores.setup(device, localState: deviceManager.asyncLocalState?.getLocalState())
+        optimizeStore.setup(device)
         // and the device's Advanced panel, for the drawer's Advanced row and
         // its editor
         advancedSettingsStore.setup(device)
@@ -631,6 +631,7 @@ struct NetworkApp: App {
     /// after the suspend, which makes none either.
     private func resetDeviceStores() {
         deviceStores.reset()
+        optimizeStore.suspend()
         // the Advanced panel's controller closes with them, while the window
         // is hidden or the app in the background; its panel stays drawn for
         // the next setup
@@ -754,6 +755,7 @@ struct NetworkApp: App {
                 .environmentObject(advancedSettingsStore)
                 .environmentObject(sidecarShell)
                 .environmentObject(sidecarShell.host)
+                .environmentObject(optimizeStore)
                 .environment(\.presentationActive, presentationLifecycle.isActive)
                 // the payout key's reminder, tapped: the Key screen
                 .onReceive(BittensorKeyReminderTaps.shared.$pending) { pending in
@@ -839,9 +841,6 @@ struct NetworkApp: App {
                 }
                 .onChange(of: scenePhase) { phase in
                     setPresentationActive(phase == .active)
-                    // the slow internet Live Activity starts from the app
-                    // only in the foreground (TransportDelayActivityAppDriver)
-                    TransportDelayActivityAppDriver.shared.setForeground(phase == .active)
                     if phase == .background {
                         // pending product events go out before the system suspends the app
                         ClientEvents.shared.flush()
@@ -859,7 +858,6 @@ struct NetworkApp: App {
                 }
                 .onAppear {
                     setPresentationActive(scenePhase == .active)
-                    TransportDelayActivityAppDriver.shared.setForeground(scenePhase == .active)
                 }
                 #if DEBUG
                 .task {
@@ -899,6 +897,7 @@ struct NetworkApp: App {
                 .environmentObject(advancedSettingsStore)
                 .environmentObject(sidecarShell)
                 .environmentObject(sidecarShell.host)
+                .environmentObject(optimizeStore)
                 .environment(\.presentationActive, presentationLifecycle.isActive)
                 .environment(\.sidecarOnceGiven, .ofWindow(isOpen: !mainWindowClosed, isLocked: macLock.isLocked))
                 // the payout key's reminder, tapped: the Key screen

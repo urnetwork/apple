@@ -14,6 +14,19 @@ struct SupportScreen: SidecarScreenValue {
         let name: String
         let path: String
         let byteCount: Int64
+        /// this device's logs, which have a row of their own and go while they
+        /// are here, whatever the pictures' switch says
+        var isDeviceLogs = false
+    }
+
+    /// The row "This device's logs", and the text that is shown.
+    struct DeviceLogs: Equatable {
+        /// an SdkSidecarSupportDeviceLogs*
+        let stateId: String
+        var partCount = 0
+        var byteCount: Int64 = 0
+        /// the message has room for one more file
+        var canAdd = true
     }
 
     struct Row: SidecarRow {
@@ -55,6 +68,10 @@ struct SupportScreen: SidecarScreenValue {
         var areFilesChecked = false
         var isBundleChecked = false
         var checkedCount = 0
+
+        var pictures: [File] { files.filter { !$0.isDeviceLogs } }
+        /// what goes with the message
+        var going: [File] { files.filter { $0.isDeviceLogs || areFilesChecked } }
     }
 
     /// the support bundle whole, as support would read it
@@ -129,6 +146,8 @@ struct SupportScreen: SidecarScreenValue {
     var selectionErrorId = ""
     var fileMaxCount = 0
     var bundle: Bundle?
+    /// nil where the app has none to read
+    var deviceLogs: DeviceLogs?
     var agents = Agents()
     /// the entries and the messages something is being done to
     var busyIds: Set<String> = []
@@ -157,6 +176,7 @@ final class SupportController: SidecarScreenController, SupportWriter {
         if let directory = SupportPictures.shared.directory {
             support.setFileRoot(directory.path)
         }
+        support.setDeviceLogsHost(SupportDeviceLogs())
         let kept = SupportDraft.shared.take(by: self)
         if !kept.isEmpty {
             restore(kept)
@@ -265,6 +285,9 @@ final class SupportController: SidecarScreenController, SupportWriter {
                 lines: $0.text.components(separatedBy: "\n")
             )
         }
+        next.deviceLogs = snapshot.deviceLogs.map {
+            .init(stateId: $0.stateId, partCount: $0.partCount, byteCount: $0.byteCount, canAdd: $0.canAdd)
+        }
         next.agents = snapshot.agents.map {
             .init(
                 isKnown: $0.known,
@@ -347,6 +370,12 @@ final class SupportController: SidecarScreenController, SupportWriter {
     func removeBundle() { support.removeBundle() }
     func readBundle() { support.readBundle() }
     func closeBundle() { support.closeBundle() }
+    /// Reads them and shows them: nothing goes before the person saw it all.
+    func readDeviceLogs() { support.readDeviceLogs() }
+    func deviceLogsPart(_ index: Int) -> String { support.deviceLogsPart(index) }
+    func addDeviceLogs() { support.addDeviceLogs() }
+    func closeDeviceLogs() { support.closeDeviceLogs() }
+    func removeDeviceLogs() { support.removeDeviceLogs() }
     func setAgents(mayWrite: Bool, mayAttach: Bool) { support.setAgents(mayWrite, mayAttach: mayAttach) }
 }
 
@@ -391,7 +420,9 @@ private extension SupportScreen.Row {
 private extension SupportScreen {
     static func files(_ list: SdkSidecarSupportFileList?) -> [File] {
         sidecarValues(list?.len(), { list?.get($0) }) {
-            .init(id: $0.key, name: $0.name, path: $0.path, byteCount: $0.byteCount)
+            .init(
+                id: $0.key, name: $0.name, path: $0.path, byteCount: $0.byteCount, isDeviceLogs: $0.deviceLogs
+            )
         }
     }
 }

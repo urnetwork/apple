@@ -72,6 +72,9 @@ struct SidecarShellScreen: SidecarScreenValue, Equatable {
     /// the network has as many devices connected as its plan allows, so this
     /// one isn't
     var deviceLimit: LimitLine?
+    /// this device has a storage of its own beside its network's, and the page
+    /// that brings it in opens by itself. The sdk remembers that it did
+    var opensStorageJoin = false
 
     /// The shipped app: what shows until the controller first answers, and
     /// where a network has no sidecar.

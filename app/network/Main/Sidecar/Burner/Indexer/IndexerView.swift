@@ -19,6 +19,8 @@ struct IndexerPlaces {
     let onCredits: () -> Void
     /// a machine in the person's own cloud (CL1)
     let onCloud: () -> Void
+    /// the mail records, which turn mail on (B12)
+    let onMailRecords: () -> Void
 }
 
 struct IndexerView: View {
@@ -43,22 +45,36 @@ private struct IndexerPage: View {
 
     var body: some View {
         KitScreen(title: sidecarText("burner_indexer")) {
-            KitRead(
-                shown: shown,
-                words: burnerReadWords(
-                    shown,
-                    empty: sidecarText("burner_indexer_unknown"),
-                    failed: sidecarText("burner_indexer_unknown")
-                ),
-                onRetry: { controller?.retry() }
-            ) {
-                if let screen {
-                    content(screen)
+            if let screen, screen.isMailOff {
+                let off = IndexerWords.mailOff(screen)
+                KitSection {
+                    KitMessage(
+                        text: off.text,
+                        action: off.turnOn.map { KitAction(label: $0, run: places.onMailRecords) }
+                    )
                 }
+            } else {
+                reading
             }
-            .padding(.top, shown.body == .content ? 0 : KitSpace.gap(.block))
         }
         .modifier(IndexerSheets(screen: screen, controller: controller, step: $step))
+    }
+
+    private var reading: some View {
+        KitRead(
+            shown: shown,
+            words: burnerReadWords(
+                shown,
+                empty: sidecarText("burner_indexer_unknown"),
+                failed: sidecarText("burner_indexer_unknown")
+            ),
+            onRetry: { controller?.retry() }
+        ) {
+            if let screen {
+                content(screen)
+            }
+        }
+        .padding(.top, shown.body == .content ? 0 : KitSpace.gap(.block))
     }
 
     @ViewBuilder
@@ -371,6 +387,21 @@ private struct IndexerMachineRows: View {
 }
 
 enum IndexerWords {
+    /// While mail is off for the whole network: who turned it off or that it was
+    /// never on, who can turn it on, and the button for one who can.
+    static func mailOff(_ screen: IndexerScreen) -> (text: String, turnOn: String?) {
+        let wasOn = screen.isMailTurnedOff
+        let said = sidecarText(wasOn ? "burner_mail_turned_off" : "burner_mail_off")
+        switch screen.mailOffAsk {
+        case SdkSidecarBurnerAskSetUp:
+            return (said, sidecarText(wasOn ? "burner_mail_turn_on_again" : "burner_records_enable"))
+        case SdkSidecarBurnerAskAdmin:
+            return (said + "\n" + sidecarText(wasOn ? "burner_mail_turned_off_ask" : "burner_mail_off_ask"), nil)
+        default:
+            return (said, nil)
+        }
+    }
+
     /// A way to have an indexer, nil for one this build doesn't know.
     static func way(_ way: String) -> String? {
         switch way {

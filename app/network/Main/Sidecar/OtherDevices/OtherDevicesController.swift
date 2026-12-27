@@ -23,6 +23,8 @@ struct OtherDevicesScreen: SidecarScreenValue {
         /// still being saved, or they weren't kept after all
         var isKeepSaving = false
         var isNotKept = false
+        /// nil where this device can't tell
+        var letIn: DeviceLetIn?
     }
 
     /// a line of the plan: what goes, stays or changes with the device
@@ -102,6 +104,8 @@ struct OtherDevicesScreen: SidecarScreenValue {
     var shown = KitShown.loading
     var rows = SidecarRows<Device>()
     var revocation: Revocation?
+    /// what let this device in, nil where it can't tell
+    var thisLetIn: DeviceLetIn?
     /// what came of the last one, an SdkSidecarRevokeOutcome*, and of which
     /// device
     var outcomeId = ""
@@ -141,6 +145,7 @@ final class OtherDevicesController: SidecarScreenController {
             next.outcomeKeptId = snapshot.outcomeKeptId
             next.outcomeSetAgain = snapshot.outcomeSetAgain.map(sidecarStrings) ?? []
             next.removedShown = KitShown(snapshot.replacesRead)
+            next.thisLetIn = snapshot.thisLetIn.map { DeviceLetIn($0) }
             next.removedCount = snapshot.replaces?.len() ?? 0
             if let revocation = snapshot.revocation {
                 guard let applied = Self.next(next.revocation, revocation) else { return false }
@@ -158,7 +163,8 @@ final class OtherDevicesController: SidecarScreenController {
                         addedAt: sidecarDate(millis: $0.admittedAtMillis),
                         canRevoke: $0.canRevoke,
                         isKeepSaving: $0.keepSaving,
-                        isNotKept: $0.notKept
+                        isNotKept: $0.notKept,
+                        letIn: $0.letIn.map { DeviceLetIn($0) }
                     )
                 }
             }

@@ -10,9 +10,11 @@ import SwiftUI
 import URnetworkSdk
 
 struct TeamSignInView: View {
+    let open: SidecarAccountOpen
+
     var body: some View {
         SidecarScreen(pageId: "", open: TeamSignInController.init) { screen, controller in
-            TeamSignInPage(screen: screen ?? TeamSignInScreen(), controller: controller)
+            TeamSignInPage(screen: screen ?? TeamSignInScreen(), controller: controller, open: open)
         }
     }
 }
@@ -20,6 +22,7 @@ struct TeamSignInView: View {
 struct TeamSignInPage: View {
     let screen: TeamSignInScreen
     let controller: TeamSignInController?
+    let open: SidecarAccountOpen
 
     var body: some View {
         KitScreen(title: sidecarText("team_identity_provider")) {
@@ -28,9 +31,24 @@ struct TeamSignInPage: View {
                 onRetry: { controller?.refresh() }
             ) {
                 providers
+                if screen.keys.isShown {
+                    TeamSignInKeyBlock(keys: screen.keys, failed: failedKey, controller: controller)
+                }
                 late
                 if let isSyncOn = screen.isSyncOn {
                     sync(isOn: isSyncOn)
+                }
+                KitSection {
+                    KitGroup {
+                        KitRow(
+                            title: sidecarText("team_groups_row"),
+                            supporting: TeamGroupRolesWords.reason(screen.groupsReasonId),
+                            end: .go(0 < screen.groupsWaitingCount ? screen.groupsWaitingCount.formatted() : nil),
+                            isEnabled: screen.groupsReasonId.isEmpty,
+                            isWhole: true,
+                            action: { open(.team(.groupRoles)) }
+                        )
+                    }
                 }
             }
         }
@@ -44,19 +62,14 @@ struct TeamSignInPage: View {
             )
         }
         .sidecarSheet(screen.form, id: { "\($0.id)" }, onClose: { screen.form.map { controller?.close($0) } }) { form in
-            TeamProviderSheet(form: form, controller: controller)
+            // what is asked of the key stands over the form that shows it
+            TeamProviderSheet(form: form, keys: screen.keys, failedKey: failedKey, controller: controller)
+                .modifier(TeamProviderAsking(change: shownChange, controller: controller))
         }
         .sidecarSheet(screen.sync, id: { "\($0.id)" }, onClose: { screen.sync.map { controller?.close($0) } }) { sync in
             TeamSyncSheet(sync: sync, controller: controller)
         }
-        .sidecarSheet(shownChange, id: { "\($0.id)" }, onClose: { shownChange.map { controller?.close($0) } }) { change in
-            TeamProviderChangeSheet(
-                change: change,
-                setSecret: { controller?.set(change, clientSecret: $0) },
-                confirm: { controller?.confirm(change) },
-                close: { controller?.close(change) }
-            )
-        }
+        .modifier(TeamProviderAsking(change: screen.form == nil ? shownChange : nil, controller: controller))
         .kitOnChange(of: screen.change?.stateId ?? "") { _ in
             // the switch shows it, so there is nothing to read first
             if let change = screen.change, change.stateId == SdkSidecarTeamStepDone, change.done == nil {
@@ -65,9 +78,18 @@ struct TeamSignInPage: View {
         }
     }
 
-    /// The change that has something to ask or to say.
+    /// The change that has something to ask or to say. The Team's first key is
+    /// made without a question, and its block says what went wrong.
     private var shownChange: TeamProviderChange? {
-        screen.change.flatMap { $0.stateId == SdkSidecarTeamStepDone && $0.done == nil ? nil : $0 }
+        screen.change.flatMap {
+            $0.actId == SdkSidecarTeamSignInMakeKey || $0.stateId == SdkSidecarTeamStepDone && $0.done == nil ? nil : $0
+        }
+    }
+
+    private var failedKey: TeamProviderChange? {
+        screen.change.flatMap {
+            $0.actId == SdkSidecarTeamSignInMakeKey && $0.stateId == SdkSidecarTeamStepFailed ? $0 : nil
+        }
     }
 
     private var canChange: Bool { screen.changeReasonId.isEmpty && controller != nil }
@@ -198,8 +220,28 @@ struct TeamSignInPage: View {
     }
 }
 
+/// The question of a change, and what came of it.
+private struct TeamProviderAsking: ViewModifier {
+    let change: TeamProviderChange?
+    let controller: TeamSignInController?
+
+    func body(content: Content) -> some View {
+        content
+            .sidecarSheet(change, id: { "\($0.id)" }, onClose: { change.map { controller?.close($0) } }) { change in
+                TeamProviderChangeSheet(
+                    change: change,
+                    setSecret: { controller?.set(change, clientSecret: $0) },
+                    confirm: { controller?.confirm(change) },
+                    close: { controller?.close(change) }
+                )
+            }
+    }
+}
+
 private struct TeamProviderSheet: View {
     let form: TeamSignInScreen.Form
+    let keys: TeamSignInKeys
+    let failedKey: TeamProviderChange?
     let controller: TeamSignInController?
 
     @State private var issuer: String
@@ -207,8 +249,13 @@ private struct TeamProviderSheet: View {
     /// in this field alone, and gone with it
     @State private var secret = ""
 
-    init(form: TeamSignInScreen.Form, controller: TeamSignInController?) {
+    init(
+        form: TeamSignInScreen.Form, keys: TeamSignInKeys, failedKey: TeamProviderChange?,
+        controller: TeamSignInController?
+    ) {
         self.form = form
+        self.keys = keys
+        self.failedKey = failedKey
         self.controller = controller
         _issuer = State(initialValue: form.issuer)
         _clientId = State(initialValue: form.clientId)
@@ -281,6 +328,9 @@ private struct TeamProviderSheet: View {
                 selected: form.authId,
                 onSelect: { controller?.set(form, authId: $0) }
             )
+        }
+        if form.needsKey {
+            TeamSignInKeyBlock(keys: keys, failed: failedKey, controller: controller)
         }
         if form.needsSecret {
             KitSection {

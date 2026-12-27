@@ -92,6 +92,12 @@ struct IndexerScreen: SidecarScreenValue {
     /// the same where the network keeps its own storage, so only a computer of its
     /// own receives mail at any hour; "" elsewhere
     var computerAsk = ""
+    /// mail is off for the whole network, which is said in place of everything
+    /// else; who can turn it on, an SdkSidecarBurnerAsk* value, "" while that
+    /// isn't known; and whether it was on before
+    var isMailOff = false
+    var mailOffAsk = ""
+    var isMailTurnedOff = false
     /// what every member is told, nil where no computer in a cloud receives the
     /// mail
     var notice: IndexerNotice?
@@ -152,6 +158,9 @@ final class IndexerController: SidecarScreenController {
         next.indexer = snapshot.indexer
         next.ask = snapshot.ask
         next.computerAsk = snapshot.computerAsk
+        next.isMailOff = snapshot.mailOff
+        next.mailOffAsk = snapshot.mailOffAsk
+        next.isMailTurnedOff = snapshot.mailTurnedOff
         next.notice = snapshot.notice.map(IndexerNotice.init)
         next.savedMailId = snapshot.savedMail
         next.canShareMail = snapshot.canShareMail

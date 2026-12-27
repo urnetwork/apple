@@ -132,6 +132,9 @@ struct AccountRootView: View {
              
                 VStack {
                  
+                    // somebody claims this network's name, over the first row
+                    NameNoticeBanner { navigate(.names(.home)) }
+                 
                     VStack(alignment: .leading, spacing: 0) {
                         
                         Text("Plan")

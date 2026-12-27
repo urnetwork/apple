@@ -53,7 +53,6 @@ struct ModelsArea: View {
             ModelPickerView(target: ModelPickerTarget(task: taskId), links: ModelPickerLinks(
                 plans: { open(.plans(.home)) },
                 computers: { deepLinkRouter.open(.place(.bot([.harnesses()]))) },
-                google: { open(.plans(.google)) },
                 tiers: { open(.models(.tiers)) },
                 providers: { open(.models(.providers)) },
                 key: { open(.plans($0.isEmpty ? .home : .key($0))) },

@@ -3,8 +3,9 @@
 //  URnetwork
 //
 //  What to add to the message (DESIGN-UI S2): pictures from the system's own
-//  picker, which gives the app those alone, and the support bundle. Each can
-//  be seen first, and nothing goes unless it is switched on.
+//  picker, which gives the app those alone, the support bundle, and this
+//  device's logs. Each can be seen first, and nothing goes unless it is
+//  switched on.
 //
 
 import PhotosUI
@@ -20,11 +21,13 @@ struct SupportAttachSheet: View {
     private enum Preview {
         case bundle(SupportScreen.Bundle)
         case picture(SupportScreen.File)
+        case deviceLogs(SupportScreen.DeviceLogs)
 
         var id: String {
             switch self {
             case .bundle: return "bundle"
             case .picture(let file): return file.id
+            case .deviceLogs: return "device logs"
             }
         }
     }
@@ -56,19 +59,9 @@ struct SupportAttachSheet: View {
                     KitRow(title: sidecarText("support_preview"), end: .go(), action: { controller?.readBundle() })
                 }
             }
-            #if os(iOS)
-            if UIDevice.current.userInterfaceIdiom == .phone {
-                KitSection {
-                    KitGroup {
-                        KitRow(
-                            title: SidecarDeviceWords.logs,
-                            supporting: sidecarText("coming_soon"),
-                            isEnabled: false
-                        )
-                    }
-                }
+            if let logs = screen.deviceLogs {
+                SupportDeviceLogsRows(logs: logs, controller: controller)
             }
-            #endif
             KitPageNote(sidecarText("support_attach_note"))
         } foot: {
             KitButton(
@@ -98,6 +91,8 @@ struct SupportAttachSheet: View {
             switch preview {
             case .bundle(let bundle):
                 SupportBundleSheet(bundle: bundle, controller: controller)
+            case .deviceLogs(let logs):
+                SupportDeviceLogsSheet(logs: logs, controller: controller)
             case .picture(let file):
                 KitSheet(heading: sidecarText("support_preview")) {
                     KitSection {
@@ -125,7 +120,7 @@ struct SupportAttachSheet: View {
 
     @ViewBuilder
     private var pictures: some View {
-        let files = screen.selection.files
+        let files = screen.selection.pictures
         KitSection(note: refusal) {
             KitGroup {
                 KitRow(
@@ -138,7 +133,7 @@ struct SupportAttachSheet: View {
                         ForEach(files) { file in
                             SupportThumbnail(file: file, onOpen: { viewed = file }) { controller?.removeFile(file) }
                         }
-                        if files.count < screen.fileMaxCount && !isBusy {
+                        if screen.selection.files.count < screen.fileMaxCount && !isBusy {
                             KitButton(action: choose, weight: .text)
                         }
                     }
@@ -154,7 +149,7 @@ struct SupportAttachSheet: View {
         if isBusy {
             return .busy
         }
-        if screen.selection.files.isEmpty {
+        if screen.selection.pictures.isEmpty {
             return .act(choose)
         }
         return .toggle(isOn: screen.selection.areFilesChecked) { controller?.setFilesChecked($0) }
@@ -204,11 +199,17 @@ struct SupportAttachSheet: View {
     // MARK: shown whole
 
     private var preview: Preview? {
-        screen.bundle.map { .bundle($0) } ?? viewed.map { .picture($0) }
+        if let logs = screen.deviceLogs, logs.stateId == SdkSidecarSupportDeviceLogsShown {
+            return .deviceLogs(logs)
+        }
+        return screen.bundle.map { .bundle($0) } ?? viewed.map { .picture($0) }
     }
 
     private func closePreview() {
         viewed = nil
+        if screen.deviceLogs?.stateId == SdkSidecarSupportDeviceLogsShown {
+            controller?.closeDeviceLogs()
+        }
         if screen.bundle != nil {
             controller?.closeBundle()
         }

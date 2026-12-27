@@ -71,6 +71,13 @@ private struct BotAgentAccessParts: View {
                         isWhole: true
                     )
                 }
+                // turning the switch on agrees to it, so all of it stands here
+                if let copy = TeamSessionsWords.copy(page) {
+                    KitPlainNote(text: copy)
+                }
+                if let copied = TeamSessionsWords.copied(page) {
+                    KitPlainNote(text: copied)
+                }
             }
         } else if let unshown = TeamSessionsWords.unshown(page) {
             KitSection(title: sidecarText("approval_field_access")) {

@@ -1,0 +1,185 @@
+//
+//  TeamGroupRolesController.swift
+//  URnetwork
+//
+//  Groups at the Team's identity provider and the roles that follow them
+//  (DESIGN-UI TM8), as the sdk's controller has them
+//  (sidecar_team_group_roles_view_controller.go).
+//
+
+import Foundation
+import URnetworkSdk
+
+struct TeamGroupRolesScreen: SidecarScreenValue {
+    struct Group: SidecarRow {
+        let id: String
+        let version: Int64
+        /// as the provider calls it: other people's words
+        let name: String
+        let personCount: Int64
+        /// those of its people who aren't in the Team
+        let outsideCount: Int64
+        /// the role that follows it, nil for none
+        let role: TeamRulesScreen.Choice?
+        /// a role follows it, and the provider doesn't tell of it any more
+        let isGone: Bool
+        /// that the role follows it isn't signed, so nobody loses the role by
+        /// leaving the group
+        let isUnsigned: Bool
+    }
+
+    /// Somebody whose group and role differ.
+    struct Person: Identifiable, Equatable {
+        let id: String
+        let email: String
+        let group: String
+        let role: TeamRulesScreen.Choice?
+        let isChosen: Bool
+        /// somebody who lacks the role: why there is nothing to press here, "" where
+        /// there is. Somebody who left: why the role isn't gone by itself
+        let reasonId: String
+        /// somebody who left: the role can be taken from them, whatever the reason
+        let canTake: Bool
+    }
+
+    /// What a press does, shown before it, and what became of it.
+    struct Change: Identifiable {
+        let id: Int64
+        /// an SdkSidecarTeamGroupFollow, Unfollow, Give or Take
+        let actId: String
+        /// an SdkSidecarTeamStep*
+        let stateId: String
+        let group: String
+        let role: TeamRulesScreen.Choice?
+        let isManaging: Bool
+        let lackCount: Int64
+        let besideCount: Int64
+        let people: [Person]
+        let neededCount: Int64
+        /// it is done, and waits for the other Owners and Admins
+        let isWaiting: Bool
+        let canSend: Bool
+        let refusal: TeamRefusal?
+
+        var isSending: Bool { stateId == SdkSidecarTeamStepSending }
+        var isDone: Bool { stateId == SdkSidecarTeamStepDone }
+
+        /// what a yes agrees to: another of it takes the press anew
+        var asked: [String] {
+            [actId, group, role?.id ?? "", neededCount.description] + people.flatMap { [$0.id, $0.role?.id ?? ""] }
+        }
+    }
+
+    var version: Int64 = 0
+    var shown = KitShown.loading
+    var isConnected = false
+    var isSignInsOnly = false
+    var query = ""
+    var groups = SidecarRows<Group>()
+    /// the group whose page is open, and the roles it can stand for
+    var group: Group?
+    var roles: [TeamRulesScreen.Choice] = []
+    var waiting: [Person] = []
+    var chosenCount: Int64 = 0
+    var hasMoreWaiting = false
+    var leaving: [Person] = []
+    /// why a group can't be given a role here, "" where it can
+    var changeReasonId = ""
+    var change: Change?
+}
+
+final class TeamGroupRolesController: SidecarScreenController {
+    private let groups: SdkSidecarTeamGroupRolesViewController
+
+    init?(_ source: SidecarSource) {
+        guard let groups = source.sidecar.openTeamGroupRolesViewController(source.api) else { return nil }
+        self.groups = groups
+    }
+
+    func listen(_ changed: @escaping () -> Void) -> () -> Void {
+        let sub = groups.add(TeamGroupRolesChanges(changed))
+        return { sub?.close() }
+    }
+
+    func start() { groups.start() }
+    func stop() { groups.stop() }
+    func close() { groups.close() }
+
+    func read(after held: TeamGroupRolesScreen?) -> TeamGroupRolesScreen? {
+        sidecarRead(after: held, from: TeamGroupRolesScreen(), since: groups.getSnapshotSince) { next, snapshot in
+            next.version = snapshot.version
+            next.shown = KitShown(snapshot.read)
+            next.isConnected = snapshot.connected
+            next.isSignInsOnly = snapshot.signInsOnly
+            next.query = snapshot.query
+            next.group = snapshot.group.map(TeamGroupRolesScreen.Group.init)
+            next.roles = TeamRulesScreen.Choice.list(snapshot.roles)
+            next.waiting = Self.people(snapshot.waiting)
+            next.chosenCount = snapshot.chosenCount
+            next.hasMoreWaiting = snapshot.hasMore
+            next.leaving = Self.people(snapshot.leaving)
+            next.changeReasonId = snapshot.changeReasonId
+            next.change = snapshot.change.map { change in
+                .init(
+                    id: change.id_, actId: change.actId, stateId: change.stateId, group: change.group,
+                    role: change.role.map { TeamRulesScreen.Choice($0) }, isManaging: change.manages,
+                    lackCount: change.lackCount, besideCount: change.besideCount,
+                    people: Self.people(change.people), neededCount: change.neededCount, isWaiting: change.waits,
+                    canSend: change.canSend, refusal: TeamRefusal(id: change.errorId, message: change.errorMessage)
+                )
+            }
+            return next.groups.apply(snapshot.list) { index in
+                snapshot.groups?.get(index).map(TeamGroupRolesScreen.Group.init)
+            }
+        }
+    }
+
+    private static func people(_ list: SdkSidecarTeamGroupPersonList?) -> [TeamGroupRolesScreen.Person] {
+        sidecarValues(list?.len(), { list?.get($0) }) { person in
+            .init(
+                id: person.key, email: person.email, group: person.group,
+                role: person.role.map { TeamRulesScreen.Choice($0) }, isChosen: person.chosen,
+                reasonId: person.reasonId, canTake: person.canTake
+            )
+        }
+    }
+
+    // MARK: what the person does. Each returns at once
+
+    func refresh() { groups.refresh() }
+    func loadOlder() { groups.loadOlder() }
+    func search(_ query: String) { groups.setQuery(query) }
+    func open(_ group: TeamGroupRolesScreen.Group) { groups.openGroup(group.id) }
+    func closeGroup() { groups.closeGroup() }
+    /// nil for no role
+    func choose(role: TeamRulesScreen.Choice?) { groups.chooseRole(role?.id ?? "") }
+    func choose(_ person: TeamGroupRolesScreen.Person, isChosen: Bool) { groups.choosePerson(person.id, on: isChosen) }
+    func chooseAll() { groups.chooseAll(true) }
+    func askGive() { groups.openGive() }
+    func askTake(_ person: TeamGroupRolesScreen.Person) { groups.openTake(person.id) }
+    func confirm(_ change: TeamGroupRolesScreen.Change) { groups.confirmChange(change.id) }
+    func close(_ change: TeamGroupRolesScreen.Change) { groups.closeChange(change.id) }
+}
+
+private extension TeamGroupRolesScreen.Group {
+    init(_ group: SdkSidecarTeamProviderGroup) {
+        self.init(
+            id: group.key, version: group.version, name: group.name, personCount: group.personCount,
+            outsideCount: group.outsideCount, role: group.role.map { TeamRulesScreen.Choice($0) }, isGone: group.gone,
+            isUnsigned: group.unsigned
+        )
+    }
+}
+
+/// The controller's listener, on an sdk thread.
+private final class TeamGroupRolesChanges: NSObject, SdkSidecarTeamGroupRolesViewListenerProtocol {
+    private let changed: () -> Void
+
+    init(_ changed: @escaping () -> Void) {
+        self.changed = changed
+    }
+
+    func teamGroupRolesChanged() {
+        changed()
+    }
+}

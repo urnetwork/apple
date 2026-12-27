@@ -17778,6 +17778,29 @@
         }
       }
     },
+    "%lld devices match" : {
+      "comment" : "Device list: above the rows while a search is on. {count} is how many devices it found.",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+            "one" : {
+              "stringUnit" : {
+                "state" : "translated",
+                "value" : "%lld device matches"
+              }
+            },
+            "other" : {
+              "stringUnit" : {
+                "state" : "translated",
+                "value" : "%lld devices match"
+              }
+            }
+            }
+          }
+        }
+      }
+    },
     "%lld events/min" : {
       "comment" : "The count of extender records and revocations applied from the gossip network or the feed in the last minute.",
       "localizations" : {
@@ -41066,6 +41089,28 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "進階"
+          }
+        }
+      }
+    },
+    "All (%lld)" : {
+      "comment" : "Device list: The filter that shows every device. {count} is how many the network has.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "All (%lld)"
+          }
+        }
+      }
+    },
+    "All (over %lld)" : {
+      "comment" : "Device list: As manage_devices_filter_all, for a network with more devices than are counted.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "All (over %lld)"
           }
         }
       }
@@ -89442,6 +89487,28 @@
         }
       }
     },
+    "Connected (%lld)" : {
+      "comment" : "Device list: The filter that shows the devices that are connected now. {count} is how many.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Connected (%lld)"
+          }
+        }
+      }
+    },
+    "Connected (over %lld)" : {
+      "comment" : "Device list: As manage_devices_filter_connected, for a network with more connected devices than are counted.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Connected (over %lld)"
+          }
+        }
+      }
+    },
     "Connected devices" : {
       "comment" : "Hotspot proxy screen, section heading over the devices using the proxy now (like a phone's hotspot screen), with their count beside it. Shown while the proxy is on.",
       "localizations" : {
@@ -103991,6 +104058,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "無法與 URnetwork 完成此步驟。應用程式會自動重試。"
+          }
+        }
+      }
+    },
+    "Couldn't load more devices." : {
+      "comment" : "Device list: At the end of the list. Retry is the button beside it.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Couldn't load more devices."
           }
         }
       }
@@ -200791,6 +200869,28 @@
         }
       }
     },
+    "No device is connected." : {
+      "comment" : "Device list: In the list's place where the filter for connected devices finds none.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No device is connected."
+          }
+        }
+      }
+    },
+    "No device matches “%@”." : {
+      "comment" : "Device list: In the list's place where the search finds nothing. {query} is what was searched.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No device matches “%@”."
+          }
+        }
+      }
+    },
     "No device ready yet" : {
       "comment" : "Top 200 screen of the one-tap claim, title while no device of the network can join the spot. No button.",
       "localizations" : {
@@ -221380,6 +221480,29 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "其他用戶端（%@）"
+          }
+        }
+      }
+    },
+    "Over %lld devices match" : {
+      "comment" : "Device list: as manage_devices_match_count, for a search that finds more devices than are counted.",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+            "one" : {
+              "stringUnit" : {
+                "state" : "translated",
+                "value" : "Over %lld device matches"
+              }
+            },
+            "other" : {
+              "stringUnit" : {
+                "state" : "translated",
+                "value" : "Over %lld devices match"
+              }
+            }
+            }
           }
         }
       }
@@ -269404,6 +269527,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "搜尋國家、地區和城市"
+          }
+        }
+      }
+    },
+    "Search devices" : {
+      "comment" : "Device list: The placeholder of the search field above the list. It searches the name, the description, the system and the model.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Search devices"
           }
         }
       }
@@ -330926,6 +331060,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "此連結使用了本應用程式不支援的 VLESS 功能。"
+          }
+        }
+      }
+    },
+    "This network has no devices." : {
+      "comment" : "Device list: In the list's place.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This network has no devices."
           }
         }
       }
@@ -409112,6 +409257,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "在你開啟此項之前，你的網絡顯示為匿名。"
+          }
+        }
+      }
+    },
+    "Your network has too many devices to show here." : {
+      "comment" : "Connect screen, in the place of the network's other devices that are online. The button beside it opens Manage devices, which lists all of them.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your network has too many devices to show here."
           }
         }
       }

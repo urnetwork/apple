@@ -36,6 +36,9 @@ struct TeamSessionsScreen: SidecarScreenValue {
         var canOpen = false
         var canTakeBack = false
         var isTakingBack = false
+        /// it is in another maker's harness: what somebody else asks for is
+        /// worked on in a copy of it, by our own
+        var isCopied = false
 
         var isOwn: Bool { stateId == SdkSidecarTeamAgentOwn }
     }
@@ -117,6 +120,11 @@ struct TeamSessionsScreen: SidecarScreenValue {
         /// why it can't be shown, an SdkSidecarAgentShow*, "" for nothing to say
         var showReasonId = ""
         var isChanging = false
+        /// as Session's, and of one that is shown what the copy got: how many
+        /// files, and how many it didn't get because of their size
+        var isCopied = false
+        var copiedFileCount: Int64 = 0
+        var leftOutFileCount: Int64 = 0
         var access: [Access] = []
     }
 

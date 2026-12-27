@@ -106,7 +106,7 @@ struct BridgeEndpointsPage: View {
                             } else if device.publishNameId == SdkSidecarBridgePublishNameEnclave {
                                 KitRow(
                                     title: sidecarText("publish_name_title"),
-                                    supporting: sidecarText("publish_name_no_enclave"),
+                                    supporting: sidecarText("publish_name_enclave_stopped"),
                                     isEnabled: false,
                                     isWhole: true
                                 )

@@ -22,6 +22,8 @@ private struct ApprovalKeyCards: View {
     let screen: ApprovalKeyScreen
     let controller: ApprovalKeyController?
 
+    @Environment(\.sidecarEnter) private var enter
+    @Environment(\.isSidecarEntryShown) private var isEntryShown
     @State private var confirmation: KitConfirmation?
 
     var body: some View {
@@ -53,6 +55,10 @@ private struct ApprovalKeyCards: View {
             .frame(height: 0)
             .accessibilityHidden(true)
             .kitConfirmation($confirmation)
+            // back from the recovery code's page, which may have made one
+            .kitOnChange(of: isEntryShown) { isShown in
+                if !isShown { controller?.refresh() }
+            }
     }
 
     private var isIdle: Bool { screen.changingId.isEmpty && controller != nil }
@@ -64,13 +70,29 @@ private struct ApprovalKeyCards: View {
         switch screen.stateId {
         case SdkSidecarPresenceKeyOk:
             KitGroup { KitRow(title: sidecarText("other_device_live"), end: isBusy ? .busy : .act(removal(of: nil))) }
+        case SdkSidecarPresenceKeyNone where screen.asksRecoveryCode:
+            VStack(alignment: .leading, spacing: KitSpace.m) {
+                KitPlainText(text: sidecarText("approval_key_code_first"))
+                KitButton(
+                    action: KitAction(label: sidecarText("approval_key_make_code"), isEnabled: enter != nil && isIdle) {
+                        enter?(.setUp)
+                    },
+                    weight: .primary, isFullWidth: true
+                )
+                KitButton(
+                    action: KitAction(
+                        label: sidecarText("approval_key_without_code"), isEnabled: screen.canAdd && isIdle
+                    ) { askToAdd { controller?.addWithoutRecoveryCode() } },
+                    weight: .text, isBusy: isBusy
+                )
+            }
         case SdkSidecarPresenceKeyNone:
             KitGroup {
                 KitRow(
                     title: sidecarText("private_add_key"),
                     end: isBusy ? .busy : .act(KitAction(
-                        label: sidecarText("add"), isEnabled: screen.canAdd && isIdle, run: askToAdd
-                    ))
+                        label: sidecarText("add"), isEnabled: screen.canAdd && isIdle
+                    ) { askToAdd { controller?.add() } })
                 )
             }
         case SdkSidecarPresenceKeyAdding:
@@ -117,11 +139,11 @@ private struct ApprovalKeyCards: View {
         return screen.canRemove ? .act(removal(of: other)) : .none
     }
 
-    private func askToAdd() {
+    private func askToAdd(_ add: @escaping () -> Void) {
         confirmation = KitConfirmation(
             title: sidecarText("private_add_key"),
             message: ApprovalKeyWords.end ?? ApprovalKeyWords.use,
-            action: KitAction(label: sidecarText("add")) { controller?.add() }
+            action: KitAction(label: sidecarText("add"), run: add)
         )
     }
 

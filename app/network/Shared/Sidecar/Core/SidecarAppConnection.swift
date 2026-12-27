@@ -336,7 +336,7 @@ final class SidecarAppConnection {
             host.setLocalInference(localEngine)
         }
         if let safetyCheck = SidecarSafetyCheck.open() {
-            host.setSafetyClassifierHost(safetyCheck)
+            host.setSafetyClassifier(safetyCheck)
         }
         listenerSub = host.add(SidecarAppChanges { [weak self] in
             DispatchQueue.main.async {

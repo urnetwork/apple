@@ -227,6 +227,13 @@ struct MainNavigationSplitView: View {
                 deepLinkRouter.prefillFeedback(FeedbackPrefill(rating: rating, reason: reason, token: token))
             }
         }
+        // X handing a claim on a network name back: Account opens the page Name,
+        // which reads it
+        .onReceive(deepLinkRouter.$pendingNameReturn) { returned in
+            if returned != nil {
+                selectedTab = .account
+            }
+        }
         // the ur.io Top 200 page's app link: Account > Sign fleet binding with
         // the binding filled in (never signed)
         .onReceive(deepLinkRouter.$pendingTop200Sign) { link in

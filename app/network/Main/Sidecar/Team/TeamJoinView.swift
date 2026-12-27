@@ -55,6 +55,7 @@ private struct TeamJoinPage: View {
                             }
                         }
                     }
+                    NameReportLink(name: screen.networkName, placeId: SdkSidecarNameReportPlaceInvite)
                 } else {
                     form
                 }

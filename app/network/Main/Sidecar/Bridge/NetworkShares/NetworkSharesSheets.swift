@@ -224,6 +224,7 @@ private struct NetworkShareCodeSheet: View {
                     KitPlainText(text: sidecarText(
                         "netshare_accept_line", NetworkSharesWords.network(offer.networkName)
                     ))
+                    NameReportLink(name: offer.networkName, placeId: SdkSidecarNameReportPlaceShare)
                 }
             } else {
                 KitSection {

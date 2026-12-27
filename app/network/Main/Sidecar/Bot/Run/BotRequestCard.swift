@@ -12,6 +12,8 @@ import SwiftUI
 import URnetworkSdk
 
 struct BotRequestCard: View {
+    @Environment(\.openURL) private var openURL
+
     let request: BotRequestsScreen.Request
     let controller: BotRequestAnswering?
     /// the page of a provider key, nil where it can't be opened
@@ -56,6 +58,9 @@ struct BotRequestCard: View {
                     // again
                     if let stop = request.keyStop, !stop.keyId.isEmpty, let onKey {
                         KitRow(title: ProviderKeysWords.mend(stop), end: .go(), isWhole: true) { onKey(stop.keyId) }
+                    }
+                    if isLimit, let page = PlansWords.page(request.usageUrl) {
+                        KitRow(title: sidecarText("plans_manage_usage"), end: .go()) { openURL(page) }
                     }
                     choices(request.options)
                     if request.canAlwaysWait {
@@ -196,7 +201,11 @@ struct BotRequestCard: View {
     private var limit: String {
         let reset = request.resetAt.map { sidecarText("plan_limit_resets", BotRunWords.clock($0)) }
             ?? sidecarText("plan_limit_resets_unknown")
-        return reset + "\n" + sidecarText("plan_limit_nothing_yet")
+        return [
+            reset,
+            request.retryAt.map { sidecarText("plans_retry_at", request.planCompany, PlansWords.time($0)) },
+            sidecarText("plan_limit_nothing_yet"),
+        ].compactMap { $0 }.joined(separator: "\n")
     }
 
     private var cancel: KitAction {
@@ -206,7 +215,9 @@ struct BotRequestCard: View {
     }
 
     private func choices(_ options: [BotRequestsScreen.Option]) -> some View {
-        BotRequestChoices(options: options, purposeId: request.purposeId, isEnabled: canAnswer) { option in
+        BotRequestChoices(
+            options: options, purposeId: request.purposeId, hasReset: request.resetAt != nil, isEnabled: canAnswer
+        ) { option in
             Self.press(option, onCredit: onCredit) { controller?.choose(request.id, $0) }
         }
     }
@@ -239,7 +250,9 @@ struct BotRequestCard: View {
 
     /// An answer the app has words for; else the program's own, as the sdk wrote
     /// them out.
-    static func words(_ option: BotRequestsScreen.Option) -> String {
+    static func words(
+        _ option: BotRequestsScreen.Option, purposeId: String = "", hasReset: Bool = true
+    ) -> String {
         switch option.choiceId {
         case SdkSidecarRunChoicePaidModel:
             // without one it leads to the list of them
@@ -249,14 +262,16 @@ struct BotRequestCard: View {
                 BotRunWords.price(price.inputNanoUsd), BotRunWords.price(price.outputNanoUsd)
             )
         case SdkSidecarRunChoiceLocalModel: return sidecarText("bot_run_use_local")
-        case SdkSidecarRunChoiceRetry: return String(localized: "Retry")
+        case SdkSidecarRunChoiceRetry:
+            return purposeId == SdkSidecarRunPurposePlanLimit
+                ? sidecarText("plans_try_again") : String(localized: "Retry")
         case SdkSidecarRunChoiceAnotherModel: return sidecarText("bot_run_another_model")
         case SdkSidecarRunChoiceAnotherProvider: return sidecarText("bot_run_another_provider")
         case SdkSidecarRunChoiceAddCredit: return sidecarText("compute_add_credit")
         case SdkSidecarRunChoiceRaiseBudget: return sidecarText("bot_run_raise_budget")
         case SdkSidecarRunChoiceOnce: return sidecarText("approval_word_once")
         case SdkSidecarRunChoiceAlways: return String(localized: "Always")
-        case SdkSidecarRunChoiceWaitForReset: return sidecarText("plan_limit_wait")
+        case SdkSidecarRunChoiceWaitForReset: return sidecarText(hasReset ? "plan_limit_wait" : "plan_limit_wait_unknown")
         case SdkSidecarRunChoiceStop: return sidecarText("bot_run_stop")
         case SdkSidecarRunChoiceConfirmSettings: return sidecarText("settings_confirm_do")
         case SdkSidecarRunChoiceSteer: return sidecarText("plan_steer")
@@ -302,13 +317,15 @@ private struct BotRequestChoices: View {
 
     let options: [BotRequestsScreen.Option]
     let purposeId: String
+    /// the company said when its limit ends
+    let hasReset: Bool
     let isEnabled: Bool
     let onPress: (BotRequestsScreen.Option) -> Void
 
     var body: some View {
         ForEach(Array(options.enumerated()), id: \.offset) { _, option in
             KitRow(
-                title: BotRequestCard.words(option),
+                title: BotRequestCard.words(option, purposeId: purposeId, hasReset: hasReset),
                 end: .go(),
                 isEnabled: isEnabled && (isEndSeen || !BotRequestCard.decides(option, purposeId: purposeId)),
                 isWhole: true,

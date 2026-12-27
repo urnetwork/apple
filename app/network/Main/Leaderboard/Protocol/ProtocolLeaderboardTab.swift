@@ -389,6 +389,15 @@ struct ProtocolRowView: View {
     static let minHeight: CGFloat = 56
 
     var body: some View {
+        if case .name(let name) = name, !row.isMe {
+            shown.reportsName(name, isOffered: true)
+        } else {
+            shown
+        }
+    }
+
+    @ViewBuilder
+    private var shown: some View {
         let label = ProtocolRowAccessibility.label(row)
         if let open {
             Button(action: open) {

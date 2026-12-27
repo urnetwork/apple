@@ -159,6 +159,30 @@ enum TeamSessionsWords {
         }
     }
 
+    // MARK: a session in another maker's harness
+
+    /// What a teammate's tasks are worked on in; nil for a session of our own
+    /// harness, which is worked on itself.
+    static func copy(_ session: TeamSessionsScreen.Session) -> String? {
+        guard session.isCopied else { return nil }
+        return sidecarText("agent_access_copy_theirs", person(session.personName), sidecarName(session.harnessName))
+    }
+
+    /// The same on the page of the person's own, where turning the switch on
+    /// makes the copy.
+    static func copy(_ page: TeamSessionsScreen.Page) -> String? {
+        page.isCopied ? sidecarText("agent_access_copy_yours", sidecarName(page.harnessName)) : nil
+    }
+
+    /// What the copy got, once there is one.
+    static func copied(_ page: TeamSessionsScreen.Page) -> String? {
+        guard page.isCopied, page.isShown else { return nil }
+        return [
+            sidecarText("agent_access_copy_files", Int(page.copiedFileCount)),
+            page.leftOutFileCount == 0 ? nil : sidecarText("agent_access_copy_left_out", Int(page.leftOutFileCount)),
+        ].compactMap { $0 }.joined(separator: "\n")
+    }
+
     // MARK: the person's own
 
     static func facts(_ access: TeamSessionsScreen.Access) -> String? {
@@ -196,7 +220,6 @@ enum TeamSessionsWords {
     /// Why the Team can't be shown it; nil for nothing to say.
     static func unshown(_ page: TeamSessionsScreen.Page) -> String? {
         switch page.showReasonId {
-        case SdkSidecarAgentShowHarness: return sidecarText("agent_access_for_team_harness", sidecarName(page.harnessName))
         case SdkSidecarAgentShowClosed: return sidecarText("agent_access_rules_closed")
         default: return nil
         }

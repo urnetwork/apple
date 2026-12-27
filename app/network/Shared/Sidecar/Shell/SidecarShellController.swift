@@ -185,7 +185,8 @@ extension SidecarShellScreen {
             bar: snapshot.bar.flatMap(SidecarMigrationBar.init),
             warning: SidecarShellWarning(rawValue: snapshot.warningId),
             updateRequired: snapshot.updateRequired,
-            deviceLimit: snapshot.deviceLimit.map(LimitLine.init)
+            deviceLimit: snapshot.deviceLimit.map(LimitLine.init),
+            opensStorageJoin: snapshot.opensStorageJoin
         )
     }
 

@@ -103,6 +103,11 @@ struct PointsLeaderboardTab: View {
                                     sort: store.sort,
                                     isNetworkRow: ownNetworkId != nil && ownNetworkId == row.networkId
                                 )
+                                .reportsName(
+                                    row.displayName,
+                                    isOffered: !row.anonymous && !row.displayName.isEmpty
+                                        && (ownNetworkId == nil || ownNetworkId != row.networkId)
+                                )
                             }
                             .onAppear {
                                 rowAppeared(row, index: index)

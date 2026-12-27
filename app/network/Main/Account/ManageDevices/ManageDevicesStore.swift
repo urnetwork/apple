@@ -40,8 +40,26 @@ struct ManagedDeviceItem: Equatable, Identifiable {
 
 /// One read of the controller.
 struct ManageDevicesState: Equatable {
-    /// this device first, then the connected ones, then the latest seen
+    /// this device first, then the connected ones, then the latest seen: the
+    /// part of the list that the sdk holds now
     var devices: [ManagedDeviceItem] = []
+    /// what is searched for, and an SdkManageDevicesFilter value. The page has
+    /// both only where the network has more devices than fit a screen
+    var showsSearch: Bool = false
+    var search: String = ""
+    var filterId: String = SdkManageDevicesFilterAll
+    /// the network's devices, the connected ones, and those that match; with
+    /// countsMore each can be more, as the server counts no further
+    var totalCount: Int = 0
+    var connectedCount: Int = 0
+    var matchCount: Int = 0
+    var countsMore: Bool = false
+    /// rows follow the last one, or were let go of before the first
+    var hasMore: Bool = false
+    var hasBefore: Bool = false
+    var loadingMore: Bool = false
+    /// why there are no rows, an SdkManageDevicesEmpty value
+    var emptyId: String = ""
     var loaded: Bool = false
     var loading: Bool = false
     /// the client a removal is in flight for
@@ -65,6 +83,11 @@ struct ManageDevicesState: Equatable {
 
     var loadFailed: Bool {
         errorId == SdkManageDevicesErrorLoadFailed
+    }
+
+    /// the rows after the last one didn't load, and the rows before stay
+    var loadMoreFailed: Bool {
+        errorId == SdkManageDevicesErrorLoadMoreFailed
     }
 
     var removeFailed: Bool {
@@ -171,6 +194,37 @@ final class ManageDevicesStore: ObservableObject {
         controller?.refresh()
     }
 
+    // MARK: a network of any size. The sdk waits until the typing rests, and
+    // makes one read at a time however often it is asked
+
+    func search(_ text: String) {
+        guard !closed, text != state.search else {
+            return
+        }
+        controller?.setSearch(text)
+    }
+
+    func filter(_ filterId: String) {
+        guard !closed else {
+            return
+        }
+        controller?.setFilter(filterId)
+    }
+
+    func loadMore() {
+        guard !closed else {
+            return
+        }
+        controller?.loadMore()
+    }
+
+    func loadBefore() {
+        guard !closed else {
+            return
+        }
+        controller?.loadBefore()
+    }
+
     /// A row's Remove: asks first. Never for this device, and not while
     /// another removal runs.
     func requestRemove(_ device: ManagedDeviceItem) {
@@ -269,6 +323,17 @@ extension ManageDevicesState {
                 ))
             }
         }
+        showsSearch = snapshot.showsSearch
+        search = snapshot.search
+        filterId = snapshot.filterId
+        totalCount = snapshot.totalCount
+        connectedCount = snapshot.connectedCount
+        matchCount = snapshot.matchCount
+        countsMore = snapshot.countsMore
+        hasMore = snapshot.hasMore
+        hasBefore = snapshot.hasBefore
+        loadingMore = snapshot.loadingMore
+        emptyId = snapshot.emptyId
         loaded = snapshot.loaded
         loading = snapshot.loading
         removingClientId = snapshot.removingClientId?.idStr

@@ -108,7 +108,7 @@ struct SupportComposer: View {
     /// What goes with the message, each with its Remove.
     @ViewBuilder
     private var attached: some View {
-        let files = screen.attached.areFilesChecked ? screen.attached.files : []
+        let files = screen.attached.going
         if !screen.replyEntry.isEmpty || !files.isEmpty || screen.attached.isBundleChecked {
             KitFlow(gap: KitSpace.s) {
                 if !screen.replyEntry.isEmpty {

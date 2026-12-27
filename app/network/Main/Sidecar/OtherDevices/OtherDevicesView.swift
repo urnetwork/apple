@@ -142,6 +142,12 @@ private struct OtherDevicesList: View {
                 // the others have a name of their own only beside these
                 KitSection(title: sidecarText("other_device_title")) {}
             }
+            if let words = screen.thisLetIn?.words {
+                KitSection(title: sidecarText("bot_run_this_device")) {
+                    KitGroup { KitCardText(text: words) }
+                }
+                .privacySensitive()
+            }
             KitRead(shown: screen.shown, words: words, onRetry: refresh) {}
                 .padding(.top, KitSpace.gap(.block))
         }
@@ -304,6 +310,8 @@ private struct RevokeReasonStep: View {
                     }
                 }
                 KitPageNote(sidecarText("other_device_not_sure"))
+                // a plan's sign-in was on that device alone
+                KitPageNote(sidecarText("plans_lost_device"))
             }
         }
         .sheetOffTheFold(isPresented: isPicking) {
@@ -549,6 +557,7 @@ enum OtherDevicesWords {
     static func about(_ device: OtherDevicesScreen.Device) -> String? {
         let lines = [
             device.addedAt.map { sidecarText("approval_device_added", day($0)) },
+            device.letIn?.words,
             device.isKeepSaving ? sidecarText("other_device_keep_saving") : nil,
             device.isNotKept ? sidecarText("other_device_keep_not", sidecarName(name(device.name))) : nil,
         ].compactMap { $0 }

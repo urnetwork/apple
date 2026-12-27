@@ -119,6 +119,9 @@ private struct TeamAskPage: View {
         if screen.isIn {
             KitSection { KitPlainText(text: sidecarText("team_ask_in")) }
         } else {
+            if screen.isKeyRefused {
+                KitSection { KitMessage(text: sidecarText("device_key_refused"), isInCard: true) }
+            }
             if screen.isWaiting {
                 waiting
             }

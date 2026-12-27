@@ -14,6 +14,23 @@ import URnetworkSdk
 struct MailIndexerTests {
     private let at = Date(timeIntervalSince1970: 1_800_000_000)
 
+    /// Mail is off for the whole network: only who can turn it on gets a button.
+    @Test func mailThatIsOffSaysWhoCanTurnItOn() {
+        func off(ask: String, wasOn: Bool) -> (text: String, turnOn: String?) {
+            var screen = IndexerScreen()
+            screen.isMailOff = true
+            screen.mailOffAsk = ask
+            screen.isMailTurnedOff = wasOn
+            return IndexerWords.mailOff(screen)
+        }
+        #expect(off(ask: SdkSidecarBurnerAskSetUp, wasOn: true).turnOn == sidecarText("burner_mail_turn_on_again"))
+        #expect(off(ask: SdkSidecarBurnerAskSetUp, wasOn: false).turnOn == sidecarText("burner_records_enable"))
+        #expect(off(ask: SdkSidecarBurnerAskAdmin, wasOn: false).turnOn == nil)
+        #expect(off(ask: SdkSidecarBurnerAskAdmin, wasOn: true).text.contains(sidecarText("burner_mail_turned_off_ask")))
+        // the role isn't known: neither is said
+        #expect(off(ask: "", wasOn: false).text == sidecarText("burner_mail_off"))
+    }
+
     private func notice(_ change: (inout IndexerNotice) -> Void = { _ in }) -> IndexerNotice {
         var notice = IndexerNotice(key: "1", readersId: SdkSidecarMailReadersCathedral, setUpBy: "Ada", setUpAt: at)
         change(&notice)

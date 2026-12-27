@@ -16,11 +16,10 @@ import URnetworkSdk
 struct ModelPickerLinks {
     /// Settings > Models (T49)
     var settings: (() -> Void)?
-    /// to connect a plan (A6), and a Google AI plan (T61)
+    /// the person's own plans (A6)
     var plans: (() -> Void)?
     /// the person's computers, one of which can run the work (T2)
     var computers: (() -> Void)?
-    var google: (() -> Void)?
     /// who can read the work, with a switch for each tier (T86)
     var tiers: (() -> Void)?
     /// the providers (T60)
@@ -235,13 +234,10 @@ private struct ModelPickerList: View {
                 }
             }
         }
-        if screen.canConnectGoogle, let google = links.google {
+        if screen.canConnectPlan, let plans = links.plans {
             KitSection {
                 KitGroup {
-                    KitRow(
-                        title: sidecarText("google_plan_title"),
-                        end: .act(KitAction(label: sidecarText("plans_connect"), run: google))
-                    )
+                    KitRow(title: sidecarText("plans_connect_yours"), end: .go(), action: plans)
                 }
             }
         }
@@ -393,8 +389,6 @@ private struct ModelPickerRow: View {
             return links.providers.map { KitAction(label: sidecarText("overrun_title"), run: $0) }
         case SdkSidecarModelFixPlans:
             return links.plans.map { KitAction(label: sidecarText("plans_connect"), run: $0) }
-        case SdkSidecarModelFixGoogle:
-            return links.google.map { KitAction(label: sidecarText("plans_connect"), run: $0) }
         case SdkSidecarModelFixKey:
             return links.key.map { open in
                 KitAction(label: sidecarText("migration_bar_open")) { open(row.providerId) }

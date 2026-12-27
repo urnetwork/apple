@@ -146,8 +146,6 @@ struct TeamSessionsTests {
 
     @Test func whyItCannotBeShownIsSaidWhereThereIsAReason() {
         #expect(TeamSessionsWords.unshown(.init()) == nil)
-        #expect(TeamSessionsWords.unshown(.init(harnessName: "Codex", showReasonId: SdkSidecarAgentShowHarness))
-            == sidecarText("agent_access_for_team_harness", sidecarName("Codex")))
         #expect(TeamSessionsWords.unshown(.init(showReasonId: SdkSidecarAgentShowClosed))
             == sidecarText("agent_access_rules_closed"))
     }
@@ -256,5 +254,41 @@ struct TeamSessionsTests {
         #expect(BotRunWords.from(guest: "ana@example.com")
             == sidecarText("agent_access_from", sidecarAddress("ana@example.com")))
         #expect(BotRunWords.from(guest: "") == sidecarText("agent_access_from_teammate"))
+    }
+
+    // MARK: a session in another maker's harness
+
+    /// Only a session that is copied says so, and what the copy got stands there
+    /// once there is one.
+    @Test func aCopySaysWhatItIsAndWhatItGot() {
+        var page = TeamSessionsScreen.Page(harnessName: "Codex", isShown: true)
+        #expect(TeamSessionsWords.copy(page) == nil && TeamSessionsWords.copied(page) == nil)
+        page.isCopied = true
+        page.isShown = false
+        #expect(TeamSessionsWords.copy(page) == sidecarText("agent_access_copy_yours", sidecarName("Codex")))
+        #expect(TeamSessionsWords.copied(page) == nil)
+        page.isShown = true
+        page.copiedFileCount = 12
+        #expect(TeamSessionsWords.copied(page) == sidecarText("agent_access_copy_files", 12))
+        page.leftOutFileCount = 2
+        #expect(TeamSessionsWords.copied(page)?.contains(sidecarText("agent_access_copy_left_out", 2)) == true)
+    }
+
+    @Test func aTeammateReadsThatACopyIsWorkedOn() {
+        var session = TeamSessionsScreen.Session(id: "s", name: "otter", harnessName: "Codex", personName: "ana@example.com")
+        #expect(TeamSessionsWords.copy(session) == nil)
+        session.isCopied = true
+        #expect(TeamSessionsWords.copy(session) == sidecarText(
+            "agent_access_copy_theirs", TeamSessionsWords.person("ana@example.com"), sidecarName("Codex")
+        ))
+    }
+
+    /// Another harness, or a copy in place of the session itself, is another
+    /// request.
+    @Test func aCopyIsAPartOfWhatIsAsked() {
+        let asked = ApprovalSession(sessionName: "otter", levelId: SdkSidecarAgentLevelPrompt, harnessName: "Codex")
+        var other = asked
+        other.isCopied = true
+        #expect(asked.asked != other.asked)
     }
 }

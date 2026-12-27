@@ -177,12 +177,14 @@ enum TeamSessionsWords {
     /// makes the copy, and which files that gets.
     static func copy(_ page: TeamSessionsScreen.Page) -> String? {
         guard page.isCopied else { return nil }
-        return [
-            sidecarText("agent_access_copy_yours", harness(page.harnessName)),
-            page.folder.isEmpty
-                ? sidecarText("agent_access_copy_no_folder")
-                : sidecarText("agent_access_copy_folder", sidecarAddress(page.folder)),
-        ].joined(separator: "\n")
+        let yours = sidecarText("agent_access_copy_yours", harness(page.harnessName))
+        if !page.folder.isEmpty {
+            return [yours, sidecarText("agent_access_copy_folder", sidecarAddress(page.folder))].joined(separator: "\n")
+        }
+        // no folder is known on another device either, nor once the session is
+        // over and its copy goes on, and there files were copied
+        guard page.canShow, !page.isShown else { return yours }
+        return [yours, sidecarText("agent_access_copy_no_folder")].joined(separator: "\n")
     }
 
     /// What the copy got, once there is one.

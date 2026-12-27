@@ -244079,6 +244079,160 @@
         }
       }
     },
+    "browser_fill_connect_button" : {
+      "comment" : "URnetwork's browser extension, in its popup or in a small panel beside a field of a web page. The button that connects the browser to Burner on this computer. Keep the name Burner. The apps name this button in browsers_none.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Connect Burner"
+          }
+        }
+      }
+    },
+    "browsers_allow" : {
+      "comment" : "The desktop apps (Windows, Linux, Mac), Burner. The button under browsers_ask_body. The computer asks for its unlock next.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Allow"
+          }
+        }
+      }
+    },
+    "browsers_ask_body" : {
+      "comment" : "The desktop apps (Windows, Linux, Mac), Burner. Under browsers_ask_title. {code} is six digits in two groups.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Only allow it if you pressed Connect Burner, and the browser shows the number %@. It can then ask for your logins, and each one asks you to unlock this computer."
+          }
+        }
+      }
+    },
+    "browsers_ask_title" : {
+      "comment" : "The desktop apps (Windows, Linux, Mac), Burner. A question over any page: somebody pressed Connect Burner in a web browser on this computer.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Let %@ use Burner?"
+          }
+        }
+      }
+    },
+    "browsers_connected" : {
+      "comment" : "The desktop apps (Windows, Linux, Mac), Burner. Under a browser's name on the page Web browsers.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Connected %@"
+          }
+        }
+      }
+    },
+    "browsers_disconnect_body" : {
+      "comment" : "The desktop apps (Windows, Linux, Mac), Burner. Under browsers_disconnect_title.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "It can’t ask Burner for logins after that. What it filled in before stays on those sites."
+          }
+        }
+      }
+    },
+    "browsers_disconnect_title" : {
+      "comment" : "The desktop apps (Windows, Linux, Mac), Burner. The question before a browser loses its connection. The button is Disconnect.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Disconnect %@?"
+          }
+        }
+      }
+    },
+    "browsers_explain" : {
+      "comment" : "The desktop apps (Windows, Linux, Mac), Burner. At the top of the page Web browsers.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "URnetwork’s browser extension fills in passwords, codes, passkeys and new addresses from Burner. Each one asks you to unlock this computer."
+          }
+        }
+      }
+    },
+    "browsers_extension" : {
+      "comment" : "The desktop apps (Windows, Linux, Mac), Burner. The page Web browsers: over the names Chrome, Edge and Firefox, each a link to the extension in that browser's store.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Get the extension"
+          }
+        }
+      }
+    },
+    "browsers_line" : {
+      "comment" : "The desktop apps (Windows, Linux, Mac), Burner. Under browsers_title, in its row in Burner settings.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fill in logins on web pages"
+          }
+        }
+      }
+    },
+    "browsers_none" : {
+      "comment" : "The desktop apps (Windows, Linux, Mac), Burner. The page Web browsers, empty. Connect Burner is the button browser_fill_connect_button.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No browser is connected. Get the extension, then press Connect Burner in it."
+          }
+        }
+      }
+    },
+    "browsers_not_used" : {
+      "comment" : "The desktop apps (Windows, Linux, Mac), Burner. Under a browser's name on the page Web browsers, in the place of browsers_used.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Not used"
+          }
+        }
+      }
+    },
+    "browsers_title" : {
+      "comment" : "The desktop apps (Windows, Linux, Mac), Burner. The title of the page with the web browsers that may ask Burner for logins, and of its row in Burner settings.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Web browsers"
+          }
+        }
+      }
+    },
+    "browsers_used" : {
+      "comment" : "The desktop apps (Windows, Linux, Mac), Burner. Under a browser's name on the page Web browsers.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Last used %@"
+          }
+        }
+      }
+    },
     "burner_add_copies" : {
       "comment" : "Writing an email in the Burner tab, in the five-tab app: a new one, a reply or one sent on. Burner, a product name, is the app's private email and password manager. A button beside the To field that shows the Cc and Bcc fields. Short.",
       "localizations" : {
@@ -250014,6 +250168,364 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "即將支援開啟附件。"
+          }
+        }
+      }
+    },
+    "burner_autofill_search" : {
+      "comment" : "Burner as Android's autofill service (B8 in DESIGN-UI.md, sign-in), in the five-tab app. Burner, a product name, is the app's private email and password manager. The label of the field that searches every login Burner holds by name, user name or site.",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "البحث في بيانات تسجيل الدخول"
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hledat přihlášení"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Anmeldungen durchsuchen"
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Αναζήτηση στοιχείων σύνδεσης"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Search logins"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Buscar inicios de sesión"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Buscar inicios de sesión"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Buscar inicios de sesión"
+          }
+        },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "جستجوی ورودها"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rechercher des identifiants"
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "חיפוש פרטי התחברות"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "लॉगिन खोजें"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cari login"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cerca accessi"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ログインを検索"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "로그인 검색"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Logins zoeken"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Szukaj danych logowania"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pesquisar inícios de sessão"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pesquisar logins"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pesquisar inícios de sessão"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Поиск данных для входа"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sök inloggningar"
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ค้นหาข้อมูลเข้าสู่ระบบ"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Girişlerde ara"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Пошук даних для входу"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tìm thông tin đăng nhập"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "搜索登录信息"
+          }
+        },
+        "zh-HK" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "搜尋登入資料"
+          }
+        }
+      }
+    },
+    "burner_autofill_search_none" : {
+      "comment" : "Burner as Android's autofill service (B8 in DESIGN-UI.md, sign-in), in the five-tab app. Burner, a product name, is the app's private email and password manager. Shown under the login search when no login Burner holds matches what the person typed.",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "لا توجد بيانات تسجيل دخول مطابقة."
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Žádné přihlášení neodpovídá."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Keine passende Anmeldung."
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Κανένα στοιχείο σύνδεσης δεν ταιριάζει."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No login matches."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ningún inicio de sesión coincide."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ningún inicio de sesión coincide."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ningún inicio de sesión coincide."
+          }
+        },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "هیچ ورودی مطابقت ندارد."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aucun identifiant ne correspond."
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "אין פרטי התחברות תואמים."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "कोई लॉगिन मेल नहीं खाता।"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tidak ada login yang cocok."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nessun accesso corrisponde."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "一致するログインはありません。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "일치하는 로그인이 없습니다."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Geen login komt overeen."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Brak pasujących danych logowania."
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nenhum início de sessão corresponde."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nenhum login corresponde."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nenhum início de sessão corresponde."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Подходящих данных для входа нет."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ingen inloggning matchar."
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ไม่มีข้อมูลเข้าสู่ระบบที่ตรงกัน"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Eşleşen giriş yok."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Немає відповідних даних для входу."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Không có thông tin đăng nhập nào khớp."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "没有匹配的登录信息。"
+          }
+        },
+        "zh-HK" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "沒有相符的登入資料。"
           }
         }
       }
@@ -412319,6 +412831,17 @@
         }
       }
     },
+    "compute_paygo_raise" : {
+      "comment" : "Compute plans, balance and storage (T64 and T65). The row where pay as you go has reached its cap for this month: it opens the app's own page of pay as you go, where the cap is changed.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Raise your monthly cap"
+          }
+        }
+      }
+    },
     "compute_paygo_sign_in" : {
       "comment" : "The page of pay as you go in the app (T7 in DESIGN-UI.md), which adds credit by itself when the balance runs low: above the buttons that turn it on or off, while the app holds no sign-in of the account's own. Pressing one opens the app's sign-in to the account, and what was pressed then opens. Also the text of that sign-in.",
       "localizations" : {
@@ -528563,6 +529086,17 @@
         }
       }
     },
+    "migration_bar_ends" : {
+      "comment" : "The migration bar (ST1 and ST17 in DESIGN-UI.md), as migration_bar_countdown, where the app doesn't know which provider holds the storage: the network's storage is deleted {when}, a relative time the system writes, such as \"in 6 days\". The bar's button, Move, opens the migration wizard.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your network’s storage ends %@"
+          }
+        }
+      }
+    },
     "migration_bar_move" : {
       "comment" : "The migration bar's button (ST1 in DESIGN-UI.md): opens the wizard that moves the content into the network's current store.",
       "localizations" : {
@@ -605725,6 +606259,50 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "無法讀取供應商。"
+          }
+        }
+      }
+    },
+    "passkey_use_body" : {
+      "comment" : "The desktop apps (Windows, Linux, Mac), Burner. The page of one saved passkey.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Open %@ and start signing in. When the page asks for a passkey, choose the one from Burner and unlock this computer."
+          }
+        }
+      }
+    },
+    "passkey_use_connect" : {
+      "comment" : "The desktop apps (Windows, Linux, Mac), Burner. The page of one saved passkey, where no browser is connected to Burner. The button under it opens the page Web browsers.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Connect a web browser first, so that Burner can answer there."
+          }
+        }
+      }
+    },
+    "passkey_use_open" : {
+      "comment" : "The desktop apps (Windows, Linux, Mac), Burner. The button of the page of one saved passkey. It opens the site in the person's web browser.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Open %@"
+          }
+        }
+      }
+    },
+    "passkey_use_title" : {
+      "comment" : "The desktop apps (Windows, Linux, Mac), Burner. The page of one saved passkey, opened from its login.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sign in with this passkey"
           }
         }
       }
@@ -709853,6 +710431,149 @@
         }
       }
     },
+    "quick_login_copied" : {
+      "comment" : "The desktop apps (Windows, Linux, Mac), Burner. The window Find a login, after a password or a code was copied. {seconds} is at most 60.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Copied. It’s taken off the clipboard in %lld seconds."
+          }
+        }
+      }
+    },
+    "quick_login_copy_name" : {
+      "comment" : "The desktop apps (Windows, Linux, Mac), Burner. The window Find a login, an action on a login.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Copy user name"
+          }
+        }
+      }
+    },
+    "quick_login_copy_password" : {
+      "comment" : "The desktop apps (Windows, Linux, Mac), Burner. The window Find a login, an action on a login.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Copy password"
+          }
+        }
+      }
+    },
+    "quick_login_empty" : {
+      "comment" : "The desktop apps (Windows, Linux, Mac), Burner. The window Find a login, with nothing to find.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Burner has no logins."
+          }
+        }
+      }
+    },
+    "quick_login_line" : {
+      "comment" : "The desktop apps (Windows, Linux, Mac), Burner. Under quick_login_title, in its row in Burner settings.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Copy or type a login in any program"
+          }
+        }
+      }
+    },
+    "quick_login_more" : {
+      "comment" : "The desktop apps (Windows, Linux, Mac), Burner. The window Find a login, under a list of 30.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "There are more. Type another letter."
+          }
+        }
+      }
+    },
+    "quick_login_shortcut" : {
+      "comment" : "The desktop apps (Windows, Linux, Mac), Burner. Burner settings, beside the keys that open Find a login.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Shortcut"
+          }
+        }
+      }
+    },
+    "quick_login_shortcut_taken" : {
+      "comment" : "The desktop apps (Windows, Linux, Mac), Burner. Burner settings, under the shortcut of Find a login.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Another program uses %@. Choose other keys."
+          }
+        }
+      }
+    },
+    "quick_login_title" : {
+      "comment" : "The desktop apps (Windows, Linux, Mac), Burner. A small window that a shortcut opens over any program: the person types a few letters and copies or types a user name, a password or a code. Also the name of its row in Burner settings.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Find a login"
+          }
+        }
+      }
+    },
+    "quick_login_type_code" : {
+      "comment" : "The desktop apps (Windows, Linux, Mac), Burner. The window Find a login, an action on a login: types the one-time code into the window that was in front.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Type code"
+          }
+        }
+      }
+    },
+    "quick_login_type_failed" : {
+      "comment" : "The desktop apps (Windows, Linux, Mac), Burner. The window Find a login: the other program doesn't take what is typed for it.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "URnetwork can’t type into that window. Copy it instead."
+          }
+        }
+      }
+    },
+    "quick_login_type_name" : {
+      "comment" : "The desktop apps (Windows, Linux, Mac), Burner. The window Find a login, an action on a login: types it into the window that was in front.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Type user name"
+          }
+        }
+      }
+    },
+    "quick_login_type_password" : {
+      "comment" : "The desktop apps (Windows, Linux, Mac), Burner. The window Find a login, an action on a login: types it into the window that was in front.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Type password"
+          }
+        }
+      }
+    },
     "quit_anyway" : {
       "comment" : "Button of quit_enclave_title: quits the app although the enclave is lost.",
       "localizations" : {
@@ -729897,6 +730618,1319 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "誰有存取權"
+          }
+        }
+      }
+    },
+    "repo_folders_add_folder" : {
+      "comment" : "A repository's page \"Rules for folders\" (who can change files in which folders). In the sheet: the button after the field where a person writes a folder, and at each folder to pick.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Add folder"
+          }
+        }
+      }
+    },
+    "repo_folders_ask_lift" : {
+      "comment" : "A repository's page \"Rules for folders\" (who can change files in which folders). The question before all rules go, and the button that asks it (repo_folders_lift).",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Take all rules away?"
+          }
+        }
+      }
+    },
+    "repo_folders_ask_lift_text" : {
+      "comment" : "A repository's page \"Rules for folders\" (who can change files in which folders). Under that question.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Everybody who can change files here can then change them in every folder."
+          }
+        }
+      }
+    },
+    "repo_folders_ask_others_off" : {
+      "comment" : "A repository's page \"Rules for folders\" (who can change files in which folders). The question before the switch for everybody else goes off.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stop everybody else from changing files?"
+          }
+        }
+      }
+    },
+    "repo_folders_ask_others_off_text" : {
+      "comment" : "A repository's page \"Rules for folders\" (who can change files in which folders). Under that question.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Whoever has no rule can then only read, also people who get access later."
+          }
+        }
+      }
+    },
+    "repo_folders_ask_others_on" : {
+      "comment" : "A repository's page \"Rules for folders\" (who can change files in which folders). The question before the switch for everybody else goes on.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Let everybody else change every folder?"
+          }
+        }
+      }
+    },
+    "repo_folders_ask_others_on_text" : {
+      "comment" : "A repository's page \"Rules for folders\" (who can change files in which folders). Under that question.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The rules then hold only those whom they name."
+          }
+        }
+      }
+    },
+    "repo_folders_ask_remove" : {
+      "comment" : "A repository's page \"Rules for folders\" (who can change files in which folders). The question before a rule goes. {name} is a person, role or device.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Take away the rule for %@?"
+          }
+        }
+      }
+    },
+    "repo_folders_ask_remove_others_off" : {
+      "comment" : "A repository's page \"Rules for folders\" (who can change files in which folders). Under that question, where nobody without a rule can change files.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "They can then change no files, unless another rule names them."
+          }
+        }
+      }
+    },
+    "repo_folders_ask_remove_others_on" : {
+      "comment" : "A repository's page \"Rules for folders\" (who can change files in which folders). Under that question, where everybody without a rule can change files.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "They can then change files in every folder, unless another rule names them."
+          }
+        }
+      }
+    },
+    "repo_folders_ask_reset" : {
+      "comment" : "A repository's page \"Rules for folders\" (who can change files in which folders). The question before a stopped branch is set back. {branch} is its name.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Set %@ back?"
+          }
+        }
+      }
+    },
+    "repo_folders_ask_reset_text" : {
+      "comment" : "A repository's page \"Rules for folders\" (who can change files in which folders). Under that question.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The branch goes back to where it was before the refused push. Everything pushed after that is gone from it. Whoever made those commits still has them."
+          }
+        }
+      }
+    },
+    "repo_folders_branch_files" : {
+      "comment" : "A repository's page \"Rules for folders\" (who can change files in which folders). In the list of branches, for a repository without git, which has no branches.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "All files"
+          }
+        }
+      }
+    },
+    "repo_folders_branch_held" : {
+      "comment" : "A repository's page \"Rules for folders\" (who can change files in which folders). In a branch's row.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The newest rules hold"
+          }
+        }
+      }
+    },
+    "repo_folders_branch_next" : {
+      "comment" : "A repository's page \"Rules for folders\" (who can change files in which folders). In a branch's row.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The newest rules hold from its next change on"
+          }
+        }
+      }
+    },
+    "repo_folders_branch_stopped" : {
+      "comment" : "A repository's page \"Rules for folders\" (who can change files in which folders). In a branch's row. {person} is a person's address or name, {path} a file or folder.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stopped: %1$@ pushed a change in %2$@ that the rules don’t allow."
+          }
+        }
+      }
+    },
+    "repo_folders_branch_stopped_no_path" : {
+      "comment" : "A repository's page \"Rules for folders\" (who can change files in which folders). In a branch's row. {person} is a person's address or name.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stopped: %@ pushed a change that the rules don’t allow."
+          }
+        }
+      }
+    },
+    "repo_folders_breach_added" : {
+      "comment" : "A repository's page \"Rules for folders\" (who can change files in which folders). One such change. {person} is a person's address or name, {path} a file.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ added %2$@"
+          }
+        }
+      }
+    },
+    "repo_folders_breach_changed" : {
+      "comment" : "A repository's page \"Rules for folders\" (who can change files in which folders). One such change. {person} is a person's address or name, {path} a file.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ changed %2$@"
+          }
+        }
+      }
+    },
+    "repo_folders_breach_removed" : {
+      "comment" : "A repository's page \"Rules for folders\" (who can change files in which folders). One such change. {person} is a person's address or name, {path} a file.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ removed %2$@"
+          }
+        }
+      }
+    },
+    "repo_folders_breaches" : {
+      "comment" : "A repository's page \"Rules for folders\" (who can change files in which folders). The heading over what somebody did against the rules.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Changed against the rules"
+          }
+        }
+      }
+    },
+    "repo_folders_breaches_note" : {
+      "comment" : "A repository's page \"Rules for folders\" (who can change files in which folders). Under that heading.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No device takes these changes on: everybody still sees the files as they were. Computers put them back by themselves."
+          }
+        }
+      }
+    },
+    "repo_folders_browse_more" : {
+      "comment" : "A repository's page \"Rules for folders\" (who can change files in which folders). In the sheet, under the folders to pick.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "There are more folders. Write the name of one that isn’t here."
+          }
+        }
+      }
+    },
+    "repo_folders_browse_unavailable" : {
+      "comment" : "A repository's page \"Rules for folders\" (who can change files in which folders). In the sheet and on a folder's page, in place of the folders to pick.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This device can’t list the folders of this repository. Write the folder’s name."
+          }
+        }
+      }
+    },
+    "repo_folders_change" : {
+      "comment" : "A repository's page \"Rules for folders\" (who can change files in which folders). One change of the rules. {person} is a person's address or name.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ changed the rules"
+          }
+        }
+      }
+    },
+    "repo_folders_change_now" : {
+      "comment" : "A repository's page \"Rules for folders\" (who can change files in which folders). Small, at the change whose rules hold now.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "In force"
+          }
+        }
+      }
+    },
+    "repo_folders_change_unreadable" : {
+      "comment" : "A repository's page \"Rules for folders\" (who can change files in which folders). Small, at a change of the rules.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Can’t be read, so the rules before it hold"
+          }
+        }
+      }
+    },
+    "repo_folders_changes" : {
+      "comment" : "A repository's page \"Rules for folders\" (who can change files in which folders). The heading over the list of who changed the rules when.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Changes to the rules"
+          }
+        }
+      }
+    },
+    "repo_folders_device_differs" : {
+      "comment" : "A repository's page \"Rules for folders\" (who can change files in which folders). In a person's row, small: a rule names one of their devices.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Differs on one of their devices"
+          }
+        }
+      }
+    },
+    "repo_folders_done_lift" : {
+      "comment" : "A repository's page \"Rules for folders\" (who can change files in which folders). After all rules were taken away.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "All rules are gone."
+          }
+        }
+      }
+    },
+    "repo_folders_done_others_off" : {
+      "comment" : "A repository's page \"Rules for folders\" (who can change files in which folders). After the switch for everybody else went off.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nobody else can change files."
+          }
+        }
+      }
+    },
+    "repo_folders_done_others_on" : {
+      "comment" : "A repository's page \"Rules for folders\" (who can change files in which folders). After the switch for everybody else went on.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Everybody else can change every folder."
+          }
+        }
+      }
+    },
+    "repo_folders_done_put_back" : {
+      "comment" : "A repository's page \"Rules for folders\" (who can change files in which folders). After repo_folders_put_back. {count} is how many.",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+            "one" : {
+              "stringUnit" : {
+                "state" : "translated",
+                "value" : "%lld file put back"
+              }
+            },
+            "other" : {
+              "stringUnit" : {
+                "state" : "translated",
+                "value" : "%lld files put back"
+              }
+            }
+            }
+          }
+        }
+      }
+    },
+    "repo_folders_done_put_back_none" : {
+      "comment" : "A repository's page \"Rules for folders\" (who can change files in which folders). After repo_folders_put_back.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nothing had to be put back."
+          }
+        }
+      }
+    },
+    "repo_folders_done_remove" : {
+      "comment" : "A repository's page \"Rules for folders\" (who can change files in which folders). After a rule was taken away. {name} is a person, role or device.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The rule for %@ is gone."
+          }
+        }
+      }
+    },
+    "repo_folders_done_reset" : {
+      "comment" : "A repository's page \"Rules for folders\" (who can change files in which folders). After a stopped branch was set back.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The branch is set back."
+          }
+        }
+      }
+    },
+    "repo_folders_done_roles" : {
+      "comment" : "A repository's page \"Rules for folders\" (who can change files in which folders). After repo_folders_roles_update.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The rules have the role’s people of now."
+          }
+        }
+      }
+    },
+    "repo_folders_done_save" : {
+      "comment" : "A repository's page \"Rules for folders\" (who can change files in which folders). After a rule was saved. {name} is a person, role or device.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The rule for %@ holds."
+          }
+        }
+      }
+    },
+    "repo_folders_edit" : {
+      "comment" : "A repository's page \"Rules for folders\" (who can change files in which folders). The title of the sheet that changes a rule.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Change the rule"
+          }
+        }
+      }
+    },
+    "repo_folders_error_content" : {
+      "comment" : "A repository's page \"Rules for folders\" (who can change files in which folders). Why files weren't put back.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "What the files held before is no longer there, so they can’t be put back."
+          }
+        }
+      }
+    },
+    "repo_folders_error_elsewhere" : {
+      "comment" : "A repository's page \"Rules for folders\" (who can change files in which folders). Why an act did nothing.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Only an owner, an admin or an admin of this repository can do this."
+          }
+        }
+      }
+    },
+    "repo_folders_error_failed" : {
+      "comment" : "A repository's page \"Rules for folders\" (who can change files in which folders). Why an act did nothing.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "That didn’t work. Try again."
+          }
+        }
+      }
+    },
+    "repo_folders_error_full" : {
+      "comment" : "A repository's page \"Rules for folders\" (who can change files in which folders). Why an act did nothing, and a line over the rules where nobody can change them any more.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The rules of this repository were changed as often as they can be. A new repository can have new rules."
+          }
+        }
+      }
+    },
+    "repo_folders_error_gone" : {
+      "comment" : "A repository's page \"Rules for folders\" (who can change files in which folders). Why an act did nothing: the person, role, device or repository is gone.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "They, or this repository, are no longer here."
+          }
+        }
+      }
+    },
+    "repo_folders_error_moved" : {
+      "comment" : "A repository's page \"Rules for folders\" (who can change files in which folders). Why an act did nothing.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Somebody else changed the rules just now. Look at them, then try again."
+          }
+        }
+      }
+    },
+    "repo_folders_error_not_allowed" : {
+      "comment" : "A repository's page \"Rules for folders\" (who can change files in which folders). Why files weren't put back.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This device can’t put files back here. Try it on another one."
+          }
+        }
+      }
+    },
+    "repo_folders_error_not_confirmed" : {
+      "comment" : "A repository's page \"Rules for folders\" (who can change files in which folders). Why an act did nothing: the fingerprint, face, key or sheet didn't confirm it.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nothing was changed, because it wasn’t confirmed."
+          }
+        }
+      }
+    },
+    "repo_folders_error_off" : {
+      "comment" : "A repository's page \"Rules for folders\" (who can change files in which folders). Why an act did nothing.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This repository takes no rules for folders."
+          }
+        }
+      }
+    },
+    "repo_folders_error_offline" : {
+      "comment" : "A repository's page \"Rules for folders\" (who can change files in which folders). Why an act did nothing.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This device is offline. Nothing was changed."
+          }
+        }
+      }
+    },
+    "repo_folders_error_too_many" : {
+      "comment" : "A repository's page \"Rules for folders\" (who can change files in which folders). Why an act did nothing.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "That is more than one repository’s rules can hold. Use fewer folders or smaller roles."
+          }
+        }
+      }
+    },
+    "repo_folders_error_unsure" : {
+      "comment" : "A repository's page \"Rules for folders\" (who can change files in which folders). After an act of which it isn't known whether it was done.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No answer came. The page shows what holds now."
+          }
+        }
+      }
+    },
+    "repo_folders_error_update" : {
+      "comment" : "A repository's page \"Rules for folders\" (who can change files in which folders). Why an act did nothing.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The rules were made with a newer version of the app. Update this one first."
+          }
+        }
+      }
+    },
+    "repo_folders_error_waiting" : {
+      "comment" : "A repository's page \"Rules for folders\" (who can change files in which folders). Why an act did nothing.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The newest rules can’t be opened on this device, so nothing was changed."
+          }
+        }
+      }
+    },
+    "repo_folders_folder_everybody" : {
+      "comment" : "A repository's page \"Rules for folders\" (who can change files in which folders). A folder's page.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Everybody who can change files here can change them in this folder."
+          }
+        }
+      }
+    },
+    "repo_folders_folder_hint" : {
+      "comment" : "A repository's page \"Rules for folders\" (who can change files in which folders). In the sheet: the hint of the field where a person writes a folder. An example: a folder in a folder.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "design/logos"
+          }
+        }
+      }
+    },
+    "repo_folders_folder_look" : {
+      "comment" : "A repository's page \"Rules for folders\" (who can change files in which folders). The button that opens the folders of the repository, each with who can change files in it.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Look at a folder"
+          }
+        }
+      }
+    },
+    "repo_folders_folder_nobody" : {
+      "comment" : "A repository's page \"Rules for folders\" (who can change files in which folders). A folder's page.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nobody can change files here."
+          }
+        }
+      }
+    },
+    "repo_folders_folder_none" : {
+      "comment" : "A repository's page \"Rules for folders\" (who can change files in which folders). Where a folder has no folders in it.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No folders in it"
+          }
+        }
+      }
+    },
+    "repo_folders_folder_partly" : {
+      "comment" : "A repository's page \"Rules for folders\" (who can change files in which folders). A folder's page: the heading over the people who can change only some folders in it.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Can change some folders in it"
+          }
+        }
+      }
+    },
+    "repo_folders_folder_rules" : {
+      "comment" : "A repository's page \"Rules for folders\" (who can change files in which folders). A folder's page: the heading over the rules that aren't about a person or a role.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rules for servers and devices"
+          }
+        }
+      }
+    },
+    "repo_folders_folder_top" : {
+      "comment" : "A repository's page \"Rules for folders\" (who can change files in which folders). The title of a folder's page for the repository's top, and its row.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The whole repository"
+          }
+        }
+      }
+    },
+    "repo_folders_folder_writers" : {
+      "comment" : "A repository's page \"Rules for folders\" (who can change files in which folders). A folder's page: the heading over the people who can change everything in it.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Can change files here"
+          }
+        }
+      }
+    },
+    "repo_folders_free" : {
+      "comment" : "A repository's page \"Rules for folders\" (who can change files in which folders). While there are no rules.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Everybody who can change files here can change them in every folder."
+          }
+        }
+      }
+    },
+    "repo_folders_left_put_back" : {
+      "comment" : "A repository's page \"Rules for folders\" (who can change files in which folders). Under repo_folders_done_put_back. {count} is how many.",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+            "one" : {
+              "stringUnit" : {
+                "state" : "translated",
+                "value" : "%lld file couldn’t be put back from this device."
+              }
+            },
+            "other" : {
+              "stringUnit" : {
+                "state" : "translated",
+                "value" : "%lld files couldn’t be put back from this device."
+              }
+            }
+            }
+          }
+        }
+      }
+    },
+    "repo_folders_lift" : {
+      "comment" : "A repository's page \"Rules for folders\" (who can change files in which folders). The button that asks repo_folders_ask_lift, and that question's own button.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Take all rules away"
+          }
+        }
+      }
+    },
+    "repo_folders_may_change" : {
+      "comment" : "A repository's page \"Rules for folders\" (who can change files in which folders). In the sheet: the label over the list of folders.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Can change files only in"
+          }
+        }
+      }
+    },
+    "repo_folders_new_repository" : {
+      "comment" : "A repository's page \"Rules for folders\" (who can change files in which folders). Under the sentence that everybody with access can read everything. The button after it is \"New repository\" (storage_repository_new).",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "For files that not everybody may read, make a repository of their own."
+          }
+        }
+      }
+    },
+    "repo_folders_note_agents" : {
+      "comment" : "A repository's page \"Rules for folders\" (who can change files in which folders). In the sheet of a rule about a person or a role.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The rule holds for their agents and cloud computers too."
+          }
+        }
+      }
+    },
+    "repo_folders_note_changes_rules" : {
+      "comment" : "A repository's page \"Rules for folders\" (who can change files in which folders). In the sheet of a rule about somebody who may change the rules, such as an owner.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "They can change these rules, so this one holds them only as long as they leave it."
+          }
+        }
+      }
+    },
+    "repo_folders_note_others_all" : {
+      "comment" : "A repository's page \"Rules for folders\" (who can change files in which folders). Under the switch for everybody else while it is on, and in the sheet of a rule.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Whoever has no rule can change files in every folder."
+          }
+        }
+      }
+    },
+    "repo_folders_note_others_none" : {
+      "comment" : "A repository's page \"Rules for folders\" (who can change files in which folders). Under the switch for everybody else while it is off, and in the sheet of a rule.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Whoever has no rule can’t change any files."
+          }
+        }
+      }
+    },
+    "repo_folders_note_reads_all" : {
+      "comment" : "A repository's page \"Rules for folders\" (who can change files in which folders). Always under the title and in the sheet of a rule. A rule limits changes, never reading.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Everybody with access can still read all of this repository."
+          }
+        }
+      }
+    },
+    "repo_folders_note_role_follows" : {
+      "comment" : "A repository's page \"Rules for folders\" (who can change files in which folders). In the sheet of a rule about a role.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "When the role’s people change, the rule follows within half an hour, once an admin’s device is online."
+          }
+        }
+      }
+    },
+    "repo_folders_note_servers" : {
+      "comment" : "A repository's page \"Rules for folders\" (who can change files in which folders). In the sheet of a rule about a person or a role. A server is a device that acts for the team, not for one person.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Servers need a rule of their own."
+          }
+        }
+      }
+    },
+    "repo_folders_others" : {
+      "comment" : "A repository's page \"Rules for folders\" (who can change files in which folders). The switch that says what people without a rule may do.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Everybody else can change every folder"
+          }
+        }
+      }
+    },
+    "repo_folders_others_off" : {
+      "comment" : "A repository's page \"Rules for folders\" (who can change files in which folders). The button of that question.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stop them"
+          }
+        }
+      }
+    },
+    "repo_folders_others_on" : {
+      "comment" : "A repository's page \"Rules for folders\" (who can change files in which folders). The button of that question.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Let them"
+          }
+        }
+      }
+    },
+    "repo_folders_own_all" : {
+      "comment" : "A repository's page \"Rules for folders\" (who can change files in which folders). What the person themself may do.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "You can change files in every folder."
+          }
+        }
+      }
+    },
+    "repo_folders_own_none" : {
+      "comment" : "A repository's page \"Rules for folders\" (who can change files in which folders). What the person themself may do.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A rule lets you change no files here."
+          }
+        }
+      }
+    },
+    "repo_folders_own_reads" : {
+      "comment" : "A repository's page \"Rules for folders\" (who can change files in which folders). What the person themself may do: they have access for reading alone.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "You can read here, but not change files."
+          }
+        }
+      }
+    },
+    "repo_folders_own_some" : {
+      "comment" : "A repository's page \"Rules for folders\" (who can change files in which folders). What the person themself may do. The folders follow, one a line.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "You can change files in these folders:"
+          }
+        }
+      }
+    },
+    "repo_folders_path_deep" : {
+      "comment" : "A repository's page \"Rules for folders\" (who can change files in which folders). In the sheet, under the field for a folder.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "That is too many folders inside one another."
+          }
+        }
+      }
+    },
+    "repo_folders_path_name" : {
+      "comment" : "A repository's page \"Rules for folders\" (who can change files in which folders). In the sheet, under the field for a folder.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "That can’t be the name of a folder."
+          }
+        }
+      }
+    },
+    "repo_folders_path_twice" : {
+      "comment" : "A repository's page \"Rules for folders\" (who can change files in which folders). In the sheet, under the field for a folder: it is in the list, or inside a folder that is.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The list has this folder already."
+          }
+        }
+      }
+    },
+    "repo_folders_people" : {
+      "comment" : "A repository's page \"Rules for folders\" (who can change files in which folders). The heading over the list of people.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "What each person can change"
+          }
+        }
+      }
+    },
+    "repo_folders_put_back" : {
+      "comment" : "A repository's page \"Rules for folders\" (who can change files in which folders). The button under those changes.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Put back now"
+          }
+        }
+      }
+    },
+    "repo_folders_reset" : {
+      "comment" : "A repository's page \"Rules for folders\" (who can change files in which folders). The button in a stopped branch's row.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Set back"
+          }
+        }
+      }
+    },
+    "repo_folders_reset_elsewhere" : {
+      "comment" : "A repository's page \"Rules for folders\" (who can change files in which folders). In a stopped branch's row, where this person can't.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "An admin of the repository can set it back."
+          }
+        }
+      }
+    },
+    "repo_folders_roles_ask" : {
+      "comment" : "A repository's page \"Rules for folders\" (who can change files in which folders). A line over the rules, with the button repo_folders_roles_update.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The people of a role changed. The rules still have the ones from before."
+          }
+        }
+      }
+    },
+    "repo_folders_roles_elsewhere" : {
+      "comment" : "A repository's page \"Rules for folders\" (who can change files in which folders). A line over the rules.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The people of a role changed. The rules follow once an admin’s device is online."
+          }
+        }
+      }
+    },
+    "repo_folders_roles_soon" : {
+      "comment" : "A repository's page \"Rules for folders\" (who can change files in which folders). A line over the rules.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The people of a role changed. The rules follow by themselves within half an hour."
+          }
+        }
+      }
+    },
+    "repo_folders_roles_update" : {
+      "comment" : "A repository's page \"Rules for folders\" (who can change files in which folders). The button after repo_folders_roles_ask.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Update the rules"
+          }
+        }
+      }
+    },
+    "repo_folders_somebody" : {
+      "comment" : "A repository's page \"Rules for folders\" (who can change files in which folders). In place of {person} where the network has no name for them.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Somebody"
+          }
+        }
+      }
+    },
+    "repo_folders_start" : {
+      "comment" : "A repository's page \"Rules for folders\" (who can change files in which folders). The button that opens the sheet for a new rule, and that sheet's title.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Add a rule"
+          }
+        }
+      }
+    },
+    "repo_folders_take_away" : {
+      "comment" : "A repository's page \"Rules for folders\" (who can change files in which folders). The button of the question before a rule goes, and of a rule's row.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Take away"
+          }
+        }
+      }
+    },
+    "repo_folders_title" : {
+      "comment" : "A repository's page \"Rules for folders\" (who can change files in which folders). Its title, and the row that opens it on the page of a repository.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rules for folders"
+          }
+        }
+      }
+    },
+    "repo_folders_update" : {
+      "comment" : "A repository's page \"Rules for folders\" (who can change files in which folders). In place of the rules.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The rules were made with a newer version of the app. Update this one to see them and to change files here."
+          }
+        }
+      }
+    },
+    "repo_folders_waiting" : {
+      "comment" : "A repository's page \"Rules for folders\" (who can change files in which folders). In place of the rules, while their key hasn't come to this device.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The newest rules can’t be opened on this device. Until they can, it changes nothing in this repository."
+          }
+        }
+      }
+    },
+    "repo_folders_who" : {
+      "comment" : "A repository's page \"Rules for folders\" (who can change files in which folders). In the sheet: the label over whom the rule is about.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Who"
+          }
+        }
+      }
+    },
+    "repo_folders_who_changes_rules" : {
+      "comment" : "A repository's page \"Rules for folders\" (who can change files in which folders). Small, in the row of a rule and of a choice.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Can change the rules"
+          }
+        }
+      }
+    },
+    "repo_folders_who_device_count" : {
+      "comment" : "A repository's page \"Rules for folders\" (who can change files in which folders). Small, with a tag. {count} is how many devices carry it.",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+            "one" : {
+              "stringUnit" : {
+                "state" : "translated",
+                "value" : "%lld device"
+              }
+            },
+            "other" : {
+              "stringUnit" : {
+                "state" : "translated",
+                "value" : "%lld devices"
+              }
+            }
+            }
+          }
+        }
+      }
+    },
+    "repo_folders_who_everyone" : {
+      "comment" : "A repository's page \"Rules for folders\" (who can change files in which folders). Whom a rule is about: every person, server and temporary device that can open the repository.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Everybody with access"
+          }
+        }
+      }
+    },
+    "repo_folders_who_gone" : {
+      "comment" : "A repository's page \"Rules for folders\" (who can change files in which folders). Small, in the row of a rule whose person or device is gone.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No longer in the network"
+          }
+        }
+      }
+    },
+    "repo_folders_who_people" : {
+      "comment" : "A repository's page \"Rules for folders\" (who can change files in which folders). Whom a rule is about.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Every person with access"
+          }
+        }
+      }
+    },
+    "repo_folders_who_people_count" : {
+      "comment" : "A repository's page \"Rules for folders\" (who can change files in which folders). Small, with a role. {count} is how many people have it.",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+            "one" : {
+              "stringUnit" : {
+                "state" : "translated",
+                "value" : "%lld person"
+              }
+            },
+            "other" : {
+              "stringUnit" : {
+                "state" : "translated",
+                "value" : "%lld people"
+              }
+            }
+            }
+          }
+        }
+      }
+    },
+    "repo_folders_who_search" : {
+      "comment" : "A repository's page \"Rules for folders\" (who can change files in which folders). In the sheet: the hint of the search field.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Search people, roles and devices"
+          }
+        }
+      }
+    },
+    "repo_folders_who_servers" : {
+      "comment" : "A repository's page \"Rules for folders\" (who can change files in which folders). Whom a rule is about: devices that act for the team and not for one person.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Every server"
+          }
+        }
+      }
+    },
+    "repo_folders_who_temporary" : {
+      "comment" : "A repository's page \"Rules for folders\" (who can change files in which folders). Whom a rule is about: devices that are let in for a short time.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Every temporary device"
+          }
+        }
+      }
+    },
+    "repo_folders_who_unnamed" : {
+      "comment" : "A repository's page \"Rules for folders\" (who can change files in which folders). Whom a rule is about, where the network has no name for them.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No name"
+          }
+        }
+      }
+    },
+    "repo_folders_why_others" : {
+      "comment" : "A repository's page \"Rules for folders\" (who can change files in which folders). In a person's row, small: why it is so.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No rule about them"
+          }
+        }
+      }
+    },
+    "repo_folders_why_reads" : {
+      "comment" : "A repository's page \"Rules for folders\" (who can change files in which folders). In a person's row, small: why it is so.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Can only read this repository"
+          }
+        }
+      }
+    },
+    "repo_folders_why_role" : {
+      "comment" : "A repository's page \"Rules for folders\" (who can change files in which folders). In a person's row, small: why it is so.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "By a role’s rule"
+          }
+        }
+      }
+    },
+    "repo_folders_why_rule" : {
+      "comment" : "A repository's page \"Rules for folders\" (who can change files in which folders). In a person's row, small: why it is so.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "By their own rule"
+          }
+        }
+      }
+    },
+    "repo_folders_writes_all" : {
+      "comment" : "A repository's page \"Rules for folders\" (who can change files in which folders). In the row of a person or of a rule: they can change files everywhere in the repository.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Every folder"
+          }
+        }
+      }
+    },
+    "repo_folders_writes_none" : {
+      "comment" : "A repository's page \"Rules for folders\" (who can change files in which folders). In the row of a person: they can change no files.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No folder"
           }
         }
       }
@@ -784047,12 +786081,12 @@
       }
     },
     "storage_copy_behind" : {
-      "comment" : "Account > Storage > Full copies: further devices that keep everything the network stores. Beside a device whose copy is older and goes on",
+      "comment" : "Account > Storage > Full copies: further devices that keep everything the network stores. Beside a device whose copy is older and goes on. {time} as in storage_copy_current",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Catching up. Has everything until %@"
+            "value" : "Catching up. Copied until %@"
           }
         }
       }
@@ -784092,12 +786126,12 @@
       }
     },
     "storage_copy_current" : {
-      "comment" : "Account > Storage > Full copies: further devices that keep everything the network stores. Beside a device. {time}: a time today or a date",
+      "comment" : "Account > Storage > Full copies: further devices that keep everything the network stores. Beside a device. {time}: a time today, or a date with its time. It says up to when it copied, and never that it has everything",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Has everything until %@"
+            "value" : "Copied until %@"
           }
         }
       }
@@ -784202,12 +786236,80 @@
       }
     },
     "storage_copy_take_over_body" : {
-      "comment" : "Account > Storage > Full copies: further devices that keep everything the network stores. {old} is the lost device. {time}: up to when the copy has everything",
+      "comment" : "Account > Storage > Full copies: further devices that keep everything the network stores. The question's first line, under storage_copy_take_over_title. {old} is the lost device",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$@ keeps your network’s storage from now on. The copy has everything until %2$@. What was saved only on %3$@ after that is gone, and %3$@ can’t be used for storage again."
+            "value" : "%1$@ keeps your network’s storage from now on, and %2$@ can’t be used for storage again."
+          }
+        }
+      }
+    },
+    "storage_copy_take_over_checking" : {
+      "comment" : "Account > Storage > Full copies: further devices that keep everything the network stores. The question while it isn't known what this copy doesn't have. The button is off until then",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Checking what this copy doesn’t have"
+          }
+        }
+      }
+    },
+    "storage_copy_take_over_missing" : {
+      "comment" : "Account > Storage > Full copies: further devices that keep everything the network stores. The question, above the names of the repositories that this copy doesn't have",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+            "one" : {
+              "stringUnit" : {
+                "state" : "translated",
+                "value" : "%lld repository isn’t in this copy. If you use the copy, it’s gone."
+              }
+            },
+            "other" : {
+              "stringUnit" : {
+                "state" : "translated",
+                "value" : "%lld repositories aren’t in this copy. If you use the copy, they’re gone."
+              }
+            }
+            }
+          }
+        }
+      }
+    },
+    "storage_copy_take_over_missing_more" : {
+      "comment" : "Account > Storage > Full copies: further devices that keep everything the network stores. The question, under the names of the repositories that this copy doesn't have: further ones without a name here",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+            "one" : {
+              "stringUnit" : {
+                "state" : "translated",
+                "value" : "%lld more repository"
+              }
+            },
+            "other" : {
+              "stringUnit" : {
+                "state" : "translated",
+                "value" : "%lld more repositories"
+              }
+            }
+            }
+          }
+        }
+      }
+    },
+    "storage_copy_take_over_time" : {
+      "comment" : "Account > Storage > Full copies: further devices that keep everything the network stores. The question's second line. {old} is the lost device. {time}: a time today, or a date with its time",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The copy is from %1$@. What was saved only on %2$@ after that is gone."
           }
         }
       }
@@ -784219,6 +786321,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Use the copy on %@?"
+          }
+        }
+      }
+    },
+    "storage_copy_take_over_unfinished" : {
+      "comment" : "Account > Storage > Full copies: further devices that keep everything the network stores. The question's second line in place of storage_copy_take_over_time, for a copy that never got to its end",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This copy was never finished. What it doesn’t have is gone."
           }
         }
       }

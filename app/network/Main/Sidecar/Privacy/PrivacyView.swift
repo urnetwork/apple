@@ -38,9 +38,10 @@ private struct PrivacyPages<Content: View>: View {
     var body: some View {
         SidecarDetailScreen(
             open: PrivacyController.init,
-            // an entry or a saved secret, by its key
+            // an entry, a saved secret or a flagged entry of the Team's, by its key
             detailId: { screen, openKey in
                 let isHere = screen.entries.contains { $0.id == openKey } || screen.saved.contains { $0.id == openKey }
+                    || screen.teamFlags.contains { $0.id == openKey }
                 return isHere ? openKey : nil
             }
         ) { screen, controller, open in
@@ -50,6 +51,8 @@ private struct PrivacyPages<Content: View>: View {
                 PrivacyEntryPage(entry: entry, screen: screen, controller: controller)
             } else if let secret = screen.saved.first(where: { $0.id == openKey }) {
                 SavedSecretPage(secret: secret, screen: screen, controller: controller)
+            } else if let flag = screen.teamFlags.first(where: { $0.id == openKey }) {
+                PrivacyTeamFlagPage(flag: flag)
             }
         }
     }
@@ -85,6 +88,7 @@ private struct PrivacyList: View {
                 found
                 saved
             }
+            PrivacyTeamFlagSection(screen: screen, onOpen: onOpen)
         }
     }
 

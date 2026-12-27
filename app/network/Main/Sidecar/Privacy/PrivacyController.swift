@@ -114,6 +114,9 @@ struct PrivacyScreen: SidecarScreenValue {
     /// those that are flagged to the person
     var teamNoticeCount = 0
     var teamFlagCount = 0
+    /// the first of those, and how many follow once some of them are erased
+    var teamFlags: [TeamFlag] = []
+    var teamFlagMoreCount = 0
     /// questions first, then what was decided; both lists as far as `narrow`
     /// leaves them
     var entries: [Entry] = []
@@ -179,6 +182,8 @@ final class PrivacyController: SidecarScreenController {
             ),
             teamNoticeCount: snapshot.teamNoticeCount,
             teamFlagCount: snapshot.teamFlagCount,
+            teamFlags: PrivacyScreen.teamFlags(snapshot.teamFlags),
+            teamFlagMoreCount: snapshot.teamFlagMoreCount,
             entries: Self.rows(snapshot.entries).map { .init($0.row, at: $0.index) },
             saved: Self.rows(snapshot.saved).map {
                 .init(

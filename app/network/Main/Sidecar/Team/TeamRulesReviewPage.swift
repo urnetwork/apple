@@ -231,6 +231,7 @@ private struct TeamRulesReviewItem: View {
                 text("team_rules_after", item.after)
             }
         }
+        TeamFollowsGroup(role: sidecarName(item.group), group: item.followsGroup)
     }
 
     /// Exactly as the policy has it.
@@ -252,7 +253,7 @@ enum TeamRulesReviewWords {
     /// page would have to be read again for it.
     static func asked(_ change: TeamRulesScreen.Change) -> [String] {
         ["\(change.id)", change.changeId]
-            + change.items.flatMap { [$0.markId, $0.group, $0.email, $0.before, $0.after] }
+            + change.items.flatMap { [$0.markId, $0.group, $0.email, $0.before, $0.after, $0.followsGroup] }
             + change.warnings.map(warning)
             + change.gains.map(line) + ["-"] + change.loses.map(line)
             + change.repos.map { [$0.id, repo($0)].joined(separator: ": ") }

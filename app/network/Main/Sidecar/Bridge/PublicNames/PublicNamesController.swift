@@ -37,7 +37,10 @@ struct PublicNamesScreen: SidecarScreenValue {
         let stateId: String
         /// an SdkSidecarPublishNameEnded*, "" while it hasn't ended
         let endedId: String
-        /// the limit of the network that ended it, nil for none
+        /// what one that was open before a restart waits for, an
+        /// SdkSidecarPublishNameWaits*
+        var waitsId = ""
+        /// the limit of the network that ended it or keeps it waiting, nil for none
         var limit: LimitLine?
         /// what a person has to answer first, "" for none
         let approvalId: String
@@ -188,7 +191,7 @@ final class PublicNamesController: SidecarScreenController {
                 canNewLink: $0.canNewLink, port: $0.port, service: $0.service,
                 audienceId: $0.audienceId, until: sidecarDate(millis: $0.untilMillis),
                 isUntilEnded: $0.untilEnded, stateId: $0.stateId,
-                endedId: $0.endedId, limit: $0.limit.map(LimitLine.init), approvalId: $0.approvalId,
+                endedId: $0.endedId, waitsId: $0.waitsId, limit: $0.limit.map(LimitLine.init), approvalId: $0.approvalId,
                 canStop: $0.canStop, canAgain: $0.canAgain, canForget: $0.canForget, isWorking: $0.working, errorId: $0.errorId,
                 errorUntil: sidecarDate(millis: $0.untilErrorMillis), own: $0.own ? PublicNamesScreen.Own($0) : nil
             )

@@ -553261,180 +553261,180 @@
       }
     },
     "models_search_engine_tier_off" : {
-      "comment" : "Settings of the bot's models, the row that says which company web searches go to. Under a company, {provider}, whose privacy tier the person or their team turned off on the page Who can read your work: no search goes to it.",
+      "comment" : "Settings of the bot's models, the row that says which company web searches go to. Under a company whose privacy tier the person or their team turned off, so that no search goes to it. {tier} is that tier's name, as in 'Off while Not private is off'. 'Who can read your work' is the name of the page with the tiers' switches (model_tiers_title).",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "لا يتلقى %@ أي عمليات بحث ما دام مستوى خصوصيته متوقفًا."
+            "value" : "متوقف ما دام «%@» متوقفًا. تجد الإعداد في «من يمكنه قراءة عملك»."
           }
         },
         "cs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ nedostává žádná hledání, dokud je jeho úroveň soukromí vypnutá."
+            "value" : "Vypnuto, dokud je vypnutá úroveň „%@“. Nastavení je na stránce „Kdo může číst vaši práci“."
           }
         },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ bekommt keine Suchen, solange die Datenschutzstufe dafür aus ist."
+            "value" : "Aus, solange „%@“ aus ist. Die Einstellung steht unter „Wer deine Arbeit lesen kann“."
           }
         },
         "el" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Η %@ δεν παίρνει αναζητήσεις όσο το επίπεδο απορρήτου της είναι ανενεργό."
+            "value" : "Ανενεργό όσο το «%@» είναι ανενεργό. Η ρύθμιση βρίσκεται στη σελίδα «Ποιος μπορεί να διαβάσει την εργασία σας»."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ gets no searches while its privacy tier is off."
+            "value" : "Off while %@ is off. The setting is in Who can read your work."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ no recibe búsquedas mientras su nivel de privacidad está desactivado."
+            "value" : "Desactivado mientras «%@» esté desactivado. El ajuste está en «Quién puede leer tu trabajo»."
           }
         },
         "es-419" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ no recibe búsquedas mientras su nivel de privacidad está desactivado."
+            "value" : "Desactivado mientras «%@» esté desactivado. El ajuste está en «Quién puede leer tu trabajo»."
           }
         },
         "es-MX" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ no recibe búsquedas mientras su nivel de privacidad está desactivado."
+            "value" : "Desactivado mientras «%@» esté desactivado. El ajuste está en «Quién puede leer tu trabajo»."
           }
         },
         "fa" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "تا وقتی سطح حریم خصوصی %@ خاموش است، هیچ جستجویی به آن نمی‌رسد."
+            "value" : "تا وقتی «%@» خاموش است، این هم خاموش است. این تنظیم در «چه کسی می‌تواند کار شما را بخواند» است."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ ne reçoit aucune recherche tant que son niveau de confidentialité est désactivé."
+            "value" : "Désactivé tant que « %@ » est désactivé. Le réglage se trouve dans « Qui peut lire votre travail »."
           }
         },
         "he" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ לא מקבל חיפושים כל עוד רמת הפרטיות שלו כבויה."
+            "value" : "כבוי כל עוד ״%@״ כבוי. ההגדרה נמצאת בדף ״מי יכול לקרוא את העבודה שלך״."
           }
         },
         "hi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "जब तक %@ का निजता स्तर बंद है, उसे कोई खोज नहीं मिलती।"
+            "value" : "जब तक “%@” बंद है, यह भी बंद है। यह सेटिंग “आपका काम कौन पढ़ सकता है” में है।"
           }
         },
         "id" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ tidak mendapat pencarian selama tingkat privasinya nonaktif."
+            "value" : "Nonaktif selama “%@” nonaktif. Setelannya ada di “Siapa yang dapat membaca pekerjaan Anda”."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ non riceve ricerche finché il suo livello di privacy è disattivato."
+            "value" : "Disattivato finché «%@» è disattivato. L’impostazione è in «Chi può leggere il tuo lavoro»."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$@ のプライバシー階層がオフの間、検索は %1$@ に送られません。"
+            "value" : "「%@」がオフの間はオフです。設定は「あなたの作業を読める相手」にあります。"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@의 개인정보 보호 등급이 꺼져 있는 동안에는 검색이 전달되지 않습니다."
+            "value" : "‘%@’ 등급이 꺼져 있는 동안 꺼져 있습니다. 설정은 ‘내 작업을 읽을 수 있는 대상’에 있습니다."
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ krijgt geen zoekopdrachten zolang het privacyniveau ervan uit staat."
+            "value" : "Uit zolang ‘%@’ uit staat. De instelling staat in ‘Wie je werk kan lezen’."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ nie dostaje żadnych zapytań, dopóki jego poziom prywatności jest wyłączony."
+            "value" : "Wyłączone, dopóki poziom „%@” jest wyłączony. To ustawienie jest na stronie „Kto może czytać Twoją pracę”."
           }
         },
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ não recebe pesquisas enquanto o seu nível de privacidade estiver desativado."
+            "value" : "Desativado enquanto «%@» estiver desativado. A definição está em «Quem pode ler o seu trabalho»."
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ não recebe pesquisas enquanto seu nível de privacidade estiver desativado."
+            "value" : "Desativado enquanto “%@” estiver desativado. A configuração está em “Quem pode ler seu trabalho”."
           }
         },
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ não recebe pesquisas enquanto o seu nível de privacidade estiver desativado."
+            "value" : "Desativado enquanto «%@» estiver desativado. A definição está em «Quem pode ler o seu trabalho»."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ не получает запросов, пока отключён его уровень конфиденциальности."
+            "value" : "Отключено, пока отключён уровень «%@». Настройка находится на странице «Кто может читать вашу работу»."
           }
         },
         "sv" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ får inga sökningar så länge dess integritetsnivå är avstängd."
+            "value" : "Av så länge ”%@” är av. Inställningen finns i ”Vem som kan läsa ditt arbete”."
           }
         },
         "th" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ จะไม่ได้รับการค้นหาใด ๆ ขณะที่ระดับความเป็นส่วนตัวของรายนี้ปิดอยู่"
+            "value" : "ปิดอยู่ตราบใดที่ “%@” ปิดอยู่ การตั้งค่านี้อยู่ใน “ใครอ่านงานของคุณได้บ้าง”"
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Gizlilik düzeyi kapalıyken %@ hiçbir arama almaz."
+            "value" : "“%@” kapalıyken bu da kapalıdır. Ayar, “İşinizi kimler okuyabilir” sayfasındadır."
           }
         },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ не отримує запитів, доки вимкнено його рівень конфіденційності."
+            "value" : "Вимкнено, доки вимкнено рівень «%@». Налаштування — на сторінці «Хто може читати вашу роботу»."
           }
         },
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ không nhận lượt tìm kiếm nào khi mức riêng tư của nhà cung cấp này đang tắt."
+            "value" : "Tắt khi “%@” đang tắt. Cài đặt này nằm trong “Ai có thể đọc công việc của bạn”."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ 的隐私级别关闭期间，不会收到任何搜索。"
+            "value" : "“%@”关闭期间，此项也关闭。可在“谁能读到你的工作内容”中找到该设置。"
           }
         },
         "zh-HK" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ 的私隱級別關閉期間，不會收到任何搜尋。"
+            "value" : "「%@」關閉期間，此項也關閉。可在「誰能讀到你的工作內容」中找到該設定。"
           }
         }
       }
@@ -697294,6 +697294,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "只有擁有人或管理員可以使用網絡自己的網域。"
+          }
+        }
+      }
+    },
+    "publish_name_domain_sign_in" : {
+      "comment" : "Public names in Bridge (BR6 in DESIGN-UI.md). A person gives a program on a port of their own computer a public web address, here one on a domain of their own, such as www.example.com. In the form, under the domain, with the button Sign in: this app has no sign-in to the network’s account.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "To use your own domain, sign in to your account again."
           }
         }
       }

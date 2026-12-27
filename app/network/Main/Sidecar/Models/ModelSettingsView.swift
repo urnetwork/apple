@@ -294,7 +294,12 @@ enum ModelSearchEngineWords {
         switch engine.stateId {
         case "": break
         case SdkSidecarModelSearchEngineTeamOff: return sidecarText("models_search_engine_team_off", name(engine))
-        case SdkSidecarModelSearchEngineTierOff: return sidecarText("models_search_engine_tier_off", name(engine))
+        case SdkSidecarModelSearchEngineTierOff:
+            // it names the switch that the person or their Team turned off, by its tier
+            if let tier = ModelTierWords.pill(engine.tierId)?.words {
+                return sidecarText("models_search_engine_tier_off", tier)
+            }
+            return sidecarText("models_search_engine_not_offered", name(engine))
         // whatever the reason, it can't be chosen
         default: return sidecarText("models_search_engine_not_offered", name(engine))
         }

@@ -48,14 +48,44 @@ struct SearchEngineTests {
         #expect(options[2].detail == sidecarText("models_search_engine_not_offered", sidecarName("Parallel")))
     }
 
-    /// Its tier is what holds it off, which nobody has to guess, and Automatic
-    /// doesn't count it.
-    @Test func oneWhoseTierIsOffSaysSo() {
-        let off = screen(parallel: SdkSidecarModelSearchEngineTierOff)
-        let options = ModelSearchEngineWords.options(off)
-        #expect(options.map(\.isEnabled) == [true, true, false])
-        #expect(options[2].detail == sidecarText("models_search_engine_tier_off", sidecarName("Parallel")))
-        #expect(options[0].detail == sidecarText("models_search_engine_one_note", sidecarName("Brave")))
+    /// Its tier is what holds it off, so the tier is named and not the company, and Automatic doesn't count it.
+    @Test func oneWhoseTierIsOffNamesTheTier() {
+        let companies = [
+            ("Parallel", SdkSidecarModelTierNotPrivate, "model_tier_not_private"),
+            ("Brave", SdkSidecarModelTierLight, "model_tier_light"),
+        ]
+        for (company, tierId, tier) in companies {
+            let other = company == "Brave" ? "Parallel" : "Brave"
+            var off = screen()
+            off.searchEngines = [
+                .init(id: SdkSidecarModelSearchEngineAuto),
+                .init(id: other.lowercased(), name: other),
+                .init(
+                    id: company.lowercased(), name: company, stateId: SdkSidecarModelSearchEngineTierOff, tierId: tierId
+                ),
+            ]
+            let options = ModelSearchEngineWords.options(off)
+            #expect(options.map(\.isEnabled) == [true, true, false])
+            #expect(options[2].detail == sidecarText("models_search_engine_tier_off", sidecarText(tier)))
+            #expect(options[2].detail?.contains(company) == false)
+            #expect(options[0].detail == sidecarText("models_search_engine_one_note", sidecarName(other)))
+        }
+    }
+
+    /// A tier that this build has no name for is never put into the sentence.
+    @Test func aTierWithoutANameSaysOnlyThatItIsNotOffered() {
+        for tierId in ["", "a newer tier"] {
+            var off = screen()
+            off.searchEngines = [
+                .init(id: SdkSidecarModelSearchEngineAuto),
+                .init(
+                    id: SdkSidecarModelSearchEngineParallel, name: "Parallel",
+                    stateId: SdkSidecarModelSearchEngineTierOff, tierId: tierId
+                ),
+            ]
+            #expect(detail(off, SdkSidecarModelSearchEngineParallel)
+                == sidecarText("models_search_engine_not_offered", sidecarName("Parallel")))
+        }
     }
 
     @Test func aCompanysTierStandsBesideItsName() {

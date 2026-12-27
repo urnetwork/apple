@@ -71,8 +71,6 @@ struct StorageScreen: SidecarScreenValue {
         let stateId: String
         let holderKindId: String
         let holderName: String
-        /// it is over, and not everything could come
-        let hasStayed: Bool
     }
 
     var version: Int64 = 0
@@ -192,7 +190,7 @@ final class StorageController: SidecarScreenController {
                 isMissingKeys: snapshot.keysMissing,
                 join: snapshot.joinStateId.isEmpty ? nil : .init(
                     stateId: snapshot.joinStateId, holderKindId: snapshot.joinHolderKindId,
-                    holderName: snapshot.joinHolderName, hasStayed: snapshot.joinSomeStays
+                    holderName: snapshot.joinHolderName
                 ),
                 notOpenId: snapshot.notOpenId,
                 unsentCount: snapshot.conflictCount,

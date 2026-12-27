@@ -152,7 +152,7 @@ private struct StorageJoinPage: View {
 
     private var primary: KitAction? {
         switch screen.stateId {
-        case SdkSidecarStorageJoinDone:
+        case SdkSidecarStorageJoinDone, SdkSidecarStorageJoinDoneSome:
             return KitAction(label: String(localized: "Done"), isEnabled: isIdle) { controller?.done() }
         case SdkSidecarStorageJoinDeclined:
             return KitAction(label: sidecarText("storage_join_ask_again"), isEnabled: isIdle) { controller?.askAgain() }
@@ -175,8 +175,7 @@ enum StorageJoinWords {
     /// What the state says, over the number and the bar.
     static func lines(_ screen: StorageJoinScreen) -> [String] {
         lines(StorageScreen.Join(
-            stateId: screen.stateId, holderKindId: screen.holderKindId, holderName: screen.holderName,
-            hasStayed: !screen.stays.isEmpty
+            stateId: screen.stateId, holderKindId: screen.holderKindId, holderName: screen.holderName
         ))
     }
 
@@ -189,8 +188,9 @@ enum StorageJoinWords {
         case SdkSidecarStorageJoinCompare: return [about, sidecarText("storage_join_compare", holder)]
         case SdkSidecarStorageJoinAsk: return [about]
         case SdkSidecarStorageJoinLetIn: return [sidecarText("storage_join_let_in", holder)]
-        case SdkSidecarStorageJoinDone:
-            return [sidecarText(join.hasStayed ? "storage_join_done_some" : "storage_join_done")]
+        case SdkSidecarStorageJoinDone: return [sidecarText("storage_join_done")]
+        // the page lists what stayed on this device
+        case SdkSidecarStorageJoinDoneSome: return [sidecarText("storage_join_done_some")]
         case SdkSidecarStorageJoinDeclined: return [sidecarText("storage_join_declined")]
         default: return []
         }
@@ -198,7 +198,9 @@ enum StorageJoinWords {
 
     /// The names that change, before the yes and after it.
     static func names(_ screen: StorageJoinScreen) -> [String] {
-        let isBrought = screen.stateId == SdkSidecarStorageJoinBringing || screen.stateId == SdkSidecarStorageJoinDone
+        let isBrought = [
+            SdkSidecarStorageJoinBringing, SdkSidecarStorageJoinDone, SdkSidecarStorageJoinDoneSome,
+        ].contains(screen.stateId)
         return screen.names.map {
             isBrought
                 ? sidecarText("storage_join_name_is", sidecarName($0.name), sidecarName($0.asName))

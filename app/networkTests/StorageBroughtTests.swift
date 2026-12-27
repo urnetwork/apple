@@ -69,18 +69,11 @@ struct StorageBroughtTests {
     /// Where something stayed here, the end doesn't say that everything is there.
     @Test func theEndSaysWhereSomethingStayed() {
         #expect(StorageJoinWords.lines(join(SdkSidecarStorageJoinDone)) == [sidecarText("storage_join_done")])
-        let some = join(SdkSidecarStorageJoinDone, stays: [
-            .init(kindId: SdkSidecarStorageBroughtRepositories, name: "team", reasonId: SdkSidecarStorageStaysNotAdmin),
-        ])
-        #expect(StorageJoinWords.lines(some) == [sidecarText("storage_join_done_some")])
+        #expect(StorageJoinWords.lines(join(SdkSidecarStorageJoinDoneSome)) == [sidecarText("storage_join_done_some")])
         // and so does the row in Storage
-        let row = { (hasStayed: Bool) in
-            StorageJoinWords.row(.init(
-                stateId: SdkSidecarStorageJoinDone, holderKindId: "", holderName: "nas", hasStayed: hasStayed
-            ))
-        }
-        #expect(row(true) == sidecarText("storage_join_done_some"))
-        #expect(row(false) == sidecarText("storage_join_done"))
+        let row = { StorageJoinWords.row(.init(stateId: $0, holderKindId: "", holderName: "nas")) }
+        #expect(row(SdkSidecarStorageJoinDoneSome) == sidecarText("storage_join_done_some"))
+        #expect(row(SdkSidecarStorageJoinDone) == sidecarText("storage_join_done"))
     }
 
     @Test func aNameThatChangesIsToldBeforeAndAfter() throws {
@@ -184,12 +177,19 @@ struct StorageBroughtTests {
     /// its time on another day too.
     @Test func takingOverSaysWhatIsLost() {
         let at = Date(timeIntervalSince1970: 1_700_000_000)
-        let question = StorageCopiesWords.takeOverQuestion(
-            copy(SdkSidecarStorageCopyCurrent, currentAt: at), holderName: "nas"
-        )
-        #expect(question.contains("desk") && question.contains("nas"))
+        let question = { (currentAt: Date?) in
+            StorageCopiesScreen.TakeOver(
+                version: 1, key: "c", deviceName: "desk", oldName: "nas", currentAt: currentAt, isMissingKnown: true,
+                missingCount: 0, missingNames: [], moreCount: 0, canConfirm: true
+            )
+        }
+        let body = StorageCopiesWords.takeOverBody(question(at))
+        #expect(body.contains("desk") && body.contains("nas"))
+        let lost = StorageCopiesWords.takeOverTime(question(at))
+        #expect(lost.contains(StorageCopiesWords.until(at)) && lost.contains("nas"))
+        // a copy that was never finished has no time to name
+        #expect(StorageCopiesWords.takeOverTime(question(nil)) == sidecarText("storage_copy_take_over_unfinished"))
         let time = at.formatted(date: .omitted, time: .shortened)
-        #expect(question.contains(time))
         #expect(StorageCopiesWords.until(at, now: at) == time)
         #expect(StorageCopiesWords.until(at, now: at.addingTimeInterval(200_000)) != time)
     }

@@ -44,6 +44,11 @@ private struct StorageCopiesPage: View {
             }
         }
         .kitConfirmation($confirmation)
+        .sidecarSheet(screen.question, id: \.key, onClose: { controller?.cancelTakeOver() }) { question in
+            StorageTakeOverSheet(
+                question: question, onCancel: { controller?.cancelTakeOver() }, onConfirm: { controller?.confirm(question) }
+            )
+        }
         .kitOnChange(of: StorageCopiesWords.takeOver(screen)) { words in
             if let words { KitAnnouncement.say(words) }
         }
@@ -93,7 +98,7 @@ private struct StorageCopiesPage: View {
             return .act(remove)
         case SdkSidecarStorageCopyActionTakeOver:
             let use = KitAction(label: sidecarText("storage_copy_take_over"), isDanger: true, isEnabled: isIdle) {
-                askToTakeOver(row)
+                controller?.askTakeOver(row)
             }
             return row.canRemove ? .menu([use, remove], label: row.deviceName) : .act(use)
         default:
@@ -108,15 +113,56 @@ private struct StorageCopiesPage: View {
             action: KitAction(label: sidecarText("storage_copy_remove"), isDanger: true) { controller?.remove(row) }
         )
     }
+}
 
-    private func askToTakeOver(_ row: StorageCopiesScreen.Row) {
-        confirmation = KitConfirmation(
-            title: sidecarText("storage_copy_take_over_title", sidecarName(row.deviceName)),
-            message: StorageCopiesWords.takeOverQuestion(row, holderName: screen.holderName),
-            action: KitAction(label: sidecarText("storage_copy_take_over"), isDanger: true) {
-                controller?.takeOver(row)
+/// What the copy lacks is lost with the old device, so all of it is read before
+/// the button can be pressed.
+private struct StorageTakeOverSheet: View {
+    let question: StorageCopiesScreen.TakeOver
+    let onCancel: () -> Void
+    let onConfirm: () -> Void
+
+    var body: some View {
+        KitSheet(
+            heading: sidecarText("storage_copy_take_over_title", sidecarName(question.deviceName)),
+            request: AnyHashable(question.version)
+        ) {
+            KitSection {
+                VStack(alignment: .leading, spacing: KitSpace.l) {
+                    KitPlainText(text: StorageCopiesWords.takeOverBody(question))
+                    KitPlainText(text: StorageCopiesWords.takeOverTime(question))
+                }
+                .padding(.horizontal, KitSpace.edge)
             }
-        )
+            if !question.isMissingKnown {
+                KitSection {
+                    KitProgressLines(
+                        progress: .indefinite, dot: .working, words: sidecarText("storage_copy_take_over_checking")
+                    )
+                }
+            } else if 0 < question.missingCount {
+                KitSection {
+                    VStack(alignment: .leading, spacing: KitSpace.s) {
+                        KitPlainText(text: sidecarText("storage_copy_take_over_missing", question.missingCount))
+                        ForEach(Array(question.missingNames.enumerated()), id: \.offset) { _, name in
+                            KitPlainText(text: sidecarName(name))
+                        }
+                        if 0 < question.moreCount {
+                            KitPlainText(text: sidecarText("storage_copy_take_over_missing_more", question.moreCount))
+                        }
+                    }
+                    .padding(.horizontal, KitSpace.edge)
+                }
+            }
+        } foot: {
+            KitButtonPair(
+                secondary: KitAction(label: String(localized: "Cancel"), run: onCancel),
+                primary: KitAction(
+                    label: sidecarText("storage_copy_take_over"), isDanger: true, isEnabled: question.canConfirm,
+                    needsAll: true, run: onConfirm
+                )
+            )
+        }
     }
 }
 
@@ -168,12 +214,14 @@ enum StorageCopiesWords {
         }
     }
 
+    static func takeOverBody(_ question: StorageCopiesScreen.TakeOver) -> String {
+        sidecarText("storage_copy_take_over_body", sidecarName(question.deviceName), sidecarName(question.oldName))
+    }
+
     /// What is lost by it: everything after the time that the copy has.
-    static func takeOverQuestion(_ row: StorageCopiesScreen.Row, holderName: String) -> String {
-        sidecarText(
-            "storage_copy_take_over_body", sidecarName(row.deviceName), row.currentAt.map { until($0) } ?? "",
-            sidecarName(holderName)
-        )
+    static func takeOverTime(_ question: StorageCopiesScreen.TakeOver) -> String {
+        question.currentAt.map { sidecarText("storage_copy_take_over_time", until($0), sidecarName(question.oldName)) }
+            ?? sidecarText("storage_copy_take_over_unfinished")
     }
 
     /// The time, and of another day its date too: what was saved later that day

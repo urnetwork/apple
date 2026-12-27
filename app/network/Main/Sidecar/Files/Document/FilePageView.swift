@@ -215,6 +215,7 @@ private struct FilePageRowView: View {
             KitHairline()
                 .padding(.vertical, KitSpace.m)
                 .accessibilityLabel(Text(verbatim: FileDocumentWords.row(row.kindId)))
+                .modifier(FilePageTap(isOn: isEditable && row.canEdit, row: row, selecting: selecting))
         case SdkFileRowPicture:
             picture(row)
         case SdkFileRowKept:
@@ -314,6 +315,29 @@ private struct FilePageRowView: View {
                 if !row.words.isEmpty { KitNote(text: row.words) }
             }
             .onAppear { desk.loadPicture(row.pictureKey) }
+            .modifier(FilePageTap(isOn: isEditable && row.canEdit, row: row, selecting: selecting))
+        }
+    }
+}
+
+/// A tap selects a row that has no letters, for the bar over it.
+private struct FilePageTap: ViewModifier {
+    let isOn: Bool
+    let row: FilePageRow
+    let selecting: FilePageSelecting
+
+    @ViewBuilder
+    func body(content: Content) -> some View {
+        if isOn {
+            content
+                .contentShape(Rectangle())
+                .onTapGesture { selecting.chooseRow(row.id) }
+                .accessibilityAction(named: Text(verbatim: sidecarText("file_doc_delete"))) {
+                    selecting.chooseRow(row.id)
+                    selecting.replace("")
+                }
+        } else {
+            content
         }
     }
 }

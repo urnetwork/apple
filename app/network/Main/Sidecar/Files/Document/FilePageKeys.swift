@@ -114,7 +114,8 @@ final class FilePageKeysView: UITextView, UITextViewDelegate {
             (UIKeyCommand.inputEscape, []), (UIKeyCommand.inputDelete, []), ("\t", []), ("\t", .shift), ("\r", .shift),
         ]
         for arrow in arrows.keys {
-            keys += [(arrow, []), (arrow, .shift), (arrow, [.shift, .alternate])]
+            let flags: [UIKeyModifierFlags] = [[], .shift, [.shift, .alternate]]
+            keys += flags.map { (arrow, $0) }
         }
         return keys.map { input, flags in
             let command = UIKeyCommand(input: input, modifierFlags: flags, action: #selector(pressed(_:)))

@@ -112,6 +112,16 @@ final class FilePageSelecting: ObservableObject {
         place()
     }
 
+    /// A tap on a picture or a line, which has no letters to write in.
+    func chooseRow(_ rowId: Int64) {
+        guard let index = index(of: rowId), let row = desk.rows[index] else { return }
+        choose(
+            FilePageSpot(rowId: rowId, index: index, at: 0, isWhole: row.isWhole),
+            FilePageSpot(rowId: rowId, index: index, at: row.lastPlace, isWhole: row.isWhole)
+        )
+        settle()
+    }
+
     /// All of the page, whose ends may be out of sight.
     func chooseAll() {
         desk.ask({ editor -> (FilePageRow, FilePageRow, Int)? in

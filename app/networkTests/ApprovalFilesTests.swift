@@ -17,29 +17,25 @@ struct ApprovalFilesTests {
         return approval
     }
 
-    private func file(_ id: Int64, isInText: Bool = false) -> ApprovalFiles.File {
-        .init(id: id, name: "log \(id).txt", byteCount: 10, sha256: "hash \(id)", isInText: isInText)
+    private func file(_ id: Int64, isShown: Bool = false) -> ApprovalFiles.File {
+        .init(id: id, name: "log \(id).txt", byteCount: 10, sha256: "hash \(id)", isInText: false, isShown: isShown)
     }
 
-    @Test func aMessageGoesOnlyOnceEachOfItsFilesWasSeen() {
-        let seen = ApprovalFilesSeen()
-        #expect(seen.holdsAll(of: asked(nil)))
-        let approval = asked(ApprovalFiles(files: [file(0, isInText: true), file(1), file(2)], isWithheld: false))
-        #expect(!seen.holdsAll(of: approval))
-        seen.add(file(1), of: approval.approvalId)
-        #expect(!seen.holdsAll(of: approval))
-        // another request's is not this one's
-        seen.add(file(2), of: "another")
-        #expect(!seen.holdsAll(of: approval))
-        seen.add(file(2), of: approval.approvalId)
-        #expect(seen.holdsAll(of: approval))
-        seen.forget(approval.approvalId)
-        #expect(!seen.holdsAll(of: approval))
+    /// Which files were seen is the sdk's to say. The page only says that one is
+    /// missing.
+    @Test func aMessageWaitsForEachOfItsFiles() {
+        #expect(!ApprovalFiles(files: [], isWithheld: false).waits)
+        #expect(ApprovalFiles(files: [file(0, isShown: true), file(1)], isWithheld: false).waits)
+        #expect(!ApprovalFiles(files: [file(0, isShown: true), file(1, isShown: true)], isWithheld: false).waits)
+        // this device doesn't hold them: there is nothing to open here
+        #expect(!ApprovalFiles(files: [file(0)], isWithheld: true).waits)
     }
 
-    @Test func filesThatThisDeviceDoesNotHoldTakeNoYes() {
-        let approval = asked(ApprovalFiles(files: [file(0, isInText: true)], isWithheld: true))
-        #expect(!ApprovalFilesSeen().holdsAll(of: approval))
+    /// An opened file makes no other request of it, or the page would start anew.
+    @Test func aRequestStaysTheSameAsItsFilesAreSeen() {
+        let before = asked(ApprovalFiles(files: [file(1)], isWithheld: false))
+        let after = asked(ApprovalFiles(files: [file(1, isShown: true)], isWithheld: false))
+        #expect(before.asked == after.asked)
     }
 
     /// Another file makes another request: what was read of it so far is not

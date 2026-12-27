@@ -13,7 +13,6 @@ import URnetworkSdk
 
 struct BotApprovalCard: View {
     @EnvironmentObject private var themeManager: ThemeManager
-    @ObservedObject private var seen = ApprovalFilesSeen.shared
 
     let approval: BotApprovalsScreen.Approval
     let controller: BotApprovalsController?
@@ -31,7 +30,7 @@ struct BotApprovalCard: View {
                 }
                 if let request = approval.request {
                     ApprovalRequest(approval: request)
-                    ApprovalFileRows(approval: request, outcomeId: approval.outcomeId)
+                    ApprovalFileRows(approval: request)
                 }
             } acts: {
                 if approval.request?.isRetired == true {
@@ -47,13 +46,13 @@ struct BotApprovalCard: View {
                     }
                     .padding(.horizontal, -KitSpace.edge)
                 }
-                if approval.canApprove, let code = approval.request?.unlockCode, !code.isEmpty {
+                if approval.offersApprove, let code = approval.request?.unlockCode, !code.isEmpty {
                     KitNote(text: UnlockWords.code(code))
                         .padding(.horizontal, -KitSpace.edge)
                 }
-                if approval.canApprove && approval.canDeny {
+                if approval.offersApprove && approval.canDeny {
                     KitDecision(refuse: deny, accept: approve)
-                } else if approval.canApprove {
+                } else if approval.offersApprove {
                     KitButton(action: approve)
                 } else if approval.canDeny {
                     KitButton(action: deny)
@@ -74,8 +73,7 @@ struct BotApprovalCard: View {
     }
 
     private var approve: KitAction {
-        let hasSeen = approval.request.map(seen.holdsAll) ?? true
-        return KitAction(label: sidecarText("bot_run_approve"), isEnabled: canDecide && hasSeen, needsAll: true) {
+        KitAction(label: sidecarText("bot_run_approve"), isEnabled: canDecide && approval.canApprove, needsAll: true) {
             controller?.approve(approval)
         }
     }
@@ -92,7 +90,7 @@ struct BotApprovalCard: View {
             if let request = approval.request, !(request.reasons + request.instead).isEmpty {
                 return nil
             }
-            if approval.canApprove || approval.canDeny {
+            if approval.offersApprove || approval.canDeny {
                 return nil
             }
             return BotApprovalWords.elsewhere(

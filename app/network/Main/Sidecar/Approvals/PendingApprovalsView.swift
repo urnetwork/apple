@@ -183,7 +183,6 @@ private struct PendingApprovalPage: View {
     /// the request of the device that waits, on the page of its own
     let openDevice: () -> Void
 
-    @ObservedObject private var seen = ApprovalFilesSeen.shared
     @State private var confirmation: KitConfirmation?
     var room = KitFootRoom()
 
@@ -238,7 +237,7 @@ private struct PendingApprovalPage: View {
                 }
             }
             if approval.files != nil {
-                KitSection { ApprovalFileRows(approval: approval, outcomeId: screen.outcomeId) }
+                KitSection { ApprovalFileRows(approval: approval) }
             }
             ForEach(approval.events) { event in
                 KitSection { card(event) }
@@ -413,7 +412,7 @@ private struct PendingApprovalPage: View {
     private var approve: KitAction {
         KitAction(
             label: sidecarText("bot_run_approve"),
-            isEnabled: approval.canApprove && isIdle && seen.holdsAll(of: approval), needsAll: true
+            isEnabled: approval.canApprove && isIdle, needsAll: true
         ) {
             controller?.approve(approval)
         }

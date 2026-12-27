@@ -10,11 +10,7 @@ import SwiftUI
 import URnetworkSdk
 
 struct ApprovalFileRows: View {
-    @ObservedObject private var seen = ApprovalFilesSeen.shared
-
     let approval: PendingApproval
-    /// what came of the last yes, an SdkSidecarApprovalsOutcome*
-    let outcomeId: String
 
     @State private var opened: ApprovalFiles.File?
 
@@ -31,13 +27,8 @@ struct ApprovalFileRows: View {
                         )
                     }
                 }
-                if !files.isWithheld, !seen.holdsAll(of: approval) {
+                if files.waits {
                     KitNote(text: sidecarText("approval_files_first"))
-                }
-            }
-            .kitOnChange(of: outcomeId) { outcome in
-                if outcome == SdkSidecarApprovalsOutcomeFiles {
-                    seen.forget(approval.approvalId)
                 }
             }
             .burnerSheet(opened, onClose: { opened = nil }) { file in
@@ -51,8 +42,7 @@ struct ApprovalFileRows: View {
     }
 
     private func open(_ file: ApprovalFiles.File) -> KitAction {
-        let isSeen = seen.holds(file, of: approval.approvalId)
-        return KitAction(label: sidecarText(isSeen ? "approval_file_again" : "approval_file_open")) { opened = file }
+        KitAction(label: sidecarText(file.isShown ? "approval_file_again" : "approval_file_open")) { opened = file }
     }
 }
 
@@ -72,8 +62,8 @@ private struct ApprovalFileSheet: View {
             SidecarScreen(
                 isPart: true,
                 open: { [approvalId, file] in ApprovalFileController($0, approvalId: approvalId, index: file.id) }
-            ) { screen, _ in
-                content(screen?.content ?? .reading)
+            ) { screen, controller in
+                content(screen?.content ?? .reading, controller)
                     .frame(maxWidth: .infinity, alignment: .leading)
             }
         } foot: {
@@ -82,7 +72,7 @@ private struct ApprovalFileSheet: View {
     }
 
     @ViewBuilder
-    private func content(_ content: ApprovalFileScreen.Content) -> some View {
+    private func content(_ content: ApprovalFileScreen.Content, _ controller: ApprovalFileController?) -> some View {
         switch content {
         case .reading:
             KitSection { KitSkeleton(count: 4) }
@@ -91,15 +81,11 @@ private struct ApprovalFileSheet: View {
                 .onAppear { KitAnnouncement.say(sidecarText("approval_file_failed")) }
         case .text(let text):
             KitSection { KitCode(text: text) }
-                .onAppear(perform: see)
+                .onAppear { controller?.sayShown() }
         case .picture(let image):
             KitSection { picture(image) }
-                .onAppear(perform: see)
+                .onAppear { controller?.sayShown() }
         }
-    }
-
-    private func see() {
-        ApprovalFilesSeen.shared.add(file, of: approvalId)
     }
 
     @ViewBuilder

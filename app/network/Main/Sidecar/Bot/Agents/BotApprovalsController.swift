@@ -40,6 +40,8 @@ struct BotApprovalsScreen: SidecarScreenValue {
         var devices: [String] = []
         var hasMoreDevices = false
 
+        /// Approve is there, though it may wait for something of the person's
+        var offersApprove: Bool { request?.offersApprove ?? false }
         var canApprove: Bool { request?.canApprove ?? false }
         var canDeny: Bool { request?.canDeny ?? false }
     }

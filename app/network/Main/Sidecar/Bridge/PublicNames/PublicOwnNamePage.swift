@@ -16,7 +16,7 @@ struct PublicOwnNamePage: View {
     @Environment(\.sidecarSignIn) private var signIn
 
     let name: PublicNamesScreen.Name
-    let isThisDevice: Bool
+    let canSignOut: Bool
     let controller: PublicNamesController?
     let openApprovals: () -> Void
     let sheets: PublicNameSheets
@@ -63,7 +63,7 @@ struct PublicOwnNamePage: View {
             if let unsettled = PublicNamesWords.unsettled(name) {
                 KitNote(text: unsettled, tone: .caution)
                     .onAppear { KitAnnouncement.say(unsettled) }
-                if name.errorId == SdkSidecarPublishNameErrorSignIn, !isThisDevice, let signIn {
+                if name.errorId == SdkSidecarPublishNameErrorSignIn, canSignOut, let signIn {
                     KitButton(
                         action: KitAction(label: String(localized: "Sign in")) { confirmation = signIn.again },
                         weight: .text

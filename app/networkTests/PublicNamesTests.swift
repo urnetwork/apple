@@ -209,7 +209,9 @@ struct PublicNamesTests {
         let none = form(domainsReasonId: SdkSidecarPublishNameDomainsNone)
         #expect(PublicNamesWords.addsDomain(none))
         #expect(PublicNamesWords.noDomains(none) == nil)
-        for id in [SdkSidecarPublishNameDomainsRole, SdkSidecarPublishNameDomainsUnread] {
+        for id in [
+            SdkSidecarPublishNameDomainsRole, SdkSidecarPublishNameDomainsSignIn, SdkSidecarPublishNameDomainsUnread,
+        ] {
             #expect(!PublicNamesWords.addsDomain(form(domainsReasonId: id)))
             #expect(PublicNamesWords.noDomains(form(domainsReasonId: id)) != nil)
         }
@@ -218,6 +220,26 @@ struct PublicNamesTests {
             #expect(PublicNamesWords.noDomains(form(domainsReasonId: id)) == nil)
         }
         #expect(!PublicNamesWords.addsDomain(form(domains: ["example.test"])))
+    }
+
+    /// A new sign-in signs out first: never while a name of this device needs it.
+    @Test func aNewSignInIsOfferedOnlyWhereItEndsNoName() {
+        #expect(PublicNamesWords.noDomains(form(domainsReasonId: SdkSidecarPublishNameDomainsSignIn))
+            == sidecarText("publish_name_domain_sign_in"))
+        var screen = PublicNamesScreen()
+        #expect(PublicNamesWords.canSignOut(screen))
+        screen.names = [name(SdkSidecarPublishNameStateEnded)]
+        #expect(PublicNamesWords.canSignOut(screen))
+        for stateId in [
+            SdkSidecarPublishNameStateOpen, SdkSidecarPublishNameStateOpening, SdkSidecarPublishNameStateAsking,
+        ] {
+            screen.names = [name(SdkSidecarPublishNameStateEnded), name(stateId)]
+            screen.deviceName = ""
+            #expect(!PublicNamesWords.canSignOut(screen))
+            // another computer goes on without this app
+            screen.deviceName = "Studio"
+            #expect(PublicNamesWords.canSignOut(screen))
+        }
     }
 
     /// Another domain, way or terms is another request.

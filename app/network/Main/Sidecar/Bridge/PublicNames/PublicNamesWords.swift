@@ -202,6 +202,12 @@ enum PublicNamesWords {
         sidecarText(form.domain.isEmpty ? "publish_name_next" : "publish_name_own_next")
     }
 
+    /// A new sign-in signs out first, which would end the names of this device
+    /// that are open or on their way.
+    static func canSignOut(_ screen: PublicNamesScreen) -> Bool {
+        !screen.deviceName.isEmpty || screen.names.allSatisfy { $0.stateId == SdkSidecarPublishNameStateEnded }
+    }
+
     /// The network has no domain yet, and the person can add one.
     static func addsDomain(_ form: PublicNamesScreen.Form) -> Bool {
         form.domains.isEmpty && form.domainsReasonId == SdkSidecarPublishNameDomainsNone
@@ -211,6 +217,7 @@ enum PublicNamesWords {
     static func noDomains(_ form: PublicNamesScreen.Form) -> String? {
         switch form.domainsReasonId {
         case SdkSidecarPublishNameDomainsRole: return sidecarText("publish_name_domain_role")
+        case SdkSidecarPublishNameDomainsSignIn: return sidecarText("publish_name_domain_sign_in")
         case SdkSidecarPublishNameDomainsUnread: return sidecarText("publish_name_domain_unread")
         default: return nil
         }

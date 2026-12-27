@@ -43,8 +43,7 @@ struct PublicNamesView: View {
             if let name = screen.names.first(where: { $0.id == id }) {
                 PublicOwnNamePage(
                     name: name,
-                    // signing out to sign in again would end the names of this device
-                    isThisDevice: screen.deviceName.isEmpty,
+                    canSignOut: PublicNamesWords.canSignOut(screen),
                     controller: controller,
                     openApprovals: openApprovals,
                     sheets: PublicNameSheets(
@@ -247,7 +246,10 @@ struct PublicNameSheetHost: ViewModifier {
         content.sidecarSheet(sheet, id: \.id, onClose: { sheet.map(close) }) { sheet in
             switch sheet {
             case .form(let form):
-                PublicNameSheet(form: form, controller: sheets.controller, openDomains: sheets.openDomains)
+                PublicNameSheet(
+                    form: form, controller: sheets.controller,
+                    canSignOut: PublicNamesWords.canSignOut(sheets.screen), openDomains: sheets.openDomains
+                )
             case .question(let name, let act):
                 PublicNameQuestionSheet(name: name, act: act, controller: sheets.controller) { asked = nil }
             }

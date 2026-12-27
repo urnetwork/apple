@@ -28,7 +28,7 @@ struct YesWaitsTests {
     private func waiting(
         id: Int64 = 1, email: String = "kim@example.test", number: [String] = ["00001", "00002"], reads: String = "",
         reason: String = "", browserNote: String = "", browserText: String = "",
-        state: String = SdkSidecarTeamStepConfirm, invited: TeamWaitingScreen.Invited? = nil,
+        state: String = SdkSidecarTeamStepConfirm, invited: TeamInvited? = nil,
         errorId: String = "", canRefuse: Bool = false, isRefusing: Bool = false, wasMismatch: Bool = false
     ) -> TeamWaitingScreen.Request {
         .init(
@@ -75,7 +75,7 @@ struct YesWaitsTests {
     /// Letting an invited person's first device in lets the person in too, so who
     /// and as what is part of what is approved.
     @Test func anInvitedPersonIsLetInByWhoTheyAreAndAsWhat() {
-        let kim = TeamWaitingScreen.Invited(
+        let kim = TeamInvited(
             email: "kim@example.test", roleId: SdkSidecarTeamRoleMember, isInTeam: false
         )
         let seen = waiting(email: "", invited: kim).asked
@@ -85,15 +85,15 @@ struct YesWaitsTests {
             email: "kim@example.test", roleId: SdkSidecarTeamRoleItAdmin, isInTeam: false
         )).asked, after: seen))
 
-        #expect(TeamWaitingWords.invited(waiting(email: "", invited: kim).device) == sidecarText(
+        #expect(TeamWaitingWords.invited(waiting(email: "", invited: kim).device.invited) == sidecarText(
             "team_waiting_invited_note", TeamWords.person("kim@example.test"), TeamWords.role(SdkSidecarTeamRoleMember)
         ))
         // one who is in the Team already gets nothing new with another device
-        let standing = TeamWaitingScreen.Invited(
+        let standing = TeamInvited(
             email: "kim@example.test", roleId: SdkSidecarTeamRoleMember, isInTeam: true
         )
-        #expect(TeamWaitingWords.invited(waiting(invited: standing).device) == nil)
-        #expect(TeamWaitingWords.invited(waiting().device) == nil)
+        #expect(TeamWaitingWords.invited(waiting(invited: standing).device.invited) == nil)
+        #expect(TeamWaitingWords.invited(waiting().device.invited) == nil)
         #expect(waits(waiting(email: "", invited: standing).asked, after: seen))
 
         let device = waiting(email: "lee@example.test", invited: kim).device

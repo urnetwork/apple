@@ -288,12 +288,19 @@ private struct PendingApprovalPage: View {
         .kitConfirmation($confirmation)
     }
 
-    private var promises: Bool { approval.offersApprove && (approval.access != nil || approval.session != nil) }
+    private var promises: Bool {
+        approval.offersApprove
+            && (approval.access != nil || approval.session != nil || TeamWaitingWords.invited(approval.invited) != nil)
+    }
 
-    /// What a yes ends, and what it doesn't give: directly over Approve or, where
-    /// the foot has no room, the last that is read before it. Never folded away.
+    /// What a yes ends, whom it lets into the Team and what it doesn't give:
+    /// directly over Approve or, where the foot has no room, the last that is
+    /// read before it. Never folded away.
     @ViewBuilder
     private var promise: some View {
+        if approval.offersApprove, let invited = TeamWaitingWords.invited(approval.invited) {
+            KitPlainText(text: invited)
+        }
         if approval.offersApprove, let access = approval.access {
             ApprovalAccessReplaces(access: access)
         }

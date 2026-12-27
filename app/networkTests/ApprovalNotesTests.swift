@@ -150,6 +150,36 @@ struct ApprovalNotesTests {
         #expect(PendingApproval(detail).asked == asked)
     }
 
+    /// The address of the invitation is shown over Approve, and is part of the
+    /// yes; one that the request only claims is neither.
+    @Test func approvingAnInvitedPersonsDeviceSaysWhomItLetsIn() {
+        let detail = SdkSidecarApprovalDetail()
+        detail.claimedMemberEmail = "lee@example.test"
+        let claimed = PendingApproval(detail)
+        #expect(claimed.invited == nil)
+        #expect(TeamWaitingWords.invited(claimed.invited) == nil)
+
+        detail.invited = true
+        detail.invitedEmail = "kim@example.test"
+        detail.givesRoleId = SdkSidecarTeamRoleMember
+        let invited = PendingApproval(detail)
+        #expect(TeamWaitingWords.invited(invited.invited) == sidecarText(
+            "team_waiting_invited_note", TeamWords.person("kim@example.test"), TeamWords.role(SdkSidecarTeamRoleMember)
+        ))
+        #expect(invited.asked != claimed.asked)
+
+        detail.invitedEmail = "lee@example.test"
+        #expect(PendingApproval(detail).asked != invited.asked)
+        detail.invitedEmail = "kim@example.test"
+        detail.givesRoleId = SdkSidecarTeamRoleItAdmin
+        #expect(PendingApproval(detail).asked != invited.asked)
+        detail.givesRoleId = SdkSidecarTeamRoleMember
+        detail.inTeam = true
+        #expect(PendingApproval(detail).asked != invited.asked)
+        // who is in the Team already gets nothing new with another device
+        #expect(TeamWaitingWords.invited(PendingApproval(detail).invited) == nil)
+    }
+
     /// A run's card names the devices too, where they are known.
     @Test func aRunsApprovalSaysWhyAndWhere() {
         func words(_ devices: [String], _ whyId: String) -> String {

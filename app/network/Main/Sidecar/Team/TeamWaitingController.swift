@@ -10,6 +10,20 @@
 import Foundation
 import URnetworkSdk
 
+/// Whom letting a device in lets into the Team with it: the person whose
+/// invitation this device sent, never one whom the request only names.
+struct TeamInvited: Equatable {
+    /// as the inviting person typed it
+    let email: String
+    /// what they are in the Team then, an SdkSidecarTeamRole*
+    let roleId: String
+    /// they are in it already
+    let isInTeam: Bool
+
+    /// What a yes to the device says of them.
+    var asked: [String] { [email, roleId, "\(isInTeam)"] }
+}
+
 struct TeamWaitingScreen: SidecarScreenValue {
     struct Device: SidecarRow {
         /// its request's
@@ -28,17 +42,7 @@ struct TeamWaitingScreen: SidecarScreenValue {
         let reasonId: String
         let isBrowser: Bool
         /// the first device of a person this device invited, nil for any other
-        var invited: Invited?
-    }
-
-    /// Whom letting the device in lets into the Team with it.
-    struct Invited: Equatable {
-        /// as the inviting person typed it
-        let email: String
-        /// what they are in the Team then, an SdkSidecarTeamRole*
-        let roleId: String
-        /// they are in it already
-        let isInTeam: Bool
+        var invited: TeamInvited?
     }
 
     struct Request: Identifiable {
@@ -87,7 +91,7 @@ struct TeamWaitingScreen: SidecarScreenValue {
                 "\(id)", device.id, device.memberId, device.memberEmail, "\(device.isMine)",
                 "\(device.signatureCount)", "\(device.signaturesNeeded)", readsId,
                 "\(device.isBrowser)", browserNoteId, browserNoteText,
-            ] + (device.invited.map { [$0.email, $0.roleId, "\($0.isInTeam)"] } ?? []) + safetyNumber
+            ] + (device.invited?.asked ?? []) + safetyNumber
         }
     }
 

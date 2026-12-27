@@ -253,7 +253,7 @@ private struct TeamWaitingRequestPage: View {
         }
     }
 
-    private var invitedNote: String? { TeamWaitingWords.invited(device) }
+    private var invitedNote: String? { TeamWaitingWords.invited(device.invited) }
 
     /// What a yes gives beside the device's access: directly over the two buttons
     /// or, where the foot has no room, the last that is read before them. Never
@@ -355,8 +355,8 @@ enum TeamWaitingWords {
 
     /// That approving the device lets the person into the Team too, and as what.
     /// Nil for one of somebody who is in it.
-    static func invited(_ device: TeamWaitingScreen.Device) -> String? {
-        guard let invited = device.invited, !invited.isInTeam else { return nil }
+    static func invited(_ invited: TeamInvited?) -> String? {
+        guard let invited, !invited.isInTeam else { return nil }
         return sidecarText(
             "team_waiting_invited_note", TeamWords.person(invited.email), TeamWords.role(invited.roleId)
         )

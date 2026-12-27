@@ -86,6 +86,8 @@ struct PendingApproval {
     let memberId: String
     /// what the request to let a device in says of it, which nobody has checked
     var claimed = Claimed()
+    /// whom letting this device in lets into the Team with it, by the invitation that this device sent; nil for nobody
+    var invited: TeamInvited?
     let at: Date?
     /// lines of digit groups, "" for none
     let safetyNumber: String
@@ -146,7 +148,7 @@ struct PendingApproval {
             asked += [event.id.description, event.operationId, event.title]
             asked += event.warnings.flatMap(\.asked) + event.lines.flatMap(\.asked)
         }
-        return asked + oldDevices.map(\.id) + (access?.asked ?? []) + (session?.asked ?? [])
+        return asked + oldDevices.map(\.id) + (invited?.asked ?? []) + (access?.asked ?? []) + (session?.asked ?? [])
     }
 }
 
@@ -301,6 +303,9 @@ extension PendingApproval {
         claimed = Claimed(
             deviceName: detail.claimedDeviceName, memberEmail: detail.claimedMemberEmail, isMine: detail.claimedMemberMine
         )
+        if detail.invited {
+            invited = TeamInvited(email: detail.invitedEmail, roleId: detail.givesRoleId, isInTeam: detail.inTeam)
+        }
         asksPresence = detail.asksPresence
         asksCompare = detail.asksCompare
         isCompared = detail.compared

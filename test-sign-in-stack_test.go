@@ -108,7 +108,7 @@ func TestOnlyTheLoginScreenAsksForTheMethods(t *testing.T) {
 				t.Errorf("%s asks the api for the sign-in methods itself (%s)", rel, request)
 			}
 		}
-		if rel != signInStackModel && strings.Contains(code, "openSignInMethodsViewController") {
+		if rel != signInStackModel && strings.Contains(code, "openSign(") {
 			t.Errorf("%s opens the sdk's sign-in methods controller itself", rel)
 		}
 		if strings.HasPrefix(rel, "app/networkTests/") || rel == signInStackModel {

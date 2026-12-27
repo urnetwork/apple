@@ -204,7 +204,8 @@ extension TeamSessionsScreen.Outgoing {
             until: sidecarDate(millis: answer.untilMillis),
             canSend: answer.canSend && answer.blockedId.isEmpty,
             blockedId: answer.blockedId,
-            isSending: answer.isSending
+            isSending: answer.isSending,
+            isKeeping: answer.isKeeping
         )
     }
 }

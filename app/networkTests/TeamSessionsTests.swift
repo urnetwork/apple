@@ -36,6 +36,17 @@ struct TeamSessionsTests {
         #expect(TeamSessionsWords.state(session("a newer state")) == nil)
     }
 
+    /// Whoever asks for more keeps what they have until the answer.
+    @Test func whatIsGivenStandsWhileMoreIsAskedFor() {
+        let waits = session(SdkSidecarTeamAgentWaiting) {
+            $0.answerUntil = at
+            $0.levelId = SdkSidecarAgentLevelLook
+            $0.canOpen = true
+        }
+        #expect(TeamSessionsWords.state(waits)
+            == sidecarText("agent_access_look") + "\n" + sidecarText("repo_access_waiting", TeamProjectsWords.date(at)))
+    }
+
     @Test func theLimitStandsOnlyWhereTasksMayBeGiven() {
         let looks = session(SdkSidecarTeamAgentAllowed) {
             $0.levelId = SdkSidecarAgentLevelLook
@@ -215,7 +226,7 @@ struct TeamSessionsTests {
         page.canManage = false
         #expect(TeamSessionsWords.answeredOn(page) == sidecarText("bot_run_request_elsewhere"))
         page.answeredOnName = "Tablet"
-        #expect(TeamSessionsWords.answeredOn(page) == sidecarText("bot_run_answer_on_one", sidecarName("Tablet")))
+        #expect(TeamSessionsWords.answeredOn(page) == sidecarText("repo_access_error_elsewhere", sidecarName("Tablet")))
     }
 
     @Test func theLimitIsAFactOnlyWhereTasksMayBeGiven() {

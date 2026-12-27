@@ -144,6 +144,7 @@ struct TeamSessionsScreen: SidecarScreenValue {
 
     /// An answer that goes to a teammate once the person says so.
     struct Outgoing: Identifiable, Equatable {
+        /// of this very text: with an earlier one nothing is sent
         let id: String
         var sessionName = ""
         var personName = ""
@@ -156,6 +157,7 @@ struct TeamSessionsScreen: SidecarScreenValue {
         /// an SdkSidecarAgentBlocked*, "" for one that may go
         var blockedId = ""
         var isSending = false
+        var isKeeping = false
     }
 
     /// What came of the last act: `errorId` "" where it was done.

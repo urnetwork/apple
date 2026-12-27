@@ -74,7 +74,12 @@ enum TeamSessionsWords {
         switch session.stateId {
         case SdkSidecarTeamAgentNone: return session.isClosed ? sidecarText("repo_access_closed") : nil
         case SdkSidecarTeamAgentWaiting:
-            return session.answerUntil.map { sidecarText("repo_access_waiting", TeamProjectsWords.date($0)) }
+            // what they have stands until the answer to more
+            let lines = [
+                session.canOpen ? given(session) : nil,
+                session.answerUntil.map { sidecarText("repo_access_waiting", TeamProjectsWords.date($0)) },
+            ].compactMap { $0 }
+            return lines.isEmpty ? nil : lines.joined(separator: "\n")
         case SdkSidecarTeamAgentApproved: return sidecarText("repo_access_approved")
         case SdkSidecarTeamAgentAllowed: return given(session)
         case SdkSidecarTeamAgentDenied: return sidecarText("repo_access_denied")
@@ -184,7 +189,8 @@ enum TeamSessionsWords {
     static func answeredOn(_ page: TeamSessionsScreen.Page) -> String? {
         guard !page.canManage else { return nil }
         return page.answeredOnName.isEmpty
-            ? sidecarText("bot_run_request_elsewhere") : sidecarText("bot_run_answer_on_one", sidecarName(page.answeredOnName))
+            ? sidecarText("bot_run_request_elsewhere")
+            : sidecarText("repo_access_error_elsewhere", sidecarName(page.answeredOnName))
     }
 
     /// Why the Team can't be shown it; nil for nothing to say.

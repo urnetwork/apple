@@ -335,7 +335,7 @@ private struct TeamSessionUsePage: View {
             if use.isPrompt, use.takesTasks {
                 task
             }
-            giveUp
+            more
         }
         .modifier(TeamSessionQuestions(screen: screen, controller: controller, isShown: true))
     }
@@ -403,15 +403,24 @@ private struct TeamSessionUsePage: View {
         }
     }
 
+    /// Asking for more, or for a new limit, and giving up what there is. One that
+    /// ended has its button beside that.
     @ViewBuilder
-    private var giveUp: some View {
-        if session.stateId == SdkSidecarTeamAgentAllowed, use.stateId != SdkSidecarAgentUseEnded {
+    private var more: some View {
+        if use.stateId != SdkSidecarAgentUseEnded, session.canAsk || session.canOpen {
             KitSection {
                 KitGroup {
-                    KitRow(
-                        title: sidecarText("agent_access_give_up"), isEnabled: controller != nil, isDanger: true,
-                        action: { controller?.askGiveUp(session) }
-                    )
+                    if session.canAsk {
+                        KitRow(title: sidecarText("agent_access_ask"), isEnabled: controller != nil) {
+                            controller?.startAsk(session)
+                        }
+                    }
+                    if session.canOpen {
+                        KitRow(
+                            title: sidecarText("agent_access_give_up"), isEnabled: controller != nil, isDanger: true,
+                            action: { controller?.askGiveUp(session) }
+                        )
+                    }
                 }
             }
         }

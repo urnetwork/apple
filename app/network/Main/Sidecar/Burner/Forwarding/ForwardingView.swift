@@ -93,12 +93,12 @@ private struct ForwardingPage: View {
                 KitNote(text: words, tone: isPaused ? .caution : .neutral)
                 if 0 < screen.limitCount {
                     KitNote(text: sidecarText(
-                        "burner_forwarding_today", screen.todayCount.formatted(), screen.limitCount.formatted()
+                        "burner_forwarding_today", screen.todayCount, screen.limitCount
                     ))
                     .padding(.top, KitSpace.xs)
                 }
                 if 0 < screen.leftCount {
-                    KitNote(text: sidecarText("burner_forwarding_left", screen.leftCount.formatted()), tone: .caution)
+                    KitNote(text: sidecarText("burner_forwarding_left", screen.leftCount), tone: .caution)
                         .padding(.top, KitSpace.xs)
                 }
                 KitButton(
@@ -193,7 +193,7 @@ private struct ForwardingCode: View {
                 BurnerLine(text: said, tone: .caution)
                     .padding(.top, KitSpace.xs)
                 if screen.task.errorId == SdkSidecarMailErrorForwardCode {
-                    BurnerLine(text: sidecarText("burner_forwarding_tries", screen.triesLeft.formatted()))
+                    BurnerLine(text: sidecarText("burner_forwarding_tries", screen.triesLeft))
                 }
             }
             KitButtonPair(

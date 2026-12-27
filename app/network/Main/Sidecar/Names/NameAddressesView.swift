@@ -126,7 +126,7 @@ private struct NameAddressesPage: View {
                 KitSection {
                     KitSearch(text: $query, label: sidecarText("name_addresses_search"))
                 }
-                KitPageNote(sidecarText("name_addresses_count", Int(screen.totalCount)))
+                KitPageNote(sidecarText("name_addresses_count", screen.totalCount.formatted()))
             }
             KitRead(
                 shown: screen.shown, words: .page(empty: sidecarText("name_addresses_none"), failed: failed),

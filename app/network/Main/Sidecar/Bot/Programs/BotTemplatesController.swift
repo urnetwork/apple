@@ -219,7 +219,7 @@ final class BotTemplatesController: SidecarScreenController {
                     programName: form.programName,
                     repository: form.repository,
                     time: form.when.map { BotScheduleTime($0) },
-                    hourChoices: botNumbers(form.when?.hourChoices),
+                    hourChoices: sidecarNumbers(form.when?.hourChoices),
                     draftModel: form.draftModel,
                     isTeaching: form.teach,
                     library: form.library,

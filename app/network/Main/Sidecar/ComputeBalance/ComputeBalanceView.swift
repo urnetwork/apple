@@ -11,7 +11,7 @@ import SwiftUI
 import URnetworkSdk
 
 struct ComputeBalanceView: View {
-    @ObservedObject private var beta = BetaChannelGate.shared
+    @ObservedObject private var storeTest = StoreTestBuild.shared
 
     let onCharges: () -> Void
     let onCredits: () -> Void
@@ -24,7 +24,7 @@ struct ComputeBalanceView: View {
     let onProvider: (String) -> Void
 
     var body: some View {
-        let isBeta = beta.showsBeta
+        let isBeta = storeTest.isOn
         // the balance is the account's, with a sidecar or without
         SidecarScreen(on: .account { ComputeBalanceController($0, isBeta: isBeta) }) { screen, controller in
             ComputeBalancePage(

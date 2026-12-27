@@ -408,43 +408,33 @@ enum TeamRulesWords {
 
     /// Over Sign: what this person's signature does, once the core has the
     /// question.
-    static func signs(_ change: TeamRulesScreen.Waiting, _ sign: TeamRulesScreen.Sign?) -> String? {
+    static func signs(_ sign: TeamRulesScreen.Sign?) -> String? {
         guard let sign else { return nil }
         if sign.isCompleting { return sidecarText("team_sign_completes") }
-        // this one's is still to come
-        let missing = change.neededCount - change.signedCount - 1
-        return 0 < missing ? sidecarText("team_sign_missing", missing.formatted()) : nil
+        return 0 < sign.missingAfterCount ? sidecarText("team_sign_missing", sign.missingAfterCount.formatted()) : nil
     }
 
-    /// The page says all that a signature would agree to: whose rights change
-    /// and which, for a change of those, and never a change that this app has no
-    /// words for.
+    /// This app has words for all that a signature would agree to: for the
+    /// change itself, and for each right that it gives or takes. What the change
+    /// doesn't say of itself is the sdk's to refuse.
     static func isTold(_ change: TeamRulesScreen.Waiting) -> Bool {
         guard titles[change.changeId] != nil else { return false }
         if change.changeId == SdkSidecarTeamChangeRoleRights {
             return TeamOwnRoleWords.isTold(before: change.rightsBefore, after: change.rightsAfter, change.rights)
         }
-        guard change.rights.isEmpty, change.rightsBefore.isEmpty, change.rightsAfter.isEmpty else { return false }
-        switch change.changeId {
-        // whose code it is
-        case SdkSidecarTeamChangeRecoveryCode: return change.subject != nil
-        // whose agents work on it, until when, and by which key
-        case SdkSidecarTeamChangeEnclaveAdmit:
-            return change.subject != nil && change.enclaveEndsAt != nil && !change.enclaveKey.isEmpty
-        default: return true
-        }
+        return change.rights.isEmpty && change.rightsBefore.isEmpty && change.rightsAfter.isEmpty
     }
 
     static func canSign(_ change: TeamRulesScreen.Waiting) -> Bool {
-        isTold(change) && !change.roles.contains(where: \.isRefusedForAddress)
-            && TeamOwnRoleWords.isConfirmed(change.rights)
+        change.reasonId.isEmpty && isTold(change)
     }
 
     /// Why this person can't sign it here; nil where nothing is in the way.
     static func reason(_ change: TeamRulesScreen.Waiting) -> String? {
         switch change.reasonId {
         case "" where !isTold(change): return sidecarText("team_change_not_shown")
-        case "" where !canSign(change): return sidecarText("team_address_unconfirmed")
+        case SdkSidecarTeamErrorAddressUnconfirmed: return sidecarText("team_address_unconfirmed")
+        case SdkSidecarTeamChangeNoAnswer: return sidecarText("storage_act_check")
         case SdkSidecarTeamChangeSigned: return sidecarText("team_change_signed")
         case SdkSidecarTeamChangeNotCounted: return sidecarText("team_change_not_counted")
         case SdkSidecarTeamChangeNotShown: return sidecarText("team_change_not_shown")

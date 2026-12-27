@@ -50,14 +50,14 @@ struct ComputeBalanceArea: View {
 /// nothing where the read failed, which the page itself says.
 struct ComputeBalanceRowValue: View {
     @EnvironmentObject private var host: SidecarHost
-    @ObservedObject private var beta = BetaChannelGate.shared
+    @ObservedObject private var storeTest = StoreTestBuild.shared
 
     /// the size of the amount that comes
     private static let sampleNanoUsd: Int64 = 1_000_000_000_000
 
     var body: some View {
         if host.accountSource != nil {
-            let isBeta = beta.showsBeta
+            let isBeta = storeTest.isOn
             SidecarScreen(on: .account { ComputeBalanceController($0, isBeta: isBeta) }) { screen, _ in
                 switch screen?.shown.body ?? .skeleton {
                 case .skeleton:

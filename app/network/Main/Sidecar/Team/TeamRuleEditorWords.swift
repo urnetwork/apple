@@ -102,14 +102,6 @@ enum TeamRuleEditorWords {
             : TeamRule.time(TimeInterval(millis) / 1000)
     }
 
-    /// The times to choose from, with the rule's own among them where the
-    /// policy says another.
-    static func mosts(with millis: Int64) -> [Int64] {
-        let hour: Int64 = 60 * 60 * 1000
-        let offered = [hour, 4 * hour, 8 * hour, 24 * hour, 7 * 24 * hour, 30 * 24 * hour, SdkSidecarTeamRuleNoEnd]
-        return offered.contains(millis) || millis <= 0 ? offered : (offered + [millis]).sorted()
-    }
-
     // MARK: what the policy doesn't take
 
     static func problem(_ problem: TeamRuleProblem) -> String {

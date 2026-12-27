@@ -56,9 +56,6 @@ struct SidecarShellScreen: SidecarScreenValue, Equatable {
     var version: Int64
     /// the sidecar's tabs show, and the host may run a Sidecar
     var isOpen = false
-    /// the sidecar's tabs show, and explain the early access that would open
-    /// them
-    var isPreview = false
     var tabs: [Tab]
     var settingsGroups: [Group] = []
     /// by the area's name; none while they are not known
@@ -107,6 +104,8 @@ struct SidecarMigrationBar: Equatable {
     /// a kind of the sdk's storage bar
     enum Kind: String {
         case waiting
+        /// how much isn't in the storage, and not whose or where
+        case outside
         case moving
         case skipped
         case countdown
@@ -126,8 +125,8 @@ struct SidecarMigrationBar: Equatable {
     var holderName = ""
     var destinationName = ""
     var skippedRepoNames: [String] = []
-    /// a countdown's or a grace's end
-    var endsAt: Date?
+    /// until a countdown's or a grace's end, 1 at the least; 0 for none
+    var daysLeft: Int64 = 0
     var action: Action?
     /// the screen its button opens
     var screenId = ""

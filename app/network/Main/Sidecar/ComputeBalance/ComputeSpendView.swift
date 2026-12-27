@@ -161,10 +161,10 @@ private struct UnevenRoundedBar: Shape {
 
 /// Each charge, the newest first, by its day.
 struct ComputeChargesView: View {
-    @ObservedObject private var beta = BetaChannelGate.shared
+    @ObservedObject private var storeTest = StoreTestBuild.shared
 
     var body: some View {
-        let isBeta = beta.showsBeta
+        let isBeta = storeTest.isOn
         SidecarScreen(on: .account { ComputeBalanceController($0, isBeta: isBeta) }) { screen, controller in
             ComputeChargesPage(screen: screen ?? ComputeBalanceScreen(), controller: controller)
                 .task(id: controller.map(ObjectIdentifier.init)) { controller?.setChargesShown(true) }

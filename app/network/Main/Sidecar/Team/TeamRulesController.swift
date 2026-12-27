@@ -210,10 +210,6 @@ struct TeamRulesScreen: SidecarScreenValue {
         /// server doesn't confirm the address
         let devices: [String]
         let addressId: String
-
-        /// Nobody whose address isn't confirmed is given a role. Making them a
-        /// Member takes one away.
-        var isRefusedForAddress: Bool { !addressId.isEmpty && after != SdkSidecarTeamRoleMember }
     }
 
     /// An admins' change that waits for another admin.
@@ -268,6 +264,8 @@ struct TeamRulesScreen: SidecarScreenValue {
         let stateId: String
         /// no other signature is missing with this one
         let isCompleting: Bool
+        /// how many it still takes after this one
+        let missingAfterCount: Int64
         /// how it went, an SdkSidecarTeamSignature*
         let signatureId: String
         let errorId: String
@@ -393,6 +391,7 @@ final class TeamRulesController: SidecarScreenController, TeamRulesDrafting {
             next.sign = snapshot.sign.map {
                 .init(
                     id: $0.id_, key: $0.key, stateId: $0.stateId, isCompleting: $0.completes,
+                    missingAfterCount: $0.missingAfter,
                     signatureId: $0.signatureId, errorId: $0.errorId, presenceId: $0.presenceId
                 )
             }

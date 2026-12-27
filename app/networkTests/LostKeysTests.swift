@@ -43,11 +43,8 @@ struct LostKeysTests {
     }
 
     /// Before anybody answered it stands there and can't be pressed yet.
-    @Test func startingNewIsOfferedWhereSomebodyCanLetTheDeviceIn() {
-        #expect(!LostKeysScreen(admitterId: "nobody").offersStart)
-        for admitter in ["", "itself", "device", "admin", "code", "unknown"] {
-            #expect(LostKeysScreen(admitterId: admitter).offersStart)
-        }
+    @Test func startingNewWaitsForAnAnswer() {
+        #expect(LostKeysScreen().offersStart)
         #expect(!LostKeysScreen().canStartNew)
     }
 

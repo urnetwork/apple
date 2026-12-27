@@ -161,7 +161,10 @@ struct ModelTuningScreen: SidecarScreenValue {
     /// it pauses while the person is out of the app
     var pausesAway = false
     var result: Result?
-    var canOpenStart = false
+    /// what the page's one button at its foot does, and one that may stand
+    /// beside it, quieter: an SdkSidecarTuningAct*, "" for none
+    var firstActId = ""
+    var secondActId = ""
     var start: Start?
     /// a tuning is removed on the computer that ran it
     var canForget = false
@@ -268,7 +271,8 @@ private extension ModelTuningScreen {
         goOnLimitText = snapshot.goOnLimitText
         pausesAway = snapshot.pausesAway
         result = snapshot.result.map(Result.init)
-        canOpenStart = snapshot.canOpenStart
+        firstActId = snapshot.firstActId
+        secondActId = snapshot.secondActId
         start = snapshot.start.map {
             Start(
                 shown: KitShown($0.read), isCharged: $0.charged, isGuess: $0.guess, likelyRuns: $0.likelyRuns,

@@ -51,13 +51,10 @@ struct TeamOwnRoleScreen: SidecarScreenValue {
         let isChosen: Bool
         /// they have its access, and not its rights
         let hasAccessOnly: Bool
+        /// why the rights can't be given to them. Taking them away works always
         let reasonId: String
-        /// as a role change's
-        let addressId: String
 
-        /// Rights can be taken from somebody whose address isn't confirmed, and
-        /// not given to them.
-        var canChange: Bool { reasonId.isEmpty && (addressId.isEmpty || isOn || isChosen) }
+        var canChange: Bool { reasonId.isEmpty || isOn || isChosen }
     }
 
     /// What one person gains and loses, as the ids of rights.
@@ -217,8 +214,7 @@ final class TeamOwnRoleController: SidecarScreenController, TeamRulesDrafting {
     private static func holder(_ holder: SdkSidecarTeamRightHolder, version: Int64) -> TeamOwnRoleScreen.Holder {
         .init(
             id: holder.memberId, version: version, email: holder.email, isMe: holder.me, isInRole: holder.inRole,
-            isOn: holder.on, isChosen: holder.chosen, hasAccessOnly: holder.hasAccessOnly, reasonId: holder.reasonId,
-            addressId: holder.addressId
+            isOn: holder.on, isChosen: holder.chosen, hasAccessOnly: holder.hasAccessOnly, reasonId: holder.reasonId
         )
     }
 

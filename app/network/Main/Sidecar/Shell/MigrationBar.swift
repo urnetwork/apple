@@ -44,7 +44,7 @@ struct MigrationBar: View {
 
     var body: some View {
         HStack(spacing: KitSpace.s) {
-            Text(verbatim: bar.line())
+            Text(verbatim: bar.line)
                 .font(themeManager.currentTheme.kitDetailFont)
                 .foregroundColor(themeManager.currentTheme.textColor)
                 .frame(maxWidth: .infinity, alignment: .leading)

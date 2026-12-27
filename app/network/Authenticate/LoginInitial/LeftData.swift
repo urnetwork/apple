@@ -12,17 +12,9 @@
 import SwiftUI
 import URnetworkSdk
 
-/// What is left here, and how far its erase is.
-struct LeftDataScreen: Equatable {
-    enum Step: Equatable {
-        /// the button alone
-        case offered
-        case asked
-        case erasing
-        /// something is left; the same press goes on with it
-        case failed
-        case erased
-    }
+/// What is left here, and how far its erase is
+/// (sidecar_left_data_view_controller.go).
+struct LeftDataScreen: SidecarScreenValue, Equatable {
 
     /// One network that something is left of.
     struct Network: Identifiable, Equatable {
@@ -55,85 +47,78 @@ struct LeftDataScreen: Equatable {
         }
     }
 
+    var version: Int64 = 0
+    /// an SdkSidecarLeftData* state
+    var stateId = SdkSidecarLeftDataNone
     var networks: [Network] = []
-    var step = Step.offered
+    var canChoose = false
+    var canErase = false
+    /// once it is erased: the networks that nothing stays of, and whether that
+    /// is all there was
+    var erasedNetworkIds: [String] = []
+    var isAllErased = false
 
     /// The question, or what came of it, is on the screen.
-    var isOpen: Bool { step != .offered }
-    /// Once it has begun nobody walks away from it.
-    var canClose: Bool { step != .erasing }
-    /// The rows that the person left chosen. Nothing else is ever erased.
-    var chosenIds: [String] { networks.filter(\.isChosen).map(\.id) }
-    /// No row was left out.
-    var isAllChosen: Bool { networks.allSatisfy(\.isChosen) }
-    /// The networks that nothing stays of. A row that can't be read names none.
-    var chosenNetworkIds: Set<String> {
-        Set(networks.filter(\.isChosen).map(\.networkId))
-            .subtracting(networks.filter { !$0.isChosen }.map(\.networkId))
-            .subtracting([""])
-    }
+    var isOpen: Bool { canChoose || isErasing || isErased }
+    var isErasing: Bool { stateId == SdkSidecarLeftDataErasing }
+    var isErased: Bool { stateId == SdkSidecarLeftDataErased }
+    var hasFailed: Bool { stateId == SdkSidecarLeftDataFailed }
 }
 
 /// Only the person's press on the red button erases: no link, notice or agent
 /// leads here.
-@MainActor
-final class LeftDataOffer: ObservableObject {
-    /// nil where nothing is left
-    @Published private(set) var screen: LeftDataScreen?
+final class LeftDataController: SidecarScreenController {
+    private let left: SdkSidecarLeftDataViewController
 
-    /// Asks what is left here. An open question stays as it is.
-    func look(_ look: (@escaping @MainActor (LeftDataScreen?) -> Void) -> Void) {
-        guard screen?.isOpen != true else { return }
-        look { [weak self] left in
-            guard let self, self.screen?.isOpen != true else { return }
-            self.screen = left
-        }
+    init(_ left: SdkSidecarLeftDataViewController) {
+        self.left = left
     }
 
-    /// The question. All are chosen as it opens.
-    func ask() {
-        guard var next = screen, next.step == .offered else { return }
-        for index in next.networks.indices { next.networks[index].isChosen = true }
-        next.step = .asked
-        screen = next
+    func listen(_ changed: @escaping () -> Void) -> () -> Void {
+        let sub = left.add(LeftDataChanges(changed))
+        return { sub?.close() }
     }
 
-    func choose(_ id: String, _ isChosen: Bool) {
-        guard screen?.step == .asked || screen?.step == .failed,
-              let index = screen?.networks.firstIndex(where: { $0.id == id }) else { return }
-        screen?.networks[index].isChosen = isChosen
+    func start() { left.start() }
+    func stop() { left.stop() }
+    func close() { left.close() }
+
+    func read(after held: LeftDataScreen?) -> LeftDataScreen? {
+        guard let snapshot = left.getSnapshot() else { return nil }
+        return LeftDataScreen(
+            version: snapshot.version,
+            stateId: snapshot.stateId,
+            networks: sidecarValues(snapshot.rows?.len(), { snapshot.rows?.get($0) }) {
+                .init(
+                    id: $0.id_, networkId: $0.networkId, name: $0.networkName, byteCount: $0.byteCount,
+                    lastUsedAt: sidecarDate(millis: $0.lastUsedAtMillis), isChosen: $0.chosen
+                )
+            },
+            canChoose: snapshot.canChoose,
+            canErase: snapshot.canErase,
+            erasedNetworkIds: snapshot.erasedNetworkIds.map(sidecarStrings) ?? [],
+            isAllErased: snapshot.erasedAll
+        )
     }
 
-    func close() {
-        switch screen?.step {
-        case .asked, .failed: screen?.step = .offered
-        case .erased: screen = nil
-        default: break
-        }
+    // MARK: what the person does. Each returns at once
+
+    func ask() { left.ask() }
+    func choose(_ network: LeftDataScreen.Network, isOn: Bool) { left.choose(network.id, chosen: isOn) }
+    func erase() { left.erase() }
+    func dismiss() { left.dismiss() }
+}
+
+/// The controller's listener, on an sdk thread.
+private final class LeftDataChanges: NSObject, SdkSidecarLeftDataListenerProtocol {
+    private let changed: () -> Void
+
+    init(_ changed: @escaping () -> Void) {
+        self.changed = changed
     }
 
-    /// `erase` gets the question as it was answered, and answers "" once the chosen
-    /// rows are gone, or why not. `again` asks anew what is left.
-    func erase(
-        _ erase: (_ answered: LeftDataScreen, _ answer: @escaping @MainActor (_ refusedId: String) -> Void) -> Void,
-        again: @escaping @MainActor () -> Void
-    ) {
-        guard let answered = screen, !answered.chosenIds.isEmpty, answered.step == .asked || answered.step == .failed
-        else { return }
-        screen?.step = .erasing
-        erase(answered) { [weak self] refusedId in
-            guard let self, self.screen?.step == .erasing else { return }
-            switch refusedId {
-            case "":
-                self.screen?.step = .erased
-            case SdkSidecarLeftDataInUse:
-                // somebody signed in meanwhile, and nothing went
-                self.screen = nil
-                again()
-            default:
-                self.screen?.step = .failed
-            }
-        }
+    func leftDataChanged() {
+        changed()
     }
 }
 
@@ -141,62 +126,59 @@ final class LeftDataOffer: ObservableObject {
 struct LeftDataErase: View {
     @EnvironmentObject private var host: SidecarHost
     @EnvironmentObject private var deviceManager: DeviceManager
-    @StateObject private var offer = LeftDataOffer()
+    @StateObject private var holder = SidecarScreenHolder<() -> LeftDataController?, LeftDataController> { $0() }
 
     var body: some View {
         VStack(spacing: 0) {
-            if offer.screen != nil {
-                KitButton(action: KitAction(label: sidecarText("left_data_erase")) { offer.ask() }, weight: .text)
-                    .padding(.top, KitSpace.xl)
+            if holder.screen?.stateId == SdkSidecarLeftDataOffer || holder.screen?.isOpen == true {
+                KitButton(
+                    action: KitAction(label: sidecarText("left_data_erase")) { holder.controller?.ask() }, weight: .text
+                )
+                .padding(.top, KitSpace.xl)
             }
         }
-        .onAppear(perform: look)
-        // a sign-out is with the sidecar a moment after this page shows
-        .kitOnChange(of: host.state) { _ in look() }
+        .onAppear { follow(deviceManager.networkSpace) }
+        .onReceive(deviceManager.$networkSpace) { follow($0) }
+        // the device has something of a sidecar only since now
+        .kitOnChange(of: host.state) { _ in follow(deviceManager.networkSpace) }
+        .onDisappear { holder.setShown(false) }
+        .kitOnChange(of: holder.screen?.isErased) { isErased in
+            if isErased == true, let screen = holder.screen {
+                LeftBehind.forget(networkIds: screen.erasedNetworkIds, isAll: screen.isAllErased)
+            }
+        }
         .sheetOffTheFold(isPresented: Binding(
-            get: { offer.screen?.isOpen == true },
-            set: { if !$0 { close() } }
+            get: { holder.screen?.isOpen == true },
+            set: { if !$0 { holder.controller?.dismiss() } }
         )) {
-            if let screen = offer.screen {
-                LeftDataQuestion(
-                    screen: screen, onChoose: { offer.choose($0, $1) }, onErase: erase, onClose: close
-                )
+            if let screen = holder.screen {
+                LeftDataQuestion(screen: screen, controller: holder.controller)
                     .environmentObject(ThemeManager.sheet)
             }
         }
     }
 
-    private func look() {
-        let networkSpace = deviceManager.networkSpace
-        offer.look { host.leftData(networkSpace, $0) }
-    }
-
-    private func erase() {
-        let networkSpace = deviceManager.networkSpace
-        offer.erase({ host.eraseLeftData(networkSpace, $0, $1) }, again: look)
-    }
-
-    /// One that was left out is offered again.
-    private func close() {
-        offer.close()
-        look()
+    /// What is left is asked for one server's networks at a time.
+    private func follow(_ networkSpace: SdkNetworkSpace?) {
+        holder.follow(
+            networkSpace.flatMap { host.openLeftData(of: $0) }, id: networkSpace.map { AnyHashable(ObjectIdentifier($0)) },
+            isShown: true
+        )
     }
 }
 
 private struct LeftDataQuestion: View {
     let screen: LeftDataScreen
-    let onChoose: (_ id: String, _ isChosen: Bool) -> Void
-    let onErase: () -> Void
-    let onClose: () -> Void
+    let controller: LeftDataController?
 
     var body: some View {
         Group {
-            if screen.step == .erased {
+            if screen.isErased {
                 KitSheet(heading: sidecarText("deleted_network_erased")) {
                     EmptyView()
                 } foot: {
                     KitButton(
-                        action: KitAction(label: String(localized: "Done"), run: onClose), weight: .primary,
+                        action: KitAction(label: String(localized: "Done")) { controller?.dismiss() }, weight: .primary,
                         isFullWidth: true
                     )
                 }
@@ -204,12 +186,12 @@ private struct LeftDataQuestion: View {
                 question
             }
         }
-        .interactiveDismissDisabled(!screen.canClose)
+        .interactiveDismissDisabled(screen.isErasing)
         .presentationDetents([.medium, .large])
-        .kitOnChange(of: screen.step) { step in
-            switch step {
-            case .erased: KitAnnouncement.say(sidecarText("deleted_network_erased"))
-            case .failed: KitAnnouncement.say(sidecarText("storage_restore_retry"))
+        .kitOnChange(of: screen.stateId) { stateId in
+            switch stateId {
+            case SdkSidecarLeftDataErased: KitAnnouncement.say(sidecarText("deleted_network_erased"))
+            case SdkSidecarLeftDataFailed: KitAnnouncement.say(sidecarText("storage_restore_retry"))
             default: break
             }
         }
@@ -228,26 +210,28 @@ private struct LeftDataQuestion: View {
                             supporting: network.facts,
                             // a single one has nothing to choose
                             end: screen.networks.count == 1 ? .none
-                                : .toggle(isOn: network.isChosen) { onChoose(network.id, $0) },
-                            isEnabled: screen.canClose,
+                                : .toggle(isOn: network.isChosen) { controller?.choose(network, isOn: $0) },
+                            isEnabled: screen.canChoose,
                             isWhole: true
                         )
                     }
                 }
             }
-            if screen.step == .failed {
+            if screen.hasFailed {
                 KitSection {
                     KitNote(text: sidecarText("storage_restore_retry"), tone: .danger)
                 }
             }
         } foot: {
             KitButtonPair(
-                secondary: KitAction(label: String(localized: "Cancel"), isEnabled: screen.canClose, run: onClose),
+                secondary: KitAction(label: String(localized: "Cancel"), isEnabled: !screen.isErasing) {
+                    controller?.dismiss()
+                },
                 primary: KitAction(
-                    label: sidecarText("deleted_network_erase"), isDanger: true, isEnabled: !screen.chosenIds.isEmpty,
-                    needsAll: true, run: onErase
-                ),
-                isBusy: !screen.canClose
+                    label: sidecarText("deleted_network_erase"), isDanger: true, isEnabled: screen.canErase,
+                    needsAll: true
+                ) { controller?.erase() },
+                isBusy: screen.isErasing
             )
         }
     }

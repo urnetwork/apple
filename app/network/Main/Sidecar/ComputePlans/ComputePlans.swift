@@ -308,7 +308,7 @@ private struct ComputePlansHost: ViewModifier {
     @EnvironmentObject private var deviceManager: DeviceManager
     @EnvironmentObject private var balance: SubscriptionBalanceViewModel
     @EnvironmentObject private var connect: ConnectViewModel
-    @ObservedObject private var beta = BetaChannelGate.shared
+    @ObservedObject private var storeTest = StoreTestBuild.shared
     @StateObject private var plans = ComputePlans()
 
     let api: SdkApi
@@ -345,7 +345,7 @@ private struct ComputePlansHost: ViewModifier {
 
     private var followed: Followed {
         Followed(
-            sourceId: host.accountSource?.id, person: person, isBeta: beta.showsBeta,
+            sourceId: host.accountSource?.id, person: person, isBeta: storeTest.isOn,
             isActive: presentationActive
         )
     }

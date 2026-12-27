@@ -27,18 +27,18 @@ struct DeletingSignIn {
 /// still be there, and the key is what its earnings go to.
 @MainActor
 enum LeftBehind {
-    /// `answered` is the question as the person answered it. A network that was
-    /// left out keeps its folders, and so does a copy that was stopped: it doesn't
-    /// say whose it is.
-    static func forget(_ answered: LeftDataScreen) {
-        if answered.isAllChosen {
+    /// Nothing is left of `networkIds`, nor of anything else where `isAll`. A
+    /// network that was left out keeps its folders, and so does a copy that was
+    /// stopped: it doesn't say whose it is.
+    static func forget(networkIds: [String], isAll: Bool) {
+        if isAll {
             TakeoutWatch.shared.forget()
             #if os(iOS)
             SidecarLookTime().forget()
             #endif
         }
         #if os(macOS)
-        forgetFolders(answered, in: .shared)
+        forgetFolders(of: networkIds, isAll: isAll, in: .shared)
         #endif
         // these name what may be gone, and the pages say it again
         BotProgramNotice.withdraw()
@@ -47,11 +47,11 @@ enum LeftBehind {
     }
 
     #if os(macOS)
-    static func forgetFolders(_ answered: LeftDataScreen, in folders: PickedFolders) {
-        if answered.isAllChosen {
+    static func forgetFolders(of networkIds: [String], isAll: Bool, in folders: PickedFolders) {
+        if isAll {
             folders.forgetAll()
         } else {
-            answered.chosenNetworkIds.forEach(folders.forget(networkId:))
+            networkIds.forEach(folders.forget(networkId:))
         }
     }
     #endif

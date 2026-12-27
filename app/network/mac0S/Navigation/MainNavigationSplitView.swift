@@ -418,9 +418,7 @@ struct MainNavigationSplitView: View {
                 SidecarTabPage(
                     tab: tab,
                     navigators: sidecarNavigators,
-                    api: api,
-                    urApiService: urApiService,
-                    device: device
+                    urApiService: urApiService
                 )
                 .background(themeManager.currentTheme.backgroundColor)
             }

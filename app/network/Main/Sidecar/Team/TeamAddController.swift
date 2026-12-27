@@ -56,7 +56,8 @@ struct TeamAddScreen: SidecarScreenValue {
         let roleId: String
         let roles: [String]
         let expireDays: Int64
-        let maxExpireDays: Int64
+        /// fewest first, `expireDays` among them
+        let expireDaysChoices: [Int64]
         let isSeatsFull: Bool
 
         let uses: Int64
@@ -70,7 +71,8 @@ struct TeamAddScreen: SidecarScreenValue {
         /// it lets its devices in without a question to anybody
         let isPreApproved: Bool
         let preApprovedReasonId: String
-        let maxExpireSeconds: Int64
+        /// shortest first, `expireSeconds` among them
+        let expireSecondsChoices: [Int64]
         let keyName: String
         /// an SdkSidecarTeamRoleName*
         let keyNameErrorId: String
@@ -234,7 +236,7 @@ private extension TeamAddScreen.Form {
         roleId = form.roleId
         roles = form.roles.map(sidecarStrings) ?? []
         expireDays = form.expireDays
-        maxExpireDays = form.maxExpireDays
+        expireDaysChoices = sidecarNumbers(form.expireDaysChoices)
         isSeatsFull = form.seatsFull
         uses = form.uses
         usesErrorId = form.usesErrorId
@@ -245,7 +247,7 @@ private extension TeamAddScreen.Form {
         keyRoleReasonId = form.keyRoleReasonId
         isPreApproved = form.preApproved
         preApprovedReasonId = form.preApprovedReasonId
-        maxExpireSeconds = form.maxExpireSeconds
+        expireSecondsChoices = sidecarNumbers(form.expireSecondsChoices)
         keyName = form.keyName
         keyNameErrorId = form.keyNameErrorId
         keyNameReasonId = form.keyNameReasonId

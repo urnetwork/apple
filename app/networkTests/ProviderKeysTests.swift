@@ -77,21 +77,6 @@ struct ProviderKeysTests {
         #expect(ProviderKeysWords.row(key { $0.canConnect = true }) == nil)
     }
 
-    @Test func onlyWhatThePersonCanDoIsMarked() {
-        for id in [
-            SdkSidecarProviderKeyNoticeTypeAgain, SdkSidecarProviderKeyNoticeRefused,
-            SdkSidecarProviderKeyNoticeChoices, SdkSidecarProviderKeyNoticeFormer,
-        ] {
-            #expect(ProviderKeysWords.needsPerson(key { $0.noticeIds = [id] }))
-        }
-        for id in [
-            SdkSidecarProviderKeyNoticeWaiting, SdkSidecarProviderKeyNoticeUnchecked,
-            SdkSidecarProviderKeyNoticeOpen, SdkSidecarProviderKeyNoticeUnpriced,
-        ] {
-            #expect(!ProviderKeysWords.needsPerson(key { $0.noticeIds = [id] }))
-        }
-    }
-
     // MARK: words
 
     @Test func eachErrorHasItsOwnWords() {

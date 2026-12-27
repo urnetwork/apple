@@ -22,19 +22,6 @@ struct TeamRuleEditorTests {
         #expect(Set(TeamRuleField.allCases.map(\.fieldId)).count == TeamRuleField.allCases.count)
     }
 
-    /// Another time than those offered is the policy's own, and stays one to
-    /// choose.
-    @Test func theLongestTimeOffersTheRulesOwn() {
-        let hour: Int64 = 60 * 60 * 1000
-        let offered = TeamRuleEditorWords.mosts(with: 8 * hour)
-        #expect(offered == offered.sorted())
-        #expect(offered.last == SdkSidecarTeamRuleNoEnd)
-        #expect(!offered.contains(5 * hour))
-        let own = TeamRuleEditorWords.mosts(with: 5 * hour)
-        #expect(own.count == offered.count + 1 && own.contains(5 * hour) && own == own.sorted())
-        #expect(TeamRuleEditorWords.mosts(with: 0) == offered)
-    }
-
     /// What a newer policy has stays as it is written, and is never left out.
     @Test func whatHasNoWordStaysAsThePolicyWritesIt() {
         #expect(TeamRuleEditorWords.way("teleport").contains("teleport"))

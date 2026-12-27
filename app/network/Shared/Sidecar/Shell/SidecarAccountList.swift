@@ -31,8 +31,6 @@ final class SidecarAccountList: ObservableObject {
 
     // what the controller is told, kept for the one that opens next
     private var sidecar: SdkSidecar?
-    private var isPreview = false
-    private var isBeta = false
 
     init() {
         subscription = holder.$screen
@@ -52,22 +50,6 @@ final class SidecarAccountList: ObservableObject {
     func attach(_ sidecar: SdkSidecar?) {
         self.sidecar = sidecar
         holder.controller?.attach(sidecar)
-    }
-
-    /// The early access preview's bar has no Leaderboard: the list is that row
-    /// alone.
-    func setPreview(_ on: Bool) {
-        guard isPreview != on else { return }
-        isPreview = on
-        holder.controller?.setPreview(on)
-    }
-
-    /// Whether this account has a place in early access, which the Beta row
-    /// opens.
-    func setBeta(_ on: Bool) {
-        guard isBeta != on else { return }
-        isBeta = on
-        holder.controller?.setBeta(on)
     }
 
     /// The row to mark while the page `pageId` shows beside the list: a row's
@@ -96,8 +78,6 @@ final class SidecarAccountList: ObservableObject {
         screen = next
         if isFirst {
             // its controller has just opened, and was told nothing yet
-            holder.controller?.setPreview(isPreview)
-            holder.controller?.setBeta(isBeta)
             holder.controller?.attach(sidecar)
         }
     }
@@ -184,14 +164,6 @@ final class SidecarAccountListController: SidecarScreenController {
 
     func attach(_ sidecar: SdkSidecar?) {
         list.attach(sidecar)
-    }
-
-    func setPreview(_ on: Bool) {
-        list.setPreview(on)
-    }
-
-    func setBeta(_ on: Bool) {
-        list.setBeta(on)
     }
 
     func row(for pageId: String) -> String? {

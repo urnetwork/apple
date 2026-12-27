@@ -16,7 +16,6 @@ struct SidecarShellScreenTests {
         #expect(closed.tabs.map(\.id) == [.connect, .account, .leaderboard, .support])
         #expect(closed.tabs.allSatisfy { $0.badge == nil })
         #expect(closed.settingsGroups.isEmpty)
-        #expect(!closed.isPreview)
         #expect(closed.bar == nil)
         #expect(closed.warning == nil)
         #expect(!closed.updateRequired)

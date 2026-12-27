@@ -15,10 +15,10 @@ struct TeamPlanView: View {
 
     @EnvironmentObject private var deviceManager: DeviceManager
     @EnvironmentObject private var balance: SubscriptionBalanceViewModel
-    @ObservedObject private var beta = BetaChannelGate.shared
+    @ObservedObject private var storeTest = StoreTestBuild.shared
 
     var body: some View {
-        let isBeta = beta.showsBeta
+        let isBeta = storeTest.isOn
         let guestId = ComputePlans.guestId(claim: deviceManager.parsedJwt?.guestMode, balance: balance)
         // the same controller after a resize: a payment goes on. Another once the
         // store said that this is a test build, which sells nothing

@@ -52,6 +52,11 @@ enum TeamSessionsWords {
             : sidecarText("agent_access_on_device", sidecarName(harnessName), sidecarName(deviceName))
     }
 
+    /// The program of a session in a sentence, where its name may not be known.
+    static func harness(_ name: String) -> String {
+        name.isEmpty ? sidecarText("agent_access_other_harness") : sidecarName(name)
+    }
+
     /// In a sentence, where whoever it is may have no name.
     static func person(_ name: String) -> String {
         name.isEmpty ? sidecarText("agent_access_teammate") : sidecarAddress(name)
@@ -165,7 +170,7 @@ enum TeamSessionsWords {
     /// harness, which is worked on itself.
     static func copy(_ session: TeamSessionsScreen.Session) -> String? {
         guard session.isCopied else { return nil }
-        return sidecarText("agent_access_copy_theirs", person(session.personName), sidecarName(session.harnessName))
+        return sidecarText("agent_access_copy_theirs", person(session.personName), harness(session.harnessName))
     }
 
     /// The same on the page of the person's own, where turning the switch on
@@ -173,7 +178,7 @@ enum TeamSessionsWords {
     static func copy(_ page: TeamSessionsScreen.Page) -> String? {
         guard page.isCopied else { return nil }
         return [
-            sidecarText("agent_access_copy_yours", sidecarName(page.harnessName)),
+            sidecarText("agent_access_copy_yours", harness(page.harnessName)),
             page.folder.isEmpty
                 ? sidecarText("agent_access_copy_no_folder")
                 : sidecarText("agent_access_copy_folder", sidecarAddress(page.folder)),

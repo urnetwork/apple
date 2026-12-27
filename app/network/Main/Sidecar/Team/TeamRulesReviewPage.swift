@@ -119,6 +119,22 @@ struct TeamRulesReviewPage: View {
                 ? sidecarText("team_rules_effects_more", change.moreEffectCount.formatted()) : nil
         )
         KitPageNote(0 < change.repoCount ? sidecarText("team_rules_repos", change.repoCount.formatted()) : nil)
+        if !change.repos.isEmpty {
+            KitSection(title: sidecarText("team_rules_repos_moved")) {
+                KitRows(rows: change.repos) { repo in
+                    KitRow(
+                        title: sidecarAddress(repo.id), supporting: TeamRulesReviewWords.repo(repo), isWhole: true
+                    )
+                }
+            }
+        }
+        if !change.closedEnclaves.isEmpty {
+            KitSection(title: sidecarText("team_rules_closed_enclaves")) {
+                KitRows(rows: change.closedEnclaves) { KitRow(title: TeamRuleEditorWords.title($0), isWhole: true) }
+            }
+            KitNote(text: sidecarText("team_rules_closed_enclaves_why"), tone: .caution)
+                .padding(.top, KitSpace.gap(.tight))
+        }
         if let addresses = change.addresses {
             TeamAddressMovesSection(addresses: addresses)
         }
@@ -239,8 +255,19 @@ enum TeamRulesReviewWords {
             + change.items.flatMap { [$0.markId, $0.group, $0.email, $0.before, $0.after] }
             + change.warnings.map(warning)
             + change.gains.map(line) + ["-"] + change.loses.map(line)
+            + change.repos.map { [$0.id, repo($0)].joined(separator: ": ") }
+            + change.closedEnclaves.map(\.id)
             + (change.addresses.map(TeamAddressMovesWords.lines) ?? [])
             + TeamRulesWords.others(change)
+    }
+
+    /// Who can read it from then on, who no longer, and who waits for a key.
+    static func repo(_ repo: TeamRulesScreen.Repo) -> String {
+        [
+            repo.addedCount == 0 ? nil : sidecarText("team_rules_repo_gains", repo.addedCount.formatted()),
+            repo.removedCount == 0 ? nil : sidecarText("team_rules_repo_loses", repo.removedCount.formatted()),
+            repo.unseatedCount == 0 ? nil : sidecarText("team_rules_repo_unseated", repo.unseatedCount.formatted()),
+        ].compactMap { $0 }.joined(separator: "\n")
     }
 
     private static func line(_ effect: TeamRulesScreen.Effect) -> String {

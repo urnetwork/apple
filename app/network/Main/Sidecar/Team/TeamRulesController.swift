@@ -187,6 +187,15 @@ struct TeamRulesScreen: SidecarScreenValue {
     }
 
     /// A change of the rules, shown whole before it is saved.
+    /// A repo whose readers a change moves.
+    struct Repo: Identifiable {
+        let id: String
+        let addedCount: Int64
+        let removedCount: Int64
+        /// devices that may read it and get no key
+        let unseatedCount: Int64
+    }
+
     struct Change {
         let id: Int64
         /// an SdkSidecarTeamRulesOwnSessions* or Unlock*,
@@ -218,6 +227,10 @@ struct TeamRulesScreen: SidecarScreenValue {
         var people: [Named] = []
         /// how many repos other devices may read afterwards
         var repoCount: Int64 = 0
+        /// the first of them, and those that have no place for a device
+        var repos: [Repo] = []
+        /// what an SSH rule names and lets nobody into
+        var closedEnclaves: [TeamRulePart] = []
         /// nil where it changes no role
         var addresses: AddressMoves?
         /// why it can't be saved as it is
@@ -516,6 +529,12 @@ final class TeamRulesController: SidecarScreenController, TeamRulesDrafting {
                 wantsAllowed: $0.wantsAllowed, isUnknown: $0.unknown
             )
         }
+        let repos: [TeamRulesScreen.Repo] = sidecarValues(change.repos?.len(), { change.repos?.get($0) }) {
+            .init(
+                id: $0.repoId, addedCount: $0.addedCount, removedCount: $0.removedCount,
+                unseatedCount: $0.unseatedCount
+            )
+        }
         return .init(
             id: change.id_,
             changeId: change.changeId,
@@ -536,6 +555,8 @@ final class TeamRulesController: SidecarScreenController, TeamRulesDrafting {
             canConfirm: change.canConfirm,
             people: people,
             repoCount: change.repoCount,
+            repos: repos,
+            closedEnclaves: TeamRulePart.all(change.closedEnclaves),
             addresses: change.addresses.map(addresses),
             problems: problems,
             failed: failed,

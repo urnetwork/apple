@@ -167,6 +167,22 @@ struct TeamRuleEditorTests {
         #expect(TeamRulesReviewWords.asked(other) != TeamRulesReviewWords.asked(one))
     }
 
+    /// Whose repos move and which cloud computers nobody gets into is part of
+    /// what Save agrees to.
+    @Test func whatAChangeMovesIsReadBeforeTheSave() {
+        let one = change()
+        var moved = one
+        moved.repos = [.init(id: "repo", addedCount: 2, removedCount: 0, unseatedCount: 1)]
+        #expect(TeamRulesReviewWords.asked(moved) != TeamRulesReviewWords.asked(one))
+        let words = TeamRulesReviewWords.repo(moved.repos[0])
+        #expect(words.contains(sidecarText("team_rules_repo_gains", 2.formatted())))
+        #expect(words.contains(sidecarText("team_rules_repo_unseated", 1.formatted())))
+        #expect(!words.contains(sidecarText("team_rules_repo_loses", 0.formatted())))
+        var closed = one
+        closed.closedEnclaves = [.init(id: "tag:enclave", kindId: SdkSidecarTeamAccessTag, name: "enclave")]
+        #expect(TeamRulesReviewWords.asked(closed) != TeamRulesReviewWords.asked(one))
+    }
+
     @Test func onlyAReviewThatIsOverHasAnOutcome() {
         for id in [
             SdkSidecarTeamRulesStepReading, SdkSidecarTeamRulesStepConfirm, SdkSidecarTeamRulesStepBlocked,

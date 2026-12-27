@@ -57520,6 +57520,17 @@
         }
       }
     },
+    "approval_field_price" : {
+      "comment" : "Pending approvals, a label beside a value of the request: the price of the model that an import runs on, such as $3 input, $15 output per million tokens",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Price"
+          }
+        }
+      }
+    },
     "approval_field_price_per_hour" : {
       "comment" : "Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before an amount of money.",
       "localizations" : {
@@ -98107,6 +98118,28 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "它在獨立的安全飛地內執行，並像你的其他安全飛地一樣使用你網絡的互聯網。"
+          }
+        }
+      }
+    },
+    "approval_note_import_price" : {
+      "comment" : "Pending approvals, the page of a request to import somebody else’s skills into an enclave of their own, among what a yes does: that the model they run on costs money. The price stands under it by itself, as the request has it",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "It runs on a model with this price."
+          }
+        }
+      }
+    },
+    "approval_note_import_price_unread" : {
+      "comment" : "In the place of approval_note_import_price where this device could not read the price",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This device can’t read its model’s price."
           }
         }
       }
@@ -858885,6 +858918,364 @@
         }
       }
     },
+    "support_record_unread" : {
+      "comment" : "The Support tab's conversation with URnetwork's support team (S1 in DESIGN-UI.md), in the five-tab app. Support is the support team, not backing. After the person deleted an item there, a card offers to erase their own record of it too, which their devices keep sealed in their vault. A part of the record was sealed so that this device could not read it, so it could not tell that it belongs to the item and left it.",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تعذّر على هذا الجهاز قراءة بعض المدخلات، فبقيت في خزنتك."
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Některé položky toto zařízení nedokázalo přečíst, takže ve vašem trezoru zůstaly."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Einige Einträge konnte dieses Gerät nicht lesen, sie sind noch in deinem Tresor."
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ορισμένες καταχωρίσεις δεν μπόρεσε να τις διαβάσει αυτή η συσκευή και παραμένουν στο θησαυροφυλάκιό σας."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This device couldn't read some entries, so they are still in your vault."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Este dispositivo no pudo leer algunas entradas, así que siguen en tu bóveda."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Este dispositivo no pudo leer algunas entradas, así que siguen en tu bóveda."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Este dispositivo no pudo leer algunas entradas, así que siguen en tu bóveda."
+          }
+        },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "این دستگاه نتوانست بعضی موارد را بخواند، پس هنوز در گاوصندوق شما هستند."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cet appareil n’a pas pu lire certaines entrées : elles sont toujours dans votre coffre."
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "המכשיר הזה לא הצליח לקרוא חלק מהרשומות, ולכן הן עדיין בכספת שלך."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "यह डिवाइस कुछ एंट्री पढ़ नहीं सका, इसलिए वे अब भी आपकी तिजोरी में हैं।"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Perangkat ini tidak dapat membaca beberapa entri, jadi entri itu masih ada di brankas Anda."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Questo dispositivo non è riuscito a leggere alcune voci, che sono ancora nella tua cassaforte."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "この端末で読み取れなかった項目は、まだ保管庫に残っています。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이 기기에서 읽지 못한 일부 항목은 아직 내 보관함에 있습니다."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sommige items kon dit apparaat niet lezen. Die staan nog in je kluis."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Niektórych pozycji to urządzenie nie mogło odczytać, więc nadal są w Twoim sejfie."
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Este dispositivo não conseguiu ler algumas entradas, por isso continuam no seu cofre."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Este dispositivo não conseguiu ler algumas entradas, então elas continuam no seu cofre."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Este dispositivo não conseguiu ler algumas entradas, por isso continuam no seu cofre."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Некоторые записи это устройство не смогло прочитать, они всё ещё в вашем хранилище."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Den här enheten kunde inte läsa vissa poster, så de finns kvar i ditt valv."
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "อุปกรณ์นี้อ่านบางรายการไม่ได้ รายการเหล่านั้นจึงยังอยู่ในห้องนิรภัยของคุณ"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bu cihaz bazı girdileri okuyamadı, bu yüzden hâlâ kasanızdalar."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Деякі записи цей пристрій не зміг прочитати, тож вони досі у вашому сховищі."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Thiết bị này không đọc được một số mục, nên chúng vẫn còn trong két của bạn."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "此设备无法读取部分条目，因此它们仍在您的保险库中。"
+          }
+        },
+        "zh-HK" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "此裝置無法讀取部分項目，因此它們仍在你的保險庫中。"
+          }
+        }
+      }
+    },
+    "support_record_waiting" : {
+      "comment" : "The Support tab's conversation with URnetwork's support team (S1 in DESIGN-UI.md), in the five-tab app. Support is the support team, not backing. After the person deleted an item there, a card offers to erase their own record of it too, which their devices keep sealed in their vault. Under the progress bar, while the device waits before its next try, for example with no connection. The person need do nothing.",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "في الانتظار. سيحاول جهازك مرة أخرى من تلقاء نفسه."
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Čeká se. Vaše zařízení to zkusí znovu samo."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wartet. Dein Gerät versucht es von selbst noch einmal."
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Σε αναμονή. Η συσκευή σας θα ξαναδοκιμάσει μόνη της."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Waiting. Your device tries again by itself."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "En espera. Tu dispositivo lo intentará de nuevo solo."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "En espera. Tu dispositivo lo intentará de nuevo solo."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "En espera. Tu dispositivo lo intentará de nuevo solo."
+          }
+        },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "در انتظار. دستگاه شما خودش دوباره تلاش می‌کند."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "En attente. Votre appareil réessaiera tout seul."
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ממתין. המכשיר שלך ינסה שוב מעצמו."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "प्रतीक्षा हो रही है। आपका डिवाइस अपने आप फिर कोशिश करेगा।"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Menunggu. Perangkat Anda akan mencoba lagi sendiri."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "In attesa. Il tuo dispositivo riproverà da solo."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "待機中です。端末が自動的に再試行します。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "대기 중입니다. 기기가 자동으로 다시 시도합니다."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wachten. Je apparaat probeert het vanzelf opnieuw."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Oczekiwanie. Twoje urządzenie samo spróbuje ponownie."
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A aguardar. O seu dispositivo volta a tentar sozinho."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aguardando. O seu dispositivo tenta de novo sozinho."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A aguardar. O seu dispositivo volta a tentar sozinho."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ожидание. Ваше устройство само повторит попытку."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Väntar. Din enhet försöker igen av sig själv."
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "กำลังรอ อุปกรณ์ของคุณจะลองอีกครั้งเอง"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bekleniyor. Cihazınız kendiliğinden yeniden deneyecek."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Очікування. Ваш пристрій сам спробує ще раз."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Đang chờ. Thiết bị của bạn sẽ tự thử lại."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "正在等待。您的设备会自动重试。"
+          }
+        },
+        "zh-HK" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "正在等待。你的裝置會自動再試。"
+          }
+        }
+      }
+    },
     "support_refused" : {
       "comment" : "The Support tab's conversation with URnetwork's support team (S1 in DESIGN-UI.md), in the five-tab app. Support is the support team, not backing. A line above the message field: the message did not go, and stays there to send again. Used where the app has no words for the reason; the app's own message is beneath it.",
       "localizations" : {
@@ -975088,6 +975479,28 @@
         }
       }
     },
+    "team_rules_closed_enclaves" : {
+      "comment" : "Editing a team’s access rules in the apps (TM7, in DESIGN-UI.md). In the review before the save, a section with a caution: the cloud computers that an SSH rule names and that it lets nobody into. Their names stand under it",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "An SSH rule lets nobody into these cloud computers"
+          }
+        }
+      }
+    },
+    "team_rules_closed_enclaves_why" : {
+      "comment" : "Under the list of team_rules_closed_enclaves: why, and what to do. \"check\" is the setting of an SSH rule that asks a person to sign in again after a time",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The rule asks for a sign-in check, and cloud computers can’t make one. Take the check out of the rule to let people in."
+          }
+        }
+      }
+    },
     "team_rules_conflicts" : {
       "comment" : "Editing a team’s access rules in the apps (TM7 and a group’s people, TM6, in DESIGN-UI.md). Under team_rules_unsaved. How many of the person’s changes concern a rule that another admin changed meanwhile; Review waits until none is left.",
       "localizations" : {
@@ -983501,6 +983914,39 @@
         }
       }
     },
+    "team_rules_repo_gains" : {
+      "comment" : "In the section team_rules_repos_moved, under a repository: how many devices may read it from the save on that may not read it now",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Devices that can read it from then on: %@"
+          }
+        }
+      }
+    },
+    "team_rules_repo_loses" : {
+      "comment" : "In the section team_rules_repos_moved, under a repository: how many devices may read it now and not after the save",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Devices that can’t read it any more: %@"
+          }
+        }
+      }
+    },
+    "team_rules_repo_unseated" : {
+      "comment" : "In the section team_rules_repos_moved, under a repository: devices that may read it by the rules but get no key to it, because it has a highest number of devices and all places are taken",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Devices that may read it and get no key, because all its places are taken: %@"
+          }
+        }
+      }
+    },
     "team_rules_repos" : {
       "comment" : "Editing a team’s access rules in the apps (TM7 and a group’s people, TM6, in DESIGN-UI.md). In the review.",
       "localizations" : {
@@ -983676,6 +984122,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "此後其他裝置可以讀取的儲存庫：%@"
+          }
+        }
+      }
+    },
+    "team_rules_repos_moved" : {
+      "comment" : "Editing a team’s access rules in the apps (TM7, in DESIGN-UI.md). In the review before the save, a section: the repositories whose readers the change moves, each named by its id. Under team_rules_repos",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Repositories this changes"
           }
         }
       }

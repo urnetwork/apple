@@ -98,6 +98,10 @@ struct SupportScreen: SidecarScreenValue {
         let stateId: String
         let entry: String
         let isKeptByTeam: Bool
+        /// it stopped for now, and this device goes on with it by itself
+        var waits = false
+        /// what this device couldn't read, which is still in the vault
+        var unreadCount: Int64 = 0
     }
 
     var version: Int64 = 0
@@ -304,7 +308,10 @@ final class SupportController: SidecarScreenController, SupportWriter {
         next.erasure = snapshot.erasure.flatMap {
             $0.stateId == SdkSidecarSupportErasureNone
                 ? nil
-                : .init(stateId: $0.stateId, entry: $0.entry, isKeptByTeam: $0.teamKeepsRow)
+                : .init(
+                    stateId: $0.stateId, entry: $0.entry, isKeptByTeam: $0.teamKeepsRow, waits: $0.waits,
+                    unreadCount: $0.unreadCount
+                )
         }
         guard next.rows.apply(snapshot.list, row: { snapshot.rows?.get($0).map(SupportScreen.Row.init) }) else {
             return false

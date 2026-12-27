@@ -149,6 +149,14 @@ struct SettingsView: View {
                         Text(verbatim: sidecarText("provider_key_open", sidecarName(team.name)))
                     }
                 }
+                // a copy to keep. Deleting doesn't wait for it
+                if !viewModel.deleteAccountWarning.storageLines.isEmpty {
+                    Button {
+                        navigate(.sidecar(.storage(.takeout)))
+                    } label: {
+                        Text(verbatim: sidecarText("takeout_before_delete"))
+                    }
+                }
                 Button("Delete account", role: .destructive) {
                     
                     let signIn = deviceManager.deletingSignIn
@@ -305,6 +313,14 @@ struct SettingsView: View {
                         openTeam(team)
                     } label: {
                         Text(verbatim: sidecarText("provider_key_open", sidecarName(team.name)))
+                    }
+                }
+                // a copy to keep. Deleting doesn't wait for it
+                if !viewModel.deleteAccountWarning.storageLines.isEmpty {
+                    Button {
+                        navigate(.sidecar(.storage(.takeout)))
+                    } label: {
+                        Text(verbatim: sidecarText("takeout_before_delete"))
                     }
                 }
                 Button("Delete account", role: .destructive) {

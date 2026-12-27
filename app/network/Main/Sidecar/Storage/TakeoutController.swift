@@ -1,0 +1,228 @@
+//
+//  TakeoutController.swift
+//  URnetwork
+//
+//  Account > Storage > Take everything out, over the sdk's
+//  SidecarTakeoutViewController: a readable copy of what the person has, in a
+//  folder that they choose.
+//
+
+import Foundation
+import URnetworkSdk
+
+struct TakeoutScreen: SidecarScreenValue {
+    struct Part: Identifiable, Equatable {
+        /// "files", "repositories", "mail", "logins", "sessions", "programs" or
+        /// "settings"
+        let id: String
+        var count: Int64 = 0
+        var byteCount: Int64 = 0
+        /// the size is an estimate
+        var isAbout = false
+        var isDone = false
+    }
+
+    /// what isn't in the copy
+    struct Left: Identifiable, Equatable {
+        let id: String
+        var count: Int64 = 0
+    }
+
+    struct Done: Equatable {
+        var placeName = ""
+        /// the whole path of the copy's folder on a Mac, "" on a phone
+        var folder = ""
+        var byteCount: Int64 = 0
+        var unreadCount: Int64 = 0
+    }
+
+    var version: Int64 = 0
+    var shown = KitShown.loading
+    /// an SdkSidecarTakeoutState*, "" for not known yet
+    var stateId = ""
+    var isPlanEnded = false
+    var parts: [Part] = []
+    var byteCount: Int64 = 0
+    var isAbout = false
+    var needByteCount: Int64 = 0
+    /// -1 for not known
+    var freeByteCount: Int64 = -1
+    var hasRoom = false
+    /// the folder that was picked is being looked at
+    var isReadingPlace = false
+    /// the folder that was picked, as the core knows it, "" for none
+    var place = ""
+    var offersLogins = false
+    var hasLogins = false
+    var left: [Left] = []
+    var asksDeviceUnlock = false
+    /// what the person types on a computer that can't ask for its unlock, ""
+    /// for nothing
+    var askedWord = ""
+    /// how large a ZIP file of it gets, 0 for a copy that is a folder
+    var partByteCount: Int64 = 0
+    var canBegin = false
+    var canGoOn = false
+    var canCancel = false
+    /// "begin", "go_on" or "cancel", being done, "" for nothing
+    var actId = ""
+    var runningPartId = ""
+    var doneByteCount: Int64 = 0
+    var totalByteCount: Int64 = 0
+    var done: Done?
+    var errorId = ""
+}
+
+extension TakeoutScreen {
+    enum Stage: Equatable {
+        /// what there is, and the button that begins
+        case ready
+        case running
+        case stopped
+        case done
+    }
+
+    var stage: Stage {
+        switch stateId {
+        case SdkSidecarTakeoutStateRunning, SdkSidecarTakeoutStateWaiting: return .running
+        case SdkSidecarTakeoutStateStopped: return .stopped
+        case SdkSidecarTakeoutStateDone: return done == nil ? .ready : .done
+        default: return .ready
+        }
+    }
+
+    /// What follows once the person picked a folder.
+    enum Picked: Equatable {
+        /// it is still being looked at
+        case waits
+        case begins
+        /// it doesn't do, and the page says why
+        case refused
+    }
+
+    /// `path` is the picked folder's. What was said of another one before counts
+    /// for nothing.
+    func picked(_ path: String) -> Picked {
+        guard place == path, !isReadingPlace else { return .waits }
+        if canBegin {
+            return .begins
+        }
+        return !errorId.isEmpty || (0 <= freeByteCount && !hasRoom) ? .refused : .waits
+    }
+
+    /// How much of it is copied, nil while the whole isn't known.
+    var share: Double? {
+        0 < totalByteCount ? min(1, max(0, Double(doneByteCount) / Double(totalByteCount))) : nil
+    }
+
+    /// The copy's folder isn't there or is another one: only another choice
+    /// helps.
+    var needsFolder: Bool { errorId == "folder_gone" || errorId == "folder_other" }
+}
+
+/// Only the person's own tap begins a copy, or has one go on: no link, no
+/// notification, no intent and no agent leads to either.
+final class TakeoutController: SidecarScreenController {
+    private let takeout: SdkSidecarTakeoutViewController
+
+    init?(_ source: SidecarSource) {
+        guard let takeout = source.sidecar.openTakeoutViewController(source.api) else { return nil }
+        self.takeout = takeout
+    }
+
+    func listen(_ changed: @escaping () -> Void) -> () -> Void {
+        let sub = takeout.add(TakeoutChanges(changed))
+        return { sub?.close() }
+    }
+
+    func start() { takeout.start() }
+    func stop() { takeout.stop() }
+    func close() { takeout.close() }
+
+    func read(after held: TakeoutScreen?) -> TakeoutScreen? {
+        guard let snapshot = takeout.getSnapshot(), snapshot.version != held?.version else { return nil }
+        return TakeoutScreen(snapshot)
+    }
+
+    // MARK: what the person does. Each returns at once
+
+    /// The page came into sight. The row that leads there doesn't count.
+    func measure() { takeout.measure() }
+    func retry() {
+        takeout.refresh()
+        takeout.measure()
+    }
+    func setLogins(_ isOn: Bool) { takeout.setLogins(isOn) }
+    /// Answers how the snapshot names the folder.
+    func choose(_ folder: URL) -> String {
+        let path = TakeoutFolder.shared.keep(folder)
+        takeout.choosePlace(path)
+        return path
+    }
+    func begin(word: String) { takeout.begin(word) }
+    func goOn(word: String) { takeout.go(on: TakeoutFolder.shared.reopen(), word: word) }
+    func goOn(in folder: URL, word: String) { takeout.go(on: TakeoutFolder.shared.keep(folder), word: word) }
+    func cancel() { takeout.cancel() }
+    /// A new copy: the folder of the last one stays as it is.
+    func startOver() {
+        TakeoutFolder.shared.forget()
+        takeout.clearStopped()
+        takeout.measure()
+    }
+    func putAway() {
+        TakeoutFolder.shared.forget()
+        takeout.clearDone()
+        takeout.measure()
+    }
+}
+
+/// The controller's listener, on an sdk thread.
+private final class TakeoutChanges: NSObject, SdkSidecarTakeoutListenerProtocol {
+    private let changed: () -> Void
+
+    init(_ changed: @escaping () -> Void) {
+        self.changed = changed
+    }
+
+    func takeoutChanged() {
+        changed()
+    }
+}
+
+// MARK: from the sdk's values
+
+private extension TakeoutScreen {
+    init(_ snapshot: SdkSidecarTakeoutSnapshot) {
+        version = snapshot.version
+        shown = KitShown(snapshot.read)
+        stateId = snapshot.stateId
+        isPlanEnded = snapshot.readOnly
+        parts = sidecarValues(snapshot.parts?.len(), { snapshot.parts?.get($0) }) {
+            Part(id: $0.partId, count: $0.count, byteCount: $0.byteCount, isAbout: $0.about, isDone: $0.done)
+        }
+        byteCount = snapshot.byteCount
+        isAbout = snapshot.about
+        needByteCount = snapshot.needByteCount
+        freeByteCount = snapshot.freeByteCount
+        hasRoom = snapshot.hasRoom
+        isReadingPlace = snapshot.readingPlace
+        place = snapshot.place
+        offersLogins = snapshot.canLogins
+        hasLogins = snapshot.logins
+        left = sidecarValues(snapshot.left?.len(), { snapshot.left?.get($0) }) { Left(id: $0.leftId, count: $0.count) }
+        asksDeviceUnlock = snapshot.asksDeviceUnlock
+        askedWord = snapshot.asksWord
+        partByteCount = snapshot.partByteCount
+        canBegin = snapshot.canBegin
+        canGoOn = snapshot.canGoOn
+        canCancel = snapshot.canCancel
+        actId = snapshot.actId
+        runningPartId = snapshot.runningPartId
+        doneByteCount = snapshot.doneByteCount
+        totalByteCount = snapshot.totalByteCount
+        done = snapshot.done.map {
+            Done(placeName: $0.placeName, folder: $0.folder, byteCount: $0.byteCount, unreadCount: $0.unreadCount)
+        }
+        errorId = snapshot.errorId
+    }
+}

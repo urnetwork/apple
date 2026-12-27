@@ -186,8 +186,8 @@ struct DeleteAccountWarning: Equatable {
         checking ? [] : teams
     }
 
-    /// What the deletion takes for good, and that an exported copy doesn't
-    /// outlive the account (owner decisions 1167 and 1172). None while it is
+    /// What the deletion takes for good, and that the person takes out first
+    /// what they want to keep (owner decisions 1167, 1172 and 1497). None while it is
     /// read, and for a network without Burner and Bot.
     var storageLines: [String] {
         guard !checking, storage != SdkAccountDeletionStorageNone else { return [] }
@@ -201,7 +201,7 @@ struct DeleteAccountWarning: Equatable {
             // also a place that a later sdk names
             lost = sidecarText("delete_account_storage_either")
         }
-        return [sidecarText("delete_account_effect"), lost, sidecarText("delete_account_save_first")]
+        return [sidecarText("delete_account_effect"), lost, sidecarText("delete_account_take_out_first")]
     }
 
     /// The subscriptions the confirmation names, each with its Cancel subscription.

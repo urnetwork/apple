@@ -21,6 +21,9 @@ enum StorageRoute: Hashable {
     case oldVersions
     /// changes that aren't in the storage, which the person decides about
     case unsentChanges
+    /// a readable copy of everything. A link may open the page, and never begins
+    /// a copy
+    case takeout
 }
 
 /// What a storage moves to our servers for.
@@ -47,6 +50,8 @@ struct StorageArea: View {
             OldVersionsView()
         case .unsentChanges:
             UnsentChangesView()
+        case .takeout:
+            TakeoutView()
         }
     }
 }

@@ -28,6 +28,7 @@ struct DeletingSignIn {
 @MainActor
 enum LeftBehind {
     static func forget() {
+        TakeoutFolder.shared.forget()
         #if os(macOS)
         PickedFolders.shared.forgetAll()
         #else
@@ -59,6 +60,7 @@ extension DeviceManager {
         guard let device = signIn.device, self.device === device else { return }
         if signIn.isOf(id) {
             BittensorKeyReminderNotice.withdraw()
+            TakeoutFolder.shared.forget()
             #if os(macOS)
             // the folders of its agents, which only this app keeps
             PickedFolders.shared.forget()

@@ -36,6 +36,15 @@ struct TeamDeletionSheet: View {
                     KitPlainText(text: sidecarText("team_delete_storage"))
                 }
             }
+            if !isFailed {
+                KitSection {
+                    // a copy to keep. Deleting doesn't wait for it
+                    KitButton(action: KitAction(label: sidecarText("takeout_before_delete"), isEnabled: !isSending) {
+                        controller?.close(deletion)
+                        deepLinkRouter.open(.place(.account([.sidecar(.storage(.takeout))])))
+                    })
+                }
+            }
             if isKeyUnsaved {
                 KitSection {
                     KitAttention(

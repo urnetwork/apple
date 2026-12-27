@@ -60,7 +60,8 @@ struct StorageView: View {
                 openMove: { open(.storage(.moveTo(.pro))) },
                 openMachines: { open(.cloud(.machines(machineId: ""))) },
                 openOldVersions: { open(.storage(.oldVersions)) },
-                openUnsentChanges: { open(.storage(.unsentChanges)) }
+                openUnsentChanges: { open(.storage(.unsentChanges)) },
+                openTakeout: { open(.storage(.takeout)) }
             )
         } detail: { screen, openKey, controller in
             switch openKey.flatMap(StorageDetail.init(key:)) {
@@ -97,6 +98,7 @@ private struct StoragePage: View {
     let openMachines: () -> Void
     let openOldVersions: () -> Void
     let openUnsentChanges: () -> Void
+    let openTakeout: () -> Void
 
     private var openRepositoryId: String? {
         guard case .repository(let id) = besideId.flatMap(StorageDetail.init(key:)) else { return nil }
@@ -256,29 +258,28 @@ private struct StoragePage: View {
 
     @ViewBuilder
     private var more: some View {
-        if screen.canPair || screen.canExport || screen.canMoveToHosted {
-            KitSection {
-                KitGroup {
-                    if screen.canMoveToHosted {
-                        KitRow(title: sidecarText("storage_move_to_urnetwork"), end: .go(), action: openMove)
-                    }
-                    if screen.canPair {
-                        KitRow(
-                            title: sidecarText("storage_pair_title"),
-                            end: .go(screen.pairedCount == 0 ? nil : screen.pairedCount.formatted()),
-                            action: openPairing
-                        )
-                    }
-                    if screen.canExport {
-                        KitRow(
-                            title: sidecarText("programs_export"),
-                            supporting: exportLine,
-                            end: .go(),
-                            isSelected: besideId == StorageDetail.export.key,
-                            action: { openDetail(.export) }
-                        )
-                    }
+        KitSection {
+            KitGroup {
+                if screen.canMoveToHosted {
+                    KitRow(title: sidecarText("storage_move_to_urnetwork"), end: .go(), action: openMove)
                 }
+                if screen.canPair {
+                    KitRow(
+                        title: sidecarText("storage_pair_title"),
+                        end: .go(screen.pairedCount == 0 ? nil : screen.pairedCount.formatted()),
+                        action: openPairing
+                    )
+                }
+                if screen.canExport {
+                    KitRow(
+                        title: sidecarText("programs_export"),
+                        supporting: exportLine,
+                        end: .go(),
+                        isSelected: besideId == StorageDetail.export.key,
+                        action: { openDetail(.export) }
+                    )
+                }
+                TakeoutRow(onOpen: openTakeout)
             }
         }
     }

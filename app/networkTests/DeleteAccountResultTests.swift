@@ -115,7 +115,7 @@ struct DeleteAccountStorageTests {
     ])
     func eachPlaceHasItsSentenceAndSaysToSaveFirst(storage: String, words: String) {
         #expect(lines(storage) == [
-            sidecarText("delete_account_effect"), sidecarText(words), sidecarText("delete_account_save_first"),
+            sidecarText("delete_account_effect"), sidecarText(words), sidecarText("delete_account_take_out_first"),
         ])
     }
 

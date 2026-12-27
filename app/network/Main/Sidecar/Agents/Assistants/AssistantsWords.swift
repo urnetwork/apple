@@ -25,6 +25,7 @@ enum AssistantsWords {
                 "assistants_taking", here.windowEndsAt?.formatted(date: .omitted, time: .shortened) ?? ""
             )
         case SdkSidecarAssistantsUnread: return sidecarText("assistants_unread")
+        case SdkSidecarAssistantsAsked: return sidecarText("assistants_cloud_asked")
         default: return ""
         }
     }
@@ -37,6 +38,8 @@ enum AssistantsWords {
         case SdkSidecarAssistantsRefusedEnclave: return sidecarText("assistants_refused_enclave")
         case SdkSidecarAssistantsRefusedNetwork: return sidecarText("assistants_refused_network")
         case SdkSidecarAssistantsRefusedApp: return sidecarText("assistants_refused_app")
+        case SdkSidecarAssistantsRefusedNoInternet: return sidecarText("assistants_refused_no_internet")
+        case SdkSidecarAssistantsRefusedUnreachable: return sidecarText("assistants_refused_unreachable")
         default: return sidecarText("assistants_refused_device")
         }
     }
@@ -89,6 +92,15 @@ enum AssistantsWords {
     static func question(_ review: AssistantsScreen.Review) -> (title: String, body: String, button: String)? {
         switch review.actId {
         case SdkSidecarAssistantsActTurnOn:
+            if let cloud = review.cloud {
+                guard let warning = warning(review.warningId) else { return nil }
+                return (
+                    sidecarText("assistants_cloud_turn_on_ask", computer(cloud.name)),
+                    [sidecarText("assistants_cloud_turn_on_body"), warning].filter { !$0.isEmpty }
+                        .joined(separator: "\n\n"),
+                    sidecarText("assistants_turn_on")
+                )
+            }
             return (
                 sidecarText("assistants_turn_on_ask"), sidecarText("assistants_turn_on_body"),
                 sidecarText("assistants_turn_on")
@@ -111,8 +123,24 @@ enum AssistantsWords {
         }
     }
 
+    /// What stands with the question, "" for nothing. Nil for a warning that this
+    /// version has no words for: nobody says yes past it.
+    private static func warning(_ id: String) -> String? {
+        switch id {
+        case "": return ""
+        case SdkSidecarAssistantsWarningCathedral: return sidecarText("assistants_cloud_cathedral")
+        default: return nil
+        }
+    }
+
+    /// Under the name of the cloud computer that it is about.
     static func notice(_ notice: AssistantsScreen.Notice) -> String {
+        [notice.cloud.map { computer($0.name) }, outcome(notice)].compactMap { $0 }.joined(separator: "\n")
+    }
+
+    private static func outcome(_ notice: AssistantsScreen.Notice) -> String {
         switch notice.id {
+        case SdkSidecarAssistantsNoticeAsked: return sidecarText("assistants_cloud_asked")
         case SdkSidecarAssistantsNoticeTurnedOff: return sidecarText("assistants_turned_off")
         case SdkSidecarAssistantsNoticeNotKept: return sidecarText("assistants_not_kept")
         case SdkSidecarAssistantsNoticeUnanswered: return sidecarText("assistants_unanswered")

@@ -109,7 +109,7 @@ struct SidecarWakesTests {
     }
 
     private static func approval(_ id: String) -> SidecarWaitingNotice {
-        .init(key: "approval-\(id)", kindId: SdkSidecarWakeNoticeApproval, targetId: id)
+        .init(key: "approval-\(id)", kindId: SdkSidecarWakeNoticeApproval, link: "approval:\(id)")
     }
 
     @Test func aClosedAppShowsWhatWaitsAndSaysSo() async {
@@ -217,9 +217,9 @@ struct SidecarWakesTests {
         stop()
         #expect(app.core.stopCount == 1)
 
-        #expect(SidecarAppConnection.wakeBudgetMillis(remaining: .greatestFiniteMagnitude) == 25_000)
-        #expect(SidecarAppConnection.wakeBudgetMillis(remaining: 12) == 10_000)
-        #expect(SidecarAppConnection.wakeBudgetMillis(remaining: 1) == 0)
+        #expect(SidecarAppConnection.budgetMillis(SdkSidecarAppWindowWake, remaining: .greatestFiniteMagnitude) == 25_000)
+        #expect(SidecarAppConnection.budgetMillis(SdkSidecarAppWindowWake, remaining: 12) == 10_000)
+        #expect(SidecarAppConnection.budgetMillis(SdkSidecarAppWindowWake, remaining: 1) == 0)
     }
 
     // MARK: the words
@@ -228,11 +228,11 @@ struct SidecarWakesTests {
         for (notice, text, link) in [
             (Self.approval("id-one"), "An approval waits for you", "approval:id-one"),
             (
-                SidecarWaitingNotice(key: "answer-3d", kindId: SdkSidecarWakeNoticeAnswer, targetId: "id-three"),
+                SidecarWaitingNotice(key: "answer-3d", kindId: SdkSidecarWakeNoticeAnswer, link: "answer:id-three"),
                 "Your request was answered", "answer:id-three"
             ),
             (
-                SidecarWaitingNotice(key: "mail-2e", kindId: SdkSidecarWakeNoticeMail, targetId: "202612/id-two"),
+                SidecarWaitingNotice(key: "mail-2e", kindId: SdkSidecarWakeNoticeMail, link: "mail:202612/id-two"),
                 "New mail in Burner", "mail:202612/id-two"
             ),
         ] {
@@ -243,8 +243,43 @@ struct SidecarWakesTests {
             #expect(content.categoryIdentifier.isEmpty)
             #expect(Set(content.userInfo.values.compactMap { $0 as? String }) == [link, "owner"])
         }
-        let unknown = SidecarWaitingNotice(key: "other-1", kindId: "other", targetId: "1")
+        let unknown = SidecarWaitingNotice(key: "other-1", kindId: "other", link: "other:1")
         #expect(SidecarNotices.content(unknown, ownerId: "owner") == nil)
+    }
+
+    @Test func manyAreOneNoticeAndTheQuietHoursAreQuiet() throws {
+        for kindId in [
+            SdkSidecarWakeNoticeApproval, SdkSidecarWakeNoticeAnswer, SdkSidecarWakeNoticeHeld,
+            SdkSidecarWakeNoticeSecurity, SdkSidecarWakeNoticeFinish, SdkSidecarWakeNoticeMail,
+        ] {
+            let notice = SidecarWaitingNotice(key: "many", kindId: kindId, link: "approvals", count: 3, isQuiet: true)
+            let content = try #require(SidecarNotices.content(notice, ownerId: "owner"))
+            #expect(content.body.contains("3"))
+            #expect(content.sound == nil)
+            #expect(content.interruptionLevel == .passive)
+        }
+        #expect(SidecarNotices.content(Self.approval("one"), ownerId: "owner")?.sound != nil)
+    }
+
+    @Test func whatEndedSaysHow() {
+        let reasons = [
+            SdkSidecarWakeReasonGoalDone, SdkSidecarWakeReasonStopped, SdkSidecarWakeReasonFailed,
+            SdkSidecarWakeReasonScheduleFailed, SdkSidecarWakeReasonSchedulePaused, SdkSidecarWakeReasonAnswered,
+        ]
+        let texts = reasons.map {
+            SidecarWaitingNotice(key: "end", kindId: SdkSidecarWakeNoticeFinish, link: "program:1", reasonId: $0).text
+        }
+        #expect(!texts.contains(nil))
+        #expect(Set(texts).count == reasons.count)
+        // one that this build doesn't know isn't guessed at
+        #expect(SidecarWaitingNotice(key: "end", kindId: SdkSidecarWakeNoticeFinish, link: "", reasonId: "other").text == nil)
+    }
+
+    @Test func aTimeOfDayIsTheSameMinuteBothWays() {
+        for minute in [0, 1, 7 * 60, 22 * 60 + 30, 24 * 60 - 1] {
+            #expect(NoticeHour.minute(of: NoticeHour.date(minute: minute)) == minute)
+        }
+        #expect(NoticeHour.minute(of: Date(timeIntervalSinceReferenceDate: -60)) == 24 * 60 - 1)
     }
 
     @Test func aPushNamesItsClassAndNothingElse() {

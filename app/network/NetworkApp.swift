@@ -268,7 +268,7 @@ extension EnvironmentValues {
     }
 }
 
-@main
+/// Started by AppMain.
 struct NetworkApp: App {
     @Environment(\.scenePhase) private var scenePhase
     
@@ -416,6 +416,12 @@ struct NetworkApp: App {
         _sidecarShell = StateObject(wrappedValue: sidecarShell)
         if startupMode.allowsStartupInitialization && !hostsUnitTests {
             sidecarShell.follow(deviceManager)
+            #if os(macOS)
+            // with a window or without: a web browser may ask for Burner, and
+            // the shortcut opens Find a login
+            MacBrowsers.shared.follow(sidecarShell.host)
+            QuickLogin.shared.follow(sidecarShell.host)
+            #endif
         }
         #if os(macOS)
         // the app provides while the VPN is off (apple#174); only this
@@ -1056,6 +1062,7 @@ struct NetworkApp: App {
                 }
                 #endif
                 .onAppear {
+                    MacBrowsers.shared.showWindow = { showWindow() }
                     if mainWindow == nil {
                         mainWindow = NSApplication.shared.windows.first { window in
                             window.styleMask.contains(.titled) &&
@@ -1208,6 +1215,8 @@ struct NetworkApp: App {
                 }
             )
             
+            QuickLoginMenuRow()
+
             Divider()
             
             switch MenuBarConnectAction(connectViewModel.connectionStatus) {

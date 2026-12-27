@@ -98,6 +98,12 @@ struct BurnerArea: View {
             ComposeView(place: .kept(key: key), open: open)
         case .outbox:
             OutboxView(open: open)
+        #if os(macOS)
+        case .browsers:
+            BrowsersView()
+        case .passkey(let loginId):
+            PasskeyUseView(loginId: loginId, open: open)
+        #endif
         case .category(let label, let isAddingSite):
             CategoryView(label: label, isAddingSite: isAddingSite, open: open)
         case .newCategory:

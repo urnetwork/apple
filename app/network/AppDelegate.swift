@@ -96,6 +96,14 @@ final class AppNotificationDelegate: NSObject, UNUserNotificationCenterDelegate 
                 ModelProviderTaps.shared.tapped(tap)
             }
         }
+        #if os(macOS)
+        if BrowserNotice.isOne(response.notification) {
+            // the question stands over the window's page
+            Task { @MainActor in
+                MacBrowsers.shared.showWindow()
+            }
+        }
+        #endif
         #if os(iOS)
         if response.actionIdentifier == UNNotificationDefaultActionIdentifier,
            let link = SidecarNotices.link(response.notification) {
@@ -266,6 +274,10 @@ class AppDelegate: NSObject, NSApplicationDelegate {
 
     func applicationDidReceiveMemoryWarning(_ notification: Notification) {
         SdkFreeMemory()
+    }
+
+    func applicationWillTerminate(_ notification: Notification) {
+        SensitivePasteboard.clearHeld()
     }
 
     /// Every quit: the app menu's and the menu bar's Quit (which disconnect

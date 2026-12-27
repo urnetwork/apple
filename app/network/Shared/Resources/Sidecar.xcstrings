@@ -5600,7 +5600,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "What teammates ask for is worked on by URnetwork's harness, on a copy that is made when you show this session: the conversation so far, and the files that git tracks in its folder. %@ isn't used for it, and your session and your files stay as they are."
+            "value" : "What teammates ask for is worked on by URnetwork's harness, on a copy that is made when you show this session: the conversation so far, and the files that git tracks in its folder. It doesn't use %@, and your session and your files stay as they are."
           }
         }
       }
@@ -10792,6 +10792,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%2$@ 上的 %1$@"
+          }
+        }
+      }
+    },
+    "agent_access_other_harness" : {
+      "comment" : "Stands in a sentence where the name of the program that a session runs in isn't known, for example \"on a copy of your session in another program\". It names a program for work with an AI, such as Claude Code.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "another program"
           }
         }
       }
@@ -27264,6 +27275,17 @@
         }
       }
     },
+    "approval_act_assistant_use" : {
+      "comment" : "What an assistant outside URnetwork, such as Claude, asks: to use the person's network through a computer of theirs. The name of the request.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Connect an assistant"
+          }
+        }
+      }
+    },
     "approval_act_calendar_write" : {
       "comment" : "What an agent asks to do: change a calendar",
       "localizations" : {
@@ -29766,6 +29788,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "使用 Git 儲存庫"
+          }
+        }
+      }
+    },
+    "approval_act_given_folder_change" : {
+      "comment" : "What an agent asks to do: replace or delete a file in a folder of a phone that the person gave to their agents",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Change a file in a folder"
           }
         }
       }
@@ -36568,6 +36601,83 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "以前批准過"
+          }
+        }
+      }
+    },
+    "approval_field_assistant" : {
+      "comment" : "Pending approvals, one request (T6 in DESIGN-UI.md): an assistant outside URnetwork, such as Claude, asks to use the person's network through a computer of theirs. The label of a line. Before the assistant's name, as it calls itself.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Assistant"
+          }
+        }
+      }
+    },
+    "approval_field_assistant_address" : {
+      "comment" : "Pending approvals, one request (T6 in DESIGN-UI.md): an assistant outside URnetwork, such as Claude, asks to use the person's network through a computer of theirs. The label of a line. Before the web address of the person's computer that it uses.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Address"
+          }
+        }
+      }
+    },
+    "approval_field_assistant_changes" : {
+      "comment" : "Pending approvals, one request (T6 in DESIGN-UI.md): an assistant outside URnetwork, such as Claude, asks to use the person's network through a computer of theirs. The label of a line. Before approval_word_assistant_reads_only or approval_word_assistant_also_changes.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Changes"
+          }
+        }
+      }
+    },
+    "approval_field_assistant_code" : {
+      "comment" : "Pending approvals, one request (T6 in DESIGN-UI.md): an assistant outside URnetwork, such as Claude, asks to use the person's network through a computer of theirs. The label of a line. Before a code of 6 digits, which the browser shows too, so the person can tell that it's their own request.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Code"
+          }
+        }
+      }
+    },
+    "approval_field_assistant_days" : {
+      "comment" : "Pending approvals, one request (T6 in DESIGN-UI.md): an assistant outside URnetwork, such as Claude, asks to use the person's network through a computer of theirs. The label of a line. Before the number of days after which its access ends.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ends after days"
+          }
+        }
+      }
+    },
+    "approval_field_assistant_reads" : {
+      "comment" : "Pending approvals, one request (T6 in DESIGN-UI.md): an assistant outside URnetwork, such as Claude, asks to use the person's network through a computer of theirs. The label of a line. Before the parts of the network that it reads.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reads"
+          }
+        }
+      }
+    },
+    "approval_field_assistant_site" : {
+      "comment" : "Pending approvals, one request (T6 in DESIGN-UI.md): an assistant outside URnetwork, such as Claude, asks to use the person's network through a computer of theirs. The label of a line. Before the website, or the app, that the assistant's sign-in goes back to.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Returns to"
           }
         }
       }
@@ -72014,6 +72124,17 @@
         }
       }
     },
+    "approval_key_code_first" : {
+      "comment" : "The card for this device's first approval key, where this is the person's only device and they have no recovery code. The text in place of the usual one.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This is your only device. Make a recovery code first, so that you can get back in if you lose it."
+          }
+        }
+      }
+    },
     "approval_key_failed" : {
       "comment" : "Settings > Privacy, the approval key: a key in the phone itself that confirms what the person approves, after their face, finger or passcode. The phone could not read or use the key at this moment.",
       "localizations" : {
@@ -72726,6 +72847,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "批准金鑰已不在此裝置上，因此無法批准。請在你另一部有批准金鑰的裝置上移除它，然後在此加入新的。"
+          }
+        }
+      }
+    },
+    "approval_key_make_code" : {
+      "comment" : "The card for this device's first approval key, where this is the person's only device and they have no recovery code. The main button, which opens the recovery code's page.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Make a recovery code"
           }
         }
       }
@@ -75232,6 +75364,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "有效期至 %@。"
+          }
+        }
+      }
+    },
+    "approval_key_without_code" : {
+      "comment" : "The card for this device's first approval key, where this is the person's only device and they have no recovery code. The quiet button, which makes the key all the same.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Continue without one"
           }
         }
       }
@@ -84180,6 +84323,28 @@
         }
       }
     },
+    "approval_note_does_assistant_change" : {
+      "comment" : "Pending approvals, one request (T6 in DESIGN-UI.md): an assistant outside URnetwork, such as Claude, asks to use the person's network through a computer of theirs. A sentence under the request's name: what approving does, where it may also change things.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "It can also change files, sessions and settings there without asking. What reaches other people still asks you."
+          }
+        }
+      }
+    },
+    "approval_note_does_assistant_read" : {
+      "comment" : "Pending approvals, one request (T6 in DESIGN-UI.md): an assistant outside URnetwork, such as Claude, asks to use the person's network through a computer of theirs. A sentence under the request's name: what approving does.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This assistant can read these parts of your network from now on, and its company gets what it reads."
+          }
+        }
+      }
+    },
     "approval_note_does_attached_task" : {
       "comment" : "Pending approvals, and the card of a request in a run: what approving does, a sentence under the request’s name. The values stand on lines of their own. A task for a coding agent’s session that runs on another of the person’s devices.",
       "localizations" : {
@@ -86514,6 +86679,28 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "有智能體要求使用此處所列的 Git 儲存庫。"
+          }
+        }
+      }
+    },
+    "approval_note_does_given_folder_delete" : {
+      "comment" : "Pending approvals, one request (T6 in DESIGN-UI.md): a sentence under the request’s name: what approving does where an agent deletes a file in a folder that the person gave to their agents.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Approving deletes this file. Sidecar keeps no copy of it."
+          }
+        }
+      }
+    },
+    "approval_note_does_given_folder_replace" : {
+      "comment" : "Pending approvals, one request (T6 in DESIGN-UI.md): a sentence under the request’s name: what approving does where an agent replaces a file in a folder that the person gave to their agents.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Approving replaces what is in this file now. Sidecar keeps no copy of it."
           }
         }
       }
@@ -93495,6 +93682,28 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "擁有連結的人看到的是程式現在的樣子，看不到你之後的更改。"
+          }
+        }
+      }
+    },
+    "approval_note_does_start_device" : {
+      "comment" : "Pending approvals, and the card of a request in a run: what approving does, a sentence under the request’s name. The values stand on lines of their own. An agent’s task on another device of the person, which starts an agent there.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "An agent starts on the device named here. It works with that device’s files and programs until the task is done."
+          }
+        }
+      }
+    },
+    "approval_note_does_start_enclave" : {
+      "comment" : "Pending approvals, and the card of a request in a run: what approving does, a sentence under the request’s name. The values stand on lines of their own. An agent’s task on a cloud computer of the person (an enclave), which starts an agent there.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "An agent starts in the enclave named here. It works with that enclave’s files and programs until the task is done."
           }
         }
       }
@@ -106204,6 +106413,72 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "稍後詢問"
+          }
+        }
+      }
+    },
+    "approval_word_assistant_also_changes" : {
+      "comment" : "Pending approvals, one request (T6 in DESIGN-UI.md): an assistant outside URnetwork, such as Claude, asks to use the person's network through a computer of theirs. After Changes: it may change files, sessions and settings.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Also changes things"
+          }
+        }
+      }
+    },
+    "approval_word_assistant_files" : {
+      "comment" : "Pending approvals, one request (T6 in DESIGN-UI.md): an assistant outside URnetwork, such as Claude, asks to use the person's network through a computer of theirs. After Reads, one of the parts of the network.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Files and repositories"
+          }
+        }
+      }
+    },
+    "approval_word_assistant_mail" : {
+      "comment" : "Pending approvals, one request (T6 in DESIGN-UI.md): an assistant outside URnetwork, such as Claude, asks to use the person's network through a computer of theirs. After Reads, one of the parts of the network.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mail and calendar"
+          }
+        }
+      }
+    },
+    "approval_word_assistant_network" : {
+      "comment" : "Pending approvals, one request (T6 in DESIGN-UI.md): an assistant outside URnetwork, such as Claude, asks to use the person's network through a computer of theirs. After Reads, one of the parts of the network.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Devices and network"
+          }
+        }
+      }
+    },
+    "approval_word_assistant_reads_only" : {
+      "comment" : "Pending approvals, one request (T6 in DESIGN-UI.md): an assistant outside URnetwork, such as Claude, asks to use the person's network through a computer of theirs. After Changes: it changes nothing.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Only reads"
+          }
+        }
+      }
+    },
+    "approval_word_assistant_sessions" : {
+      "comment" : "Pending approvals, one request (T6 in DESIGN-UI.md): an assistant outside URnetwork, such as Claude, asks to use the person's network through a computer of theirs. After Reads, one of the parts of the network.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sessions and agents"
           }
         }
       }
@@ -132338,6 +132613,481 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "剩餘次數：%1$lld/%2$lld"
+          }
+        }
+      }
+    },
+    "assistants_address" : {
+      "comment" : "Settings > Agents > Assistants: assistants outside URnetwork, such as Claude and ChatGPT, that the person lets use their network through a computer of theirs. The label of this computer's web address, which the person copies into their assistant.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Address"
+          }
+        }
+      }
+    },
+    "assistants_awake" : {
+      "comment" : "Settings > Agents > Assistants: assistants outside URnetwork, such as Claude and ChatGPT, that the person lets use their network through a computer of theirs. Under the address of a computer.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Assistants reach a computer only while it’s awake and online."
+          }
+        }
+      }
+    },
+    "assistants_computers" : {
+      "comment" : "Settings > Agents > Assistants: assistants outside URnetwork, such as Claude and ChatGPT, that the person lets use their network through a computer of theirs. The title of the list of the person's other computers that are turned on.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your other computers"
+          }
+        }
+      }
+    },
+    "assistants_computers_unread" : {
+      "comment" : "Settings > Agents > Assistants: assistants outside URnetwork, such as Claude and ChatGPT, that the person lets use their network through a computer of theirs. In place of the list of other computers.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your other computers can’t be read now."
+          }
+        }
+      }
+    },
+    "assistants_connect" : {
+      "comment" : "Settings > Agents > Assistants: assistants outside URnetwork, such as Claude and ChatGPT, that the person lets use their network through a computer of theirs. The button that takes requests of new assistants for 15 minutes.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Connect an assistant"
+          }
+        }
+      }
+    },
+    "assistants_connecting" : {
+      "comment" : "Settings > Agents > Assistants: assistants outside URnetwork, such as Claude and ChatGPT, that the person lets use their network through a computer of theirs. This computer's state: turned on, and its address isn't up.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "On, but not reachable now. This computer is connecting."
+          }
+        }
+      }
+    },
+    "assistants_empty" : {
+      "comment" : "Settings > Agents > Assistants: assistants outside URnetwork, such as Claude and ChatGPT, that the person lets use their network through a computer of theirs. In place of the list of assistants.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No assistant is connected."
+          }
+        }
+      }
+    },
+    "assistants_here" : {
+      "comment" : "Settings > Agents > Assistants: assistants outside URnetwork, such as Claude and ChatGPT, that the person lets use their network through a computer of theirs. The title of the part with this computer's own switch.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This computer"
+          }
+        }
+      }
+    },
+    "assistants_list" : {
+      "comment" : "Settings > Agents > Assistants: assistants outside URnetwork, such as Claude and ChatGPT, that the person lets use their network through a computer of theirs. The title of the list of assistants that are let in.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Connected assistants"
+          }
+        }
+      }
+    },
+    "assistants_list_unread" : {
+      "comment" : "Settings > Agents > Assistants: assistants outside URnetwork, such as Claude and ChatGPT, that the person lets use their network through a computer of theirs. In place of the list of assistants.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The connected assistants can’t be read now."
+          }
+        }
+      }
+    },
+    "assistants_not_kept" : {
+      "comment" : "Settings > Agents > Assistants: assistants outside URnetwork, such as Claude and ChatGPT, that the person lets use their network through a computer of theirs. After this computer was turned off and couldn't write that to its disk. The button Turn off is offered again.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "It’s off now, but this computer couldn’t save that, so it may be on again after a restart. Turn it off once more."
+          }
+        }
+      }
+    },
+    "assistants_note" : {
+      "comment" : "Settings > Agents > Assistants: assistants outside URnetwork, such as Claude and ChatGPT, that the person lets use their network through a computer of theirs. Under the title.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Claude, ChatGPT and other assistants can use your network through a computer of yours. You approve each one by itself, and can remove it here at any time."
+          }
+        }
+      }
+    },
+    "assistants_off" : {
+      "comment" : "Settings > Agents > Assistants: assistants outside URnetwork, such as Claude and ChatGPT, that the person lets use their network through a computer of theirs. This computer's state: turned off.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Off. No assistant from outside reaches this computer."
+          }
+        }
+      }
+    },
+    "assistants_on" : {
+      "comment" : "Settings > Agents > Assistants: assistants outside URnetwork, such as Claude and ChatGPT, that the person lets use their network through a computer of theirs. This computer's state: turned on. Connect an assistant is a button below it (assistants_connect).",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "On. To let in another assistant, choose Connect an assistant."
+          }
+        }
+      }
+    },
+    "assistants_own_name" : {
+      "comment" : "Settings > Agents > Assistants: assistants outside URnetwork, such as Claude and ChatGPT, that the person lets use their network through a computer of theirs. On an assistant's page, under its name, which is text from outside.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "It calls itself that. URnetwork hasn’t checked the name."
+          }
+        }
+      }
+    },
+    "assistants_refused" : {
+      "comment" : "Settings > Agents > Assistants: assistants outside URnetwork, such as Claude and ChatGPT, that the person lets use their network through a computer of theirs. After Turn on, Turn off or Connect an assistant changed nothing. The reason is above it.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nothing changed."
+          }
+        }
+      }
+    },
+    "assistants_refused_app" : {
+      "comment" : "Settings > Agents > Assistants: assistants outside URnetwork, such as Claude and ChatGPT, that the person lets use their network through a computer of theirs. In place of the switch, in an app that has no server in it (the App Store's app on a Mac). ur is URnetwork's command-line program, and the command stays as it is.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This app can’t serve assistants by itself. In Terminal on this computer, run: ur assistants on"
+          }
+        }
+      }
+    },
+    "assistants_refused_device" : {
+      "comment" : "Settings > Agents > Assistants: assistants outside URnetwork, such as Claude and ChatGPT, that the person lets use their network through a computer of theirs. In place of the switch, on a computer that may only read the network, or whose place in the Team gives it no web address.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This computer can’t serve assistants. It can only read your network, or your Team gives it no address."
+          }
+        }
+      }
+    },
+    "assistants_refused_enclave" : {
+      "comment" : "Settings > Agents > Assistants: assistants outside URnetwork, such as Claude and ChatGPT, that the person lets use their network through a computer of theirs. On a computer in the cloud, in place of the switch.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This is a cloud computer. Turn this on at a computer of your own."
+          }
+        }
+      }
+    },
+    "assistants_refused_network" : {
+      "comment" : "Settings > Agents > Assistants: assistants outside URnetwork, such as Claude and ChatGPT, that the person lets use their network through a computer of theirs. In place of the switch, on a computer that is in no network.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sign in on this computer first."
+          }
+        }
+      }
+    },
+    "assistants_refused_page" : {
+      "comment" : "Settings > Agents > Assistants: assistants outside URnetwork, such as Claude and ChatGPT, that the person lets use their network through a computer of theirs. In a browser, in place of the switch.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A browser can’t serve assistants. Turn this on in the URnetwork app on your computer. You approve and remove assistants here."
+          }
+        }
+      }
+    },
+    "assistants_refused_phone" : {
+      "comment" : "Settings > Agents > Assistants: assistants outside URnetwork, such as Claude and ChatGPT, that the person lets use their network through a computer of theirs. On a phone or a tablet, in place of the switch.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A phone or tablet can’t serve assistants. Turn this on in URnetwork on your computer. You approve and remove assistants here."
+          }
+        }
+      }
+    },
+    "assistants_remove" : {
+      "comment" : "Settings > Agents > Assistants: assistants outside URnetwork, such as Claude and ChatGPT, that the person lets use their network through a computer of theirs. The button that ends an assistant's access, and the button of its question.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Remove"
+          }
+        }
+      }
+    },
+    "assistants_remove_ask" : {
+      "comment" : "Settings > Agents > Assistants: assistants outside URnetwork, such as Claude and ChatGPT, that the person lets use their network through a computer of theirs. The title of the question before an assistant is removed. {name} is what it calls itself.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Remove %@?"
+          }
+        }
+      }
+    },
+    "assistants_remove_body" : {
+      "comment" : "Settings > Agents > Assistants: assistants outside URnetwork, such as Claude and ChatGPT, that the person lets use their network through a computer of theirs. The question before an assistant is removed.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "It can’t use your network from then on. What it read before, it still has."
+          }
+        }
+      }
+    },
+    "assistants_removed" : {
+      "comment" : "Settings > Agents > Assistants: assistants outside URnetwork, such as Claude and ChatGPT, that the person lets use their network through a computer of theirs. After an assistant was removed.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Removed"
+          }
+        }
+      }
+    },
+    "assistants_taking" : {
+      "comment" : "Settings > Agents > Assistants: assistants outside URnetwork, such as Claude and ChatGPT, that the person lets use their network through a computer of theirs. This computer's state: for 15 minutes it takes requests of new assistants. {time} is a time of day. The address is below it, with a Copy button. A connector is what Claude and ChatGPT call it; an MCP server is what others call it.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Taking new assistants until %@. Add this address to your assistant as a connector, also called an MCP server, and sign in there. Then approve it here."
+          }
+        }
+      }
+    },
+    "assistants_through" : {
+      "comment" : "Settings > Agents > Assistants: assistants outside URnetwork, such as Claude and ChatGPT, that the person lets use their network through a computer of theirs. In an assistant's row. {device} is the name of the person's computer that it uses.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Through %@"
+          }
+        }
+      }
+    },
+    "assistants_title" : {
+      "comment" : "Settings > Agents > Assistants: assistants outside URnetwork, such as Claude and ChatGPT, that the person lets use their network through a computer of theirs. The page's title, and its row in Settings.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Assistants"
+          }
+        }
+      }
+    },
+    "assistants_turn_off" : {
+      "comment" : "Settings > Agents > Assistants: assistants outside URnetwork, such as Claude and ChatGPT, that the person lets use their network through a computer of theirs. The button that ends it, and the button of its question.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Turn off"
+          }
+        }
+      }
+    },
+    "assistants_turn_off_ask" : {
+      "comment" : "Settings > Agents > Assistants: assistants outside URnetwork, such as Claude and ChatGPT, that the person lets use their network through a computer of theirs. The title of the question before this computer is turned off.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Turn this off?"
+          }
+        }
+      }
+    },
+    "assistants_turn_off_body" : {
+      "comment" : "Settings > Agents > Assistants: assistants outside URnetwork, such as Claude and ChatGPT, that the person lets use their network through a computer of theirs. The question before this computer is turned off, while assistants use it.",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+            "one" : {
+              "stringUnit" : {
+                "state" : "translated",
+                "value" : "%lld assistant of this computer is removed at once. To use it again, connect it again."
+              }
+            },
+            "other" : {
+              "stringUnit" : {
+                "state" : "translated",
+                "value" : "%lld assistants of this computer are removed at once. To use them again, connect them again."
+              }
+            }
+            }
+          }
+        }
+      }
+    },
+    "assistants_turn_off_none" : {
+      "comment" : "Settings > Agents > Assistants: assistants outside URnetwork, such as Claude and ChatGPT, that the person lets use their network through a computer of theirs. The question before this computer is turned off, while no assistant uses it.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No assistant can ask for access to this computer then."
+          }
+        }
+      }
+    },
+    "assistants_turn_on" : {
+      "comment" : "Settings > Agents > Assistants: assistants outside URnetwork, such as Claude and ChatGPT, that the person lets use their network through a computer of theirs. The button that lets assistants ask for access to this computer, and the button of its question.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Turn on"
+          }
+        }
+      }
+    },
+    "assistants_turn_on_ask" : {
+      "comment" : "Settings > Agents > Assistants: assistants outside URnetwork, such as Claude and ChatGPT, that the person lets use their network through a computer of theirs. The title of the question before this computer is turned on.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Let assistants use this computer?"
+          }
+        }
+      }
+    },
+    "assistants_turn_on_body" : {
+      "comment" : "Settings > Agents > Assistants: assistants outside URnetwork, such as Claude and ChatGPT, that the person lets use their network through a computer of theirs. The question before this computer is turned on.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Assistants such as Claude or ChatGPT can then ask to read your files, mail, sessions or devices through this computer. You approve each one by itself, and choose what it reads and until when. What it reads goes to the company that runs it."
+          }
+        }
+      }
+    },
+    "assistants_turned_off" : {
+      "comment" : "Settings > Agents > Assistants: assistants outside URnetwork, such as Claude and ChatGPT, that the person lets use their network through a computer of theirs. After this computer was turned off.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Off. Every assistant of this computer was removed."
+          }
+        }
+      }
+    },
+    "assistants_unanswered" : {
+      "comment" : "Settings > Agents > Assistants: assistants outside URnetwork, such as Claude and ChatGPT, that the person lets use their network through a computer of theirs. After Turn on, Turn off or Connect an assistant, when no answer came.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "URnetwork on this computer didn’t answer. This page shows how it is now."
+          }
+        }
+      }
+    },
+    "assistants_unread" : {
+      "comment" : "Settings > Agents > Assistants: assistants outside URnetwork, such as Claude and ChatGPT, that the person lets use their network through a computer of theirs. This computer's state: its own file about its assistants is damaged.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This computer can’t read what it saved about its assistants, so none of them gets in. Turn it on to start again. Then connect each assistant again."
+          }
+        }
+      }
+    },
+    "assistants_until" : {
+      "comment" : "Settings > Agents > Assistants: assistants outside URnetwork, such as Claude and ChatGPT, that the person lets use their network through a computer of theirs. In an assistant's row: when its access ends. {date} is a date.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Until %@"
+          }
+        }
+      }
+    },
+    "assistants_waiting" : {
+      "comment" : "Settings > Agents > Assistants: assistants outside URnetwork, such as Claude and ChatGPT, that the person lets use their network through a computer of theirs. How many requests of assistants wait for the person's answer. A link to Approvals.",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+            "one" : {
+              "stringUnit" : {
+                "state" : "translated",
+                "value" : "%lld request waits under Approvals"
+              }
+            },
+            "other" : {
+              "stringUnit" : {
+                "state" : "translated",
+                "value" : "%lld requests wait under Approvals"
+              }
+            }
+            }
           }
         }
       }
@@ -454238,6 +454988,72 @@
         }
       }
     },
+    "direct_links_admin" : {
+      "comment" : "Account > Bridge, under the list of the network's devices (BR1 in DESIGN-UI.md): one switch for the whole network. The line below that for a person who can't turn it. Owner and Admin are roles in the network.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Only an Owner or Admin can change this."
+          }
+        }
+      }
+    },
+    "direct_links_error_failed" : {
+      "comment" : "Account > Bridge, under the list of the network's devices (BR1 in DESIGN-UI.md): one switch for the whole network. The person turned it, and it wasn't saved. The switch has gone back.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "That didn’t work. Try again."
+          }
+        }
+      }
+    },
+    "direct_links_error_offline" : {
+      "comment" : "Account > Bridge, under the list of the network's devices (BR1 in DESIGN-UI.md): one switch for the whole network. The person turned it, and there was no connection. The switch has gone back.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No connection. Nothing changed."
+          }
+        }
+      }
+    },
+    "direct_links_off" : {
+      "comment" : "Account > Bridge, under the list of the network's devices (BR1 in DESIGN-UI.md): one switch for the whole network. The line under it while it is off.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Everything between the devices of this network goes through relays."
+          }
+        }
+      }
+    },
+    "direct_links_on" : {
+      "comment" : "Account > Bridge, under the list of the network's devices (BR1 in DESIGN-UI.md): one switch for the whole network. The line under it while it is on. A relay is a computer that passes data on and can't read it. A guest is a person of another network that something was shared with.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Devices of this network connect straight to each other where they can. That’s faster, and each one sees the other’s internet address. Guests always come through relays."
+          }
+        }
+      }
+    },
+    "direct_links_title" : {
+      "comment" : "Account > Bridge, under the list of the network's devices (BR1 in DESIGN-UI.md): one switch for the whole network. Its name. On, two devices of the network reach each other straight and not through URnetwork's relays, where their networks let them.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Direct connections"
+          }
+        }
+      }
+    },
     "disclosures_acknowledged" : {
       "comment" : "Settings > Disclosures: the current text is acknowledged",
       "localizations" : {
@@ -486556,6 +487372,160 @@
               }
             }
             }
+          }
+        }
+      }
+    },
+    "given_folders_add" : {
+      "comment" : "Settings > Agents > Folders on this device, on a phone or a tablet: folders that the person lets their agents use. The button that opens the system's folder picker.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Add a folder"
+          }
+        }
+      }
+    },
+    "given_folders_away" : {
+      "comment" : "Settings > Agents > Folders on this device, on a phone or a tablet: folders that the person lets their agents use. Under a folder in a cloud or another app that doesn't answer. Retry is beside it.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This folder can’t be reached now."
+          }
+        }
+      }
+    },
+    "given_folders_choose_again" : {
+      "comment" : "Settings > Agents > Folders on this device, on a phone or a tablet: folders that the person lets their agents use. The button beside a folder that can't be opened.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Choose it again"
+          }
+        }
+      }
+    },
+    "given_folders_gone" : {
+      "comment" : "Settings > Agents > Folders on this device, on a phone or a tablet: folders that the person lets their agents use. Under a folder that was deleted. The button Choose it again is beside it.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This folder isn’t there any more."
+          }
+        }
+      }
+    },
+    "given_folders_hint" : {
+      "comment" : "Settings > Agents > Folders on this device, on a phone or a tablet: folders that the person lets their agents use. On top of the page.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Agents on this device can read the folders that you add here, and no others."
+          }
+        }
+      }
+    },
+    "given_folders_many" : {
+      "comment" : "Settings > Agents > Folders on this device, on a phone or a tablet: folders that the person lets their agents use. There are as many as the device keeps.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "There’s no room for another folder. Remove one first."
+          }
+        }
+      }
+    },
+    "given_folders_none" : {
+      "comment" : "Settings > Agents > Folders on this device, on a phone or a tablet: folders that the person lets their agents use. There are none.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No folders"
+          }
+        }
+      }
+    },
+    "given_folders_not_saved" : {
+      "comment" : "Settings > Agents > Folders on this device, on a phone or a tablet: folders that the person lets their agents use. A change couldn't be kept.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your change couldn’t be saved. Try again."
+          }
+        }
+      }
+    },
+    "given_folders_remove" : {
+      "comment" : "Settings > Agents > Folders on this device, on a phone or a tablet: folders that the person lets their agents use. In a folder's menu, and the button of its question.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Remove from agents"
+          }
+        }
+      }
+    },
+    "given_folders_remove_body" : {
+      "comment" : "Settings > Agents > Folders on this device, on a phone or a tablet: folders that the person lets their agents use. The question before a folder is taken from the agents.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Agents can’t use this folder any more. Its files stay as they are."
+          }
+        }
+      }
+    },
+    "given_folders_right_lost" : {
+      "comment" : "Settings > Agents > Folders on this device, on a phone or a tablet: folders that the person lets their agents use. Under a folder that the system doesn't let the app into any more. The button Choose it again is beside it.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "URnetwork can’t open this folder any more."
+          }
+        }
+      }
+    },
+    "given_folders_title" : {
+      "comment" : "Settings > Agents > Folders on this device, on a phone or a tablet: folders that the person lets their agents use. The page's title, and its row in Settings > Agents.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Folders on this device"
+          }
+        }
+      }
+    },
+    "given_folders_write" : {
+      "comment" : "Settings > Agents > Folders on this device, on a phone or a tablet: folders that the person lets their agents use. A switch in a folder's row.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Agents can write here"
+          }
+        }
+      }
+    },
+    "given_folders_write_hint" : {
+      "comment" : "Settings > Agents > Folders on this device, on a phone or a tablet: folders that the person lets their agents use. Under the list, about the switch Agents can write here.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Agents ask you each time before they replace or delete a file that they didn’t make. Whoever can open a folder can read what agents write there."
           }
         }
       }
@@ -558389,185 +559359,6 @@
         }
       }
     },
-    "netshare_blocked_own_storage" : {
-      "comment" : "Shared with other networks (netshare_title): under the list, and as the answer to an act: this network keeps its storage on its own devices, and sharing with another network only works while URnetwork's servers hold it.",
-      "localizations" : {
-        "ar" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "تتطلب المشاركة مع شبكة أخرى أن يكون تخزينك لدينا في الوقت الحالي."
-          }
-        },
-        "cs" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Sdílení s jinou sítí zatím vyžaduje, abyste měli úložiště u nás."
-          }
-        },
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Zum Teilen mit einem anderen Netzwerk muss dein Speicher vorerst bei uns liegen."
-          }
-        },
-        "el" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Για κοινή χρήση με άλλο δίκτυο, ο χώρος αποθήκευσής σας πρέπει προς το παρόν να είναι σε εμάς."
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Sharing with another network needs your storage with us for now."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Por ahora, para compartir con otra red tu almacenamiento tiene que estar con nosotros."
-          }
-        },
-        "es-419" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Por ahora, para compartir con otra red tu almacenamiento tiene que estar con nosotros."
-          }
-        },
-        "es-MX" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Por ahora, para compartir con otra red tu almacenamiento tiene que estar con nosotros."
-          }
-        },
-        "fa" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "برای هم‌رسانی با شبکه‌ای دیگر، فعلاً فضای ذخیره‌سازی شما باید نزد ما باشد."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Pour partager avec un autre réseau, votre stockage doit être chez nous pour l’instant."
-          }
-        },
-        "he" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "כדי לשתף עם רשת אחרת, האחסון שלך צריך להיות אצלנו בינתיים."
-          }
-        },
-        "hi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "किसी दूसरे नेटवर्क के साथ शेयर करने के लिए फ़िलहाल आपका स्टोरेज हमारे पास होना चाहिए।"
-          }
-        },
-        "id" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Untuk berbagi dengan jaringan lain, penyimpanan Anda harus ada pada kami untuk saat ini."
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Per condividere con un’altra rete, per ora il tuo spazio di archiviazione deve essere da noi."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "別のネットワークと共有するには、現在はストレージを当社に置く必要があります。"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "다른 네트워크와 공유하려면 지금은 저장 공간이 URnetwork에 있어야 합니다."
-          }
-        },
-        "nl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Om met een ander netwerk te delen, moet je opslag voorlopig bij ons staan."
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Udostępnianie innej sieci wymaga na razie, aby Twoje dane były przechowywane u nas."
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Para partilhar com outra rede, o seu armazenamento tem de estar connosco, por agora."
-          }
-        },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Para compartilhar com outra rede, seu armazenamento precisa estar conosco, por enquanto."
-          }
-        },
-        "pt-PT" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Para partilhar com outra rede, o seu armazenamento tem de estar connosco, por agora."
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Чтобы делиться с другой сетью, ваше хранилище пока должно находиться у нас."
-          }
-        },
-        "sv" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "För att dela med ett annat nätverk måste din lagring finnas hos oss tills vidare."
-          }
-        },
-        "th" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "การแชร์กับเครือข่ายอื่นต้องให้พื้นที่จัดเก็บของคุณอยู่กับเราในตอนนี้"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Başka bir ağla paylaşmak için depolama alanınızın şimdilik bizde olması gerekiyor."
-          }
-        },
-        "uk" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Щоб ділитися з іншою мережею, ваше сховище поки має бути в нас."
-          }
-        },
-        "vi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Để chia sẻ với mạng khác, hiện tại bộ nhớ lưu trữ của bạn cần nằm ở chỗ chúng tôi."
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "要与另一个网络共享，目前需要将你的存储放在我们这里。"
-          }
-        },
-        "zh-HK" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "要與另一個網絡分享，目前需要將你的儲存空間放在我們這裏。"
-          }
-        }
-      }
-    },
     "netshare_blocked_plan" : {
       "comment" : "Shared with other networks (netshare_title): under the list, for a plan without it.",
       "localizations" : {
@@ -565728,6 +566519,28 @@
         }
       }
     },
+    "netshare_reason_ended_here" : {
+      "comment" : "Shared with other networks (netshare_title): the reason on an ended share's line: a person of this network ended it while the device that holds the network's storage was offline. It is over for everybody already; only the line stays until that device is back. {device} is that device's name.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "It leaves this list when %@ is online"
+          }
+        }
+      }
+    },
+    "netshare_reason_ended_here_unnamed" : {
+      "comment" : "Shared with other networks (netshare_title): netshare_reason_ended_here where that device's name isn't known.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "It leaves this list when the device that holds your storage is online"
+          }
+        }
+      }
+    },
     "netshare_reason_ended_there" : {
       "comment" : "Shared with other networks (netshare_title): the reason on a share's line: ended by a person of the other network.",
       "localizations" : {
@@ -566981,185 +567794,6 @@
         }
       }
     },
-    "netshare_reason_own_storage" : {
-      "comment" : "Shared with other networks (netshare_title): the reason on a share's line: paused, because this network keeps its storage on its own devices now.",
-      "localizations" : {
-        "ar" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "يتطلب أن يكون تخزينك لدينا في الوقت الحالي"
-          }
-        },
-        "cs" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Zatím vyžaduje úložiště u nás"
-          }
-        },
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Dafür muss dein Speicher vorerst bei uns liegen"
-          }
-        },
-        "el" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Προς το παρόν χρειάζεται ο χώρος αποθήκευσής σας να είναι σε εμάς"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "It needs your storage with us for now"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Por ahora necesita que tu almacenamiento esté con nosotros"
-          }
-        },
-        "es-419" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Por ahora necesita que tu almacenamiento esté con nosotros"
-          }
-        },
-        "es-MX" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Por ahora necesita que tu almacenamiento esté con nosotros"
-          }
-        },
-        "fa" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "فعلاً باید فضای ذخیره‌سازی شما نزد ما باشد"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Pour l’instant, votre stockage doit être chez nous"
-          }
-        },
-        "he" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "בינתיים האחסון שלך צריך להיות אצלנו"
-          }
-        },
-        "hi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "फ़िलहाल इसके लिए आपका स्टोरेज हमारे पास होना चाहिए"
-          }
-        },
-        "id" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Untuk saat ini, penyimpanan Anda harus ada pada kami"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Per ora il tuo spazio di archiviazione deve essere da noi"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "現在はストレージを当社に置く必要があります"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "지금은 저장 공간이 URnetwork에 있어야 합니다"
-          }
-        },
-        "nl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Hiervoor moet je opslag voorlopig bij ons staan"
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Wymaga to na razie, aby Twoje dane były przechowywane u nas"
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Por agora, é preciso que o seu armazenamento esteja connosco"
-          }
-        },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Por enquanto, é preciso que seu armazenamento esteja conosco"
-          }
-        },
-        "pt-PT" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Por agora, é preciso que o seu armazenamento esteja connosco"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Пока для этого ваше хранилище должно находиться у нас"
-          }
-        },
-        "sv" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Det kräver tills vidare att din lagring finns hos oss"
-          }
-        },
-        "th" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "ตอนนี้ต้องให้พื้นที่จัดเก็บของคุณอยู่กับเรา"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Bunun için depolama alanınızın şimdilik bizde olması gerekiyor"
-          }
-        },
-        "uk" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Поки для цього ваше сховище має бути в нас"
-          }
-        },
-        "vi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Hiện tại, việc này cần bộ nhớ lưu trữ của bạn nằm ở chỗ chúng tôi"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "目前需要将你的存储放在我们这里"
-          }
-        },
-        "zh-HK" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "目前需要將你的儲存空間放在我們這裏"
-          }
-        }
-      }
-    },
     "netshare_reason_renewal" : {
       "comment" : "Shared with other networks (netshare_title): the reason on a share's line: paused, until that device is online: only it can keep the share going. {device} is a device's name. Sidecar is the product's name.",
       "localizations" : {
@@ -568409,6 +569043,28 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "此分享已不存在"
+          }
+        }
+      }
+    },
+    "netshare_servers_turn_on" : {
+      "comment" : "Shared with other networks (netshare_title): a quiet line in the question before a share is turned on, under the list of its targets: what the company's servers learn by it.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "URnetwork’s servers learn that your two networks share, which of your devices take part and until when. They never learn what is shared."
+          }
+        }
+      }
+    },
+    "netshare_servers_use" : {
+      "comment" : "Shared with other networks (netshare_title): a quiet line in the question before this device uses what another network shares: what the company's servers learn by it.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "URnetwork’s servers learn that this device uses it and until when. They never learn what is shared."
           }
         }
       }
@@ -751139,6 +751795,141 @@
         }
       }
     },
+    "sidecar_notice_approval_many" : {
+      "comment" : "A phone's notification while the app is closed. It shows on a locked phone too, so it names nobody and nothing. Several approvals wait; the tap opens the list.",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+            "one" : {
+              "stringUnit" : {
+                "state" : "translated",
+                "value" : "%lld approval waits for you"
+              }
+            },
+            "other" : {
+              "stringUnit" : {
+                "state" : "translated",
+                "value" : "%lld approvals wait for you"
+              }
+            }
+            }
+          }
+        }
+      }
+    },
+    "sidecar_notice_finish_answered" : {
+      "comment" : "A phone's notification while the app is closed. It shows on a locked phone too, so it names nobody and nothing. A session on another device has written its answer and waits for the person's next message.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A session has an answer for you"
+          }
+        }
+      }
+    },
+    "sidecar_notice_finish_channel" : {
+      "comment" : "The name of the notification channel for sessions and programs that ended, in Android's own settings.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Finished work"
+          }
+        }
+      }
+    },
+    "sidecar_notice_finish_done" : {
+      "comment" : "A phone's notification while the app is closed. It shows on a locked phone too, so it names nobody and nothing. A program or a session on another device reached what it was asked for.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Work that you started is done"
+          }
+        }
+      }
+    },
+    "sidecar_notice_finish_failed" : {
+      "comment" : "A phone's notification while the app is closed. It shows on a locked phone too, so it names nobody and nothing. A program or a session on another device failed.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Work that you started failed"
+          }
+        }
+      }
+    },
+    "sidecar_notice_finish_many" : {
+      "comment" : "A phone's notification while the app is closed. It shows on a locked phone too, so it names nobody and nothing. Several sessions and programs ended; the tap opens Bot.",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+            "one" : {
+              "stringUnit" : {
+                "state" : "translated",
+                "value" : "%lld session or program has ended"
+              }
+            },
+            "other" : {
+              "stringUnit" : {
+                "state" : "translated",
+                "value" : "%lld sessions and programs have ended"
+              }
+            }
+            }
+          }
+        }
+      }
+    },
+    "sidecar_notice_finish_stopped" : {
+      "comment" : "A phone's notification while the app is closed. It shows on a locked phone too, so it names nobody and nothing. A program or a session on another device stopped before it was done, for example at its spending limit.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Work that you started has stopped"
+          }
+        }
+      }
+    },
+    "sidecar_notice_held" : {
+      "comment" : "A phone's notification while the app is closed. It shows on a locked phone too, so it names nobody and nothing. A mail that an agent wrote is held until the person approves it.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A mail waits for your approval"
+          }
+        }
+      }
+    },
+    "sidecar_notice_held_many" : {
+      "comment" : "A phone's notification while the app is closed. It shows on a locked phone too, so it names nobody and nothing. Several mails that agents wrote are held until the person approves them.",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+            "one" : {
+              "stringUnit" : {
+                "state" : "translated",
+                "value" : "%lld mail waits for your approval"
+              }
+            },
+            "other" : {
+              "stringUnit" : {
+                "state" : "translated",
+                "value" : "%lld mails wait for your approval"
+              }
+            }
+            }
+          }
+        }
+      }
+    },
     "sidecar_notice_late" : {
       "comment" : "Settings, under the switch for notifications: what holds where the phone doesn't let the app run in the background. Approvals are what waits for the person to approve.",
       "localizations" : {
@@ -751493,6 +752284,228 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Burner 中有新郵件"
+          }
+        }
+      }
+    },
+    "sidecar_notice_mail_many" : {
+      "comment" : "A phone's notification while the app is closed. It shows on a locked phone too, so it names nobody and nothing. Several new mails; the tap opens the inbox.",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+            "one" : {
+              "stringUnit" : {
+                "state" : "translated",
+                "value" : "%lld new mail"
+              }
+            },
+            "other" : {
+              "stringUnit" : {
+                "state" : "translated",
+                "value" : "%lld new mails"
+              }
+            }
+            }
+          }
+        }
+      }
+    },
+    "sidecar_notice_security" : {
+      "comment" : "A phone's notification while the app is closed. It shows on a locked phone too, so it names nobody and nothing. A new device asks to be let in, somebody used the recovery code, or another alarm about the network's security.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Something about your network’s security needs you"
+          }
+        }
+      }
+    },
+    "sidecar_notice_security_channel" : {
+      "comment" : "The name of the notification channel for security notices in Android's own settings, beside Approvals and Mail.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Security"
+          }
+        }
+      }
+    },
+    "sidecar_notice_security_many" : {
+      "comment" : "A phone's notification while the app is closed. It shows on a locked phone too, so it names nobody and nothing. Several security notices at once; the tap opens the approvals.",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+            "one" : {
+              "stringUnit" : {
+                "state" : "translated",
+                "value" : "%lld security notice needs you"
+              }
+            },
+            "other" : {
+              "stringUnit" : {
+                "state" : "translated",
+                "value" : "%lld security notices need you"
+              }
+            }
+            }
+          }
+        }
+      }
+    },
+    "sidecar_notices_approvals" : {
+      "comment" : "Settings > Notifications on a phone. A switch: requests that wait for the person's approval.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Approvals"
+          }
+        }
+      }
+    },
+    "sidecar_notices_approvals_hint" : {
+      "comment" : "Settings > Notifications on a phone. Under the switch Approvals.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Also mail that waits for your approval, and answers to your own requests"
+          }
+        }
+      }
+    },
+    "sidecar_notices_blocked" : {
+      "comment" : "Settings > Notifications on a phone. A line on top, with a button that opens the phone's settings, where the phone has some of these notifications turned off.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your phone’s settings hide some of these notifications."
+          }
+        }
+      }
+    },
+    "sidecar_notices_finishes" : {
+      "comment" : "Settings > Notifications on a phone. A switch: sessions and programs that ended on another device.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Finished work"
+          }
+        }
+      }
+    },
+    "sidecar_notices_finishes_hint" : {
+      "comment" : "Settings > Notifications on a phone. Under the switch Finished work.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sessions and programs that ended on your other devices"
+          }
+        }
+      }
+    },
+    "sidecar_notices_mail" : {
+      "comment" : "Settings > Notifications on a phone. A switch: new mail in Burner's inbox.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "New mail"
+          }
+        }
+      }
+    },
+    "sidecar_notices_not_saved" : {
+      "comment" : "Settings > Notifications on a phone. A change of a switch or of the hours couldn't be kept, and the page shows what was there before.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your change couldn’t be saved. Try again."
+          }
+        }
+      }
+    },
+    "sidecar_notices_quiet" : {
+      "comment" : "Settings > Notifications on a phone. A switch: the hours in which notifications come without a sound.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Quiet hours"
+          }
+        }
+      }
+    },
+    "sidecar_notices_quiet_from" : {
+      "comment" : "Settings > Notifications on a phone. The time at which the quiet hours begin.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "From"
+          }
+        }
+      }
+    },
+    "sidecar_notices_quiet_hint" : {
+      "comment" : "Settings > Notifications on a phone. Under the quiet hours.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "In these hours notifications come without a sound, except for security."
+          }
+        }
+      }
+    },
+    "sidecar_notices_quiet_to" : {
+      "comment" : "Settings > Notifications on a phone. The time at which the quiet hours end.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "To"
+          }
+        }
+      }
+    },
+    "sidecar_notices_security" : {
+      "comment" : "Settings > Notifications on a phone. A switch: new devices that ask to be let in, recoveries and alarms.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Security"
+          }
+        }
+      }
+    },
+    "sidecar_notices_security_hint" : {
+      "comment" : "Settings > Notifications on a phone. Under the switch Security.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "New devices and recoveries. They make a sound in quiet hours too"
+          }
+        }
+      }
+    },
+    "sidecar_notices_title" : {
+      "comment" : "Settings > Notifications on a phone. The page's title, and its row in Settings.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Notifications"
           }
         }
       }
@@ -843780,7 +844793,7 @@
       }
     },
     "support_attach_device_logs" : {
-      "comment" : "The Support tab's sheet for adding to a message (S2 in DESIGN-UI.md), opened by the paperclip. The row for the app's own diagnostic logs, which is not built yet: Coming soon is beneath it.",
+      "comment" : "The Support tab's sheet for adding to a message (S2 in DESIGN-UI.md), opened by the paperclip. The row for the app's own logs, with a switch.",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -843959,7 +844972,7 @@
       }
     },
     "support_attach_device_logs_computer" : {
-      "comment" : "Support, adding to a message: the row for the app's own diagnostic logs on this computer. Coming soon is beneath it.",
+      "comment" : "Support, adding to a message: the row for the app's own logs on this computer, with a switch.",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -846345,6 +847358,72 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "要刪除 #%@ 嗎？"
+          }
+        }
+      }
+    },
+    "support_device_logs_add" : {
+      "comment" : "Support, adding this device's own logs to a message. The button that adds them to the message.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Add to message"
+          }
+        }
+      }
+    },
+    "support_device_logs_failed" : {
+      "comment" : "Support, adding this device's own logs to a message. They couldn't be read. Retry is beside it.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The logs couldn’t be read."
+          }
+        }
+      }
+    },
+    "support_device_logs_files_full" : {
+      "comment" : "Support, adding this device's own logs to a message. Above the button, which is off: the message holds as many files as it can.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This message can’t take another file. Remove one first."
+          }
+        }
+      }
+    },
+    "support_device_logs_hint" : {
+      "comment" : "Support, adding this device's own logs to a message. Under the row, before they are read.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "What the app wrote down about its own work. You see all of it before you add it."
+          }
+        }
+      }
+    },
+    "support_device_logs_title" : {
+      "comment" : "Support, adding this device's own logs to a message. The title of the sheet that shows them whole.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Logs to add"
+          }
+        }
+      }
+    },
+    "support_device_logs_warning" : {
+      "comment" : "Support, adding this device's own logs to a message. Above the text of the logs, which is exactly what will be sent.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This is everything that will be sent. Addresses, ids and secrets are masked. Names of your devices and networks can still be in it."
           }
         }
       }
@@ -896595,6 +897674,39 @@
         }
       }
     },
+    "team_change_role_follow" : {
+      "comment" : "A change by the team’s admins that waits for another admin (TM7 in DESIGN-UI.md), of a role that follows a group at the company’s sign-in provider: the name of its kind, beside “Change roles” and “Rights of a role”.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Group of a role"
+          }
+        }
+      }
+    },
+    "team_change_role_follow_none" : {
+      "comment" : "A change by the team’s admins that waits for another admin (TM7 in DESIGN-UI.md), of a role that follows a group at the company’s sign-in provider, or stops following it. What it does. {role} is a name.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ stops following a group. Whoever has the role keeps it."
+          }
+        }
+      }
+    },
+    "team_change_role_follow_to" : {
+      "comment" : "A change by the team’s admins that waits for another admin (TM7 in DESIGN-UI.md), of a role that follows a group at the company’s sign-in provider. What it does. {role} and {group} are names.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ follows %2$@. Whoever leaves the group loses the role."
+          }
+        }
+      }
+    },
     "team_change_role_rights" : {
       "comment" : "A team’s own roles in the apps (TM5 and TM6 in DESIGN-UI.md): a name for people and devices, with the access that rules give it and the rights to manage that it can have. A change that waits for another admin: the name of its kind, beside “Change roles” and “Remove a device”.",
       "localizations" : {
@@ -903225,6 +904337,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Your provider hasn’t listed any groups."
+          }
+        }
+      }
+    },
+    "team_groups_error_policy" : {
+      "comment" : "Team, groups and roles (TM8 in DESIGN-UI.md): why a change was not made. The access rules are a page of the team.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The access rules don’t allow this change. Open them to see why."
           }
         }
       }
@@ -1051552,6 +1052675,128 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "在能打開 Burner 的裝置上，前往「%1$@」、「%2$@」，然後選擇此裝置。僅當它顯示以下號碼時才批准："
+          }
+        }
+      }
+    },
+    "work_notice_channel" : {
+      "comment" : "The name of the notification channel for sessions that go on with the screen off, in Android's own settings.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sessions at work"
+          }
+        }
+      }
+    },
+    "work_notice_done" : {
+      "comment" : "A phone's notification about sessions that go on after the person left the app. It shows on a locked phone too. They ended by themselves, with an answer or a question for the person.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your session has an answer for you"
+          }
+        }
+      }
+    },
+    "work_notice_paused_battery" : {
+      "comment" : "A phone's notification about sessions that go on after the person left the app. It shows on a locked phone too. The battery is low.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your session is paused because the battery is low. Open the app to go on."
+          }
+        }
+      }
+    },
+    "work_notice_paused_hot" : {
+      "comment" : "A phone's notification about sessions that go on after the person left the app. It shows on a locked phone too. The phone is hot.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your session is paused because the phone is hot. Open the app to go on."
+          }
+        }
+      }
+    },
+    "work_notice_paused_model" : {
+      "comment" : "A phone's notification about sessions that go on after the person left the app. It shows on a locked phone too. The session's model runs on the phone itself, which the phone allows only for the app in front.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your session is paused because its model runs on this phone only while the app is open. Open the app to go on."
+          }
+        }
+      }
+    },
+    "work_notice_paused_os" : {
+      "comment" : "A phone's notification about sessions that go on after the person left the app. It shows on a locked phone too. The phone gives the app no time in the background, or took it back.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your session is paused because the phone lets no app run on now. Open the app to go on."
+          }
+        }
+      }
+    },
+    "work_notice_paused_power_save" : {
+      "comment" : "A phone's notification about sessions that go on after the person left the app. It shows on a locked phone too. Android's battery saver or the iPhone's Low Power Mode is on.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your session is paused to save battery. Open the app to go on."
+          }
+        }
+      }
+    },
+    "work_notice_paused_time" : {
+      "comment" : "A phone's notification about sessions that go on after the person left the app. It shows on a locked phone too. The time is over that the phone gives an app in the background.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your session is paused because its time in the background is over. Open the app to go on."
+          }
+        }
+      }
+    },
+    "work_notice_running" : {
+      "comment" : "A phone's notification about sessions that go on after the person left the app. It shows on a locked phone too. It stands while they run.",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+            "one" : {
+              "stringUnit" : {
+                "state" : "translated",
+                "value" : "%lld session goes on"
+              }
+            },
+            "other" : {
+              "stringUnit" : {
+                "state" : "translated",
+                "value" : "%lld sessions go on"
+              }
+            }
+            }
+          }
+        }
+      }
+    },
+    "work_notice_stop" : {
+      "comment" : "A phone's notification about sessions that go on after the person left the app. It shows on a locked phone too. The button that pauses them until the app is open again.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pause"
           }
         }
       }

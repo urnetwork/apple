@@ -91,7 +91,7 @@ enum TeamRulesWords {
         // Int64 reads "+443" too, and a keyboard may write its own digits
         guard !typed.isEmpty, typed.allSatisfy(\.isWholeNumber),
               let port = Int64(typed.compactMap(\.wholeNumberValue).map(String.init).joined()),
-              (1...65535).contains(port)
+              (Int64(SdkSidecarPortMin)...Int64(SdkSidecarPortMax)).contains(port)
         else { return nil }
         return port
     }

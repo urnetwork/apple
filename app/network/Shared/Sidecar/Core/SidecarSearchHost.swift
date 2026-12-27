@@ -116,7 +116,12 @@ final class SidecarSearchWindow {
         var intervalSeconds: TimeInterval
 
         static func `default`() -> Settings {
-            Settings(openSeconds: 60, budgetSeconds: 8 * 60, graceSeconds: 30, intervalSeconds: 6 * 60 * 60)
+            Settings(
+                openSeconds: TimeInterval(SdkSidecarAppSearchOpenMillis) / 1000,
+                budgetSeconds: TimeInterval(SdkSidecarAppSearchWindowMillis) / 1000,
+                graceSeconds: TimeInterval(SdkSidecarAppSearchGraceMillis) / 1000,
+                intervalSeconds: TimeInterval(SdkSidecarAppSearchIntervalMillis) / 1000
+            )
         }
 
         var allMillis: Int64 { Int64((openSeconds + budgetSeconds + graceSeconds) * 1000) }

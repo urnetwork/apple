@@ -59,6 +59,12 @@ enum BurnerRoute: SidecarRoute {
     case outbox
     /// one of those, by its key
     case kept(key: String)
+    #if os(macOS)
+    /// the web browsers on this Mac that may ask Burner
+    case browsers
+    /// how a login's passkey is used, by the login's id
+    case passkey(loginId: String)
+    #endif
 
     var pane: SidecarPane {
         switch self {

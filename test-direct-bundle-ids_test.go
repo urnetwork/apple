@@ -367,6 +367,10 @@ func TestDirectEntitlementsAndSysextPlistAgree(t *testing.T) {
 			// an App Sandbox entitlement (the in-app updater's persisted
 			// Applications-folder bookmark, test-direct-updater_test.go),
 			// enforced by the sandbox and never granted by a profile
+		case "com.apple.security.temporary-exception.files.home-relative-path.read-write":
+			// another of the sandbox's: the browsers' folders for the
+			// programs that answer their extensions, each of them listed in
+			// test-mac-permissions_test.go
 		default:
 			t.Fatalf("direct app carries %s, which is not in the Developer ID profile", key)
 		}

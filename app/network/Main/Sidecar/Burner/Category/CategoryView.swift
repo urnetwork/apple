@@ -201,7 +201,7 @@ private struct CategoryPage: View {
 
     private func cards(_ logins: [CategoryScreen.Login], _ screen: CategoryScreen) -> some View {
         KitRows(rows: logins) { login in
-            CategoryLoginCard(login: login, screen: screen, controller: controller)
+            CategoryLoginCard(login: login, screen: screen, controller: controller, open: open)
         }
     }
 
@@ -233,8 +233,19 @@ private struct CategoryLoginCard: View {
     let login: CategoryScreen.Login
     let screen: CategoryScreen
     let controller: CategoryController?
+    let open: SidecarOpen<BurnerRoute>
 
     private var isArchived: Bool { login.state == SdkSidecarMailLoginArchived }
+
+    /// A Mac's web browsers ask Burner for it, which its page explains. On an
+    /// iPhone and an iPad the system does that in every app.
+    private var hasPasskeyRow: Bool {
+        #if os(macOS)
+        login.hasPasskey && !isArchived
+        #else
+        false
+        #endif
+    }
 
     private var reveal: CategoryScreen.Reveal? {
         screen.reveal.flatMap { $0.loginId == login.id ? $0 : nil }
@@ -246,7 +257,7 @@ private struct CategoryLoginCard: View {
                 title: login.title,
                 supporting: KitRules.facts([
                     login.account,
-                    login.hasPasskey ? sidecarText("burner_category_passkey") : nil,
+                    login.hasPasskey && !hasPasskeyRow ? sidecarText("burner_category_passkey") : nil,
                     isArchived ? sidecarText("burner_category_burned") : nil,
                 ]),
                 end: .menu(menu, label: sidecarText("burner_more"))
@@ -264,6 +275,11 @@ private struct CategoryLoginCard: View {
             if login.hasCode, !isArchived {
                 secret(SdkSidecarMailSecretCode)
             }
+            #if os(macOS)
+            if hasPasskeyRow {
+                KitRow(title: sidecarText("burner_category_passkey"), end: .go()) { open(.passkey(loginId: login.id)) }
+            }
+            #endif
             if reveal?.secret == SdkSidecarMailSecretNotes {
                 secret(SdkSidecarMailSecretNotes)
             }

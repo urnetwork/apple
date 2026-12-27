@@ -30,22 +30,54 @@ struct SidecarWaitingNotice: Equatable {
     let key: String
     /// an SdkSidecarWakeNotice*
     let kindId: String
-    /// what a tap opens
-    let targetId: String
+    /// what a tap opens, as the sdk's shell lands it
+    let link: String
+    /// how many things it tells of
+    var count = 1
+    /// an SdkSidecarWakeReason*, why a program or a session ended
+    var reasonId = ""
+    /// the person's quiet hours: no sound, and the screen stays dark
+    var isQuiet = false
 
     /// The words, the same on a locked phone. Nil for a kind that this build
     /// doesn't know, which isn't shown.
-    var text: String? {
+    var text: String? { 1 < count ? many : one }
+
+    private var one: String? {
         switch kindId {
         case SdkSidecarWakeNoticeApproval: return sidecarText("sidecar_notice_approval")
         case SdkSidecarWakeNoticeAnswer: return sidecarText("sidecar_notice_answer")
+        case SdkSidecarWakeNoticeHeld: return sidecarText("sidecar_notice_held")
+        case SdkSidecarWakeNoticeSecurity: return sidecarText("sidecar_notice_security")
+        case SdkSidecarWakeNoticeFinish: return finish
         case SdkSidecarWakeNoticeMail: return sidecarText("sidecar_notice_mail")
         default: return nil
         }
     }
 
-    /// The link that a tap opens, as the sdk's shell lands it.
-    var link: String { "\(kindId):\(targetId)" }
+    private var many: String? {
+        switch kindId {
+        case SdkSidecarWakeNoticeApproval, SdkSidecarWakeNoticeAnswer:
+            return sidecarText("sidecar_notice_approval_many", count)
+        case SdkSidecarWakeNoticeHeld: return sidecarText("sidecar_notice_held_many", count)
+        case SdkSidecarWakeNoticeSecurity: return sidecarText("sidecar_notice_security_many", count)
+        case SdkSidecarWakeNoticeFinish: return sidecarText("sidecar_notice_finish_many", count)
+        case SdkSidecarWakeNoticeMail: return sidecarText("sidecar_notice_mail_many", count)
+        default: return nil
+        }
+    }
+
+    private var finish: String? {
+        switch reasonId {
+        case SdkSidecarWakeReasonGoalDone: return sidecarText("sidecar_notice_finish_done")
+        case SdkSidecarWakeReasonStopped: return sidecarText("sidecar_notice_finish_stopped")
+        case SdkSidecarWakeReasonFailed: return sidecarText("sidecar_notice_finish_failed")
+        case SdkSidecarWakeReasonScheduleFailed: return sidecarText("programs_schedule_notice_failed")
+        case SdkSidecarWakeReasonSchedulePaused: return sidecarText("programs_schedule_notice_paused")
+        case SdkSidecarWakeReasonAnswered: return sidecarText("sidecar_notice_finish_answered")
+        default: return nil
+        }
+    }
 }
 
 /// How the host answered a wake (SdkSidecarWakeResult).
@@ -212,7 +244,11 @@ struct SidecarNotices: SidecarNoticeShade {
         guard let text = notice.text else { return nil }
         let content = UNMutableNotificationContent()
         content.body = text
-        content.sound = .default
+        if notice.isQuiet {
+            content.interruptionLevel = .passive
+        } else {
+            content.sound = .default
+        }
         content.userInfo[linkKey] = notice.link
         content.userInfo[ownerKey] = ownerId
         return content
@@ -303,9 +339,7 @@ final class SidecarWakeTime {
 /// is on and isn't opened.
 struct SidecarLookTime {
     private static let key = "sidecar_look_time"
-    /// iOS runs the refresh task when it likes, so twice for each day that a
-    /// look is due in
-    static let interval: TimeInterval = 12 * 60 * 60
+    static var interval: TimeInterval { TimeInterval(SdkSidecarAppLookIphoneMillis) / 1000 }
 
     var defaults = UserDefaults.standard
 
@@ -394,9 +428,21 @@ final class SidecarAppHostWakes: SidecarWakeCore {
         ended: @escaping @MainActor (SidecarWakeAnswer) -> Void
     ) -> () -> Void {
         // before the wake, which shows nothing until it was told
-        host.setNotificationsAllowed(mayNotify, mail: mayNotify)
+        Self.tell(host, mayNotify: mayNotify)
         let sub = host.wake(classId, version: version, budgetMillis: budgetMillis, callback: SidecarWakeEnded(ended))
         return { sub?.close() }
+    }
+
+    /// iOS has one switch for all of the app's notifications. The quiet hours
+    /// go by the phone's own clock.
+    nonisolated static func tell(_ host: SdkSidecarAppHost, mayNotify: Bool) {
+        host.setTimeZone(TimeZone.current.identifier, offsetSeconds: TimeZone.current.secondsFromGMT())
+        guard let allowed = SdkNewSidecarNotificationsAllowed() else { return }
+        allowed.approvals = mayNotify
+        allowed.mail = mayNotify
+        allowed.finishes = mayNotify
+        allowed.security = mayNotify
+        host.setNotificationsAllowed(allowed)
     }
 
     func mayShow(_ key: String) -> Bool { host.mayShowNotice(key) }
@@ -435,7 +481,10 @@ private final class SidecarWakeEnded: NSObject, SdkSidecarWakeCallbackProtocol {
         let answer = SidecarWakeAnswer(
             endId: result?.endId ?? "",
             notices: sidecarValues(result?.notices?.len(), { result?.notices?.get($0) }) {
-                SidecarWaitingNotice(key: $0.key, kindId: $0.kindId, targetId: $0.targetId)
+                SidecarWaitingNotice(
+                    key: $0.key, kindId: $0.kindId, link: $0.link, count: $0.count, reasonId: $0.reasonId,
+                    isQuiet: $0.quiet
+                )
             },
             endedKeys: result?.endedKeys.map(sidecarStrings) ?? []
         )

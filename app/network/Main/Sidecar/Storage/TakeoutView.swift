@@ -74,8 +74,8 @@ private struct TakeoutPage: View {
                 words: .page(
                     empty: sidecarText("takeout_error_unavailable"),
                     failed: sidecarText("takeout_error_failed"),
-                    notAllowed: sidecarText("takeout_error_unavailable"),
-                    unavailable: sidecarText("takeout_error_unavailable")
+                    unavailable: sidecarText("takeout_error_unavailable"),
+                    notAllowed: sidecarText("takeout_error_unavailable")
                 ),
                 onRetry: { controller?.retry() }
             ) {
@@ -89,6 +89,7 @@ private struct TakeoutPage: View {
         }
         // each time it comes into sight, and once there is a controller
         .task { controller?.measure() }
+        .task(id: screen.asksDeviceUnlock) { askForWordInstead() }
         .fileImporter(isPresented: $isChoosingFolder, allowedContentTypes: [.folder]) { chosen in
             if case .success(let folder) = chosen {
                 picked(folder)
@@ -97,7 +98,6 @@ private struct TakeoutPage: View {
         .kitOnChange(of: screen.version) { _ in beginIfReady() }
         .kitOnChange(of: screen.stage) { stage in
             if stage == .done {
-                TakeoutFolder.shared.settle()
                 KitAnnouncement.say(sidecarText("takeout_done"))
             } else if stage == .stopped {
                 KitAnnouncement.say(sidecarText("takeout_stopped"))
@@ -328,6 +328,15 @@ private struct TakeoutPage: View {
         }
     }
 
+    /// A device that has no unlock asks for a word that the person types. One
+    /// that has it is never let off.
+    @discardableResult
+    private func askForWordInstead() -> Bool {
+        guard let controller, screen.asksDeviceUnlock, DeviceUnlock.isMissing else { return false }
+        controller.cannotUnlock()
+        return true
+    }
+
     /// A phone asks for its own unlock right before; without it nothing is done.
     /// A Mac's is asked for by the core.
     private func unlocked(_ act: @escaping () -> Void) {
@@ -336,6 +345,8 @@ private struct TakeoutPage: View {
             act()
             return
         }
+        // the passcode was turned off meanwhile
+        if askForWordInstead() { return }
         isUnlocking = true
         Task {
             let isUnlocked = await DeviceUnlock.ask(sidecarText("takeout_title"))

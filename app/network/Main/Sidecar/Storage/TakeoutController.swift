@@ -124,10 +124,12 @@ extension TakeoutScreen {
 /// notification, no intent and no agent leads to either.
 final class TakeoutController: SidecarScreenController {
     private let takeout: SdkSidecarTakeoutViewController
+    private let source: SidecarSource
 
     init?(_ source: SidecarSource) {
         guard let takeout = source.sidecar.openTakeoutViewController(source.api) else { return nil }
         self.takeout = takeout
+        self.source = source
     }
 
     func listen(_ changed: @escaping () -> Void) -> () -> Void {
@@ -141,6 +143,7 @@ final class TakeoutController: SidecarScreenController {
 
     func read(after held: TakeoutScreen?) -> TakeoutScreen? {
         guard let snapshot = takeout.getSnapshot(), snapshot.version != held?.version else { return nil }
+        TakeoutWatch.look(at: snapshot.stateId, in: .shared)
         return TakeoutScreen(snapshot)
     }
 
@@ -153,15 +156,25 @@ final class TakeoutController: SidecarScreenController {
         takeout.measure()
     }
     func setLogins(_ isOn: Bool) { takeout.setLogins(isOn) }
+    /// This device has no unlock to ask for: the core asks for a word instead,
+    /// and leaves the logins out.
+    func cannotUnlock() { takeout.cannotUnlock() }
     /// Answers how the snapshot names the folder.
     func choose(_ folder: URL) -> String {
-        let path = TakeoutFolder.shared.keep(folder)
-        takeout.choosePlace(path)
-        return path
+        let place = TakeoutFolder.shared.offer(folder)
+        takeout.choosePlace(place.path, name: place.name)
+        return place.path
     }
-    func begin(word: String) { takeout.begin(word) }
-    func goOn(word: String) { takeout.go(on: TakeoutFolder.shared.reopen(), word: word) }
-    func goOn(in folder: URL, word: String) { takeout.go(on: TakeoutFolder.shared.keep(folder), word: word) }
+    func begin(word: String) {
+        TakeoutWatch.shared.follow(source)
+        takeout.begin(word)
+    }
+    func goOn(word: String) { goOn(at: TakeoutFolder.shared.reopen(), word) }
+    func goOn(in folder: URL, word: String) { goOn(at: TakeoutFolder.shared.offer(folder), word) }
+    private func goOn(at place: TakeoutFolder.Place, _ word: String) {
+        TakeoutWatch.shared.follow(source)
+        takeout.go(on: place.path, name: place.name, word: word)
+    }
     func cancel() { takeout.cancel() }
     /// A new copy: the folder of the last one stays as it is.
     func startOver() {
@@ -173,6 +186,63 @@ final class TakeoutController: SidecarScreenController {
         TakeoutFolder.shared.forget()
         takeout.clearDone()
         takeout.measure()
+    }
+}
+
+/// Follows a copy to its end, whichever page is open meanwhile: the app can
+/// open the copy's folder again for as long as the copy needs that, and no
+/// longer.
+final class TakeoutWatch {
+    static let shared = TakeoutWatch()
+
+    // on the main thread alone
+    private var takeout: SdkSidecarTakeoutViewController?
+    private var sub: SdkSubProtocol?
+
+    /// Called as the person begins a copy, or has one go on.
+    func follow(_ source: SidecarSource) {
+        end()
+        guard let takeout = source.sidecar.openTakeoutViewController(source.api) else { return }
+        self.takeout = takeout
+        sub = takeout.add(TakeoutChanges { [weak self, weak takeout] in
+            DispatchQueue.main.async {
+                guard let self, let takeout, self.takeout === takeout else { return }
+                if Self.look(at: takeout.getSnapshot()?.stateId ?? "", in: .shared) {
+                    self.end()
+                }
+            }
+        })
+        takeout.start()
+    }
+
+    /// Whether the copy is over.
+    @discardableResult
+    static func look(at stateId: String, in folder: TakeoutFolder) -> Bool {
+        switch stateId {
+        case SdkSidecarTakeoutStateRunning, SdkSidecarTakeoutStateWaiting:
+            folder.accept()
+        case SdkSidecarTakeoutStateDone:
+            folder.settle()
+            return true
+        default:
+            // one that stopped needs its folder to go on
+            break
+        }
+        return false
+    }
+
+    /// The person has left: nothing of theirs is followed, and nothing leads into
+    /// their folder.
+    func forget() {
+        end()
+        TakeoutFolder.shared.forget()
+    }
+
+    private func end() {
+        sub?.close()
+        sub = nil
+        takeout?.close()
+        takeout = nil
     }
 }
 

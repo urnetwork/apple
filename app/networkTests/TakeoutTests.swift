@@ -4,6 +4,7 @@
 //
 
 import Foundation
+import LocalAuthentication
 import Testing
 import URnetworkSdk
 @testable import URnetwork
@@ -104,34 +105,81 @@ struct TakeoutTests {
     @Test func aCopyGoesOnInItsFolderAfterTheAppWasClosed() throws {
         let defaults = try defaults()
         let grants = Grants()
-        #expect(TakeoutFolder(defaults: defaults, grants: grants.system).keep(URL(fileURLWithPath: "/a/folder")) == "/a/folder")
+        let first = TakeoutFolder(defaults: defaults, grants: grants.system)
+        #expect(first.offer(URL(fileURLWithPath: "/a/folder")).path == "/a/folder")
+        first.accept()
         grants.used = []
         // the app starts again
         let folder = TakeoutFolder(defaults: defaults, grants: grants.system)
-        #expect(folder.reopen() == "")
+        #expect(folder.reopen() == TakeoutFolder.Place())
         #expect(grants.used == ["/a/folder"])
         folder.forget()
         #expect(grants.used.isEmpty)
         // it was moved meanwhile
-        _ = TakeoutFolder(defaults: defaults, grants: grants.system).keep(URL(fileURLWithPath: "/a/folder"))
+        let next = TakeoutFolder(defaults: defaults, grants: grants.system)
+        _ = next.offer(URL(fileURLWithPath: "/a/folder"))
+        next.accept()
         grants.place = "/b/folder"
-        #expect(TakeoutFolder(defaults: defaults, grants: grants.system).reopen() == "/b/folder")
+        #expect(TakeoutFolder(defaults: defaults, grants: grants.system).reopen().path == "/b/folder")
+    }
+
+    /// The core may say that the picked folder is another one: the way back to
+    /// the copy's own stays until a copy runs in the new one.
+    @Test func aWrongFolderTakesNothingFromTheRightOne() throws {
+        let defaults = try defaults()
+        let grants = Grants()
+        let folder = TakeoutFolder(defaults: defaults, grants: grants.system)
+        _ = folder.offer(URL(fileURLWithPath: "/a/folder"))
+        TakeoutWatch.look(at: SdkSidecarTakeoutStateRunning, in: folder)
+        _ = folder.offer(URL(fileURLWithPath: "/a/wrong"))
+        TakeoutWatch.look(at: SdkSidecarTakeoutStateStopped, in: folder)
+        #expect(Set(grants.used) == ["/a/folder", "/a/wrong"])
+        #expect(folder.reopen() == TakeoutFolder.Place())
+        #expect(grants.used == ["/a/folder"])
+        // and after the app was closed
+        grants.used = []
+        #expect(TakeoutFolder(defaults: defaults, grants: grants.system).reopen() == TakeoutFolder.Place())
+        #expect(grants.used == ["/a/folder"])
+    }
+
+    @Test func aFolderThatNoCopyRanInIsNotKept() throws {
+        let defaults = try defaults()
+        let grants = Grants()
+        _ = TakeoutFolder(defaults: defaults, grants: grants.system).offer(URL(fileURLWithPath: "/a/folder"))
+        grants.used = []
+        #expect(TakeoutFolder(defaults: defaults, grants: grants.system).reopen() == TakeoutFolder.Place())
+        #expect(grants.used.isEmpty)
+    }
+
+    // MARK: the device's unlock
+
+    /// Only a device without a passcode may do with a typed word.
+    @Test func onlyAMissingPasscodeCountsAsNoUnlock() {
+        func failed(_ code: LAError.Code) -> NSError { NSError(domain: LAError.errorDomain, code: code.rawValue) }
+        #expect(DeviceUnlock.isMissing(canAsk: false, error: failed(.passcodeNotSet)))
+        #expect(!DeviceUnlock.isMissing(canAsk: true, error: nil))
+        #expect(!DeviceUnlock.isMissing(canAsk: false, error: nil))
+        for code in [LAError.Code.biometryLockout, .notInteractive, .systemCancel, .authenticationFailed] {
+            #expect(!DeviceUnlock.isMissing(canAsk: false, error: failed(code)))
+        }
     }
 
     @Test func nothingLeadsIntoTheFolderOnceTheCopyIsDoneOrGivenUp() throws {
         let defaults = try defaults()
         let grants = Grants()
         let folder = TakeoutFolder(defaults: defaults, grants: grants.system)
-        _ = folder.keep(URL(fileURLWithPath: "/a/folder"))
-        folder.settle()
+        _ = folder.offer(URL(fileURLWithPath: "/a/folder"))
+        folder.accept()
+        #expect(TakeoutWatch.look(at: SdkSidecarTakeoutStateDone, in: folder))
         // this run of the app can still show it
         #expect(grants.used == ["/a/folder"])
         grants.used = []
-        #expect(TakeoutFolder(defaults: defaults, grants: grants.system).reopen() == "")
+        #expect(TakeoutFolder(defaults: defaults, grants: grants.system).reopen() == TakeoutFolder.Place())
         #expect(grants.used.isEmpty)
-        _ = folder.keep(URL(fileURLWithPath: "/a/other"))
+        _ = folder.offer(URL(fileURLWithPath: "/a/other"))
+        folder.accept()
         folder.forget()
         #expect(grants.used.isEmpty)
-        #expect(folder.reopen() == "")
+        #expect(folder.reopen() == TakeoutFolder.Place())
     }
 }

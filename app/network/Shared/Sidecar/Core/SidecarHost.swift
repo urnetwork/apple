@@ -36,7 +36,7 @@ final class SidecarHost: ObservableObject {
     private(set) lazy var signOut = SidecarSignOut(
         open: { [weak self] in self?.connection.openSignOut() },
         left: {
-            TakeoutFolder.shared.forget()
+            TakeoutWatch.shared.forget()
             #if os(macOS)
             PickedFolders.shared.forget()
             #endif

@@ -261,12 +261,11 @@ enum TeamRulesReviewWords {
             + TeamRulesWords.others(change)
     }
 
-    /// Who can read it from then on, who no longer, and who waits for a key.
+    /// How many devices can read it from then on, and how many no longer.
     static func repo(_ repo: TeamRulesScreen.Repo) -> String {
         [
             repo.addedCount == 0 ? nil : sidecarText("team_rules_repo_gains", repo.addedCount.formatted()),
             repo.removedCount == 0 ? nil : sidecarText("team_rules_repo_loses", repo.removedCount.formatted()),
-            repo.unseatedCount == 0 ? nil : sidecarText("team_rules_repo_unseated", repo.unseatedCount.formatted()),
         ].compactMap { $0 }.joined(separator: "\n")
     }
 

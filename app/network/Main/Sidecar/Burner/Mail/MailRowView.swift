@@ -295,6 +295,16 @@ enum MailWords {
         ])
     }
 
+    /// Why a message can't be answered, nil for one that can.
+    static func cannotReply(_ replyBlocked: String) -> String? {
+        switch replyBlocked {
+        case SdkSidecarMailReplyNoAddress: return sidecarText("burner_no_reply")
+        case SdkSidecarMailReplyCategoryPaused: return sidecarText("burner_reply_category_paused")
+        case SdkSidecarMailReplyCategoryEnded: return sidecarText("burner_reply_category_ended")
+        default: return nil
+        }
+    }
+
     /// Why a message is in Spam, nil for one that isn't.
     static func spam(_ reason: String, percent: Int, modelName: String) -> String? {
         switch reason {

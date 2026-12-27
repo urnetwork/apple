@@ -72,6 +72,9 @@ struct ComposeFields: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: KitSpace.l) {
+            if screen.isFromCategory {
+                KitNote(text: sidecarText("burner_reply_as_category", burnerAddress(screen.from)))
+            }
             KitGroup {
                 from
                 recipients(.to, screen.to, $texts.to)
@@ -81,7 +84,7 @@ struct ComposeFields: View {
                 }
                 subject
             }
-            if !screen.isLocked, !showsCopies || screen.canAttach || screen.isFilesOnReceiver {
+            if !screen.isLocked, !showsCopies || screen.canAttach {
                 KitFlow(gap: KitSpace.s) {
                     if !showsCopies {
                         KitButton(

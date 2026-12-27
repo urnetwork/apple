@@ -140,13 +140,23 @@ private struct MailToolsPage: View {
                         action: { open(.rules) }
                     )
                 }
+                if screen.canForward {
+                    KitRow(
+                        title: sidecarText("burner_forwarding"),
+                        end: .go(ForwardingWords.row(screen.forwardingId)),
+                        action: { open(.forwarding) }
+                    )
+                }
                 KitRow(
                     title: sidecarText("burner_mail_tools_unsubscribe"),
                     supporting: sidecarText("burner_cleanup_from_list")
                 )
             }
         }
-        .onAppear { controller?.countRules() }
+        .onAppear {
+            controller?.countRules()
+            controller?.readForwarding()
+        }
     }
 
     @ViewBuilder

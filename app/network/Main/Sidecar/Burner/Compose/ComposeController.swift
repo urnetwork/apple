@@ -147,8 +147,9 @@ struct ComposeScreen: SidecarScreenValue, CustomStringConvertible {
         let byteCount: Int64
         /// only its name is known yet
         let isReading: Bool
-        /// The message was closed while it was being copied: only its name is
-        /// known, and nothing sends the message until it is taken off
+        /// The message was closed while it was being copied, or it couldn't be:
+        /// only its name is known, and nothing sends the message until it is
+        /// taken off or copied again
         let isMissing: Bool
     }
 
@@ -164,6 +165,9 @@ struct ComposeScreen: SidecarScreenValue, CustomStringConvertible {
     var startNumber: Int64 = 0
     var from = ""
     var froms: [String] = []
+    /// an answer from the category that the message came to, and from no other
+    /// address: its reader learns none of the person's
+    var isFromCategory = false
     var to = Recipients()
     var cc = Recipients()
     var bcc = Recipients()
@@ -189,7 +193,6 @@ struct ComposeScreen: SidecarScreenValue, CustomStringConvertible {
     var canSend = false
     var canEdit = false
     var canDiscard = false
-    var leavesFiles = false
     /// a link of a message filled it in, and not the person
     var isFromLink = false
     /// it is there after the app closes
@@ -199,10 +202,8 @@ struct ComposeScreen: SidecarScreenValue, CustomStringConvertible {
     /// of all of them together
     var filesMaxByteCount: Int64 = 0
     var canAttach = false
-    /// only the device that has the mail sends files, and it is another
-    var isFilesOnReceiver = false
-    /// that device, "" where its name isn't known
-    var receiver = ""
+    /// files of the message that is sent on are missing, and may come after all
+    var canCopyFilesAgain = false
     /// an SdkSidecarMailAttach* value for the last file that isn't attached,
     /// and its name
     var attachErrorId = ""
@@ -269,6 +270,7 @@ final class ComposeController: SidecarScreenController {
         next.startNumber = snapshot.startNumber
         next.from = snapshot.from
         next.froms = snapshot.froms.map(sidecarStrings) ?? []
+        next.isFromCategory = snapshot.fromCategory
         take(snapshot.to, &next.to)
         take(snapshot.cc, &next.cc)
         take(snapshot.bcc, &next.bcc)
@@ -304,7 +306,6 @@ final class ComposeController: SidecarScreenController {
         next.canSend = snapshot.canSend
         next.canEdit = snapshot.canEdit
         next.canDiscard = snapshot.canDiscard
-        next.leavesFiles = snapshot.leavesFiles
         next.isFromLink = snapshot.fromLink
         next.isKept = snapshot.kept
         next.files = burnerValues(snapshot.files?.len()) { index in
@@ -322,8 +323,7 @@ final class ComposeController: SidecarScreenController {
         next.fileMaxCount = snapshot.fileMaxCount
         next.filesMaxByteCount = snapshot.filesMaxByteCount
         next.canAttach = snapshot.canAttach
-        next.isFilesOnReceiver = snapshot.filesOnReceiver
-        next.receiver = snapshot.receiver
+        next.canCopyFilesAgain = snapshot.canCopyFilesAgain
         next.attachErrorId = snapshot.attachErrorId
         next.attachErrorName = snapshot.attachErrorName
         next.sendWhenApproved = snapshot.offersSendWhenApproved ? snapshot.sendWhenApproved : nil
@@ -393,6 +393,8 @@ final class ComposeController: SidecarScreenController {
     /// none.
     func attachExpected(_ id: String, at path: String) { compose.attachExpected(id, path: path) }
     func removeFile(_ id: String) { compose.removeFile(id) }
+    /// Those of the message that is sent on, which couldn't be copied.
+    func copyFilesAgain() { compose.copyFilesAgain() }
     func checkAgain() { compose.checkAgain() }
     func setSendWhenApproved(_ isOn: Bool) { compose.setSendWhenApproved(isOn) }
     func sendMail() { compose.send() }

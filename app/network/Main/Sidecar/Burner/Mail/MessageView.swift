@@ -417,7 +417,7 @@ private struct MessagePage: View {
         if !message.replyFrom.isEmpty {
             return sidecarText("burner_replies_from", burnerAddress(message.replyFrom))
         }
-        return message.replyBlocked == SdkSidecarMailReplyNoAddress ? sidecarText("burner_no_reply") : nil
+        return MailWords.cannotReply(message.replyBlocked)
     }
 }
 

@@ -487508,6 +487508,17 @@
         }
       }
     },
+    "given_folders_unread" : {
+      "comment" : "Settings > Agents > Folders on this device, on a phone or a tablet: folders that the person lets their agents use. The list couldn't be read. Retry is beside it.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The folders couldn’t be read."
+          }
+        }
+      }
+    },
     "given_folders_write" : {
       "comment" : "Settings > Agents > Folders on this device, on a phone or a tablet: folders that the person lets their agents use. A switch in a folder's row.",
       "localizations" : {
@@ -656105,6 +656116,17 @@
         }
       }
     },
+    "programs_import_runs_apart" : {
+      "comment" : "A program’s page (T14 in DESIGN-UI.md), of a program that is a skill installed from a repository. A quiet line under the button programs_open_import. An enclave is a remote computer of the person’s own that only runs agents, as in programs_place_enclave.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "It runs in an enclave of its own, apart from your other programs."
+          }
+        }
+      }
+    },
     "programs_import_unreadable" : {
       "comment" : "The Bot tab's programs screens (T13 to T18, T25 and T27 in DESIGN-UI.md): saved sets of AI agents, tools and limits that the member starts, schedules, reviews and shares. The chosen file is damaged, of another kind, or made by a newer version of the app.",
       "localizations" : {
@@ -661296,6 +661318,17 @@
         }
       }
     },
+    "programs_open_import" : {
+      "comment" : "A program’s page (T14 in DESIGN-UI.md), of a program that is a skill installed from a repository. Such a program runs in an enclave of its own and isn’t started with a form; the button stands where the others have Run, and opens the page where the person talks to it.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Open and talk to it"
+          }
+        }
+      }
+    },
     "programs_open_problems" : {
       "comment" : "A program run reports a broken task or environment. Label for Open problems.",
       "localizations" : {
@@ -662187,6 +662220,185 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "安全飛地"
+          }
+        }
+      }
+    },
+    "programs_place_this_device" : {
+      "comment" : "Android Bot Programs (T13 in DESIGN-UI.md), the list of every program the person's agents run; a program is a set of agents with a goal and a schedule, keep it as in bot_programs_title. On a program's row, where its agents run: the device in hand. Also a choice in the form of a new run (programs_run_where).",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "هذا الجهاز"
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Toto zařízení"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dieses Gerät"
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Αυτή η συσκευή"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This device"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Este dispositivo"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Este dispositivo"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Este dispositivo"
+          }
+        },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "این دستگاه"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cet appareil"
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "המכשיר הזה"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "यह डिवाइस"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Perangkat ini"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Questo dispositivo"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "このデバイス"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이 기기"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dit apparaat"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "To urządzenie"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Este dispositivo"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Este dispositivo"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Este dispositivo"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Это устройство"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Den här enheten"
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "อุปกรณ์นี้"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bu cihaz"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Цей пристрій"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Thiết bị này"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "此设备"
+          }
+        },
+        "zh-HK" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "此裝置"
           }
         }
       }
@@ -669741,6 +669953,182 @@
         }
       }
     },
+    "programs_run_refused_budget" : {
+      "comment" : "A program’s page (T14 in DESIGN-UI.md), the form of a new run. The run didn’t start; this says why, above the form’s button, and a button or a marked field says what to do. An agent of the program asks for a larger budget than the person allows an agent. agent is its name.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ asks for a larger budget than you allow an agent."
+          }
+        }
+      }
+    },
+    "programs_run_refused_changed" : {
+      "comment" : "A program’s page (T14 in DESIGN-UI.md), the form of a new run. The run didn’t start; this says why, above the form’s button, and a button or a marked field says what to do. The program was changed, for example on another device, between the moment the person saw it and the start. The page shows the new version now.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The program was changed meanwhile. Look at it again, then start it."
+          }
+        }
+      }
+    },
+    "programs_run_refused_disclosure" : {
+      "comment" : "A program’s page (T14 in DESIGN-UI.md), the form of a new run. The run didn’t start; this says why, above the form’s button, and a button or a marked field says what to do. Before a model or a kind of computer is used the first time, the person reads and accepts a text that says who can see what is sent. The button under it, programs_run_way_disclosure, opens that text.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "First read who can see what this run sends, and accept it."
+          }
+        }
+      }
+    },
+    "programs_run_refused_due" : {
+      "comment" : "A program’s page (T14 in DESIGN-UI.md), the form of a new run. The run didn’t start; this says why, above the form’s button, and a button or a marked field says what to do. The person chose a time that the run must end by, and it passed before the run started. The field is marked.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The time that it must end by has passed. Choose a later one."
+          }
+        }
+      }
+    },
+    "programs_run_refused_failed" : {
+      "comment" : "A program’s page (T14 in DESIGN-UI.md), the form of a new run. The run didn’t start; this says why, above the form’s button, and a button or a marked field says what to do. Any other reason.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The run didn’t start. Try again."
+          }
+        }
+      }
+    },
+    "programs_run_refused_import" : {
+      "comment" : "A program’s page (T14 in DESIGN-UI.md), the form of a new run. The run didn’t start; this says why, above the form’s button, and a button or a marked field says what to do. The program is a skill that was installed from a repository and runs in an enclave of its own. It isn’t run with a form: the person talks to it on its page, which the button programs_run_way_import opens.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This program is a skill that runs apart from your others. You talk to it on its own page."
+          }
+        }
+      }
+    },
+    "programs_run_refused_input" : {
+      "comment" : "A program’s page (T14 in DESIGN-UI.md), the form of a new run. The run didn’t start; this says why, above the form’s button, and a button or a marked field says what to do. What the person gave for one of the things the program asks for can’t be used. The field is marked. input is that thing’s name as the program has it, such as “week”; keep the quotes of your language around it.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Check “%@”: the program can’t use what stands there."
+          }
+        }
+      }
+    },
+    "programs_run_refused_model" : {
+      "comment" : "A program’s page (T14 in DESIGN-UI.md), the form of a new run. The run didn’t start; this says why, above the form’s button, and a button or a marked field says what to do. The person’s own rules for models, or their plan, don’t allow the model that an agent is to use. agent is the agent’s name, model the model’s.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your rules or your plan don’t let %1$@ use %2$@."
+          }
+        }
+      }
+    },
+    "programs_run_refused_nothing" : {
+      "comment" : "A program’s page (T14 in DESIGN-UI.md), the form of a new run. The run didn’t start; this says why, above the form’s button, and a button or a marked field says what to do. The program’s agents are told nothing and it asks for nothing.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This program doesn’t say what its agents should do, so there is nothing to run."
+          }
+        }
+      }
+    },
+    "programs_run_refused_place" : {
+      "comment" : "A program’s page (T14 in DESIGN-UI.md), the form of a new run. The run didn’t start; this says why, above the form’s button, and a button or a marked field says what to do. The person chose one of their enclaves for the run, and it doesn’t answer. Nothing was started. place is the enclave’s name.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ can’t be reached now, so nothing was started. Choose another place, or start that enclave."
+          }
+        }
+      }
+    },
+    "programs_run_refused_place_of_skill" : {
+      "comment" : "A program’s page (T14 in DESIGN-UI.md), the form of a new run. The run didn’t start; this says why, above the form’s button, and a button or a marked field says what to do. The person chose an enclave that a skill they installed has for itself. No other program runs there. place is the enclave’s name.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ belongs to a skill and runs nothing else. Choose another place."
+          }
+        }
+      }
+    },
+    "programs_run_refused_profile" : {
+      "comment" : "A program’s page (T14 in DESIGN-UI.md), the form of a new run. The run didn’t start; this says why, above the form’s button, and a button or a marked field says what to do. One of the program’s agents is made to run in an enclave, a remote computer of the person’s own that only runs agents (as in programs_place_enclave). agent is its name.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ runs only in an enclave, not on this device."
+          }
+        }
+      }
+    },
+    "programs_run_refused_profile_here" : {
+      "comment" : "A program’s page (T14 in DESIGN-UI.md), the form of a new run. The run didn’t start; this says why, above the form’s button, and a button or a marked field says what to do. The person chose an enclave for the run, and one of the program’s agents is made for the person’s own devices. agent is its name.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ runs only on one of your own devices, not in an enclave."
+          }
+        }
+      }
+    },
+    "programs_run_refused_tier" : {
+      "comment" : "A program’s page (T14 in DESIGN-UI.md), the form of a new run. The run didn’t start; this says why, above the form’s button, and a button or a marked field says what to do. The person turned off, in their settings, the kind of computer that the chosen enclave runs on. place is the enclave’s name.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "You turned off the kind of computer that %@ runs on. Choose another place."
+          }
+        }
+      }
+    },
+    "programs_run_refused_tools" : {
+      "comment" : "A program’s page (T14 in DESIGN-UI.md), the form of a new run. The run didn’t start; this says why, above the form’s button, and a button or a marked field says what to do. An agent of the program asks for tools that it isn’t allowed, or for more of them than its model takes. agent is the agent’s name, model the model’s.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ asks for tools that it can’t have here, or for more than %2$@ can take."
+          }
+        }
+      }
+    },
+    "programs_run_refused_unsure" : {
+      "comment" : "A program’s page (T14 in DESIGN-UI.md), the form of a new run. The run didn’t start; this says why, above the form’s button, and a button or a marked field says what to do. The run was asked for and the answer was lost, so nobody knows whether it started. A second start could run it twice. Its runs are listed on the same page.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The answer didn’t come. It may have started, so look at its runs before you start it again."
+          }
+        }
+      }
+    },
     "programs_run_untrusted" : {
       "comment" : "The Bot tab's programs screens (T13 to T18, T25 and T27 in DESIGN-UI.md): saved sets of AI agents, tools and limits that the member starts, schedules, reviews and shares. Before the first run of a program from someone else: every action that reaches outside, such as sending a message, waits for the member's approval.",
       "localizations" : {
@@ -669916,6 +670304,83 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "你尚未信任它，因此每次外部操作都會先要求批准。"
+          }
+        }
+      }
+    },
+    "programs_run_way_budget" : {
+      "comment" : "A program’s page (T14 in DESIGN-UI.md), the form of a new run. The button under programs_run_refused_budget: it opens the page of the person’s budgets.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "See your budgets"
+          }
+        }
+      }
+    },
+    "programs_run_way_disclosure" : {
+      "comment" : "A program’s page (T14 in DESIGN-UI.md), the form of a new run. The button under programs_run_refused_disclosure: it opens the text to read and accept.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Read it"
+          }
+        }
+      }
+    },
+    "programs_run_way_enclave" : {
+      "comment" : "A program’s page (T14 in DESIGN-UI.md), the form of a new run. The button under programs_run_refused_profile, for a person who has no enclave that answers: it opens the page that creates one.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Create an enclave"
+          }
+        }
+      }
+    },
+    "programs_run_way_import" : {
+      "comment" : "A program’s page (T14 in DESIGN-UI.md), the form of a new run. The button under programs_run_refused_import: it opens the skill’s own page, where the person talks to it.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Open its page"
+          }
+        }
+      }
+    },
+    "programs_run_way_model" : {
+      "comment" : "A program’s page (T14 in DESIGN-UI.md), the form of a new run. The button under programs_run_refused_model and programs_run_refused_tools: it opens the choice of the program’s model.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Choose another model"
+          }
+        }
+      }
+    },
+    "programs_run_way_models" : {
+      "comment" : "A program’s page (T14 in DESIGN-UI.md), the form of a new run. The button under programs_run_refused_model and programs_run_refused_tools, where the model isn’t one that the program’s page can change: it opens the settings with the person’s own rules for models.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "See your rules for models"
+          }
+        }
+      }
+    },
+    "programs_run_where" : {
+      "comment" : "A program’s page (T14 in DESIGN-UI.md), the form of a new run. The title of a choice, shown only to a person with an enclave that answers: this device (programs_place_this_device) or one of their enclaves by its name.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Where it runs"
           }
         }
       }

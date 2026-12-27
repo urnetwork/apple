@@ -265,7 +265,11 @@ struct TeamSessionsTests {
         #expect(TeamSessionsWords.copy(page) == nil && TeamSessionsWords.copied(page) == nil)
         page.isCopied = true
         page.isShown = false
-        #expect(TeamSessionsWords.copy(page) == sidecarText("agent_access_copy_yours", sidecarName("Codex")))
+        let yours = sidecarText("agent_access_copy_yours", sidecarName("Codex"))
+        #expect(TeamSessionsWords.copy(page) == yours + "\n" + sidecarText("agent_access_copy_no_folder"))
+        page.folder = "/home/ana/shop"
+        #expect(TeamSessionsWords.copy(page)
+            == yours + "\n" + sidecarText("agent_access_copy_folder", sidecarAddress("/home/ana/shop")))
         #expect(TeamSessionsWords.copied(page) == nil)
         page.isShown = true
         page.copiedFileCount = 12

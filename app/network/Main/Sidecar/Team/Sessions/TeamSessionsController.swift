@@ -184,6 +184,7 @@ private extension TeamSessionsScreen.Page {
             showReasonId: page.showReasonId,
             isChanging: page.isChanging,
             isCopied: page.isCopied,
+            folder: page.folder,
             copiedFileCount: page.copiedFileCount,
             leftOutFileCount: page.leftOutFileCount,
             access: sidecarValues(page.access?.len(), { page.access?.get($0) }) {

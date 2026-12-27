@@ -169,9 +169,15 @@ enum TeamSessionsWords {
     }
 
     /// The same on the page of the person's own, where turning the switch on
-    /// makes the copy.
+    /// makes the copy, and which files that gets.
     static func copy(_ page: TeamSessionsScreen.Page) -> String? {
-        page.isCopied ? sidecarText("agent_access_copy_yours", sidecarName(page.harnessName)) : nil
+        guard page.isCopied else { return nil }
+        return [
+            sidecarText("agent_access_copy_yours", sidecarName(page.harnessName)),
+            page.folder.isEmpty
+                ? sidecarText("agent_access_copy_no_folder")
+                : sidecarText("agent_access_copy_folder", sidecarAddress(page.folder)),
+        ].joined(separator: "\n")
     }
 
     /// What the copy got, once there is one.

@@ -5572,13 +5572,35 @@
         }
       }
     },
-    "agent_access_copy_left_out" : {
-      "comment" : "A session's own page, the part about the team, for a session whose program isn't ours. How many files weren't copied for the team, 1 or more. Only shown when there are any.",
+    "agent_access_copy_folder" : {
+      "comment" : "A session's own page, the part about the team, for a session whose program isn't ours. Which files the team's copy of the session gets, directly after agent_access_copy_yours, always visible, also before the person shows the session. {folder} is the whole path of a folder on this device; don't change or shorten it. Git is the program that keeps versions of files; it tracks the files that were added to it.",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Files left out because of their size: %lld"
+            "value" : "The files that git tracks in %@ are copied too."
+          }
+        }
+      }
+    },
+    "agent_access_copy_left_out" : {
+      "comment" : "A session's own page, the part about the team, for a session whose program isn't ours. How many files weren't copied for the team, 1 or more: too large, too many, or with a password, key or other secret that the device knows. Only shown when there are any.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Files left out because of their size, their number, or a secret in them: %lld"
+          }
+        }
+      }
+    },
+    "agent_access_copy_no_folder" : {
+      "comment" : "A session's own page, the part about the team, for a session whose program isn't ours. Takes the place of agent_access_copy_folder where this device doesn't know in which folder the session works.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No files are copied: this device knows no folder of the session."
           }
         }
       }
@@ -5595,12 +5617,12 @@
       }
     },
     "agent_access_copy_yours" : {
-      "comment" : "A session's own page, the part about the team, for a session whose program isn't ours. What the team gets when the session is shown. Under the switch, always visible. \"Session\" is work with an AI in the Bot area, never a sign-in on a device. {harness} is the program that the person works with, for example Claude Code.",
+      "comment" : "A session's own page, the part about the team, for a session whose program isn't ours. What the team gets when the session is shown. Under the switch, always visible; agent_access_copy_folder or agent_access_copy_no_folder follows it. \"Session\" is work with an AI in the Bot area, never a sign-in on a device. {harness} is the program that the person works with, for example Claude Code.",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "What teammates ask for is worked on by URnetwork's harness, on a copy that is made when you show this session: the conversation so far, and the files that git tracks in its folder. It doesn't use %@, and your session and your files stay as they are."
+            "value" : "What teammates ask for is worked on by URnetwork's harness, on a copy that is made when you show this session: the conversation so far, which it can quote in an answer. It doesn't use %@, and your session and your files stay as they are."
           }
         }
       }
@@ -26197,6 +26219,237 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "有效的方法"
+          }
+        }
+      }
+    },
+    "applications_allowed_by" : {
+      "comment" : "Account > Connected apps > an application's page, for a Team's Owners and Admins: label beside the mail address of the person who allowed it.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Allowed by"
+          }
+        }
+      }
+    },
+    "applications_allowed_when" : {
+      "comment" : "Account > Connected apps > an application's page: label beside the date on which the person last allowed it.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Allowed"
+          }
+        }
+      }
+    },
+    "applications_empty" : {
+      "comment" : "Account > Connected apps > Applications you allowed: the list is empty.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "You haven’t allowed any applications."
+          }
+        }
+      }
+    },
+    "applications_end_body" : {
+      "comment" : "Account > Connected apps: the question before an application is disconnected.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "It loses its access at once. To get it back it has to ask you again."
+          }
+        }
+      }
+    },
+    "applications_end_body_other" : {
+      "comment" : "Account > Connected apps, for a Team's Owners and Admins: the question before an application that somebody else allowed is disconnected. {person} is that person's mail address.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "It loses its access to %@’s account at once. To get it back it has to ask them again."
+          }
+        }
+      }
+    },
+    "applications_end_enclave" : {
+      "comment" : "Account > Connected apps, after an application was disconnected that was allowed to start the network's own enclave for its MCP server.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "It could start your network’s MCP enclave. If one is running, it keeps running and costs you until someone stops it."
+          }
+        }
+      }
+    },
+    "applications_end_not_allowed" : {
+      "comment" : "Account > Connected apps: the person may not disconnect an application that somebody else allowed.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Only the Team’s Owners and Admins can disconnect what somebody else allowed."
+          }
+        }
+      }
+    },
+    "applications_end_unconfirmed" : {
+      "comment" : "Account > Connected apps: whether an application was disconnected is not known.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The server didn’t confirm that it is disconnected. Try again."
+          }
+        }
+      }
+    },
+    "applications_end_until" : {
+      "comment" : "Account > Connected apps, after an application was disconnected: a pass that it already holds for another address runs out by itself. {time} is a date and time.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "It can still use %1$@ until %2$@."
+          }
+        }
+      }
+    },
+    "applications_failed" : {
+      "comment" : "Account > Connected apps > Applications you allowed: the list could not be read.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Couldn’t load the applications."
+          }
+        }
+      }
+    },
+    "applications_from" : {
+      "comment" : "Account > Connected apps > an application: the website that the person was sent to when they allowed it. {address} is a host name.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Goes to %@"
+          }
+        }
+      }
+    },
+    "applications_from_app" : {
+      "comment" : "Account > Connected apps > an application: allowing it sent the person back to an app, by that app's own address scheme, {address}.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "An app: %@"
+          }
+        }
+      }
+    },
+    "applications_from_computer" : {
+      "comment" : "Account > Connected apps > an application: allowing it sent the person back to a program on their own computer, not to a website.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A program on your computer"
+          }
+        }
+      }
+    },
+    "applications_line" : {
+      "comment" : "Account > Connected apps: under the row \"Applications you allowed\".",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "What can use your account without asking you each time"
+          }
+        }
+      }
+    },
+    "applications_may" : {
+      "comment" : "Account > Connected apps > an application's page: title over the list of what the person allowed.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "What it can do"
+          }
+        }
+      }
+    },
+    "applications_no_matches" : {
+      "comment" : "Account > Connected apps > Applications you allowed: the search finds none.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No matching applications."
+          }
+        }
+      }
+    },
+    "applications_own_name" : {
+      "comment" : "Account > Connected apps > an application's page: under its name, where URnetwork did not register it, so that nobody takes the name for a proof.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The application gave itself this name."
+          }
+        }
+      }
+    },
+    "applications_renewed_when" : {
+      "comment" : "Account > Connected apps > an application's page: label beside the date on which it last renewed its access by itself.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Last renewed its access"
+          }
+        }
+      }
+    },
+    "applications_search" : {
+      "comment" : "Account > Connected apps > Applications you allowed: the search field of a long list.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Search applications"
+          }
+        }
+      }
+    },
+    "applications_title" : {
+      "comment" : "Account > Connected apps: the applications, such as an AI assistant, that the person let use their account or their network's sidecar at ur.io's consent page. Title of the page and of the row that leads to it.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Applications you allowed"
+          }
+        }
+      }
+    },
+    "applications_unnamed" : {
+      "comment" : "Account > Connected apps > Applications you allowed: an application that gave no name.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "An application"
           }
         }
       }
@@ -245943,6 +246196,17 @@
         }
       }
     },
+    "burner_agent_address_refused" : {
+      "comment" : "The page of one of the person's AI agents, the part for its own email address, in the five-tab app. Burner, a product name, is the app's private email and password manager. Its name is one that the network keeps for itself, or not one an address can have.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No email address can have this agent’s name."
+          }
+        }
+      }
+    },
     "burner_agent_address_taken" : {
       "comment" : "The page of one of the person's AI agents, the part for its own email address, in the five-tab app. Burner, a product name, is the app's private email and password manager. The name is another address of the network already. {address} is that address.",
       "localizations" : {
@@ -385862,6 +386126,185 @@
         }
       }
     },
+    "cloud_setup_empty" : {
+      "comment" : "The cloud setup wizard's first screen (CL1 in DESIGN-UI.md), Choose a cloud, which makes an indexer or an enclave (a sealed, confidential machine) in the person's own Google Cloud project or AWS account, billed by that cloud and never through URnetwork. Google Cloud, Google, AWS and URnetwork are product and company names. Shown in place of the cards when this device's app can set up no cloud yet.",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "لا يمكن إعداد أي سحابة من هذا الجهاز بعد."
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Z tohoto zařízení zatím nelze nastavit žádný cloud."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Auf diesem Gerät lässt sich noch keine Cloud einrichten."
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Δεν μπορεί να ρυθμιστεί κανένα cloud από αυτή τη συσκευή ακόμη."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No cloud can be set up from this device yet."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Todavía no se puede configurar ninguna nube desde este dispositivo."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Todavía no se puede configurar ninguna nube desde este dispositivo."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Todavía no se puede configurar ninguna nube desde este dispositivo."
+          }
+        },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "هنوز هیچ ابری را نمی‌توان از این دستگاه راه‌اندازی کرد."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aucun cloud ne peut encore être configuré depuis cet appareil."
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "עדיין אי אפשר להגדיר ענן מהמכשיר הזה."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "इस डिवाइस से अभी कोई क्लाउड सेट अप नहीं किया जा सकता।"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Belum ada cloud yang bisa disiapkan dari perangkat ini."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Da questo dispositivo non si può ancora configurare nessun cloud."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "このデバイスからはまだクラウドを設定できません。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "아직 이 기기에서 설정할 수 있는 클라우드가 없습니다."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Op dit apparaat kan nog geen cloud worden ingesteld."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Z tego urządzenia nie można jeszcze skonfigurować żadnej chmury."
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ainda não é possível configurar nenhuma nuvem a partir deste dispositivo."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ainda não é possível configurar nenhuma nuvem neste dispositivo."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ainda não é possível configurar nenhuma nuvem a partir deste dispositivo."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "С этого устройства пока нельзя настроить ни одно облако."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Inget moln kan ställas in från den här enheten än."
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ยังไม่สามารถตั้งค่าคลาวด์จากอุปกรณ์นี้ได้"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bu cihazdan henüz hiçbir bulut kurulamıyor."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "З цього пристрою поки не можна налаштувати жодну хмару."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chưa thể thiết lập đám mây nào từ thiết bị này."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "目前还无法从此设备设置任何云平台。"
+          }
+        },
+        "zh-HK" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "目前還無法從此裝置設定任何雲端平台。"
+          }
+        }
+      }
+    },
     "cloud_setup_entry" : {
       "comment" : "Burner's indexer setup (B10 in DESIGN-UI.md): the row that opens the cloud setup wizard (CL1), to make an indexer or an enclave in the person's own Google Cloud or AWS account.",
       "localizations" : {
@@ -469862,6 +470305,240 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "供你網絡中的人員和裝置使用"
+          }
+        }
+      }
+    },
+    "fill_checked" : {
+      "comment" : "The page Fill in other apps (B8), under the count of logins: when they were last the same as Burner’s. {time} is a time of day, or a date and a time.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Updated %@"
+          }
+        }
+      }
+    },
+    "fill_in_other_apps" : {
+      "comment" : "The Burner tab (B1, B8): a row, and its page’s title. Burner as the system’s AutoFill provider. The row’s end says On or Off.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fill in other apps"
+          }
+        }
+      }
+    },
+    "fill_login_count" : {
+      "comment" : "The page Fill in other apps (B8). {count} is how many logins fill.",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+            "one" : {
+              "stringUnit" : {
+                "state" : "translated",
+                "value" : "%lld login fills in other apps."
+              }
+            },
+            "other" : {
+              "stringUnit" : {
+                "state" : "translated",
+                "value" : "%lld logins fill in other apps."
+              }
+            }
+            }
+          }
+        }
+      }
+    },
+    "fill_more_logins" : {
+      "comment" : "The page Fill in other apps (B8), under the count, where the person has more logins than the system’s extension can hold. {count} is how many fill.",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+            "one" : {
+              "stringUnit" : {
+                "state" : "translated",
+                "value" : "Only the login that changed last fills. The others are in Burner."
+              }
+            },
+            "other" : {
+              "stringUnit" : {
+                "state" : "translated",
+                "value" : "Only the %lld logins that changed last fill. The others are in Burner."
+              }
+            }
+            }
+          }
+        }
+      }
+    },
+    "fill_no_passcode" : {
+      "comment" : "The page Fill in other apps (B8), where the device has no passcode or the Mac’s account has no password.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This device has no passcode or password to unlock with. Set one in Settings first."
+          }
+        }
+      }
+    },
+    "fill_preparing" : {
+      "comment" : "The page Fill in other apps (B8), for the seconds after it was turned on.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Getting your logins ready…"
+          }
+        }
+      }
+    },
+    "fill_problem_failed" : {
+      "comment" : "The page Fill in other apps (B8), over the button Retry.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Burner couldn’t update the logins on this device."
+          }
+        }
+      }
+    },
+    "fill_problem_no_burner" : {
+      "comment" : "The page Fill in other apps (B8), where Burner isn’t set up.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Set up Burner first."
+          }
+        }
+      }
+    },
+    "fill_problem_not_paired" : {
+      "comment" : "The page Fill in other apps (B8), over the button Pair with the receiver. The receiver is the person’s device that receives their Burner mail and holds their logins.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pair this device with the receiver to fill its logins."
+          }
+        }
+      }
+    },
+    "fill_problem_receiver_away" : {
+      "comment" : "The page Fill in other apps (B8). The receiver is the person’s device that receives their Burner mail and holds their logins.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The receiver is offline. Your logins update once it’s back."
+          }
+        }
+      }
+    },
+    "fill_ready" : {
+      "comment" : "The page Fill in other apps (B8): it is on, and how many logins fill isn’t known.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your logins fill in other apps."
+          }
+        }
+      }
+    },
+    "fill_settings_about" : {
+      "comment" : "The page Fill in other apps (B8): its first line.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Burner fills passwords, passkeys, codes and addresses in other apps and in Safari. You unlock each time."
+          }
+        }
+      }
+    },
+    "fill_settings_place" : {
+      "comment" : "The page Fill in other apps (B8), over the button Turn on. Settings, General and AutoFill & Passwords are the names that Apple’s settings have in this language.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "In Settings, open General, then AutoFill & Passwords, and turn on URnetwork."
+          }
+        }
+      }
+    },
+    "fill_settings_place_passwords" : {
+      "comment" : "The page Fill in other apps (B8), over the button Turn on, on older systems. Settings, Passwords and Password Options are the names that Apple’s settings have in this language.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "In Settings, open Passwords, then Password Options, and turn on URnetwork."
+          }
+        }
+      }
+    },
+    "fill_suggestion" : {
+      "comment" : "What the system shows above the keyboard at a login form, in place of the account, which it isn’t told.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Burner login"
+          }
+        }
+      }
+    },
+    "fill_suggestion_label" : {
+      "comment" : "What the system shows above the keyboard at a login form, in place of the account, which it isn’t told. {label} is a short mark of letters and digits that tells one login of a site from another.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Burner login %@"
+          }
+        }
+      }
+    },
+    "fill_unavailable" : {
+      "comment" : "The page Fill in other apps (B8), on an old Mac without the chip that would guard the logins. Secure Enclave is Apple’s name.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Burner can’t fill on this device, because it has no Secure Enclave to protect your logins."
+          }
+        }
+      }
+    },
+    "fill_waiting" : {
+      "comment" : "The page Fill in other apps (B8). {count} is how many logins the person saved while filling that Burner hasn’t taken over.",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+            "one" : {
+              "stringUnit" : {
+                "state" : "translated",
+                "value" : "%lld login that you saved in another app is on its way to Burner. It fills already."
+              }
+            },
+            "other" : {
+              "stringUnit" : {
+                "state" : "translated",
+                "value" : "%lld logins that you saved in another app are on their way to Burner. They fill already."
+              }
+            }
+            }
           }
         }
       }
@@ -612321,180 +612998,180 @@
       }
     },
     "picker_harness_note" : {
-      "comment" : "The Bot model picker, T4, T47 to T49. Why a model uses its assigned level of guidance.",
+      "comment" : "The Bot model picker, T4, T47 to T49. Explains why models have different amounts of structure.",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "تحتاج النماذج الأصغر إلى توجيه أكثر والأقوى إلى توجيه أقل."
+            "value" : "تنظيم أكثر للنماذج الصغيرة وأقل للنماذج القوية."
           }
         },
         "cs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Menší modely dostávají více pokynů, silnější méně."
+            "value" : "Více struktury pro menší modely, méně pro ty silné."
           }
         },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Kleinere Modelle erhalten mehr Vorgaben, stärkere weniger."
+            "value" : "Mehr Struktur für kleinere Modelle, weniger für starke."
           }
         },
         "el" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Τα μικρότερα μοντέλα λαμβάνουν περισσότερη καθοδήγηση και τα ισχυρότερα λιγότερη."
+            "value" : "Περισσότερη δομή για μικρότερα μοντέλα, λιγότερη για ισχυρά."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Smaller models get more structure. Stronger models get less."
+            "value" : "More structure for smaller models, less for strong ones."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Los modelos pequeños reciben más orientación y los más potentes, menos."
+            "value" : "Más estructura para los modelos pequeños y menos para los potentes."
           }
         },
         "es-419" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Los modelos pequeños reciben más orientación y los más potentes, menos."
+            "value" : "Más estructura para los modelos pequeños y menos para los potentes."
           }
         },
         "es-MX" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Los modelos pequeños reciben más orientación y los más potentes, menos."
+            "value" : "Más estructura para los modelos pequeños y menos para los potentes."
           }
         },
         "fa" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "مدل‌های کوچک‌تر راهنمایی بیشتری می‌گیرند و مدل‌های قوی‌تر راهنمایی کمتری."
+            "value" : "ساختار بیشتر برای مدل‌های کوچک‌تر و کمتر برای مدل‌های قوی."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Les petits modèles reçoivent plus de consignes, les plus puissants en reçoivent moins."
+            "value" : "Plus de structure pour les petits modèles, moins pour les plus puissants."
           }
         },
         "he" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "מודלים קטנים מקבלים יותר הנחיות ומודלים חזקים פחות."
+            "value" : "יותר מבנה למודלים קטנים, פחות למודלים חזקים."
           }
         },
         "hi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "छोटे मॉडल को ज़्यादा निर्देश मिलते हैं और मज़बूत मॉडल को कम।"
+            "value" : "छोटे मॉडल के लिए ज़्यादा संरचना और शक्तिशाली मॉडल के लिए कम।"
           }
         },
         "id" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Model kecil mendapat lebih banyak panduan, model kuat lebih sedikit."
+            "value" : "Lebih banyak struktur untuk model kecil, lebih sedikit untuk model kuat."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "I modelli più piccoli ricevono più indicazioni, quelli più potenti meno."
+            "value" : "Più struttura per i modelli piccoli, meno per quelli potenti."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "小型モデルには手順を詳しく示し、高性能なモデルには少なくします。"
+            "value" : "小さなモデルには多くの枠組みを、強力なモデルには少なめの枠組みを適用します。"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "작은 모델에는 더 자세한 지침을, 강력한 모델에는 더 적은 지침을 제공합니다."
+            "value" : "작은 모델에는 더 많은 구조를, 강력한 모델에는 더 적은 구조를 적용합니다."
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Kleinere modellen krijgen meer aanwijzingen, sterkere minder."
+            "value" : "Meer structuur voor kleinere modellen, minder voor sterke."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Mniejsze modele otrzymują więcej wskazówek, a mocniejsze mniej."
+            "value" : "Więcej struktury dla mniejszych modeli, mniej dla silnych."
           }
         },
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Os modelos menores recebem mais orientação e os mais fortes recebem menos."
+            "value" : "Mais estrutura para modelos mais pequenos, menos para os mais potentes."
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Os modelos menores recebem mais orientação e os mais fortes recebem menos."
+            "value" : "Mais estrutura para modelos menores, menos para os mais potentes."
           }
         },
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Os modelos menores recebem mais orientação e os mais fortes recebem menos."
+            "value" : "Mais estrutura para modelos mais pequenos, menos para os mais potentes."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Небольшие модели получают больше указаний, а сильные меньше."
+            "value" : "Больше структуры для небольших моделей, меньше для мощных."
           }
         },
         "sv" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Mindre modeller får mer vägledning och starkare får mindre."
+            "value" : "Mer struktur för mindre modeller, mindre för starka."
           }
         },
         "th" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "โมเดลขนาดเล็กได้รับคำแนะนำมากกว่า ส่วนโมเดลที่มีความสามารถสูงได้รับน้อยกว่า"
+            "value" : "เพิ่มโครงสร้างสำหรับโมเดลขนาดเล็ก และลดโครงสร้างสำหรับโมเดลที่มีประสิทธิภาพสูง"
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Küçük modeller daha fazla, güçlü modeller daha az yönlendirme alır."
+            "value" : "Küçük modeller için daha fazla, güçlü modeller için daha az yapı."
           }
         },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Менші моделі отримують більше вказівок, а сильніші менше."
+            "value" : "Більше структури для менших моделей, менше для потужних."
           }
         },
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Mô hình nhỏ nhận được nhiều chỉ dẫn hơn, mô hình mạnh nhận ít hơn."
+            "value" : "Thêm cấu trúc cho mô hình nhỏ, giảm cấu trúc cho mô hình mạnh."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "小型模型会得到更详细的指导，能力更强的模型需要的指导更少。"
+            "value" : "为较小的模型提供更多结构，为强大的模型提供更少结构。"
           }
         },
         "zh-HK" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "小型模型獲得的指引較詳細，能力較強的模型所需的指引較少。"
+            "value" : "為較小的模型提供更多結構，為強大的模型提供較少結構。"
           }
         }
       }
@@ -615933,30 +616610,30 @@
       }
     },
     "picker_strong" : {
-      "comment" : "The Bot model picker, T4, T47 to T49. The host uses less structure around a stronger model.",
+      "comment" : "The Bot model picker, T4, T47 to T49. A strong harness gives a model more structure.",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "نمط النماذج القوية"
+            "value" : "أداة تشغيل قوية"
           }
         },
         "cs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Režim silného modelu"
+            "value" : "Silný harness"
           }
         },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Modus für starke Modelle"
+            "value" : "Starker Harness"
           }
         },
         "el" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Λειτουργία ισχυρού μοντέλου"
+            "value" : "Ισχυρό harness"
           }
         },
         "en" : {
@@ -615968,145 +616645,145 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Modo para modelos fuertes"
+            "value" : "Harness fuerte"
           }
         },
         "es-419" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Modo para modelos fuertes"
+            "value" : "Harness fuerte"
           }
         },
         "es-MX" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Modo para modelos fuertes"
+            "value" : "Harness fuerte"
           }
         },
         "fa" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "حالت مدل قوی"
+            "value" : "هارنس قوی"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Mode pour modèles puissants"
+            "value" : "Harness fort"
           }
         },
         "he" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "מצב למודל חזק"
+            "value" : "harness חזק"
           }
         },
         "hi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "मज़बूत मॉडल का मोड"
+            "value" : "मज़बूत हार्नेस"
           }
         },
         "id" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Mode model kuat"
+            "value" : "Harness kuat"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Modalità per modelli forti"
+            "value" : "Harness forte"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "高性能モデル向けモード"
+            "value" : "強いハーネス"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "고성능 모델 모드"
+            "value" : "강한 하네스"
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Modus voor sterke modellen"
+            "value" : "Sterke harness"
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tryb silnego modelu"
+            "value" : "Silny harness"
           }
         },
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Modo de modelo forte"
+            "value" : "Harness forte"
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Modo para modelos fortes"
+            "value" : "Harness forte"
           }
         },
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Modo de modelo forte"
+            "value" : "Harness forte"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Режим сильной модели"
+            "value" : "Сильная оболочка"
           }
         },
         "sv" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Läge för starka modeller"
+            "value" : "Stark harness"
           }
         },
         "th" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "โหมดโมเดลประสิทธิภาพสูง"
+            "value" : "harness แบบเข้ม"
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Güçlü model modu"
+            "value" : "Güçlü harness"
           }
         },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Режим сильної моделі"
+            "value" : "Сильна оболонка"
           }
         },
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Chế độ mô hình mạnh"
+            "value" : "Harness mạnh"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "强模型模式"
+            "value" : "强 harness"
           }
         },
         "zh-HK" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "強模型模式"
+            "value" : "強 harness"
           }
         }
       }
@@ -616291,30 +616968,30 @@
       }
     },
     "picker_weak" : {
-      "comment" : "The Bot model picker, T4, T47 to T49. The host uses more structure around a weaker model.",
+      "comment" : "The Bot model picker, T4, T47 to T49. A weak harness gives a model less structure.",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "نمط النماذج الضعيفة"
+            "value" : "أداة تشغيل ضعيفة"
           }
         },
         "cs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Režim slabého modelu"
+            "value" : "Slabý harness"
           }
         },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Modus für schwache Modelle"
+            "value" : "Schwacher Harness"
           }
         },
         "el" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Λειτουργία ασθενούς μοντέλου"
+            "value" : "Αδύναμο harness"
           }
         },
         "en" : {
@@ -616326,145 +617003,145 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Modo para modelos débiles"
+            "value" : "Harness débil"
           }
         },
         "es-419" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Modo para modelos débiles"
+            "value" : "Harness débil"
           }
         },
         "es-MX" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Modo para modelos débiles"
+            "value" : "Harness débil"
           }
         },
         "fa" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "حالت مدل ضعیف"
+            "value" : "هارنس ضعیف"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Mode pour modèles faibles"
+            "value" : "Harness faible"
           }
         },
         "he" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "מצב למודל חלש"
+            "value" : "harness חלש"
           }
         },
         "hi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "कमज़ोर मॉडल का मोड"
+            "value" : "कमज़ोर हार्नेस"
           }
         },
         "id" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Mode model lemah"
+            "value" : "Harness lemah"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Modalità per modelli deboli"
+            "value" : "Harness debole"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "軽量モデル向けモード"
+            "value" : "弱いハーネス"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "경량 모델 모드"
+            "value" : "약한 하네스"
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Modus voor zwakke modellen"
+            "value" : "Zwakke harness"
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tryb słabego modelu"
+            "value" : "Słaby harness"
           }
         },
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Modo de modelo fraco"
+            "value" : "Harness fraco"
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Modo para modelos fracos"
+            "value" : "Harness fraco"
           }
         },
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Modo de modelo fraco"
+            "value" : "Harness fraco"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Режим слабой модели"
+            "value" : "Слабая оболочка"
           }
         },
         "sv" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Läge för svaga modeller"
+            "value" : "Svag harness"
           }
         },
         "th" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "โหมดโมเดลขนาดเล็ก"
+            "value" : "harness แบบอ่อน"
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Zayıf model modu"
+            "value" : "Zayıf harness"
           }
         },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Режим слабкої моделі"
+            "value" : "Слабка оболонка"
           }
         },
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Chế độ mô hình yếu"
+            "value" : "Harness yếu"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "弱模型模式"
+            "value" : "弱 harness"
           }
         },
         "zh-HK" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "弱模型模式"
+            "value" : "弱 harness"
           }
         }
       }
@@ -770418,6 +771095,61 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "本月已加入：%1$@，上限 %2$@。"
+          }
+        }
+      }
+    },
+    "site_consent_scope_mcp_enclave" : {
+      "comment" : "ur.io/authorize and an allowed application's page: what the scope mcp:enclave allows.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Start your network’s own MCP enclave, which you pay for while it runs"
+          }
+        }
+      }
+    },
+    "site_consent_scope_mcp_fetch" : {
+      "comment" : "ur.io/authorize: one line of what an application may do. Bot is a product's name.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Load pages from a location you choose, using your network's data. URnetwork's server loads each page for the agent and reads it and its cookies, so a site login carries across calls. This tool will be retired when Bot launches."
+          }
+        }
+      }
+    },
+    "site_consent_scope_mcp_read" : {
+      "comment" : "ur.io/authorize: one line of what an application may do.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "See the provider locations available on the network"
+          }
+        }
+      }
+    },
+    "site_consent_scope_offline_access" : {
+      "comment" : "ur.io/authorize: one line of what an application may do.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stay connected without asking you again"
+          }
+        }
+      }
+    },
+    "site_consent_scope_openid" : {
+      "comment" : "ur.io/authorize: one line of what an application may do.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Confirm your identity"
           }
         }
       }

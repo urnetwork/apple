@@ -276,6 +276,17 @@ final class SidecarAppConnection {
         return { host.openLeftDataViewController(networkSpace).map(LeftDataController.init) }
     }
 
+    // MARK: joining a Team
+
+    /// Opens what joins a Team as the person who is signed in to an api, with a
+    /// Sidecar that runs or without: the host keeps the invitation in the
+    /// Keychain until the Team's Sidecar here asked to be let in by it. An app
+    /// without a host joins at the server alone.
+    func openTeamJoin() -> (SdkApi) -> SdkSidecarTeamJoinViewController? {
+        guard let host else { return { $0.openSidecarTeamJoinViewController() } }
+        return { host.openTeamJoinViewController($0) }
+    }
+
     // MARK: the host
 
     private func open() -> SdkSidecarAppHost? {

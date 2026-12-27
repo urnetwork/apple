@@ -10,8 +10,11 @@ import SwiftUI
 import URnetworkSdk
 
 struct TeamJoinView: View {
+    @EnvironmentObject private var host: SidecarHost
+
     var body: some View {
-        SidecarScreen(pageId: "", on: .signIn(TeamJoinController.init)) { screen, controller in
+        let open = host.openTeamJoin()
+        SidecarScreen(pageId: "", on: .signIn { TeamJoinController(open($0)) }) { screen, controller in
             TeamJoinPage(screen: screen ?? TeamJoinScreen(), controller: controller)
                 // the invitation is one person's
                 .id(controller.map { ObjectIdentifier($0) })
@@ -46,6 +49,7 @@ private struct TeamJoinPage: View {
                         KitMessage(text: screen.joinedWords)
                     }
                     .onAppear { KitAnnouncement.say(screen.joinedWords) }
+                    KitPageNote(screen.isNotKept ? sidecarText("team_join_not_kept") : nil)
                     if !screen.roleId.isEmpty {
                         KitSection {
                             KitGroup {
@@ -217,6 +221,7 @@ enum TeamInvitationWords {
         case SdkSidecarTeamErrorInviteOtherEmail: return sidecarText("team_invitation_other_email")
         case SdkSidecarTeamErrorInviteInviterSignIn: return sidecarText("team_invitation_inviter_sign_in")
         case SdkSidecarTeamErrorInviteAlreadyMember: return sidecarText("team_invitation_already_member")
+        case SdkSidecarTeamErrorInviteHere: return sidecarText("team_join_here")
         case SdkSidecarTeamErrorInviteKeysUsed: return sidecarText("team_invitation_keys_used")
         case SdkSidecarTeamErrorLimited: return sidecarText("team_invitation_limited")
         default: return nil

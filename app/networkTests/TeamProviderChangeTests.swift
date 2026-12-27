@@ -40,6 +40,40 @@ struct TeamProviderChangeTests {
         #expect(change(SdkSidecarTeamSignInRemove) { $0.endsRequired = true }.effects.count == 2)
     }
 
+    /// Whose access stays open is part of what the person agrees to: one more
+    /// name, and it has to be read again.
+    @Test func aRemovalNamesWhoseAccessStaysOpen() {
+        let harmless = change(SdkSidecarTeamSignInRemove) { $0.effect = TeamProviderEffect() }
+        #expect(harmless.effect?.openWords == nil)
+        #expect(harmless.effect?.notes.isEmpty == true)
+
+        var effect = TeamProviderEffect(
+            openCount: 12, open: [.init(id: "1", email: "ada@harbor.example", roleId: SdkSidecarTeamRoleMember)],
+            hasMoreOpen: true, boundedCount: 3, overCount: 2, endsSync: true
+        )
+        #expect(effect.openWords?.contains("12") == true)
+        #expect(effect.notes.count == 4)
+        #expect(effect.notes.first == sidecarText("team_idp_open_more"))
+        #expect(effect.notes.last == sidecarText("team_idp_sync_ends"))
+        let asked = change(SdkSidecarTeamSignInRemove) { $0.effect = effect }.asked
+        #expect(asked != harmless.asked)
+        effect.open.append(.init(id: "2", email: "", roleId: SdkSidecarTeamRoleAdmin))
+        #expect(change(SdkSidecarTeamSignInRemove) { $0.effect = effect }.asked != asked)
+        // somebody without an address is told apart by their id
+        #expect(effect.open.last?.title == sidecarText("team_person_no_email"))
+    }
+
+    /// Nothing is agreed to while it is read, and one that failed is over: the
+    /// person opens it again.
+    @Test func aRemovalWaitsForWhatItDoes() {
+        let checking = change(SdkSidecarTeamSignInRemove, SdkSidecarTeamStepChecking)
+        #expect(checking.isChecking && !checking.isSending && !checking.isOver && !checking.isRemovalRefused)
+        #expect(change(SdkSidecarTeamSignInRemove, SdkSidecarTeamStepFailed).isRemovalRefused)
+        // a new secret can be typed after a refusal
+        #expect(!change(SdkSidecarTeamSignInRenew, SdkSidecarTeamStepFailed).isRemovalRefused)
+        #expect(!change(SdkSidecarTeamSignInRemove).isRemovalRefused)
+    }
+
     @Test func aRefusalOfAProviderIsSaidInItsOwnWords() {
         func words(_ id: String) -> String? {
             change(SdkSidecarTeamSignInRequire, SdkSidecarTeamStepFailed) {

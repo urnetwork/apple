@@ -424,7 +424,7 @@ private struct PendingApprovalPage: View {
         return KitAction(label: revoke.label, isDanger: true, isEnabled: isIdle) {
             confirmation = KitConfirmation(
                 title: sidecarText("approval_revoke_title"),
-                message: sidecarText("other_device_lost_effect"),
+                message: PendingApprovalWords.revokeEffect(approval),
                 action: revoke
             )
         }

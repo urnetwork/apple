@@ -264,6 +264,10 @@ struct TeamPlanTests {
         #expect(screen.joinedWords == sidecarText("team_join_done"))
         screen.isWaitingForSeat = true
         #expect(screen.joinedWords == sidecarText("team_seat_waiting_self"))
+        screen.wasMember = true
+        #expect(screen.joinedWords == sidecarText("team_seat_waiting_self"))
+        screen.isWaitingForSeat = false
+        #expect(screen.joinedWords == sidecarText("team_invitation_already_member"))
     }
     private func invitation(
         isAccepted: Bool = false, expiresAt: Date? = nil, nameChangedAt: Date? = nil

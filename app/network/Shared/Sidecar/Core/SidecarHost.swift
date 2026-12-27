@@ -115,6 +115,12 @@ final class SidecarHost: ObservableObject {
         connection.openLeftData(of: networkSpace)
     }
 
+    /// What joins a Team with the sign-in of an api, and keeps the invitation
+    /// for the Team's Sidecar here.
+    func openTeamJoin() -> (SdkApi) -> SdkSidecarTeamJoinViewController? {
+        connection.openTeamJoin()
+    }
+
     #if os(iOS)
     /// iOS gives the search some minutes in the background (SidecarSearchHost).
     /// `ended` runs once, when the app may sleep again.

@@ -47,7 +47,8 @@ extension TeamJoinScreen {
     /// Where every seat was taken, the person is in the Team and has no access
     /// yet.
     var joinedWords: String {
-        isWaitingForSeat ? sidecarText("team_seat_waiting_self") : sidecarText("team_join_done")
+        if isWaitingForSeat { return sidecarText("team_seat_waiting_self") }
+        return wasMember ? sidecarText("team_invitation_already_member") : sidecarText("team_join_done")
     }
 }
 

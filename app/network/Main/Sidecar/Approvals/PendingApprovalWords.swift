@@ -15,6 +15,12 @@ enum PendingApprovalWords {
     static let denying = SdkSidecarDecisionDeny
     static let revoking = SdkSidecarDecisionRevoke
 
+    /// What revoking the device of a request does, for the question before it.
+    static func revokeEffect(_ approval: PendingApproval) -> String {
+        [sidecarText("other_device_lost_effect"), OtherDevicesWords.signOut(approval.signOutHintId)]
+            .compactMap { $0 }.joined(separator: "\n\n")
+    }
+
     /// A line that says nothing to a person but which item it is.
     static func isForSupport(_ line: ApprovalLine) -> Bool {
         line.id == SdkSidecarApprovalFieldProposal

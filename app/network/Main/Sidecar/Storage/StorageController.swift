@@ -30,9 +30,14 @@ struct StorageScreen: SidecarScreenValue {
         let capByteCount: Int64
         /// what the cap can be, smallest first; 0 is no cap
         let capChoices: [Int64]
+        /// a cache's, whose usual size can be had back
+        var hasUsualCap = false
         /// 0 when not known
         let diskByteCount: Int64
         let diskFreeByteCount: Int64
+
+        /// what the page offers, the usual size first
+        var choices: [Int64] { (hasUsualCap ? [SdkSidecarStorageCapUsual] : []) + capChoices }
     }
 
     struct Sync {
@@ -178,6 +183,7 @@ final class StorageController: SidecarScreenController {
                         usedByteCount: part.usedByteCount,
                         capByteCount: part.capByteCount,
                         capChoices: (0..<(part.capChoices?.len() ?? 0)).compactMap { part.capChoices?.get($0) },
+                        hasUsualCap: part.hasUsualCap,
                         diskByteCount: part.diskByteCount,
                         diskFreeByteCount: part.diskFreeByteCount
                     )

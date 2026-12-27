@@ -192,8 +192,6 @@ struct TeamRulesScreen: SidecarScreenValue {
         let id: String
         let addedCount: Int64
         let removedCount: Int64
-        /// devices that may read it and get no key
-        let unseatedCount: Int64
     }
 
     struct Change {
@@ -227,7 +225,7 @@ struct TeamRulesScreen: SidecarScreenValue {
         var people: [Named] = []
         /// how many repos other devices may read afterwards
         var repoCount: Int64 = 0
-        /// the first of them, and those that have no place for a device
+        /// the first of them
         var repos: [Repo] = []
         /// what an SSH rule names and lets nobody into
         var closedEnclaves: [TeamRulePart] = []
@@ -530,10 +528,7 @@ final class TeamRulesController: SidecarScreenController, TeamRulesDrafting {
             )
         }
         let repos: [TeamRulesScreen.Repo] = sidecarValues(change.repos?.len(), { change.repos?.get($0) }) {
-            .init(
-                id: $0.repoId, addedCount: $0.addedCount, removedCount: $0.removedCount,
-                unseatedCount: $0.unseatedCount
-            )
+            .init(id: $0.repoId, addedCount: $0.addedCount, removedCount: $0.removedCount)
         }
         return .init(
             id: change.id_,

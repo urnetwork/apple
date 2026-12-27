@@ -172,11 +172,10 @@ struct TeamRuleEditorTests {
     @Test func whatAChangeMovesIsReadBeforeTheSave() {
         let one = change()
         var moved = one
-        moved.repos = [.init(id: "repo", addedCount: 2, removedCount: 0, unseatedCount: 1)]
+        moved.repos = [.init(id: "repo", addedCount: 2, removedCount: 0)]
         #expect(TeamRulesReviewWords.asked(moved) != TeamRulesReviewWords.asked(one))
         let words = TeamRulesReviewWords.repo(moved.repos[0])
         #expect(words.contains(sidecarText("team_rules_repo_gains", 2.formatted())))
-        #expect(words.contains(sidecarText("team_rules_repo_unseated", 1.formatted())))
         #expect(!words.contains(sidecarText("team_rules_repo_loses", 0.formatted())))
         var closed = one
         closed.closedEnclaves = [.init(id: "tag:enclave", kindId: SdkSidecarTeamAccessTag, name: "enclave")]

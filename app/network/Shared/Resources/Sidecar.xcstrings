@@ -983958,17 +983958,6 @@
         }
       }
     },
-    "team_rules_repo_unseated" : {
-      "comment" : "In the section team_rules_repos_moved, under a repository: devices that may read it by the rules but get no key to it, because it has a highest number of devices and all places are taken",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Devices that may read it and get no key, because all its places are taken: %@"
-          }
-        }
-      }
-    },
     "team_rules_repos" : {
       "comment" : "Editing a team’s access rules in the apps (TM7 and a group’s people, TM6, in DESIGN-UI.md). In the review.",
       "localizations" : {

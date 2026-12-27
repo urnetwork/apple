@@ -11,6 +11,22 @@ import Foundation
 import URnetworkSdk
 
 struct TeamJoinScreen: SidecarScreenValue {
+    /// What the invitation is for. Its names are other people's words.
+    struct Invitation {
+        /// an SdkSidecarTeamInvitation*
+        let stateId: String
+        let teamName: String
+        let roleId: String
+        let inviterEmail: String
+        let expiresAt: Date?
+        /// when the name came to this Team from another, nil for not lately
+        let nameChangedAt: Date?
+        /// joined with it before, as the same person
+        let isAccepted: Bool
+        /// why it is refused or wasn't read
+        let errorId: String
+    }
+
     /// Going to the Team, once it is joined.
     struct Opening {
         let isSending: Bool
@@ -28,6 +44,8 @@ struct TeamJoinScreen: SidecarScreenValue {
     /// this sign-in has no address that an invitation could be for
     var hasNoAddress = false
     var inviteErrorId = ""
+    /// nil without a whole invitation
+    var invitation: Invitation?
     var canJoin = false
     /// SdkSidecarTeamStepEdit, or another SdkSidecarTeamStep*
     var stateId = ""
@@ -70,6 +88,14 @@ final class TeamJoinController: SidecarScreenController {
         next.networkName = snapshot.networkName
         next.hasNoAddress = snapshot.signInReasonId == SdkSidecarTeamJoinNoAddress
         next.inviteErrorId = snapshot.inviteErrorId
+        next.invitation = snapshot.invitation.map {
+            .init(
+                stateId: $0.stateId, teamName: $0.teamName, roleId: $0.roleId, inviterEmail: $0.inviterEmail,
+                expiresAt: sidecarDate(millis: $0.expiresMillis),
+                nameChangedAt: sidecarDate(millis: $0.nameChangedMillis), isAccepted: $0.accepted,
+                errorId: $0.errorId
+            )
+        }
         next.canJoin = snapshot.canJoin
         next.stateId = snapshot.stateId
         next.refusal = TeamRefusal(id: snapshot.errorId, message: snapshot.errorMessage)

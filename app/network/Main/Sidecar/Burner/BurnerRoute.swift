@@ -39,6 +39,8 @@ enum BurnerRoute: SidecarRoute {
     case blocked(filter: String = "")
     /// what a model on the device may do with the mail by itself, from B18
     case rules
+    /// what looks for spam in new mail, and who is told of it, from B18
+    case spam
     /// one decision of B25 by its key, changed to `choice`
     case changeSender(key: String, choice: String)
     /// B21, every domain of the network's mail

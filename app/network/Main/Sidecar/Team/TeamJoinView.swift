@@ -99,6 +99,9 @@ private struct TeamJoinPage: View {
             )
             .privacySensitive()
         }
+        if let invitation = screen.invitation {
+            TeamInvitationPart(invitation: invitation) { controller?.set(invite: invite) }
+        }
         if !screen.addresses.isEmpty {
             KitSection {
                 KitGroup {
@@ -125,7 +128,9 @@ private struct TeamJoinPage: View {
             )
         } else {
             TeamFoot(
-                note: screen.hasNoAddress ? sidecarText("team_join_no_address") : screen.refusal?.words,
+                note: screen.hasNoAddress
+                    ? sidecarText("team_join_no_address")
+                    : screen.refusal.map { TeamInvitationWords.refused($0.id) ?? $0.words },
                 action: KitAction(label: sidecarText("bot_sessions_join"), isEnabled: screen.canJoin, run: join),
                 isBusy: screen.isJoining
             )
@@ -140,4 +145,81 @@ private struct TeamJoinPage: View {
 
     /// The person can stay, to save their payout key first, and ask again.
     private func openTeam() { controller?.openTeam() }
+}
+
+/// What the invitation is for, before Join is offered.
+private struct TeamInvitationPart: View {
+    let invitation: TeamJoinScreen.Invitation
+    let onRetry: () -> Void
+
+    var body: some View {
+        switch invitation.stateId {
+        case SdkSidecarTeamInvitationReading:
+            KitPageNote(sidecarText("team_invitation_reading"))
+        case SdkSidecarTeamInvitationReady:
+            KitSection(title: sidecarText("team_invitation_to", sidecarName(invitation.teamName))) {
+                if let words = TeamInvitationWords.nameChanged(invitation) {
+                    KitNote(text: words, tone: .caution)
+                        .padding(.bottom, KitSpace.s)
+                }
+                KitGroup {
+                    KitRow(title: sidecarText("team_join_role"), end: .value(TeamWords.role(invitation.roleId)))
+                }
+                VStack(alignment: .leading, spacing: KitSpace.s) {
+                    if !invitation.inviterEmail.isEmpty {
+                        KitNote(text: sidecarText("team_invitation_from", sidecarAddress(invitation.inviterEmail)))
+                    }
+                    if let words = TeamInvitationWords.standing(invitation) {
+                        KitNote(text: words)
+                    }
+                }
+                .padding(.top, KitSpace.s)
+            }
+        case SdkSidecarTeamInvitationRefused:
+            KitSection {
+                KitMessage(text: TeamInvitationWords.refusal(invitation.errorId), isInCard: true)
+            }
+        default:
+            KitSection {
+                KitMessage(
+                    text: TeamInvitationWords.refusal(invitation.errorId),
+                    action: KitAction(label: String(localized: "Try again"), run: onRetry), isInCard: true
+                )
+            }
+        }
+    }
+}
+
+enum TeamInvitationWords {
+    /// Whoever knows the name may expect the Team that had it before.
+    static func nameChanged(_ invitation: TeamJoinScreen.Invitation) -> String? {
+        invitation.nameChangedAt.map {
+            sidecarText("team_invitation_name_changed", $0.formatted(date: .abbreviated, time: .omitted))
+        }
+    }
+
+    static func standing(_ invitation: TeamJoinScreen.Invitation) -> String? {
+        guard !invitation.isAccepted else { return sidecarText("team_invitation_accepted") }
+        return invitation.expiresAt.map {
+            sidecarText("team_invitation_until", $0.formatted(date: .abbreviated, time: .omitted))
+        }
+    }
+
+    static func refusal(_ id: String) -> String {
+        refused(id) ?? sidecarText("team_invitation_failed")
+    }
+
+    /// Nil for what isn't about the invitation.
+    static func refused(_ id: String) -> String? {
+        switch id {
+        case SdkSidecarTeamErrorInviteInvalid: return sidecarText("team_invitation_invalid")
+        case SdkSidecarTeamErrorInviteExpired: return sidecarText("team_invitation_expired")
+        case SdkSidecarTeamErrorInviteOtherEmail: return sidecarText("team_invitation_other_email")
+        case SdkSidecarTeamErrorInviteInviterSignIn: return sidecarText("team_invitation_inviter_sign_in")
+        case SdkSidecarTeamErrorInviteAlreadyMember: return sidecarText("team_invitation_already_member")
+        case SdkSidecarTeamErrorInviteKeysUsed: return sidecarText("team_invitation_keys_used")
+        case SdkSidecarTeamErrorLimited: return sidecarText("team_invitation_limited")
+        default: return nil
+        }
+    }
 }

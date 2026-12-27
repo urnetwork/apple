@@ -29,6 +29,8 @@ struct MessageScreen: SidecarScreenValue, CustomStringConvertible {
         let isInSpam: Bool
         let spamReason: String
         let spamPercent: Int
+        let spamModelName: String
+        let isSpamReported: Bool
         /// an SdkSidecarMailLabel* value, and the receiver's words on what it
         /// rests on
         let label: String
@@ -197,6 +199,8 @@ final class MessageController: SidecarScreenController {
             isInSpam: message.inSpam,
             spamReason: message.spamReason,
             spamPercent: message.spamPercent,
+            spamModelName: message.spamModelName,
+            isSpamReported: message.spamReported,
             label: message.label,
             labelStatement: message.labelStatement,
             code: message.code,
@@ -335,6 +339,9 @@ final class MessageController: SidecarScreenController {
     func loadMoreFiles() { message.loadMoreFiles() }
     func undo(_ notice: MailNotice) { message.undo(notice.number) }
     func dismiss(_ notice: MailNotice) { message.dismissNotice(notice.number) }
+    func answerReport(_ notice: MailNotice, _ isReported: Bool) {
+        message.answerSpamReport(notice.number, report: isReported)
+    }
 }
 
 /// On an sdk thread.

@@ -21,12 +21,15 @@ struct MailNoticeSettings {
 
 extension View {
     /// Shows `notice` at the page's foot for a while, then says it was seen.
+    /// One that asks whether the spam is reported opens that question, and
+    /// stays until it is closed.
     func mailNotice(
         _ notice: MailNotice?,
         onUndo: @escaping (MailNotice) -> Void,
-        onDismiss: @escaping (MailNotice) -> Void
+        onDismiss: @escaping (MailNotice) -> Void,
+        onReport: @escaping (MailNotice, Bool) -> Void
     ) -> some View {
-        modifier(MailNoticeFoot(notice: notice, onUndo: onUndo, onDismiss: onDismiss))
+        modifier(MailNoticeFoot(notice: notice, onUndo: onUndo, onDismiss: onDismiss, onReport: onReport))
     }
 }
 
@@ -37,8 +40,22 @@ private struct MailNoticeFoot: ViewModifier {
     let notice: MailNotice?
     let onUndo: (MailNotice) -> Void
     let onDismiss: (MailNotice) -> Void
+    let onReport: (MailNotice, Bool) -> Void
+
+    /// the notice whose question the person closed without an answer
+    @State private var closedNumber: Int64?
 
     private let settings = MailNoticeSettings.default()
+
+    /// The one whose question is open.
+    private var asking: MailNotice? {
+        notice.flatMap { $0.asksReport && $0.number != closedNumber ? $0 : nil }
+    }
+
+    private struct Wait: Equatable {
+        let number: Int64?
+        let isAsking: Bool
+    }
 
     func body(content: Content) -> some View {
         let words = notice.flatMap(MailWords.notice)
@@ -71,8 +88,11 @@ private struct MailNoticeFoot: ViewModifier {
                     )
                 }
             }
-            .task(id: notice?.number) {
-                guard let notice else { return }
+            .burnerSheet(asking, onClose: { closedNumber = notice?.number }) { asked in
+                SpamReportSheet { onReport(asked, $0) }
+            }
+            .task(id: Wait(number: notice?.number, isAsking: asking != nil)) {
+                guard let notice, asking == nil else { return }
                 if let words {
                     KitAnnouncement.say(words)
                     let seconds = isSpoken ? settings.spokenSeconds : settings.seconds

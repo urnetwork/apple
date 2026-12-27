@@ -250,4 +250,31 @@ struct TeamPlanTests {
         screen.isWaitingForSeat = true
         #expect(screen.joinedWords == sidecarText("team_seat_waiting_self"))
     }
+    private func invitation(
+        isAccepted: Bool = false, expiresAt: Date? = nil, nameChangedAt: Date? = nil
+    ) -> TeamJoinScreen.Invitation {
+        .init(
+            stateId: SdkSidecarTeamInvitationReady, teamName: "Team", roleId: SdkSidecarTeamRoleMember,
+            inviterEmail: "", expiresAt: expiresAt, nameChangedAt: nameChangedAt, isAccepted: isAccepted, errorId: ""
+        )
+    }
+
+    @Test func anInvitationSaysWhetherItWasUsedAndWhetherTheNameIsNew() {
+        let at = Date(timeIntervalSince1970: 1_800_000_000), day = at.formatted(date: .abbreviated, time: .omitted)
+        #expect(TeamInvitationWords.standing(invitation(isAccepted: true, expiresAt: at))
+            == sidecarText("team_invitation_accepted"))
+        #expect(TeamInvitationWords.standing(invitation(expiresAt: at)) == sidecarText("team_invitation_until", day))
+        #expect(TeamInvitationWords.nameChanged(invitation()) == nil)
+        #expect(TeamInvitationWords.nameChanged(invitation(nameChangedAt: at))
+            == sidecarText("team_invitation_name_changed", day))
+    }
+
+    /// Join's own refusals say the same, and what isn't about the invitation
+    /// isn't said to be.
+    @Test func whyAnInvitationIsRefusedIsSaidByItsName() {
+        #expect(TeamInvitationWords.refusal(SdkSidecarTeamErrorInviteOtherEmail)
+            == sidecarText("team_invitation_other_email"))
+        #expect(TeamInvitationWords.refusal("newer") == sidecarText("team_invitation_failed"))
+        #expect(TeamInvitationWords.refused(SdkSidecarTeamErrorChanged) == nil)
+    }
 }

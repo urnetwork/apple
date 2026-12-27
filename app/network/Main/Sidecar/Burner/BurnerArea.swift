@@ -124,6 +124,8 @@ struct BurnerArea: View {
             BlockedView(filter: filter, open: open)
         case .rules:
             RulesView(open: open, onModels: openModels)
+        case .spam:
+            MailSpamView(onModels: openModels)
         case .records:
             RecordsView(open: open)
         case .recordsDomain(let domain):

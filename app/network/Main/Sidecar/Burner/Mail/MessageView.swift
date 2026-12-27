@@ -95,7 +95,8 @@ private struct MessagePage: View {
         .mailNotice(
             isNoticeHere ? screen?.notice : nil,
             onUndo: { controller?.undo($0) },
-            onDismiss: { controller?.dismiss($0) }
+            onDismiss: { controller?.dismiss($0) },
+            onReport: { controller?.answerReport($0, $1) }
         )
         .burnerSheet(asked, onClose: { asked = nil }) { BurnerLinkSheet(link: $0) }
         .reportsName($reported)
@@ -270,7 +271,12 @@ private struct MessagePage: View {
                     if message.isInSpam {
                         KitRow(
                             title: sidecarText("burner_in_spam"),
-                            supporting: MailWords.spam(message.spamReason, percent: message.spamPercent)
+                            supporting: KitRules.facts([
+                                MailWords.spam(
+                                    message.spamReason, percent: message.spamPercent, modelName: message.spamModelName
+                                ),
+                                message.isSpamReported ? sidecarText("burner_spam_reported") : nil,
+                            ])
                         )
                     }
                     if message.isInTrash {

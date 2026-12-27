@@ -12,6 +12,8 @@ import URnetworkSdk
 struct DisclosuresView: View {
     /// the one that it opens at, "" for the list
     var disclosureId = ""
+    /// the person accepted one of them here
+    var onAccepted: (() -> Void)?
 
     var body: some View {
         SidecarDetailScreen(
@@ -23,6 +25,11 @@ struct DisclosuresView: View {
         } detail: { screen, controller in
             if let detail = screen.detail {
                 DisclosurePage(detail: detail, noticeId: screen.noticeId, controller: controller)
+                    .kitOnChange(of: detail.acknowledgedAt) { at in
+                        if at != nil {
+                            onAccepted?()
+                        }
+                    }
             }
         }
     }
@@ -34,10 +41,11 @@ struct DisclosuresSheet: View {
 
     /// the one that it opens at, "" for the list
     var disclosureId = ""
+    var onAccepted: (() -> Void)?
 
     var body: some View {
         NavigationStack {
-            DisclosuresView(disclosureId: disclosureId)
+            DisclosuresView(disclosureId: disclosureId, onAccepted: onAccepted)
                 .toolbar {
                     ToolbarItem(placement: .cancellationAction) {
                         Button("Close") { dismiss() }

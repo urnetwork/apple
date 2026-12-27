@@ -100,6 +100,7 @@ private struct MailToolsPage: View {
                 if screen.canClean {
                     senders(screen)
                 }
+                MailSpamRow(open: open)
                 calendars(screen)
             }
         case SdkSidecarMailToolsUnavailable:

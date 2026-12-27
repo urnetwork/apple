@@ -124,7 +124,8 @@ struct MailRowView: View {
     private var facts: (words: String, tone: KitTone)? {
         let label = MailWords.label(row.label)
         let words = KitRules.facts([
-            MailWords.spam(row.spamReason, percent: row.spamPercent),
+            MailWords.spam(row.spamReason, percent: row.spamPercent, modelName: row.spamModelName),
+            row.isSpamReported ? sidecarText("burner_spam_reported") : nil,
             row.inboxName.isEmpty ? nil : burnerAddress(row.inboxName),
             label?.words,
             row.attachmentCount == 0 ? nil : sidecarText("burner_attachments", row.attachmentCount),
@@ -295,7 +296,7 @@ enum MailWords {
     }
 
     /// Why a message is in Spam, nil for one that isn't.
-    static func spam(_ reason: String, percent: Int) -> String? {
+    static func spam(_ reason: String, percent: Int, modelName: String) -> String? {
         switch reason {
         case "":
             return nil
@@ -303,6 +304,10 @@ enum MailWords {
             return sidecarText("burner_spam_you")
         case SdkSidecarMailSpamSenderCheck:
             return sidecarText("burner_spam_sender")
+        case SdkSidecarMailSpamModel:
+            return modelName.isEmpty
+                ? sidecarText("burner_spam_by_model_plain")
+                : sidecarText("burner_spam_by_model", sidecarName(modelName))
         case SdkSidecarMailSpamFilter:
             return percent < 0
                 ? sidecarText("burner_spam_filter_plain")

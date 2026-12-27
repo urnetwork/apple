@@ -118,7 +118,7 @@ private struct RecordsDomainPage: View {
                     .padding(.bottom, KitSpace.gap(.tight))
             }
             if page.records.rows.isEmpty, !page.query.isEmpty {
-                KitNote(text: sidecarText("burner_search_no_matches"))
+                KitNote(text: sidecarText("bot_agents_no_match"))
             }
             KitRows(rows: page.records.rows) { record in
                 row(record)

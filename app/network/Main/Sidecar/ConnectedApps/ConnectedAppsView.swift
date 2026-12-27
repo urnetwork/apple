@@ -11,13 +11,15 @@ import SwiftUI
 import URnetworkSdk
 
 struct ConnectedAppsView: View {
+    let open: SidecarAccountOpen
+
     var body: some View {
         SidecarDetailScreen(
             on: .signIn(ConnectedAppsController.init),
             detailId: { $0.site?.id },
             onCloseDetail: { $0.closeSite() }
         ) { screen, controller in
-            ConnectedAppsList(screen: screen ?? ConnectedAppsScreen(), controller: controller)
+            ConnectedAppsList(screen: screen ?? ConnectedAppsScreen(), controller: controller, open: open)
                 // what the person typed is of one controller
                 .id(controller.map { ObjectIdentifier($0) })
         } detail: { screen, controller in
@@ -33,6 +35,7 @@ private struct ConnectedAppsList: View {
 
     let screen: ConnectedAppsScreen
     let controller: ConnectedAppsController?
+    let open: SidecarAccountOpen
 
     @State private var query = ""
 
@@ -59,6 +62,17 @@ private struct ConnectedAppsList: View {
                 action: { controller?.open(site) }
             )
         } head: {
+            KitSection {
+                KitGroup {
+                    KitRow(
+                        title: sidecarText("applications_title"),
+                        supporting: sidecarText("applications_line"),
+                        end: .go(),
+                        isWhole: true,
+                        action: { open(.connectedApps(.applications)) }
+                    )
+                }
+            }
             if screen.hasSearch {
                 KitSection {
                     KitSearch(text: $query, label: sidecarText("connected_apps_search"))

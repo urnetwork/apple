@@ -111,6 +111,9 @@ struct TeamRulesScreen: SidecarScreenValue {
         /// a group's name, or a tag's, and whose address
         let group: String
         let email: String
+        /// of a role: the group at the sign-in provider that it follows, or followed
+        /// where the change takes it out, "" for none
+        var followsGroup = ""
     }
 
     /// People and devices that gain or lose the same.
@@ -511,7 +514,10 @@ final class TeamRulesController: SidecarScreenController, TeamRulesDrafting {
     static func change(_ change: SdkSidecarTeamRulesChange) -> TeamRulesScreen.Change {
         // each by itself: the compiler gives up on all of it at once
         let items: [TeamRulesScreen.Item] = sidecarValues(change.items?.len(), { change.items?.get($0) }) {
-            .init(markId: $0.markId, before: $0.before, after: $0.after, group: $0.group, email: $0.email)
+            .init(
+                markId: $0.markId, before: $0.before, after: $0.after, group: $0.group, email: $0.email,
+                followsGroup: $0.followsGroup
+            )
         }
         let people: [TeamRulesScreen.Named] = sidecarValues(change.people?.len(), { change.people?.get($0) }) {
             .init(email: $0.email, roleId: $0.roleId, deviceCount: $0.deviceCount)

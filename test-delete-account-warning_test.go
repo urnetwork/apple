@@ -166,8 +166,8 @@ func TestDeleteAccountWarningIsTheSnapshot(t *testing.T) {
 func TestDeleteAccountConfirmationDrawsTheWarning(t *testing.T) {
 	view := deleteWarningRead(t, deleteWarningSettings+"SettingsView.swift")
 	confirm := deleteWarningSection(t, "SettingsView.swift", view, "private func confirmDeleteAccount() {", "private var deleteAccountMessage: String {")
-	if !strings.Contains(confirm, "if await viewModel.checkSubscriptionsBeforeDeletion() { viewModel.isPresentedDeleteAccountConfirmation = true }") {
-		t.Error("the confirmation does not wait for the subscriptions' check")
+	if !strings.Contains(confirm, "async let isLatest = viewModel.checkSubscriptionsBeforeDeletion() await signInsLeft.read(sidecarHost.openedSource) if await isLatest { viewModel.isPresentedDeleteAccountConfirmation = true }") {
+		t.Error("the confirmation does not wait for the subscriptions' check and the sign-ins at other companies")
 	}
 	if strings.Count(confirm, "viewModel.isPresentedDeleteAccountConfirmation = true") != 1 {
 		t.Error("the confirmation opens apart from the subscriptions' check")
@@ -175,7 +175,7 @@ func TestDeleteAccountConfirmationDrawsTheWarning(t *testing.T) {
 	for _, want := range []string{
 		"ForEach(viewModel.deleteAccountWarning.shownSubscriptions, id: \\.store) { subscription in Button(\"Cancel subscription\") { openCancelPage(subscription.store) } }",
 		"} message: { if !deleteAccountMessage.isEmpty { Text(deleteAccountMessage) } }",
-		"isCheckingDeleteAccountSubscriptions: viewModel.isCheckingDeleteAccountSubscriptions,",
+		"isCheckingDeleteAccountSubscriptions: viewModel.isCheckingDeleteAccountSubscriptions",
 	} {
 		if strings.Count(view, want) != 2 {
 			t.Errorf("SettingsView.swift: not on iOS and macOS both: %s", want)

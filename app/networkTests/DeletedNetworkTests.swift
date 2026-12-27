@@ -88,4 +88,13 @@ struct DeletedNetworkTests {
         #expect(!DeletingSignIn(device: nil, networkId: nil).isOf(""))
         #expect(!DeletingSignIn(device: nil, networkId: "").isOf(""))
     }
+
+    /// Between the yes and the deletion the sign-ins at other companies end. Who
+    /// signed out or in meanwhile keeps their account.
+    @Test func theYesIsForTheSignInItWasGivenIn() {
+        let signIn = DeletingSignIn(device: nil, networkId: "own")
+        #expect(signIn.isStill(.init(device: nil, networkId: "own")))
+        #expect(!signIn.isStill(.init(device: nil, networkId: "other")))
+        #expect(!signIn.isStill(.init(device: nil, networkId: nil)))
+    }
 }

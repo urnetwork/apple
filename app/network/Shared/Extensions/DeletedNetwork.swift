@@ -20,6 +20,11 @@ struct DeletingSignIn {
     func isOf(_ deletedId: String) -> Bool {
         !deletedId.isEmpty && deletedId == networkId
     }
+
+    /// Nobody signed out or in since: `now` is the sign-in of this moment.
+    func isStill(_ now: DeletingSignIn) -> Bool {
+        device === now.device && networkId == now.networkId
+    }
 }
 
 /// What the app keeps beside the sdk of the sign-ins before, for when what they

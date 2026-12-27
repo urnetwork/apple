@@ -477,6 +477,8 @@ struct SettingsView: View {
                 viewModel.isPresentedDeleteAccountConfirmation = true
                 return
             }
+            // that took a while, and the yes was for this sign-in's account
+            guard signIn.isStill(deviceManager.deletingSignIn) else { return }
             handleResult(await viewModel.deleteAccount(), signIn)
         }
     }

@@ -35,8 +35,8 @@ final class ComputePlans: ObservableObject {
     }
 
     @Published private(set) var screen: ComputePlansScreen?
-    /// the sign-in that a guest adds before they pay, in the sheet's place
-    @Published var isSigningIn = false
+    /// the sign-in that what was pressed waits for, over its sheet or page
+    @Published private(set) var signIn: ComputeSignInStep?
     /// why the enclave's sheet opened, where a tap elsewhere wasn't enough
     @Published private(set) var enclaveWhy: String?
 
@@ -56,10 +56,9 @@ final class ComputePlans: ObservableObject {
     private var guestId = SdkSidecarComputeGuestUnknown
     private var proStore = ""
     private var proRenewals: [String: Int64] = [:]
-    private var hasAddedSignIn = false
-    /// how a sign-in step went that ended while no controller was open, an
-    /// SdkSidecarComputeOutcome*: a mail app with the code closes the sidecar
-    private var signInOutcomeId: String?
+    /// one that ended while no controller was open: a mail app with the code
+    /// closes the sidecar
+    private var endedSignIn: ComputeSignInStep?
     private var asked = ComputeAsked()
 
     init(kept: ComputePlansKept = .shared, store: ComputeStore? = ComputePlans.buildStore) {
@@ -95,9 +94,8 @@ final class ComputePlans: ObservableObject {
             self.person = person
             written = nil
             screen = nil
-            isSigningIn = false
-            hasAddedSignIn = false
-            signInOutcomeId = nil
+            signIn = nil
+            endedSignIn = nil
             asked = ComputeAsked()
             guestId = SdkSidecarComputeGuestUnknown
             proStore = ""
@@ -169,18 +167,20 @@ final class ComputePlans: ObservableObject {
         }
     }
 
-    /// The payment goes on by itself once a sign-in was added, and is dropped
-    /// where the person left the step.
-    func signInAdded() { hasAddedSignIn = true }
+    /// What was pressed goes on by itself once the sign-in is there, and is
+    /// dropped where the person left the step.
+    func signInAdded() { signIn?.isDone = true }
 
+    func closeSignIn() { signIn?.isShown = false }
+
+    /// It is gone from the screen, so that what follows can open.
     func signInEnded() {
-        isSigningIn = false
-        let outcomeId = hasAddedSignIn ? SdkSidecarComputeOutcomeDone : SdkSidecarComputeOutcomeCancelled
-        hasAddedSignIn = false
+        guard let step = signIn else { return }
+        signIn = nil
         if let controller {
-            controller.done(0, kindId: SdkSidecarComputeHandoffAddSignIn, outcomeId: outcomeId)
+            controller.done(0, kindId: step.kindId, outcomeId: step.outcomeId)
         } else {
-            signInOutcomeId = outcomeId
+            endedSignIn = step
         }
     }
 
@@ -230,9 +230,9 @@ final class ComputePlans: ObservableObject {
         controller.setGuest(guestId)
         controller.setProStore(proStore)
         proRenewals.forEach { controller.setProRenewal($0.key, millis: $0.value) }
-        if let signInOutcomeId {
-            self.signInOutcomeId = nil
-            controller.done(0, kindId: SdkSidecarComputeHandoffAddSignIn, outcomeId: signInOutcomeId)
+        if let endedSignIn {
+            self.endedSignIn = nil
+            controller.done(0, kindId: endedSignIn.kindId, outcomeId: endedSignIn.outcomeId)
         }
         asked.take()?(controller)
         if let store {
@@ -247,9 +247,9 @@ final class ComputePlans: ObservableObject {
 
     private func run(_ handoff: ComputePlansScreen.Handoff, _ controller: ComputePlansController) {
         guard let app, controller.take(handoff.id) else { return }
-        if handoff.kindId == SdkSidecarComputeHandoffAddSignIn {
+        if let step = ComputeSignInStep(handoff, purchaseStateId: screen?.purchase.stateId ?? "") {
             // answered once the step ends
-            isSigningIn = true
+            signIn = step
             return
         }
         // each on its own: the store's sheet may stay open for long
@@ -258,6 +258,36 @@ final class ComputePlans: ObservableObject {
             await ComputeHandoffs(target: controller, store: store, productIds: productIds, app: app).run(handoff)
         }
     }
+}
+
+/// A sign-in that the person's own press asked for. Only a handoff opens one,
+/// never a sheet that opened or what a button says: an agent that ran out of
+/// credit opens a sheet too.
+struct ComputeSignInStep {
+    /// the handoff that asked for it: a guest adds a sign-in, or the person signs
+    /// in to the account again, which no agent on this device can
+    let kindId: String
+    /// what the account's sign-in is for
+    let why: String
+    var isShown = true
+    var isDone = false
+
+    /// Nil for a handoff that asks for no sign-in.
+    init?(_ handoff: ComputePlansScreen.Handoff, purchaseStateId: String) {
+        kindId = handoff.kindId
+        switch handoff.kindId {
+        case SdkSidecarComputeHandoffAddSignIn:
+            why = ""
+        case SdkSidecarComputeHandoffAccountSignIn:
+            // one sign-in is for one of the two: a payment, or pay as you go
+            why = purchaseStateId == SdkSidecarComputePurchaseAccountSignIn
+                ? sidecarText("compute_buy_sign_in") : sidecarText("compute_paygo_sign_in")
+        default:
+            return nil
+        }
+    }
+
+    var outcomeId: String { isDone ? SdkSidecarComputeOutcomeDone : SdkSidecarComputeOutcomeCancelled }
 }
 
 extension ComputePlans.App {

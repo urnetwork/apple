@@ -54,6 +54,8 @@ struct ComputePaygoPage {
     /// what it does, and its limits as they are. A store's build says neither
     var rule: String?
     var limits: [KitFact] = []
+    /// why the account's sign-in is asked for first, over whatever is offered
+    var signIn: String?
     /// pays the invoice that wasn't
     var pay: KitAction?
     /// turns it on, or changes its limits while it is on
@@ -88,6 +90,9 @@ struct ComputePaygoPage {
                 (SdkSidecarComputePaygoThreshold, paygo.thresholdNanoUsd), (SdkSidecarComputePaygoBillAt, paygo.billAtNanoUsd),
                 (SdkSidecarComputePaygoCap, paygo.capNanoUsd),
             ].map { KitFact(label: Self.limit($0.0), value: KitMoney.text(nanoUsd: $0.1, form: .balance)) }
+        }
+        if paygo.signsInToAccountFirst, paygo.canTurnOn || paygo.canTurnOff || paygo.canOpenBilling {
+            signIn = sidecarText("compute_paygo_sign_in")
         }
         if paygo.canTurnOn {
             setUp = KitAction(label: sidecarText("site_compute_paygo_setup"), isEnabled: acts != nil) {

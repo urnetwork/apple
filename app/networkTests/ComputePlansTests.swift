@@ -49,6 +49,21 @@ struct ComputePlansTests {
         #expect(said.why == sidecarText("compute_pay_offer_changed"))
     }
 
+    /// Neither "paid" nor "failed" nor "not charged": nothing was sent.
+    @Test func theAccountsSignInIsAskedForWithoutAWordOfMoney() {
+        var asked = screen { $0.stateId = SdkSidecarComputePurchaseAccountSignIn }
+        #expect(ComputePlanWords.said(asked) == .init(why: sidecarText("compute_buy_sign_in")))
+        asked.purchase.errorId = SdkSidecarComputeErrorSignInAgain
+        let again = ComputePlanWords.said(asked)
+        #expect(again.money == nil)
+        #expect(again.why?.hasPrefix(String(localized: "Sign in again, then try once more.")) == true)
+        #expect(again.why?.hasSuffix(sidecarText("compute_buy_sign_in")) == true)
+
+        var button = ComputePlansScreen.Button()
+        button.actId = SdkSidecarComputeActAccountSignIn
+        #expect(ComputePlanWords.button(button, sheetId: SdkSidecarComputeSheetPlans) == String(localized: "Sign in"))
+    }
+
     @Test func aPaymentThatWasTakenIsNeverSaidToBeFree() {
         for errorId in [SdkSidecarComputeErrorPaidNotAccepted, SdkSidecarComputeErrorPaidOtherNetwork, ""] {
             let said = ComputePlanWords.said(screen {
@@ -191,6 +206,34 @@ struct ComputeHandoffsTests {
         let target = FakeTarget()
         await ComputeHandoffs(target: target, store: store, productIds: ["mini.month"], app: app).run(handoff)
         return target.calls
+    }
+
+    /// Only the handoff opens a sign-in, and it says what it is for.
+    @Test func aSignInIsAskedForByItsHandoffAlone() throws {
+        let buying = SdkSidecarComputePurchaseAccountSignIn
+        for kindId in [
+            SdkSidecarComputeHandoffReadStore, SdkSidecarComputeHandoffBuyInStore, SdkSidecarComputeHandoffOpenUrl,
+            SdkSidecarComputeHandoffCheckGuest, SdkSidecarComputeHandoffFinish,
+        ] {
+            #expect(ComputeSignInStep(handoff(kindId), purchaseStateId: buying) == nil)
+        }
+        let account = handoff(SdkSidecarComputeHandoffAccountSignIn)
+        #expect(ComputeSignInStep(account, purchaseStateId: buying)?.why == sidecarText("compute_buy_sign_in"))
+        #expect(ComputeSignInStep(account, purchaseStateId: "")?.why == sidecarText("compute_paygo_sign_in"))
+        let guest = try #require(ComputeSignInStep(handoff(SdkSidecarComputeHandoffAddSignIn), purchaseStateId: ""))
+        #expect(guest.why.isEmpty)
+    }
+
+    /// The person who leaves it bought nothing.
+    @Test func aSignInThatIsKeptGoesOnAndOneThatIsLeftDoesNot() throws {
+        var step = try #require(
+            ComputeSignInStep(handoff(SdkSidecarComputeHandoffAccountSignIn), purchaseStateId: "")
+        )
+        #expect(step.outcomeId == SdkSidecarComputeOutcomeCancelled)
+        step.isShown = false
+        #expect(step.outcomeId == SdkSidecarComputeOutcomeCancelled)
+        step.isDone = true
+        #expect(step.outcomeId == SdkSidecarComputeOutcomeDone)
     }
 
     @Test func aPurchaseIsReportedBeforeItsSheetIsDone() async {

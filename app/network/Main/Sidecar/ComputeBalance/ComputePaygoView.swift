@@ -108,6 +108,9 @@ private struct ComputePaygoStanding: View {
                     ComputeNotice(text: refused, isFailed: true)
                         .onAppear { KitAnnouncement.say(refused) }
                 }
+                if page.pay != nil, let signIn = page.signIn {
+                    KitPlainNote(text: signIn)
+                }
                 if let pay = page.pay {
                     KitButton(action: pay, weight: .primary, isBusy: page.isPageOpening)
                 }
@@ -130,6 +133,9 @@ private struct ComputePaygoChanges: View {
                     ForEach(page.limits, id: \.label) { KitRow(title: $0.label, end: .value($0.value), isWhole: true) }
                 }
             }
+        }
+        if page.pay == nil, let signIn = page.signIn {
+            KitPageNote(signIn)
         }
         if let setUp = page.setUp {
             KitSection { KitButton(action: setUp, weight: page.pay == nil ? .primary : .secondary, isFullWidth: true) }

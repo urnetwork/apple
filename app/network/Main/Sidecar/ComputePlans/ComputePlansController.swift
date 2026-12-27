@@ -68,6 +68,9 @@ struct ComputePlansScreen: SidecarScreenValue {
         var chargesNow = false
         /// a guest adds a sign-in first
         var signsInFirst = false
+        /// the person signs in to the account again first: no agent on this device
+        /// can buy
+        var signsInToAccountFirst = false
     }
 
     /// The last payment.
@@ -165,6 +168,8 @@ struct ComputePlansScreen: SidecarScreenValue {
         var capNanoUsd: Int64 = 0
         var canTurnOn = false
         var canTurnOff = false
+        /// what is pressed opens once the person signed in to the account again
+        var signsInToAccountFirst = false
         /// where else it is set, an SdkSidecarComputeWeb*, "" for nowhere to name
         var webId = ""
         /// why nothing can be changed, an SdkSidecarComputeError*
@@ -593,7 +598,8 @@ private extension ComputePlansScreen.Paygo {
             showsOff: paygo.showsOff, showsTerms: paygo.showsTerms, isOpen: paygo.open, shown: KitShown(paygo.read), stateId: paygo.state,
             blockNanoUsd: paygo.blockNanoUsd, addedNanoUsd: paygo.addedNanoUsd,
             thresholdNanoUsd: paygo.thresholdNanoUsd, billAtNanoUsd: paygo.billAtNanoUsd, capNanoUsd: paygo.capNanoUsd,
-            canTurnOn: paygo.canTurnOn, canTurnOff: paygo.canTurnOff, webId: paygo.webId, reasonId: paygo.reasonId,
+            canTurnOn: paygo.canTurnOn, canTurnOff: paygo.canTurnOff,
+            signsInToAccountFirst: paygo.accountSignInFirst, webId: paygo.webId, reasonId: paygo.reasonId,
             setupRefusedId: paygo.setupRefusedId, canOpenBilling: paygo.canOpenBilling, pageStateId: paygo.pageState, pageErrorId: paygo.pageErrorId,
             ask: paygo.ask.map(ComputePlansScreen.PaygoAsk.init) ?? ComputePlansScreen.PaygoAsk()
         )
@@ -634,7 +640,8 @@ extension ComputePlansScreen.Button {
             nanoUsd: button.nanoUsd,
             storePrice: button.storePrice,
             chargesNow: button.chargesNow,
-            signsInFirst: button.signInFirst
+            signsInFirst: button.signInFirst,
+            signsInToAccountFirst: button.accountSignInFirst
         )
     }
 }

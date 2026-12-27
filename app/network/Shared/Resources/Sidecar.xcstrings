@@ -359168,6 +359168,17 @@
         }
       }
     },
+    "compute_buy_sign_in" : {
+      "comment" : "The compute plan sheets (T63 to T67 in DESIGN-UI.md), beside the button that buys, on a network that keeps its files on its own devices: there no device buys by itself, only the person signed in to their account. Pressing the button opens the app's sign-in to the account, and the same payment then goes on by itself. Also the text of that sign-in.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "To buy, sign in to your account again. No agent on this device can buy for you."
+          }
+        }
+      }
+    },
     "compute_by_agent" : {
       "comment" : "The Bot tab's compute balance screen (T7 in DESIGN-UI.md), also opened from Account: the network's prepaid balance in US dollars that pays for AI models run by providers, enclaves (private servers the network runs) and web search; how it is topped up; and where it was spent. A heading: the spend split by AI agent.",
       "localizations" : {
@@ -375044,6 +375055,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Pay the invoice"
+          }
+        }
+      }
+    },
+    "compute_paygo_sign_in" : {
+      "comment" : "The page of pay as you go in the app (T7 in DESIGN-UI.md), which adds credit by itself when the balance runs low: above the buttons that turn it on or off, while the app holds no sign-in of the account's own. Pressing one opens the app's sign-in to the account, and what was pressed then opens. Also the text of that sign-in.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "To change this, sign in to your account again. No agent on this device can change it for you."
           }
         }
       }
@@ -644812,6 +644834,88 @@
         }
       }
     },
+    "site_compute_paygo_refused_card" : {
+      "comment" : "The compute balance page (T7 in DESIGN-UI.md), under \"Pay as you go\", which charges the card a set amount each time a network’s prepaid balance in US dollars for AI models, enclaves and web search runs low. It was set up on Stripe’s page with a card that can’t be billed, so the setup isn’t used.",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "لم تُستخدم آخر عملية إعداد لك في Stripe لأنه لا يمكن الخصم من البطاقة. أعد الإعداد ببطاقة أخرى."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deine letzte Einrichtung bei Stripe wird nicht verwendet, weil die Karte nicht belastet werden kann. Richte es mit einer anderen Karte noch einmal ein."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your last setup in Stripe isn’t used, because its card can’t be billed. Set it up again with another card."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu última configuración en Stripe no se usa porque no se puede cobrar a la tarjeta. Vuelve a configurarlo con otra tarjeta."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Последняя настройка в Stripe не используется: с этой карты нельзя списать оплату. Настройте ещё раз с другой картой."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "您上次在 Stripe 中的设置未生效，因为无法从该卡扣款。请换一张卡重新设置。"
+          }
+        }
+      }
+    },
+    "site_compute_paygo_refused_changed" : {
+      "comment" : "The compute balance page (T7 in DESIGN-UI.md), under \"Pay as you go\", which charges the card a set amount each time a network’s prepaid balance in US dollars for AI models, enclaves and web search runs low. It was set up on Stripe’s page, and the settings or the plan changed after that page was opened, so the setup isn’t used.",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "لم تُستخدم آخر عملية إعداد لك في Stripe لأن الإعدادات أو خطتك تغيّرت بعد فتح الصفحة. أعد الإعداد."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deine letzte Einrichtung bei Stripe wird nicht verwendet, weil sich die Einstellungen oder dein Plan geändert haben, nachdem du die Seite geöffnet hattest. Richte es noch einmal ein."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your last setup in Stripe isn’t used, because the settings or your plan changed after you opened its page. Set it up again."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu última configuración en Stripe no se usa porque los ajustes o tu plan cambiaron después de abrir la página. Vuelve a configurarlo."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Последняя настройка в Stripe не используется: настройки или ваш план изменились после того, как вы открыли страницу. Настройте ещё раз."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "您上次在 Stripe 中的设置未生效，因为打开页面后，相关设置或您的方案发生了变化。请重新设置。"
+          }
+        }
+      }
+    },
     "site_compute_paygo_role" : {
       "comment" : "The compute balance page (T7 in DESIGN-UI.md), under \"Pay as you go\", which charges the card a set amount each time a network’s prepaid balance in US dollars for AI models, enclaves and web search runs low. Where the person’s role in the Team can’t change it.",
       "localizations" : {
@@ -645013,6 +645117,47 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "低于此余额时充值（美元）"
+          }
+        }
+      }
+    },
+    "site_compute_paygo_usage" : {
+      "comment" : "The compute balance page (T7 in DESIGN-UI.md), under \"Pay as you go\", which charges the card a set amount each time a network’s prepaid balance in US dollars for AI models, enclaves and web search runs low. {spent} is what was added so this month, and {cap} is the most it may add in a month, each a dollar amount such as \"$5.00\". On ur.io, and in the versions of the apps from the App Store and Google Play.",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "أُضيف هذا الشهر %1$@ من %2$@."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Diesen Monat aufgeladen: %1$@ von %2$@."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Added this month: %1$@ of %2$@."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Añadido este mes: %1$@ de %2$@."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "За месяц пополнено на %1$@ из %2$@."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "本月已充值 %1$@，上限为 %2$@。"
           }
         }
       }

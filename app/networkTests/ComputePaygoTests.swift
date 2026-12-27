@@ -188,6 +188,18 @@ struct ComputePaygoTests {
         #expect(ComputePaygoPage(paygo { $0.webId = "elsewhere" }, acts: Acts()).web == nil)
     }
 
+    /// What is pressed stays pressable, and the sentence stands over it.
+    @Test func theAccountsSignInIsSaidOverWhatIsOffered() {
+        #expect(ComputePaygoPage(paygo { $0.canTurnOn = true }, acts: nil).signIn == nil)
+        let words = sidecarText("compute_paygo_sign_in")
+        let acts = Acts()
+        let page = ComputePaygoPage(paygo { $0.signsInToAccountFirst = true; $0.canTurnOff = true }, acts: acts)
+        #expect(page.signIn == words)
+        #expect(page.turnOff?.isEnabled == true)
+        #expect(ComputePaygoPage(paygo { $0.signsInToAccountFirst = true }, acts: acts).signIn == nil)
+        #expect(acts.made.isEmpty)
+    }
+
     @Test func anUnpaidInvoiceIsPaidWhereItsPageCanOpen() {
         let acts = Acts()
         let suspended = SdkSidecarComputePaygoSuspended

@@ -129,6 +129,11 @@ enum ComputePlanWords {
         switch purchase.stateId {
         case SdkSidecarComputePurchaseSignIn:
             return Said(why: sidecarText("compute_pay_guest"))
+        case SdkSidecarComputePurchaseAccountSignIn:
+            // no money moved, so nothing is said of any
+            let again = purchase.errorId == SdkSidecarComputeErrorSignInAgain
+                ? String(localized: "Sign in again, then try once more.") : nil
+            return Said(why: [again, sidecarText("compute_buy_sign_in")].compactMap { $0 }.joined(separator: " "))
         case SdkSidecarComputePurchaseBrowser:
             return Said(why: error(purchase.errorId) ?? sidecarText("compute_pay_in_browser"))
         case SdkSidecarComputePurchaseStorePending:
@@ -218,6 +223,7 @@ enum ComputePlanWords {
         case SdkSidecarComputeActQuote: return quote
         case SdkSidecarComputeActRequest: return sidecarText("compute_request_send")
         case SdkSidecarComputeActSignIn: return String(localized: "Add sign-in method")
+        case SdkSidecarComputeActAccountSignIn: return String(localized: "Sign in")
         case SdkSidecarComputeActPage: return sidecarText("compute_pay_open_page")
         case SdkSidecarComputeActRetry: return String(localized: "Retry")
         case SdkSidecarComputeActStart: return sidecarText("compute_launch_start")

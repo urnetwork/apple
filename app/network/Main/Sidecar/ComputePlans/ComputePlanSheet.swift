@@ -31,6 +31,11 @@ struct ComputePlansPresenting: ViewModifier {
                 .interactiveDismissDisabled(!screen.canDismiss)
                 .modifier(ComputeSigningIn(plans: plans, urApiService: urApiService))
         }
+        // pay as you go asks on a page of its own, with none of the sheets open
+        .modifier(ComputeSigningIn(
+            plans: plans, urApiService: urApiService,
+            isInFront: plans.screen?.sheetId.isEmpty != false && plans.opens(over: isOverSheet ? id : nil)
+        ))
         .onAppear {
             if isOverSheet { plans.sheetOpened(id) }
         }
@@ -40,21 +45,46 @@ struct ComputePlansPresenting: ViewModifier {
     }
 }
 
-/// The sign-in that a guest adds before a payment, over its sheet.
+/// The sign-in that what was pressed waits for: one that a guest adds, or the
+/// account's own.
 private struct ComputeSigningIn: ViewModifier {
+    @EnvironmentObject private var deviceManager: DeviceManager
     @ObservedObject var plans: ComputePlans
 
     let urApiService: UrApiServiceProtocol
+    var isInFront = true
 
     func body(content: Content) -> some View {
-        content.signedInSheet(isPresented: $plans.isSigningIn, onDismiss: { plans.signInEnded() }) {
-            GuestConversionSheet(urApiService: urApiService) {
-                plans.signInAdded()
+        content
+            .signedInSheet(
+                isPresented: isPresented(SdkSidecarComputeHandoffAddSignIn), onDismiss: { plans.signInEnded() }
+            ) {
+                GuestConversionSheet(urApiService: urApiService) {
+                    plans.signInAdded()
+                }
+                #if os(macOS)
+                .frame(minWidth: 520, minHeight: 620)
+                #endif
             }
-            #if os(macOS)
-            .frame(minWidth: 520, minHeight: 620)
-            #endif
-        }
+            .signedInSheet(
+                isPresented: isPresented(SdkSidecarComputeHandoffAccountSignIn), onDismiss: { plans.signInEnded() }
+            ) {
+                if let api = deviceManager.api {
+                    AccountSignInSheet(
+                        api: api, why: plans.signIn?.why ?? "", kept: { plans.signInAdded() },
+                        dismiss: { plans.closeSignIn() }
+                    )
+                }
+            }
+    }
+
+    private func isPresented(_ kindId: String) -> Binding<Bool> {
+        Binding(
+            get: { isInFront && plans.signIn?.kindId == kindId && plans.signIn?.isShown == true },
+            set: { isShown in
+                if !isShown { plans.closeSignIn() }
+            }
+        )
     }
 }
 
@@ -232,6 +262,9 @@ struct ComputePlanFoot: View {
             if button.signsInFirst {
                 // why a guest is asked for a sign-in, before the press that asks
                 KitNote(text: sidecarText("compute_pay_guest"))
+            }
+            if button.signsInToAccountFirst, button.actId != SdkSidecarComputeActAccountSignIn {
+                KitNote(text: sidecarText("compute_buy_sign_in"))
             }
             if button.actId == SdkSidecarComputeActCheck {
                 check

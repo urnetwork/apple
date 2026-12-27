@@ -7,7 +7,8 @@
 //  device keeps its own, stays connected, and only the pages that administer
 //  the account ask for a new one. The person signs in on the app's own
 //  sign-in pages, and DeviceManager.keepAccountSignIn keeps the answer beside
-//  the device. A Mac offers it on the notice and on those pages.
+//  the device. A Mac offers it on the notice and on those pages, and every
+//  build before a payment that only the person can make (ComputeSignInStep).
 //
 
 import SwiftUI
@@ -98,35 +99,49 @@ struct AccountSignInButton: View {
 /// already in: with no way to make an account or to change the network api.
 struct AccountSignInSheet: View {
 
+    @EnvironmentObject var themeManager: ThemeManager
     @EnvironmentObject var deviceManager: DeviceManager
     @EnvironmentObject var snackbarManager: UrSnackbarManager
 
     let api: SdkApi
+    /// what it is for, "" where the page behind it says so
+    var why = ""
     let kept: () -> Void
     let dismiss: () -> Void
 
     var body: some View {
         ZStack {
-            LoginNavigationView(
-                api: api,
-                loginOrigin: deviceManager.networkLoginOrigin,
-                cancel: dismiss,
-                signsInAgain: true
-            ) { login, request in
-                let end = await deviceManager.keepAccountSignIn(login, request: request)
-                if let message = end.message {
-                    snackbarManager.showSnackbar(message: message)
-                } else if end == .kept {
-                    kept()
-                    dismiss()
+            VStack(spacing: 0) {
+                if !why.isEmpty {
+                    KitPlainText(text: why)
+                        .padding(KitSpace.l)
                 }
+                signIn
             }
             // the window's own line is under the sheet
             UrSnackBar(message: snackbarManager.message, isVisible: snackbarManager.isVisible, onTap: snackbarManager.dismiss)
                 .padding(.bottom, 50)
         }
+        .background(themeManager.currentTheme.backgroundColor)
         #if os(macOS)
         .frame(minWidth: 480, minHeight: 640)
         #endif
+    }
+
+    private var signIn: some View {
+        LoginNavigationView(
+            api: api,
+            loginOrigin: deviceManager.networkLoginOrigin,
+            cancel: dismiss,
+            signsInAgain: true
+        ) { login, request in
+            let end = await deviceManager.keepAccountSignIn(login, request: request)
+            if let message = end.message {
+                snackbarManager.showSnackbar(message: message)
+            } else if end == .kept {
+                kept()
+                dismiss()
+            }
+        }
     }
 }

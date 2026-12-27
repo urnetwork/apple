@@ -157,7 +157,7 @@ private struct BridgeDevicesPage: View {
     }
 
     /// What leaves the network's own devices: files to its people by link, and
-    /// devices to other networks.
+    /// devices to other networks. Then how its devices reach each other.
     @ViewBuilder
     private var shared: some View {
         links
@@ -166,6 +166,7 @@ private struct BridgeDevicesPage: View {
                 KitRow(title: sidecarText("netshare_title"), end: .go(), isWhole: true, action: onNetworkShares)
             }
         }
+        DirectLinksRow()
     }
 
     /// T3 once for each time that the core asks for it, with why one tap wasn't

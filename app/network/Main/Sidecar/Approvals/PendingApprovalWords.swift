@@ -152,6 +152,10 @@ enum PendingApprovalWords {
         case "mail_unsubscribe": return sidecarText("approval_act_mail_unsubscribe")
         case "delivery_review": return sidecarText("approval_act_delivery_review")
         case "threads_finish": return sidecarText("approval_act_threads_finish")
+        case "git_repository_use": return sidecarText("approval_act_git_repository_use")
+        case "git_push": return sidecarText("approval_act_git_push")
+        case "assistant_use": return sidecarText("approval_act_assistant_use")
+        case "given_folder_change": return sidecarText("approval_act_given_folder_change")
         default: return nil
         }
     }

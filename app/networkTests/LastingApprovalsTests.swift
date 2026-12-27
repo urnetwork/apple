@@ -19,7 +19,7 @@ struct LastingApprovalsTests {
         SdkSidecarStandingKindForward, SdkSidecarStandingKindRoute, SdkSidecarStandingKindDevice,
         SdkSidecarStandingKindNetwork, SdkSidecarStandingKindAccess, SdkSidecarStandingKindExpose,
         SdkSidecarStandingKindEgress, SdkSidecarStandingKindGroupAddress, SdkSidecarStandingKindSpendingLimit,
-        SdkSidecarStandingKindMailServer,
+        SdkSidecarStandingKindMailServer, SdkSidecarStandingKindAssistant,
     ]
 
     private let outcomes = [
@@ -138,5 +138,82 @@ struct LastingApprovalsTests {
 
     @Test func settingsHasItsRow() {
         #expect(SidecarSettingsRow(rawValue: "lasting_approvals")?.destination == .page(.sidecar(.approvals(.lasting))))
+    }
+}
+
+/// Assistants from outside URnetwork (C15): what a row, a question and a
+/// notice say of one.
+@MainActor
+struct AssistantsWordsTests {
+    private let assistant = LastingApprovalsScreen.Approval(
+        id: "a", kindId: SdkSidecarStandingKindAssistant, name: "Claude", deviceName: "Laptop",
+        assistant: .init(readsFiles: true, readsNetwork: true, site: "claude.example")
+    )
+
+    @Test func whatItMayDoIsSaidWhole() {
+        let facts = AssistantsWords.access(assistant)
+        #expect(facts.map(\.value) == [
+            sidecarAddress("claude.example"),
+            sidecarText("approval_word_assistant_files") + "\n" + sidecarText("approval_word_assistant_network"),
+            sidecarText("approval_word_assistant_reads_only"),
+        ])
+        var writes = assistant
+        writes.assistant?.mayChange = true
+        #expect(AssistantsWords.access(writes).last?.value == sidecarText("approval_word_assistant_also_changes"))
+        #expect(AssistantsWords.access(.init(id: "b", kindId: SdkSidecarStandingKindDevice)).isEmpty)
+    }
+
+    @Test func aReasonOfANewerSdkIsTheDevices() {
+        let known = [
+            SdkSidecarAssistantsRefusedPhone, SdkSidecarAssistantsRefusedPage, SdkSidecarAssistantsRefusedEnclave,
+            SdkSidecarAssistantsRefusedNetwork, SdkSidecarAssistantsRefusedApp, SdkSidecarAssistantsRefusedDevice,
+        ].map(AssistantsWords.refusal)
+        #expect(Set(known).count == known.count)
+        #expect(AssistantsWords.refusal("of a newer sdk") == sidecarText("assistants_refused_device"))
+    }
+
+    @Test func eachQuestionHasItsOwnWords() {
+        let off = AssistantsScreen.Review(
+            id: "r", actId: SdkSidecarAssistantsActTurnOff, assistantCount: 0, assistant: nil
+        )
+        #expect(AssistantsWords.question(off)?.body == sidecarText("assistants_turn_off_none"))
+        let remove = AssistantsScreen.Review(
+            id: "r", actId: SdkSidecarAssistantsActRemove, assistantCount: 0, assistant: assistant
+        )
+        #expect(AssistantsWords.question(remove)?.title.contains("Claude") == true)
+        #expect(AssistantsWords.question(remove)?.title == LastingApprovalsWords.ask(assistant))
+        #expect(AssistantsWords.question(remove)?.body == LastingApprovalsWords.consequence(assistant))
+        #expect(AssistantsWords.question(.init(id: "r", actId: "newer", assistantCount: 1, assistant: nil)) == nil)
+    }
+
+    /// Only what is gone is said to be removed.
+    @Test func aRemovalSaysWhatCameOfIt() {
+        func said(_ outcomeId: String) -> String {
+            AssistantsWords.notice(
+                .init(id: SdkSidecarAssistantsNoticeRemove, outcomeId: outcomeId, assistant: assistant)
+            )
+        }
+        let removed = sidecarText("assistants_removed")
+        #expect(said(SdkSidecarStandingOutcomeDone).hasSuffix(removed))
+        #expect(said(SdkSidecarStandingOutcomeGone).hasSuffix(removed))
+        #expect(!said(SdkSidecarStandingOutcomeOffline).contains(removed))
+        #expect(!said("of a newer sdk").contains(removed))
+    }
+
+    @Test func settingsHasItsRow() {
+        #expect(SidecarSettingsRow(rawValue: "assistants")?.destination == .page(.sidecar(.agents(.assistants))))
+    }
+}
+
+/// Direct connections (DESIGN-UI BR1): what stands under the switch.
+@MainActor
+struct DirectLinksWordsTests {
+    @Test func whoCanChangeItStandsBelowUntilAnError() {
+        #expect(DirectLinksWords.note(.init()) == nil)
+        #expect(DirectLinksWords.note(.init(isFixed: true))?.text == sidecarText("direct_links_admin"))
+        #expect(DirectLinksWords.note(.init(isFixed: true))?.tone == nil)
+        let offline = DirectLinksWords.note(.init(isFixed: true, errorId: SdkSidecarDirectLinksErrorOffline))
+        #expect(offline?.text == sidecarText("direct_links_error_offline") && offline?.tone == .danger)
+        #expect(DirectLinksWords.note(.init(errorId: "newer"))?.text == sidecarText("direct_links_error_failed"))
     }
 }

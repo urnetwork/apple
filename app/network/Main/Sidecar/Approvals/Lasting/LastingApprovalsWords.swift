@@ -30,6 +30,7 @@ enum LastingApprovalsWords {
         SdkSidecarStandingKindGroupAddress: "approval_act_alias_create",
         SdkSidecarStandingKindSpendingLimit: "approval_act_compute_budget_raise",
         SdkSidecarStandingKindMailServer: "approval_act_mail_tls_unauthenticated",
+        SdkSidecarStandingKindAssistant: "approval_act_assistant_use",
     ]
 
     /// What was approved, in a few words. A kind that this version doesn't
@@ -52,7 +53,8 @@ enum LastingApprovalsWords {
     static func name(_ approval: Approval) -> String? {
         guard !approval.name.isEmpty else { return nil }
         switch approval.kindId {
-        case SdkSidecarStandingKindProgramShare, SdkSidecarStandingKindProgramSchedule:
+        case SdkSidecarStandingKindProgramShare, SdkSidecarStandingKindProgramSchedule,
+             SdkSidecarStandingKindAssistant:
             return sidecarName(approval.name)
         default:
             // a host, a repository, a socket, a port, an address, a domain, an amount
@@ -182,6 +184,12 @@ enum LastingApprovalsWords {
         }
     }
 
+    /// The question before Take back.
+    static func ask(_ approval: Approval) -> String {
+        approval.kindId == SdkSidecarStandingKindAssistant
+            ? sidecarText("assistants_remove_ask", sidecarName(approval.name)) : sidecarText("approvals_lasting_ask")
+    }
+
     /// What the person agrees to with Take back: what changes, and what stays.
     static func consequence(_ approval: Approval) -> String {
         switch approval.kindId {
@@ -208,6 +216,8 @@ enum LastingApprovalsWords {
             return sidecarText("approvals_lasting_ask_limit")
         case SdkSidecarStandingKindMailServer:
             return sidecarText("approvals_lasting_ask_mail_server")
+        case SdkSidecarStandingKindAssistant:
+            return sidecarText("assistants_remove_body")
         default:
             let device = approval.deviceName.isEmpty ? approval.targetDeviceName : approval.deviceName
             return device.isEmpty
@@ -217,6 +227,7 @@ enum LastingApprovalsWords {
 
     static func group(_ id: String) -> String {
         switch id {
+        case SdkSidecarStandingGroupAssistants: return sidecarText("assistants_title")
         case SdkSidecarStandingGroupPrograms: return sidecarText("bot_programs_title")
         case SdkSidecarStandingGroupRepositories: return sidecarText("git_repositories")
         case SdkSidecarStandingGroupRepeated: return sidecarText("approvals_lasting_several")

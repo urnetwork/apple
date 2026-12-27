@@ -139,6 +139,8 @@ extension AccountNavigationPath {
             self = .sidecar(.storage(.home))
         case SdkSidecarShellScreenStorageMove:
             self = .sidecar(.storage(.move))
+        case SdkSidecarShellScreenNetworkName:
+            self = .names(.home)
         default:
             return nil
         }

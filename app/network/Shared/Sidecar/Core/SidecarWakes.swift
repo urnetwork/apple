@@ -39,6 +39,9 @@ struct SidecarWaitingNotice: Equatable {
     /// the person's quiet hours: no sound, and the screen stays dark
     var isQuiet = false
 
+    /// News about the network's name, whose tap opens the page Name.
+    static let networkNameId = "network_name"
+
     /// The words, the same on a locked phone. Nil for a kind that this build
     /// doesn't know, which isn't shown.
     var text: String? { 1 < count ? many : one }
@@ -51,6 +54,7 @@ struct SidecarWaitingNotice: Equatable {
         case SdkSidecarWakeNoticeSecurity: return sidecarText("sidecar_notice_security")
         case SdkSidecarWakeNoticeFinish: return finish
         case SdkSidecarWakeNoticeMail: return sidecarText("sidecar_notice_mail")
+        case Self.networkNameId: return sidecarText("name_notify")
         default: return nil
         }
     }

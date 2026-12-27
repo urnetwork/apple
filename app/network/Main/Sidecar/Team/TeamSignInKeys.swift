@@ -61,7 +61,7 @@ enum TeamSignInKeyWords {
         switch key.stateId {
         case SdkSidecarTeamKeyUsed: return sidecarText("team_key_in_use")
         case SdkSidecarTeamKeyNext: return sidecarText("team_key_next")
-        case SdkSidecarTeamKeyPast: return sidecarText("team_key_past", key.endsAt.map(sidecarWhen) ?? "")
+        case SdkSidecarTeamKeyPast: return sidecarText("team_key_past", key.endsAt.map { sidecarWhen($0) } ?? "")
         default: return sidecarText("sidecar_state_unavailable")
         }
     }

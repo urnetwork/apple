@@ -24,6 +24,7 @@ enum SidecarSettingsRow: String, CaseIterable {
     case connectedServices = "connected_services"
     case calendars
     case agents
+    case assistants
     case models
     case memory
     case defaultMentor = "default_mentor"
@@ -77,6 +78,8 @@ enum SidecarSettingsRow: String, CaseIterable {
             return sidecarText("calendar_links_title")
         case .agents:
             return sidecarText("bot_harness_title")
+        case .assistants:
+            return sidecarText("assistants_title")
         case .models:
             return sidecarText("models_title")
         case .memory:
@@ -128,6 +131,8 @@ enum SidecarSettingsRow: String, CaseIterable {
             return .page(.sidecar(.calendars(.home)))
         case .agents:
             return .page(.sidecar(.agents(.home)))
+        case .assistants:
+            return .page(.sidecar(.agents(.assistants)))
         case .models:
             return .page(.sidecar(.models(.models)))
         case .memory:

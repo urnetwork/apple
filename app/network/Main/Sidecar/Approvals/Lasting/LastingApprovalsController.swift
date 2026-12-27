@@ -49,6 +49,20 @@ struct LastingApprovalsScreen: SidecarScreenValue {
         /// what came of the last Take back that left it standing, an
         /// SdkSidecarStandingOutcome*
         var outcomeId = ""
+        /// nil for every kind but an outside assistant
+        var assistant: Assistant?
+    }
+
+    /// What an outside assistant may do.
+    struct Assistant {
+        var readsFiles = false
+        var readsMail = false
+        var readsSessions = false
+        var readsNetwork = false
+        var mayChange = false
+        /// where its sign-in returned to: a site, "this computer" or an app,
+        /// in its own words
+        var site = ""
     }
 
     struct Group: Identifiable {
@@ -188,7 +202,7 @@ private extension LastingApprovalsScreen {
     }
 }
 
-private extension LastingApprovalsScreen.Approval {
+extension LastingApprovalsScreen.Approval {
     init(_ approval: SdkSidecarStandingApproval) {
         self.init(
             id: approval.key,
@@ -215,7 +229,14 @@ private extension LastingApprovalsScreen.Approval {
             blockedId: approval.blockedId,
             endsOnName: approval.endsOnDeviceName,
             isTakingBack: approval.isTakingBack,
-            outcomeId: approval.outcomeId
+            outcomeId: approval.outcomeId,
+            assistant: approval.kindId == SdkSidecarStandingKindAssistant
+                ? .init(
+                    readsFiles: approval.readsFiles, readsMail: approval.readsMail,
+                    readsSessions: approval.readsSessions, readsNetwork: approval.readsNetwork,
+                    mayChange: approval.mayChange, site: approval.assistantSite
+                )
+                : nil
         )
     }
 }

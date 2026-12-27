@@ -194,7 +194,7 @@ private struct LastingApprovalPage: View {
     }
 
     private var facts: [KitFact] {
-        var facts: [KitFact] = []
+        var facts = AssistantsWords.access(approval)
         // the device that has the access, where the line above names the one
         // it goes to
         if !approval.deviceName.isEmpty, !approval.targetDeviceName.isEmpty {
@@ -267,7 +267,7 @@ struct LastingApprovalQuestion: View {
 
     var body: some View {
         SidecarQuestion(
-            title: sidecarText("approvals_lasting_ask"),
+            title: LastingApprovalsWords.ask(review.approval),
             message: LastingApprovalsWords.what(review.approval) + "\n"
                 + LastingApprovalsWords.consequence(review.approval),
             confirm: KitAction(label: sidecarText("approvals_lasting_take_back"), isDanger: true) {

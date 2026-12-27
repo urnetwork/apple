@@ -166,7 +166,7 @@ private extension TeamGroupRolesScreen.Group {
         self.init(
             id: group.key, version: group.version, name: group.name, personCount: group.personCount,
             outsideCount: group.outsideCount, role: group.role.map { TeamRulesScreen.Choice($0) }, isGone: group.gone,
-            isUnsigned: group.unsigned
+            isUnsigned: group.unsigned_
         )
     }
 }

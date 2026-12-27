@@ -32,7 +32,7 @@ enum MacNativeHost {
     /// The person pressed Open in the extension. macOS starts the app as one of
     /// its own, so it goes on when the browser ends this process.
     private final class Opener: NSObject, SdkSidecarNativeHostAppProtocol {
-        func openApp() -> Bool {
+        func open() -> Bool {
             let answered = DispatchSemaphore(value: 0)
             let answer = Answer()
             NSWorkspace.shared.openApplication(

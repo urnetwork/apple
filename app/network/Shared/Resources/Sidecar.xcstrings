@@ -350400,7 +350400,7 @@
       }
     },
     "burner_spam_report_ask" : {
-      "comment" : "The Spam folder and a message in it, in Burner (B20 in DESIGN-UI.md). The title of the question before the first report, shown with what a report sends.",
+      "comment" : "The Spam folder and a message in it, in Burner (B20 in DESIGN-UI.md). The title of the question whether to report one email. Before the first report it shows with what a report sends.",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -350410,13 +350410,46 @@
         }
       }
     },
+    "burner_spam_report_ask_provider" : {
+      "comment" : "The Spam folder and a message in it, in Burner (B20 in DESIGN-UI.md). The title of the question whether to report one email that URnetwork did not carry. Its sender’s mail provider would be told.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Report this spam to the sender’s provider?"
+          }
+        }
+      }
+    },
+    "burner_spam_report_failed" : {
+      "comment" : "The Spam folder and a message in it, in Burner (B20 in DESIGN-UI.md). A report did not go out. The button to report is beside it.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The report didn’t go out. Try again."
+          }
+        }
+      }
+    },
     "burner_spam_report_no" : {
-      "comment" : "The Spam folder and a message in it, in Burner (B20 in DESIGN-UI.md). Answers that question: no spam is reported.",
+      "comment" : "The Spam folder and a message in it, in Burner (B20 in DESIGN-UI.md). Answers that question: this email is not reported.",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Don’t report"
+          }
+        }
+      }
+    },
+    "burner_spam_report_nobody" : {
+      "comment" : "The Spam folder and a message in it, in Burner (B20 in DESIGN-UI.md). The person chose Report spam, and the switches in Mail tools leave nobody to tell of this email, or its sender’s mail provider is not known.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "There’s nobody to report this message to. Mail tools shows who your reports tell."
           }
         }
       }
@@ -350427,7 +350460,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "When you report spam that was sent through URnetwork, this device sends URnetwork the message’s headers, never its text or attachments. Headers name the sender, the subject, your address and the servers the message passed through. URnetwork uses them only to find the network that sent the message, then deletes them, your address included. The report is not linked to your account. Reporting is on at first; you can turn it off here."
+            "value" : "When you report spam that was sent through URnetwork, this device sends URnetwork the message’s headers, never its text or attachments. Headers name the sender, the subject, your address and the servers the message passed through. URnetwork uses them only to find the network that sent the message, then deletes them, your address included. The report is not linked to your account. Reporting is on at first; you can turn it off here. If you also turn on reporting to the sender’s provider, that provider gets the whole message and your address."
           }
         }
       }
@@ -350454,6 +350487,39 @@
         }
       }
     },
+    "burner_spam_report_refused" : {
+      "comment" : "The Spam folder and a message in it, in Burner (B20 in DESIGN-UI.md). A report was refused, and would be again.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This message can’t be reported."
+          }
+        }
+      }
+    },
+    "burner_spam_report_sending" : {
+      "comment" : "The Spam folder and a message in it, in Burner (B20 in DESIGN-UI.md). While a report goes out.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reporting…"
+          }
+        }
+      }
+    },
+    "burner_spam_report_tap" : {
+      "comment" : "Burner, Mail tools, Spam (B18 in DESIGN-UI.md). Burner, a product name, is the app's private email and password manager. Under both switches: they say who a report tells, and marking an email as spam reports nothing.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Marking a message as spam reports nothing. It’s reported when you choose Report spam."
+          }
+        }
+      }
+    },
     "burner_spam_report_wait" : {
       "comment" : "Burner, Mail tools, Spam (B18 in DESIGN-UI.md). Burner, a product name, is the app's private email and password manager. Under the switch while the person hasn't agreed to what a report sends: nothing goes out before.",
       "localizations" : {
@@ -350465,8 +350531,19 @@
         }
       }
     },
+    "burner_spam_report_waiting" : {
+      "comment" : "The Spam folder and a message in it, in Burner (B20 in DESIGN-UI.md). A report to the sender’s mail provider waits until the person approves it under Pending approvals. After that they choose Report spam once more.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This report waits for your approval. Approve it, then choose Report spam again."
+          }
+        }
+      }
+    },
     "burner_spam_report_yes" : {
-      "comment" : "The Spam folder and a message in it, in Burner (B20 in DESIGN-UI.md). Answers that question: this message and later spam are reported.",
+      "comment" : "The Spam folder and a message in it, in Burner (B20 in DESIGN-UI.md). Answers that question: this email is reported. Also the button that offers it, and the item in the email’s menu.",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -350477,12 +350554,12 @@
       }
     },
     "burner_spam_reported" : {
-      "comment" : "The Spam folder and a message in it, in Burner (B20 in DESIGN-UI.md). On an email that URnetwork was told of.",
+      "comment" : "The Spam folder and a message in it, in Burner (B20 in DESIGN-UI.md). On an email that the person reported as spam, to URnetwork or to the sender’s provider.",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Reported to URnetwork"
+            "value" : "Reported"
           }
         }
       }

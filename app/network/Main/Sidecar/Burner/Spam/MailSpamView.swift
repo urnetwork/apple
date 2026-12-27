@@ -78,7 +78,9 @@ private struct MailSpamPage: View {
                 onRetry: { controller?.retry() }
             ) {
                 models
-                reports
+                if screen.hasReports {
+                    reports
+                }
             }
             .padding(.top, screen.shown.body == .content ? 0 : KitSpace.gap(.block))
         }
@@ -173,6 +175,8 @@ private struct MailSpamPage: View {
             KitNote(text: sidecarText("burner_spam_report_provider_line"))
                 .padding(.top, KitSpace.s)
         }
+        KitNote(text: sidecarText("burner_spam_report_tap"))
+            .padding(.top, KitSpace.l)
     }
 
     private func choose(_ choice: MailSpamScreen.Choice) {

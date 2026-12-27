@@ -95,6 +95,8 @@ enum SessionLabels {
             return String(localized: "Device pairing")
         case "api_key_client":
             return String(localized: "API key")
+        case "terminal":
+            return String(localized: "For one command of ur")
         default:
             return nil
         }

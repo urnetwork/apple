@@ -38,6 +38,9 @@ struct MailSpamScreen: SidecarScreenValue {
     var refusedId = ""
     /// what has to be accepted first
     var disclosureId = ""
+    /// none on a device that reads its mail through the network's receiver,
+    /// where they are kept
+    var hasReports = false
     var reports = false
     /// on, and nothing goes before the person has agreed
     var isReportsWaiting = false
@@ -85,6 +88,7 @@ final class MailSpamController: SidecarScreenController {
         next.refusedChoiceId = snapshot.refusedModelId
         next.refusedId = snapshot.refusedId
         next.disclosureId = snapshot.disclosureId
+        next.hasReports = snapshot.hasReports
         next.reports = snapshot.reports
         next.isReportsWaiting = snapshot.reportsWait
         next.providerReports = snapshot.providerReports

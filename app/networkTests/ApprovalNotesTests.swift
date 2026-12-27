@@ -12,6 +12,20 @@ import URnetworkSdk
 /// words for still shows, in the core's English.
 struct ApprovalNotesTests {
 
+    /// Each way that the sdk names has its line, and an app from the App Store
+    /// leads to no page that sells.
+    @Test func whatHelpsWhereAComputerCannotAskHasWords() {
+        let words = [
+            SdkSidecarUnlockWayDevice, SdkSidecarUnlockWayPackage, SdkSidecarUnlockWayPassword,
+            SdkSidecarUnlockWayTerminal, SdkSidecarUnlockWayHere, SdkSidecarUnlockWayKey, SdkSidecarUnlockWayBrowser,
+        ].map(UnlockWay.words)
+        #expect(!words.contains(nil))
+        #expect(Set(words).count == words.count)
+        #expect(UnlockWay.words("newer") == nil)
+        #expect(UnlockWay.site(for: .appStore) == nil)
+        #expect(UnlockWay.site(for: .direct) != nil)
+    }
+
     private func note(_ id: String, field: String = "", values: [ApprovalValue] = []) -> ApprovalNote {
         ApprovalNote(id: id, fieldId: field, values: values, text: "The core's English.")
     }

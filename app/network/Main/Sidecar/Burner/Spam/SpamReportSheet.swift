@@ -2,19 +2,21 @@
 //  SpamReportSheet.swift
 //  URnetwork
 //
-//  Before the first message that is reported to URnetwork (DESIGN-UI B20):
-//  what a report sends. Closing it is no answer.
+//  Before the first message that is reported as spam (DESIGN-UI B20): what a
+//  report sends, and whom it tells. Closing it is no answer.
 //
 
 import SwiftUI
 
 struct SpamReportSheet: View {
+    /// an SdkSidecarMailReportTo* value
+    let reportTo: String
     /// true for the report
     let onAnswer: (Bool) -> Void
 
     var body: some View {
         let words = sidecarText("burner_spam_report_notice")
-        KitSheet(heading: sidecarText("burner_spam_report_ask"), request: AnyHashable(words)) {
+        KitSheet(heading: MailWords.reportQuestion(to: reportTo), request: AnyHashable(words)) {
             KitSection {
                 KitPlainText(text: words)
             }

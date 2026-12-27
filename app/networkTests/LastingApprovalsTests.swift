@@ -19,6 +19,7 @@ struct LastingApprovalsTests {
         SdkSidecarStandingKindForward, SdkSidecarStandingKindRoute, SdkSidecarStandingKindDevice,
         SdkSidecarStandingKindNetwork, SdkSidecarStandingKindAccess, SdkSidecarStandingKindExpose,
         SdkSidecarStandingKindEgress, SdkSidecarStandingKindGroupAddress, SdkSidecarStandingKindSpendingLimit,
+        SdkSidecarStandingKindMailServer,
     ]
 
     private let outcomes = [
@@ -59,6 +60,7 @@ struct LastingApprovalsTests {
             (SdkSidecarStandingKindGroupAddress, "approvals_lasting_ask_address"),
             (SdkSidecarStandingKindExpose, "approvals_lasting_ask_expose"),
             (SdkSidecarStandingKindSpendingLimit, "approvals_lasting_ask_limit"),
+            (SdkSidecarStandingKindMailServer, "approvals_lasting_ask_mail_server"),
         ] {
             #expect(LastingApprovalsWords.consequence(.init(id: "a", kindId: kind, deviceName: "Laptop")) == sidecarText(key))
         }

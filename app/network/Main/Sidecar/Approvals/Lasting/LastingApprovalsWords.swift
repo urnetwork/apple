@@ -29,6 +29,7 @@ enum LastingApprovalsWords {
         SdkSidecarStandingKindEgress: "approval_act_egress_change",
         SdkSidecarStandingKindGroupAddress: "approval_act_alias_create",
         SdkSidecarStandingKindSpendingLimit: "approval_act_compute_budget_raise",
+        SdkSidecarStandingKindMailServer: "approval_act_mail_tls_unauthenticated",
     ]
 
     /// What was approved, in a few words. A kind that this version doesn't
@@ -54,7 +55,7 @@ enum LastingApprovalsWords {
         case SdkSidecarStandingKindProgramShare, SdkSidecarStandingKindProgramSchedule:
             return sidecarName(approval.name)
         default:
-            // a host, a repository, a socket, a port, an address, an amount
+            // a host, a repository, a socket, a port, an address, a domain, an amount
             return sidecarAddress(approval.name)
         }
     }
@@ -205,6 +206,8 @@ enum LastingApprovalsWords {
             return sidecarText("approvals_lasting_ask_address")
         case SdkSidecarStandingKindSpendingLimit:
             return sidecarText("approvals_lasting_ask_limit")
+        case SdkSidecarStandingKindMailServer:
+            return sidecarText("approvals_lasting_ask_mail_server")
         default:
             let device = approval.deviceName.isEmpty ? approval.targetDeviceName : approval.deviceName
             return device.isEmpty

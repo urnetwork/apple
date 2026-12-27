@@ -109,6 +109,8 @@ struct SidecarMigrationBar: Equatable {
         case moving
         case skipped
         case countdown
+        /// a countdown whose holder isn't known
+        case ends
         /// the plan has ended, and our servers delete the files soon
         case planEnd = "plan_end"
     }

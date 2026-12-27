@@ -34,6 +34,8 @@ struct BotRunScreen: SidecarScreenValue {
     struct Model {
         let name: String
         let shortName: String
+        /// whose plan of the person's own answers, "" for none
+        let planName: String
         /// an SdkSidecarBotModelSeen*
         let seenId: String
         /// an SdkSidecarBotHold*, "" while it can be sent to
@@ -280,6 +282,7 @@ private extension BotRunScreen.Model {
     init(_ model: SdkSidecarBotRunModel) {
         name = model.name
         shortName = model.shortName
+        planName = model.planName
         seenId = model.seen
         holdId = model.holdReason
         localModel = model.localModel

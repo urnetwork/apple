@@ -233,4 +233,14 @@ struct StorageBroughtTests {
         #expect(away.count == 2 && removed.count == 2 && away != removed)
         #expect(StorageCopiesWords.takeOver(screen) == nil)
     }
+
+    /// Once the storage is hosted a copy that stayed has its row, and nothing
+    /// speaks of a device that may be lost.
+    @Test func hostedStorageIsNoDeviceThatCanBeLost() {
+        var screen = StorageCopiesScreen(isOffered: true, holderKindId: SdkSidecarStorageHolderDevice, holderName: "nas")
+        #expect(StorageCopiesWords.about(screen) == [sidecarText("storage_copy_about", sidecarName("nas"))])
+        screen.holderKindId = SdkSidecarStorageHolderHosted
+        screen.holderName = "URnetwork"
+        #expect(StorageCopiesWords.about(screen).isEmpty)
+    }
 }

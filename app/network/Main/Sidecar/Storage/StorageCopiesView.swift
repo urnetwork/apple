@@ -201,6 +201,9 @@ enum StorageCopiesWords {
     /// What a copy is for, and what is wrong with the device that has the
     /// storage.
     static func about(_ screen: StorageCopiesScreen) -> [String] {
+        // hosted storage is no device that can be lost, and has no full copies:
+        // the page has one row, a copy that stayed
+        guard screen.holderKindId != SdkSidecarStorageHolderHosted else { return [] }
         let holder = sidecarName(screen.holderName)
         var lines = [sidecarText("storage_copy_about", holder)]
         if screen.isHolderRemoved {

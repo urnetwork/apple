@@ -128,6 +128,8 @@ struct BurnerArea: View {
             IndexerView(places: IndexerPlaces(
                 onPair: pair, onMove: openStorage, onCredits: openCredits, onCloud: openCloud
             ))
+        case .fill:
+            FillSettingsView(onPair: pair)
         case .search(let address, let category, let groupRepoId):
             SearchView(address: address, category: category, groupRepoId: groupRepoId, open: open)
         }

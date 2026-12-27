@@ -405,6 +405,9 @@ func TestSidecarKeychainStoreIsMadeForTheSdkAlone(t *testing.T) {
 	slices.Sort(made)
 	want := []string{
 		"app/network/Shared/Sidecar/Core/SidecarAppConnection.swift",
+		// for the AutoFill extension: the sdk's to call as well, one in the Keychain group of the two and one in the app's own
+		"app/network/Shared/Sidecar/Core/SidecarFillHost.swift",
+		"app/network/Shared/Sidecar/Core/SidecarFillHost.swift",
 		// a Mac's sealed sign-in, whose sealer is the sdk's to call as well
 		"app/network/Shared/ViewModels/LocalStateKeychainSealer.swift",
 	}

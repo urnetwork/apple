@@ -109,6 +109,18 @@ final class SidecarHost: ObservableObject {
         connection.openDeletedNetwork()
     }
 
+    /// For the signed-out app: nobody is signed in, so nothing of anybody fills
+    /// in other apps.
+    func nobodySignedIn() {
+        connection.nobodySignedIn()
+    }
+
+    /// Opens Burner's page about filling in other apps, off the main actor. Nil
+    /// before this device has anything of a sidecar.
+    func openFillSettings() -> (() -> FillSettingsController?)? {
+        connection.openFillSettings()
+    }
+
     /// What earlier sign-ins left on this device, nil for nothing.
     func leftData(_ networkSpace: SdkNetworkSpace?, _ answer: @escaping @MainActor (LeftDataScreen?) -> Void) {
         connection.leftData(networkSpace, answer)

@@ -3,8 +3,9 @@
 //  URnetwork
 //
 //  The secrets that were found in the run shown (DESIGN-UI T38): one line that
-//  opens to a question for each. Nothing waits on them, so they interrupt
-//  nothing and are not counted with what needs the person.
+//  opens to a question for each, under what a redaction just made didn't reach.
+//  Nothing waits on them, so they interrupt nothing and are not counted with
+//  what needs the person.
 //
 
 import SwiftUI
@@ -20,6 +21,7 @@ struct BotPrivacyCard: View {
 
     var body: some View {
         let asked = screen.entries.filter(\.canKeep)
+        ForEach(PrivacyWords.reach(screen.reach), id: \.self) { KitNote(text: $0) }
         if !asked.isEmpty {
             KitGroup {
                 KitRow(
@@ -100,12 +102,22 @@ enum BotPrivacyWords {
     /// What redacting the selected text reaches, and what it does not.
     static func preview(_ preview: PrivacyScreen.Preview, isDeviceOnly: Bool) -> String {
         var parts = [sidecarText("private_counts", preview.placeCount, preview.runCount, preview.exportCount)]
+        // a value in the memory or a thread alone would read as one that stands
+        // nowhere
+        if 0 < preview.memoryCount || 0 < preview.threadCount || 0 < preview.otherCount {
+            parts.append(sidecarText(
+                "private_counts_more", preview.memoryCount, preview.threadCount, preview.otherCount
+            ))
+        }
         if !preview.isComplete {
             // a count that is not whole is never said as one that is
             parts.append(sidecarText("private_incomplete"))
         }
         parts += preview.repositories.map { sidecarText("private_repository", sidecarAddress($0)) }
         parts += preview.copies.map(copy)
+        if preview.hasNeverLeft {
+            parts.append(sidecarText("private_never_left"))
+        }
         if isDeviceOnly {
             parts.append(sidecarText("private_local"))
         }

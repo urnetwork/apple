@@ -37,7 +37,7 @@ struct PaymentPastDueNotice: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
-            Text(SubscriptionStateText.paymentFailedMessage(pastDue))
+            Text(SubscriptionStateText.paymentFailedMessage(pastDue, distribution: distribution))
                 .font(themeManager.currentTheme.secondaryBodyFont)
                 .foregroundColor(themeManager.currentTheme.textColor)
                 .fixedSize(horizontal: false, vertical: true)

@@ -219,8 +219,12 @@ enum SubscriptionStateText {
     }
 
     /// The payment failed notice's message: a free trial's first charge, or a
-    /// renewal.
-    static func paymentFailedMessage(_ pastDue: PaymentPastDue) -> String {
+    /// renewal. An App Store build says what happened alone, and asks for no
+    /// payment that isn't the store's.
+    static func paymentFailedMessage(_ pastDue: PaymentPastDue, distribution: BillingDistribution = .current) -> String {
+        guard distribution.leadsToOtherBilling else {
+            return String(localized: "Your payment didn't go through")
+        }
         switch pastDue.messageKey {
         case SdkPaymentFailedMessageFirstCharge:
             return String(localized: "Your free trial has ended, but the first payment didn't go through. Retry the payment to keep Pro.")

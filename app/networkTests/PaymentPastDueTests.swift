@@ -150,8 +150,10 @@ struct PaymentPastDueTests {
             retryUrl: URL(string: Self.invoicePage),
             cryptoOffered: false
         ))
-        #expect(SubscriptionStateText.paymentFailedMessage(pastDue)
+        #expect(SubscriptionStateText.paymentFailedMessage(pastDue, distribution: .direct)
             == String(localized: "Your UR Pro payment didn't go through. Update your payment method to keep Pro."))
+        // an App Store build says what happened alone
+        #expect(SubscriptionStateText.paymentFailedMessage(pastDue, distribution: .appStore) == String(localized: "Your payment didn't go through"))
     }
 
     @Test func aBalanceWithoutPaymentPastDueHidesTheNotice() {
@@ -176,8 +178,9 @@ struct PaymentPastDueTests {
         let pastDue = try #require(viewModel.paymentPastDue)
         #expect(pastDue.firstCharge)
         #expect(pastDue.messageKey == SdkPaymentFailedMessageFirstCharge)
-        #expect(SubscriptionStateText.paymentFailedMessage(pastDue)
+        #expect(SubscriptionStateText.paymentFailedMessage(pastDue, distribution: .direct)
             == String(localized: "Your free trial has ended, but the first payment didn't go through. Retry the payment to keep Pro."))
+        #expect(SubscriptionStateText.paymentFailedMessage(pastDue, distribution: .appStore) == String(localized: "Your payment didn't go through"))
     }
 
     @Test func retryPaymentIsTheInvoicePageTheServerNames() throws {
@@ -355,6 +358,7 @@ struct PaymentPastDueTests {
 
     private static let notice = "Your UR Pro payment didn't go through. Update your payment method to keep Pro."
     private static let trialNotice = "Your free trial has ended, but the first payment didn't go through. Retry the payment to keep Pro."
+    private static let storeNotice = "Your payment didn't go through"
     private static let action = "Update payment method"
     private static let retry = "Retry payment"
     private static let payWithCrypto = "Pay with crypto"
@@ -372,7 +376,7 @@ struct PaymentPastDueTests {
         }
         #expect(locales.count == 27)
 
-        for key in [Self.notice, Self.trialNotice, Self.action, Self.retry, Self.payWithCrypto] {
+        for key in [Self.notice, Self.trialNotice, Self.storeNotice, Self.action, Self.retry, Self.payWithCrypto] {
             let entry = try #require(strings[key] as? [String: Any], "\(key.debugDescription) is not in the catalog")
             #expect(entry["extractionState"] as? String != "stale", "\(key.debugDescription) is stale")
             let translations = try #require(entry["localizations"] as? [String: Any])

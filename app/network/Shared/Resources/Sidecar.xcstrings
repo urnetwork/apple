@@ -72030,6 +72030,722 @@
         }
       }
     },
+    "approval_file_again" : {
+      "comment" : "The same button as approval_file_open once the person has seen that file whole: it shows the file again.",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "فتح مرة أخرى"
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Otevřít znovu"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Erneut öffnen"
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Άνοιγμα ξανά"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Open again"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abrir de nuevo"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abrir de nuevo"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abrir de nuevo"
+          }
+        },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "باز کردن دوباره"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rouvrir"
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "פתיחה חוזרת"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "फिर से खोलें"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Buka lagi"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apri di nuovo"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "もう一度開く"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "다시 열기"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Opnieuw openen"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Otwórz ponownie"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abrir de novo"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abrir de novo"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abrir de novo"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Открыть снова"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Öppna igen"
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "เปิดอีกครั้ง"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Yeniden aç"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Відкрити знову"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mở lại"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "再次打开"
+          }
+        },
+        "zh-HK" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "再次打開"
+          }
+        }
+      }
+    },
+    "approval_file_failed" : {
+      "comment" : "Bot tab, in the sheet that shows one file of an agent's message to support: the file could not be read or drawn, so this device can't approve the message.",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "لا يمكن عرض هذا الملف، لذا لا يمكنك الموافقة على الرسالة هنا."
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tento soubor nelze zobrazit, takže zprávu tady nemůžete schválit."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Diese Datei kann nicht angezeigt werden. Du kannst der Nachricht hier deshalb nicht zustimmen."
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Αυτό το αρχείο δεν μπορεί να εμφανιστεί, οπότε δεν μπορείτε να εγκρίνετε το μήνυμα εδώ."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This file can’t be shown, so you can’t approve the message here."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Este archivo no se puede mostrar, así que no puedes aprobar el mensaje aquí."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Este archivo no se puede mostrar, así que no puedes aprobar el mensaje aquí."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Este archivo no se puede mostrar, así que no puedes aprobar el mensaje aquí."
+          }
+        },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "این فایل قابل نمایش نیست، پس نمی‌توانید پیام را اینجا تأیید کنید."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ce fichier ne peut pas être affiché : vous ne pouvez donc pas approuver le message ici."
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "אי אפשר להציג את הקובץ הזה, ולכן אי אפשר לאשר כאן את ההודעה."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "यह फ़ाइल दिखाई नहीं जा सकती, इसलिए आप यहाँ संदेश को मंज़ूरी नहीं दे सकते।"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "File ini tidak dapat ditampilkan, jadi Anda tidak dapat menyetujui pesan di sini."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Questo file non può essere mostrato, quindi non puoi approvare il messaggio qui."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "このファイルを表示できないため、ここではメッセージを承認できません。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이 파일을 표시할 수 없어 여기서 메시지를 승인할 수 없습니다."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dit bestand kan niet worden getoond, dus je kunt het bericht hier niet goedkeuren."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nie można pokazać tego pliku, więc nie możesz tutaj zatwierdzić wiadomości."
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Não é possível mostrar este ficheiro, por isso não podes aprovar a mensagem aqui."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Não é possível mostrar este arquivo, então você não pode aprovar a mensagem aqui."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Não é possível mostrar este ficheiro, por isso não podes aprovar a mensagem aqui."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Этот файл нельзя показать, поэтому одобрить сообщение здесь нельзя."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Den här filen kan inte visas, så du kan inte godkänna meddelandet här."
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "แสดงไฟล์นี้ไม่ได้ คุณจึงอนุมัติข้อความที่นี่ไม่ได้"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bu dosya gösterilemiyor, bu yüzden mesajı burada onaylayamazsınız."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Цей файл не можна показати, тому схвалити повідомлення тут не можна."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Không thể hiển thị tệp này nên bạn không thể phê duyệt tin nhắn ở đây."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "无法显示此文件，因此您无法在此批准该消息。"
+          }
+        },
+        "zh-HK" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "無法顯示此檔案，因此您無法在此批准該訊息。"
+          }
+        }
+      }
+    },
+    "approval_file_open" : {
+      "comment" : "Bot tab, on the card of an agent's message to support that waits for approval: the button beside one of the message's files, which shows the file whole.",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "فتح"
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Otevřít"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Öffnen"
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Άνοιγμα"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Open"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abrir"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abrir"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abrir"
+          }
+        },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "باز کردن"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ouvrir"
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "פתיחה"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "खोलें"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Buka"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apri"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "開く"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "열기"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Openen"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Otwórz"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abrir"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abrir"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abrir"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Открыть"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Öppna"
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "เปิด"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aç"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Відкрити"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mở"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "打开"
+          }
+        },
+        "zh-HK" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "打開"
+          }
+        }
+      }
+    },
+    "approval_files_first" : {
+      "comment" : "Bot tab, under the files of an agent's message to support that waits for approval: Approve stays off until the person has opened each file.",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "افتح كل ملف قبل أن توافق."
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Než žádost schválíte, otevřete každý soubor."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Öffne jede Datei, bevor du zustimmst."
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ανοίξτε κάθε αρχείο πριν εγκρίνετε."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Open each file before you approve."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abre cada archivo antes de aprobar."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abre cada archivo antes de aprobar."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abre cada archivo antes de aprobar."
+          }
+        },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "پیش از تأیید، همهٔ فایل‌ها را باز کنید."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ouvrez chaque fichier avant d’approuver."
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "יש לפתוח כל קובץ לפני האישור."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "मंज़ूरी देने से पहले हर फ़ाइल खोलें।"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Buka setiap file sebelum menyetujui."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apri ogni file prima di approvare."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "承認する前に各ファイルを開いてください。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "승인하기 전에 각 파일을 열어 보세요."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Open elk bestand voordat je goedkeurt."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Otwórz każdy plik, zanim zatwierdzisz."
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abre cada ficheiro antes de aprovar."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abra cada arquivo antes de aprovar."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abre cada ficheiro antes de aprovar."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Откройте каждый файл, прежде чем одобрить."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Öppna varje fil innan du godkänner."
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "เปิดดูทุกไฟล์ก่อนอนุมัติ"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Onaylamadan önce her dosyayı açın."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Відкрийте кожен файл, перш ніж схвалити."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hãy mở từng tệp trước khi phê duyệt."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "批准前请打开每个文件。"
+          }
+        },
+        "zh-HK" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "批准前請打開每個檔案。"
+          }
+        }
+      }
+    },
     "approval_for_support" : {
       "comment" : "Pending approvals, one item: the title over the ids that a person gives to support",
       "localizations" : {
@@ -160695,6 +161411,185 @@
         }
       }
     },
+    "bot_file_open_in" : {
+      "comment" : "Bot file editor (T43–T46). A file's card says that the person's own editor has the file open. {editor} is the program's name, such as vim, and {device} the computer it runs on.",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "مفتوح في %1$@ على %2$@"
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Otevřeno v %1$@ na %2$@"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "In %1$@ auf %2$@ geöffnet"
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ανοιχτό στο %1$@ στο %2$@"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Open in %1$@ on %2$@"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abierto en %1$@ en %2$@"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abierto en %1$@ en %2$@"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abierto en %1$@ en %2$@"
+          }
+        },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "باز در %1$@ روی %2$@"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ouvert dans %1$@ sur %2$@"
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "פתוח ב־%1$@ ב־%2$@"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%2$@ पर %1$@ में खुला है"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Terbuka di %1$@ pada %2$@"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aperto in %1$@ su %2$@"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%2$@ の %1$@ で開いています"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%2$@의 %1$@에서 열려 있음"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Geopend in %1$@ op %2$@"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Otwarte w %1$@ na %2$@"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aberto em %1$@ em %2$@"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aberto em %1$@ em %2$@"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aberto em %1$@ em %2$@"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Открыт в %1$@ на %2$@"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Öppen i %1$@ på %2$@"
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "เปิดอยู่ใน %1$@ บน %2$@"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%2$@ üzerinde %1$@ ile açık"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Відкрито в %1$@ на %2$@"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Đang mở trong %1$@ trên %2$@"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已在 %2$@ 上用 %1$@ 打开"
+          }
+        },
+        "zh-HK" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已在 %2$@ 上以 %1$@ 開啟"
+          }
+        }
+      }
+    },
     "bot_file_redo" : {
       "comment" : "Bot file editor (T43–T46). Redo",
       "localizations" : {
@@ -171137,6 +172032,185 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "需要批准"
+          }
+        }
+      }
+    },
+    "bot_run_approval_unsent" : {
+      "comment" : "Bot tab, on the card of an agent's request for approval: the person approved or denied it on this device, which has not been able to send the answer yet. It goes out by itself and takes no second answer.",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "لقد أجبت، لكن إجابتك لم تُرسل بعد"
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Odpověděli jste, ale vaše odpověď ještě nebyla odeslána"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Du hast geantwortet, aber deine Antwort wurde noch nicht gesendet"
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Απαντήσατε, αλλά η απάντησή σας δεν έχει σταλεί ακόμη"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "You answered, but your answer hasn’t been sent yet"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Has respondido, pero tu respuesta aún no se ha enviado"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Respondiste, pero tu respuesta aún no se ha enviado"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Respondiste, pero tu respuesta aún no se ha enviado"
+          }
+        },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "پاسخ دادید، اما پاسخ شما هنوز ارسال نشده است"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vous avez répondu, mais votre réponse n’a pas encore été envoyée"
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ענית, אבל התשובה שלך עדיין לא נשלחה"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "आपने जवाब दे दिया है, लेकिन आपका जवाब अभी भेजा नहीं गया है"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Anda sudah menjawab, tetapi jawaban Anda belum terkirim"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hai risposto, ma la tua risposta non è ancora stata inviata"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "回答済みですが、回答はまだ送信されていません"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "응답했지만 아직 전송되지 않았습니다"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Je hebt geantwoord, maar je antwoord is nog niet verzonden"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Odpowiedź udzielona, ale jeszcze nie została wysłana"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Você respondeu, mas sua resposta ainda não foi enviada"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Você respondeu, mas sua resposta ainda não foi enviada"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Respondeu, mas a sua resposta ainda não foi enviada"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Вы ответили, но ваш ответ ещё не отправлен"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Du har svarat, men ditt svar har inte skickats än"
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "คุณตอบแล้ว แต่คำตอบของคุณยังไม่ถูกส่ง"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Yanıtladınız, ancak yanıtınız henüz gönderilmedi"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ви відповіли, але вашу відповідь ще не надіслано"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bạn đã trả lời, nhưng câu trả lời của bạn chưa được gửi"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你已作出答复，但尚未发送"
+          }
+        },
+        "zh-HK" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你已作出回覆，但尚未傳送"
           }
         }
       }
@@ -186893,6 +187967,17 @@
         }
       }
     },
+    "bot_run_spawned_on" : {
+      "comment" : "The Bot tab's run screen (T1 in DESIGN-UI.md). A line in the run when the agent starts a helper agent that runs somewhere else than the run itself. {name} is the helper's name, written by the agent; {place} is the name of a device or of a cloud computer. The same line for a helper beside it is bot_run_spawned",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Started %1$@ on %2$@"
+          }
+        }
+      }
+    },
     "bot_run_start_failed" : {
       "comment" : "The Bot tab's run screen (T1 in DESIGN-UI.md): the person gives an AI agent on this device work to do and watches it happen, like a terminal. A red line above the message field: a new session with an agent could not start; the system's reason shows below it.",
       "localizations" : {
@@ -199602,6 +200687,17 @@
         }
       }
     },
+    "bot_thr_blocked_approval" : {
+      "comment" : "Bot tab, Left open: the review of one piece of work that agents left unfinished. Why it can't be finished or dropped here: a request for approval waits, and it is decided on its own card.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Decide its request first."
+          }
+        }
+      }
+    },
     "bot_thr_blocked_busy" : {
       "comment" : "What the Bot left open, and finishing or dropping it (T35 to T37).",
       "localizations" : {
@@ -199777,6 +200873,28 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "它的執行不在這裏開啟，或正在工作。"
+          }
+        }
+      }
+    },
+    "bot_thr_blocked_changed" : {
+      "comment" : "Bot tab, Left open: several pieces of work are finished at once, and this one changed since it was found. Opened alone, its review shows the change.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This changed since it was found. Open it alone to see how."
+          }
+        }
+      }
+    },
+    "bot_thr_blocked_enclave" : {
+      "comment" : "Bot tab, Left open: the review of one piece of work. Why it can't be finished or dropped now: it is in an enclave, a computer in the cloud, that can't be reached. {enclave} is its name.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The enclave %@ can’t be reached now."
           }
         }
       }
@@ -199960,6 +201078,39 @@
         }
       }
     },
+    "bot_thr_blocked_needs_branch" : {
+      "comment" : "Bot tab, Left open: the review of one piece of work. Why it can't be merged: its changes are on no branch of their own. {folder} is the folder they are in.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The changes in %@ aren’t on a branch of their own, so they can’t be merged yet."
+          }
+        }
+      }
+    },
+    "bot_thr_blocked_other_device" : {
+      "comment" : "Bot tab, Left open: the review of restoring dropped work. Only the device that dropped it can restore it. {device} is that device's name.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Only %@ can restore this. Do it there."
+          }
+        }
+      }
+    },
+    "bot_thr_blocked_other_first" : {
+      "comment" : "Bot tab, Left open: the review of one piece of work. Why it can't be merged yet: other work is merged into the same branch before it. {branch} is the branch's name.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Other work goes into %@ first."
+          }
+        }
+      }
+    },
     "bot_thr_blocked_practice" : {
       "comment" : "What the Bot left open, and finishing or dropping it (T35 to T37).",
       "localizations" : {
@@ -200139,6 +201290,17 @@
         }
       }
     },
+    "bot_thr_blocked_returning" : {
+      "comment" : "Bot tab, Left open: the review of one piece of work. Why it can't be finished or dropped here: it is on its way back to {device}, the name of a device of the person's, which goes on with the work.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "It’s on its way back to %@, which goes on with it by itself."
+          }
+        }
+      }
+    },
     "bot_thr_blocked_session" : {
       "comment" : "What the Bot left open, and finishing or dropping it (T35 to T37).",
       "localizations" : {
@@ -200314,6 +201476,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "它的執行沒有在這部裝置上開啟。"
+          }
+        }
+      }
+    },
+    "bot_thr_blocked_unreadable" : {
+      "comment" : "Bot tab, Left open: the review of one piece of work. Why it can't be finished or dropped now. A repository is a project's folder that git looks after.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Its repository can’t be read on this device now."
           }
         }
       }
@@ -207657,6 +208830,17 @@
         }
       }
     },
+    "bot_thr_note_archive_partial" : {
+      "comment" : "Bot tab, Left open: the review before work is dropped. It is archived first, but the repository is too large for the archive to hold all of it.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The repository is too large to archive whole. To restore this, you need the repository too."
+          }
+        }
+      }
+    },
     "bot_thr_note_archived" : {
       "comment" : "What the Bot left open, and finishing or dropping it (T35 to T37).",
       "localizations" : {
@@ -208011,6 +209195,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "執行會以此繼續：%@"
+          }
+        }
+      }
+    },
+    "bot_thr_note_enclave_ends" : {
+      "comment" : "Bot tab, Left open: the review before work is dropped. It can be restored in the enclave {enclave}, a computer in the cloud, only while that one still runs.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "You can restore this only until the enclave %@ is stopped."
           }
         }
       }
@@ -209980,6 +211175,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "已經以此繼續：%@"
+          }
+        }
+      }
+    },
+    "bot_thr_note_stays_open" : {
+      "comment" : "Bot tab, Left open: the review of finishing several pieces of work at once. {name} is one of them, which stays open; opened alone, its own review says why.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ stays open. Open it alone to see why."
           }
         }
       }
@@ -382258,12 +383464,12 @@
       }
     },
     "cloud_part_boot_disk" : {
-      "comment" : "As cloud_part_vm: the small disk that the machine starts from, of about 20 GB, which comes and goes with it.",
+      "comment" : "As cloud_part_vm: the disks of the machine's own, which come and go with it: the one that it starts from, of 20 GB, and a sealed computer's scratch disk, of 32 GB.",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Its small start disk"
+            "value" : "Its own disks"
           }
         }
       }
@@ -382704,12 +383910,12 @@
       }
     },
     "cloud_price_boot_disk" : {
-      "comment" : "In the cloud setup's price (CL6), a line under the machine and the disk: the small disk that the machine starts from.",
+      "comment" : "In the cloud setup's price (CL6), a line under the machine and the disk: the disks of the machine's own, which come and go with it.",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Small start disk"
+            "value" : "The machine's own disks"
           }
         }
       }
@@ -629108,6 +630314,17 @@
         }
       }
     },
+    "private_address_resembles" : {
+      "comment" : "The dialog where the person types a password or another secret that an agent's command asks for, a warning under the address that gets it. {domain} is the well-known domain that this address looks like, for example paypal.com; the address is another one.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This address looks like %@, but it isn’t."
+          }
+        }
+      }
+    },
     "private_address_unreadable" : {
       "comment" : "The dialog in which an AI agent asks the person for a secret, such as a password (T42 in DESIGN-UI.md): a warning under the address that the secret would be sent to: what stands there is no address that this device can read.",
       "localizations" : {
@@ -630541,7 +631758,7 @@
       }
     },
     "private_counts_more" : {
-      "comment" : "In the question before a redaction and under its result: where else the value stands, under the matches, runs and exports (private_counts).",
+      "comment" : "The confirmation of a redaction: where else the value stands, under the matches, runs and exports.",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -633244,6 +634461,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "發現位置"
+          }
+        }
+      }
+    },
+    "private_in_enclave" : {
+      "comment" : "The dialog where the person types a password or another secret that an agent's command asks for, before Submit. The command runs in an enclave, the person's computer in the cloud, and what it stores (a sign-in, for example) stays there.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "What this command stores stays in the enclave, where your agents can use and read it."
           }
         }
       }
@@ -637587,6 +638815,17 @@
         }
       }
     },
+    "private_saved_elsewhere" : {
+      "comment" : "The dialog where the person types a password or another secret that an agent's command asks for, under a field. The person saved a value under this name before, for another address, so it isn't filled in here. {name} is the value's name, {address} the address that it is saved for.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your saved %1$@ is for %2$@ and isn’t used here."
+          }
+        }
+      }
+    },
     "private_saved_none" : {
       "comment" : "Settings > Privacy (T41): the list of secrets the person saved is empty",
       "localizations" : {
@@ -637762,6 +639001,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "沒有已儲存的機密資料。"
+          }
+        }
+      }
+    },
+    "private_saved_other_connection" : {
+      "comment" : "As private_saved_elsewhere, where the address is the same one but the way to it is another (another protocol or port). {name} is the value's name, {address} the address.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your saved %1$@ is for another connection to %2$@ and isn’t used here."
           }
         }
       }
@@ -638882,6 +640132,185 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "之前的終端機輸出和記錄、貼上緩衝區、通知、螢幕截圖以及已貼上的副本可能仍包含此文字。"
+          }
+        }
+      }
+    },
+    "private_unverified" : {
+      "comment" : "Android secure prompt. Shown above the fields when the person's fingerprint, face or passcode did not verify after they tapped Submit: nothing left the device, and the same prompt asks again.",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "لم يتم التأكيد. لم يُرسل شيء. حاول مرة أخرى."
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nepotvrzeno. Nic se neodeslalo. Zkuste to znovu."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nicht bestätigt. Nichts wurde gesendet. Versuche es erneut."
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Δεν επιβεβαιώθηκε. Δεν στάλθηκε τίποτα. Δοκιμάστε ξανά."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Not confirmed. Nothing was sent. Try again."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sin confirmar. No se envió nada. Inténtalo de nuevo."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sin confirmar. No se envió nada. Inténtalo de nuevo."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sin confirmar. No se envió nada. Inténtalo de nuevo."
+          }
+        },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تأیید نشد. چیزی ارسال نشد. دوباره امتحان کنید."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Non confirmé. Rien n’a été envoyé. Réessayez."
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "לא אושר. שום דבר לא נשלח. נסו שוב."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "पुष्टि नहीं हुई। कुछ भी नहीं भेजा गया। फिर से कोशिश करें।"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tidak dikonfirmasi. Tidak ada yang dikirim. Coba lagi."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Non confermato. Non è stato inviato nulla. Riprova."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "確認できませんでした。何も送信されていません。もう一度お試しください。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "확인되지 않았습니다. 아무것도 전송되지 않았습니다. 다시 시도하세요."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Niet bevestigd. Er is niets verzonden. Probeer het opnieuw."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nie potwierdzono. Nic nie zostało wysłane. Spróbuj ponownie."
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Não confirmado. Nada foi enviado. Tenta novamente."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Não confirmado. Nada foi enviado. Tente novamente."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Não confirmado. Nada foi enviado. Tenta novamente."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Не подтверждено. Ничего не отправлено. Попробуйте ещё раз."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Inte bekräftat. Inget skickades. Försök igen."
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ยังไม่ได้ยืนยัน ไม่มีการส่งข้อมูลใดๆ โปรดลองอีกครั้ง"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Onaylanmadı. Hiçbir şey gönderilmedi. Tekrar deneyin."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Не підтверджено. Нічого не надіслано. Спробуйте ще раз."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chưa xác nhận. Chưa gửi gì cả. Hãy thử lại."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "未确认。没有发送任何内容。请重试。"
+          }
+        },
+        "zh-HK" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "未確認。沒有傳送任何內容。請重試。"
           }
         }
       }

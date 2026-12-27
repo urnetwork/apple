@@ -274,6 +274,14 @@ enum BotLeftOpenReviewWords {
         case "no_session": return sidecarText("bot_thr_blocked_session")
         case "run_busy": return sidecarText("bot_thr_blocked_busy")
         case "open_harness": return sidecarText("bot_thr_blocked_harness", sidecarName(review.blockedText))
+        case "approval": return sidecarText("bot_thr_blocked_approval")
+        case "returning": return sidecarText("bot_thr_blocked_returning", sidecarName(review.blockedText))
+        case "enclave": return sidecarText("bot_thr_blocked_enclave", sidecarName(review.blockedText))
+        case "other_device": return sidecarText("bot_thr_blocked_other_device", sidecarName(review.blockedText))
+        case "needs_branch": return sidecarText("bot_thr_blocked_needs_branch", sidecarName(review.blockedText))
+        case "changed": return sidecarText("bot_thr_blocked_changed")
+        case "unreadable": return sidecarText("bot_thr_blocked_unreadable")
+        case "other_first": return sidecarText("bot_thr_blocked_other_first", sidecarName(review.blockedText))
         case "practice":
             return review.canSetPractice
                 ? sidecarText("bot_thr_blocked_practice") : sidecarText("bot_thr_one_repository")
@@ -304,6 +312,9 @@ enum BotLeftOpenReviewWords {
         case "archive_bytes":
             return sidecarText("bot_thr_note_archive_bytes", size(note.count) ?? 0.formatted())
         case "standing": return sidecarText("bot_thr_note_standing", note.text)
+        case "archive_partial": return sidecarText("bot_thr_note_archive_partial")
+        case "enclave_ends": return sidecarText("bot_thr_note_enclave_ends", sidecarName(note.text))
+        case "stays_open": return sidecarText("bot_thr_note_stays_open", sidecarName(note.text))
         default:
             return KitRules.facts([note.id.replacingOccurrences(of: "_", with: " "), note.text]) ?? ""
         }

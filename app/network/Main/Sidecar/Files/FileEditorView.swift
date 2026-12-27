@@ -382,6 +382,7 @@ private struct FileChoicePage: View {
     @State private var typed = ""
     @State private var isTyped = false
     @State private var isDeletedShown = false
+    @State private var asked: KitConfirmation?
 
     let screen: FileEditorScreen
     let controller: FileEditorController?
@@ -449,6 +450,7 @@ private struct FileChoicePage: View {
                 }
             }
         }
+        .kitConfirmation($asked)
         .kitOnChange(of: screen.words) { _ in isDeletedShown = false }
     }
 
@@ -473,12 +475,30 @@ private struct FileChoicePage: View {
         }
     }
 
+    /// Share and Export of a file that the editor can't take, nothing for any
+    /// other. The same warning comes first.
+    private func handOver(_ card: FileEditorCard) -> [KitAction] {
+        guard card.handsOver else { return [] }
+        let uses: [(label: String, use: FileEditorPicker.Use)] = [
+            (String(localized: "Share"), .share), (sidecarText("bot_file_export"), .copy),
+        ]
+        return uses.map { label, use in
+            KitAction(label: label) {
+                asked = KitConfirmation(
+                    title: label, message: sidecarText("bot_file_warning"),
+                    action: KitAction(label: label) { controller?.handOver(card, as: use) }
+                )
+            }
+        }
+    }
+
     private func each(_ cards: [FileEditorCard]) -> some View {
         ForEach(cards) { card in
             KitSection {
-                FileFoundCard(card: card, isReading: screen.isReading, isEnabled: !screen.isBusy, onMail: onMail) {
-                    controller?.choose(card, draftId: $0)
-                }
+                FileFoundCard(
+                    card: card, isReading: screen.isReading, isEnabled: !screen.isBusy, onMail: onMail,
+                    onOpen: { controller?.choose(card, draftId: $0) }, handOver: handOver(card)
+                )
             }
         }
     }

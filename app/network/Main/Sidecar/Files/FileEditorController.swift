@@ -75,6 +75,12 @@ struct FileEditorCard: Identifiable {
     let draftIds: [String]
     /// the mail that it was found by, nil for another reason
     var mail: FileEditorMail?
+    /// the editor can't take it, so Share and Export are the card's own
+    var handsOver = false
+    /// the person's own editor that has it open, and the device that runs on, ""
+    /// for none
+    var openIn = ""
+    var openOn = ""
 }
 
 struct FileEditorScreen: SidecarScreenValue {
@@ -286,6 +292,12 @@ final class FileEditorController: SidecarScreenController {
         FileEditorHost.shared.isAsked(from: picker)
         work { $0.export(use != .copy) }
     }
+    /// The same with a file that the editor can't take, from its card.
+    func handOver(_ card: FileEditorCard, as use: FileEditorPicker.Use) {
+        picker.use = use
+        FileEditorHost.shared.isAsked(from: picker)
+        work { $0.handOver(card.path, share: use != .copy) }
+    }
     /// Leaves the file, and keeps what isn't saved as a draft unless it is
     /// discarded. The page goes once it is done.
     func leave(isDiscarded: Bool = false) { work { $0.back(isDiscarded) } }
@@ -320,7 +332,8 @@ extension FileEditorCard {
                 byId: card.changedById, writer: card.writer, device: card.writerDevice,
                 atMillis: card.changedAtMillis, isNow: card.changedNow
             ),
-            byteCount: card.byteCount, draftIds: card.draftIds.map(sidecarStrings) ?? [], mail: FileEditorMail(card)
+            byteCount: card.byteCount, draftIds: card.draftIds.map(sidecarStrings) ?? [], mail: FileEditorMail(card),
+            handsOver: card.handOver, openIn: card.openIn, openOn: card.openOn
         )
     }
 }

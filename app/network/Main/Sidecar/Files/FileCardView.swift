@@ -46,6 +46,9 @@ struct FileCardRow: View {
                     if !card.draftIds.isEmpty {
                         detail(sidecarText("bot_file_draft"))
                     }
+                    if !card.openIn.isEmpty {
+                        detail(sidecarText("bot_file_open_in", sidecarName(card.openIn), sidecarName(card.openOn)))
+                    }
                 }
                 .multilineTextAlignment(.leading)
                 .frame(maxWidth: .infinity, alignment: .leading)
@@ -93,6 +96,8 @@ struct FileFoundCard: View {
     /// nil where no mail can be opened
     let onMail: ((_ messageId: String) -> Void)?
     let onOpen: (_ draftId: String) -> Void
+    /// what the card itself offers where the editor can't take the file
+    var handOver: [KitAction] = []
 
     private var hasPreview: Bool { isReading || !card.preview.isEmpty }
 
@@ -124,6 +129,9 @@ struct FileFoundCard: View {
                         title: sidecarText("bot_file_draft_number", index + 1), end: .go(), isEnabled: isEnabled
                     ) { onOpen(id) }
                 }
+            }
+            ForEach(handOver, id: \.label) { act in
+                KitRow(title: act.label, isEnabled: isEnabled, action: act.run)
             }
         }
     }

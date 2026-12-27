@@ -130,6 +130,9 @@ private struct BotFeedPage: View {
     /// What waits on the person stands over everything else.
     @ViewBuilder
     private var waiting: some View {
+        if approvals.screen?.isUnread == true {
+            KitStaleLine(text: sidecarText("bot_agents_requests_unread"))
+        }
         ForEach(approvals.screen?.approvals ?? []) { BotApprovalCard(approval: $0, controller: approvals.controller) }
         ForEach(deliveries.screen?.deliveries ?? []) { delivery in
             BotDeliveryCard(delivery: delivery, controller: deliveries.controller) {

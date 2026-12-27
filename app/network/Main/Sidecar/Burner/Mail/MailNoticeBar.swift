@@ -7,6 +7,7 @@
 //
 
 import SwiftUI
+import URnetworkSdk
 
 /// How long a notice shows.
 struct MailNoticeSettings {
@@ -66,36 +67,19 @@ private struct MailNoticeFoot: ViewModifier {
         let lines = notice.map(MailWords.noticeLines) ?? []
         content
             .burnerFoot(isShown: !lines.isEmpty) {
-                if let notice, let words = lines.first {
-                    HStack(spacing: KitSpace.s) {
+                if let notice, !lines.isEmpty {
+                    // beside the words where all of it has the room, else under them
+                    ViewThatFits(in: .horizontal) {
+                        HStack(spacing: KitSpace.s) {
+                            words(lines, of: notice)
+                                .frame(maxWidth: .infinity, alignment: .leading)
+                            buttons(for: notice)
+                        }
                         VStack(alignment: .leading, spacing: 0) {
-                            Text(verbatim: words)
-                                .font(themeManager.currentTheme.kitBodyFont)
-                                .foregroundColor(themeManager.currentTheme.textColor)
-                            if notice.isNotLearned {
-                                BurnerLine(text: sidecarText("burner_not_learned"))
-                            }
-                            ForEach(lines.dropFirst(), id: \.self) { BurnerLine(text: $0) }
+                            words(lines, of: notice)
+                            KitFlow(gap: KitSpace.s) { buttons(for: notice) }
                         }
                         .frame(maxWidth: .infinity, alignment: .leading)
-                        if !notice.reportApprovalId.isEmpty {
-                            KitButton(
-                                action: KitAction(label: sidecarText("bot_thr_review")) { openApproval(notice) },
-                                weight: .text
-                            )
-                        }
-                        if notice.asksReport {
-                            KitButton(
-                                action: KitAction(label: sidecarText("burner_spam_report_yes")) { report(notice) },
-                                weight: .text
-                            )
-                        }
-                        if notice.canUndo {
-                            KitButton(
-                                action: KitAction(label: sidecarText("burner_undo")) { onUndo(notice) },
-                                weight: .text
-                            )
-                        }
                     }
                     .padding(.horizontal, KitSpace.edge)
                     .padding(.vertical, KitSpace.xs)
@@ -124,6 +108,35 @@ private struct MailNoticeFoot: ViewModifier {
                 // one that says nothing is done with at once
                 onDismiss(notice)
             }
+    }
+
+    private func words(_ lines: [String], of notice: MailNotice) -> some View {
+        VStack(alignment: .leading, spacing: 0) {
+            Text(verbatim: lines[0])
+                .font(themeManager.currentTheme.kitBodyFont)
+                .foregroundColor(themeManager.currentTheme.textColor)
+            if notice.isNotLearned {
+                BurnerLine(text: sidecarText("burner_not_learned"))
+            }
+            ForEach(lines.dropFirst(), id: \.self) { BurnerLine(text: $0) }
+        }
+    }
+
+    @ViewBuilder
+    private func buttons(for notice: MailNotice) -> some View {
+        if !notice.reportApprovalId.isEmpty {
+            KitButton(
+                action: KitAction(label: sidecarText("bot_thr_review")) { openApproval(notice) }, weight: .text
+            )
+        }
+        if notice.asksReport {
+            KitButton(
+                action: KitAction(label: sidecarText("burner_spam_report_yes")) { report(notice) }, weight: .text
+            )
+        }
+        if notice.canUndo {
+            KitButton(action: KitAction(label: sidecarText("burner_undo")) { onUndo(notice) }, weight: .text)
+        }
     }
 
     /// A yes counts only from somebody who could read what a report sends.

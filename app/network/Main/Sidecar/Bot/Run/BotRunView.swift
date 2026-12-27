@@ -65,7 +65,7 @@ struct BotRunView: View {
             pages: pages, run: pages.run, thread: pages.thread, deadline: pages.deadline, requests: pages.requests,
             attached: pages.attached, ways: ways, opened: $opened
         ))
-        .modifier(BotRunOpens(run: pages.run, open: open))
+        .modifier(BotRunOpens(run: pages.run, agentId: pages.agentId, open: open))
         .modifier(BotRunFollowing(pages: pages))
         .navigationTitle(Text(verbatim: sidecarText("tab_bot")))
         #if os(iOS)
@@ -644,13 +644,15 @@ private struct BotRunOver: ViewModifier {
 /// first result is ready.
 private struct BotRunOpens: ViewModifier {
     @ObservedObject var run: BotHolder<BotRunController>
+    /// whose files a file's words are looked for in, "" for the person's own
+    let agentId: String
     let open: (BotRoute) -> Void
 
     func body(content: Content) -> some View {
         content
             .onChange(of: run.screen?.open) { asked in
                 guard let asked else { return }
-                if let route = BotRunRoutes.route(asked) {
+                if let route = BotRunRoutes.route(asked, agentId: agentId) {
                     open(route)
                 }
                 run.controller?.screenOpened()
@@ -665,10 +667,11 @@ private struct BotRunOpens: ViewModifier {
 
 enum BotRunRoutes {
     /// The page that a typed command opens; nil for one of a newer core.
-    static func route(_ asked: BotRunScreen.Open) -> BotRoute? {
+    static func route(_ asked: BotRunScreen.Open, agentId: String = "") -> BotRoute? {
         switch asked.id {
         case SdkSidecarBotCommandModel: return .models
         case SdkSidecarBotCommandOpen: return .sessions(query: asked.text)
+        case SdkSidecarBotOpenFile: return .file(FileEditorTarget(words: asked.text, agentId: agentId, isExact: false))
         case SdkSidecarBotCommandSkills: return .skills
         case SdkSidecarBotCommandTemplates: return .templates
         default: return nil

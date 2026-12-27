@@ -236,6 +236,9 @@ struct BotThreadApproval {
     /// more
     var devices: [String] = []
     var hasMoreDevices = false
+    /// the person answered it on this device, and the answer goes out by itself
+    /// once the network takes it
+    var isUnsent = false
 }
 
 /// A dialog. One of this device's own run that waits is BotRequestsScreen's.
@@ -526,7 +529,8 @@ private extension BotThreadPart {
                 approvalId: approval.approvalId, request: PendingApproval(approval), isShortened: approval.shortened,
                 isTainted: approval.tainted, stateId: approval.state, isAutomatic: approval.automatic,
                 note: approval.note, isParked: approval.parked, isChanged: approval.changed,
-                devices: approval.answerDevices.map(sidecarStrings) ?? [], hasMoreDevices: approval.answerDevicesMore
+                devices: approval.answerDevices.map(sidecarStrings) ?? [], hasMoreDevices: approval.answerDevicesMore,
+                isUnsent: approval.answerUnsent
             ))
         } else if let request = row.request {
             self = .request(BotThreadRequest(

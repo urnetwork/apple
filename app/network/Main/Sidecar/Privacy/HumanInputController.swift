@@ -18,6 +18,9 @@ struct HumanInputScreen: SidecarScreenValue, Equatable {
         let isSaved: Bool
         let canUseForRun: Bool
         let canSave: Bool
+        /// the person's saved value of this name is for this address and isn't
+        /// used here, "" for none
+        var savedFor = ""
     }
 
     var version: Int64 = 0
@@ -47,11 +50,18 @@ struct HumanInputScreen: SidecarScreenValue, Equatable {
     var destination = ""
     /// why to read it twice, an SdkSidecarHumanInputAddress*, "" for nothing
     var destinationFlagId = ""
+    /// the well-known domain that it can be taken for, "" for none
+    var resembles = ""
+    /// what the command stores stays in an enclave
+    var isInEnclave = false
     var provider = ""
     var label = ""
     var egress = ""
     var notAfterMillis: Int64 = 0
     var fields: [Field] = []
+    /// the device's check didn't pass on the last Submit: nothing was sent, and
+    /// this is the same request again
+    var isUnverified = false
     /// why the last request ended without the person's word, an
     /// SdkSidecarHumanInput*, "" for none
     var endedId = ""
@@ -112,6 +122,8 @@ final class HumanInputController: SidecarScreenController {
             isTainted: snapshot.tainted,
             destination: snapshot.destination,
             destinationFlagId: snapshot.destinationFlag,
+            resembles: snapshot.resembles,
+            isInEnclave: snapshot.inEnclave,
             provider: snapshot.provider,
             label: snapshot.label,
             egress: snapshot.egress,
@@ -119,9 +131,10 @@ final class HumanInputController: SidecarScreenController {
             fields: sidecarValues(snapshot.fields?.len(), { snapshot.fields?.get($0) }) {
                 .init(
                     label: $0.label, kindId: $0.kind, isSaved: $0.saved, canUseForRun: $0.canUseForRun,
-                    canSave: $0.canSave
+                    canSave: $0.canSave, savedFor: $0.savedFor
                 )
             },
+            isUnverified: snapshot.unverified,
             endedId: snapshot.endedReason,
             endedPresenceId: snapshot.endedPresenceId
         )

@@ -177,6 +177,10 @@ struct ComputePlansTests {
         #expect(ComputePlanWords.error(SdkSidecarComputeErrorNotKept) == sidecarText("compute_pay_not_kept"))
     }
 
+    @Test func aPlanThatWasJustPaidForElsewhereIsSaid() {
+        #expect(ComputePlanWords.error(SdkSidecarComputeErrorPlanPaid) == sidecarText("compute_pay_plan_paid"))
+    }
+
     @Test func whatWasAskedOpensOnceAndOnlySoon() {
         let asked = Date(timeIntervalSince1970: 1_000)
         var held = ComputeAsked()

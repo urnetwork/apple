@@ -176,6 +176,8 @@ enum ComputePlanWords {
         case SdkSidecarComputeErrorOfferChanged: return sidecarText("compute_pay_offer_changed")
         case SdkSidecarComputeErrorOffline: return sidecarText("compute_pay_offline")
         case SdkSidecarComputeErrorNotKept: return sidecarText("compute_pay_not_kept")
+        // on another device's or member's page; none was sold here
+        case SdkSidecarComputeErrorPlanPaid: return sidecarText("compute_pay_plan_paid")
         case SdkSidecarComputeErrorBusy: return sidecarText("compute_redeem_rate_limited")
         case SdkSidecarComputeErrorMayNotBuy: return sidecarText("compute_may_not_buy")
         case SdkSidecarComputeErrorSalesClosed: return sidecarText("compute_sales_closed")

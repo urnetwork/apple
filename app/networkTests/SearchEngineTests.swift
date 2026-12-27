@@ -61,7 +61,7 @@ struct SearchEngineTests {
                 .init(id: SdkSidecarModelSearchEngineAuto),
                 .init(id: other.lowercased(), name: other),
                 .init(
-                    id: company.lowercased(), name: company, stateId: SdkSidecarModelSearchEngineTierOff, tierId: tierId
+                    id: company.lowercased(), name: company, tierId: tierId, stateId: SdkSidecarModelSearchEngineTierOff
                 ),
             ]
             let options = ModelSearchEngineWords.options(off)
@@ -80,7 +80,7 @@ struct SearchEngineTests {
                 .init(id: SdkSidecarModelSearchEngineAuto),
                 .init(
                     id: SdkSidecarModelSearchEngineParallel, name: "Parallel",
-                    stateId: SdkSidecarModelSearchEngineTierOff, tierId: tierId
+                    tierId: tierId, stateId: SdkSidecarModelSearchEngineTierOff
                 ),
             ]
             #expect(detail(off, SdkSidecarModelSearchEngineParallel)

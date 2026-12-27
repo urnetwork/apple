@@ -4,8 +4,8 @@
 //
 //  The files of an agent's message to support, which waits for the person's
 //  yes (DESIGN-COMPUTE 28.8): each is shown whole before the message can go.
-//  The sdk counts a file as shown once it was read, so it is read only as it
-//  is opened, and one that can't be drawn leaves Approve off.
+//  A file is read as it is opened, and the sdk is told once it was drawn whole:
+//  nothing else counts as shown, so one that can't be drawn leaves Approve off.
 //
 
 import Foundation
@@ -23,6 +23,8 @@ struct ApprovalFiles: Equatable {
         let sha256: String
         /// the request's own text holds it whole
         let isInText: Bool
+        /// the person had it whole in front of them, in the text or opened
+        let isShown: Bool
     }
 
     let files: [File]
@@ -30,7 +32,11 @@ struct ApprovalFiles: Equatable {
     /// request says why.
     let isWithheld: Bool
 
-    /// What a request is, among the rest of it.
+    /// One of them must be opened before Approve.
+    var waits: Bool { !isWithheld && files.contains { !$0.isShown } }
+
+    /// What a request is, among the rest of it. Which of them were opened is no
+    /// part of it.
     var asked: [String] { files.flatMap { [$0.name, $0.sha256] } }
 }
 
@@ -39,39 +45,12 @@ extension ApprovalFiles {
         self.init(
             files: sidecarValues(files.files?.len(), { files.files?.get($0) }) {
                 File(
-                    id: $0.index, name: $0.name, byteCount: $0.byteCount, sha256: $0.sha256, isInText: $0.inText
+                    id: $0.index, name: $0.name, byteCount: $0.byteCount, sha256: $0.sha256, isInText: $0.inText,
+                    isShown: $0.shown
                 )
             },
             isWithheld: !files.withheld.isEmpty
         )
-    }
-}
-
-/// The files that the person saw whole since the app started, by their request
-/// and their hash.
-@MainActor
-final class ApprovalFilesSeen: ObservableObject {
-    static let shared = ApprovalFilesSeen()
-
-    @Published private var hashes: [String: Set<String>] = [:]
-
-    func holds(_ file: ApprovalFiles.File, of approvalId: String) -> Bool {
-        file.isInText || hashes[approvalId]?.contains(file.sha256) == true
-    }
-
-    /// Nothing that the person hasn't seen goes out with a yes.
-    func holdsAll(of approval: PendingApproval) -> Bool {
-        guard let files = approval.files else { return true }
-        return !files.isWithheld && files.files.allSatisfy { holds($0, of: approval.approvalId) }
-    }
-
-    func add(_ file: ApprovalFiles.File, of approvalId: String) {
-        hashes[approvalId, default: []].insert(file.sha256)
-    }
-
-    /// The sidecar was opened anew and asks for each again.
-    func forget(_ approvalId: String) {
-        hashes[approvalId] = nil
     }
 }
 
@@ -131,6 +110,12 @@ final class ApprovalFileController: SidecarScreenController {
 
     func read(after held: ApprovalFileScreen?) -> ApprovalFileScreen? {
         lock.withLock { screen.version == held?.version ? nil : screen }
+    }
+
+    /// The file is drawn whole and in front of the person. Never said of one
+    /// that couldn't be drawn.
+    func sayShown() {
+        work.async { [approvals, approvalId, index] in approvals.sayFileShown(approvalId, index: index) }
     }
 
     private func load() {

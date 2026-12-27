@@ -104,20 +104,20 @@ struct CloudProxyLinkTests {
         let stopped = try #require(ProFeaturesPrompt(SdkProFeaturesPromptStopped, endTime: 0))
         #expect(stopped == .stopped)
         #expect(stopped.body.contains("HTTP"))
-        #expect(stopped.embedPlan == nil)
+        #expect(stopped.proxyNeeds == nil)
     }
 
     // the App Store restricts pointing at a way to pay outside it: only the
-    // direct download names the Embed plan
-    @Test func onlyTheDirectDownloadNamesTheEmbedPlan() {
+    // direct download asks about special proxy needs
+    @Test func onlyTheDirectDownloadAsksAboutProxyNeeds() {
         for prompt: ProFeaturesPrompt in [
             .stoppedGrace(endTime: Self.endTime), .hostedProxiesGrace(endTime: Self.endTime), .hostedProxiesProRequired,
         ] {
             #if os(macOS) && DIRECT_DOWNLOAD
-            #expect(prompt.embedPlan?.url.absoluteString == "https://ur.io/embed")
-            #expect(prompt.embedPlan?.line.contains("ur.io/embed") == true)
+            #expect(prompt.proxyNeeds?.url == SupportContact.emailUrl)
+            #expect(prompt.proxyNeeds?.line.contains(SupportContact.email) == true)
             #else
-            #expect(prompt.embedPlan == nil)
+            #expect(prompt.proxyNeeds == nil)
             #endif
         }
     }

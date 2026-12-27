@@ -106,6 +106,8 @@ struct NetworkSharesScreen: SidecarScreenValue {
     struct Notice: Equatable {
         /// an SdkSidecarNetworkShareOutcome* value
         let outcomeId: String
+        /// what it was about, nil for a code, which has no share yet
+        var shareId: String?
     }
 
     var version: Int64 = 0
@@ -124,9 +126,32 @@ struct NetworkSharesScreen: SidecarScreenValue {
     var invite: Invite?
     var look: Look?
     var review: Review?
-    /// an act waits for an approval
-    var isWaiting = false
+    /// the share whose act waits for an approval, nil for none
+    var waitingId: String?
     var notice: Notice?
+
+    /// What a share's page says of the last act and of one that waits: only what
+    /// is about that share.
+    func about(_ share: Share) -> NetworkSharesScreen {
+        only { $0 == share.id }
+    }
+
+    /// What the list says: all of it, but for what the open share's page has.
+    var aboutOthers: NetworkSharesScreen {
+        guard let selected else { return self }
+        return only { $0 != selected.id }
+    }
+
+    private func only(_ isMeant: (String?) -> Bool) -> NetworkSharesScreen {
+        var next = self
+        next.waitingId = waitingId.flatMap { isMeant($0) ? $0 : nil }
+        next.notice = notice.flatMap { isMeant($0.shareId) ? $0 : nil }
+        return next
+    }
+
+    /// Why the press in the sheet of a code came to nothing. One that has a share
+    /// is of an act before it.
+    var codeNotice: Notice? { notice.flatMap { $0.shareId == nil ? $0 : nil } }
 
     var holdsOnceGiven: Bool { invite != nil }
 }
@@ -195,9 +220,9 @@ final class NetworkSharesController: SidecarScreenController {
                 )
             }
         }
-        next.isWaiting = snapshot.waiting != nil
+        next.waitingId = snapshot.waiting?.key
         next.notice = snapshot.notice.map {
-            .init(outcomeId: $0.outcomeId)
+            .init(outcomeId: $0.outcomeId, shareId: $0.share?.key)
         }
         return next
     }

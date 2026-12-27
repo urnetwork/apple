@@ -142,6 +142,32 @@ struct NetworkSharesTests {
         #expect(NetworkSharesWords.look("newer") == sidecarText("netshare_no_code"))
     }
 
+    /// One share's page says nothing of what became of another.
+    @Test func whatCameOfAnActStandsAtItsOwnShare() {
+        let open = share(SdkSidecarNetworkShareStateOn)
+        var screen = NetworkSharesScreen()
+        screen.selected = open
+        screen.waitingId = open.id
+        screen.notice = .init(outcomeId: SdkSidecarNetworkShareOutcomeEnded, shareId: "another")
+        #expect(screen.about(open).waitingId == open.id)
+        #expect(screen.about(open).notice == nil)
+        #expect(screen.aboutOthers.waitingId == nil)
+        #expect(screen.aboutOthers.notice == screen.notice)
+        #expect(screen.codeNotice == nil)
+        // the list alone has all of it
+        screen.selected = nil
+        #expect(screen.aboutOthers.waitingId == open.id)
+        #expect(screen.aboutOthers.notice == screen.notice)
+    }
+
+    /// A code has no share yet, so its sheet says why the press did nothing.
+    @Test func aCodeThatWasNotMadeSaysSoInItsSheet() {
+        var screen = NetworkSharesScreen()
+        screen.notice = .init(outcomeId: SdkSidecarNetworkShareOutcomeOffline)
+        #expect(screen.codeNotice == screen.notice)
+        #expect(screen.about(share(SdkSidecarNetworkShareStateOn)).notice == nil)
+    }
+
     /// The code is shown once, and in no log.
     @Test func aCodeIsNeverPrinted() {
         let invite = NetworkSharesScreen.Invite(code: "SECRET-CODE", endsAt: nil, targets: [])

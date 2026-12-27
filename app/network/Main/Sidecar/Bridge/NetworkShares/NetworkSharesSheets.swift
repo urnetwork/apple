@@ -54,11 +54,13 @@ struct NetworkSharesSheets: ViewModifier {
             .sidecarSheet(sheet, id: \.id, onClose: { sheet.map(close) }) { sheet in
                 switch sheet {
                 case .draft(let draft):
-                    NetworkShareDraftSheet(draft: draft, controller: controller)
+                    NetworkShareDraftSheet(draft: draft, refused: screen.codeNotice, controller: controller)
                 case .invite(let invite):
                     NetworkShareInviteSheet(invite: invite) { controller?.closeInvite() }
                 case .code:
-                    NetworkShareCodeSheet(look: screen.look, controller: controller) { close(.code) }
+                    NetworkShareCodeSheet(look: screen.look, refused: screen.codeNotice, controller: controller) {
+                        close(.code)
+                    }
                 case .review(let review):
                     NetworkShareReviewSheet(review: review, controller: controller)
                 }
@@ -81,12 +83,16 @@ struct NetworkSharesSheets: ViewModifier {
 
 private struct NetworkShareDraftSheet: View {
     let draft: NetworkSharesScreen.Draft
+    let refused: NetworkSharesScreen.Notice?
     let controller: NetworkSharesController?
 
     @State private var query: String
 
-    init(draft: NetworkSharesScreen.Draft, controller: NetworkSharesController?) {
+    init(
+        draft: NetworkSharesScreen.Draft, refused: NetworkSharesScreen.Notice?, controller: NetworkSharesController?
+    ) {
         self.draft = draft
+        self.refused = refused
         self.controller = controller
         _query = State(initialValue: draft.query)
     }
@@ -118,15 +124,18 @@ private struct NetworkShareDraftSheet: View {
                 }
             }
         } foot: {
-            KitButtonPair(
-                secondary: KitAction(label: String(localized: "Cancel"), isEnabled: !draft.isMaking) {
-                    controller?.cancelShare()
-                },
-                primary: KitAction(
-                    label: sidecarText("netshare_make_code"), isEnabled: draft.canMake && controller != nil
-                ) { controller?.makeInvite(draft) },
-                isBusy: draft.isMaking
-            )
+            VStack(alignment: .leading, spacing: KitSpace.s) {
+                NetworkShareRefused(notice: refused)
+                KitButtonPair(
+                    secondary: KitAction(label: String(localized: "Cancel"), isEnabled: !draft.isMaking) {
+                        controller?.cancelShare()
+                    },
+                    primary: KitAction(
+                        label: sidecarText("netshare_make_code"), isEnabled: draft.canMake && controller != nil
+                    ) { controller?.makeInvite(draft) },
+                    isBusy: draft.isMaking
+                )
+            }
         }
         .interactiveDismissDisabled(draft.isMaking)
         .sidecarSearch(query, in: controller) { controller?.search($0) }
@@ -177,12 +186,15 @@ private struct NetworkShareInviteSheet: View {
 
 private struct NetworkShareCodeSheet: View {
     let look: NetworkSharesScreen.Look?
+    let refused: NetworkSharesScreen.Notice?
     let controller: NetworkSharesController?
     let onClose: () -> Void
 
     @StateObject private var entry = SecretEntry()
     /// it was accepted, so the sheet goes with what it showed
     @State private var isAccepted = false
+    /// a code was looked at here: what came of an act before isn't of this sheet
+    @State private var hasLooked = false
 
     private var isReading: Bool { look?.stateId == SdkSidecarNetworkShareLookReading }
     /// what a yes here agrees to
@@ -223,17 +235,25 @@ private struct NetworkShareCodeSheet: View {
                 }
             }
         } foot: {
-            KitButtonPair(
-                secondary: KitAction(
-                    label: String(localized: "Cancel"), isEnabled: offer?.isAccepting != true, run: onClose
-                ),
-                primary: primary,
-                isBusy: isReading || offer?.isAccepting == true
-            )
+            VStack(alignment: .leading, spacing: KitSpace.s) {
+                NetworkShareRefused(notice: hasLooked ? refused : nil)
+                KitButtonPair(
+                    secondary: KitAction(
+                        label: String(localized: "Cancel"), isEnabled: offer?.isAccepting != true, run: onClose
+                    ),
+                    primary: primary,
+                    isBusy: isReading || offer?.isAccepting == true
+                )
+            }
         }
         .secretForm()
         .interactiveDismissDisabled(offer?.isAccepting == true)
         .onDisappear { entry.clear() }
+        .kitOnChange(of: look?.stateId) { stateId in
+            if stateId != nil {
+                hasLooked = true
+            }
+        }
         .kitOnChange(of: look?.isAccepting) { isAccepting in
             if isAccepting == true {
                 isAccepted = true
@@ -252,6 +272,18 @@ private struct NetworkShareCodeSheet: View {
         return KitAction(label: sidecarText("netshare_accept"), isEnabled: controller != nil, needsAll: true) {
             entry.clear()
             controller?.accept(offer)
+        }
+    }
+}
+
+/// Why the press right under it came to nothing. The list below the sheet has it
+/// too, and says it aloud.
+private struct NetworkShareRefused: View {
+    let notice: NetworkSharesScreen.Notice?
+
+    var body: some View {
+        if let notice {
+            KitNote(text: NetworkSharesWords.notice(notice), tone: .caution)
         }
     }
 }

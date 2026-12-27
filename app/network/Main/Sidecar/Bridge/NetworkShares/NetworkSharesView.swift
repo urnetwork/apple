@@ -51,9 +51,7 @@ private struct NetworkSharesPage: View {
 
     var body: some View {
         KitScreen(title: sidecarText("netshare_title")) {
-            if screen.selected == nil {
-                NetworkSharesOutcome(screen: screen, controller: controller, openApprovals: openApprovals)
-            }
+            NetworkSharesOutcome(screen: screen.aboutOthers, controller: controller, openApprovals: openApprovals)
             if screen.isSelectedGone {
                 KitSection {
                     KitMessage(
@@ -118,7 +116,7 @@ private struct NetworkSharesOutcome: View {
     let openApprovals: () -> Void
 
     var body: some View {
-        if screen.isWaiting {
+        if screen.waitingId != nil {
             KitSection {
                 KitAttention(
                     title: sidecarText("netshare_waiting_approval"),
@@ -148,7 +146,7 @@ private struct NetworkSharePage: View {
 
     var body: some View {
         KitScreen(title: NetworkSharesWords.title(share)) {
-            NetworkSharesOutcome(screen: screen, controller: controller, openApprovals: openApprovals)
+            NetworkSharesOutcome(screen: screen.about(share), controller: controller, openApprovals: openApprovals)
             if let due = NetworkSharesWords.due(share) {
                 KitSection {
                     KitAttention(title: due, actions: [])

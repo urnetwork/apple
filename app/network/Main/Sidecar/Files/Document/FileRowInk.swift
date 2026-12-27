@@ -21,6 +21,9 @@ typealias FilePlatformImage = NSImage
 /// Everything that a row's or a cell's text is drawn from.
 struct FileRowInk: Equatable {
     var text: String
+    /// the row's: a newer one is given back even where its letters are the same
+    /// as before, since the person's act did nothing
+    var revision: Int64 = 0
     var marks: [FileMark] = []
     /// how much larger than a page's text
     var scale: CGFloat = 1
@@ -34,6 +37,8 @@ struct FileRowInk: Equatable {
     var level = 0
     /// where Find stands
     var match: NSRange?
+    /// what is selected of it by a selection that goes over rows
+    var selected: NSRange?
     /// the pictures that are there, by their keys
     var pictureKeys: [String] = []
 
@@ -145,6 +150,9 @@ extension FileRowInk {
         }
         if let match, let range = clean(match, length: storage.length) {
             storage.addAttribute(.backgroundColor, value: KitPlatformColor(KitTone.caution.tint), range: range)
+        }
+        if let selected, let range = clean(selected, length: storage.length) {
+            storage.addAttribute(.backgroundColor, value: KitPlatformColor(FilePageTint.color), range: range)
         }
     }
 

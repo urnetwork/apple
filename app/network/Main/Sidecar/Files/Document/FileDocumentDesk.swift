@@ -35,9 +35,21 @@ final class FileDocumentDesk: ObservableObject {
         let document: FileDocument?
         let rows: [Int: FilePageRow]
         let cells: [FileGridPlace: FileGridCell]
-        /// the acts that were done when it was read
+        /// what was done when it was read, and how many of that were acts on the
+        /// file
         let doneCount: Int
-        let isAfterAct: Bool
+        let actCount: Int
+    }
+
+    /// What of an act the sdk's refusal is about.
+    private enum Kind {
+        /// it changes the file, or says why it doesn't
+        case act
+        /// it says where the person is, or is the whole file's: a refusal before
+        /// it stands, and isn't said again
+        case look
+        /// an act where it did something
+        case bringBack
     }
 
     // MARK: the main thread's
@@ -59,6 +71,10 @@ final class FileDocumentDesk: ObservableObject {
     /// the copy that the person asked another app to open, until it was handed over
     @Published private(set) var handedOver: URL?
     private var isHandingOver = false
+    /// the copy that was there before, which nobody asked for now
+    private var handedPath = ""
+    private var shownActCount = 0
+    private var refusalCount = 0
     private var askedPictures: Set<String> = []
     private var rowWindow = FileWindow(around: 50)
     private var seenRows: Set<Int> = []
@@ -73,6 +89,7 @@ final class FileDocumentDesk: ObservableObject {
     private var wanted = Wanted()
     // the queue's
     private var doneCount = 0
+    private var actCount = 0
 
     init(_ editor: SdkFileEditorViewController) {
         self.editor = editor
@@ -82,12 +99,39 @@ final class FileDocumentDesk: ObservableObject {
 
     /// Does `run` once all before it are done. What the page reads after it is
     /// the text that the person has.
-    func act(_ run: @escaping (SdkFileEditorViewController) -> Void) {
+    func act(_ run: @escaping (SdkFileEditorViewController) -> Void) { work(.act, run) }
+
+    /// The same for what is no change of the document: where the cursor is, which
+    /// cell is chosen, Save, Undo.
+    func look(_ run: @escaping (SdkFileEditorViewController) -> Void) { work(.look, run) }
+
+    /// An act after which the person writes on where the sdk says. `answer` comes
+    /// on the main thread, false where it did nothing.
+    func act(
+        _ run: @escaping (SdkFileEditorViewController) -> Void, sending answer: @escaping (_ isSent: Bool) -> Void
+    ) {
+        func focus(_ editor: SdkFileEditorViewController) -> Int64 {
+            editor.getView()?.document?.page?.focusRevision ?? 0
+        }
+        // both are the queue's
+        var isSent = false
+        act { editor in
+            let before = focus(editor)
+            run(editor)
+            isSent = before < focus(editor)
+        }
+        ask({ _ in isSent }, answer)
+    }
+
+    private func work(_ kind: Kind, _ run: @escaping (SdkFileEditorViewController) -> Void) {
         lock.withLock { askedCount += 1 }
         queue.async { [self] in
+            func revision() -> Int64 { kind == .bringBack ? editor.getView()?.document?.revision ?? 0 : 0 }
+            let before = revision()
             run(editor)
             doneCount += 1
-            read(isAfterAct: true)
+            if kind == .act || before != revision() { actCount += 1 }
+            read()
         }
     }
 
@@ -111,7 +155,7 @@ final class FileDocumentDesk: ObservableObject {
         isMoving = true
         moveCount += 1
         let count = moveCount
-        act(run)
+        look(run)
         ask({ _ in }) { [weak self] _ in
             if self?.moveCount == count { self?.isMoving = false }
         }
@@ -149,8 +193,12 @@ final class FileDocumentDesk: ObservableObject {
     func openElsewhere() {
         putDraft()
         isHandingOver = true
-        act { $0.openElsewhere() }
+        handedPath = document?.elsewherePath ?? ""
+        look { $0.openElsewhere() }
     }
+
+    /// Takes what another app saved, and does nothing where it saved nothing.
+    func bringBack() { work(.bringBack) { $0.bringBack() } }
 
     func handedOver(_ url: URL) {
         if handedOver == url { handedOver = nil }
@@ -173,7 +221,7 @@ final class FileDocumentDesk: ObservableObject {
 
     /// The editor changed by itself, or the file did.
     func refresh() {
-        queue.async { [self] in read(isAfterAct: false) }
+        queue.async { [self] in read() }
     }
 
     /// A row of a page came into sight or left it.
@@ -213,7 +261,7 @@ final class FileDocumentDesk: ObservableObject {
     }
 
     /// On the queue. An act that waits behind this one reads for it.
-    private func read(isAfterAct: Bool) {
+    private func read() {
         let (wanted, isLast): (Wanted, Bool) = lock.withLock {
             (self.wanted, isFollowed && doneCount == askedCount)
         }
@@ -236,7 +284,7 @@ final class FileDocumentDesk: ObservableObject {
             }
         }
         let reading = Reading(
-            document: document, rows: rows, cells: cells, doneCount: doneCount, isAfterAct: isAfterAct
+            document: document, rows: rows, cells: cells, doneCount: doneCount, actCount: actCount
         )
         DispatchQueue.main.async { [weak self] in self?.show(reading) }
     }
@@ -268,13 +316,17 @@ final class FileDocumentDesk: ObservableObject {
         if document != reading.document { document = reading.document }
         if rows != reading.rows { rows = reading.rows }
         if cells != reading.cells { cells = reading.cells }
-        if isHandingOver, let document, document.elsewhereId == SdkFileElsewhereOut, !document.elsewherePath.isEmpty {
+        // each copy has a path of its own. A file that can only be read has one
+        // too, and nothing comes back from it
+        if isHandingOver, let path = document?.elsewherePath, !path.isEmpty, path != handedPath {
             isHandingOver = false
-            handedOver = URL(fileURLWithPath: document.elsewherePath)
+            handedOver = URL(fileURLWithPath: path)
         }
-        if reading.isAfterAct, let id = reading.document?.refusedId, !id.isEmpty { isHandingOver = false }
-        if reading.isAfterAct, let id = reading.document?.refusedId, !id.isEmpty {
-            refusal = Refusal(id: id, number: (refusal?.number ?? 0) + 1)
+        if shownActCount < reading.actCount {
+            shownActCount = reading.actCount
+            refusalCount += 1
+            let id = reading.document?.refusedId ?? ""
+            refusal = id.isEmpty ? nil : Refusal(id: id, number: refusalCount)
         }
     }
 

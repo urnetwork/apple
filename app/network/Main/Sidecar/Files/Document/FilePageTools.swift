@@ -14,6 +14,8 @@ struct FilePageTools: View {
 
     let desk: FileDocumentDesk
     let page: FileDocument.Page
+    /// several rows are selected, and these are for one
+    let isResting: Bool
     let onOpenLink: (String) -> Void
 
     @State private var isLinking = false
@@ -35,7 +37,7 @@ struct FilePageTools: View {
     /// Underline is a document's, and code is Markdown's.
     private var kinds: [Kind] { Self.kinds.filter { !page.canUnderline || $0.kindId != SdkFileRowCode } }
 
-    private var hasRow: Bool { page.selectedRowId != 0 }
+    private var hasRow: Bool { page.selectedRowId != 0 && !isResting }
 
     var body: some View {
         ScrollView(.horizontal, showsIndicators: false) {
@@ -57,8 +59,8 @@ struct FilePageTools: View {
                     isLinking = true
                 }
                 .keyboardShortcut("k", modifiers: .command)
-                tool(sidecarText("file_doc_deeper"), "increase.indent", isEnabled: page.canIndent) { indent(true) }
-                tool(sidecarText("file_doc_less_deep"), "decrease.indent", isEnabled: page.canOutdent) { indent(false) }
+                tool(sidecarText("file_doc_deeper"), "increase.indent", isEnabled: page.canIndent && !isResting) { indent(true) }
+                tool(sidecarText("file_doc_less_deep"), "decrease.indent", isEnabled: page.canOutdent && !isResting) { indent(false) }
                 add
             }
         }

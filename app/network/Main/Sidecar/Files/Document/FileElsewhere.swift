@@ -45,7 +45,7 @@ struct FileElsewhereRow: View {
         #endif
     }
 
-    private func bringBack() { desk.act { $0.bringBack() } }
+    private func bringBack() { desk.bringBack() }
 }
 
 #if os(iOS)

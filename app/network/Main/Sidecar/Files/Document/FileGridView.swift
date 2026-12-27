@@ -14,7 +14,7 @@ import URnetworkSdk
 struct FileGridView: View {
     @EnvironmentObject private var themeManager: ThemeManager
     #if os(iOS)
-    @ScaledMetric(relativeTo: .subheadline) private var rowHeight: CGFloat = 40
+    @ScaledMetric(relativeTo: .subheadline) private var rowHeight: CGFloat = 44
     #else
     @ScaledMetric(relativeTo: .subheadline) private var rowHeight: CGFloat = 28
     #endif
@@ -123,7 +123,7 @@ struct FileGridView: View {
 
     private var cellMenu: [KitAction] {
         [
-            KitAction(label: String(localized: "Copy"), run: copy),
+            KitAction(label: String(localized: "Copy"), run: { copy() }),
             KitAction(label: String(localized: "Paste"), run: paste),
             KitAction(label: sidecarText("file_doc_clear"), isDanger: true, run: clear),
         ]
@@ -165,7 +165,11 @@ struct FileGridView: View {
             .kitOnChange(of: layout) { see($0, size: size) }
             .kitOnChange(of: chosen) { _ in scroll.scrollTo(Self.targetId) }
             .kitOnChange(of: found?.revision ?? 0) { _ in
-                if foundPlace != nil { scroll.scrollTo(Self.foundId) }
+                guard foundPlace != nil else { return }
+                // the cell that is found is the chosen one, alone
+                going = nil
+                selectedTo = nil
+                scroll.scrollTo(Self.foundId)
             }
         }
     }
@@ -464,14 +468,15 @@ struct FileGridView: View {
         #endif
     }
 
-    private func copy() {
+    /// `then` once the clipboard has it.
+    private func copy(then: @escaping () -> Void = {}) {
         let selection = selection
         desk.putDraft()
         desk.ask({
             $0.copyCells(
                 selection.row, column: selection.column, rows: selection.rowCount, columns: selection.columnCount
             )
-        }) { FileClipboard.text = $0 }
+        }) { if FileClipboard.put($0) { then() } }
     }
 
     private func paste() {
@@ -481,9 +486,10 @@ struct FileGridView: View {
         desk.act { $0.pasteCells(selection.row, column: selection.column, text: text) }
     }
 
-    private func clear() {
+    private func clear() { clear(selection) }
+
+    private func clear(_ selection: FileGridSelection) {
         guard isEditable else { return }
-        let selection = selection
         desk.dropDraft()
         desk.act {
             $0.clearCells(
@@ -500,8 +506,8 @@ struct FileGridView: View {
         case .write(let text): write(text)
         case .copy: copy()
         case .cut:
-            copy()
-            clear()
+            let selection = selection
+            copy { clear(selection) }
         case .paste: paste()
         case .clear: clear()
         }
@@ -518,24 +524,26 @@ private struct FileGridOffset: PreferenceKey {
     }
 }
 
-/// The clipboard, for cells alone.
+/// The clipboard, for cells and rows.
 enum FileClipboard {
     static var text: String? {
-        get {
-            #if os(iOS)
-            return UIPasteboard.general.string
-            #elseif os(macOS)
-            return NSPasteboard.general.string(forType: .string)
-            #endif
-        }
-        set {
-            #if os(iOS)
-            UIPasteboard.general.string = newValue
-            #elseif os(macOS)
-            NSPasteboard.general.clearContents()
-            if let newValue { NSPasteboard.general.setString(newValue, forType: .string) }
-            #endif
-        }
+        #if os(iOS)
+        return UIPasteboard.general.string
+        #elseif os(macOS)
+        return NSPasteboard.general.string(forType: .string)
+        #endif
+    }
+
+    /// Whether the clipboard has it now: only then is anything cut.
+    static func put(_ text: String) -> Bool {
+        #if os(iOS)
+        let count = UIPasteboard.general.changeCount
+        UIPasteboard.general.string = text
+        return UIPasteboard.general.changeCount != count
+        #elseif os(macOS)
+        NSPasteboard.general.clearContents()
+        return NSPasteboard.general.setString(text, forType: .string)
+        #endif
     }
 }
 
@@ -577,7 +585,7 @@ private struct FileSheetChips: View {
         let isOn = sheet.id == grid.sheetId
         return Button {
             desk.putDraft()
-            desk.act { $0.chooseSheet(sheet.id) }
+            desk.look { $0.chooseSheet(sheet.id) }
         } label: {
             Text(verbatim: sheet.name)
                 .font(themeManager.currentTheme.kitDetailFont)

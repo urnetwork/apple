@@ -83,7 +83,7 @@ struct FileSourceSwitch: View {
             selected: isText
         ) { isText in
             onLeave()
-            desk.act { $0.showSource(isText) }
+            desk.look { $0.showSource(isText) }
         }
         .fixedSize()
     }

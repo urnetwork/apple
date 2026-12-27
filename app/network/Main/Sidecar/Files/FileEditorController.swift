@@ -273,7 +273,7 @@ final class FileEditorController: SidecarScreenController {
     /// Opens a file that is listed, or one of the person's drafts of it.
     func choose(_ card: FileEditorCard, draftId: String = "") { editor.choose(card.id, draftId: draftId) }
     func edit(_ edit: FileEditorEdit, revision: Int64, cursor: Int) {
-        desk.act { $0.editRange(revision, start: edit.start, end: edit.end, text: edit.text, cursor: cursor) }
+        desk.look { $0.editRange(revision, start: edit.start, end: edit.end, text: edit.text, cursor: cursor) }
     }
     func undo() { work { $0.history(false) } }
     func redo() { work { $0.history(true) } }
@@ -294,7 +294,7 @@ final class FileEditorController: SidecarScreenController {
     /// After what was typed in a cell or a field and stands only here.
     private func work(_ run: @escaping (SdkFileEditorViewController) -> Void) {
         desk.putDraft()
-        desk.act(run)
+        desk.look(run)
     }
 }
 

@@ -16,22 +16,37 @@ struct FilePageView: View {
     let found: FileDocument.Found?
     let isEditable: Bool
 
+    static let space = "file page"
+
+    @StateObject private var selecting: FilePageSelecting
     @State private var link: BurnerLink?
     @State private var focusRevision: Int64 = 0
     @State private var foundRevision: Int64 = 0
 
+    init(desk: FileDocumentDesk, page: FileDocument.Page, found: FileDocument.Found?, isEditable: Bool) {
+        self.desk = desk
+        self.page = page
+        self.found = found
+        self.isEditable = isEditable
+        // a file that was just opened sends nobody anywhere
+        _selecting = StateObject(
+            wrappedValue: FilePageSelecting(desk: desk, arrivedRevision: page.focusRevision)
+        )
+    }
+
     var body: some View {
         VStack(spacing: 0) {
             #if os(macOS)
-            if isEditable { FilePageTools(desk: desk, page: page, onOpenLink: open) }
+            if isEditable { tools }
             #endif
             ScrollViewReader { scroll in
                 ScrollView {
                     LazyVStack(alignment: .leading, spacing: KitSpace.s) {
                         ForEach(0..<page.rowCount, id: \.self) { index in
                             FilePageRowView(
-                                desk: desk, row: desk.rows[index], focus: focus(index), found: found(index),
-                                isEditable: isEditable, onOpenLink: open
+                                desk: desk, selecting: selecting, row: desk.rows[index], focus: focus(index),
+                                found: found(index), selected: selected(index), isEditable: isEditable,
+                                onOpenLink: open
                             )
                             .id(index)
                             .onAppear { desk.see(index, true) }
@@ -44,12 +59,29 @@ struct FilePageView: View {
                 }
                 .kitOnChange(of: page.focusRevision) { _ in go(scroll) }
                 .kitOnChange(of: found?.revision ?? 0) { _ in go(scroll) }
+                .kitOnChange(of: selecting.sight) { if let sight = $0 { scroll.scrollTo(sight.index) } }
+                .background(FilePageRoom(ground: selecting.ground))
+                .overlay(FilePageOver(selecting: selecting, marks: selecting.marks, isEditable: isEditable))
+                .coordinateSpace(name: Self.space)
+                .kitOnChange(of: desk.rows) { selecting.take($0) }
             }
             #if os(iOS)
-            if isEditable, page.selectedRowId != 0 { FilePageTools(desk: desk, page: page, onOpenLink: open) }
+            if isEditable, page.selectedRowId != 0 { tools }
             #endif
         }
         .burnerSheet(link, onClose: { link = nil }) { BurnerLinkSheet(link: $0) }
+    }
+
+    /// They are for one row, or a part of it.
+    private var tools: some View {
+        let isResting = selecting.range.map { !$0.isOneRow || $0.isEmpty || $0.head.isWhole } ?? false
+        return FilePageTools(desk: desk, page: page, isResting: isResting, onOpenLink: open)
+    }
+
+    /// What is selected of a row, from 0 to 1 for one that goes whole.
+    private func selected(_ index: Int) -> NSRange? {
+        guard let range = selecting.range, let row = desk.rows[index] else { return nil }
+        return range.within(index, last: row.lastPlace)
     }
 
     private func open(_ address: String) {
@@ -57,7 +89,7 @@ struct FilePageView: View {
     }
 
     private func focus(_ index: Int) -> FileRowFocus? {
-        guard 0 < page.focusRevision, desk.rows[index]?.id == page.focusRowId else { return nil }
+        guard selecting.arrivedRevision < page.focusRevision, desk.rows[index]?.id == page.focusRowId else { return nil }
         return FileRowFocus(at: page.focusAt, revision: page.focusRevision)
     }
 
@@ -70,6 +102,8 @@ struct FilePageView: View {
         if focusRevision < page.focusRevision {
             focusRevision = page.focusRevision
             scroll.scrollTo(page.focusRow)
+            // nobody writes in a table or a picture
+            if desk.rows[page.focusRow]?.isText == false { selecting.unchoose() }
         }
         if let found, foundRevision < found.revision {
             foundRevision = found.revision
@@ -84,10 +118,12 @@ private struct FilePageRowView: View {
     @ScaledMetric(relativeTo: .body) private var step: CGFloat = 24
 
     @ObservedObject var desk: FileDocumentDesk
+    let selecting: FilePageSelecting
     /// nil until it was read
     let row: FilePageRow?
     let focus: FileRowFocus?
     let found: FileDocument.Found?
+    let selected: NSRange?
     let isEditable: Bool
     let onOpenLink: (String) -> Void
 
@@ -107,10 +143,34 @@ private struct FilePageRowView: View {
             }
             .padding(.leading, step * CGFloat(row.indent))
             .fixedSize(horizontal: false, vertical: true)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .overlay {
+                if row.isWhole, selected != nil {
+                    RoundedRectangle(cornerRadius: KitRadius.small)
+                        .fill(FilePageTint.color)
+                        .allowsHitTesting(false)
+                }
+            }
+            .background(FilePageRowPlace(ground: selecting.ground, rowId: row.id))
+            #if os(macOS)
+            .simultaneousGesture(drag, including: row.isText || row.selectsInside ? .subviews : .all)
+            #endif
         } else {
             Color.clear.frame(height: KitSpace.xl)
         }
     }
+
+    #if os(macOS)
+    /// The mouse over a picture or a line, which have no letters to begin in.
+    private var drag: some Gesture {
+        DragGesture(minimumDistance: 4, coordinateSpace: .named(FilePageView.space))
+            .onChanged { drag in
+                if selecting.range == nil, let spot = selecting.spot(at: drag.startLocation) { selecting.hold(spot) }
+                selecting.drag(to: drag.location)
+            }
+            .onEnded { _ in selecting.settle() }
+    }
+    #endif
 
     /// What stands before a list's text.
     @ViewBuilder
@@ -160,7 +220,10 @@ private struct FilePageRowView: View {
         case SdkFileRowKept:
             KitNote(text: FileDocumentWords.kept(row.keptId))
         case SdkFileRowTable:
-            FilePageTable(desk: desk, row: row, found: found, isEditable: isEditable, onOpenLink: onOpenLink)
+            FilePageTable(
+                desk: desk, selecting: selecting, row: row, found: found, isEditable: isEditable,
+                onOpenLink: onOpenLink
+            )
         default:
             field(row)
         }
@@ -169,10 +232,10 @@ private struct FilePageRowView: View {
     private func ink(_ row: FilePageRow) -> FileRowInk {
         let isHeading = row.kindId == SdkFileRowHeading
         return FileRowInk(
-            text: row.text, marks: row.marks, scale: isHeading ? FileRowInk.scale(level: row.level) : 1,
+            text: row.text, revision: row.revision, marks: row.marks, scale: isHeading ? FileRowInk.scale(level: row.level) : 1,
             isCode: row.kindId == SdkFileRowCode || row.kindId == SdkFileRowSource,
             isQuiet: row.kindId == SdkFileRowSource || row.isChecked, isStruck: row.isChecked, alignId: row.alignId,
-            level: isHeading ? max(row.level, 1) : 0, match: found?.range,
+            level: isHeading ? max(row.level, 1) : 0, match: found?.range, selected: row.isWhole ? nil : selected,
             pictureKeys: row.marks.map(\.target).filter { desk.pictures[$0] != nil }
         )
     }
@@ -194,11 +257,15 @@ private struct FilePageRowView: View {
         return FileRowActs(
             edit: { edit in desk.act { $0.editRow(id, start: edit.start, end: edit.end, text: edit.text) } },
             select: { range in
-                desk.act { $0.selectRow(id, row: -1, column: -1, start: range.location, end: NSMaxRange(range)) }
+                desk.look { $0.selectRow(id, row: -1, column: -1, start: range.location, end: NSMaxRange(range)) }
             },
-            join: { desk.act { $0.joinRow(id) } },
+            join: { selecting.join(id) },
             indent: { isDeeper in desk.act { $0.indentRow(id, deeper: isDeeper) } },
-            openLink: onOpenLink
+            openLink: onOpenLink,
+            began: { selecting.began(id) },
+            ended: { selecting.ended(id) },
+            waiting: { selecting.arrive(desk.document?.page?.focusRevision ?? 0) },
+            page: FilePageRowLink(selecting: selecting, rowId: id, isWhole: row.isWhole)
         )
     }
 
@@ -268,6 +335,7 @@ private struct FilePageTable: View {
     @ScaledMetric(relativeTo: .body) private var columnWidth: CGFloat = 144
 
     @ObservedObject var desk: FileDocumentDesk
+    let selecting: FilePageSelecting
     let row: FilePageRow
     let found: FileDocument.Found?
     let isEditable: Bool
@@ -309,7 +377,7 @@ private struct FilePageTable: View {
         let isFound = found?.row == cell.row && found?.column == cell.column
         return FileRowField(
             ink: FileRowInk(
-                text: cell.text, marks: cell.marks, isBold: cell.row == 0, match: isFound ? found?.range : nil
+                text: cell.text, revision: row.revision, marks: cell.marks, isBold: cell.row == 0, match: isFound ? found?.range : nil
             ),
             isEditable: isEditable && cell.canEdit,
             acts: FileRowActs(
@@ -322,13 +390,15 @@ private struct FilePageTable: View {
                 },
                 select: { range in
                     chosen = FileGridPlace(row: cell.row, column: cell.column)
-                    desk.act {
+                    desk.look {
                         $0.selectRow(
                             id, row: cell.row, column: cell.column, start: range.location, end: NSMaxRange(range)
                         )
                     }
                 },
-                openLink: onOpenLink
+                openLink: onOpenLink,
+                began: { selecting.began(id) },
+                ended: { selecting.ended(id) }
             )
         )
         .padding(KitSpace.s)

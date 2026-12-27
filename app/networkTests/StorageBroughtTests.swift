@@ -85,10 +85,15 @@ struct StorageBroughtTests {
 
     /// Whoever could read it from then on is named, and the rest are counted.
     @Test func theReadersAreNamed() {
-        let few = StorageJoinWords.reader(.init(id: "r", name: "notes", peopleNames: ["Ann", "Ben"], moreCount: 0))
+        let few = StorageJoinWords.reader(.init(id: "r", kindId: SdkSidecarStorageBroughtRepositories, name: "notes", peopleNames: ["Ann", "Ben"], moreCount: 0))
         #expect(few.contains("Ann") && few.contains("Ben") && few.contains("notes"))
-        let many = StorageJoinWords.reader(.init(id: "r", name: "notes", peopleNames: ["Ann", "Ben"], moreCount: 3))
+        let many = StorageJoinWords.reader(.init(id: "r", kindId: SdkSidecarStorageBroughtRepositories, name: "notes", peopleNames: ["Ann", "Ben"], moreCount: 3))
         #expect(many.contains("Ann") && many.contains("Ben") && many.contains("notes") && many.contains("3"))
+        // one of a kind that there is one of has no name of its own
+        let mail = StorageJoinWords.reader(
+            .init(id: "m", kindId: SdkSidecarStorageBroughtMail, name: "", peopleNames: ["Ann"], moreCount: 0)
+        )
+        #expect(mail.contains(sidecarText("storage_brought_mail")))
     }
 
     /// The page leaves only once the storage said that there is nothing.

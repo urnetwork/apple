@@ -119,6 +119,11 @@ private struct StorageCopiesPage: View {
                 controller?.askTakeOver(row)
             }
             return row.canRemove ? .menu([use, remove], label: row.deviceName) : .act(use)
+        case SdkSidecarStorageCopyActionDelete:
+            let delete = KitAction(label: sidecarText("storage_copy_delete"), isDanger: true, isEnabled: isIdle) {
+                askToDelete(row)
+            }
+            return row.canRemove ? .menu([delete, remove], label: row.deviceName) : .act(delete)
         default:
             return .none
         }
@@ -130,6 +135,10 @@ private struct StorageCopiesPage: View {
             message: sidecarText("storage_copy_remove_body"),
             action: KitAction(label: sidecarText("storage_copy_remove"), isDanger: true) { controller?.remove(row) }
         )
+    }
+
+    private func askToDelete(_ row: StorageCopiesScreen.Row) {
+        confirmation = StorageCopiesWords.deletion(of: row) { controller?.delete(row) }
     }
 }
 
@@ -235,6 +244,15 @@ enum StorageCopiesWords {
         case SdkSidecarStorageCopyLeaving: return sidecarText("storage_copy_leaving")
         default: return nil
         }
+    }
+
+    /// The question before a copy goes with changes that may be nowhere else.
+    static func deletion(of row: StorageCopiesScreen.Row, onYes: @escaping () -> Void) -> KitConfirmation {
+        KitConfirmation(
+            title: sidecarText("storage_copy_delete_title", sidecarName(row.deviceName)),
+            message: sidecarText("storage_copy_delete_body"),
+            action: KitAction(label: sidecarText("storage_copy_delete"), isDanger: true, run: onYes)
+        )
     }
 
     static func takeOverBody(_ question: StorageCopiesScreen.TakeOver) -> String {

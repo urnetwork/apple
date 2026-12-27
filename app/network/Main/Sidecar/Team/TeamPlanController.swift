@@ -109,6 +109,8 @@ struct TeamPlanScreen: SidecarScreenValue {
     var isTeam = false
     /// something bills the Team's seats
     var isPlanOn = false
+    /// the last payment failed
+    var isPaymentDue = false
     var subscriptions: [Subscription] = []
     /// nil for a network that is no team
     var seats: Seats?
@@ -282,6 +284,7 @@ private extension TeamPlanScreen {
         shown = KitShown(snapshot.read)
         isTeam = snapshot.team
         isPlanOn = snapshot.planOn
+        isPaymentDue = snapshot.paymentDue
         subscriptions = sidecarValues(snapshot.subscriptions?.len(), { snapshot.subscriptions?.get($0) }) {
             Subscription(
                 marketId: $0.market, termId: $0.termId, seats: $0.seats, nextSeats: $0.nextSeats,

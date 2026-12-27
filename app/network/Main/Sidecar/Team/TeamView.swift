@@ -225,6 +225,9 @@ private struct TeamPage: View {
                                     setting: ownKeys, isEnabled: controller != nil
                                 ) { controller?.setOwnKeys(isAllowed: $0) }
                             }
+                        } else if row.id == SdkSidecarTeamRowBilling, row.isEnabled, row.reasonId.isEmpty,
+                                  let page = TeamRowPage(row.id) {
+                            TeamBillingRow(title: page.title) { go(to: page) }
                         } else if let page = TeamRowPage(row.id) {
                             KitRow(
                                 title: page.title,

@@ -12,6 +12,21 @@ import URnetworkSdk
 @testable import URnetwork
 
 struct TeamPlanTests {
+    /// A payment that failed is said on the Team's page, before Billing is
+    /// opened, and a plan that is in order says nothing there.
+    @Test func theTeamsPageSaysThatAPaymentFailed() {
+        var screen = TeamPlanScreen()
+        screen.isPaymentDue = true
+        #expect(TeamPlanWords.standing(screen) == nil)
+        screen.shown = KitShown(body: .content)
+        screen.isPlanOn = true
+        #expect(TeamPlanWords.standing(screen) == sidecarText("team_plan_payment_due"))
+        screen.isPaymentDue = false
+        #expect(TeamPlanWords.standing(screen) == nil)
+        screen.isPlanOn = false
+        #expect(TeamPlanWords.standing(screen) == sidecarText("team_plan_none"))
+    }
+
     private func term(storePrice: String = "") -> TeamPlanScreen.Term {
         .init(
             id: SdkSidecarTeamTermMonth, isChosen: true, firstSeats: 3, storePrice: storePrice,

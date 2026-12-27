@@ -42,7 +42,7 @@ enum ClientLimitNotice {
     /// How many devices the free plan connects at once: config/all/pro.yml
     /// free.concurrent_clients. The sdk's client limit status does not carry
     /// the number, so the app keeps it here; change it with pro.yml.
-    static let freePlanDeviceLimit: Int = 2
+    static let freePlanDeviceLimit: Int = 4
 
     /// What to do: upgrade or disconnect another device on a free plan, with
     /// the free plan's device limit (client_limit_upgrade_message_count, owner

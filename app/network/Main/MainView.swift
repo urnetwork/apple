@@ -144,6 +144,9 @@ struct MainView: View {
         // the App Store sells no Pro to a Team: its own plan's page opens
         // instead, which a closed shell hasn't got
         appStore.proSaleGate.canBuyPro = { [weak balance] in balance?.canBuyPro() ?? false }
+        LimitWords.sellsBiggerPlan = { [weak balance, weak deviceManager] in
+            deviceManager?.isPro == false && balance?.canBuyPro() ?? false
+        }
         appStore.proSaleGate.openTeamPlan = { [weak deepLinkRouter, weak sidecarShell] in
             guard let deepLinkRouter, sidecarShell?.screen.isOpen == true else { return false }
             deepLinkRouter.open(.place(.account([.sidecar(.team(.plan))])))

@@ -37,7 +37,7 @@ enum PublicNamesWords {
         case SdkSidecarPublishNameStateOpening:
             return name.own.map(opening) ?? sidecarText("publish_name_opening")
         case SdkSidecarPublishNameStateOpen: return name.until.map { sidecarText("bot_thr_until", until($0)) }
-        case SdkSidecarPublishNameStateEnded: return ended(name.endedId)
+        case SdkSidecarPublishNameStateEnded: return name.limit?.text ?? ended(name.endedId)
         default: return nil
         }
     }

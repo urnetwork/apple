@@ -132,6 +132,9 @@ struct ComposeScreen: SidecarScreenValue, CustomStringConvertible {
         /// its mail server only couldn't be authenticated, so the person may
         /// allow the domain for some days. Nobody may allow another refusal
         var canAllow = false
+        /// the limit of this network that holds it back or refused it, nil
+        /// for none
+        var limit: LimitLine?
         var id: String { domain }
     }
 
@@ -352,7 +355,8 @@ final class ComposeController: SidecarScreenController {
                         retryAt: sidecarDate(millis: $0.retryAtMillis),
                         replyCode: $0.replyCode,
                         isReadable: $0.readable,
-                        canAllow: $0.canAllow
+                        canAllow: $0.canAllow,
+                        limit: $0.limit.map(LimitLine.init)
                     )
                 }
             },

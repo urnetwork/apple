@@ -16,16 +16,16 @@ import (
 // approved; localizations key client_limit_upgrade_message_count).
 //
 // A free plan held at its device limit was told it "connects a limited number
-// of devices at once". It now says how many: "Your free plan connects 2
+// of devices at once". It now says how many: "Your free plan connects 4
 // devices at once. Upgrade to UR Pro to connect more, or disconnect URnetwork
 // on another device." The number is the free plan's connected-device limit,
-// config/all/pro.yml free.concurrent_clients (2). The sdk's client limit status
+// config/all/pro.yml free.concurrent_clients (4, decision 1511). The sdk's client limit status
 // does not carry it, so the app keeps it in one constant,
 // ClientLimitNotice.freePlanDeviceLimit.
 //
 // Every surface of the notice reads ClientLimitNotice.body: the connect
 // screen's notice, the sign-in refusal's alert and device list, and the local
-// notification. Only the free plan sees the count: a Pro network (1,000
+// notification. Only the free plan sees the count: a Pro network (2,000
 // devices) at its limit gets the sdk's remove_client prompt and keeps its own
 // words, with no count and no upgrade.
 //
@@ -41,7 +41,7 @@ const (
 	deviceLimitCountCall   = `String(localized: "Your free plan connects \(count) devices at once. Upgrade to UR Pro to connect more, or disconnect URnetwork on another device.")`
 	deviceLimitCountOld    = "Your free plan connects a limited number of devices at once."
 	deviceLimitCountPro    = `String(localized: "Your plan's limit of devices connected at once is reached. Sign out of URnetwork on a device you no longer use, then try again.")`
-	deviceLimitCountFree   = 2
+	deviceLimitCountFree   = 4
 )
 
 func deviceLimitCountRoot(t *testing.T) string {
@@ -112,7 +112,7 @@ func deviceLimitCountInOrder(t *testing.T, where, code string, parts ...string) 
 	}
 }
 
-// The free plan's words are the count key with the free plan's limit, 2, as
+// The free plan's words are the count key with the free plan's limit, 4, as
 // an Int; the Pro words stay as they were.
 func TestDeviceLimitNoticeUsesTheCountKeyWithTheFreePlanLimit(t *testing.T) {
 	raw := deviceLimitCountReadRaw(t, deviceLimitCountNotice)
@@ -252,9 +252,9 @@ func TestDeviceLimitCountKeyIsInTheCatalog(t *testing.T) {
 			t.Errorf("en %s is %q, want %q", category, got, value)
 		}
 	}
-	// English's plural for 2 is other
+	// English's plural for 4 is other
 	shown := strings.Replace(en["other"].StringUnit.Value, "%lld", fmt.Sprint(deviceLimitCountFree), 1)
-	if shown != "Your free plan connects 2 devices at once. Upgrade to UR Pro to connect more, or disconnect URnetwork on another device." {
+	if shown != "Your free plan connects 4 devices at once. Upgrade to UR Pro to connect more, or disconnect URnetwork on another device." {
 		t.Errorf("with the free plan's limit the notice reads %q", shown)
 	}
 	for _, locale := range []string{"ar", "de", "ja", "ru", "zh-Hans"} {

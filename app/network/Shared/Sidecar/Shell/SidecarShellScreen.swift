@@ -69,6 +69,9 @@ struct SidecarShellScreen: SidecarScreenValue, Equatable {
     var warning: SidecarShellWarning?
     /// the network uses something that this version of the app doesn't know
     var updateRequired = false
+    /// the network has as many devices connected as its plan allows, so this
+    /// one isn't
+    var deviceLimit: LimitLine?
 
     /// The shipped app: what shows until the controller first answers, and
     /// where a network has no sidecar.

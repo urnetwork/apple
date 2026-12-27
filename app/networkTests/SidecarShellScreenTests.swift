@@ -46,6 +46,15 @@ struct SidecarShellScreenTests {
         #expect(sidecarText("sidecar_update_required") != "sidecar_update_required")
     }
 
+    /// So does the line that says the limit of connected devices.
+    @Test func theDeviceLimitStandsOverTheSidecarsTabs() {
+        var shell = SidecarShellScreen.closed
+        #expect(shell.deviceLimit(over: .burner) == nil)
+        shell.deviceLimit = LimitLine(plain: "plain", offer: "offer")
+        let tabs: [MainNavigationTab] = [.burner, .bot, .account, .support, .connect, .leaderboard]
+        #expect(tabs.filter { shell.deviceLimit(over: $0) != nil } == [.burner, .bot, .account, .support])
+    }
+
     /// Its button leads to the app's page in the store, not to a review of it.
     @Test func theUpdateIsTheAppsPageInTheStore() {
         #expect(AccountOutsidePage.update.url?.path == "/app/id6741000606")

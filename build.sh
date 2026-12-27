@@ -8,7 +8,9 @@
 #   2. check the SDK's embedded license list still matches Package.resolved.
 #   3. check that the route tests' copies of the sdk's local destinations are
 #      the sdk's list (sdk tools/localroutescopy).
-#   4. build the URnetwork scheme for iOS and macOS.
+#   4. build ONNX Runtime for the safety check, which the project links
+#      (app/URnetworkSafetyCheck/build.sh; kept once it is built).
+#   5. build the URnetwork scheme for iOS and macOS.
 # The pipeline archives, signs and uploads; this builds unsigned, so it
 # verifies compilation and linking only.
 #
@@ -45,6 +47,9 @@ if [ "${BUILD_SDK:-}" ]; then
     echo "== rebuild the apple xcframework from the local sdk/connect/glog trees"
     (cd "$root/sdk/build" && make init build_apple)
 fi
+
+echo "== ONNX Runtime for the safety check"
+"$here/app/URnetworkSafetyCheck/build.sh"
 
 echo "== xcodebuild URnetwork (iOS)"
 (cd "$here/app" && xcodebuild -workspace app.xcodeproj/project.xcworkspace \

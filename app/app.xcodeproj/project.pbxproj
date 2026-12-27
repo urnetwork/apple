@@ -109,6 +109,8 @@
 		F11100012F4000010000001F /* URnetworkFillSdk in Frameworks */ = {isa = PBXBuildFile; productRef = F11100012F4000010000001D /* URnetworkFillSdk */; };
 		F11100012F40000100000020 /* libresolv.9.tbd in Frameworks */ = {isa = PBXBuildFile; fileRef = D10517532E5CD4C0002D73A5 /* libresolv.9.tbd */; };
 		F11100012F40000100000021 /* libresolv.9.tbd in Frameworks */ = {isa = PBXBuildFile; fileRef = D10517532E5CD4C0002D73A5 /* libresolv.9.tbd */; };
+		F11100012F4000010000002A /* network/Shared/Extensions/DateComparison.swift in Sources */ = {isa = PBXBuildFile; fileRef = DA7EC0012F15000100000001 /* network/Shared/Extensions/DateComparison.swift */; };
+		F11100012F4000010000002B /* network/Shared/Extensions/DateComparison.swift in Sources */ = {isa = PBXBuildFile; fileRef = DA7EC0012F15000100000001 /* network/Shared/Extensions/DateComparison.swift */; };
 		F11100012F40000100000023 /* network/Shared/Sidecar/Fill/FillShared.swift in Sources */ = {isa = PBXBuildFile; fileRef = F11100012F40000100000022 /* network/Shared/Sidecar/Fill/FillShared.swift */; };
 		F11100012F40000100000024 /* network/Shared/Sidecar/Fill/FillShared.swift in Sources */ = {isa = PBXBuildFile; fileRef = F11100012F40000100000022 /* network/Shared/Sidecar/Fill/FillShared.swift */; };
 		F11100012F40000100000025 /* network/Shared/DiagnosticsLogContract.swift in Sources */ = {isa = PBXBuildFile; fileRef = B17E00062F00000100000006 /* network/Shared/DiagnosticsLogContract.swift */; };
@@ -1272,6 +1274,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				F11100012F40000100000025 /* network/Shared/DiagnosticsLogContract.swift in Sources */,
+				F11100012F4000010000002A /* network/Shared/Extensions/DateComparison.swift in Sources */,
 				F11100012F40000100000023 /* network/Shared/Sidecar/Fill/FillShared.swift in Sources */,
 				F11100012F40000100000028 /* network/Shared/Theme/AdaptiveColor.swift in Sources */,
 			);
@@ -1282,6 +1285,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				F11100012F40000100000026 /* network/Shared/DiagnosticsLogContract.swift in Sources */,
+				F11100012F4000010000002B /* network/Shared/Extensions/DateComparison.swift in Sources */,
 				F11100012F40000100000024 /* network/Shared/Sidecar/Fill/FillShared.swift in Sources */,
 				F11100012F40000100000029 /* network/Shared/Theme/AdaptiveColor.swift in Sources */,
 			);

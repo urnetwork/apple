@@ -34,14 +34,32 @@ enum TeamGroupRolesWords {
         ].compactMap { $0 }
     }
 
-    /// Under a person who waits or leaves: the role, the group, and why there is
-    /// nothing to press.
+    /// Under a person who waits or leaves: the role, the group, why there is
+    /// nothing to press, and until when they keep the role.
     static func facts(_ person: TeamGroupRolesScreen.Person) -> String? {
-        KitRules.facts([
+        let facts = KitRules.facts([
             person.role.map(TeamRulesWords.title),
             person.group.isEmpty ? nil : sidecarName(person.group),
             reason(person.reasonId),
         ])
+        return lines([facts, keysUntil(person)])
+    }
+
+    /// Under somebody who loses the role with a press: why they keep it, or until
+    /// when.
+    static func losing(_ person: TeamGroupRolesScreen.Person) -> String? {
+        lines([reason(person.reasonId), keysUntil(person)])
+    }
+
+    private static func keysUntil(_ person: TeamGroupRolesScreen.Person) -> String? {
+        person.keysUntil.map {
+            sidecarText("team_groups_keys_until", $0.formatted(date: .abbreviated, time: .shortened))
+        }
+    }
+
+    private static func lines(_ lines: [String?]) -> String? {
+        let lines = lines.compactMap { $0 }
+        return lines.isEmpty ? nil : lines.joined(separator: "\n")
     }
 
     static func reason(_ reasonId: String) -> String? {
@@ -101,7 +119,7 @@ enum TeamGroupRolesWords {
     /// All that a yes agrees to of it.
     static func lines(_ losing: TeamGroupRolesScreen.Losing) -> [String] {
         [losingCount(losing), losing.isBySignIn ? sidecarText("team_groups_follow_by_sign_in") : nil].compactMap { $0 }
-            + losing.people.map { [$0.id, $0.email, reason($0.reasonId) ?? ""].joined(separator: "\n") }
+            + losing.people.map { [$0.id, $0.email, losing($0) ?? ""].joined(separator: "\n") }
     }
 
     /// Why it wasn't done, nil for nothing.

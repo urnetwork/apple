@@ -235,7 +235,7 @@ struct TeamGroupLosing: View {
                     ForEach(losing.people) { person in
                         KitRow(
                             title: TeamWords.person(person.email),
-                            supporting: TeamGroupRolesWords.reason(person.reasonId),
+                            supporting: TeamGroupRolesWords.losing(person),
                             isWhole: true
                         )
                     }

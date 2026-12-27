@@ -40,6 +40,9 @@ struct TeamGroupRolesScreen: SidecarScreenValue {
         let reasonId: String
         /// somebody who left: the role can be taken from them, whatever the reason
         let canTake: Bool
+        /// somebody who left: the role goes once a device that has its keys is on,
+        /// and at the latest then. Nil for one who loses it without that wait
+        var keysUntil: Date?
     }
 
     /// What a role that is to follow a group takes away at once: said before the
@@ -177,7 +180,8 @@ final class TeamGroupRolesController: SidecarScreenController {
             .init(
                 id: person.key, email: person.email, group: person.group,
                 role: person.role.map { TeamRulesScreen.Choice($0) }, isChosen: person.chosen,
-                reasonId: person.reasonId, canTake: person.canTake
+                reasonId: person.reasonId, canTake: person.canTake,
+                keysUntil: sidecarDate(millis: person.keysUntilMillis)
             )
         }
     }

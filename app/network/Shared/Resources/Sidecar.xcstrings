@@ -252647,185 +252647,6 @@
         }
       }
     },
-    "burner_attachments_coming" : {
-      "comment" : "One email in the Burner tab (B12 in DESIGN-UI.md), in the five-tab app. Burner, a product name, is the app's private email and password manager. Under the list of files that came with an email: the app cannot open them yet.",
-      "localizations" : {
-        "ar" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "فتح المرفقات قريبًا."
-          }
-        },
-        "cs" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Otevírání příloh přijde brzy."
-          }
-        },
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Anhänge öffnen folgt bald."
-          }
-        },
-        "el" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Το άνοιγμα συνημμένων έρχεται σύντομα."
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Opening attachments is coming soon."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Pronto se podrán abrir los adjuntos."
-          }
-        },
-        "es-419" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Pronto se podrán abrir los adjuntos."
-          }
-        },
-        "es-MX" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Pronto se podrán abrir los adjuntos."
-          }
-        },
-        "fa" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "باز کردن پیوست‌ها به‌زودی."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "L’ouverture des pièces jointes arrive bientôt."
-          }
-        },
-        "he" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "פתיחת קבצים מצורפים תגיע בקרוב."
-          }
-        },
-        "hi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "अटैचमेंट खोलना जल्द आ रहा है।"
-          }
-        },
-        "id" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Membuka lampiran segera hadir."
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "L’apertura degli allegati arriverà presto."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "添付ファイルを開く機能は近日対応予定です。"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "첨부파일 열기는 곧 제공됩니다."
-          }
-        },
-        "nl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Bijlagen openen komt binnenkort."
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Otwieranie załączników wkrótce."
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Abrir anexos chega em breve."
-          }
-        },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Abrir anexos chega em breve."
-          }
-        },
-        "pt-PT" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Abrir anexos chega em breve."
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Открытие вложений скоро появится."
-          }
-        },
-        "sv" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Öppna bilagor kommer snart."
-          }
-        },
-        "th" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "การเปิดไฟล์แนบจะมาเร็ว ๆ นี้"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ekleri açma yakında."
-          }
-        },
-        "uk" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Відкриття вкладень незабаром."
-          }
-        },
-        "vi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Sắp có tính năng mở tệp đính kèm."
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "即将支持打开附件。"
-          }
-        },
-        "zh-HK" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "即將支援開啟附件。"
-          }
-        }
-      }
-    },
     "burner_autofill_search" : {
       "comment" : "Burner as Android's autofill service (B8 in DESIGN-UI.md, sign-in), in the five-tab app. Burner, a product name, is the app's private email and password manager. The label of the field that searches every login Burner holds by name, user name or site.",
       "localizations" : {
@@ -353919,185 +353740,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "一封郵件放不下這麼長的內容。剛加入的部分沒有保留。"
-          }
-        }
-      }
-    },
-    "burner_text_only" : {
-      "comment" : "One email in the Burner tab (B12 in DESIGN-UI.md), in the five-tab app. Burner, a product name, is the app's private email and password manager. Under an email's text. Pictures in it are not fetched from the web, since that would tell the sender it was read.",
-      "localizations" : {
-        "ar" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "معروضة كنص. تحميل الصور قريبًا."
-          }
-        },
-        "cs" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Zobrazeno jako text. Načítání obrázků přijde brzy."
-          }
-        },
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Als Text angezeigt. Bilder laden folgt bald."
-          }
-        },
-        "el" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Εμφανίζεται ως κείμενο. Η φόρτωση εικόνων έρχεται σύντομα."
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Shown as text. Loading images is coming soon."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Se muestra como texto. Pronto se podrán cargar imágenes."
-          }
-        },
-        "es-419" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Se muestra como texto. Pronto se podrán cargar imágenes."
-          }
-        },
-        "es-MX" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Se muestra como texto. Pronto se podrán cargar imágenes."
-          }
-        },
-        "fa" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "به‌صورت متن نمایش داده شده. بارگیری تصویرها به‌زودی."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Affiché en texte. Le chargement des images arrive bientôt."
-          }
-        },
-        "he" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "מוצג כטקסט. טעינת תמונות תגיע בקרוב."
-          }
-        },
-        "hi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "टेक्स्ट के रूप में दिखाया गया। इमेज लोड करना जल्द आ रहा है।"
-          }
-        },
-        "id" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ditampilkan sebagai teks. Pemuatan gambar segera hadir."
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Mostrato come testo. Il caricamento delle immagini arriverà presto."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "テキストで表示しています。画像の読み込みは近日対応予定です。"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "텍스트로 표시됩니다. 이미지 불러오기는 곧 제공됩니다."
-          }
-        },
-        "nl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Getoond als tekst. Afbeeldingen laden komt binnenkort."
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Pokazano jako tekst. Wczytywanie obrazów wkrótce."
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Apresentado como texto. Carregar imagens chega em breve."
-          }
-        },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Exibido como texto. Carregar imagens chega em breve."
-          }
-        },
-        "pt-PT" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Apresentado como texto. Carregar imagens chega em breve."
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Показано как текст. Загрузка изображений скоро появится."
-          }
-        },
-        "sv" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Visas som text. Bildinläsning kommer snart."
-          }
-        },
-        "th" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "แสดงเป็นข้อความ การโหลดรูปภาพจะมาเร็ว ๆ นี้"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Metin olarak gösteriliyor. Görsel yükleme yakında."
-          }
-        },
-        "uk" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Показано як текст. Завантаження зображень незабаром."
-          }
-        },
-        "vi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Hiển thị dạng văn bản. Sắp có tính năng tải ảnh."
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "以文本显示。即将支持加载图片。"
-          }
-        },
-        "zh-HK" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "以文字顯示。即將支援載入圖片。"
           }
         }
       }
@@ -515598,10 +515240,40 @@
     "inbox_keys_admin" : {
       "comment" : "As inbox_keys_group, for the inbox that a Team's Owners and Admins read (SidecarInboxKindAdmin).",
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "صندوق وارد المشرفين"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Der Posteingang der Admins"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "The admins’ inbox"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La bandeja de los administradores"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Папка входящих администраторов"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "管理员的收件箱"
           }
         }
       }
@@ -515609,10 +515281,40 @@
     "inbox_keys_group" : {
       "comment" : "The name of a thing whose keys may be lost, in the review before a person is removed from a Team or gets another role, before another device is removed, and before a sign-out: an inbox that several people read (SidecarInboxKindGroup). Its own name isn't known there. Under it stands one of inbox_keys_waiting, inbox_keys_nobody, inbox_keys_others or inbox_keys_unhanded.",
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "صندوق وارد مشترك"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ein gemeinsamer Posteingang"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "A shared inbox"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Una bandeja compartida"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Общая папка входящих"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "共享收件箱"
           }
         }
       }
@@ -515620,10 +515322,40 @@
     "inbox_keys_moved" : {
       "comment" : "As inbox_keys_group, for a project that content was moved into, where this device doesn't know the project's name (SidecarInboxKindMoved). Under it stands one of the inbox_keys_moved_ sentences.",
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "مشروع"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ein Projekt"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "A project"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un proyecto"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Проект"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "项目"
           }
         }
       }
@@ -515631,10 +515363,40 @@
     "inbox_keys_moved_nobody" : {
       "comment" : "As inbox_keys_moved_waiting: nobody who stays can sign for it (SidecarInboxKeysNobody).",
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "لا يمكن لأحد ممن سيبقون التوقيع على ما نُقل إليه، لذا لن تتمكن الأجهزة التي تبدأ أو تنضم لاحقًا من قراءته. اجعل جهازًا آخر مشرفًا عليه أولًا."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Niemand, der bleibt, kann für das signieren, was hierher verschoben wurde. Geräte, die später starten oder dazukommen, können es deshalb nicht lesen. Mach zuerst ein anderes Gerät zum Admin des Projekts."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Nobody who stays can sign for what was moved into it, so devices that start or join later can’t read that. Make another device its admin first."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nadie de quienes se quedan puede firmar lo que se movió a él, así que los dispositivos que se inicien o se unan más tarde no podrán leerlo. Haz antes administrador a otro dispositivo."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Никто из остающихся не может подписать то, что было сюда перемещено, поэтому устройства, которые запустятся или присоединятся позже, не смогут это прочитать. Сначала сделайте администратором проекта другое устройство."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "留下的人中没有人能为移入其中的内容签名，因此以后启动或加入的设备将无法读取这些内容。请先让另一台设备成为其管理员。"
           }
         }
       }
@@ -515642,10 +515404,40 @@
     "inbox_keys_moved_others" : {
       "comment" : "As inbox_keys_moved_waiting: another device can sign for it (SidecarInboxKeysOthers).",
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "سيوقّع جهاز آخر يديره على ما نُقل إليه تلقائيًا عندما يتصل. وحتى ذلك الحين، لن تتمكن الأجهزة التي تبدأ أو تنضم لاحقًا من قراءة ما نُقل."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ein anderes Gerät, das es verwaltet, signiert von selbst für das, was hierher verschoben wurde, sobald es online ist. Bis dahin können Geräte, die später starten oder dazukommen, das Verschobene nicht lesen."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Another device that manages it signs for what was moved into it, by itself, once it’s online. Until then, devices that start or join later can’t read what was moved."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Otro dispositivo que lo administra firmará por sí solo lo que se movió a él cuando esté en línea. Hasta entonces, los dispositivos que se inicien o se unan más tarde no podrán leer lo que se movió."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Другое устройство, которое им управляет, само подпишет то, что было сюда перемещено, когда выйдет в сеть. До тех пор устройства, которые запустятся или присоединятся позже, не смогут прочитать перемещённое."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "另一台管理它的设备上线后会自动为移入其中的内容签名。在此之前，以后启动或加入的设备无法读取移入的内容。"
           }
         }
       }
@@ -515653,10 +515445,40 @@
     "inbox_keys_moved_unread" : {
       "comment" : "As inbox_keys_moved_waiting: this device doesn't read the project (SidecarInboxKeysUnread).",
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "لا أحد ممن سيبقون يديره، وهذا الجهاز لا يقرؤه، لذا لا يمكنه معرفة ما إذا كان قد نُقل إليه شيء. اسأل أولًا شخصًا يقرؤه."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Niemand, der bleibt, verwaltet es, und dieses Gerät liest es nicht. Es kann deshalb nicht erkennen, ob etwas hierher verschoben wurde. Frag zuerst jemanden, der es liest."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Nobody who stays manages it, and this device doesn’t read it, so it can’t tell whether something was moved into it. Ask somebody who reads it first."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nadie de quienes se quedan lo administra y este dispositivo no lo lee, así que no puede saber si se movió algo a él. Pregunta antes a alguien que lo lea."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Никто из остающихся им не управляет, а это устройство его не читает, поэтому не может определить, было ли сюда что-то перемещено. Сначала спросите того, кто его читает."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "留下的人中没有人管理它，而此设备也不读取它，因此无法判断是否有内容移入其中。请先询问读取它的人。"
           }
         }
       }
@@ -515664,10 +515486,40 @@
     "inbox_keys_moved_waiting" : {
       "comment" : "Under a project's name, in the same reviews: content was moved into the project from another one, and only this device could sign for it later (SidecarInboxKindMoved with SidecarInboxKeysWaiting).",
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "لم يقرأ هذا الجهاز بعد ما نُقل إليه، ولا يمكن لأحد غيره التوقيع عليه. افتح المشروع هنا أولًا، وإلا فلن تتمكن الأجهزة التي تبدأ أو تنضم لاحقًا من قراءة ما نُقل."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dieses Gerät hat noch nicht gelesen, was hierher verschoben wurde, und niemand sonst kann dafür signieren. Öffne das Projekt zuerst hier. Sonst können Geräte, die später starten oder dazukommen, das Verschobene nicht lesen."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "This device hasn’t read what was moved into it yet, and nobody else can sign for that. Open the project here first. Otherwise, devices that start or join later can’t read what was moved."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Este dispositivo aún no ha leído lo que se movió a él y nadie más puede firmarlo. Abre antes el proyecto aquí. Si no, los dispositivos que se inicien o se unan más tarde no podrán leer lo que se movió."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Это устройство ещё не прочитало то, что было сюда перемещено, и больше никто не может это подписать. Сначала откройте проект здесь. Иначе устройства, которые запустятся или присоединятся позже, не смогут прочитать перемещённое."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "此设备尚未读取移入其中的内容，其他人也无法为其签名。请先在此处打开该项目，否则以后启动或加入的设备将无法读取移入的内容。"
           }
         }
       }
@@ -515675,10 +515527,40 @@
     "inbox_keys_nobody" : {
       "comment" : "As inbox_keys_waiting: nobody who stays reads it (SidecarInboxKeysNobody).",
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "لا أحد غيره يقرؤه، لذا سيصبح ما فيه غير قابل للقراءة للجميع. اجعل شخصًا آخر يقرؤه أولًا."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Niemand sonst liest das, deshalb wird der Inhalt für alle unlesbar. Lass es zuerst jemand anderen lesen."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Nobody else reads it, so what it holds becomes unreadable for everyone. Let somebody else read it first."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nadie más lo lee, así que su contenido dejará de poder leerse para todos. Haz primero que otra persona lo lea."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Больше никто это не читает, поэтому содержимое станет нечитаемым для всех. Сначала дайте прочитать это кому-то ещё."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "没有其他人读取它，因此其中的内容将对所有人变得不可读。请先让其他人读取它。"
           }
         }
       }
@@ -515686,10 +515568,40 @@
     "inbox_keys_others" : {
       "comment" : "As inbox_keys_waiting: others go on reading it, and this device can't tell whether they have its keys (SidecarInboxKeysOthers).",
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "هذا الجهاز لا يقرؤه، لذا لا يمكنه معرفة ما إذا كانت مفاتيحه لدى من يقرؤونه. اسأل أحدهم أولًا."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dieses Gerät liest das nicht und kann deshalb nicht erkennen, ob die, die es lesen, die Schlüssel haben. Frag zuerst jemanden von ihnen."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "This device doesn’t read it, so it can’t tell whether those who do have its keys. Ask one of them first."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Este dispositivo no lo lee, así que no puede saber si quienes lo leen tienen sus claves. Pregunta antes a uno de ellos."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Это устройство это не читает, поэтому не может определить, есть ли ключи у тех, кто читает. Сначала спросите кого-нибудь из них."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "此设备不读取它，因此无法判断读取它的人是否拥有其密钥。请先询问他们中的一位。"
           }
         }
       }
@@ -515697,10 +515609,40 @@
     "inbox_keys_record" : {
       "comment" : "As inbox_keys_group, for the Team's record, the log of what its admins did (SidecarInboxKindRecord).",
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "سجل الفريق"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Das Verzeichnis des Teams"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "The Team’s record"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El registro del equipo"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Записи команды"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "团队的记录"
           }
         }
       }
@@ -515719,10 +515661,40 @@
     "inbox_keys_waiting" : {
       "comment" : "Under the name of a shared inbox or the Team's record, in the review before a removal, a change of role or a sign-out: this device goes on reading it but has no keys yet (SidecarInboxKeysWaiting).",
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "لم تصل مفاتيحه إلى هذا الجهاز بعد، لذا قد يصبح ما فيه غير قابل للقراءة للجميع. أبقِ جهازًا يقرؤه متصلًا، وانظر مرة أخرى لاحقًا."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Schlüssel sind noch nicht auf diesem Gerät angekommen, deshalb kann der Inhalt für alle unlesbar werden. Lass ein Gerät, das es liest, online und sieh später noch einmal nach."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Its keys haven’t reached this device yet, so what it holds may become unreadable for everyone. Keep a device that reads it online, and look again later."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sus claves aún no han llegado a este dispositivo, así que su contenido puede dejar de poder leerse para todos. Mantén en línea un dispositivo que lo lea y vuelve a mirar más tarde."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ключи ещё не дошли до этого устройства, поэтому содержимое может стать нечитаемым для всех. Оставьте в сети устройство, которое это читает, и проверьте позже."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "其密钥尚未到达此设备，因此其中的内容可能对所有人变得不可读。请让一台读取它的设备保持在线，稍后再查看。"
           }
         }
       }
@@ -560497,6 +560469,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Something changed meanwhile. Look at it again."
+          }
+        }
+      }
+    },
+    "name_error_claim_open" : {
+      "comment" : "Why something about a network name was not done.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your claim on this name is still open. Add to it in its case."
           }
         }
       }
@@ -910192,7 +910175,7 @@
       }
     },
     "team_groups_follow_losing" : {
-      "comment" : "Team, groups and roles (TM8 in DESIGN-UI.md): roles that follow a group at the company’s sign-in provider. The sheet that asks, over the people’s names: they left the group at the provider earlier and still have the role.",
+      "comment" : "Team, groups and roles (TM8 in DESIGN-UI.md): roles that follow a group at the company’s sign-in provider. The sheet that asks, over the people’s names: they left the group at the provider earlier and still have the role. Under the name of one who keeps it for some hours stands team_groups_keys_until.",
       "localizations" : {
         "en" : {
           "variations" : {
@@ -910200,13 +910183,13 @@
             "one" : {
               "stringUnit" : {
                 "state" : "translated",
-                "value" : "%lld person left the group earlier. They lose the role at once:"
+                "value" : "%lld person left the group earlier. They lose the role:"
               }
             },
             "other" : {
               "stringUnit" : {
                 "state" : "translated",
-                "value" : "%lld people left the group earlier. They lose the role at once:"
+                "value" : "%lld people left the group earlier. They lose the role:"
               }
             }
             }
@@ -910277,6 +910260,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "The provider no longer lists this group."
+          }
+        }
+      }
+    },
+    "team_groups_keys_until" : {
+      "comment" : "Team, groups and roles (TM8 in DESIGN-UI.md): under the name of a person who left the group at the company’s sign-in provider and still is an Admin, Billing admin or Auditor. Another person’s device has to take over the keys that go with the role first. {time} is a time with its date.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Loses the role once a device that has its keys is on, and at the latest at %@."
           }
         }
       }
@@ -922385,10 +922379,40 @@
     "team_loses_title" : {
       "comment" : "The heading over the shared inboxes, the Team's record and the projects whose keys may be lost, in the review before a person is removed from a Team and before they get another role.",
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "قد يُفقد نهائيًا"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kann endgültig verloren gehen"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "May be lost for good"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Puede perderse para siempre"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Может быть потеряно навсегда"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "可能永久丢失"
           }
         }
       }
@@ -949524,10 +949548,40 @@
     "team_role_change_anyway" : {
       "comment" : "The switch under team_loses_title in the review before a person gets another role in a Team: the change waits until it is on. team_remove_anyway is the same before a removal.",
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "قرأت هذا. غيّر الدور رغم ذلك."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ich habe das gelesen. Rolle trotzdem ändern."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "I read this. Change the role anyway."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lo he leído. Cambiar el rol de todos modos."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Я прочитал(а) это. Всё равно изменить роль."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "我已阅读。仍然更改角色。"
           }
         }
       }
@@ -949717,7 +949771,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$@ follows the group %2$@ at your sign-in provider. A person who has left that group loses the role again within minutes."
+            "value" : "%1$@ follows the group %2$@ at your sign-in provider. A person who has left that group loses the role again, usually within minutes. An Admin, Billing admin or Auditor may keep it for up to a day."
           }
         }
       }
@@ -987382,7 +987436,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$@: the role follows the group %2$@ at your sign-in provider. A person who has left that group loses the role again within minutes."
+            "value" : "%1$@: the role follows the group %2$@ at your sign-in provider. A person who has left that group loses the role again, usually within minutes. An Admin, Billing admin or Auditor may keep it for up to a day."
           }
         }
       }
@@ -995080,6 +995134,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "你簽署後仍欠的簽署數目：%@"
+          }
+        }
+      }
+    },
+    "team_sign_no_answer" : {
+      "comment" : "Sign another admin’s change of a team (Team, Access rules, Waiting): why this person can’t sign it now. They did, and no answer came, so the signature may have counted. It goes away when the page is opened anew.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your signature got no answer, so it may be there already. Open this change again to see."
           }
         }
       }

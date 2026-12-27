@@ -493,7 +493,7 @@ private struct TeamWaitingChangePage: View {
     }
 
     private func canSign(_ change: TeamRulesScreen.Waiting) -> Bool {
-        change.reasonId.isEmpty && TeamRulesWords.canSign(change) && sign?.isDone != true
+        TeamRulesWords.canSign(change) && sign?.isDone != true
     }
 
     private func hasFoot(_ change: TeamRulesScreen.Waiting) -> Bool {
@@ -517,7 +517,7 @@ private struct TeamWaitingChangePage: View {
             )
         } else {
             TeamFoot(
-                note: TeamRulesWords.signs(change, sign),
+                note: TeamRulesWords.signs(sign),
                 action: KitAction(
                     label: sidecarText("team_sign"),
                     isEnabled: sign?.stateId == SdkSidecarTeamStepConfirm,

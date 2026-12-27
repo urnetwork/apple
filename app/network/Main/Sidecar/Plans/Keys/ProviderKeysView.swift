@@ -52,7 +52,7 @@ struct ProviderKeysSection: View {
             supporting: ProviderKeysWords.row(key),
             end: key.canConnect
                 ? .act(KitAction(label: sidecarText("plans_connect"), isEnabled: isFree) { controller?.connect(key) })
-                : ProviderKeysWords.needsPerson(key) ? .goStatus(.caution, "") : .go(),
+                : 0 < key.asksCount ? .goStatus(.caution, "") : .go(),
             isSelected: key.id == besideId,
             isEnabled: isFree,
             pill: ModelTierWords.pill(key.tierId),

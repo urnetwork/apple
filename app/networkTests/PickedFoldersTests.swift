@@ -136,13 +136,7 @@ final class PickedFoldersTests {
         let (work, notes) = (try folder("work"), try folder("notes"))
         try start("one").keep(work)
         try start("two").keep(notes)
-        LeftBehind.forgetFolders(
-            LeftDataScreen(networks: [
-                LeftDataScreen.Network(id: "1", networkId: "one"),
-                LeftDataScreen.Network(id: "2", networkId: "two", isChosen: false),
-            ]),
-            in: try start(nil)
-        )
+        LeftBehind.forgetFolders(of: ["one"], isAll: false, in: try start(nil))
         [work, notes].forEach(grants.system.stop)
         _ = try start("one")
         #expect(grants.inside.isEmpty)

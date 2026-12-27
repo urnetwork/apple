@@ -72,6 +72,8 @@ struct ProviderKeysScreen: SidecarScreenValue {
         var stateId = ""
         /// SdkSidecarProviderKeyNotice* values, the most urgent first
         var noticeIds: [String] = []
+        /// how many of them ask for the person
+        var asksCount = 0
         /// what an answer to a notice is of
         var revision = ""
         var isUnlimited = false
@@ -281,7 +283,8 @@ private extension ProviderKeysScreen.Key {
     init(_ row: SdkSidecarProviderKeyRow) {
         self.init(
             id: row.key, providerId: row.provider, name: row.name, stateId: row.state,
-            noticeIds: row.notices.map(sidecarStrings) ?? [], revision: row.revision, isUnlimited: row.noLimit,
+            noticeIds: row.notices.map(sidecarStrings) ?? [], asksCount: row.asksCount, revision: row.revision,
+            isUnlimited: row.noLimit,
             limitNanoUsd: row.limitNanoUsd, spentNanoUsd: row.spentKnown ? row.spentNanoUsd : nil,
             unsettledNanoUsd: row.unsettledNanoUsd, isUnconfirmedUnlimited: row.unconfirmedNoLimit,
             unconfirmedLimitNanoUsd: row.unconfirmedLimitNanoUsd, unconfirmedModelCount: row.unconfirmedModelCount,

@@ -109,23 +109,10 @@ final class SidecarHost: ObservableObject {
         connection.openDeletedNetwork()
     }
 
-    /// What earlier sign-ins left on this device, nil for nothing.
-    func leftData(_ networkSpace: SdkNetworkSpace?, _ answer: @escaping @MainActor (LeftDataScreen?) -> Void) {
-        connection.leftData(networkSpace, answer)
-    }
-
-    /// Erases what is left of the rows that the person at the device left chosen,
-    /// and of no other. `answer` gets "", or why something of them is left.
-    func eraseLeftData(
-        _ networkSpace: SdkNetworkSpace?, _ answered: LeftDataScreen,
-        _ answer: @escaping @MainActor (_ refusedId: String) -> Void
-    ) {
-        connection.eraseLeftData(networkSpace, ids: answered.chosenIds) { refusedId in
-            if refusedId.isEmpty {
-                LeftBehind.forget(answered)
-            }
-            answer(refusedId)
-        }
+    /// For the signed-out app: what asks about the data that earlier sign-ins
+    /// left on this device, nil where it has nothing of a sidecar.
+    func openLeftData(of networkSpace: SdkNetworkSpace) -> (() -> LeftDataController?)? {
+        connection.openLeftData(of: networkSpace)
     }
 
     #if os(iOS)

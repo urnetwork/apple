@@ -104,15 +104,13 @@ private struct TeamInviteFields: View {
         }
         KitSection(note: sidecarText("team_invite_send")) {
             TeamDays(
-                days: Self.days.filter { $0 <= form.maxExpireDays },
+                days: form.expireDaysChoices,
                 chosen: form.expireDays,
                 onChoose: { controller?.set(form, expireDays: $0) }
             )
         }
         KitPageNote(form.isSeatsFull ? sidecarText("team_seats_full") : nil)
     }
-
-    private static let days: [Int64] = [1, 7, 30]
 }
 
 private struct TeamKeyFields: View {
@@ -158,7 +156,7 @@ private struct TeamKeyFields: View {
         }
         KitSection {
             TeamDays(
-                days: Self.days.filter { $0 * TeamWords.daySeconds <= form.maxExpireSeconds },
+                days: form.expireSecondsChoices.map { $0 / TeamWords.daySeconds },
                 chosen: form.expireSeconds / TeamWords.daySeconds,
                 onChoose: { controller?.set(form, expireSeconds: $0 * TeamWords.daySeconds) }
             )
@@ -200,8 +198,6 @@ private struct TeamKeyFields: View {
             }
         }
     }
-
-    private static let days: [Int64] = [1, 30, 90]
 }
 
 /// How long it can be used.

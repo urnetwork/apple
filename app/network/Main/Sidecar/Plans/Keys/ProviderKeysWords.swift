@@ -56,15 +56,6 @@ enum ProviderKeysWords {
         )
     }
 
-    /// Whether the person has something to do about it.
-    static func needsPerson(_ key: ProviderKeysScreen.Key) -> Bool {
-        let ids = [
-            SdkSidecarProviderKeyNoticeTypeAgain, SdkSidecarProviderKeyNoticeRefused,
-            SdkSidecarProviderKeyNoticeChoices, SdkSidecarProviderKeyNoticeFormer,
-        ]
-        return key.noticeIds.contains(where: ids.contains)
-    }
-
     static func app(_ app: ProviderKeysScreen.App) -> String {
         app.isHere ? app.name : sidecarText(
             "plans_gateway_row", app.name,

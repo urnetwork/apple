@@ -77,10 +77,9 @@ struct TeamPeopleScreen: SidecarScreenValue {
         let signatureId: String
         let errorId: String
         let presenceId: String
-
-        /// Nobody whose address isn't confirmed is given a role. Making them a
-        /// Member takes one away.
-        var isRefusedForAddress: Bool { !addressId.isEmpty && toRoleId != SdkSidecarTeamRoleMember }
+        /// the page says what the change does, and nobody whose address isn't
+        /// confirmed gets more by it
+        let canConfirm: Bool
 
         /// All that Change role decides, which has to have been on the screen.
         /// Nil before it was worked out, and once it is over.
@@ -283,7 +282,8 @@ final class TeamPeopleController: SidecarScreenController {
             endsAt: sidecarDate(millis: change.endsMillis),
             signatureId: change.signatureId,
             errorId: change.errorId,
-            presenceId: change.presenceId
+            presenceId: change.presenceId,
+            canConfirm: change.canConfirm
         )
     }
 

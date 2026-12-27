@@ -34,6 +34,7 @@ enum TeamOwnRoleWords {
     /// Why this person can't give or take it; nil where nothing is in the way.
     static func reason(_ id: String) -> String? {
         switch id {
+        case SdkSidecarTeamErrorAddressUnconfirmed: return sidecarText("team_address_unconfirmed")
         case SdkSidecarTeamRightNotYours: return sidecarText("team_right_not_yours")
         case SdkSidecarTeamRightNoAdmin: return sidecarText("team_right_no_admin")
         case SdkSidecarTeamRightTooFew: return sidecarText("team_right_too_few")
@@ -56,7 +57,6 @@ enum TeamOwnRoleWords {
                 ? sidecarText("team_right_access_only")
                 : holder.isOn && !holder.isInRole ? sidecarText("team_right_left_role") : nil,
             reason(holder.reasonId),
-            holder.addressId.isEmpty ? nil : sidecarText("team_address_unconfirmed"),
         ])
     }
 
@@ -103,17 +103,8 @@ enum TeamOwnRoleWords {
             }
     }
 
-    /// Nobody gets a right whose address the server doesn't confirm.
-    static func isConfirmed(_ people: [TeamOwnRoleScreen.Move]) -> Bool {
-        people.allSatisfy { $0.addressId.isEmpty || $0.gains.isEmpty }
-    }
-
     static func isTold(_ change: TeamOwnRoleScreen.RightsChange) -> Bool {
         isTold(before: change.before, after: change.after, change.people)
-    }
-
-    static func canSign(_ change: TeamOwnRoleScreen.RightsChange) -> Bool {
-        isTold(change) && isConfirmed(change.people)
     }
 
     static func notes(_ change: TeamOwnRoleScreen.RightsChange) -> [String] {

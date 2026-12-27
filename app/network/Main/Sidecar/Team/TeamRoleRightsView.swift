@@ -166,7 +166,7 @@ private struct TeamRightsChangeSheet: View {
                         primary: KitAction(
                             label: String(localized: "Change"),
                             isEnabled: change.stateId == SdkSidecarTeamStepConfirm
-                                && TeamOwnRoleWords.canSign(change),
+                                && TeamOwnRoleWords.isTold(change),
                             needsAll: true
                         ) { controller?.confirm(change) },
                         isBusy: isSending

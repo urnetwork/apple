@@ -8,13 +8,11 @@ import Foundation
 extension SidecarMigrationBar {
 
     /// "3 repos, 1.2 GB on sam-phone aren't on nas yet"
-    func line(now: Date = Date()) -> String {
+    var line: String {
         switch kind {
+        case .outside:
+            return sidecarText("migration_bar_outside", Self.size(byteCount))
         case .waiting:
-            // a source that names no repo or holder still knows how much
-            guard 0 < repoCount, !holderName.isEmpty, !destinationName.isEmpty else {
-                return sidecarText("migration_bar_outside", Self.size(byteCount))
-            }
             return sidecarText(
                 "migration_bar_waiting",
                 Int(repoCount), Self.size(byteCount), Self.name(holderName), Self.name(destinationName)
@@ -30,7 +28,7 @@ extension SidecarMigrationBar {
                 Self.name(skippedRepoNames.formatted(.list(type: .and))), Self.name(holderName)
             )
         case .countdown:
-            let when = endsAt.map { RelativeDateTimeFormatter().localizedString(for: $0, relativeTo: now) } ?? ""
+            let when = RelativeDateTimeFormatter().localizedString(from: DateComponents(day: Int(daysLeft)))
             return sidecarText("migration_bar_countdown", Self.name(holderName), when)
         }
     }

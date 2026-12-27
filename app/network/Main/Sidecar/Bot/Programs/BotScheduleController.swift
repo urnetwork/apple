@@ -260,11 +260,6 @@ private final class BotScheduleChanges: NSObject, SdkSidecarProgramScheduleListe
 
 // MARK: the sdk's values as this app's
 
-func botNumbers(_ list: SdkInt64List?) -> [Int64] {
-    guard let list else { return [] }
-    return (0..<list.len()).map { list.get($0) }
-}
-
 private func botFinishes(_ list: SdkSidecarProgramFinishList?) -> [BotScheduleScreen.Finish] {
     sidecarValues(list?.len(), { list?.get($0) }) {
         .init(
@@ -295,10 +290,10 @@ private extension BotScheduleScreen.Form {
             monthBudget: form.monthBudget,
             isReachUnread: form.reachUnread,
             problemIds: form.problems.map(sidecarStrings) ?? [],
-            hourChoices: botNumbers(form.hourChoices),
-            dueChoices: botNumbers(form.dueChoices),
-            catchUpChoices: botNumbers(form.catchUpChoices),
-            pauseChoices: botNumbers(form.pauseChoices)
+            hourChoices: sidecarNumbers(form.hourChoices),
+            dueChoices: sidecarNumbers(form.dueChoices),
+            catchUpChoices: sidecarNumbers(form.catchUpChoices),
+            pauseChoices: sidecarNumbers(form.pauseChoices)
         )
     }
 }

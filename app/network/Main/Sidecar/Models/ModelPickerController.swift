@@ -247,7 +247,6 @@ struct ModelPickerScreen: SidecarScreenValue {
 
 final class ModelPickerController: SidecarScreenController {
     private let picker: SdkSidecarModelPickerViewController
-    private let isPersonal: Bool
 
     init?(_ source: SidecarSource, target: ModelPickerTarget) {
         var use = SdkSidecarModelUsePersonal
@@ -263,10 +262,8 @@ final class ModelPickerController: SidecarScreenController {
         case .choice:
             use = SdkSidecarModelUseChoice
         }
-        isPersonal = target.use == .personal
-        let task = target.task.isEmpty && isPersonal ? ModelLastTask.id : target.task
         guard let picker = source.sidecar.openModelPickerViewController(
-            source.api, use: use, task: task, programId: programId, programVersion: programVersion, pick: target.pick
+            source.api, use: use, task: target.task, programId: programId, programVersion: programVersion, pick: target.pick
         ) else { return nil }
         self.picker = picker
     }
@@ -324,12 +321,7 @@ final class ModelPickerController: SidecarScreenController {
     // MARK: what the person does. Each returns at once
 
     func refresh() { picker.refresh() }
-    func setTask(_ taskId: String) {
-        if isPersonal {
-            ModelLastTask.id = taskId
-        }
-        picker.setTask(taskId)
-    }
+    func setTask(_ taskId: String) { picker.setTask(taskId) }
     func setShowsAll(_ showsAll: Bool) { picker.setShowAll(showsAll) }
     func setQuery(_ query: String) { picker.setQuery(query) }
     func loadOlder() { picker.loadOlder() }
@@ -346,17 +338,6 @@ final class ModelPickerController: SidecarScreenController {
     func download(_ way: ModelNone.Way) { picker.download(way.modelId) }
     func remove(_ row: ModelPickerScreen.Row) { picker.remove(row.id) }
     func clearError() { picker.clearError() }
-}
-
-/// The type of task the person last chose on this device, which their own
-/// picker opens on. A model, a program or a prompt never belongs here.
-private enum ModelLastTask {
-    private static let key = "sidecar.models.task"
-
-    static var id: String {
-        get { UserDefaults.standard.string(forKey: key) ?? "" }
-        set { UserDefaults.standard.set(newValue, forKey: key) }
-    }
 }
 
 /// The controller's listener, on an sdk thread.

@@ -42,7 +42,7 @@ struct TeamRoleChangeSheet: View {
                     },
                     primary: KitAction(
                         label: sidecarText("team_role_change"),
-                        isEnabled: change.stateId == SdkSidecarTeamStepConfirm && !change.isRefusedForAddress,
+                        isEnabled: change.canConfirm,
                         needsAll: true
                     ) { controller?.confirm(change) },
                     isBusy: isSending

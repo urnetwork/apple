@@ -164,13 +164,8 @@ private struct ModelTuningPage: View {
             KitPageNote(TuningWords.busy(screen.busyName))
         }
         if screen.stateId != SdkSidecarTuningBetter {
-            // while there is a tuning to go on with, that is the one to press
-            startButton(hasGoOn ? KitWeight.secondary : KitWeight.primary)
+            startButton
         }
-    }
-
-    private var hasGoOn: Bool {
-        screen.stateId == SdkSidecarTuningPaused && (screen.canGoOn || screen.actId == SdkSidecarTuningActGoOn)
     }
 
     private func button(_ action: KitAction, act: String, weight: KitWeight = .secondary) -> some View {
@@ -178,17 +173,18 @@ private struct ModelTuningPage: View {
             .padding(.top, KitSpace.gap(.block))
     }
 
-    /// The way to the form. The page's one filled button, unless something
-    /// found stands above it.
+    /// The way to the form. The page's one filled button, unless another act
+    /// comes first.
     @ViewBuilder
-    private func startButton(_ weight: KitWeight) -> some View {
-        if screen.canOpenStart {
+    private var startButton: some View {
+        let isFirst = screen.firstActId == SdkSidecarTuningActBegin
+        if isFirst || screen.secondActId == SdkSidecarTuningActBegin {
             let isAgain = !screen.tuningId.isEmpty || screen.inUse != nil
             button(
                 KitAction(label: isAgain ? sidecarText("tuning_again") : sidecarText("tuning_start")) {
                     controller?.openStart()
                 },
-                act: SdkSidecarTuningActBegin, weight: weight
+                act: SdkSidecarTuningActBegin, weight: isFirst ? .primary : .secondary
             )
         }
     }
@@ -197,7 +193,7 @@ private struct ModelTuningPage: View {
     /// one it had. What that costs stands over it.
     @ViewBuilder
     private var goOn: some View {
-        if hasGoOn {
+        if screen.firstActId == SdkSidecarTuningActGoOn {
             if let left = screen.progress.flatMap(TuningResultFacts.costLeft) {
                 KitSection {
                     KitGroup { KitFacts(facts: [left]) }
@@ -233,7 +229,7 @@ private struct ModelTuningPage: View {
         }
         if let result = screen.result {
             if screen.stateId == SdkSidecarTuningBetter {
-                if screen.inUse?.tuningId != result.tuningId {
+                if screen.firstActId == SdkSidecarTuningActUse {
                     button(
                         KitAction(label: sidecarText("tuning_use"), isEnabled: result.canUse && !screen.isActing) {
                             controller?.use(result)
@@ -241,7 +237,7 @@ private struct ModelTuningPage: View {
                         act: SdkSidecarTuningActUse, weight: .primary
                     )
                 }
-                startButton(.secondary)
+                startButton
             }
             if !result.sentDay.isEmpty {
                 KitPageNote(sidecarText("tuning_sent", TuningWords.day(result.sentDay)))

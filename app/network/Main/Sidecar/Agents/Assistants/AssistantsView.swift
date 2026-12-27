@@ -5,7 +5,8 @@
 //  Settings › Agents › Assistants (C15): a computer of the person's on for
 //  Claude, ChatGPT and other assistants, its address, and every assistant that
 //  is let in, each with Remove. A phone lets them in and removes them, and
-//  serves none itself.
+//  serves none itself. It turns on a cloud computer of the person's like any
+//  device of theirs.
 //
 
 import SwiftUI
@@ -42,8 +43,6 @@ private struct AssistantsPage: View {
     let openApprovals: () -> Void
     let open: (String?) -> Void
 
-    private var isIdle: Bool { screen.actId.isEmpty && controller != nil }
-
     /// The one that asks about an assistant whose own page shows is there.
     private var review: AssistantsScreen.Review? {
         screen.review.flatMap { $0.assistant != nil && $0.assistant?.id == besideId ? nil : $0 }
@@ -70,8 +69,13 @@ private struct AssistantsPage: View {
                 ),
                 onRetry: { controller?.refresh() }
             ) {
-                here
+                AssistantsStatus(
+                    title: sidecarText("assistants_here"), here: screen.here, actId: screen.actId,
+                    isReady: controller != nil, openApprovals: openApprovals, onConnect: { controller?.connect() },
+                    onTurnOn: { controller?.askTurnOn() }, onTurnOff: { controller?.askTurnOff() }
+                )
                 computers
+                clouds
                 assistants
             }
             .padding(.top, KitSpace.gap(.block))
@@ -79,59 +83,6 @@ private struct AssistantsPage: View {
         .sidecarSheet(review, id: \.id, onClose: { controller?.cancelReview() }) { review in
             AssistantsQuestion(review: review, controller: controller)
         }
-    }
-
-    // MARK: this computer
-
-    @ViewBuilder
-    private var here: some View {
-        let here = screen.here
-        KitSection(title: sidecarText("assistants_here")) {
-            KitGroup {
-                KitCardText(text: AssistantsWords.here(here))
-                if 0 < here.waitingCount {
-                    KitRow(
-                        title: sidecarText("assistants_waiting", Int(here.waitingCount)), end: .go(), isWhole: true,
-                        action: openApprovals
-                    )
-                }
-            }
-        }
-        if !here.address.isEmpty {
-            KitSection(
-                title: sidecarText("assistants_address"),
-                action: KitAction(label: String(localized: "Copy")) { KitCopy.copy(here.address) },
-                note: sidecarText("assistants_awake")
-            ) {
-                KitGroup { KitCardText(text: here.address, isCode: true) }
-            }
-        }
-        if here.canConnect || here.canTurnOff || here.canTurnOn {
-            KitSection {
-                KitFlow(gap: KitSpace.s) {
-                    if here.canConnect {
-                        button("assistants_connect", SdkSidecarAssistantsActConnect, .primary) { controller?.connect() }
-                    }
-                    if here.canTurnOn {
-                        button("assistants_turn_on", SdkSidecarAssistantsActTurnOn, .primary) { controller?.askTurnOn() }
-                    }
-                    if here.canTurnOff {
-                        button("assistants_turn_off", SdkSidecarAssistantsActTurnOff, .secondary) {
-                            controller?.askTurnOff()
-                        }
-                    }
-                }
-            }
-        }
-    }
-
-    private func button(
-        _ wordsId: String, _ actId: String, _ weight: KitWeight, run: @escaping () -> Void
-    ) -> some View {
-        KitButton(
-            action: KitAction(label: sidecarText(wordsId), isEnabled: isIdle, run: run), weight: weight,
-            isBusy: screen.actId == actId
-        )
     }
 
     // MARK: the other computers
@@ -158,6 +109,28 @@ private struct AssistantsPage: View {
         }
     }
 
+    // MARK: the cloud computers
+
+    @ViewBuilder
+    private var clouds: some View {
+        if screen.isCloudsUnread {
+            KitSection(title: sidecarText("assistants_clouds")) {
+                KitNote(text: sidecarText("assistants_clouds_unread"))
+            }
+        } else if !screen.clouds.isEmpty {
+            ForEach(screen.clouds) { cloud in
+                AssistantsStatus(
+                    title: cloud.id == screen.clouds.first?.id ? sidecarText("assistants_clouds") : nil,
+                    name: AssistantsWords.computer(cloud.name), here: cloud.status, actId: cloud.actId,
+                    isReady: controller != nil, openApprovals: openApprovals,
+                    onConnect: { controller?.connect(cloud) }, onTurnOn: { controller?.askTurnOn(cloud) },
+                    onTurnOff: { controller?.askTurnOff(cloud) }
+                )
+            }
+            KitPageNote(sidecarText("assistants_clouds_note"))
+        }
+    }
+
     // MARK: those that are let in
 
     private var assistants: some View {
@@ -179,6 +152,96 @@ private struct AssistantsPage: View {
                 }
             }
         }
+    }
+}
+
+/// How one computer stands: whether it serves assistants, its address, and its
+/// switch.
+private struct AssistantsStatus: View {
+    let title: String?
+    /// the computer's, over what is said of it; nil for this one
+    var name: String?
+    let here: AssistantsScreen.Here
+    /// what runs for the switch, an SdkSidecarAssistantsAct*, "" for nothing
+    let actId: String
+    let isReady: Bool
+    /// the requests that wait for an answer
+    let openApprovals: () -> Void
+    let onConnect: () -> Void
+    let onTurnOn: () -> Void
+    let onTurnOff: () -> Void
+
+    var body: some View {
+        KitSection(title: title) {
+            KitGroup {
+                if let name {
+                    KitRow(title: name, isWhole: true)
+                }
+                if here.stateId == SdkSidecarAssistantsAsked {
+                    KitRow(title: AssistantsWords.here(here), end: .go(), isWhole: true, action: openApprovals)
+                } else {
+                    KitCardText(text: AssistantsWords.here(here))
+                }
+                if 0 < here.waitingCount {
+                    KitRow(
+                        title: sidecarText("assistants_waiting", Int(here.waitingCount)), end: .go(), isWhole: true,
+                        action: openApprovals
+                    )
+                }
+            }
+        }
+        if !here.address.isEmpty {
+            KitSection(
+                title: sidecarText("assistants_address"),
+                action: KitAction(label: String(localized: "Copy")) { KitCopy.copy(here.address) },
+                note: sidecarText("assistants_awake")
+            ) {
+                KitGroup { KitCardText(text: here.address, isCode: true) }
+            }
+        }
+        if !buttons.isEmpty {
+            KitSection {
+                KitFlow(gap: KitSpace.s) {
+                    ForEach(buttons, id: \.actId) { button in
+                        KitButton(
+                            action: KitAction(
+                                label: button.label, isEnabled: isReady && actId.isEmpty, run: button.run
+                            ),
+                            weight: button.weight, isBusy: actId == button.actId
+                        )
+                    }
+                }
+            }
+        }
+    }
+
+    private struct Act {
+        /// an SdkSidecarAssistantsAct*
+        let actId: String
+        let label: String
+        let weight: KitWeight
+        let run: () -> Void
+    }
+
+    /// Those that can be pressed, and the one that runs.
+    private var buttons: [Act] {
+        [
+            here.canConnect || actId == SdkSidecarAssistantsActConnect
+                ? Act(
+                    actId: SdkSidecarAssistantsActConnect, label: sidecarText("assistants_connect"), weight: .primary,
+                    run: onConnect
+                ) : nil,
+            here.canTurnOn || actId == SdkSidecarAssistantsActTurnOn
+                ? Act(
+                    actId: SdkSidecarAssistantsActTurnOn, label: sidecarText("assistants_turn_on"), weight: .primary,
+                    run: onTurnOn
+                ) : nil,
+            here.canTurnOff || actId == SdkSidecarAssistantsActTurnOff
+                ? Act(
+                    actId: SdkSidecarAssistantsActTurnOff, label: sidecarText("assistants_turn_off"),
+                    weight: .secondary, run: onTurnOff
+                ) : nil,
+        ].compactMap { $0 }
     }
 }
 

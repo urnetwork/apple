@@ -280225,7 +280225,7 @@
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "هل لديك احتياجات خاصة بالوكلاء؟ أخبرنا عن حالة استخدامك: %@"
+            "value" : "هل لديك متطلبات خاصة بشأن الوكلاء؟ أخبرنا كيف تريد استخدامها: %@"
           }
         },
         "cs" : {
@@ -280243,7 +280243,7 @@
         "el" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Έχετε ειδικές ανάγκες για διακομιστές μεσολάβησης; Περιγράψτε μας πώς θέλετε να τους χρησιμοποιήσετε: %@"
+            "value" : "Έχετε ειδικές απαιτήσεις για διακομιστές μεσολάβησης; Περιγράψτε μας πώς θέλετε να τους χρησιμοποιήσετε: %@"
           }
         },
         "en" : {
@@ -280255,19 +280255,19 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "¿Tienes necesidades especiales de proxies? Cuéntanos tu caso de uso: %@"
+            "value" : "¿Tienes requisitos especiales para tus proxies? Cuéntanos tu caso de uso: %@"
           }
         },
         "es-419" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "¿Tienes necesidades especiales de proxies? Cuéntanos tu caso de uso: %@"
+            "value" : "¿Tienes requisitos especiales para tus proxies? Cuéntanos tu caso de uso: %@"
           }
         },
         "es-MX" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "¿Tienes necesidades especiales de proxies? Cuéntanos tu caso de uso: %@"
+            "value" : "¿Tienes requisitos especiales para tus proxies? Cuéntanos tu caso de uso: %@"
           }
         },
         "fa" : {
@@ -280285,7 +280285,7 @@
         "he" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "יש לכם צרכים מיוחדים בנושא שרתי פרוקסי? ספרו לנו למה אתם צריכים אותם: %@"
+            "value" : "יש לכם דרישות מיוחדות בנושא שרתי פרוקסי? ספרו לנו לאיזה שימוש אתם צריכים אותם: %@"
           }
         },
         "hi" : {
@@ -280333,19 +280333,19 @@
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tem necessidades especiais de proxies? Descreva-nos o seu caso de utilização: %@"
+            "value" : "Tem requisitos especiais para os seus proxies? Descreva-nos o seu caso de utilização: %@"
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tem necessidades especiais de proxies? Conte para nós o seu caso de uso: %@"
+            "value" : "Tem requisitos especiais para seus proxies? Conte para nós o seu caso de uso: %@"
           }
         },
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tem necessidades especiais de proxies? Descreva-nos o seu caso de utilização: %@"
+            "value" : "Tem requisitos especiais para os seus proxies? Descreva-nos o seu caso de utilização: %@"
           }
         },
         "ru" : {
@@ -280369,7 +280369,7 @@
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Proxy'ler için özel ihtiyaçlarınız mı var? Kullanım amacınızı bize anlatın: %@"
+            "value" : "Proxy'lerle ilgili özel bir talebiniz mi var? Kullanım amacınızı bize anlatın: %@"
           }
         },
         "uk" : {
@@ -280381,7 +280381,7 @@
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Bạn có nhu cầu đặc biệt về proxy? Hãy cho chúng tôi biết bạn muốn dùng chúng như thế nào: %@"
+            "value" : "Bạn có yêu cầu đặc biệt về proxy? Hãy cho chúng tôi biết bạn muốn dùng chúng như thế nào: %@"
           }
         },
         "zh-Hans" : {
@@ -395094,7 +395094,7 @@
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Il tuo posto inizia con l’epoca %1$lld, intorno al %2$@."
+            "value" : "Il tuo posto inizia con l’epoca %1$lld (circa %2$@)."
           }
         },
         "ja" : {

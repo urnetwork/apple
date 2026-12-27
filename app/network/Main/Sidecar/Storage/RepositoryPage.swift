@@ -15,6 +15,7 @@ struct RepositoryPage: View {
     /// nothing
     let actId: String
     let controller: StorageController?
+    let openFolders: () -> Void
 
     var body: some View {
         KitScreen(title: StorageRepositoryWords.title(repository)) {
@@ -37,6 +38,11 @@ struct RepositoryPage: View {
                             isWhole: true
                         )
                     }
+                }
+            }
+            KitSection {
+                KitGroup {
+                    KitRow(title: sidecarText("repo_folders_title"), end: .go(), action: openFolders)
                 }
             }
             SidecarScreen(

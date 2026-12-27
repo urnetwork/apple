@@ -70,7 +70,10 @@ struct StorageView: View {
             switch openKey.flatMap(StorageDetail.init(key:)) {
             case .repository(let id):
                 if let repository = screen.repository(id) {
-                    RepositoryPage(repository: repository, actId: screen.actId, controller: controller)
+                    RepositoryPage(
+                        repository: repository, actId: screen.actId, controller: controller,
+                        openFolders: { open(.storage(.folders(key: repository.id, name: repository.name))) }
+                    )
                 }
             case .cap:
                 if let part = screen.part {

@@ -30,6 +30,8 @@ enum StorageRoute: Hashable {
     case bringBack
     /// further devices that keep everything
     case copies
+    /// who may change files in which folders of one repository
+    case folders(key: String, name: String)
 }
 
 /// What a storage moves to our servers for.
@@ -64,6 +66,8 @@ struct StorageArea: View {
             StorageBringBackView()
         case .copies:
             StorageCopiesView()
+        case .folders(let key, let name):
+            RepositoryFoldersView(key: key, name: name)
         }
     }
 }

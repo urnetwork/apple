@@ -244,7 +244,7 @@ struct StorageRepositoryRow: View {
 
 /// A new one: its name, and whether the Team sees it. It goes on when this
 /// closes.
-private struct StorageRepositorySheet: View {
+struct StorageRepositorySheet: View {
     let repositories: StorageRepositories
     let controller: StorageController?
     let onClose: () -> Void

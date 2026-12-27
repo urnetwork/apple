@@ -34,7 +34,7 @@ struct PublicNamesScreen: SidecarScreenValue {
         /// an SdkSidecarPublishNameEnded*, "" while it hasn't ended
         let endedId: String
         /// the limit of the network that ended it, nil for none
-        let limit: LimitLine?
+        var limit: LimitLine?
         /// what a person has to answer first, "" for none
         let approvalId: String
         let canStop: Bool

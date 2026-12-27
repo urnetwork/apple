@@ -107,6 +107,10 @@ struct PublicNamesTests {
         #expect(Set(ids.compactMap { PublicNamesWords.state(name($0)) }).count == ids.count)
         // one of a newer sdk is never said to be up
         #expect(PublicNamesWords.state(name("new")) == nil)
+        // a limit of the network says itself what ended the address
+        var limited = name(SdkSidecarPublishNameStateEnded, endedId: SdkSidecarPublishNameEndedRefused)
+        limited.limit = LimitLine(plain: "plain", offer: "plain")
+        #expect(PublicNamesWords.state(limited) == "plain")
     }
 
     @Test func eachEndSaysWhy() {

@@ -11,7 +11,7 @@ import SwiftUI
 import URnetworkSdk
 
 struct BotProgramSheets: ViewModifier {
-    @Environment(\.computePlans) private var plans
+    @Environment(\.computePlansOverSheet) private var plans
 
     let programId: String
     let screen: BotProgramScreen?
@@ -32,6 +32,7 @@ struct BotProgramSheets: ViewModifier {
                             controller: controller,
                             onWay: { go($0, importName: screen.page?.importName ?? "") }
                         )
+                        .hasComputePlans(overSheet: plans)
                     }
                 case SdkSidecarProgramSheetTrust:
                     BotProgramTrustSheet(told: screen.told, review: screen.review, controller: controller)
@@ -47,11 +48,10 @@ struct BotProgramSheets: ViewModifier {
         let route: BotRoute
         switch way {
         case .enclave:
-            plans?.openEnclave(isIndexer: false)
+            plans?.plans.openEnclave(isIndexer: false)
             return
         case .model: route = .programPage(.model(programId: programId))
         case .models: route = .account(.models(.models))
-        case .budget: route = .account(.approvals(.lasting))
         case .skillImport: route = .programPage(.skillImport(importName))
         }
         controller?.closeSheet()

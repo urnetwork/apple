@@ -178,7 +178,7 @@ private struct TeamWaitingRequestPage: View {
                 KitPageNote(TeamWaitingWords.reads(request.readsId))
             }
             KitPageNote(TeamWaitingWords.refusesElsewhere(refuseReasonId))
-            if room.isTight, isOffered, invitedNote != nil || TeamWaitingWords.browser(request) != nil {
+            if room.isTight, isOffered, invitedNote != nil || TeamWaitingWords.saysBefore(request) {
                 VStack(alignment: .leading, spacing: KitSpace.s) { approves }
                     .padding(.top, KitSpace.gap(.block))
             }
@@ -266,15 +266,25 @@ private struct TeamWaitingRequestPage: View {
         browserNote
     }
 
-    /// What a browser can do once it is let in. Nothing can be approved until it
-    /// was drawn.
+    /// What a browser can do once it is let in, and which ones it signs out.
+    /// Nothing can be approved until all of it was drawn.
     @ViewBuilder
     private var browserNote: some View {
-        if let note = TeamWaitingWords.browser(request) {
-            KitPlainText(text: note)
-                .onAppear { controller?.sayBrowserNoteShown(request) }
-                // said again for a request that took this one's place
-                .id(request.id)
+        if TeamWaitingWords.saysBefore(request) {
+            VStack(alignment: .leading, spacing: KitSpace.s) {
+                if let note = TeamWaitingWords.browser(request) {
+                    KitPlainText(text: note)
+                }
+                if let note = TeamWaitingWords.signsOut(request) {
+                    KitPlainText(text: note)
+                }
+                ForEach(Array(TeamWaitingWords.signedOut(request).enumerated()), id: \.offset) { _, browser in
+                    KitPlainText(text: browser)
+                }
+            }
+            .onAppear { controller?.sayBrowserNoteShown(request) }
+            // said again for a request that took this one's place
+            .id(request.id)
         }
     }
 }
@@ -392,6 +402,44 @@ enum TeamWaitingWords {
     static func browser(_ request: TeamWaitingScreen.Request) -> String? {
         guard !request.browserNoteId.isEmpty else { return nil }
         return ApprovalNoteWords.words("approval_note_" + request.browserNoteId) ?? request.browserNoteText
+    }
+
+    /// Whether something has to be drawn before a yes to a browser.
+    static func saysBefore(_ request: TeamWaitingScreen.Request) -> Bool {
+        browser(request) != nil || signsOut(request) != nil
+    }
+
+    /// Which browsers of the same person a yes signs out, in English where the
+    /// app has no words for it; nil for none.
+    static func signsOut(_ request: TeamWaitingScreen.Request) -> String? {
+        let signsOut = request.signsOut
+        guard !signsOut.noteId.isEmpty else { return nil }
+        // its words take the only one, or how many there are
+        let values = signsOut.browsers.count == 1
+            ? signsOut.browsers.flatMap(values)
+            : [count(Int64(signsOut.browsers.count)), count(signsOut.days)]
+        return ApprovalNoteWords.sentence(
+            .init(id: signsOut.noteId, fieldId: "", values: values, text: signsOut.noteText)
+        )
+    }
+
+    /// Each of several, by its name and the day of its last use. The sentence
+    /// names an only one.
+    static func signedOut(_ request: TeamWaitingScreen.Request) -> [String] {
+        let browsers = request.signsOut.browsers
+        guard 1 < browsers.count else { return [] }
+        return browsers.map { KitRules.facts(values($0).map(ApprovalNoteWords.value)) ?? "" }
+    }
+
+    private static func values(_ browser: TeamWaitingScreen.Request.SignsOut.Browser) -> [ApprovalValue] {
+        [
+            .init(id: "device", kindId: SdkSidecarApprovalValueDevice, text: browser.name, number: 0),
+            .init(id: "day", kindId: SdkSidecarApprovalValueDay, text: "", number: browser.lastUseMillis),
+        ]
+    }
+
+    private static func count(_ number: Int64) -> ApprovalValue {
+        .init(id: "", kindId: SdkSidecarApprovalValueCount, text: "", number: number)
     }
 
     /// What the person's own device can read once it is approved; nil for a

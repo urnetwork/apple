@@ -20,7 +20,7 @@ struct BotRunRefusalTests {
 
     @Test func everyReasonHasASentence() {
         let ids = [
-            "input", "nothing", "profile", "profile_here", "model", "disclosure", "tools", "budget", "import", "due",
+            "input", "nothing", "profile", "profile_here", "model", "disclosure", "tools", "import", "due",
             "place", "place_of_skill", "tier", "changed", "unsure", "failed",
         ]
         let words = ids.map { BotRunRefusalWords.text(refusal($0)) }
@@ -28,14 +28,14 @@ struct BotRunRefusalTests {
         #expect(words.allSatisfy { !$0.contains("%") && !$0.contains("programs_run") })
         #expect(words[0].contains("Start day"))
         #expect(words[4].contains("Scout") && words[4].contains("big-model"))
-        #expect(words[10].contains("Den") && words[11].contains("Den") && words[12].contains("Den"))
+        #expect(words[9].contains("Den") && words[10].contains("Den") && words[11].contains("Den"))
         // a reason of a newer sdk
         #expect(BotRunRefusalWords.text(refusal("new")) == sidecarText("programs_run_refused_failed"))
     }
 
     /// A field is marked in the form, and everything else opens: never both.
     @Test func aWayIsAButtonOrAField() {
-        for id in ["model", "models", "budget", "enclave", "import"] {
+        for id in ["model", "models", "enclave", "import"] {
             #expect(BotRunRefusalWords.Way(id)?.label.isEmpty == false)
             #expect(BotRunRefusalWords.field(refusal("failed", way: id)) == nil)
         }

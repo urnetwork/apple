@@ -56,7 +56,9 @@ struct TeamWaitingScreen: SidecarScreenValue {
         /// id for approval_note_<id>, and the core's English
         let browserNoteId: String
         let browserNoteText: String
-        /// false until the page has said that it shows the browser's note
+        /// the browsers that a yes signs out as well, of the same person
+        var signsOut = SignsOut()
+        /// false until the page has said that it shows what stands above
         let canApprove: Bool
         /// what the device can read then, an SdkSidecarTeamDeviceReads*, "" for
         /// a colleague's
@@ -72,6 +74,25 @@ struct TeamWaitingScreen: SidecarScreenValue {
         /// refuse it, which the step no longer says then.
         var wasMismatch = false
 
+        struct SignsOut {
+            struct Browser {
+                let name: String
+                let lastUseMillis: Int64
+            }
+
+            /// an SdkSidecarApprovalNote*, "" for none, and the core's English
+            var noteId = ""
+            var noteText = ""
+            /// for how many days they weren't used
+            var days: Int64 = 0
+            var browsers: [Browser] = []
+
+            var asked: [String] {
+                noteId.isEmpty
+                    ? [] : [noteId, noteText, "\(days)"] + browsers.flatMap { [$0.name, "\($0.lastUseMillis)"] }
+            }
+        }
+
         var isSending: Bool { stateId == SdkSidecarTeamStepSending }
         /// the device shows another number: the page warns, and it still waits
         var isMismatch: Bool { stateId == SdkSidecarTeamStepMismatch || wasMismatch }
@@ -83,7 +104,7 @@ struct TeamWaitingScreen: SidecarScreenValue {
 
         /// All that is approved, which has to have been on the screen: the
         /// device, the number that is compared, whom it lets into the Team, what it
-        /// could read then and what a browser could do.
+        /// could read then, what a browser could do and which ones are signed out.
         /// Nil where nothing is asked.
         var asked: [String]? {
             guard isOffered else { return nil }
@@ -91,7 +112,7 @@ struct TeamWaitingScreen: SidecarScreenValue {
                 "\(id)", device.id, device.memberId, device.memberEmail, "\(device.isMine)",
                 "\(device.signatureCount)", "\(device.signaturesNeeded)", readsId,
                 "\(device.isBrowser)", browserNoteId, browserNoteText,
-            ] + (device.invited?.asked ?? []) + safetyNumber
+            ] + signsOut.asked + (device.invited?.asked ?? []) + safetyNumber
         }
     }
 
@@ -164,6 +185,13 @@ final class TeamWaitingController: SidecarScreenController {
                         safetyNumber: request.safetyNumber.map(sidecarStrings) ?? [],
                         browserNoteId: request.browserNoteId,
                         browserNoteText: request.browserNoteText,
+                        signsOut: .init(
+                            noteId: request.signsOutNoteId, noteText: request.signsOutNoteText,
+                            days: request.signsOutDays,
+                            browsers: sidecarValues(
+                                request.signsOutBrowsers?.len(), { request.signsOutBrowsers?.get($0) }
+                            ) { .init(name: $0.name, lastUseMillis: $0.lastUseMillis) }
+                        ),
                         canApprove: request.canApprove,
                         readsId: request.readsId,
                         stateId: request.stateId,
@@ -211,7 +239,8 @@ final class TeamWaitingController: SidecarScreenController {
     func setAtNewest(_ isAtNewest: Bool) { waiting.setAtNewest(isAtNewest) }
     func open(_ device: TeamWaitingScreen.Device) { waiting.openRequest(device.id) }
     func closeRequest() { waiting.closeRequest(lock.withLock { requestId }) }
-    /// The browser's note is drawn, whole. Until then nothing can be approved.
+    /// What a browser can do and which ones it signs out is drawn, whole. Until
+    /// then nothing can be approved.
     func sayBrowserNoteShown(_ request: TeamWaitingScreen.Request) { waiting.sayBrowserNoteShown(request.id) }
     /// "It matches. Approve": the person's word that they compared the numbers.
     func approve(_ request: TeamWaitingScreen.Request) { waiting.approve(request.id) }

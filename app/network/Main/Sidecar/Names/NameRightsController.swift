@@ -95,7 +95,7 @@ final class NameRightsController: SidecarScreenController {
         rights.setFields(fields)
     }
 
-    func send() { rights.send() }
+    func sendClaim() { rights.send() }
 }
 
 /// The language of the app, for the mails about a claim or a report.

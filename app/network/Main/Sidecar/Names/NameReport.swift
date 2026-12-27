@@ -78,7 +78,7 @@ final class NameReportController: SidecarScreenController {
     func set(text: String, links: String, email: String, isAccepted: Bool) {
         report.setText(text, links: links, contactEmail: email, accepted: isAccepted)
     }
-    func send() { report.send() }
+    func sendReport() { report.send() }
 }
 
 /// The controller's listener, on an sdk thread.
@@ -278,7 +278,7 @@ private struct NameReportSheet: View {
                 secondary: KitAction(label: String(localized: "Cancel"), run: close),
                 primary: KitAction(
                     label: sidecarText("name_report_send"), isEnabled: screen.canSend && isEnabled
-                ) { controller?.send() },
+                ) { controller?.sendReport() },
                 isBusy: screen.isSending
             )
         }

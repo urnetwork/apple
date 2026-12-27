@@ -58,10 +58,12 @@ func TestMacAppsHoldExactlyThesePermissions(t *testing.T) {
 		incoming = "ENABLE_INCOMING_NETWORK_CONNECTIONS"
 		outgoing = "ENABLE_OUTGOING_NETWORK_CONNECTIONS"
 		picked   = "ENABLE_USER_SELECTED_FILES"
+		// the Block Wizard leaves out the people in the contacts, once the person said yes to the system's question
+		contacts = "ENABLE_RESOURCE_ACCESS_CONTACTS"
 	)
 	storeGroup := []any{"6BGU69Q742.group.network.ur"}
 	directGroup := []any{"6BGU69Q742.group.com.bringyour.urnetwork"}
-	app := map[string]string{sandbox: "YES", incoming: "YES", outgoing: "YES", picked: "readwrite"}
+	app := map[string]string{sandbox: "YES", incoming: "YES", outgoing: "YES", picked: "readwrite", contacts: "YES"}
 	tunnel := map[string]string{sandbox: "YES", incoming: "YES", outgoing: "YES"}
 	splitTunnel := map[string]string{sandbox: "YES", outgoing: "YES"}
 	for _, part := range []struct {

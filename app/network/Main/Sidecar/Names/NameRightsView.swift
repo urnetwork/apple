@@ -48,7 +48,7 @@ private struct NameRightsPage: View {
                 KitButton(
                     action: KitAction(
                         label: sidecarText("name_rights_send"), isEnabled: screen.canSend && isEnabled
-                    ) { controller?.send() },
+                    ) { controller?.sendClaim() },
                     weight: .primary, isFullWidth: true, isBusy: screen.isSending
                 )
             }

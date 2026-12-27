@@ -333,11 +333,18 @@ func TestLightReviewNoSystemColors(t *testing.T) {
 		"app/network/Shared/Views/Introduction/IntroductionOfferView.swift",
 		"app/network/Main/Account/Settings/AddAuthSheet.swift",
 		"app/network/Main/Account/Settings/EmailChangeSheet.swift",
-		"app/network/Main/Account/Profile/ProfileView.swift",
 	} {
 		if !strings.Contains(reviewCode(reviewRead(t, rel)), ".foregroundColor(themeManager.currentTheme.dangerColor)") {
 			t.Errorf("%s's error text is not the theme's danger", rel)
 		}
+	}
+	// the profile's is the shared line
+	if !strings.Contains(reviewCode(reviewRead(t, "app/network/Main/Account/Profile/ProfileView.swift")), "UrInlineErrorText(message: viewModel.sendPasswordResetLinkError)") {
+		t.Error("the profile's error text is not the shared line")
+	}
+	_, line, _ := strings.Cut(reviewCode(reviewRead(t, "app/network/Shared/Views/Components/UrButton.swift")), "struct UrInlineErrorText: View {")
+	if line, _, _ = strings.Cut(line, "Spacer()"); !strings.Contains(line, ".foregroundColor(themeManager.currentTheme.dangerColor)") {
+		t.Error("the shared error line is not the theme's danger")
 	}
 	if !strings.Contains(reviewCode(reviewRead(t, "app/network/Main/Account/Settings/AddAuthSheet.swift")), `Image(systemName: "wallet.pass.fill") .foregroundColor(.urGreen)`) {
 		t.Error("the connected wallet's icon is not the success green")

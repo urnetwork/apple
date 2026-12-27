@@ -201,6 +201,8 @@ struct ComputeBalanceScreen: SidecarScreenValue {
     /// who bills the plan and when it renews, "" and 0 for none
     var planMarketId = ""
     var planRenewMillis: Int64 = 0
+    /// its renewal is off: it ends then
+    var isPlanEnding = false
     var paygo: Paygo?
     /// what the payment's button opens (SdkSidecarComputePay*)
     var payActId = ""
@@ -267,6 +269,7 @@ final class ComputeBalanceController: SidecarScreenController, ComputeRefundActs
             next.planCredits = snapshot.planCredits
             next.planMarketId = snapshot.planMarket
             next.planRenewMillis = snapshot.planRenewMillis
+            next.isPlanEnding = snapshot.planEnding
             next.paygo = snapshot.paygoState.isEmpty ? nil : .init(
                 stateId: snapshot.paygoState, blockNanoUsd: snapshot.paygoBlockNanoUsd,
                 addedNanoUsd: snapshot.paygoAddedNanoUsd, capNanoUsd: snapshot.paygoCapNanoUsd

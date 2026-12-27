@@ -292,9 +292,39 @@ extension EnvironmentValues {
         get { self[ComputePlansKey.self] }
         set { self[ComputePlansKey.self] = newValue }
     }
+
+    /// The same for a sheet, which hands them to what is in it.
+    var computePlansOverSheet: ComputePlansOverSheet? {
+        get { self[ComputePlansOverSheetKey.self] }
+        set { self[ComputePlansOverSheetKey.self] = newValue }
+    }
+}
+
+/// What the plan sheets need where they open over another sheet.
+struct ComputePlansOverSheet {
+    let plans: ComputePlans
+    let urApiService: UrApiServiceProtocol
+}
+
+private struct ComputePlansOverSheetKey: EnvironmentKey {
+    static let defaultValue: ComputePlansOverSheet? = nil
 }
 
 extension View {
+    /// For what a sheet shows and a button of it opens the plan sheets from:
+    /// the app under that sheet can't open another one. `carried` is of the page
+    /// that has the sheet.
+    @ViewBuilder
+    func hasComputePlans(overSheet carried: ComputePlansOverSheet?) -> some View {
+        if let carried {
+            modifier(ComputePlansPresenting(
+                plans: carried.plans, urApiService: carried.urApiService, isOverSheet: true
+            ))
+        } else {
+            self
+        }
+    }
+
     /// Has the plan sheets over the signed-in app, for every page in it.
     func hasComputePlans(api: SdkApi, urApiService: UrApiServiceProtocol) -> some View {
         modifier(ComputePlansHost(api: api, urApiService: urApiService))
@@ -330,6 +360,7 @@ private struct ComputePlansHost: ViewModifier {
     func body(content: Content) -> some View {
         content
             .environment(\.computePlans, plans)
+            .environment(\.computePlansOverSheet, ComputePlansOverSheet(plans: plans, urApiService: urApiService))
             .modifier(ComputePlansPresenting(plans: plans, urApiService: urApiService))
             .onAppear { follow(followed) }
             .onChange(of: followed) { follow($0) }

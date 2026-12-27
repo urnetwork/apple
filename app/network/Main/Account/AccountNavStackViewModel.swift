@@ -25,6 +25,8 @@ enum AccountNavigationPaths {
 enum AccountNavigationPath: Hashable {
     case beta
     case profile
+    /// Profile › Network name, and the pages about names (NamesRoute)
+    case names(NamesRoute)
     case sessions
     case apiKeys
     case settings

@@ -335,7 +335,7 @@ private struct TeamRolePage: View {
                 }
             }
         }
-        if TeamRolesWords.isOwn(role) || TeamRolesWords.isBuiltIn(role) {
+        if open.canFollow {
             KitSection {
                 KitGroup {
                     KitRow(title: sidecarText("team_groups_follow"), end: .go(), action: links.groups)

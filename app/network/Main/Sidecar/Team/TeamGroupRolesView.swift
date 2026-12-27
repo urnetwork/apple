@@ -105,8 +105,14 @@ private struct TeamGroupRolesList: View {
         if !screen.leaving.isEmpty {
             leaving
         }
-        KitSection {
-            KitSearch(text: $query, label: sidecarText("team_groups_search"))
+        if screen.groups.rows.isEmpty, query.isEmpty, screen.query.isEmpty {
+            KitSection {
+                KitPlainNote(text: sidecarText("team_groups_empty"))
+            }
+        } else {
+            KitSection {
+                KitSearch(text: $query, label: sidecarText("team_groups_search"))
+            }
         }
     }
 
@@ -150,7 +156,7 @@ private struct TeamGroupRolesList: View {
                     KitRow(
                         title: TeamWords.person(person.email),
                         supporting: TeamGroupRolesWords.facts(person),
-                        end: person.reasonId.isEmpty
+                        end: person.canTake
                             ? .act(KitAction(
                                 label: sidecarText("team_groups_take"), isDanger: true, isEnabled: controller != nil
                             ) { controller?.askTake(person) })

@@ -939,6 +939,10 @@ struct NetworkApp: App {
                         // login screen or the add sign-in method sheet checks
                         // it against the attempt it started
                         deepLinkRouter.open(ssoReturn)
+                    } else if isNameReturn(url) {
+                        // X handing a claim on a network name back, asked
+                        // before its sign-in: the page Name reads it
+                        deepLinkRouter.openNameReturn(url)
                     } else if let signInReturn = apiBrowserSignInReturn(url) {
                         // the api's callback handing a Microsoft or X browser
                         // sign-in back (direct-download build): the login
@@ -1303,6 +1307,17 @@ struct NetworkApp: App {
         return BrowserSso.parseReturn(url)
         #else
         return nil
+        #endif
+    }
+
+    /// The return from X for a claim on a network name
+    /// (urnetwork://oauth/x-name). The other builds take it in an
+    /// authentication session (NameBrowser).
+    private func isNameReturn(_ url: URL) -> Bool {
+        #if DIRECT_DOWNLOAD
+        return SdkIsSidecarNameReturnUrl(url.absoluteString)
+        #else
+        return false
         #endif
     }
 

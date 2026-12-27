@@ -35,8 +35,11 @@ struct TeamGroupRolesScreen: SidecarScreenValue {
         let group: String
         let role: TeamRulesScreen.Choice?
         let isChosen: Bool
-        /// why there is nothing to press here, "" where there is
+        /// somebody who lacks the role: why there is nothing to press here, "" where
+        /// there is. Somebody who left: why the role isn't gone by itself
         let reasonId: String
+        /// somebody who left: the role can be taken from them, whatever the reason
+        let canTake: Bool
     }
 
     /// What a press does, shown before it, and what became of it.
@@ -136,7 +139,7 @@ final class TeamGroupRolesController: SidecarScreenController {
             .init(
                 id: person.key, email: person.email, group: person.group,
                 role: person.role.map { TeamRulesScreen.Choice($0) }, isChosen: person.chosen,
-                reasonId: person.reasonId
+                reasonId: person.reasonId, canTake: person.canTake
             )
         }
     }

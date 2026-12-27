@@ -42,6 +42,10 @@ final class DeepLinkRouter: ObservableObject {
     /// attempt it started with it (ApiBrowserSignInAttempts). The attempt
     /// tells its own provider's return from another's.
     @Published private(set) var pendingApiBrowserSignIn: URL? = nil
+    /// A return from X for a claim on a network name (urnetwork://oauth/x-name)
+    /// from the default browser (direct-download build), until the page Name
+    /// reads it: Account opens that page, where it isn't.
+    @Published private(set) var pendingNameReturn: TeamSecret? = nil
     /// A Top 200 sign link (urnetwork://top200/sign?binding=...) from the
     /// ur.io page, until the tab view opens Account > Sign fleet binding.
     @Published private(set) var pendingTop200Sign: Top200SignDestination? = nil
@@ -99,6 +103,10 @@ final class DeepLinkRouter: ObservableObject {
 
     func openApiBrowserSignIn(_ returnUrl: URL) {
         pendingApiBrowserSignIn = returnUrl
+    }
+
+    func openNameReturn(_ returnUrl: URL) {
+        pendingNameReturn = TeamSecret(returnUrl.absoluteString)
     }
 
     func open(_ link: Top200SignDestination) {
@@ -206,6 +214,12 @@ final class DeepLinkRouter: ObservableObject {
         guard let returnUrl = pendingApiBrowserSignIn else { return nil }
         pendingApiBrowserSignIn = nil
         return returnUrl
+    }
+
+    func consumeNameReturn() -> TeamSecret? {
+        guard let returned = pendingNameReturn else { return nil }
+        pendingNameReturn = nil
+        return returned
     }
 
     func consumeTop200Sign() -> Top200SignDestination? {

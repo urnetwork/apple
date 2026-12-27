@@ -298,6 +298,8 @@ enum NameWords {
         case SdkSidecarNameErrorOffline: return sidecarText("name_error_offline")
         case SdkSidecarNameErrorUnknown: return sidecarText("name_error_unknown")
         case SdkSidecarNameErrorChanged: return sidecarText("name_error_changed")
+        // a claim that is refused for it has the reason's id
+        case SdkSidecarNameReasonClaimOpen: return sidecarText("name_error_claim_open")
         case SdkSidecarNameErrorNotAllowed: return sidecarText("name_error_not_allowed")
         case SdkSidecarNameErrorXOff: return sidecarText("name_error_x_off")
         case SdkSidecarNameErrorXCancelled: return sidecarText("name_error_x_cancelled")

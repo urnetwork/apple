@@ -62,6 +62,7 @@ struct NamePageTests {
     @Test func anErrorIsNeverSilent() {
         #expect(NameWords.error("") == nil)
         #expect(NameWords.error("a newer error") == sidecarText("name_error_failed"))
+        #expect(NameWords.error(SdkSidecarNameReasonClaimOpen) == sidecarText("name_error_claim_open"))
         // a limit without a day has no sentence with an empty one
         #expect(NameWords.error(SdkSidecarNameErrorLimit) == sidecarText("name_error_failed"))
         #expect(NameWords.error(SdkSidecarNameErrorLimit, retryAt: at)?.contains(NameWords.day(at)) == true)

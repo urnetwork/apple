@@ -298,6 +298,12 @@ struct TeamAccessPagesTests {
         )
     }
 
+    /// A signature that got no answer may count: the change is opened again to see.
+    @Test func aSignatureWithoutAnAnswerSaysThatItMayBeThere() {
+        let change = waiting(signed: 1, of: 2, reasonId: SdkSidecarTeamChangeNoAnswer)
+        #expect(TeamRulesWords.reason(change) == sidecarText("team_sign_no_answer"))
+    }
+
     /// An older URnetwork program behind the app needs a newer version, which is
     /// never said to be still to come.
     @Test func anOlderProgramIsToldToBeUpdated() {

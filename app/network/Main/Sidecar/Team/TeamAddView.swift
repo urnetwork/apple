@@ -32,6 +32,13 @@ struct TeamAddView: View {
                         }
                     }
                 }
+                if screen.way(SdkSidecarTeamWayInvite) != nil {
+                    KitSection {
+                        KitGroup {
+                            KitRow(title: sidecarText("team_invites_open"), end: .go(), action: { open(.team(.invites)) })
+                        }
+                    }
+                }
             }
         }
     }

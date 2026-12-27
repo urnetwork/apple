@@ -29,7 +29,12 @@ struct PendingApprovalsView: View {
             PendingApprovalsList(screen: screen ?? PendingApprovalsScreen(), controller: controller)
         } detail: { screen, controller in
             if let approval = screen.detail {
-                PendingApprovalPage(screen: screen, approval: approval, controller: controller)
+                PendingApprovalPage(
+                    screen: screen, approval: approval, controller: controller,
+                    openDevice: {
+                        open(.otherDevices(.approval(approvalId: approval.approvalId, sidecarId: approval.deviceId)))
+                    }
+                )
                     // once for each such answer, and not again on the way back
                     .kitOnChange(of: screen.removal) { removal in
                         guard let removal else { return }
@@ -173,6 +178,8 @@ private struct PendingApprovalPage: View {
     let screen: PendingApprovalsScreen
     let approval: PendingApproval
     let controller: PendingApprovalsController?
+    /// the request of the device that waits, on the page of its own
+    let openDevice: () -> Void
 
     @State private var confirmation: KitConfirmation?
     var room = KitFootRoom()
@@ -378,8 +385,13 @@ private struct PendingApprovalPage: View {
 
     // MARK: the decisions
 
+    /// A no here would close the question on this device alone, so a device that
+    /// waits is refused where every other one is: on its request's own page.
     private var deny: KitAction {
-        KitAction(label: sidecarText("bot_run_deny"), isEnabled: approval.canDeny && isIdle) {
+        if PendingApprovalWords.isRefusedOnItsPage(approval) {
+            return KitAction(label: sidecarText("team_wait_refuse"), isEnabled: isIdle, run: openDevice)
+        }
+        return KitAction(label: sidecarText("bot_run_deny"), isEnabled: approval.canDeny && isIdle) {
             controller?.deny(approval)
         }
     }

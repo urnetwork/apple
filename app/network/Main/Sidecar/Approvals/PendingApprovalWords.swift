@@ -78,6 +78,11 @@ enum PendingApprovalWords {
         return approval.access.map { ApprovalAccessWords.lines($0, lines) } ?? lines
     }
 
+    /// A device that waits to be let in, whose request has a page of its own.
+    static func isRefusedOnItsPage(_ approval: PendingApproval) -> Bool {
+        approval.kindId == SdkSidecarApprovalKindAdmission && !approval.approvalId.isEmpty && !approval.deviceId.isEmpty
+    }
+
     /// What a device that asks to be let in says of itself.
     static func claimed(_ claimed: PendingApproval.Claimed) -> [KitFact] {
         var facts: [KitFact] = []

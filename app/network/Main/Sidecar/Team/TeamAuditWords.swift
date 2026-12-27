@@ -56,6 +56,8 @@ enum TeamAuditWords {
         SdkSidecarTeamAuditNetworkNameReturned: "team_audit_network_name_returned",
         SdkSidecarTeamAuditNetworkAliasChanged: "team_audit_network_alias_changed",
         SdkSidecarTeamAuditPersonInvited: "team_audit_person_invited",
+        SdkSidecarTeamAuditInviteRevoked: "team_audit_invite_revoked",
+        SdkSidecarTeamAuditDeviceRefused: "team_audit_device_refused",
         SdkSidecarTeamAuditPersonAdded: "team_audit_person_added",
         SdkSidecarTeamAuditPersonApproved: "team_audit_person_approved",
         SdkSidecarTeamAuditPersonRemoved: "team_audit_person_removed",

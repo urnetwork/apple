@@ -27,6 +27,18 @@ struct TeamWaitingScreen: SidecarScreenValue {
         /// "" where the person may approve it
         let reasonId: String
         let isBrowser: Bool
+        /// the first device of a person this device invited, nil for any other
+        var invited: Invited?
+    }
+
+    /// Whom letting the device in lets into the Team with it.
+    struct Invited: Equatable {
+        /// as the inviting person typed it
+        let email: String
+        /// what they are in the Team then, an SdkSidecarTeamRole*
+        let roleId: String
+        /// they are in it already
+        let isInTeam: Bool
     }
 
     struct Request: Identifiable {
@@ -48,10 +60,19 @@ struct TeamWaitingScreen: SidecarScreenValue {
         /// an SdkSidecarTeamStep*
         let stateId: String
         let refusal: TeamRefusal?
+        /// the person may refuse it: it leaves the list and gets no access
+        var canRefuse = false
+        /// what is on its way, or failed, is the refusal and not the approval
+        var isRefusing = false
+        /// The number was another one before the person was asked whether to
+        /// refuse it, which the step no longer says then.
+        var wasMismatch = false
 
         var isSending: Bool { stateId == SdkSidecarTeamStepSending }
         /// the device shows another number: the page warns, and it still waits
-        var isMismatch: Bool { stateId == SdkSidecarTeamStepMismatch }
+        var isMismatch: Bool { stateId == SdkSidecarTeamStepMismatch || wasMismatch }
+        /// the question whether to refuse it is open, or its yes is on its way
+        var asksRefusal: Bool { stateId == SdkSidecarTeamStepRefuse || isSending && isRefusing }
         /// It is the person's to approve, and they haven't said the numbers
         /// differ.
         var isOffered: Bool { device.reasonId.isEmpty && !isMismatch }
@@ -66,7 +87,7 @@ struct TeamWaitingScreen: SidecarScreenValue {
                 "\(id)", device.id, device.memberId, device.memberEmail, "\(device.isMine)",
                 "\(device.signatureCount)", "\(device.signaturesNeeded)", readsId,
                 "\(device.isBrowser)", browserNoteId, browserNoteText,
-            ] + safetyNumber
+            ] + (device.invited.map { [$0.email, $0.roleId, "\($0.isInTeam)"] } ?? []) + safetyNumber
         }
     }
 
@@ -76,8 +97,13 @@ struct TeamWaitingScreen: SidecarScreenValue {
     var request: Request?
     /// what the last approval did, an SdkSidecarTeamApproved*, "" for none
     var approvedId = ""
-    /// nothing can refuse a device yet, and one line says so
-    var canRefuse = false
+    /// the last request was refused, until the next one opens
+    var isRefused = false
+    /// why the open request's device can't be refused here, "" where it can
+    var refuseReasonId = ""
+    /// what the people this device invited wait with wasn't read: some may be
+    /// missing
+    var isInvitedUnread = false
     /// the read that a device asked for by its id waits for, nil once its
     /// request is there
     var opening: KitShown?
@@ -122,7 +148,9 @@ final class TeamWaitingController: SidecarScreenController {
             next.version = snapshot.version
             next.shown = KitShown(snapshot.read)
             next.approvedId = snapshot.approvedId
-            next.canRefuse = snapshot.refuseReasonId.isEmpty
+            next.isRefused = snapshot.refused
+            next.refuseReasonId = snapshot.refuseReasonId
+            next.isInvitedUnread = !snapshot.invitedErrorId.isEmpty
             next.opening = snapshot.opening.map { KitShown($0) }
             next.request = snapshot.request.flatMap { request in
                 request.row.map {
@@ -135,7 +163,12 @@ final class TeamWaitingController: SidecarScreenController {
                         canApprove: request.canApprove,
                         readsId: request.readsId,
                         stateId: request.stateId,
-                        refusal: TeamRefusal(id: request.errorId, message: request.errorMessage)
+                        refusal: TeamRefusal(id: request.errorId, message: request.errorMessage),
+                        canRefuse: request.canRefuse,
+                        isRefusing: request.refusing,
+                        wasMismatch: TeamWaitingWords.wasMismatch(
+                            held?.request, id: request.id_, stateId: request.stateId
+                        )
                     )
                 }
             }
@@ -160,7 +193,9 @@ final class TeamWaitingController: SidecarScreenController {
             signatureCount: row.signatureCount,
             signaturesNeeded: row.signaturesNeeded,
             reasonId: row.reasonId,
-            isBrowser: row.browser
+            isBrowser: row.browser,
+            invited: row.invited
+                ? .init(email: row.invitedEmail, roleId: row.givesRoleId, isInTeam: row.inTeam) : nil
         )
     }
 
@@ -177,6 +212,10 @@ final class TeamWaitingController: SidecarScreenController {
     /// "It matches. Approve": the person's word that they compared the numbers.
     func approve(_ request: TeamWaitingScreen.Request) { waiting.approve(request.id) }
     func sayMismatch(_ request: TeamWaitingScreen.Request) { waiting.sayMismatch(request.id) }
+    /// Asks whether to refuse the device. Nothing is refused before `refuse`.
+    func askRefusal(_ request: TeamWaitingScreen.Request) { waiting.openRefusal(request.id) }
+    func leaveRefusal(_ request: TeamWaitingScreen.Request) { waiting.cancelRefusal(request.id) }
+    func refuse(_ request: TeamWaitingScreen.Request) { waiting.refuse(request.id) }
 }
 
 /// The controller's listener, on an sdk thread.

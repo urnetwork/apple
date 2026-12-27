@@ -402,14 +402,14 @@ private struct BotCalendarNotAdded: View {
             Text(verbatim: sidecarText("calendar_not_added"))
                 .font(themeManager.currentTheme.kitBodyFont)
                 .foregroundColor(themeManager.currentTheme.textColor)
-            let events = BotRunWords.notAdded(notAdded)
-            if !events.isEmpty {
+            if !notAdded.titles.isEmpty || !notAdded.offer.isEmpty {
                 VStack(alignment: .leading, spacing: KitSpace.xs) {
                     Text(verbatim: sidecarText("calendar_not_added_proposed"))
                         .foregroundColor(themeManager.currentTheme.textMutedColor)
-                    ForEach(Array(events.enumerated()), id: \.offset) { _, line in
-                        Text(verbatim: line)
-                            .foregroundColor(themeManager.currentTheme.textColor)
+                    if notAdded.offer.isEmpty {
+                        titles
+                    } else {
+                        CalendarOfferEvents(offer: notAdded.offer) { titles }
                     }
                 }
                 .font(themeManager.currentTheme.kitDetailFont)
@@ -422,6 +422,13 @@ private struct BotCalendarNotAdded: View {
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding(.horizontal, KitSpace.edge)
         .padding(.bottom, KitSpace.m)
+    }
+
+    private var titles: some View {
+        ForEach(Array(BotRunWords.notAdded(notAdded).enumerated()), id: \.offset) { _, line in
+            Text(verbatim: line)
+                .foregroundColor(themeManager.currentTheme.textColor)
+        }
     }
 }
 

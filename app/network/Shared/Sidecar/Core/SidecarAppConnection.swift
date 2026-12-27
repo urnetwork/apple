@@ -66,6 +66,8 @@ final class SidecarAppConnection {
     /// The open Sidecar of this sign-in, whether or not it is in its network
     /// yet. The pages that bring it in open on it, and no other.
     private(set) var opened: Ready?
+    /// whose tunnel forwards for the network, nil for nobody's
+    private var forwarding: Ready?
 
     private(set) var help = SidecarHelp()
 
@@ -682,6 +684,7 @@ final class SidecarAppConnection {
     ) {
         guard nextState != state || nextHelp != help || !Self.isSame(nextReady, ready) || !Self.isSame(nextOpened, opened)
         else { return }
+        followForwarding(nextOpened ?? nextReady)
         state = nextState
         ready = nextReady
         opened = nextOpened
@@ -693,6 +696,23 @@ final class SidecarAppConnection {
         followPush()
         #endif
         onChange()
+    }
+
+    /// The sidecar sets the tunnel's forwarding up through the app's device,
+    /// and renews it by itself: it has the device as soon as both are there,
+    /// and none once either has gone.
+    private func followForwarding(_ next: Ready?) {
+        guard !Self.isSame(next, forwarding) else { return }
+        let last = forwarding
+        forwarding = next
+        queue.async {
+            if let last, last.id != next?.id {
+                last.sidecar.setForwardingDevice(nil)
+            }
+            if let next {
+                next.sidecar.setForwardingDevice(next.account.device)
+            }
+        }
     }
 
     private static func isSame(_ one: Ready?, _ other: Ready?) -> Bool {

@@ -54,6 +54,7 @@
 		B17E013B2F0000010000A03B /* network/Shared/Widgets/WidgetSnapshotSample.swift in Sources */ = {isa = PBXBuildFile; fileRef = B17E013A2F0000010000A03A /* network/Shared/Widgets/WidgetSnapshotSample.swift */; };
 		B17E01412F0000010000A041 /* extension/TunnelLocalStateIdentity.swift in Sources */ = {isa = PBXBuildFile; fileRef = B17E01402F0000010000A040 /* extension/TunnelLocalStateIdentity.swift */; };
 		B17E01432F0000010000A043 /* extension/TunnelIpv6Routes.swift in Sources */ = {isa = PBXBuildFile; fileRef = B17E01422F0000010000A042 /* extension/TunnelIpv6Routes.swift */; };
+		B17E01472F0000010000A047 /* extension/TunnelLocalAddresses.swift in Sources */ = {isa = PBXBuildFile; fileRef = B17E01462F0000010000A046 /* extension/TunnelLocalAddresses.swift */; };
 		B17E01512F0000010000A051 /* network/Shared/ViewModels/InsufficientBalancePolicy.swift in Sources */ = {isa = PBXBuildFile; fileRef = B17E01502F0000010000A050 /* network/Shared/ViewModels/InsufficientBalancePolicy.swift */; };
 		B17E01612F0000010000A061 /* network/Shared/ProvidePausePolicy.swift in Sources */ = {isa = PBXBuildFile; fileRef = B17E01602F0000010000A060 /* network/Shared/ProvidePausePolicy.swift */; };
 		B17E01622F0000010000A062 /* network/Shared/ProvidePausePolicy.swift in Sources */ = {isa = PBXBuildFile; fileRef = B17E01602F0000010000A060 /* network/Shared/ProvidePausePolicy.swift */; };
@@ -232,6 +233,7 @@
 		B17E013A2F0000010000A03A /* network/Shared/Widgets/WidgetSnapshotSample.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = network/Shared/Widgets/WidgetSnapshotSample.swift; sourceTree = SOURCE_ROOT; };
 		B17E01402F0000010000A040 /* extension/TunnelLocalStateIdentity.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = extension/TunnelLocalStateIdentity.swift; sourceTree = SOURCE_ROOT; };
 		B17E01422F0000010000A042 /* extension/TunnelIpv6Routes.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = extension/TunnelIpv6Routes.swift; sourceTree = SOURCE_ROOT; };
+		B17E01462F0000010000A046 /* extension/TunnelLocalAddresses.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = extension/TunnelLocalAddresses.swift; sourceTree = SOURCE_ROOT; };
 		B17E01502F0000010000A050 /* network/Shared/ViewModels/InsufficientBalancePolicy.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = network/Shared/ViewModels/InsufficientBalancePolicy.swift; sourceTree = SOURCE_ROOT; };
 		B17E01602F0000010000A060 /* network/Shared/ProvidePausePolicy.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = network/Shared/ProvidePausePolicy.swift; sourceTree = SOURCE_ROOT; };
 		E7D1A0012F12000100000001 /* network/Shared/TunnelInPlaceMessage.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = network/Shared/TunnelInPlaceMessage.swift; sourceTree = SOURCE_ROOT; };
@@ -458,6 +460,7 @@
 				B17E00042F00000100000004 /* extension/TunnelMemoryBounds.swift */,
 				B17E01402F0000010000A040 /* extension/TunnelLocalStateIdentity.swift */,
 				B17E01422F0000010000A042 /* extension/TunnelIpv6Routes.swift */,
+				B17E01462F0000010000A046 /* extension/TunnelLocalAddresses.swift */,
 				D1A60C0D2F0E000100000001 /* extension/TunnelDiagnosticLog.swift */,
 				F1E0A0012F12000100000001 /* extension/ExtensionMemoryReportHostInfo.swift */,
 				B17E00062F00000100000006 /* network/Shared/DiagnosticsLogContract.swift */,
@@ -1068,6 +1071,7 @@
 				B17E00052F00000100000005 /* extension/TunnelMemoryBounds.swift in Sources */,
 				B17E01412F0000010000A041 /* extension/TunnelLocalStateIdentity.swift in Sources */,
 				B17E01432F0000010000A043 /* extension/TunnelIpv6Routes.swift in Sources */,
+				B17E01472F0000010000A047 /* extension/TunnelLocalAddresses.swift in Sources */,
 				D1A60C0D2F0E000100000002 /* extension/TunnelDiagnosticLog.swift in Sources */,
 				F1E0A0012F12000100000002 /* extension/ExtensionMemoryReportHostInfo.swift in Sources */,
 				DA7EC0072F15000100000007 /* network/Shared/Extensions/DateComparison.swift in Sources */,

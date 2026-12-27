@@ -169,6 +169,11 @@ struct TunnelIpv6RoutesTests {
     // Every input that changes the applied settings changes the signature, and
     // the same inputs always give the same signature.
     @Test func signatureCoversEveryInput() {
+        #expect(
+            tunnelNetworkSettingsSignature(
+                ipv4Address: "10.1.2.3", ipv6Address: nil, dnsServers: [], mtu: 1280, bridgeRoutes: ["100.64.0.2/32"]
+            ) != tunnelNetworkSettingsSignature(ipv4Address: "10.1.2.3", ipv6Address: nil, dnsServers: [], mtu: 1280)
+        )
         let base = tunnelNetworkSettingsSignature(
             ipv4Address: "10.1.2.3",
             ipv6Address: "fd00:7572:6e65:1::1",

@@ -5,8 +5,8 @@
   direct-download macOS build). A system extension declares its provider
   classes under NetworkExtension rather than NSExtension, and needs a mach
   service name prefixed by one of its app groups (the literal team id matches
-  extension-macOS-sysext.entitlements). No URSharedKeychainAccessGroup: the
-  DIRECT_DOWNLOAD build of the extension never touches the keychain.
+  extension-macOS-sysext.entitlements). No keychain access group: the
+  DIRECT_DOWNLOAD build of the extension has the System keychain alone.
 -->
 <plist version="1.0">
 <dict>

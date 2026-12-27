@@ -1158,24 +1158,36 @@ class PacketTunnelProvider: NEPacketTunnelProvider {
                     }
                     #endif
                     self.recordRecoveryStage("auth-observation", "accepted")
-                    let newDevice = SdkNewDeviceLocalWithMemoryTarget(
+                    // the per-device memory target (split dns 2 : client 9 :
+                    // platform carriers 5 : provider 4 inside the sdk, with the
+                    // provider share backing the client pair while providing is
+                    // off), set explicitly where the device is created: 32 MiB on
+                    // iOS, 128/256 MiB on macOS (see TunnelDeviceMemoryTarget). The
+                    // process-level SdkSetMemoryLimit above sizes the shared
+                    // message pools and go soft limit
+                    guard let deviceSettings = SdkDefaultDeviceLocalSettingsWithMemoryTarget(
+                        TunnelDeviceMemoryTarget.byteCount
+                    ) else {
+                        throw NSError(
+                            domain: "network.ur.extension", code: 8,
+                            userInfo: [NSLocalizedDescriptionKey: "Failed to create device settings"]
+                        )
+                    }
+                    // rpc is started explicitly below with the per-session server pem
+                    deviceSettings.enableRpc = false
+                    deviceSettings.keyMaterial = keyMaterial
+                    // what lets the network's other devices reach this one, in
+                    // the extension's own container and keychain
+                    deviceSettings.forwardStateDir = TunnelForwardKeyStore.stateFolder()
+                    let newDevice = SdkNewDeviceLocalWithForwardKeyStore(
                         networkSpace,
                         selectedClientJwt,
                         "ios-network-extension",
                         deviceModel() ?? "ios-unknown",
                         deviceAppVersion,
                         instanceId,
-                        // rpc is started explicitly below with the per-session server pem
-                        false,
-                        keyMaterial,
-                        // the per-device memory target (split dns 2 : client 9 :
-                        // platform carriers 5 : provider 4 inside the sdk, with the
-                        // provider share backing the client pair while providing is
-                        // off), set explicitly where the device is created: 32 MiB on
-                        // iOS, 128/256 MiB on macOS (see TunnelDeviceMemoryTarget). The
-                        // process-level SdkSetMemoryLimit above sizes the shared
-                        // message pools and go soft limit
-                        TunnelDeviceMemoryTarget.byteCount,
+                        deviceSettings,
+                        TunnelForwardKeyStore(),
                         &err
                     )
                     if let err {
@@ -1686,6 +1698,18 @@ class PacketTunnelProvider: NEPacketTunnelProvider {
                     }
                 }
             })
+            // the addresses of the network's own devices, one route each beside
+            // the others. No reasserting: the tunnel itself stays as it is
+            let bridgeRoutesChangeSub = device.add(TunnelBridgeRoutesListener {
+                DispatchQueue.main.async {
+                    guard self.device === device, !device.getDone() else { return }
+                    self.applyTunnelNetworkSettings(device: device, providerTicket: providerTicket) { error in
+                        if let error = error {
+                            self.logger.error("[PacketTunnelProvider]failed to set tunnel network settings: \(error.localizedDescription)")
+                        }
+                    }
+                }
+            })
             // re-apply the network settings when the kill switch changes: it
             // decides whether a tunnel up only to provide takes the device's
             // traffic (DeviceLocal.TunnelCapturesTraffic)
@@ -1840,6 +1864,13 @@ class PacketTunnelProvider: NEPacketTunnelProvider {
                 // notice while there is none, and retries a failed connect
                 // when the network comes back. The same value again does nothing.
                 device.setOffline(path.status == .unsatisfied)
+                #if os(macOS)
+                // the network's routes leave out what this Mac uses itself.
+                // Nothing where the system doesn't tell all of it
+                let localAddresses = SdkNewStringList()
+                TunnelLocalAddresses.now()?.forEach { localAddresses?.add($0) }
+                device.setBridgeLocalAddresses(localAddresses)
+                #endif
                 updatePath(path)
                 lastPathConstrained = path.isConstrained
                 updatePerformanceDegraded()
@@ -2113,6 +2144,7 @@ class PacketTunnelProvider: NEPacketTunnelProvider {
                 locationChangeSub?.close()
                 localStateSaveSub?.close()
                 dnsResolverSettingsChangeSub?.close()
+                bridgeRoutesChangeSub?.close()
                 routeLocalChangeSub?.close()
                 windowStatusChangeSub?.close()
                 provideNetworkModeChangeSub?.close()
@@ -2302,6 +2334,10 @@ class PacketTunnelProvider: NEPacketTunnelProvider {
         let tunnelLocalAddressIpv6 = device.tunnelLocalAddressIpv6()
         let tunnelLocalPrefixLengthIpv6 = SdkGetTunnelLocalPrefixLengthIpv6()
         let excludedRoutesIpv6 = capture ? sdkRouteStrings(SdkGetTunnelExcludedRoutesIpv6()) : []
+        // the addresses of the network's own devices, which are private ones:
+        // more exact than the excluded routes, so they win over them. None in a
+        // network without a Sidecar
+        let bridgeRoutes = capture ? tunnelBridgeRoutes(device.getBridgeRoutes()) : []
 
         // DNS from the SDK device: the dns settings' unencrypted local servers
         // when set, otherwise the distinct plain-DNS UpgradeMux mask (see
@@ -2340,6 +2376,7 @@ class PacketTunnelProvider: NEPacketTunnelProvider {
             ipv6PrefixLength: tunnelLocalPrefixLengthIpv6,
             excludedRoutesIpv4: excludedRoutesIpv4,
             excludedRoutesIpv6: excludedRoutesIpv6,
+            bridgeRoutes: bridgeRoutes,
             dnsServers: dnsServers,
             mtu: tunnelMtu
         )
@@ -2357,7 +2394,8 @@ class PacketTunnelProvider: NEPacketTunnelProvider {
             ipv6Address: tunnelLocalAddressIpv6,
             dnsServers: dnsServers,
             mtu: tunnelMtu,
-            capture: capture
+            capture: capture,
+            bridgeRoutes: bridgeRoutes
         )
         return TunnelNetworkSettingsPlan(
             settings: build.settings,

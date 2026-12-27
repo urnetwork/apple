@@ -4,6 +4,7 @@
 //
 
 import Foundation
+import SwiftUI
 import Testing
 @testable import URnetwork
 
@@ -76,6 +77,15 @@ struct KitRequestSeenTests {
         seen.reached("rm")
         #expect(seen.allows("rm"))
         #expect(!seen.allows("rm -rf"))
+    }
+
+    /// Else a long sentence over the buttons reaches out of a small screen, and
+    /// the end of the request never comes over the foot.
+    @Test func aFootWithoutRoomGivesItsWordsToTheRequest() {
+        #expect(!KitFootRoom.isTight(.large, isLow: false))
+        #expect(!KitFootRoom.isTight(.xxxLarge, isLow: false))
+        #expect(KitFootRoom.isTight(.accessibility1, isLow: false))
+        #expect(KitFootRoom.isTight(.large, isLow: true))
     }
 
     @Test func nothingIsKnownOfWhatIsNotMeasured() {

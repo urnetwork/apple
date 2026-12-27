@@ -20,6 +20,29 @@ extension View {
     }
 }
 
+/// Whether a foot has room for words over its buttons. A foot doesn't scroll:
+/// with the largest text sizes, or on an iPhone held sideways, a few sentences in
+/// it would reach out of the screen. They stand then as the last lines of the
+/// request, over the KitRequestEnd that the approval waits for.
+struct KitFootRoom: DynamicProperty {
+    @Environment(\.dynamicTypeSize) private var typeSize
+    #if os(iOS)
+    @Environment(\.verticalSizeClass) private var height
+    #endif
+
+    var isTight: Bool {
+        #if os(iOS)
+        return Self.isTight(typeSize, isLow: height == .compact)
+        #else
+        return Self.isTight(typeSize, isLow: false)
+        #endif
+    }
+
+    static func isTight(_ typeSize: DynamicTypeSize, isLow: Bool) -> Bool {
+        isLow || typeSize.isAccessibilitySize
+    }
+}
+
 private struct KitPageFoot<Foot: View>: ViewModifier {
     private struct Shown: Equatable {
         let request: AnyHashable

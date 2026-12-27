@@ -56,6 +56,7 @@ private struct TakeoutPage: View {
     @State private var isUnlocking = false
     @State private var wasNotUnlocked = false
     @State private var showsAllLeft = false
+    @State private var showsAllMissing = false
 
     private var isWaiting: Bool { !pickedPath.isEmpty || isUnlocking || screen.isReadingPlace || !screen.actId.isEmpty }
     private var isIdle: Bool { controller != nil && !isWaiting }
@@ -98,7 +99,7 @@ private struct TakeoutPage: View {
         .kitOnChange(of: screen.version) { _ in beginIfReady() }
         .kitOnChange(of: screen.stage) { stage in
             if stage == .done {
-                KitAnnouncement.say(sidecarText("takeout_done"))
+                KitAnnouncement.say(TakeoutWords.done(screen))
             } else if stage == .stopped {
                 KitAnnouncement.say(sidecarText("takeout_stopped"))
             }
@@ -158,6 +159,12 @@ private struct TakeoutPage: View {
                 }
             }
         }
+        if !screen.isWhole {
+            KitSection {
+                KitNote(text: sidecarText("takeout_missing_now"), tone: .caution)
+            }
+            missing
+        }
         left
         if screen.offersLogins {
             KitSection {
@@ -189,6 +196,35 @@ private struct TakeoutPage: View {
 
     private func size(ofPart id: String) -> String {
         screen.parts.first { $0.id == id }.map { TakeoutWords.size($0.byteCount, isAbout: $0.isAbout) } ?? ""
+    }
+
+    /// What the line above it speaks of. That there is something is never folded
+    /// away.
+    @ViewBuilder
+    private var missing: some View {
+        let lines = Array(screen.missing.enumerated()).filter { TakeoutWords.missing($0.element) != nil }
+        if !lines.isEmpty {
+            let most = 5
+            KitSection {
+                KitGroup {
+                    ForEach(showsAllMissing ? lines : Array(lines.prefix(most)), id: \.offset) { _, missing in
+                        KitRow(
+                            title: TakeoutWords.missing(missing) ?? "",
+                            supporting: missing.count <= 0 ? nil : sidecarText("takeout_missing_count", missing.count),
+                            end: missing.byteCount <= 0 ? .none : .value(sidecarSize(missing.byteCount)),
+                            isWhole: true
+                        )
+                    }
+                }
+                .privacySensitive()
+                if most < lines.count, !showsAllMissing {
+                    KitButton(
+                        action: KitAction(label: sidecarText("bot_run_show_more")) { showsAllMissing = true },
+                        weight: .text
+                    )
+                }
+            }
+        }
     }
 
     @ViewBuilder
@@ -282,11 +318,20 @@ private struct TakeoutPage: View {
     @ViewBuilder
     private var done: some View {
         if let done = screen.done {
-            KitSection {
-                KitProgressLines(
-                    dot: .good, words: sidecarText("takeout_done"),
-                    activity: sidecarText("takeout_done_line", sidecarSize(done.byteCount))
-                )
+            if screen.isWhole {
+                KitSection {
+                    KitProgressLines(
+                        dot: .good, words: TakeoutWords.done(screen),
+                        activity: sidecarText("takeout_done_line", sidecarSize(done.byteCount))
+                    )
+                }
+            } else {
+                KitSection {
+                    KitNote(text: TakeoutWords.done(screen), tone: .caution)
+                }
+                missing
+                KitPageNote(TakeoutWords.more(screen))
+                KitPageNote(sidecarText("takeout_done_line", sidecarSize(done.byteCount)))
             }
             if 0 < done.unreadCount {
                 KitSection {

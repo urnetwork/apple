@@ -36,9 +36,34 @@ enum TakeoutWords {
         case "logins": return sidecarText("takeout_left_logins")
         case "logins_here": return sidecarText("takeout_left_logins_here")
         case "team": return sidecarText("takeout_left_team", left.count)
+        case "team_closed": return sidecarText("takeout_left_team_closed", left.count)
+        case "groups": return sidecarText("takeout_left_groups", left.count)
+        case "members": return sidecarText("takeout_left_members", left.count)
+        case "drafts": return sidecarText("takeout_left_drafts", left.count)
         case "unread": return sidecarText("takeout_left_unread", left.count)
         default: return nil
         }
+    }
+
+    /// One line of what the copy goes without: the part, or the one of its things
+    /// that is missing. One of a part that this build has no words for goes by its
+    /// name, and nil is one without either.
+    static func missing(_ missing: TakeoutScreen.Missing) -> String? {
+        guard let part = part(missing.partId) else {
+            return missing.name.isEmpty ? nil : sidecarName(missing.name)
+        }
+        return missing.name.isEmpty ? part : sidecarText("takeout_missing_named", part, sidecarName(missing.name))
+    }
+
+    /// How the copy ended.
+    static func done(_ screen: TakeoutScreen) -> String {
+        sidecarText(screen.isWhole ? "takeout_done" : "takeout_missing_done")
+    }
+
+    /// Those that the list doesn't name, nil for none.
+    static func more(_ screen: TakeoutScreen) -> String? {
+        let count = screen.missingCount - Int64(screen.missing.filter { missing($0) != nil }.count)
+        return 0 < count ? sidecarText("takeout_missing_more", count) : nil
     }
 
     /// What the row in Storage says under its title.
@@ -46,7 +71,7 @@ enum TakeoutWords {
         switch screen.stage {
         case .running: return progress(screen)
         case .stopped: return sidecarText("takeout_stopped")
-        case .done: return sidecarText("takeout_done")
+        case .done: return done(screen)
         case .ready: return sidecarText(screen.isPlanEnded ? "takeout_plan_ended" : "takeout_row_line")
         }
     }

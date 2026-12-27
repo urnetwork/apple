@@ -94,14 +94,6 @@ class SubscriptionBalanceViewModel: ObservableObject {
     /// answer and not the default: the plans for Burner and Bot wait for it
     /// (ComputePlans.guestId).
     @Published private(set) var isGuestKnown: Bool = false
-    @Published private(set) var earlyAccess: EarlyAccessState?
-
-    /// Discard the previous place and links immediately. RefreshThen waits
-    /// for a read started after the tap, even during another balance read.
-    func refreshEarlyAccess() async {
-        earlyAccess = nil
-        _ = await balanceController.refresh()
-    }
 
     /**
      * The server takes this network's payment while it is a guest
@@ -373,9 +365,6 @@ class SubscriptionBalanceViewModel: ObservableObject {
 
     /// Reads the tier, the offer and the assignments off a balance result.
     func applyPlanData(_ result: SdkSubscriptionBalanceResult) {
-        earlyAccess = EarlyAccessState.read(
-            SdkNewEarlyAccessSnapshot(EarlyAccessProgram.sidecar, result, result.guest)
-        )
         if let tier = result.priceTier {
             let next = PlanTier(
                 name: tier.name,

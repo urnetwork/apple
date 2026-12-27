@@ -18,7 +18,7 @@ final class SidecarShellController: SidecarScreenController {
     init?(api: SdkApi) {
         guard let shell = api.openSidecarShellViewController() else { return nil }
         self.shell = shell
-        shell.setBuild(SidecarShellBuild.hasDeveloperSwitch, testChannel: BetaChannel.testChannelBuild)
+        shell.setBuild(SidecarShellBuild.hasDeveloperSwitch)
         shell.setDeveloperShell(SidecarShellBuild.isDeveloperShellOn)
     }
 
@@ -48,11 +48,6 @@ final class SidecarShellController: SidecarScreenController {
 
     // MARK: what the app tells it and asks it
 
-    /// The sign-in held now, 0 signed out. For setBeta.
-    var signInId: Int64 {
-        shell.getSignInId()
-    }
-
     /// Exact at once when a sign-in ends or is replaced, before the snapshot
     /// follows.
     var isOpen: Bool {
@@ -70,10 +65,6 @@ final class SidecarShellController: SidecarScreenController {
 
     func setDeveloperShell(_ on: Bool) {
         shell.setDeveloperShell(on)
-    }
-
-    func setBeta(_ stateId: String, signInId: Int64) {
-        shell.setBeta(stateId, signInId: signInId)
     }
 
     func setForeground(_ foreground: Bool) {
@@ -117,10 +108,10 @@ enum SidecarSectionLink {
 /// The build's own facts, which the gate is told.
 enum SidecarShellBuild {
     /// The Developer screen has the switch that opens the shell by hand: in a
-    /// debug build alone, and never in the beta's, where early access opens it.
+    /// debug build alone.
     static var hasDeveloperSwitch: Bool {
         #if DEBUG
-        return !BetaChannel.testChannelBuild
+        return true
         #else
         return false
         #endif
@@ -177,8 +168,6 @@ extension SidecarShellScreen {
         self.init(
             version: snapshot.version,
             isOpen: snapshot.open,
-            // only the sidecar's bar is titled
-            isPreview: snapshot.titled && !snapshot.open,
             tabs: tabs.isEmpty ? Self.closed.tabs : tabs,
             settingsGroups: Self.groups(snapshot.settingsRows),
             areas: areas,

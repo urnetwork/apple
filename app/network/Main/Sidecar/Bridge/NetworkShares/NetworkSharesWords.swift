@@ -214,7 +214,6 @@ enum NetworkSharesWords {
         case SdkSidecarNetworkSharesBlockedNotAdmin: return sidecarText("netshare_blocked_not_admin")
         case SdkSidecarNetworkSharesBlockedDevice: return sidecarText("netshare_blocked_device")
         case SdkSidecarNetworkSharesBlockedPlan: return sidecarText("netshare_blocked_plan")
-        case SdkSidecarNetworkSharesBlockedBetaOff: return sidecarText("coming_soon")
         default: return nil
         }
     }

@@ -45,9 +45,6 @@ final class SidecarShell: ObservableObject {
     private var checkCount = 0
     private let queue = DispatchQueue(label: "network.ur.sidecar.shell", qos: .userInitiated)
 
-    /// a test channel's early access, as MainView read it for a device
-    private var beta: (stateId: String, device: SdkDeviceRemote)?
-
     init() {
         isDeveloperShellOn = SidecarShellBuild.isDeveloperShellOn
         holder = Holder { SidecarShellController(api: $0) }
@@ -144,14 +141,6 @@ final class SidecarShell: ObservableObject {
         holder.controller?.tab(afterGateChange: selected) ?? .connect
     }
 
-    /// The account's place in early access, an SdkSidecarShellBeta… name, as
-    /// the plan of `device`'s sign-in says it. The sdk drops it in a build
-    /// that isn't a test channel's.
-    func setBeta(_ stateId: String, of device: SdkDeviceRemote) {
-        beta = (stateId, device)
-        check()
-    }
-
     // MARK: the sign-in
 
     private func followSignIn() {
@@ -167,9 +156,6 @@ final class SidecarShell: ObservableObject {
             // the sign-in before this one closes now, not once the next one
             // is known
             device = deviceManager.device
-            if beta?.device !== device {
-                beta = nil
-            }
             host.setAccount(nil, isGateOpen: false, shell: nil)
         }
         let signIn = device.map { AnyHashable([AnyHashable(apiCount), AnyHashable(ObjectIdentifier($0))]) }
@@ -192,7 +178,6 @@ final class SidecarShell: ObservableObject {
         if next != screen {
             screen = next
         }
-        accountList.setPreview(next.isPreview)
         followOpen()
         if isFirst {
             // its controller has just opened, and heard nothing yet
@@ -202,7 +187,7 @@ final class SidecarShell: ObservableObject {
     }
 
     /// The compute balance is there while the shell is open, and for nobody
-    /// else. A preview isn't open. Exact, so a sign-in that ends takes it along
+    /// else. Exact, so a sign-in that ends takes it along
     /// before the tabs follow.
     private func followOpen() {
         let controller = device == nil ? nil : holder.controller
@@ -222,11 +207,9 @@ final class SidecarShell: ObservableObject {
         }
         let question = SidecarSignInCheck(
             controller: controller,
-            device: device,
-            betaStateId: beta?.device === device ? beta?.stateId : nil
+            device: device
         ) { [weak self] clientId, isOpen in
             guard let self, self.checkCount == id else { return }
-            // early access was told just now
             self.followOpen()
             self.host.setAccount(
                 clientId.isEmpty ? nil : SidecarHost.Account(
@@ -246,14 +229,9 @@ final class SidecarShell: ObservableObject {
 private struct SidecarSignInCheck: @unchecked Sendable {
     let controller: SidecarShellController
     let device: SdkDeviceRemote
-    /// early access as read for this sign-in, nil where it wasn't
-    let betaStateId: String?
     let take: @MainActor (_ clientId: String, _ isOpen: Bool) -> Void
 
     func ask() {
-        if let betaStateId {
-            controller.setBeta(betaStateId, signInId: controller.signInId)
-        }
         let clientId = device.getClientId()?.idStr ?? ""
         let isOpen = controller.isOpen
         DispatchQueue.main.async {

@@ -21,7 +21,6 @@ enum SidecarAccountRow: String, CaseIterable {
     case connectedApps = "connected_apps"
     case plans
     case storage
-    case beta
     // behind Account
     case profile
     case sessions
@@ -53,8 +52,6 @@ enum SidecarAccountRow: String, CaseIterable {
             return sidecarText("account_plans")
         case .storage:
             return sidecarText("account_storage")
-        case .beta:
-            return String(localized: "Beta")
         case .profile:
             return String(localized: "Profile")
         case .sessions:
@@ -94,8 +91,6 @@ enum SidecarAccountRow: String, CaseIterable {
             return .sidecar(.plans(.home))
         case .storage:
             return .sidecar(.storage(.home))
-        case .beta:
-            return .beta
         case .profile:
             return .profile
         case .sessions:
@@ -134,7 +129,7 @@ enum SidecarAccountRow: String, CaseIterable {
             return Image(systemName: "rectangle.stack.person.crop")
         case .storage:
             return Image(systemName: "externaldrive")
-        case .account, .beta, .profile:
+        case .account, .profile:
             return Image("ur.symbols.user.circle")
         case .sessions:
             return Image("ur.symbols.session.face")
@@ -185,8 +180,6 @@ extension AccountNavigationPath {
 /// The rows, in their groups, in the shipped rows' look at the sidecar's
 /// height.
 struct SidecarAccountRows: View {
-    @EnvironmentObject private var subscriptionBalanceViewModel: SubscriptionBalanceViewModel
-    @ObservedObject private var betaChannel = BetaChannelGate.shared
     @Environment(\.presentationActive) private var presentationActive
     @State private var isOnScreen = false
     @State private var viewer = UUID()
@@ -197,7 +190,6 @@ struct SidecarAccountRows: View {
     let open: (SidecarAccountRow) -> Void
 
     var body: some View {
-        let hasBeta = betaChannel.showsBeta && subscriptionBalanceViewModel.earlyAccess != nil
         let groups = list.screen?.groups ?? []
         let selected = selection?.sidecarRowId.flatMap { list.row(for: $0) }
         VStack(spacing: 0) {
@@ -225,7 +217,6 @@ struct SidecarAccountRows: View {
         }
         .onAppear {
             isOnScreen = true
-            list.setBeta(hasBeta)
             list.setShown(presentationActive, in: viewer)
         }
         .onDisappear {
@@ -234,9 +225,6 @@ struct SidecarAccountRows: View {
         }
         .onChange(of: presentationActive) { isActive in
             list.setShown(isOnScreen && isActive, in: viewer)
-        }
-        .onChange(of: hasBeta) { hasBeta in
-            list.setBeta(hasBeta)
         }
     }
 }

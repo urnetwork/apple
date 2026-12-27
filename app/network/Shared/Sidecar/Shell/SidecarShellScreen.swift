@@ -56,9 +56,6 @@ struct SidecarShellScreen: SidecarScreenValue, Equatable {
     var version: Int64
     /// the sidecar's tabs show, and the host may run a Sidecar
     var isOpen = false
-    /// the sidecar's tabs show, and explain the early access that would open
-    /// them
-    var isPreview = false
     var tabs: [Tab]
     var settingsGroups: [Group] = []
     /// by the area's name; none while they are not known

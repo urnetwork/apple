@@ -374,6 +374,13 @@ final class SidecarAppConnection {
         #else
         // an app that runs means that the person signed in to the Mac
         host.setUserUnlocked(true)
+        // URnetwork's extension in a web browser finds the app by a file in the
+        // browser's folder, and reaches this process through the app group's
+        queue.async {
+            guard let folder = MacNativeHost.folder else { return }
+            _ = host.serveBrowsers(folder.path)
+            MacBrowserManifests.shared.write()
+        }
         host.setForeground(isForeground)
         #endif
         return host

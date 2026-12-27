@@ -1,0 +1,150 @@
+//
+//  MailIndexerTests.swift
+//  networkTests
+//
+//  The computer in a cloud that receives the network's mail: what every member
+//  is told, the person's own switch, and why one isn't started.
+//
+
+import Foundation
+import Testing
+import URnetworkSdk
+@testable import URnetwork
+
+struct MailIndexerTests {
+    private let at = Date(timeIntervalSince1970: 1_800_000_000)
+
+    private func notice(_ change: (inout IndexerNotice) -> Void = { _ in }) -> IndexerNotice {
+        var notice = IndexerNotice(key: "1", readersId: SdkSidecarMailReadersCathedral, setUpBy: "Ada", setUpAt: at)
+        change(&notice)
+        return notice
+    }
+
+    // MARK: the notice
+
+    @Test func whoCanReadTheMailIsSaidWheneverItIsKnown() {
+        #expect(IndexerNoticeWords.readers(SdkSidecarMailReadersCathedral) == sidecarText("burner_indexer_readers_cathedral"))
+        #expect(IndexerReadersWarning(readersId: SdkSidecarMailReadersCathedral)?.text
+            == sidecarText("burner_indexer_readers_cathedral"))
+        #expect(IndexerReadersWarning(readersId: "") == nil)
+    }
+
+    @Test func itSaysWhoSetItUpAsFarAsThatIsKnown() {
+        let date = CategoryWords.date(at)
+        #expect(IndexerNoticeWords.setUp(notice { $0.isMine = true }) == sidecarText("burner_indexer_set_up_by_me", date))
+        #expect(IndexerNoticeWords.setUp(notice()) == sidecarText("burner_indexer_set_up_by", sidecarName("Ada"), date))
+        #expect(IndexerNoticeWords.setUp(notice { $0.setUpBy = "" }) == sidecarText("burner_indexer_set_up_on", date))
+    }
+
+    /// Once it should receive and doesn't, nothing is claimed either way.
+    @Test func itSaysThatItReceivesOnlyWhereThatIsKnown() {
+        let later = at.addingTimeInterval(86_400)
+        let waits = notice { $0.receivesFrom = later }
+        #expect(IndexerNoticeWords.receives(waits, now: at)
+            == sidecarText("burner_indexer_receives_from", later.formatted(date: .abbreviated, time: .shortened)))
+        #expect(IndexerNoticeWords.receives(waits, now: later.addingTimeInterval(1)) == nil)
+        var receives = waits
+        receives.isReceiving = true
+        #expect(IndexerNoticeWords.receives(receives, now: at) == sidecarText("burner_indexer_receives_now"))
+    }
+
+    @Test func savedMailIsNamedUntilThePersonLetItIn() {
+        let saved = sidecarText("burner_indexer_saved_mail")
+        #expect(IndexerNoticeWords.lines(notice(), isShared: false, now: at).contains(saved))
+        #expect(!IndexerNoticeWords.lines(notice(), isShared: true, now: at).contains(saved))
+    }
+
+    @Test func aNewStartNamesItsDeviceAndWhatToDo() {
+        #expect(IndexerNoticeWords.restarted(notice()).isEmpty)
+        let unknown = sidecarText("burner_indexer_restarted_unknown")
+        #expect(IndexerNoticeWords.restarted(notice { $0.wasRestarted = true })
+            == [sidecarText("burner_indexer_restarted_unnamed"), unknown])
+        #expect(IndexerNoticeWords.restarted(notice { $0.wasRestarted = true; $0.startedByDevice = "Mac" })
+            == [sidecarText("burner_indexer_restarted", sidecarName("Mac")), unknown])
+    }
+
+    @Test func anAnswerIsNeverMadeUp() {
+        #expect(IndexerNoticeWords.answered(notice()) == sidecarText("burner_indexer_not_answered"))
+        #expect(IndexerNoticeWords.answered(notice { $0.answeredAt = at })
+            == sidecarText("burner_indexer_answered", burnerAgo(at)))
+    }
+
+    /// Nobody proved anything of that computer, so no text may sound like it.
+    @Test func nothingCallsItSecureOrVerified() {
+        let texts = IndexerNoticeWords.lines(notice { $0.isReceiving = true }, isShared: false, now: at)
+            + IndexerNoticeWords.restarted(notice { $0.wasRestarted = true })
+            + [
+                IndexerNoticeWords.answered(notice()), IndexerNoticeWords.readers(SdkSidecarMailReadersCathedral) ?? "",
+                sidecarText("burner_indexer_notice"),
+            ]
+        for text in texts {
+            for claim in ["genuine", "checked", "verified", "secure"] {
+                #expect(!text.lowercased().contains(claim), "\(text)")
+            }
+        }
+    }
+
+    // MARK: what is asked before a change
+
+    private func review(_ kind: String, isOn: Bool, keeperId: String = "") -> IndexerScreen.Review {
+        .init(
+            number: 1, kind: kind, name: "", provider: "", label: "", shape: "", isOn: isOn, keeperId: keeperId,
+            terms: "in English", commitmentNanoUsd: 0, canConfirm: true, errorId: "", task: BurnerTask()
+        )
+    }
+
+    @Test func lettingItIntoSavedMailSaysWhoCanReadIt() {
+        var screen = IndexerScreen()
+        screen.notice = notice()
+        #expect(IndexerReviewWords(review(SdkSidecarMailIndexerMailbox, isOn: true), in: screen).readersId
+            == SdkSidecarMailReadersCathedral)
+        let off = IndexerReviewWords(review(SdkSidecarMailIndexerMailbox, isOn: false), in: screen)
+        #expect(off.readersId == nil)
+        #expect(off.title == sidecarText("burner_indexer_mail_stop"))
+    }
+
+    @Test func aKeepersTermsAreInThePersonsLanguage() {
+        var screen = IndexerScreen()
+        screen.searchers = [
+            .init(id: "7", name: "Mac", state: "", isOwn: true, memberId: "", member: "", isAllowed: true, task: BurnerTask()),
+        ]
+        #expect(IndexerReviewWords(review(SdkSidecarMailIndexerKeeper, isOn: true, keeperId: "7"), in: screen).line
+            == sidecarText("burner_indexer_keeper_terms", sidecarName("Mac")))
+    }
+
+    // MARK: where none is
+
+    @Test func aNetworkWithItsOwnStorageIsToldWhoCanSetOneUp() {
+        var screen = IndexerScreen()
+        screen.ask = SdkSidecarBurnerAskAdmin
+        #expect(IndexerWords.asked(screen) == sidecarText("burner_indexer_ask"))
+        // an Admin can't set up this one
+        screen.computerAsk = SdkSidecarBurnerAskOwner
+        #expect(IndexerWords.asked(screen) == sidecarText("burner_indexer_own_computer_owner"))
+        screen.computerAsk = SdkSidecarBurnerAskSetUp
+        #expect(IndexerWords.asked(screen) == nil)
+    }
+
+    // MARK: why none is started
+
+    private func said(_ change: (inout ComputePlansScreen.Launch) -> Void) -> ComputePlansScreen {
+        var launch = ComputePlansScreen.Launch()
+        change(&launch)
+        var screen = ComputePlansScreen()
+        screen.launch = launch
+        return screen
+    }
+
+    @Test func aRefusedStartSaysWhatHelps() throws {
+        let credit = said { $0.errorId = SdkSidecarComputeErrorCreditFirst }
+        #expect(ComputePlanWords.said(credit).why == sidecarText("compute_launch_credit_first"))
+        #expect(try ComputePlanWords.remedy(#require(credit.launch))?.sheetId == SdkSidecarComputeSheetCredits)
+        let full = said { $0.errorId = SdkSidecarComputeErrorDeviceLimit; $0.deviceLimit = 6 }
+        #expect(ComputePlanWords.said(full).why == sidecarText("compute_launch_device_limit", 6.formatted()))
+        #expect(try ComputePlanWords.remedy(#require(full.launch))?.sheetId == SdkSidecarComputeSheetPlans)
+        // how many isn't known
+        #expect(ComputePlanWords.said(said { $0.errorId = SdkSidecarComputeErrorDeviceLimit }).why
+            == sidecarText("compute_launch_failed"))
+        #expect(ComputePlanWords.remedy(ComputePlansScreen.Launch()) == nil)
+    }
+}

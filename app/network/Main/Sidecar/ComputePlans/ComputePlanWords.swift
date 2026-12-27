@@ -63,7 +63,7 @@ enum ComputePlanWords {
             return Said(
                 money: launch.stateId == SdkSidecarComputeLaunchStarted
                     ? sidecarText("compute_launch_started", launch.name) : nil,
-                why: launch.errorId.isEmpty ? nil : error(launch.errorId) ?? sidecarText("compute_launch_failed")
+                why: failed(launch)
             )
         }
         if screen.requestStateId == SdkSidecarComputeRequestSent {
@@ -95,6 +95,30 @@ enum ComputePlanWords {
             said.why = sidecarText("compute_pay_again_from", at.formatted(date: .omitted, time: .shortened))
         }
         return said
+    }
+
+    /// Why nothing was started, and nothing paid; nil for no reason.
+    private static func failed(_ launch: ComputePlansScreen.Launch) -> String? {
+        switch launch.errorId {
+        case "": return nil
+        case SdkSidecarComputeErrorCreditFirst: return sidecarText("compute_launch_credit_first")
+        case SdkSidecarComputeErrorDeviceLimit where 0 < launch.deviceLimit:
+            return sidecarText("compute_launch_device_limit", launch.deviceLimit.formatted())
+        default: return error(launch.errorId) ?? sidecarText("compute_launch_failed")
+        }
+    }
+
+    /// What helps against that, and the sheet that has it; nil where nothing here
+    /// does.
+    static func remedy(_ launch: ComputePlansScreen.Launch) -> (label: String, sheetId: String)? {
+        switch launch.errorId {
+        case SdkSidecarComputeErrorCreditFirst:
+            return (sidecarText("compute_add_credit"), SdkSidecarComputeSheetCredits)
+        case SdkSidecarComputeErrorDeviceLimit:
+            return (sidecarText("compute_tier_plans"), SdkSidecarComputeSheetPlans)
+        default:
+            return nil
+        }
     }
 
     /// Of one that isn't done. `error` has the words of what is bought beside
@@ -363,7 +387,7 @@ enum ComputePlanWords {
     /// the terms.
     static func asked(_ launch: ComputePlansScreen.Launch) -> AnyHashable? {
         guard let terms = launch.terms else { return nil }
-        return AnyHashable(facts(terms).map(\.value) + [terms.tierId, terms.regionClaim] + holds(terms))
+        return AnyHashable(facts(terms).map(\.value) + [terms.tierId, terms.regionClaim, terms.mailReadersId] + holds(terms))
     }
 
     /// What the person agrees to beside the numbers, which is no quiet note.

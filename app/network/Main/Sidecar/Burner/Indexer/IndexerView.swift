@@ -87,19 +87,31 @@ private struct IndexerPage: View {
 
     @ViewBuilder
     private func setup(_ screen: IndexerScreen) -> some View {
+        // a way this build doesn't know is not offered
+        let ways = screen.options.filter { IndexerWords.way($0) != nil }.map(Way.init)
         KitSection {
             VStack(alignment: .leading, spacing: KitSpace.s) {
                 KitNote(text: sidecarText("burner_indexer_why"))
+                if !screen.computerAsk.isEmpty {
+                    KitNote(text: sidecarText("burner_indexer_own_computer"))
+                }
                 if !screen.receiver.isEmpty {
                     KitNote(text: sidecarText("burner_provider_elsewhere", screen.receiver))
                 }
             }
         }
-        if screen.ask == SdkSidecarBurnerAskAdmin {
+        if let asked = IndexerWords.asked(screen) {
             KitSection {
-                KitMessage(text: sidecarText("burner_indexer_ask"), isInCard: true)
+                KitMessage(text: asked, isInCard: true)
             }
         }
+        // a network may have no way at all, which the words above say
+        if screen.optionsShown.body != .empty, screen.optionsShown.body != .content || !ways.isEmpty {
+            self.ways(ways, screen)
+        }
+    }
+
+    private func ways(_ ways: [Way], _ screen: IndexerScreen) -> some View {
         KitSection {
             if screen.optionsShown.body != .content {
                 KitRead(
@@ -112,8 +124,7 @@ private struct IndexerPage: View {
                     EmptyView()
                 }
             }
-            // a way this build doesn't know is not offered
-            KitRows(rows: screen.options.filter { IndexerWords.way($0) != nil }.map(Way.init)) { way in
+            KitRows(rows: ways) { way in
                 row(way.id, screen)
             }
         }
@@ -165,6 +176,19 @@ private struct IndexerPage: View {
 
     @ViewBuilder
     private func standing(_ screen: IndexerScreen) -> some View {
+        if let notice = screen.notice {
+            KitSection(title: sidecarText("burner_indexer_notice")) {
+                VStack(alignment: .leading, spacing: KitSpace.s) {
+                    IndexerNoticeLines(notice: notice, isShared: screen.isMailShared, isWhole: true)
+                }
+                .privacySensitive()
+            }
+        }
+        if !screen.savedMailId.isEmpty {
+            KitSection {
+                KitGroup { savedMail(screen) }
+            }
+        }
         KitSection {
             KitGroup {
                 KitRow(
@@ -215,6 +239,24 @@ private struct IndexerPage: View {
             KitRows(rows: screen.searchers) { searcher in
                 self.searcher(searcher, screen)
             }
+        }
+    }
+
+    /// Each member's own switch. It shows what is, and what it would change is
+    /// asked first.
+    @ViewBuilder
+    private func savedMail(_ screen: IndexerScreen) -> some View {
+        KitRow(
+            title: sidecarText("burner_indexer_mail_allow"),
+            supporting: screen.isMailShared
+                ? sidecarText("burner_indexer_mail_shared") : sidecarText("burner_indexer_mail_allow_line"),
+            end: screen.mailboxTask.isRunning
+                ? .busy : .toggle(isOn: screen.isMailShared) { controller?.reviewMailbox($0) },
+            isEnabled: screen.canShareMail,
+            isWhole: true
+        )
+        if let said = IndexerWords.task(screen.mailboxTask) {
+            KitRow(title: said)
         }
     }
 
@@ -271,7 +313,8 @@ private struct IndexerMachineRows: View {
                 KitRow(title: said)
             }
         }
-        if let said = IndexerWords.task(screen.mailboxTask) {
+        // else it stands at the person's own switch
+        if screen.savedMailId.isEmpty, let said = IndexerWords.task(screen.mailboxTask) {
             KitRow(title: said)
         }
         if 0 < machine.monthNanoUsd {
@@ -304,13 +347,16 @@ private struct IndexerMachineRows: View {
 
     private var menu: [KitAction] {
         let canChangeMail = screen.canChange && !screen.mailboxTask.isRunning
-        return [
+        // not known which of the two it is, so there is no switch
+        let mail = !screen.savedMailId.isEmpty ? [] : [
             KitAction(label: sidecarText("burner_indexer_mail_allow"), isEnabled: canChangeMail) {
                 controller?.reviewMailbox(true)
             },
             KitAction(label: sidecarText("burner_indexer_mail_stop"), isEnabled: canChangeMail) {
                 controller?.reviewMailbox(false)
             },
+        ]
+        return mail + [
             IndexerWords.isStopped(machine) ? nil : KitAction(
                 label: sidecarText("burner_indexer_stop"),
                 isDanger: true,
@@ -342,6 +388,14 @@ enum IndexerWords {
         default:
             return nil
         }
+    }
+
+    /// Whom to ask for one, nil where the person can set it up.
+    static func asked(_ screen: IndexerScreen) -> String? {
+        if screen.needsOwner {
+            return sidecarText("burner_indexer_own_computer_owner")
+        }
+        return screen.needsAdmin ? sidecarText("burner_indexer_ask") : nil
     }
 
     static func isStopped(_ machine: IndexerScreen.Machine) -> Bool {

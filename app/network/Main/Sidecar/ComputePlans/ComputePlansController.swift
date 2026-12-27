@@ -212,6 +212,9 @@ struct ComputePlansScreen: SidecarScreenValue {
         /// for the network's mail and search, which its holder could read
         let isIndexer: Bool
         let tierId: String
+        /// who can read the network's mail there, an SdkSidecarMailReaders*, "" for
+        /// a computer that receives none
+        var mailReadersId = ""
     }
 
     struct Launch {
@@ -222,6 +225,9 @@ struct ComputePlansScreen: SidecarScreenValue {
         var stateId = ""
         /// an SdkSidecarComputeError*
         var errorId = ""
+        /// how many devices the plan lets connect at once, where that is why; 0 for
+        /// not known
+        var deviceLimit: Int64 = 0
         var name = ""
         var shape = ""
         /// the saved enclave that is started again, "" for a new one
@@ -568,6 +574,7 @@ private extension ComputePlansScreen.Launch {
         isIndexer = launch.role == "indexer"
         stateId = launch.state
         errorId = launch.errorId
+        deviceLimit = launch.deviceLimit
         name = launch.name
         shape = launch.shape
         restartId = launch.restartId
@@ -584,7 +591,7 @@ private extension ComputePlansScreen.Launch {
                 name: $0.name, shape: $0.shape, provider: $0.provider, providerName: $0.providerName,
                 label: $0.label, regionClaim: $0.regionClaim, hourNanoUsd: $0.hourNanoUsd,
                 isReserved: $0.reserve, reserveNanoUsd: $0.reserveNanoUsd, isIndexer: $0.role == "indexer",
-                tierId: $0.tierId
+                tierId: $0.tierId, mailReadersId: $0.mailReaders
             )
         }
         needsTiers = launch.needsTiers

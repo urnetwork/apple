@@ -205,6 +205,19 @@ struct ComputePlanFoot: View {
         let button = screen.button
         VStack(spacing: KitSpace.s) {
             ComputeSaid(said: ComputePlanWords.said(screen), isPageOpen: screen.purchase.isPageOpen)
+            if let remedy = screen.launch.flatMap(ComputePlanWords.remedy) {
+                KitButton(
+                    action: KitAction(label: remedy.label, isEnabled: controller != nil) {
+                        controller?.open(remedy.sheetId, actionId: "enclave")
+                    },
+                    weight: .text
+                )
+            }
+            // right over the button, however long the terms are
+            if let readersId = screen.launch?.terms?.mailReadersId, !readersId.isEmpty {
+                IndexerReadersWarning(readersId: readersId)
+                KitPlainNote(text: sidecarText("burner_indexer_receives_now"))
+            }
             // that there is no seller stands in the place of the list
             if !button.actId.isEmpty, !button.isReady, !button.isBusy, button.reasonId != screen.launch?.sellersReasonId,
                let reason = ComputePlanWords.reason(button.reasonId) {

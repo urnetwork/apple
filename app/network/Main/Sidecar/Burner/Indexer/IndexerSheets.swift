@@ -203,11 +203,15 @@ private struct IndexerReviewSheet: View {
     private var isAsking: Bool { review.number == 0 && review.errorId.isEmpty }
 
     var body: some View {
-        let words = self.words
+        let words = IndexerReviewWords(review, in: screen)
         KitSheet(heading: words.title, request: review.number == 0 ? nil : AnyHashable(review.number)) {
             KitSection {
                 VStack(alignment: .leading, spacing: KitSpace.s) {
                     KitNote(text: words.line)
+                    if let readersId = words.readersId {
+                        IndexerReadersWarning(readersId: readersId)
+                            .padding(.horizontal, KitSpace.edge)
+                    }
                     if let facts = KitRules.facts([review.name, review.shape, review.provider, review.label]) {
                         KitNote(text: facts)
                     }
@@ -243,32 +247,38 @@ private struct IndexerReviewSheet: View {
         guard review.kind == SdkSidecarMailIndexerMailbox, review.isOn else { return nil }
         return screen.machines.first { $0.provider == review.provider }.flatMap { ModelTierWords.pill($0.tierId) }
     }
+}
 
-    private var words: (title: String, line: String, act: String) {
+/// What is asked before the change.
+struct IndexerReviewWords: Equatable {
+    let title: String
+    let line: String
+    let act: String
+    /// who else could read what the person lets it into, an SdkSidecarMailReaders*
+    var readersId: String?
+
+    init(_ review: IndexerScreen.Review, in screen: IndexerScreen) {
         switch review.kind {
         case SdkSidecarMailIndexerStop:
-            let title = sidecarText("burner_indexer_stop")
-            return (title, sidecarText("burner_indexer_stop_line"), title)
+            title = sidecarText("burner_indexer_stop")
+            line = sidecarText("burner_indexer_stop_line")
+            act = title
         case SdkSidecarMailIndexerDelete:
-            let title = sidecarText("burner_indexer_delete")
-            return (title, sidecarText("burner_indexer_delete_line"), title)
+            title = sidecarText("burner_indexer_delete")
+            line = sidecarText("burner_indexer_delete_line")
+            act = title
         case SdkSidecarMailIndexerKeeper:
-            let keeper = screen.searchers.first { $0.id == review.keeperId }?.name ?? String(localized: "None")
-            return (
-                sidecarText("burner_indexer_keeper"),
-                KitRules.facts([keeper, review.terms]) ?? "",
-                String(localized: "Change")
-            )
+            let keeper = screen.searchers.first { $0.id == review.keeperId }?.name
+            title = sidecarText("burner_indexer_keeper")
+            line = review.isOn
+                ? sidecarText("burner_indexer_keeper_terms", sidecarName(keeper ?? sidecarText("remote_harnesses_unnamed")))
+                : KitRules.facts([keeper ?? String(localized: "None"), review.terms]) ?? ""
+            act = String(localized: "Change")
         default:
-            if review.isOn {
-                return (
-                    sidecarText("burner_indexer_mail_allow"),
-                    sidecarText("burner_indexer_mail_allow_line"),
-                    String(localized: "Allow")
-                )
-            }
-            let title = sidecarText("burner_indexer_mail_stop")
-            return (title, sidecarText("burner_indexer_mail_stop_line"), title)
+            title = sidecarText(review.isOn ? "burner_indexer_mail_allow" : "burner_indexer_mail_stop")
+            line = sidecarText(review.isOn ? "burner_indexer_mail_allow_line" : "burner_indexer_mail_stop_line")
+            act = review.isOn ? String(localized: "Allow") : title
+            readersId = review.isOn ? screen.notice?.readersId : nil
         }
     }
 }

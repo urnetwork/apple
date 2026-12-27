@@ -65,6 +65,9 @@ struct BurnerHomeScreen: SidecarScreenValue {
     /// an Owner or Admin turned mail off for the whole network: with `body`
     /// off, and with mail, whose lists stay
     var isTurnedOff = false
+    /// a computer in a cloud receives the network's mail, nil once the person read
+    /// it here
+    var indexerNotice: IndexerNotice?
     /// when mail starts to come in here, nil for nothing to wait for
     var startsAt: Date?
     /// what stands between the person and an address in a network that is older
@@ -218,6 +221,7 @@ final class BurnerHomeController: SidecarScreenController {
         next.indexerAsk = snapshot.indexerAsk
         next.isStorageFull = snapshot.storageFull
         next.isTurnedOff = snapshot.turnedOff
+        next.indexerNotice = snapshot.indexerNotice.map(IndexerNotice.init)
         next.startsAt = sidecarDate(millis: snapshot.startsAtMillis)
         next.rules = snapshot.rules.map {
             .init(
@@ -292,6 +296,9 @@ final class BurnerHomeController: SidecarScreenController {
     func retry() { home.refresh() }
 
     func turnOnRules() { home.turnOnMailRules() }
+
+    /// The person read this very notice: a newer one is shown again.
+    func dismiss(_ notice: IndexerNotice) { home.dismissIndexerNotice(notice.key) }
 
     func editName(_ text: String) { home.editName(text) }
     func checkNameAgain() { home.checkNameAgain() }

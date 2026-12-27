@@ -86,6 +86,15 @@ struct IndexerScreen: SidecarScreenValue {
     var indexer = ""
     /// an SdkSidecarBurnerAsk* value
     var ask = ""
+    /// the same where the network keeps its own storage, so only a computer of its
+    /// own receives mail at any hour; "" elsewhere
+    var computerAsk = ""
+    /// what every member is told, nil where no computer in a cloud receives the
+    /// mail
+    var notice: IndexerNotice?
+    /// an SdkSidecarMailSaved* value, "" while it isn't known
+    var savedMailId = ""
+    var canShareMail = false
     var optionsShown = KitShown.loading
     /// SdkSidecarMailIndexer* ways, in their order
     var options: [String] = []
@@ -100,6 +109,15 @@ struct IndexerScreen: SidecarScreenValue {
     var searchShown = KitShown.loading
     var searchers: [Searcher] = []
     var review: Review?
+}
+
+extension IndexerScreen {
+    /// The person lets it read their saved mail.
+    var isMailShared: Bool { savedMailId == SdkSidecarMailSavedShared }
+
+    /// Only an Owner can set one up, whoever else could elsewhere.
+    var needsOwner: Bool { computerAsk == SdkSidecarBurnerAskOwner }
+    var needsAdmin: Bool { computerAsk.isEmpty && ask == SdkSidecarBurnerAskAdmin }
 }
 
 final class IndexerController: SidecarScreenController {
@@ -127,6 +145,10 @@ final class IndexerController: SidecarScreenController {
         next.shown = KitShown(snapshot.read)
         next.indexer = snapshot.indexer
         next.ask = snapshot.ask
+        next.computerAsk = snapshot.computerAsk
+        next.notice = snapshot.notice.map(IndexerNotice.init)
+        next.savedMailId = snapshot.savedMail
+        next.canShareMail = snapshot.canShareMail
         next.optionsShown = KitShown(snapshot.optionsRead)
         next.options = burnerValues(snapshot.options?.len()) { snapshot.options?.get($0)?.id_ }
         next.store = snapshot.store.map {

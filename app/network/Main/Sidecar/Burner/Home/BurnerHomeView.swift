@@ -102,6 +102,7 @@ private struct BurnerHomePage: View {
             KitSection {
                 BurnerElsewhere(receiver: screen.receiver, onPair: onPair) { open(.indexer) }
             }
+            indexerNotice(screen)
         case SdkSidecarBurnerHomeMail:
             mail(screen)
         default:
@@ -132,6 +133,7 @@ private struct BurnerHomePage: View {
                 KitMessage(text: sidecarText("burner_mail_off"), action: turnOn, isInCard: !isAlone)
             }
         }
+        indexerNotice(screen)
         if KitRules.tier(count: screen.loginCount) != .small {
             search(screen, label: sidecarText("burner_search_title"))
         }
@@ -144,6 +146,17 @@ private struct BurnerHomePage: View {
         if screen.logins.rows.isEmpty, 0 < screen.loginCount {
             KitSection {
                 KitMessage(text: sidecarText("bot_agents_no_match"))
+            }
+        }
+    }
+
+    /// Every member is told that a computer in a cloud receives the network's
+    /// mail, whatever they have here themselves.
+    @ViewBuilder
+    private func indexerNotice(_ screen: BurnerHomeScreen) -> some View {
+        if let notice = screen.indexerNotice {
+            KitSection {
+                IndexerNoticeCard(notice: notice, onOpen: { open(.indexer) }) { controller?.dismiss(notice) }
             }
         }
     }
@@ -225,6 +238,7 @@ private struct BurnerHomePage: View {
                 turnedOff(isInCard: true)
             }
         }
+        indexerNotice(screen)
         if let startsAt = screen.startsAt {
             KitNote(text: RecordsWords.starts(startsAt))
                 .padding(.top, KitSpace.gap(.tight))

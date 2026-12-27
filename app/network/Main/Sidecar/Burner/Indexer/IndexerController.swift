@@ -67,6 +67,9 @@ struct IndexerScreen: SidecarScreenValue {
         let kind: String
         let name: String
         let provider: String
+        /// who else can read the mail there, an SdkSidecarMailReaders*, where it is
+        /// let into the person's own; "" for nobody
+        let readersId: String
         let label: String
         let shape: String
         let isOn: Bool
@@ -114,6 +117,9 @@ struct IndexerScreen: SidecarScreenValue {
 extension IndexerScreen {
     /// The person lets it read their saved mail.
     var isMailShared: Bool { savedMailId == SdkSidecarMailSavedShared }
+    /// Letting it into the mail waits until it is known who can read it there
+    /// (canShareMail). Taking that back doesn't.
+    var canStopMail: Bool { canShareMail || canChange && !mailboxTask.isRunning }
 
     /// Only an Owner can set one up, whoever else could elsewhere.
     var needsOwner: Bool { computerAsk == SdkSidecarBurnerAskOwner }
@@ -214,6 +220,7 @@ final class IndexerController: SidecarScreenController {
             kind: review.kind,
             name: review.name,
             provider: review.provider,
+            readersId: review.readers,
             label: review.label,
             shape: review.shape,
             isOn: review.on,

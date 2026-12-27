@@ -252,7 +252,7 @@ private struct IndexerPage: View {
                 ? sidecarText("burner_indexer_mail_shared") : sidecarText("burner_indexer_mail_allow_line"),
             end: screen.mailboxTask.isRunning
                 ? .busy : .toggle(isOn: screen.isMailShared) { controller?.reviewMailbox($0) },
-            isEnabled: screen.canShareMail,
+            isEnabled: screen.isMailShared ? screen.canStopMail : screen.canShareMail,
             isWhole: true
         )
         if let said = IndexerWords.task(screen.mailboxTask) {
@@ -346,13 +346,12 @@ private struct IndexerMachineRows: View {
     }
 
     private var menu: [KitAction] {
-        let canChangeMail = screen.canChange && !screen.mailboxTask.isRunning
         // not known which of the two it is, so there is no switch
         let mail = !screen.savedMailId.isEmpty ? [] : [
-            KitAction(label: sidecarText("burner_indexer_mail_allow"), isEnabled: canChangeMail) {
+            KitAction(label: sidecarText("burner_indexer_mail_allow"), isEnabled: screen.canShareMail) {
                 controller?.reviewMailbox(true)
             },
-            KitAction(label: sidecarText("burner_indexer_mail_stop"), isEnabled: canChangeMail) {
+            KitAction(label: sidecarText("burner_indexer_mail_stop"), isEnabled: screen.canStopMail) {
                 controller?.reviewMailbox(false)
             },
         ]

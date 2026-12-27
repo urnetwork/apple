@@ -90,7 +90,12 @@ final class CalendarOfferController: SidecarScreenController {
         return { sub?.close() }
     }
 
-    func start() { offers.start() }
+    func start() {
+        // the days that an event is on are those of where the person is
+        let zone = BurnerZone()
+        offers.setTimeZone(zone.name, offsetSeconds: zone.offsetSeconds)
+        offers.start()
+    }
     func stop() { offers.stop() }
     func close() { offers.close() }
 

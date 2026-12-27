@@ -110,7 +110,7 @@ final class StorageCopiesController: SidecarScreenController {
                 takeOverName: snapshot.takeOverName,
                 question: snapshot.takeOverQuestion.map {
                     StorageCopiesScreen.TakeOver(
-                        version: snapshot.questionVersion, key: $0.key, deviceName: $0.deviceName, oldName: $0.oldName,
+                        version: $0.questionVersion, key: $0.key, deviceName: $0.deviceName, oldName: $0.oldName,
                         currentAt: sidecarDate(millis: $0.currentAtMillis), isMissingKnown: $0.missingKnown,
                         missingCount: $0.missingCount, missingNames: $0.missingNames.map(sidecarStrings) ?? [],
                         moreCount: $0.moreCount, canConfirm: $0.canConfirm

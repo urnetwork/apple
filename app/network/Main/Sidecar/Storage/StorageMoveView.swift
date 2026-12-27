@@ -237,12 +237,13 @@ struct StorageMovePage: View {
                         KitRow(
                             title: StorageMoveWords.place(place),
                             supporting: StorageMoveWords.about(place),
-                            leading: { KitRowIcon(systemImage: Self.icon(of: place)) },
                             end: .choice(isChosen: place.id == move.to?.id),
                             isEnabled: isIdle && place.blockedId.isEmpty,
                             isWhole: true,
                             action: { controller?.choose(place) }
-                        )
+                        ) {
+                            KitRowIcon(systemImage: Self.icon(of: place))
+                        }
                     }
                 }
             }

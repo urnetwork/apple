@@ -338,7 +338,7 @@ private struct FilePageTable: View {
     }
 
     private func menu(_ place: FileGridPlace) -> [KitAction] {
-        let id = row.id
+        let id = self.row.id
         func row(_ label: String, _ at: Int, _ isAdded: Bool) -> KitAction {
             KitAction(label: label, isDanger: !isAdded) { desk.act { $0.changeTableRow(id, row: at, add: isAdded) } }
         }

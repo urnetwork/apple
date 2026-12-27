@@ -166,7 +166,7 @@ struct StoragePlanEndPart: View {
 
 extension SidecarAccountOpen {
     /// The page that a button of the card opens.
-    func planEnd(_ act: StorageAct, on router: DeepLinkRouter) {
+    @MainActor func planEnd(_ act: StorageAct, on router: DeepLinkRouter) {
         switch act {
         // Account's first page has the plan and its purchase
         case .plan: router.open(.place(.account([])))

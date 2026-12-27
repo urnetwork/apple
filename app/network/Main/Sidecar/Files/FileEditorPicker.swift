@@ -253,7 +253,8 @@ enum FileEditorShares {
 }
 
 /// The copy that the system's own save sheet writes.
-private struct FileEditorDocument: FileDocument {
+// the app has a FileDocument of its own: what a page of text shows
+private struct FileEditorDocument: SwiftUI.FileDocument {
     static var readableContentTypes: [UTType] { [.data] }
 
     let content: Data

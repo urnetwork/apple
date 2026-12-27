@@ -299,6 +299,14 @@ struct BotPagesTests {
         #expect(Set(said).count == ids.count)
     }
 
+    @Test func aDeviceWithoutANameIsAnotherDevice() {
+        for id in ["open_harness", "returning", "other_device"] {
+            var review = BotLeftOpenReview()
+            review.blockedId = id
+            #expect(BotLeftOpenReviewWords.said(review)?.contains(sidecarText("burner_provider_other_device")) == true)
+        }
+    }
+
     @Test func aReviewIsTheSameWhileItIsReadAgain() {
         var review = BotLeftOpenReview()
         review.verbId = SdkSidecarLeftOpenDrop

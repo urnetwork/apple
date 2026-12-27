@@ -227,10 +227,12 @@ enum StorageLineWords {
 
     /// Nothing to fill in.
     static let plain: Set<String> = [
-        "other_device_signs_out", "other_device_signs_out_unless", "storage_device_blocked_none", "storage_device_choose", "storage_device_row", "storage_end_deleted",
+        "other_device_signs_out", "other_device_signs_out_unless",
+        "storage_device_blocked_none", "storage_device_choose", "storage_device_row", "storage_end_deleted",
         "storage_end_held", "storage_end_moving", "storage_end_read_only", "storage_end_title", "storage_end_today",
         "storage_end_what",
         "storage_export_open_app", "storage_home_blocked_device", "storage_home_blocked_plan", "storage_home_done",
+        "storage_home_offer_admin",
         "storage_home_offer_one_copy", "storage_home_offer_proof", "storage_home_offer_reach",
         "storage_home_offer_reach_phone", "storage_home_row", "storage_home_second_copy", "storage_home_second_title",
         "storage_move_account", "storage_move_ask_title", "storage_move_blocked_busy", "storage_move_blocked_owner",
@@ -248,6 +250,7 @@ enum StorageLineWords {
 
     /// With a device alone.
     static let ofDevice: Set<String> = [
+        "storage_device_offer_admin",
         "storage_device_blocked_away", "storage_device_offer_enclave", "storage_device_offer_one_copy",
         "storage_device_offer_reach", "storage_device_offer_reach_phone", "storage_device_wait",
         "storage_home_done_there", "storage_move_blocked_device", "storage_move_blocked_let_in",

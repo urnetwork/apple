@@ -91992,6 +91992,17 @@
         }
       }
     },
+    "approval_note_does_recover_refused" : {
+      "comment" : "Pending approvals, the page of a device that got in with a recovery code (approval_kind_recovery_unseen), on a device that refuses that recovery because the person or an admin had stopped it. It stands beside the button that removes the new device. Changes to your network = devices, people and what they may do.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This recovery was stopped, so this device doesn’t accept the new device. Until you remove the new device, this device gets no more changes to your network."
+          }
+        }
+      }
+    },
     "approval_note_does_recover_same_code" : {
       "comment" : "Pending approvals, the page of a recovery that somebody started with an Owner’s recovery code, on a device that one of that Owner’s codes let in earlier, this one or an older one: either the Owner’s own device or that of a thief, which nobody can tell. this person = the Owner whose code it is. Its Deny button doesn’t stop the recovery. It stands in place of the sentence on who can stop it. Deny is the button’s name in this app.",
       "localizations" : {
@@ -794204,6 +794215,39 @@
         }
       }
     },
+    "storage_copy_delete" : {
+      "comment" : "Account > Storage > Full copies: further devices that keep everything the network stores. The action, and the button of its question",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Delete this copy"
+          }
+        }
+      }
+    },
+    "storage_copy_delete_body" : {
+      "comment" : "Account > Storage > Full copies: further devices that keep everything the network stores.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This copy has changes that your network’s storage doesn’t have. They may be nowhere else, and nobody can bring them back."
+          }
+        }
+      }
+    },
+    "storage_copy_delete_title" : {
+      "comment" : "Account > Storage > Full copies: further devices that keep everything the network stores.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Delete the copy on %@?"
+          }
+        }
+      }
+    },
     "storage_copy_full" : {
       "comment" : "Account > Storage > Full copies: further devices that keep everything the network stores. Beside a device",
       "localizations" : {
@@ -794500,6 +794544,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Choose the device that will hold your storage."
+          }
+        }
+      }
+    },
+    "storage_device_offer_admin" : {
+      "comment" : "As storage_home_offer_admin, for another device that takes the storage.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ will also be able to manage what your other devices made, and that stays so after the move."
           }
         }
       }
@@ -797439,6 +797494,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Your storage is on %@ now."
+          }
+        }
+      }
+    },
+    "storage_home_offer_admin" : {
+      "comment" : "The move page, before the yes: this device becomes an admin of folders and vaults that only the person’s other devices manage now, for good.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This device will also be able to manage what your other devices made, and that stays so after the move."
           }
         }
       }

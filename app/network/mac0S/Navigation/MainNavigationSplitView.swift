@@ -145,6 +145,7 @@ struct MainNavigationSplitView: View {
             
             page
                 .migrationBar()
+                .deviceLimitBar(over: selectedTab)
                 .updateRequiredBar(over: selectedTab)
         }
         // the screens' objects handed to the sheet (signedInSheet), the Pro

@@ -18,8 +18,11 @@ enum LimitWords {
 
     /// Both sentences, nil for no limit.
     static func text(_ limit: SdkSidecarLimitText?) -> String? {
-        guard let limit else { return nil }
-        return keys(limit, sellsBiggerPlan: sellsBiggerPlan()).map { sentence($0, limit) }.joined(separator: " ")
+        limit.map(LimitLine.init)?.text
+    }
+
+    static func text(_ limit: SdkSidecarLimitText, sellsBiggerPlan: Bool) -> String {
+        keys(limit, sellsBiggerPlan: sellsBiggerPlan).map { sentence($0, limit) }.joined(separator: " ")
     }
 
     /// What only a purchase lifts says so where it is sold here, and nowhere
@@ -43,5 +46,20 @@ enum LimitWords {
 
     private static func until(_ at: Date, isDay: Bool) -> String {
         isDay ? at.formatted(.dateTime.day().month(.abbreviated)) : PublicNamesWords.until(at)
+    }
+}
+
+/// The text as a value: what is sold here is asked when it shows.
+struct LimitLine: Equatable {
+    var plain: String
+    /// with the bigger plan that helps
+    var offer: String
+
+    var text: String { LimitWords.sellsBiggerPlan() ? offer : plain }
+}
+
+extension LimitLine {
+    init(_ limit: SdkSidecarLimitText) {
+        self.init(plain: LimitWords.text(limit, sellsBiggerPlan: false), offer: LimitWords.text(limit, sellsBiggerPlan: true))
     }
 }

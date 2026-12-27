@@ -175974,6 +175974,28 @@
         }
       }
     },
+    "bot_run_connect_more" : {
+      "comment" : "The Bot tab: an agent needs more of a service that the person connected already, and its run waits. The title of its request. {name} is the person’s own name for that connection. Below it stands what the agent may do then, and the agent’s own reason.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The agent asks for more from %@"
+          }
+        }
+      }
+    },
+    "bot_run_connect_title" : {
+      "comment" : "The Bot tab: an agent needs a service that the person hasn’t connected, such as a calendar or a mailbox, and its run waits. The title of its request. {service} is the name of the service. Below it stands what the agent may do then, and the agent’s own reason.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The agent asks you to connect %@"
+          }
+        }
+      }
+    },
     "bot_run_context_percent" : {
       "comment" : "The Bot tab's run screen (T1 in DESIGN-UI.md): the person gives an AI agent on this device work to do and watches it happen, like a terminal. Beside the session's name, by a small meter: how much of the AI model's context window the session uses. {percent} is a whole number from 0 to 100.",
       "localizations" : {
@@ -794082,6 +794104,17 @@
         }
       }
     },
+    "storage_copy_ahead" : {
+      "comment" : "Account > Storage > Full copies: further devices that keep everything the network stores. Beside a device whose copy has changes that the storage in use lost, so it is neither changed nor deleted",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Has changes that your network’s storage doesn’t have, so it stays as it is"
+          }
+        }
+      }
+    },
     "storage_copy_asked" : {
       "comment" : "Account > Storage > Full copies: further devices that keep everything the network stores. Beside a device that hasn't begun",
       "localizations" : {
@@ -843389,6 +843422,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "我沒有其他裝置了。這些裝置會失去存取權。"
+          }
+        }
+      }
+    },
+    "storage_restore_none_left_signs_out" : {
+      "comment" : "ur.io/app and the apps, on the free plan, \"Restore from an export\": under storage_restore_none_left and the list of devices it speaks of, before the person goes on. Only where the sdk says so (the export's sign_out_hint_id is ends): the apps on those devices are signed out of URnetwork too once this device is let in. The person must sign in to URnetwork again on such a device before its VPN and providing work. The same is said of one device in other_device_signs_out.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Their apps are also signed out of URnetwork. VPN and providing stop on them until you sign in there again."
           }
         }
       }

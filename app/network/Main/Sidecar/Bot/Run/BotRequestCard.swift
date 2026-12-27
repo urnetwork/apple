@@ -18,6 +18,9 @@ struct BotRequestCard: View {
     let controller: BotRequestAnswering?
     /// the page of a provider key, nil where it can't be opened
     var onKey: ((_ keyId: String) -> Void)?
+    /// the page of the connected services with what is asked for, nil where it
+    /// can't be opened
+    var onConnect: ((BotServiceAsk) -> Void)?
     /// opens the compute balance, where credit is added
     let onCredit: () -> Void
     /// opens the whole of what is accepted
@@ -118,9 +121,18 @@ struct BotRequestCard: View {
                 .modelTiersSheet(isNeeded: isReadingTiers, onAccepted: { isReadingTiers = false }) {
                     isReadingTiers = false
                 }
+        case SdkSidecarRunRequestConnect where request.connect != nil && onConnect != nil:
+            if let ask = request.connect {
+                BotServiceAskCard(
+                    ask: ask,
+                    decline: KitAction(
+                        label: sidecarText("bot_run_not_now"), isEnabled: cancel.isEnabled, run: cancel.run
+                    )
+                ) { onConnect?(ask) }
+            }
         default:
-            // a connection is made on its own page, and one this build doesn't
-            // know is answered elsewhere
+            // one that can't be read, or that this build doesn't know, is
+            // answered elsewhere
             KitAttention(
                 title: title, message: message(sidecarText("bot_run_request_elsewhere")),
                 actions: request.canCancel ? [cancel] : []

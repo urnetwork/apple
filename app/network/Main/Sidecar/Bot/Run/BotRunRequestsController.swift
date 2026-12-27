@@ -62,6 +62,8 @@ struct BotRequestsScreen: SidecarScreenValue {
         var buyer = ""
         /// what "confirm_settings" keeps, each as it holds until then
         var settings: [SettingToConfirm] = []
+        /// of a "connect" request, nil where it can't be read
+        var connect: BotServiceAsk?
     }
 
     /// Why one of the person's provider keys stopped a run.
@@ -230,5 +232,6 @@ extension BotRequestsScreen.Request {
         reasonId = request.reason
         buyer = request.buyer
         settings = sidecarValues(request.settings?.len(), { request.settings?.get($0) }) { SettingToConfirm($0) }
+        connect = request.connect.map(BotServiceAsk.init)
     }
 }

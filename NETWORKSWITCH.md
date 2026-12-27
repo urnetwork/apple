@@ -494,7 +494,7 @@ How to read them:
 - The gap between `path-recovery started` and `network_change` measures A1.
 - A `kick: closing` line with no successful re-dial for seconds afterwards
   points to S1, S2 or S3.
-- The developer menu's `SimulateNetworkChange` runs the SDK half without the
+- The sdk's `SimulateNetworkChange` runs the SDK half without the
   extension plumbing. That separates the A findings from the S findings.
 
 ## Fix plan: shared layer

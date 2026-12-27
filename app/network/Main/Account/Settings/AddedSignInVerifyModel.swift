@@ -39,9 +39,6 @@ final class AddedSignInVerifyModel: ObservableObject {
     /// after a code was sent, how long Resend waits (the login verify screen's hold)
     static let resendHoldSeconds: TimeInterval = 15
 
-    /// shown when /auth/verify refuses the code (CreateNetworkVerifyView's text)
-    static let verifyErrorMessage = "There was an error authenticating, please try again later."
-
     @Published private(set) var step: Step = .idle
 
     @Published var otp: String = "" {
@@ -184,16 +181,13 @@ final class AddedSignInVerifyModel: ObservableObject {
         args.verifyCode = otp
 
         var verified = false
-        // the account's session cap refused the verification, which mints a
-        // session (its jwt is not installed): say so, with this device's way
-        // to free one, instead of the wrong-code line
-        var sessionLimitReached = false
+        var verifyError: Error?
         do {
             // the returned jwt is for this same network: not installed
             _ = try await api.authVerify(args)
             verified = true
         } catch {
-            sessionLimitReached = error is SessionLimitReachedError
+            verifyError = error
             print("[AddedSignInVerify] verify error: \(error.localizedDescription)")
         }
 
@@ -205,13 +199,25 @@ final class AddedSignInVerifyModel: ObservableObject {
         if verified {
             step = .verified
         } else {
-            // setting otp clears the error (didSet), so set the message after.
-            // The login verify screen's text, unlocalized there as well.
+            // setting otp clears the error (didSet), so set the message after
             otp = ""
-            otpErrorMessage = sessionLimitReached ? SessionLimitReachedError.signedInMessage : Self.verifyErrorMessage
+            if let verifyError {
+                otpErrorMessage = Self.verifyErrorText(verifyError)
+            }
         }
         updateResendEnabled()
         return verified
+    }
+
+    /// The line for a failed verify. The account's session cap refuses the
+    /// verification, which mints a session (its jwt is not installed): say so
+    /// with this device's way to free one. Any other failure has the sign-in
+    /// verify screen's line: a refused code, or why the code was not checked.
+    static func verifyErrorText(_ error: Error) -> String {
+        if error is SessionLimitReachedError {
+            return SessionLimitReachedError.signedInMessage
+        }
+        return verifyFailureText(error)
     }
 
     /// Counts a rate limit down and ends the resend hold. The view calls it every second.

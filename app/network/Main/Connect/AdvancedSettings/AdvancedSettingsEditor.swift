@@ -29,6 +29,7 @@
 //  - Fixed IP backup, in every mode (owner, 2026-12-08): the exit or place
 //    Fixed IP falls back to, picked from a search of the location list; its
 //    row picks as the sdk says (Fixed IP on, a unique IP off).
+//  - Post Quantum Encryption, on by default, where the sdk says its row shows.
 //  - Reset to defaults, and Done.
 //
 //  No rule lives here (connect CODESTYLE, "SDK"): the editor draws the sdk's
@@ -75,6 +76,9 @@ struct AdvancedSettingsEditor: View {
                         carrierSection(panel)
                         excludedLocationsSection(panel)
                         fixedIpBackupSection(panel)
+                        if panel.postQuantumEncryptionAvailable {
+                            postQuantumSection(panel)
+                        }
                     } else {
                         ProgressView()
                             .frame(maxWidth: .infinity)
@@ -168,6 +172,9 @@ struct AdvancedSettingsEditor: View {
                     }
                 }
             )
+            if panel.uniqueIp {
+                newAddress(panel)
+            }
             switch panel.exitFilterStatus {
             case SdkExitFilterStatusUpgradeRequired:
                 // the server refused the filter: the network is not on Pro
@@ -187,6 +194,72 @@ struct AdvancedSettingsEditor: View {
             default:
                 EmptyView()
             }
+        }
+    }
+
+    /// Unique IP's New address, in the secondary style, and the sdk's note
+    /// under it (AdvancedNewAddressNote*). The note's place is as tall as the
+    /// longest one in the language, so a note that comes, changes or goes moves
+    /// nothing under it.
+    private func newAddress(_ panel: AdvancedPanel) -> some View {
+        VStack(alignment: .leading, spacing: 6) {
+            Button(action: { advancedSettingsStore.requestNewAddress() }) {
+                Text("New address")
+                    .font(themeManager.currentTheme.bodyFont)
+                    .foregroundColor(themeManager.currentTheme.textColor)
+                    .frame(maxWidth: .infinity, minHeight: 44)
+                    .overlay(
+                        RoundedRectangle(cornerRadius: 12)
+                            .stroke(ThemePalette.accentMarkColor, lineWidth: 1)
+                    )
+                    .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            .disabled(!panel.newAddressEnabled)
+            .opacity(panel.newAddressEnabled ? 1 : 0.5)
+
+            ZStack(alignment: .topLeading) {
+                ForEach(Self.newAddressNotes, id: \.self) { note in
+                    newAddressNote(note)
+                        .hidden()
+                }
+                newAddressNote(panel.newAddressNote)
+            }
+        }
+    }
+
+    // every note, for the room the note's place keeps
+    private static let newAddressNotes = [
+        SdkAdvancedNewAddressNoteNotConnected,
+        SdkAdvancedNewAddressNoteChanging,
+        SdkAdvancedNewAddressNoteChanged,
+        SdkAdvancedNewAddressNoteUnconfirmed,
+        SdkAdvancedNewAddressNoteRateLimited,
+        SdkAdvancedNewAddressNoteNoSupply,
+        SdkAdvancedNewAddressNoteFailed,
+    ]
+
+    /// What became of New address; what went wrong has the look of the exit
+    /// filter's lines.
+    @ViewBuilder
+    private func newAddressNote(_ name: String) -> some View {
+        switch name {
+        case SdkAdvancedNewAddressNoteNotConnected:
+            note(Text("Works while you're connected to a location."))
+        case SdkAdvancedNewAddressNoteChanging:
+            note(Text("Changing address…"))
+        case SdkAdvancedNewAddressNoteChanged:
+            note(Text("Address changed."))
+        case SdkAdvancedNewAddressNoteUnconfirmed:
+            note(Text("We couldn't confirm that the address changed."))
+        case SdkAdvancedNewAddressNoteRateLimited:
+            status(Text("You can get a new address once a minute and up to 60 times a day. Try again later."))
+        case SdkAdvancedNewAddressNoteNoSupply:
+            status(Text("No other unique IP is available in this location right now. This device keeps its current one."))
+        case SdkAdvancedNewAddressNoteFailed:
+            status(Text("Couldn't change the address. Try again in a minute."))
+        default:
+            EmptyView()
         }
     }
 
@@ -401,6 +474,18 @@ struct AdvancedSettingsEditor: View {
         }
     }
 
+    /// One switch, which is its own title.
+    private func postQuantumSection(_ panel: AdvancedPanel) -> some View {
+        section(nil) {
+            switchRow(
+                Text("Post Quantum Encryption"),
+                note: nil,
+                isOn: panel.postQuantumEncryption,
+                set: { advancedSettingsStore.setPostQuantumEncryption($0) }
+            )
+        }
+    }
+
     private var bottomBar: some View {
         VStack(spacing: 0) {
             Divider()
@@ -425,26 +510,28 @@ struct AdvancedSettingsEditor: View {
 
     // MARK: parts
 
-    /// A card: its title, the Pro badge when the section needs Pro, then its
-    /// rows.
+    /// A card: its title when it has one, the Pro badge when the section
+    /// needs Pro, then its rows.
     private func section<Content: View>(
-        _ title: Text,
+        _ title: Text?,
         proBadge: Bool = false,
         @ViewBuilder content: () -> Content
     ) -> some View {
         VStack(alignment: .leading, spacing: 12) {
-            HStack(spacing: 8) {
-                title
-                    .font(themeManager.currentTheme.secondaryBodyFont)
-                    .foregroundColor(themeManager.currentTheme.textMutedColor)
-                if proBadge {
-                    Text("Pro")
-                        .font(.system(size: 11, weight: .semibold))
-                        .foregroundColor(.urReferralGoldInk)
-                        .padding(.horizontal, 7)
-                        .padding(.vertical, 2)
-                        .background(introProGold)
-                        .cornerRadius(8)
+            if let title {
+                HStack(spacing: 8) {
+                    title
+                        .font(themeManager.currentTheme.secondaryBodyFont)
+                        .foregroundColor(themeManager.currentTheme.textMutedColor)
+                    if proBadge {
+                        Text("Pro")
+                            .font(.system(size: 11, weight: .semibold))
+                            .foregroundColor(.urReferralGoldInk)
+                            .padding(.horizontal, 7)
+                            .padding(.vertical, 2)
+                            .background(introProGold)
+                            .cornerRadius(8)
+                    }
                 }
             }
             content()
@@ -509,10 +596,10 @@ struct AdvancedSettingsEditor: View {
         }
     }
 
-    /// A label over its note, and a switch.
+    /// A label, over its note when it has one, and a switch.
     private func switchRow(
         _ label: Text,
-        note: Text,
+        note: Text?,
         isOn: Bool,
         set: @escaping (Bool) -> Void
     ) -> some View {
@@ -521,10 +608,12 @@ struct AdvancedSettingsEditor: View {
                 label
                     .font(themeManager.currentTheme.bodyFont)
                     .foregroundColor(themeManager.currentTheme.textColor)
-                note
-                    .font(themeManager.currentTheme.secondaryBodyFont)
-                    .foregroundColor(themeManager.currentTheme.textMutedColor)
-                    .fixedSize(horizontal: false, vertical: true)
+                if let note {
+                    note
+                        .font(themeManager.currentTheme.secondaryBodyFont)
+                        .foregroundColor(themeManager.currentTheme.textMutedColor)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
             }
         }
         .toggleStyle(.switch)
@@ -613,7 +702,7 @@ struct AdvancedSpeedCheckRowView: View {
         if row.state == SdkProviderSpeedStateNoAnswer {
             return String(localized: "No answer")
         }
-        return Self.metricsText(latencyMillis: row.latencyMillis, speedMbps: row.speedMbps, slow: row.slow, legacy: row.legacy)
+        return Self.metricsText(latencyMillis: row.latencyMillis, speedMbps: row.speedMbps, speedAtLeast: row.speedAtLeast, slow: row.slow, legacy: row.legacy)
     }
 
     /// The sdk's tone of the line: the secondary text, the faint text, or the
@@ -630,14 +719,15 @@ struct AdvancedSpeedCheckRowView: View {
     }
 
     /// "42 ms · 24 Mbps" in the app's language, a value not yet measured "—"
-    /// with its unit kept, "Speed test not supported" in place of a legacy
+    /// with its unit kept, "10 Mbps or more" when the test could measure no
+    /// more, "Speed test not supported" in place of a legacy
     /// provider's speed, and "· Slow" after a slow provider's (the Advanced
-    /// table's: the Dynamic Island's "Slow" is the internet's).
-    static func metricsText(latencyMillis: Int?, speedMbps: Int?, slow: Bool, legacy: Bool) -> String {
+    /// table's).
+    static func metricsText(latencyMillis: Int?, speedMbps: Int?, speedAtLeast: Bool, slow: Bool, legacy: Bool) -> String {
         let latency = latencyMillis.map { String(localized: "\($0) ms") } ?? pendingText("%lld ms")
         let speed = legacy
             ? String(localized: "Speed test not supported")
-            : speedMbps.map { String(localized: "\($0) Mbps") } ?? pendingText("%lld Mbps")
+            : speedMbps.map { speedAtLeast ? String(localized: "\($0) Mbps or more") : String(localized: "\($0) Mbps") } ?? pendingText("%lld Mbps")
         var parts = [latency, speed]
         if slow {
             parts.append(String(localized: "Slow", table: "Advanced"))
@@ -678,10 +768,12 @@ struct AdvancedSpeedCheckRowView: View {
 }
 
 /// A measurement being measured, as a download in the app stores: a ring in
-/// the action blue that fills from 0 to 1 over a faint track.
+/// the action blue that fills from 0 to 1 over a faint track, in steps with
+/// Reduce Motion. The connect screen's Optimize line draws it too.
 struct AdvancedSpeedCheckRing: View {
 
     @EnvironmentObject var themeManager: ThemeManager
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     let progress: Double
 
@@ -693,7 +785,7 @@ struct AdvancedSpeedCheckRing: View {
                 .trim(from: 0, to: min(1, max(0, progress)))
                 .stroke(ThemePalette.accentMarkColor, style: StrokeStyle(lineWidth: 2, lineCap: .round))
                 .rotationEffect(.degrees(-90))
-                .animation(.linear(duration: 0.25), value: progress)
+                .animation(reduceMotion ? nil : .linear(duration: 0.25), value: progress)
         }
         .padding(2)
     }

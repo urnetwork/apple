@@ -190,7 +190,7 @@ func TestTheHostedProxiesRowFollowsTheServer(t *testing.T) {
 		"default:", "self = .unchanged",
 		`String(localized: "Opens ur.io in your browser. WireGuard, OpenVPN and SOCKS need Pro; HTTPS doesn't.")`,
 		`String(localized: "Opens ur.io in your browser.")`,
-		`String(localized: "Hosted proxies are part of Pro.")`)
+		`String(localized: "Get hosted proxies with UR Pro.")`)
 }
 
 // The notice's words are the sdk's prompt, with the date the server sent, on the
@@ -202,8 +202,8 @@ func TestTheHostedProxiesNoticeFollowsTheServer(t *testing.T) {
 		"case SdkProFeaturesPromptHostedProxiesGrace:", "self = .hostedProxiesGrace(endTime: endTime)",
 		"case SdkProFeaturesPromptHostedProxiesProRequired:", "self = .hostedProxiesProRequired",
 		`Upgrade to keep using all of them. WireGuard can take up to 30 minutes to reconnect, and OpenVPN devices need to connect again.")`,
-		`String(localized: "Hosted proxies are moving to Pro. Yours works until \(date).")`,
-		`String(localized: "Hosted proxies are part of Pro. Upgrade to use them again.")`)
+		`String(localized: "Your hosted proxies work until \(date). Keep them with UR Pro.")`,
+		`String(localized: "Use hosted proxies again with UR Pro: HTTPS, SOCKS, WireGuard and OpenVPN.")`)
 	hostedProxiesInOrder(t, "ProFeaturesNoticeStore", notice,
 		"let hostedProxies = snapshot?.status?.hostedProxies",
 		`ProFeaturesPrompt(snapshot?.mainPrompt ?? "", endTime: hostedProxies?.endTime ?? 0)`,
@@ -267,9 +267,9 @@ func TestTheHostedProxiesWordsAreInTheCatalog(t *testing.T) {
 	}
 	for _, key := range []string{
 		"Hosted proxies",
-		"Hosted proxies are part of Pro.",
-		"Hosted proxies are part of Pro. Upgrade to use them again.",
-		"Hosted proxies are moving to Pro. Yours works until %@.",
+		"Get hosted proxies with UR Pro.",
+		"Use hosted proxies again with UR Pro: HTTPS, SOCKS, WireGuard and OpenVPN.",
+		"Your hosted proxies work until %@. Keep them with UR Pro.",
 		"SOCKS, WireGuard and OpenVPN are part of Pro, so they no longer work on your proxies. HTTP and HTTPS are moving to Pro too: they work until %@. Upgrade to keep using all of them. WireGuard can take up to 30 minutes to reconnect, and OpenVPN devices need to connect again.",
 		"Opens ur.io in your browser.",
 		"Running many proxies? Ask about the Embed plan: %@",

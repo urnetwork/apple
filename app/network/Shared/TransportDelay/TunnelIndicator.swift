@@ -7,7 +7,7 @@
 //  the staggered fade are pure values, pinned by TunnelIndicatorTests against
 //  the design canvas's Tunnel component, the reference implementation.
 //
-//  Compiled into the app and the widget extension (the Live Activity). No
+//  Compiled into the app and the widget extension (the dashboard's pill). No
 //  font or asset dependency.
 //
 
@@ -172,12 +172,11 @@ enum TunnelMotion {
 
 /// The tunnel, drawn: all six squares stay in the tree and only their opacity
 /// and scale change, since insertion transitions are less dependable in
-/// widgets and Live Activities. With Reduce Motion the fades and their
-/// stagger stay and the scale goes.
+/// widgets. With Reduce Motion the fades and their stagger stay and the scale
+/// goes.
 ///
 /// `fromDepth` is the depth before the change being drawn, which orders the
-/// stagger. A Live Activity passes its previous level; in the app,
-/// AnimatedTunnelIndicator tracks it.
+/// stagger. In the app, AnimatedTunnelIndicator tracks it.
 struct TunnelIndicator: View {
     let depth: Int
     var fromDepth: Int? = nil

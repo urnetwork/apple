@@ -163,11 +163,12 @@ enum SplitLayout {
     static let drawerCanvasMinSide: CGFloat = 48
     static let paneCanvasMinSide: CGFloat = 64
 
-    /// The canvas block (ConnectButtonView): its padding, and the gaps above
-    /// and below the status line at full size, which scale with the canvas.
+    /// The canvas block (ConnectButtonView): its padding, and the gap above
+    /// the status line at full size, which scales with the canvas. Below the
+    /// status line, the Optimize line's place (OptimizeLineView), part of the
+    /// measured status, is room enough.
     static let canvasBlockPadding: CGFloat = 16
     static let canvasStatusGap: CGFloat = 32
-    static let canvasStatusBottomGap: CGFloat = 16
 
     /// The space the phone layout keeps under the canvas block when the
     /// window is tall enough (the drawer's collapsed peek sits there).
@@ -188,7 +189,7 @@ enum SplitLayout {
     /// The canvas block's height for a canvas of `side`.
     static func canvasBlockHeight(side: CGFloat, statusHeight: CGFloat) -> CGFloat {
         let scale = side / canvasFullSide
-        return 2 * canvasBlockPadding + side + (canvasStatusGap + canvasStatusBottomGap) * scale + statusHeight
+        return 2 * canvasBlockPadding + side + canvasStatusGap * scale + statusHeight
     }
 
     /// The largest canvas whose block fits in `height`, within the range.
@@ -198,7 +199,7 @@ enum SplitLayout {
         minimum: CGFloat,
         maximum: CGFloat
     ) -> CGFloat {
-        let perPoint = 1 + (canvasStatusGap + canvasStatusBottomGap) / canvasFullSide
+        let perPoint = 1 + canvasStatusGap / canvasFullSide
         let side = ((height - 2 * canvasBlockPadding - statusHeight) / perPoint).rounded(.down)
         return min(maximum, max(minimum, side))
     }

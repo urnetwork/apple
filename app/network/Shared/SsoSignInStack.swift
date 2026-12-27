@@ -4,13 +4,12 @@
 //
 //  The single sign-on stack of the login screen and of the add sign-in
 //  method sheet: Google, Apple, Microsoft and X, in that order, as buttons of
-//  one look (SsoSignInButton). The stack is the sdk's (SignInStack, sdk
-//  sso_sign_in_methods.go): its default list, which names Google, Apple,
-//  Microsoft and X once the sdk's default change lands, filtered to the
-//  providers this build can run. The app asks the api nothing when a sign-in
-//  screen opens (owner, 2026-12-07: "assume microsoft and x will be there on
-//  the next app release. we can't ping the api when the app opens"), so the
-//  screens make no request before the user signs in.
+//  one look (SsoSignInButton). This is the stack without an answer of the
+//  server: the sdk's default list (SignInStack, sdk sso_sign_in_methods.go),
+//  filtered to the providers this build can run. The add sheet draws it as it
+//  is and asks nothing; a service that is switched off is refused there with
+//  the server's words. The login screen draws it through SsoSignInMethodsModel,
+//  which follows the server.
 //
 
 import Foundation
@@ -38,6 +37,26 @@ enum SsoProvider: String, CaseIterable, Hashable, Identifiable {
         case .x:
             return String(localized: "Sign in with X")
         }
+    }
+
+    /// The service's own name, the same in every language.
+    var serviceName: String {
+        switch self {
+        case .google:
+            return "Google"
+        case .apple:
+            return "Apple"
+        case .microsoft:
+            return "Microsoft"
+        case .x:
+            return "X"
+        }
+    }
+
+    /// What to do while the server has the service switched off
+    /// (SsoSignInRow.off).
+    var signInOffText: String {
+        String(localized: "Sign-in with \(serviceName) is off right now. Use another sign-in of your account, or write to support@ur.io.")
     }
 }
 
@@ -68,8 +87,9 @@ enum SsoSignInStack {
         )
     }
 
-    /// The stack to show, in its order: the sdk's default list of the
-    /// providers the build runs (sdk SignInStack with no api list).
+    /// The stack without an answer of the server, in its order: the sdk's
+    /// default list of the providers the build runs (sdk SignInStack with no
+    /// api list).
     static func providers(buildProviders: [SsoProvider]) -> [SsoProvider] {
         guard let stack = SdkSignInStack(nil, stringList(buildProviders.map { $0.rawValue })) else {
             return []

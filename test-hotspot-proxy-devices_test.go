@@ -550,13 +550,17 @@ func TestHotspotProxyDevicesViewWiring(t *testing.T) {
 	sheet := hotspotProxyDevicesBetween(t, "HotspotProxyDeviceSheetView", view,
 		"struct HotspotProxyDeviceSheetView: View {", "\n}\n")
 	hotspotProxyDevicesInOrder(t, "HotspotProxyDeviceSheetView", sheet,
-		"TextField(text: $label", `Text("Rename")`, `text: "Rename"`, "store.renameDevice(label)",
+		"TextField(text: $label", `Text("Rename")`, ".onSubmit(rename)", `text: "Rename"`, "action: rename",
 		"Button(role: .destructive) {", "store.requestDisconnect()", `Text("Disconnect")`,
 		"store.dismissDevice()", `Text("Cancel")`,
 		`.confirmationDialog(`, `Text("Disconnect \(device.displayName)? It can't reconnect until you allow it.")`,
 		"get: { store.deviceSheet.confirming }", "store.cancelDisconnect()", "presenting: device",
 		"Button(role: .destructive) {", "store.confirmDisconnect(presented)", `Text("Disconnect")`,
 		"Button(role: .cancel) {", "store.cancelDisconnect()", `Text("Cancel")`)
+	// the return key and the button do the same: the name is saved, and the
+	// text kept for a closed sheet (SheetDrafts) is dropped
+	rename := hotspotProxyDevicesBetween(t, "HotspotProxyDeviceSheetView.rename", sheet, "private func rename() {", "\n    }\n")
+	hotspotProxyDevicesInOrder(t, "rename", rename, "SheetDrafts.shared.clear(draftName)", "store.renameDevice(label)")
 	if n := strings.Count(view, "confirmDisconnect("); n != 1 {
 		t.Errorf("the view confirms a disconnect in %d places, want 1: the confirmation's Disconnect", n)
 	}

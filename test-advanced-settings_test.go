@@ -7,6 +7,7 @@ import (
 	"path/filepath"
 	"regexp"
 	"runtime"
+	"strconv"
 	"strings"
 	"testing"
 )
@@ -95,18 +96,24 @@ const (
 func TestAdvancedPerformanceProfileIsTheSdks(t *testing.T) {
 	manager := advancedRead(t, advancedDeviceManager)
 
-	create := advancedSection(t, "DeviceManager", manager, "private func createPerformanceProfile(", "private func propagatePerformanceProfileToDevice() {")
-	advancedInOrder(t, "createPerformanceProfile", create,
+	save := advancedSection(t, "DeviceManager", manager, "private func savePerformanceProfile(", "private func propagatePerformanceProfileToDevice() {")
+	advancedInOrder(t, "savePerformanceProfile", save,
 		"localState: SdkLocalState,",
 		"case .auto: sdkWindowType = SdkWindowTypeAuto",
 		"case .quality: sdkWindowType = SdkWindowTypeQuality",
 		"case .speed: sdkWindowType = SdkWindowTypeSpeed",
-		"return localState.buildPerformanceProfile( sdkWindowType, fixedIp: isFixedSize, allowDirect: allowDirect, postQuantumEncryption: postQuantumEncryption )")
+		"return try localState.saveConnectOptionsPerformanceProfile( sdkWindowType, fixedIp: isFixedSize, allowDirect: allowDirect )")
 	advancedInOrder(t, "propagatePerformanceProfileToDevice", manager,
 		"private func propagatePerformanceProfileToDevice() {",
-		"guard let localState = asyncLocalState?.getLocalState(), let profile = createPerformanceProfile( localState: localState,",
-		"try localState.setPerformanceProfile(performanceProfile.value)",
+		"guard let localState = asyncLocalState?.getLocalState(), let profile = savePerformanceProfile( localState: localState,",
 		"device.setPerformanceProfile(performanceProfile.value)")
+	// built and saved in one step of the sdk's, never a built profile saved
+	// after it, over a change made meanwhile
+	for _, gone := range []string{"localState.buildPerformanceProfile(", "localState.setPerformanceProfile("} {
+		if strings.Contains(manager, gone) {
+			t.Errorf("DeviceManager still has %q", gone)
+		}
+	}
 	if !strings.Contains(manager, "self.fixedIpSize = SdkIsFixedIpPerformanceProfile(performanceProfile)") {
 		t.Error("the Fixed IP switch is not read back with SdkIsFixedIpPerformanceProfile")
 	}
@@ -178,6 +185,7 @@ func TestAdvancedStoreReadsAndWritesTheSdkOffTheMainActor(t *testing.T) {
 		"case SdkAdvancedSummaryKindCarrier: chips.append(.carrier(name: item.carrierName))",
 		"case SdkAdvancedSummaryKindExcludedLocations: chips.append(.excludedLocations(count: item.count))",
 		"case SdkAdvancedSummaryKindFixedIpBackup: chips.append(.fixedIpBackup)",
+		"case SdkAdvancedSummaryKindPostQuantumOff: chips.append(.postQuantumOff)",
 		"default: break")
 	if !strings.Contains(store, "chips: chips(snapshot.chips),") {
 		t.Error("the panel's chips are not the snapshot's")
@@ -193,6 +201,7 @@ func TestAdvancedStoreReadsAndWritesTheSdkOffTheMainActor(t *testing.T) {
 		"func setCarriersWanted(_ wanted: Bool) { carriersWanted = wanted controller?.setCarriersWanted(wanted) }",
 		"func reloadCarriers() { controller?.reloadCarriers() }",
 		"func setFixedIpBackup(_ location: SdkConnectLocation?) { controller?.setFixedIpBackup(location) }",
+		"func setPostQuantumEncryption(_ postQuantumEncryption: Bool) { controller?.setPostQuantumEncryption(postQuantumEncryption) }",
 		"func resetToDefaults() { controller?.resetToDefaults() }",
 		"func testConnectedProviders() { controller?.testConnectedProviders() }",
 		"func stopTest() { controller?.stopTest() }",
@@ -222,7 +231,6 @@ func TestAdvancedRowUnderTheProviderOptions(t *testing.T) {
 		`Picker( "Connection Mode",`,
 		`Text("Fixed IP")`,
 		`Text("Strong Anonymization")`,
-		`Text("Post Quantum Encryption")`,
 		"Divider()",
 		"AdvancedSettingsRow(open: openAdvanced)")
 
@@ -241,7 +249,8 @@ func TestAdvancedRowUnderTheProviderOptions(t *testing.T) {
 		`case .uniqueIp: return Text("Unique IP")`,
 		`case .carrier(let name): return Text("Carrier: \(name)")`,
 		`case .excludedLocations(let count): return Text("\(count) regions excluded")`,
-		`case .fixedIpBackup: return Text("Fixed IP backup")`)
+		`case .fixedIpBackup: return Text("Fixed IP backup")`,
+		`case .postQuantumOff: return Text("Post-quantum off")`)
 
 	// both connect views present the editor, and open the upgrade once it
 	// has closed
@@ -276,6 +285,7 @@ func TestAdvancedEditorAsDrawn(t *testing.T) {
 		"speedCheckSection(panel)",
 		"carrierSection(panel)",
 		"excludedLocationsSection(panel) fixedIpBackupSection(panel)",
+		"if panel.postQuantumEncryptionAvailable { postQuantumSection(panel) }",
 		`.navigationTitle("Advanced")`,
 		"ToolbarItem(placement: .cancellationAction) {",
 		`.accessibilityLabel(Text("Close"))`,
@@ -380,6 +390,49 @@ func TestAdvancedEditorAsDrawn(t *testing.T) {
 	}
 }
 
+// Post-quantum encryption is the Advanced editor's switch, in no other part of
+// the drawer, and the sdk's saved profile holds its one value: the app keeps a
+// copy it only reads, from the profile it builds, for the location list. The
+// drawer's no post-quantum exits notice turns off the same value.
+func TestAdvancedPostQuantumSwitchIsTheSdks(t *testing.T) {
+	editor := advancedRead(t, advancedEditor)
+	advancedInOrder(t, "postQuantumSection", editor,
+		"private func postQuantumSection(_ panel: AdvancedPanel) -> some View { section(nil) { switchRow(",
+		`Text("Post Quantum Encryption"), note: nil,`,
+		"isOn: panel.postQuantumEncryption,",
+		"set: { advancedSettingsStore.setPostQuantumEncryption($0) }")
+	store := advancedRead(t, advancedStore)
+	advancedInOrder(t, "AdvancedSettingsStore.panel", store,
+		"postQuantumEncryption: snapshot.postQuantumEncryption,",
+		"postQuantumEncryptionAvailable: snapshot.postQuantumEncryptionAvailable,")
+
+	actions := advancedRead(t, "app/network/Main/Connect/ConnectActions/ConnectActions.swift")
+	if strings.Contains(actions, `Text("Post Quantum Encryption")`) || strings.Contains(actions, "postQuantumEncryption") {
+		t.Error("the drawer still has the switch beside the Advanced editor's")
+	}
+	advancedInOrder(t, "the no post-quantum exits notice", actions,
+		"let turnOffPostQuantum: () -> Void",
+		`text: "Turn off post-quantum", action: turnOffPostQuantum,`)
+	for _, rel := range []string{
+		"app/network/Main/Connect/ConnectView-iOS.swift",
+		"app/network/Main/Connect/ConnectView-macOS.swift",
+	} {
+		if !strings.Contains(advancedRead(t, rel), "turnOffPostQuantum: { deviceManager.turnOffPostQuantum() },") {
+			t.Errorf("%s does not hand the notice the sdk's switch", rel)
+		}
+	}
+
+	manager := advancedRead(t, advancedDeviceManager)
+	advancedInOrder(t, "DeviceManager.turnOffPostQuantum", manager,
+		"@Published private(set) var postQuantumEncryption: Bool = SdkDefaultPostQuantumEncryption.boolValue",
+		"func turnOffPostQuantum() {",
+		"try localState.setPostQuantumEncryption(false)")
+	advancedInOrder(t, "propagatePerformanceProfileToDevice", manager,
+		"private func propagatePerformanceProfileToDevice() {",
+		"let profile = savePerformanceProfile(",
+		"if postQuantumEncryption != profile.postQuantumEncryption { postQuantumEncryption = profile.postQuantumEncryption }")
+}
+
 // Every string the row and the editor show is in the string catalog, in
 // every language the app carries.
 func TestAdvancedStringsAreInTheCatalog(t *testing.T) {
@@ -413,7 +466,7 @@ func TestAdvancedStringsAreInTheCatalog(t *testing.T) {
 		"Needs carrier data on each provider first.", "Excluded locations", "Excluded exit locations",
 		"The same list as Settings → Excluded exit locations.", "Backup exit", "None",
 		"Used only if the fixed exit goes offline. Works with Fixed IP on.", "Reset to defaults", "Done", "Close",
-		"Search countries, regions and cities",
+		"Search countries, regions and cities", "Post Quantum Encryption", "Post-quantum off",
 		"No unique exit is available here right now.", "Too many unique exit changes. Try again later.",
 		"Not used while Unique IP is on.", "Works with Fixed IP on.",
 	} {
@@ -424,6 +477,42 @@ func TestAdvancedStringsAreInTheCatalog(t *testing.T) {
 		}
 		if len(entry.Localizations) < 29 {
 			t.Errorf("%q has %d languages, expected the app's 29", key, len(entry.Localizations))
+		}
+	}
+}
+
+// The connection reminder, which the app and the tunnel extension schedule, and
+// the welcome-back sheet say that post-quantum encryption is on by default, and
+// the reminder that it is under Advanced. The app looks their words up by the
+// English text, so each is the catalog's own key, in every language.
+func TestPostQuantumLinesAreTheCatalogs(t *testing.T) {
+	var catalog struct {
+		Strings map[string]struct {
+			ExtractionState string                     `json:"extractionState"`
+			Localizations   map[string]json.RawMessage `json:"localizations"`
+		} `json:"strings"`
+	}
+	data, err := os.ReadFile(filepath.Join(filepath.Dir(advancedRootFile(t)), "app/network/Shared/Resources/Localizable.xcstrings"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := json.Unmarshal(data, &catalog); err != nil {
+		t.Fatal(err)
+	}
+	reminder := "Post Quantum Encryption is on by default. Find it under Advanced in the connection options on the Connect screen."
+	item := "Post Quantum Encryption is on by default in the app. It seals your session between your device and the provider."
+	for file, line := range map[string]string{
+		"app/network/Shared/Services/Reengagement.swift":  reminder,
+		"app/extension/TunnelReengageRecorder.swift":      reminder,
+		"app/network/Shared/Views/WelcomeBackSheet.swift": item,
+	} {
+		words := advancedSection(t, file, advancedRead(t, file), "case SdkReengageHighlightPostQuantum:", "default:")
+		if !strings.Contains(words, strconv.Quote(line)) {
+			t.Errorf("%s does not say %q", file, line)
+		}
+		entry, ok := catalog.Strings[line]
+		if !ok || entry.ExtractionState == "stale" || len(entry.Localizations) < 29 {
+			t.Errorf("the catalog has no live %q in every language", line)
 		}
 	}
 }
@@ -488,6 +577,7 @@ func TestAdvancedStoreFollowsTheDevice(t *testing.T) {
 		"state: row.state,",
 		"latencyMillis: row.hasLatency ? row.latencyMillis : nil,",
 		"speedMbps: row.hasSpeed ? row.speedMbps : nil,",
+		"speedAtLeast: row.speedAtLeast,",
 		"slow: row.slow,",
 		"removable: row.removable,",
 		"indicator: row.indicator,",
@@ -575,7 +665,7 @@ func TestSpeedCheckListIsLive(t *testing.T) {
 		`Text(verbatim: row.place.isEmpty ? String(localized: "Location unknown") : row.place)`,
 		"Text(verbatim: lineText)",
 		"if row.state == SdkProviderSpeedStateNoAnswer { return String(localized: \"No answer\") }",
-		"return Self.metricsText(latencyMillis: row.latencyMillis, speedMbps: row.speedMbps, slow: row.slow, legacy: row.legacy)")
+		"return Self.metricsText(latencyMillis: row.latencyMillis, speedMbps: row.speedMbps, speedAtLeast: row.speedAtLeast, slow: row.slow, legacy: row.legacy)")
 }
 
 // Support inbox 10222: a provider removed on the Provider Locations screen came
@@ -633,9 +723,9 @@ func TestSpeedCheckRowLayout(t *testing.T) {
 		"case SdkProviderSpeedToneFaint: return themeManager.currentTheme.textFaintColor",
 		"default: return themeManager.currentTheme.textMutedColor")
 	advancedInOrder(t, "the metrics line's text", row,
-		"static func metricsText(latencyMillis: Int?, speedMbps: Int?, slow: Bool, legacy: Bool) -> String {",
+		"static func metricsText(latencyMillis: Int?, speedMbps: Int?, speedAtLeast: Bool, slow: Bool, legacy: Bool) -> String {",
 		`let latency = latencyMillis.map { String(localized: "\($0) ms") } ?? pendingText("%lld ms")`,
-		`let speed = legacy ? String(localized: "Speed test not supported") : speedMbps.map { String(localized: "\($0) Mbps") } ?? pendingText("%lld Mbps")`,
+		`let speed = legacy ? String(localized: "Speed test not supported") : speedMbps.map { speedAtLeast ? String(localized: "\($0) Mbps or more") : String(localized: "\($0) Mbps") } ?? pendingText("%lld Mbps")`,
 		`if slow { parts.append(String(localized: "Slow", table: "Advanced")) }`,
 		`return parts.joined(separator: " · ")`,
 		"static func pendingText(_ formatKey: String) -> String {",
@@ -825,7 +915,8 @@ func TestAdvancedEditorReadsOnlyTheController(t *testing.T) {
 	for _, use := range regexp.MustCompile(`advancedSettingsStore\.([a-zA-Z]+)`).FindAllStringSubmatch(editor, -1) {
 		switch use[1] {
 		case "panel", "stepMinProviders", "stepMaxProviders", "setResidentialOnly",
-			"setUniqueIp", "setCarrier", "setCarriersWanted", "reloadCarriers", "setFixedIpBackup", "resetToDefaults",
+			"setUniqueIp", "requestNewAddress", "setCarrier", "setCarriersWanted", "reloadCarriers", "setFixedIpBackup",
+			"setPostQuantumEncryption", "resetToDefaults",
 			"testConnectedProviders", "stopTest", "removeProvider", "removeSlowProviders":
 		default:
 			t.Errorf("the editor reads advancedSettingsStore.%s, not the panel", use[1])
@@ -865,8 +956,10 @@ func TestAdvancedRowsFromTheSdksReasons(t *testing.T) {
 			t.Errorf("the editor is not %s", want)
 		}
 	}
+	// Unique IP's own button is there while its switch is on
+	rows := strings.Replace(editor, "if panel.uniqueIp { newAddress(panel) }", "", 1)
 	for _, gone := range []string{"fixedIpOn", "panel.uniqueIp ?", "panel.uniqueIp ||", "if panel.uniqueIp {", "fixedIpBackupAvailable"} {
-		if strings.Contains(editor, gone) {
+		if strings.Contains(rows, gone) {
 			t.Errorf("the editor still decides a row itself: %q", gone)
 		}
 	}
@@ -963,6 +1056,45 @@ func TestAdvancedPanelOpenOnlyWhileShown(t *testing.T) {
 	advancedInOrder(t, "AdvancedSettingsStore.adopt", store,
 		"private func adopt(_ controller: SdkAdvancedSettingsViewController) {",
 		"if carriersWanted { controller.setCarriersWanted(true) }")
+}
+
+// Unique IP has a New address button (sdk RequestNewAddress), right under its
+// switch and only while the switch is on. The sdk says whether it can be
+// pressed and what came of it (NewAddressEnabled, NewAddressNote,
+// AdvancedNewAddressNote*): the editor has words for every note, and keeps the
+// room of the longest one, so the rows below stand still.
+func TestAdvancedNewAddress(t *testing.T) {
+	store := advancedRead(t, advancedStore)
+	advancedInOrder(t, "AdvancedPanel's new address", store,
+		"func requestNewAddress() { controller?.requestNewAddress() }",
+		"newAddressEnabled: snapshot.newAddressEnabled, newAddressNote: snapshot.newAddressNote,")
+
+	editor := advancedRead(t, advancedEditor)
+	advancedInOrder(t, "exitTypeSection", editor,
+		"isOn: panel.uniqueIp,",
+		"if panel.uniqueIp { newAddress(panel) }",
+		"switch panel.exitFilterStatus {")
+	advancedInOrder(t, "newAddress", advancedBody(t, editor, "private func newAddress(_ panel: AdvancedPanel) -> some View {"),
+		"Button(action: { advancedSettingsStore.requestNewAddress() }) {",
+		`Text("New address")`,
+		"minHeight: 44",
+		".disabled(!panel.newAddressEnabled) .opacity(panel.newAddressEnabled ? 1 : 0.5)",
+		"ForEach(Self.newAddressNotes, id: \\.self) { note in newAddressNote(note) .hidden() } newAddressNote(panel.newAddressNote)")
+	advancedInOrder(t, "newAddressNote", advancedBody(t, editor, "private func newAddressNote(_ name: String) -> some View {"),
+		"switch name {",
+		`case SdkAdvancedNewAddressNoteNotConnected: note(Text("Works while you're connected to a location."))`,
+		`case SdkAdvancedNewAddressNoteChanging: note(Text("Changing address…"))`,
+		`case SdkAdvancedNewAddressNoteChanged: note(Text("Address changed."))`,
+		`case SdkAdvancedNewAddressNoteUnconfirmed: note(Text("We couldn't confirm that the address changed."))`,
+		`case SdkAdvancedNewAddressNoteRateLimited: status(Text("You can get a new address once a minute and up to 60 times a day. Try again later."))`,
+		`case SdkAdvancedNewAddressNoteNoSupply: status(Text("No other unique IP is available in this location right now. This device keeps its current one."))`,
+		`case SdkAdvancedNewAddressNoteFailed: status(Text("Couldn't change the address. Try again in a minute."))`,
+		"default: EmptyView()")
+	// every note with words keeps its room
+	names := advancedSection(t, "the editor", editor, "private static let newAddressNotes = [", "]")
+	if n := strings.Count(names, "SdkAdvancedNewAddressNote"); n != 7 {
+		t.Errorf("the note's place is sized for %d notes, want 7", n)
+	}
 }
 
 // The body of the function that `head` opens in normalized `source`, to its

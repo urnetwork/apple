@@ -730,7 +730,11 @@ extension UrApiService {
                     if resultError.code == SdkSessionErrorCodeLimitReached {
                         continuation.resume(throwing: SessionLimitReachedError())
                     } else {
-                        continuation.resume(throwing: NSError(domain: self.domain, code: -1, userInfo: [NSLocalizedDescriptionKey: resultError.message]))
+                        // the sdk's kind for the refusal, which the screen
+                        // words itself (verifyFailureText)
+                        continuation.resume(throwing: VerifyRefusedError(
+                            kind: SdkVerifyRefusalKindForError(nil, true, resultError.code, resultError.message)
+                        ))
                     }
                     return
                 }

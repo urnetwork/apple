@@ -139,7 +139,8 @@ struct ConnectActions: View {
     @Binding var selectedWindowType: WindowType
     @Binding var fixedIpSize: Bool
     @Binding var allowDirect: Bool
-    @Binding var postQuantumEncryption: Bool
+    // the no post-quantum exits notice's Turn off post-quantum
+    let turnOffPostQuantum: () -> Void
     let dailyBalanceByteCount: Int
     // the usage bar's figures' state
     // (SubscriptionBalanceViewModel.balanceFiguresLoad): a spinner, or the
@@ -627,9 +628,9 @@ struct ConnectActions: View {
 
     /**
      * The no post-quantum exits notice: the line, Pick another location,
-     * which opens the location picker, and Turn off post-quantum, which turns
-     * the connect option off and saves it as the switch does. The buttons
-     * wrap when the row doesn't fit.
+     * which opens the location picker, and Turn off post-quantum, which
+     * changes what the Advanced editor's switch does. The buttons wrap when
+     * the row doesn't fit.
      */
     @ViewBuilder
     private func postQuantumUnavailableNotice(_ notice: PostQuantumUnavailableNotice) -> some View {
@@ -661,7 +662,7 @@ struct ConnectActions: View {
     private var postQuantumTurnOffButton: some View {
         UrButton(
             text: "Turn off post-quantum",
-            action: { postQuantumEncryption = false },
+            action: turnOffPostQuantum,
             style: .outlineSecondary,
             accessibilityIdentifier: "acceptance.postQuantumUnavailable.turnOff"
         )
@@ -886,25 +887,13 @@ struct ConnectActions: View {
 
         Spacer().frame(height: 12)
 
-        /**
-         * Post quantum encryption
-         * Opportunistic e2e: providers without support fall
-         * back to plaintext at this layer
-         */
-        Toggle(isOn: $postQuantumEncryption) {
-            Text("Post Quantum Encryption")
-                .font(themeManager.currentTheme.bodyFont)
-        }
-
-        Spacer().frame(height: 12)
-
         Divider()
 
         Spacer().frame(height: 4)
 
         /**
-         * Advanced: the advanced provider settings that differ from their
-         * defaults, as chips, and their editor
+         * Advanced: the advanced settings that differ from their defaults,
+         * as chips, and their editor
          */
         AdvancedSettingsRow(open: openAdvanced)
     }

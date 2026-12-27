@@ -37,6 +37,16 @@ struct CloudMachinesScreen: SidecarScreenValue {
     /// privacy tiers, and goes on by itself once that is accepted
     var needsTiers = false
     var notice: CloudNotice?
+    /// what the machine that was deleted left in the cloud
+    var left = CloudLeft()
+    /// the machine that is open costs nothing any more, and the rest of it can
+    /// be deleted. `finishSignsIn`: that begins with Google's page
+    var canFinishDelete = false
+    var finishSignsIn = false
+    /// AWS's console waits for the person, who can hand in its link
+    var canHandInLink = false
+    /// an SdkSidecarCloudError* of the link that was handed in, "" for none
+    var linkErrorId = ""
 
     /// An unfinished machine is dealt with on its card in the list.
     var isUnfinishedOpen: Bool {
@@ -51,12 +61,19 @@ struct CloudMachinesScreen: SidecarScreenValue {
     /// What the page of the machine that is open has at its foot.
     enum Foot {
         case signIn, start, stop
+        /// the cloud's page is open: the way out of it
+        case waiting
+        /// what an earlier delete left, which is free
+        case finishDelete
         /// its cloud's own page, and taking it off the list
         case unchecked
     }
 
     var foot: Foot? {
         if machine?.unchecked != nil { return .unchecked }
+        if actId == SdkSidecarCloudMachineActSignIn { return .waiting }
+        // the one press signs in as well
+        if machine?.isEmptied == true { return .finishDelete }
         // a machine whose first read was refused is known by its id alone
         if needsSignIn { return .signIn }
         switch machine?.stateId {
@@ -66,7 +83,7 @@ struct CloudMachinesScreen: SidecarScreenValue {
         }
     }
 
-    var offersDelete: Bool { machine != nil && machine?.unchecked == nil && !needsSignIn }
+    var offersDelete: Bool { machine != nil && machine?.unchecked == nil && machine?.isEmptied != true && !needsSignIn }
     var offersSize: Bool { offersDelete && !sizeIds.isEmpty }
 }
 
@@ -157,7 +174,15 @@ final class CloudMachinesController: SidecarScreenController {
                 needsTiers: snapshot.needsTiers,
                 notice: CloudNotice(
                     id: snapshot.noticeId, errorId: snapshot.noticeErrorId, text: snapshot.noticeText
-                )
+                ),
+                left: CloudLeft(
+                    parts: CloudPart.all(snapshot.left), cloudId: snapshot.leftCloudId,
+                    isIndexerLeft: snapshot.leftIndexer
+                ),
+                canFinishDelete: snapshot.canFinishDelete,
+                finishSignsIn: snapshot.finishSignsIn,
+                canHandInLink: snapshot.canPasteLink,
+                linkErrorId: snapshot.linkErrorId
             )
             return true
         }
@@ -171,6 +196,9 @@ final class CloudMachinesController: SidecarScreenController {
     /// The size and the disk to price. The disk only grows.
     func setSize(_ sizeId: String, diskGib: Int64) { machines.setSize(sizeId, diskGib: diskGib) }
     func signInHere(machineId: String) { machines.sign(inHere: machineId) }
+    func cancelSignIn() { machines.cancelSignIn() }
+    /// The link of AWS's console, from the person's own hand.
+    func handIn(link: String) { machines.setConsoleLink(link) }
     func start(_ machine: CloudMachine) { machines.startMachine(machine.id) }
     /// Not now, where a start waits for the page of the privacy tiers.
     func cancelStart() { machines.cancelStart() }
@@ -187,6 +215,8 @@ final class CloudMachinesController: SidecarScreenController {
         machines.open(machine.id)
         machines.delete(machine.id, withStore: withStore)
     }
+    /// The rest of a delete, which costs nothing and holds nothing.
+    func finishDelete(_ machine: CloudMachine) { machines.finishDelete(machine.id) }
     /// Takes one off the record that the person deleted in the cloud's own
     /// console. Only where `canDeleteRemoved` offers it.
     func deleteRemoved(_ machine: CloudMachine, withStore: Bool) {

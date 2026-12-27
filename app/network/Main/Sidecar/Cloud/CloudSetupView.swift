@@ -84,20 +84,23 @@ private struct CloudSetupPage: View {
                 KitSection {
                     KitMessage(
                         text: CloudWords.setupNotice(notice, cloudId: screen.choice.cloudId),
-                        action: KitAction(label: sidecarText("dismiss")) { controller?.dismissNotice() },
+                        // what may go on costing money goes with the page alone
+                        action: screen.left.isEmpty
+                            ? KitAction(label: sidecarText("dismiss")) { controller?.dismissNotice() } : nil,
                         isInCard: true
                     )
                 }
+                CloudLeftGroup(left: screen.left)
             }
             // a machine that is made is shown whatever became of the list of
             // clouds
             if isMade {
-                CloudMaking(screen: screen, links: links)
+                CloudMaking(screen: screen, controller: controller, links: links)
             } else {
                 KitRead(
                     shown: screen.shown,
                     words: .page(
-                        empty: sidecarText("cloud_setup_empty"),
+                        empty: CloudWords.missing(screen.missingId),
                         failed: sidecarText("cloud_setup_unavailable"),
                         notAllowed: sidecarText("cloud_setup_not_here")
                     ),
@@ -297,6 +300,11 @@ private struct CloudPlaceStep: View {
             }
         }
         .sidecarSheet(pick, id: \.rawValue, onClose: { pick = nil }) { sheet($0) }
+        if let price = screen.price {
+            KitSection(title: sidecarText("cloud_cost")) {
+                KitGroup { KitFacts(facts: CloudWords.prices(price)) }
+            }
+        }
     }
 
     @ViewBuilder
@@ -361,17 +369,18 @@ private struct CloudCompareRegions: View {
 /// CL3, CL6, CL7 and CL9: the making, what it waits for, and what was made.
 private struct CloudMaking: View {
     let screen: CloudSetupScreen
+    let controller: CloudSetupController?
     let links: CloudSetupLinks
 
     var body: some View {
         if let machine = screen.machine {
             if screen.isWaitingForConsole {
-                KitSection {
-                    KitAttention(
-                        title: sidecarText("cloud_waits_console"), message: sidecarText("cloud_waits_console_line"),
-                        actions: []
-                    )
-                }
+                CloudConsoleWait(
+                    canHandIn: screen.canHandInLink, errorId: screen.linkErrorId,
+                    actions: [KitAction(label: sidecarText("cloud_console_open_again")) {
+                        controller?.openConsoleAgain()
+                    }]
+                ) { controller?.handIn(link: $0) }
             }
             if screen.isWaitingForApproval {
                 KitSection {
@@ -455,6 +464,9 @@ private struct CloudSetupFoot: View {
     private var place: some View {
         VStack(alignment: .leading, spacing: KitSpace.m) {
             KitNote(text: CloudWords.price(screen))
+            if let day = screen.price.flatMap({ CloudWords.priceDay($0, cloudId: screen.choice.cloudId) }) {
+                KitNote(text: day)
+            }
             if screen.price == nil, screen.priceShown.canRetry {
                 KitButton(
                     action: KitAction(label: String(localized: "Retry")) { controller?.refreshPrice() },

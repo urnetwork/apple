@@ -243,6 +243,132 @@ struct CloudTests {
         #expect(screen.foot == nil)
     }
 
+    // MARK: what a machine consists of, and what its delete left
+
+    private func emptied(_ cloudId: String = SdkSidecarCloudGoogle) -> CloudMachinesScreen {
+        var screen = CloudMachinesScreen()
+        let machine = CloudMachine(
+            id: "a", cloudId: cloudId, accountName: "", regionId: "us-east1", kindId: SdkSidecarCloudKindIndexer,
+            sizeId: "cpu-2", diskGib: 50, confidentialId: "", stateId: SdkSidecarCloudMachineEmptied, reasonText: "",
+            holdsStore: false, monthlyMicros: 25_400_000, errorId: "", errorText: "", isUnfinished: false,
+            tierId: "", isTierOff: false
+        )
+        screen.machines = [machine]
+        screen.openId = "a"
+        screen.machine = machine
+        screen.sizeIds = ["cpu-2"]
+        return screen
+    }
+
+    @Test func everyPartHasANameAndOnlyOneThatIsThereCostsMoney() {
+        let kinds = [
+            SdkSidecarCloudPartVm, SdkSidecarCloudPartDisk, SdkSidecarCloudPartBootDisk, SdkSidecarCloudPartAddress,
+            SdkSidecarCloudPartNetwork, SdkSidecarCloudPartAccess, SdkSidecarCloudPartStack,
+        ]
+        #expect(Set(kinds.map(CloudWords.part)).count == kinds.count)
+        let disk = CloudPart(kindId: SdkSidecarCloudPartDisk, costs: true)
+        #expect(CloudWords.costs(disk) == sidecarText("cloud_part_costs"))
+        #expect(CloudWords.costs(.init(kindId: SdkSidecarCloudPartDisk, stateId: SdkSidecarCloudPartGone, costs: true)) == nil)
+        #expect(CloudWords.costs(.init(kindId: SdkSidecarCloudPartNetwork)) == nil)
+    }
+
+    @Test func whatADeleteLeftSaysWhetherItCostsMoney() throws {
+        let costs = CloudPart(kindId: SdkSidecarCloudPartDisk, name: "disk-1", stateId: SdkSidecarCloudPartMaybe, costs: true)
+        #expect(CloudWords.left(costs) == sidecarText("cloud_left_costs"))
+        // the warning stands on its own, and once
+        #expect(CloudWords.leftFacts(costs) == sidecarAddress("disk-1"))
+        let maybe = CloudPart(kindId: SdkSidecarCloudPartNetwork, stateId: SdkSidecarCloudPartMaybe)
+        #expect(CloudWords.leftFacts(maybe) == sidecarText("cloud_left_maybe"))
+        let free = CloudPart(kindId: SdkSidecarCloudPartNetwork, name: "net-1")
+        #expect(try #require(CloudWords.leftFacts(free)).contains(sidecarText("cloud_left_free")))
+
+        #expect(CloudLeft().isEmpty)
+        #expect(!CloudLeft(parts: [free]).isEmpty)
+        // the network still names it, whatever became of its parts
+        #expect(!CloudLeft(isIndexerLeft: true).isEmpty)
+    }
+
+    @Test func anEmptiedMachineHasOneActAndNoPrice() throws {
+        var screen = emptied()
+        #expect(screen.foot == .finishDelete)
+        // its key is gone with the machine: the one press signs in as well
+        screen.needsSignIn = true
+        #expect(screen.foot == .finishDelete)
+        #expect(!screen.offersDelete)
+        #expect(!screen.offersSize)
+        let machine = try #require(screen.machine)
+        let labels = CloudWords.facts(machine).map(\.label)
+        #expect(!labels.contains(sidecarText("cloud_cost")))
+        #expect(!labels.contains(sidecarText("storage_move_size")))
+    }
+
+    @Test func aSignInThatWaitsHasAWayOut() {
+        var screen = emptied(SdkSidecarCloudAmazon)
+        screen.machine = enclave("a", isUnfinished: false)
+        screen.needsSignIn = true
+        #expect(screen.foot == .signIn)
+        screen.actId = SdkSidecarCloudMachineActSignIn
+        #expect(screen.foot == .waiting)
+    }
+
+    @Test func theRefusalsOfADeleteAreSaidInTheAppsOwnWords() {
+        for (id, words) in [
+            (SdkSidecarCloudErrorLeft, sidecarText("cloud_error_left", sidecarText("cloud_aws"))),
+            (SdkSidecarSaveNotConfirmed, sidecarText("cloud_error_not_confirmed")),
+            (SdkSidecarCloudErrorConsoleLink, sidecarText("cloud_error_console_link")),
+            (SdkSidecarCloudErrorNotReleased, sidecarText("cloud_setup_test_version")),
+        ] {
+            #expect(CloudWords.error(id, text: "The core's English.", cloudId: SdkSidecarCloudAmazon) == words)
+        }
+    }
+
+    @Test func aTestVersionSaysThatItIsOne() {
+        #expect(CloudWords.missing(SdkSidecarCloudMissingTestVersion) == sidecarText("cloud_setup_test_version"))
+        #expect(CloudWords.missing(SdkSidecarCloudMissingNone) == sidecarText("cloud_setup_not_here"))
+    }
+
+    // MARK: the price, part by part
+
+    @Test func aPartWithoutAPriceHasNoRow() {
+        var price = CloudPrice(version: 1, monthlyMicros: 30, confidentialId: "", machineMicros: 20, diskMicros: 10)
+        #expect(CloudWords.prices(price).count == 2)
+        price.bootDiskMicros = 1
+        price.addressMicros = 1
+        #expect(CloudWords.prices(price).map(\.label).suffix(2) == [
+            sidecarText("cloud_price_boot_disk"), sidecarText("cloud_price_address"),
+        ])
+        #expect(CloudWords.priceDay(price, cloudId: SdkSidecarCloudGoogle) == nil)
+    }
+
+    /// The same day in every time zone, for the calendar has it and no clock.
+    @Test func theDayOfThePricesIsTheClouds() throws {
+        let day = try #require(CloudPrice.day("2026-12-24"))
+        #expect(day == Date(timeIntervalSince1970: 1_798_070_400))
+        let price = CloudPrice(version: 1, monthlyMicros: 1, confidentialId: "", pricesDay: day)
+        #expect(try #require(CloudWords.priceDay(price, cloudId: SdkSidecarCloudAmazon)).contains("24"))
+        #expect(CloudPrice.day("") == nil)
+    }
+
+    // MARK: the way back from AWS's console
+
+    @Test func onlyALinkOfTheConsoleIsHandedInAndOnce() throws {
+        var links: [String] = []
+        let take = { (text: String, waits: Bool) throws -> Bool in
+            CloudConsoleLink.take(try #require(URL(string: text))) {
+                links.append($0)
+                return waits
+            }
+        }
+        #expect(try take("ur://cloud/aws#stack=1", true))
+        #expect(links == ["ur://cloud/aws#stack=1"])
+        // nobody waits for it: it goes the way of any other link
+        #expect(try !take("ur://cloud/aws#stack=2", false))
+        for other in ["ur://bot", "urnetwork://cloud/aws#a", "https://cloud/aws#a"] {
+            #expect(try !take(other, true))
+        }
+        #expect(links.count == 2)
+    }
+
     // MARK: one that only a removed device wrote down
 
     private func unchecked(_ stateId: String = SdkSidecarCloudMachineFailed) -> CloudMachinesScreen {

@@ -36,8 +36,8 @@ private struct StorageCopiesPage: View {
                 if screen.isOffered {
                     ForEach(StorageCopiesWords.about(screen), id: \.self) { KitPageNote($0) }
                     takeOver
-                    group(SdkSidecarStorageCopyGroupCopies)
-                    group(SdkSidecarStorageCopyGroupOther)
+                    group(SdkSidecarStorageCopyGroupCopies, title: sidecarText("storage_copy_title"))
+                    group(SdkSidecarStorageCopyGroupOther, title: sidecarText("other_device_title"))
                 } else {
                     KitPageNote(sidecarText("sidecar_state_unavailable"))
                 }
@@ -63,10 +63,10 @@ private struct StorageCopiesPage: View {
     }
 
     @ViewBuilder
-    private func group(_ id: String) -> some View {
+    private func group(_ id: String, title: String) -> some View {
         let rows = screen.rows.filter { $0.groupId == id }
         if !rows.isEmpty {
-            KitSection {
+            KitSection(title: title) {
                 KitRows(rows: rows) { row in
                     KitRow(
                         title: row.deviceName, supporting: StorageCopiesWords.row(row), end: end(row), isWhole: true

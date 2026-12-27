@@ -91,6 +91,7 @@ struct BridgeEndpointsPage: View {
                     BridgeEnclaveSection(
                         enclave: enclave,
                         internet: controller?.internet,
+                        providerKeys: controller?.providerKeys,
                         onStop: { controller?.stop(enclave) },
                         onDelete: { controller?.deletion.ask(enclave) }
                     )

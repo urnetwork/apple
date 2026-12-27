@@ -39,6 +39,8 @@ private enum StorageDetail: Equatable {
 }
 
 struct StorageView: View {
+    @EnvironmentObject private var deepLinkRouter: DeepLinkRouter
+
     let open: SidecarAccountOpen
 
     var body: some View {
@@ -57,14 +59,15 @@ struct StorageView: View {
                 controller: controller,
                 openDetail: { openDetail($0.key) },
                 openPairing: { open(.storage(.pairing)) },
-                openMove: { open(.storage(.moveTo(.pro))) },
+                openMove: { open(.storage(.moveTo($0))) },
                 openMachines: { open(.cloud(.machines(machineId: ""))) },
                 openOldVersions: { open(.storage(.oldVersions)) },
                 openUnsentChanges: { open(.storage(.unsentChanges)) },
                 openTakeout: { open(.storage(.takeout)) },
                 openJoin: { open(.storage(.join)) },
                 openBringBack: { open(.storage(.bringBack)) },
-                openCopies: { open(.storage(.copies)) }
+                openCopies: { open(.storage(.copies)) },
+                onPlanEnd: { open.planEnd($0, on: deepLinkRouter) }
             )
         } detail: { screen, openKey, controller in
             switch openKey.flatMap(StorageDetail.init(key:)) {
@@ -98,8 +101,8 @@ private struct StoragePage: View {
     let controller: StorageController?
     let openDetail: (StorageDetail) -> Void
     let openPairing: () -> Void
-    /// moving the storage to our servers
-    let openMove: () -> Void
+    /// moving the storage
+    let openMove: (StorageMoveLook) -> Void
     /// the machines in the person's own cloud (CL10)
     let openMachines: () -> Void
     let openOldVersions: () -> Void
@@ -108,6 +111,8 @@ private struct StoragePage: View {
     let openJoin: () -> Void
     let openBringBack: () -> Void
     let openCopies: () -> Void
+    /// a page that the card of a plan's end opens
+    let onPlanEnd: (StorageAct) -> Void
 
     private var openRepositoryId: String? {
         guard case .repository(let id) = besideId.flatMap(StorageDetail.init(key:)) else { return nil }
@@ -123,6 +128,9 @@ private struct StoragePage: View {
         KitScreen(title: sidecarText("account_storage")) {
             SidecarWarningLine(place: .storage)
             StorageNotice(id: screen.noticeId, text: screen.noticeText) { controller?.dismissNotice() }
+            if let planEnd = screen.planEnd {
+                StoragePlanEndCard(planEnd: planEnd, onOpen: onPlanEnd)
+            }
             if let notOpen = StorageWords.notOpen(screen.notOpenId) {
                 KitSection {
                     KitMessage(text: notOpen, isInCard: true)
@@ -280,7 +288,13 @@ private struct StoragePage: View {
         KitSection {
             KitGroup {
                 if screen.canMoveToHosted {
-                    KitRow(title: sidecarText("storage_move_to_urnetwork"), end: .go(), action: openMove)
+                    KitRow(title: sidecarText("storage_move_to_urnetwork"), end: .go(), action: { openMove(.pro) })
+                }
+                if screen.canMoveHome {
+                    KitRow(title: sidecarText("storage_home_row"), end: .go(), action: { openMove(.home) })
+                }
+                if screen.canMoveToDevice {
+                    KitRow(title: sidecarText("storage_device_row"), end: .go(), action: { openMove(.device) })
                 }
                 if screen.canPair {
                     KitRow(
@@ -397,6 +411,15 @@ private struct StorageCapPage: View {
             return part.id == SdkSidecarStoragePartStore
                 ? sidecarText("storage_cap_store_note")
                 : sidecarText("storage_cap_cache_note")
+        }
+    }
+}
+
+/// The export as a page of its own, where another page leads to it.
+struct StorageExportView: View {
+    var body: some View {
+        SidecarScreen(open: StorageController.init) { screen, controller in
+            StorageExportPage(screen: screen ?? StorageScreen(), controller: controller)
         }
     }
 }

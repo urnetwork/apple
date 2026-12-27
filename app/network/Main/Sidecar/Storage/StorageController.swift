@@ -111,6 +111,12 @@ struct StorageScreen: SidecarScreenValue {
     var copyCount: Int64 = 0
     /// the plan keeps the storage with us too, and it isn't there yet
     var canMoveToHosted = false
+    /// it can come from our servers to this device, or go to another device
+    var canMoveHome = false
+    var canMoveToDevice = false
+    /// what our servers do with it now that the plan has ended, nil for a plan
+    /// that runs
+    var planEnd: StoragePlanEnd?
     /// what is with us, and what of it the plan includes, 0 for not known
     var hostedByteCount: Int64 = 0
     var includedByteCount: Int64 = 0
@@ -201,6 +207,9 @@ final class StorageController: SidecarScreenController {
                 canKeepCopies: snapshot.canKeepCopies,
                 copyCount: snapshot.copyCount,
                 canMoveToHosted: snapshot.canMoveToHosted,
+                canMoveHome: snapshot.canMoveHome,
+                canMoveToDevice: snapshot.canMoveToDevice,
+                planEnd: snapshot.planEnd.map { StoragePlanEnd($0) },
                 hostedByteCount: snapshot.hostedByteCount,
                 includedByteCount: snapshot.includedByteCount,
                 exportWaitsForName: snapshot.exportWaitsForName,

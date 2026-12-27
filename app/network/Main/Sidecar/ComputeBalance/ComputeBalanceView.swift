@@ -20,6 +20,8 @@ struct ComputeBalanceView: View {
     let onStorage: (() -> Void)?
     /// opens a readable copy of everything, nil where it can't open
     let onTakeout: (() -> Void)?
+    /// opens a page of the card of a plan's end, nil where none can open
+    let onPlanEnd: ((StorageAct) -> Void)?
     /// opens the providers at one, "" for all of them
     let onProvider: (String) -> Void
 
@@ -30,7 +32,7 @@ struct ComputeBalanceView: View {
             ComputeBalancePage(
                 screen: screen ?? ComputeBalanceScreen(), controller: controller, onCharges: onCharges,
                 onCredits: onCredits, onPaygo: onPaygo, onStorage: onStorage, onTakeout: onTakeout,
-                onProvider: onProvider
+                onPlanEnd: onPlanEnd, onProvider: onProvider
             )
         }
         // what may be sold is told as it opens
@@ -52,13 +54,13 @@ private struct ComputeBalancePage: View {
     let onPaygo: () -> Void
     let onStorage: (() -> Void)?
     let onTakeout: (() -> Void)?
+    let onPlanEnd: ((StorageAct) -> Void)?
     let onProvider: (String) -> Void
-
-    private static let migrateCommand = "ur storage migrate"
 
     var body: some View {
         KitScreen(title: sidecarText("account_compute_balance")) {
             if host.ready != nil {
+                StoragePlanEndPart(onOpen: onPlanEnd)
                 // the providers' keys are the sidecar's
                 ModelProviderCards(open: onProvider)
             }
@@ -127,14 +129,12 @@ private struct ComputeBalancePage: View {
                 actions: []
             )
         }
-        if 0 < screen.storageDaysLeft {
+        // with a storage that this device reads, its own card says it
+        // (StoragePlanEndPart)
+        if host.ready == nil, 0 < screen.storageDaysLeft {
             KitAttention(
                 title: sidecarText("compute_storage_delete_days", Int(screen.storageDaysLeft)),
-                message: KitRules.facts([
-                    ComputeBalanceWords.time(screen.storageDeleteMillis),
-                    sidecarText("compute_storage_move_files", Self.migrateCommand),
-                ]),
-                command: Self.migrateCommand,
+                message: ComputeBalanceWords.time(screen.storageDeleteMillis),
                 actions: onTakeout.map { [KitAction(label: sidecarText("takeout_title"), run: $0)] } ?? []
             )
         }

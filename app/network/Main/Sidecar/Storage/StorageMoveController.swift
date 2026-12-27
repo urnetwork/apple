@@ -15,6 +15,15 @@ struct StorageMoveScreen: SidecarScreenValue {
         /// an SdkSidecarStorageStore*
         let storeId: String
         let name: String
+        var isThisDevice = false
+        var isPhone = false
+        /// a cloud computer of the person's
+        var isEnclave = false
+        /// why it can't be chosen now, an SdkSidecarStorageMoveBlocked*, "" for
+        /// it can
+        var blockedId = ""
+        /// when our servers last heard from it, nil for not known
+        var heardAt: Date?
     }
 
     /// one of the moves that stand
@@ -60,86 +69,35 @@ struct StorageMoveScreen: SidecarScreenValue {
         let roomByteCount: Int64?
         let hasNoRoom: Bool
         let remainingMillis: Int64
-        let movedByteCount: Int64
-        let nowRepoName: String
-        let isNowFreeing: Bool
-        let readmitCount: Int64
-        /// the device that does the moving, "" for this one, and whether it is
-        /// away
-        let doneByName: String
-        let isWaiting: Bool
-        /// that device is a phone, which moves only while its app is open
-        var isDoneByPhone = false
-        /// when our servers last heard from it, nil for not known
-        var heardAt: Date?
+        /// what the page says and offers, in its order. Empty while a clash or
+        /// settings are asked about
+        var lines: [StorageLine] = []
+        var buttons: [StorageButton] = []
+        /// the device that does the moving, "" for this one
+        var doneByName = ""
         /// what a move that runs waits for, an SdkSidecarStorageMoveWaitsFor*
         var waitsForId = ""
-        var canUseMobileData = false
         /// this app does the moving, which stops when it closes
         var keepsOpen = false
-        /// why nothing can be moved, an SdkSidecarStorageMoveBlocked*, and the
-        /// device that it is about
-        var blockedId = ""
-        var blockedName = ""
-        /// the room that is missing on this device, 0 for not known
-        var needByteCount: Int64 = 0
         /// what the storage is offered a place in, an SdkSidecarStorageMovePlan*
         var planId = ""
-        /// another admin has to approve it too
-        var needsSecond = false
-        /// each device that brings a storage in, this one first, and at the
-        /// offer each that gets full access
+        /// each device that brings a storage in, this one first
         var devices: [Device] = []
-        /// the session or the removed device that it waits for, and how many
-        /// sessions there are
-        var waitsForName = ""
-        var waitsForCount: Int64 = 0
-        /// while it waits, the repo whose changes on this device wait too, ""
-        /// for none
-        var closedName = ""
-        /// an SdkSidecarStorageMovePhase*
-        var phaseId = ""
-        /// what can't be restored once this device has changed over, and what
-        /// the person connects again after it
-        var trashNames: [String] = []
-        var reconnectNames: [String] = []
-        /// those of them that can't deliver into this device's folders until
-        /// then
-        var depositingNames: [String] = []
-        /// who can read this device's folders once they are there, by the
-        /// network's rules
-        var readerNames: [String] = []
         /// what the lost device brought that can't be kept, which the next yes
         /// gives up too
         var left: [Left] = []
         /// the devices that have to be on for a while, or be removed, before
         /// anything is given up. No yes helps before that
         var turnOn: [TurnOn] = []
-        /// what stays on the device because it couldn't be read or compared
-        var keptByteCount: Int64 = 0
-        /// what the plan keeps without credit, what the storage above it costs
-        /// a month from the person's credit, and how much credit is missing; 0
-        /// for not known
-        var includedByteCount: Int64 = 0
-        var monthNanoUsd: Int64 = 0
-        var needNanoUsd: Int64 = 0
         /// the reason for a message to Support, "" while the person or time can
         /// help it
         var supportId = ""
-        /// without the device that is lost, changes to the network could be
-        /// missing too
-        var hasLostChanges = false
-        let graceEndsAt: Date?
         let canStart: Bool
         let canPause: Bool
         let canResume: Bool
         /// why this device can't do it, an SdkSidecarStorageMoveNotHere*, ""
         /// where it can
         let notHereId: String
-        /// why there is a move, such as upgrade
-        var reasonId = ""
-        var errorId = ""
-        let errorText: String
 
         /// One device's part of a move to a plan's storage.
         struct Device: Identifiable {
@@ -153,21 +111,23 @@ struct StorageMoveScreen: SidecarScreenValue {
             let waitsForId: String
             let byteCount: Int64
             let movedByteCount: Int64
-            /// the yes gives it full access, and when it was paired
-            let isLetIn: Bool
-            let pairedAt: Date?
         }
-
-        /// It goes to our servers for a plan, and not from one device to
-        /// another.
-        var isToPlan: Bool { reasonId == "upgrade" }
 
         /// Another device does it, or this one can't.
         var isElsewhere: Bool { !notHereId.isEmpty }
 
-        /// The device that does the moving doesn't answer.
-        var isAway: Bool {
-            isWaiting || waitsForId == SdkSidecarStorageMoveWaitsForDevice || stepId == SdkSidecarStorageMoveStepLost
+        /// It asks for a yes that can't be taken back, or that means a lot: the
+        /// whole of it is read first.
+        var isAsked: Bool {
+            [SdkSidecarStorageMoveStepOffer, SdkSidecarStorageMoveStepAsk].contains(stepId)
+        }
+
+        /// What would move is looked at first, with where it goes and its size.
+        var isReviewed: Bool {
+            [
+                SdkSidecarStorageMoveStepNew, SdkSidecarStorageMoveStepReview, SdkSidecarStorageMoveStepClash,
+                SdkSidecarStorageMoveStepSettings,
+            ].contains(stepId)
         }
 
         /// The app has to stay in front for it to go on. While it waits for
@@ -221,13 +181,15 @@ struct StorageMoveScreen: SidecarScreenValue {
 final class StorageMoveController: SidecarScreenController {
     private let moving: SdkSidecarStorageMoveViewController
 
-    init?(_ source: SidecarSource, to plan: StorageMovePlan?) {
+    init?(_ source: SidecarSource, lookingFor look: StorageMoveLook?) {
         guard let moving = source.sidecar.openStorageMoveViewController(source.api) else { return nil }
         self.moving = moving
         // it may be asked before the start, and once for each controller
-        switch plan {
+        switch look {
         case .team: moving.lookForTeam()
         case .pro: moving.lookForPro()
+        case .home: moving.lookForHome()
+        case .device: moving.lookForDevice()
         case nil: break
         }
     }
@@ -289,22 +251,13 @@ final class StorageMoveController: SidecarScreenController {
     func loadOlder() { moving.loadOlder() }
     func loadNewer() { moving.loadNewer() }
     func choose(_ move: StorageMoveScreen.Choice) { moving.choose(move.id) }
-    func start(_ move: StorageMoveScreen.Move, to placeKey: String) {
-        moving.startMove(move.planVersion, placeKey: placeKey)
+    /// Where it goes, among its places. Nothing moves with it.
+    func choose(_ place: StorageMoveScreen.Place) { moving.choosePlace(place.id) }
+    /// Does what a button says, of the page as it was drawn.
+    func press(_ actionId: String, of move: StorageMoveScreen.Move) {
+        moving.press(move.planVersion, key: move.key, actionId: actionId)
     }
     func answer(_ clash: StorageMoveScreen.Clash, choiceId: String) { moving.answer(clash.version, choiceId: choiceId) }
-    func pause(_ move: StorageMoveScreen.Move) { moving.pause(move.key) }
-    func resume(_ move: StorageMoveScreen.Move) { moving.resume(move.key) }
-    /// Holds for this move alone.
-    func useMobileData(_ move: StorageMoveScreen.Move) { moving.useMobileData(move.key) }
-    /// Pauses the session that this device's change waits for.
-    func pauseSession(_ move: StorageMoveScreen.Move) { moving.pauseSession(move.key) }
-    /// A device that was removed here alone leaves the network, or stays in it.
-    func answerRemovedDevice(_ move: StorageMoveScreen.Move, isRemoved: Bool) {
-        moving.answerRemovedDevice(move.key, remove: isRemoved)
-    }
-    /// The person says that the device that does the moving is lost.
-    func goOnWithoutDevice(_ move: StorageMoveScreen.Move) { moving.go(onWithout: move.planVersion) }
     func dismissNotice() { moving.dismissNotice() }
 }
 
@@ -323,7 +276,11 @@ private final class StorageMoveChanges: NSObject, SdkSidecarStorageMoveViewListe
 
 private extension StorageMoveScreen.Place {
     init(_ place: SdkSidecarStorageMovePlace?) {
-        self.init(id: place?.key ?? "", storeId: place?.storeId ?? "", name: place?.name ?? "")
+        self.init(
+            id: place?.key ?? "", storeId: place?.storeId ?? "", name: place?.name ?? "",
+            isThisDevice: place?.thisDevice ?? false, isPhone: place?.phone ?? false, isEnclave: place?.enclave ?? false,
+            blockedId: place?.blockedId ?? "", heardAt: sidecarDate(millis: place?.heardAtMillis ?? 0)
+        )
     }
 }
 
@@ -339,56 +296,28 @@ private extension StorageMoveScreen.Move {
         roomByteCount = move.roomByteCount < 0 ? nil : move.roomByteCount
         hasNoRoom = move.noRoom
         remainingMillis = move.remainingMillis
-        movedByteCount = move.movedByteCount
-        nowRepoName = move.nowRepoName
-        isNowFreeing = move.nowRepoState == SdkSidecarStorageMoveRepoFreeing
-        readmitCount = move.readmitCount
+        lines = StorageLine.all(move.lines)
+        buttons = StorageButton.all(move.buttons)
         doneByName = move.doneByName
-        isWaiting = move.waits
-        isDoneByPhone = move.doneByPhone
-        heardAt = sidecarDate(millis: move.heardAtMillis)
         waitsForId = move.waitsForId
-        canUseMobileData = move.canUseMobileData
         keepsOpen = move.keepOpen
-        blockedId = move.blockedId
-        blockedName = move.blockedName
-        needByteCount = move.needByteCount
         planId = move.planId
-        needsSecond = move.needsSecond
         devices = sidecarValues(move.devices?.len(), { move.devices?.get($0) }) {
             .init(
                 id: $0.key, name: $0.name, isThisDevice: $0.thisDevice, stateId: $0.stateId,
-                waitsForId: $0.waitsForId, byteCount: $0.byteCount, movedByteCount: $0.movedByteCount,
-                isLetIn: $0.letsIn, pairedAt: sidecarDate(millis: $0.pairedAtMillis)
+                waitsForId: $0.waitsForId, byteCount: $0.byteCount, movedByteCount: $0.movedByteCount
             )
         }
-        waitsForName = move.waitsForName
-        waitsForCount = move.waitsForCount
-        closedName = move.closedName
-        phaseId = move.phaseId
-        trashNames = move.trashNames.map(sidecarStrings) ?? []
-        reconnectNames = move.reconnectNames.map(sidecarStrings) ?? []
-        depositingNames = move.depositingNames.map(sidecarStrings) ?? []
-        readerNames = move.readerNames.map(sidecarStrings) ?? []
         left = sidecarValues(move.left?.len(), { move.left?.get($0) }) {
             .init(id: $0.key, name: $0.name, isKeyless: $0.keyless)
         }
         turnOn = sidecarValues(move.turnOn?.len(), { move.turnOn?.get($0) }) {
             .init(id: $0.key, name: $0.name, isPhone: $0.phone, heardAt: sidecarDate(millis: $0.heardAtMillis))
         }
-        keptByteCount = move.keptByteCount
-        includedByteCount = move.includedByteCount
         supportId = move.supportId
-        monthNanoUsd = move.monthNanoUsd
-        needNanoUsd = move.needNanoUsd
-        hasLostChanges = move.lostChanges
-        graceEndsAt = sidecarDate(millis: move.graceEndsAtMillis)
         canStart = move.canStart
         canPause = move.canPause
         canResume = move.canResume
         notHereId = move.notHereId
-        reasonId = move.reasonId
-        errorId = move.errorId
-        errorText = move.errorText
     }
 }

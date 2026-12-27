@@ -19,6 +19,8 @@ enum ComputeBalanceRoute: Hashable {
 }
 
 struct ComputeBalanceArea: View {
+    @EnvironmentObject private var deepLinkRouter: DeepLinkRouter
+
     let route: ComputeBalanceRoute
     let open: SidecarAccountOpen
     /// False over a screen that has to be finished first, such as the
@@ -34,6 +36,7 @@ struct ComputeBalanceArea: View {
                 onPaygo: { open(.computeBalance(.paygo)) },
                 onStorage: leaves ? { open(.storage(.home)) } : nil,
                 onTakeout: leaves ? { open(.storage(.takeout)) } : nil,
+                onPlanEnd: leaves ? { open.planEnd($0, on: deepLinkRouter) } : nil,
                 onProvider: { open(.models($0.isEmpty ? .providers : .provider($0))) }
             )
         case .charges:

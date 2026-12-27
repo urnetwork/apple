@@ -37,13 +37,22 @@ enum InboxKeysWords {
 
     /// What becomes of it, and what to do first.
     static func effect(_ loss: InboxKeysLoss) -> String {
-        let isMoved = loss.kindId == SdkSidecarInboxKindMoved
+        guard loss.kindId != SdkSidecarInboxKindMoved else { return moved(loss.keysId) }
         switch loss.keysId {
-        case SdkSidecarInboxKeysWaiting: return sidecarText(isMoved ? "inbox_keys_moved_waiting" : "inbox_keys_waiting")
-        case SdkSidecarInboxKeysNobody: return sidecarText(isMoved ? "inbox_keys_moved_nobody" : "inbox_keys_nobody")
-        case SdkSidecarInboxKeysUnread: return sidecarText("inbox_keys_moved_unread")
+        case SdkSidecarInboxKeysWaiting: return sidecarText("inbox_keys_waiting")
+        case SdkSidecarInboxKeysNobody: return sidecarText("inbox_keys_nobody")
         case SdkSidecarInboxKeysUnhanded: return sidecarText("inbox_keys_unhanded")
-        default: return sidecarText(isMoved ? "inbox_keys_moved_others" : "inbox_keys_others")
+        default: return sidecarText("inbox_keys_others")
+        }
+    }
+
+    /// Of a project that came from another network.
+    private static func moved(_ keysId: String) -> String {
+        switch keysId {
+        case SdkSidecarInboxKeysWaiting: return sidecarText("inbox_keys_moved_waiting")
+        case SdkSidecarInboxKeysNobody: return sidecarText("inbox_keys_moved_nobody")
+        case SdkSidecarInboxKeysUnread: return sidecarText("inbox_keys_moved_unread")
+        default: return sidecarText("inbox_keys_moved_others")
         }
     }
 

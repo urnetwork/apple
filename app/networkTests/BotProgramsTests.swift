@@ -29,6 +29,12 @@ struct BotProgramsTests {
         return BotScheduleTime(form, zone: "UTC")
     }
 
+    /// A field of a skill that this version draws has a name of its own.
+    @Test func aSkillsSetupTimeHasItsName() {
+        #expect(BotSkillWords.field(SdkSidecarSkillFieldSetupMinutes) == sidecarText("skills_setup_minutes"))
+        #expect(BotSkillWords.value(SdkSidecarSkillFieldSetupMinutes, "45") == "45")
+    }
+
     @Test func aScheduleSaysItsDaysInTheWeeksOwnOrder() throws {
         let words = BotScheduleWords.time(time(SdkSidecarScheduleWeekly, days: ["fri", "mon"]))
         let labels = Dictionary(uniqueKeysWithValues: BotDayTime.weekDays.map { ($0.id, $0.label) })

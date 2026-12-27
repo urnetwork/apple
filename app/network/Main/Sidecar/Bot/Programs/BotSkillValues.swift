@@ -55,6 +55,8 @@ struct BotSkillRuns {
     let variables: [BotSkillFact]
     let repository: String
     let idleStopMinutes: Int
+    /// how long its setup may take
+    let setupMinutes: Int
     let monthNanoUsd: Int64
     let licences: [BotSkillLicence]
     let isFeatured: Bool
@@ -212,6 +214,7 @@ extension BotSkillRuns {
             variables: BotSkillFact.all(values.env),
             repository: values.repository,
             idleStopMinutes: values.idleStopMinutes,
+            setupMinutes: values.setupMinutes,
             monthNanoUsd: values.budgetMonthNanoUsd,
             licences: BotSkillLicence.all(values.licences),
             isFeatured: values.isFeatured

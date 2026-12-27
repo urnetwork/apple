@@ -263,6 +263,7 @@ struct BotSkillRunRows: View {
             title: sidecarText("skills_idle"),
             end: .value(BotWorkWords.duration(seconds: Int64(runs.idleStopMinutes) * 60)), isWhole: true
         )
+        KitRow(title: sidecarText("skills_setup_minutes"), end: .value(runs.setupMinutes.formatted()), isWhole: true)
     }
 }
 
@@ -417,6 +418,7 @@ enum BotSkillWords {
         case SdkSidecarSkillFieldEnv: return sidecarText("skills_variables")
         case SdkSidecarSkillFieldRepository: return sidecarText("programs_repository")
         case SdkSidecarSkillFieldIdleStop: return sidecarText("skills_idle")
+        case SdkSidecarSkillFieldSetupMinutes: return sidecarText("skills_setup_minutes")
         case SdkSidecarSkillFieldBudget: return sidecarText("skills_limit")
         case SdkSidecarSkillChangePrice: return sidecarText("skills_hour")
         case SdkSidecarSkillChangeCommit: return sidecarText("skills_commit")

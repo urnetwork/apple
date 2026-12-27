@@ -124,6 +124,11 @@ enum GoAppWords {
     /// "As of 3 hr. ago", nil for a device that is on.
     static func seen(_ at: Date?) -> String? { at.map { sidecarText("go_app_last_seen", sidecarWhen($0)) } }
 
+    /// The way to another device, where it goes on beside this one.
+    static func runOn(runsHere: Bool) -> String {
+        runsHere ? sidecarText("go_app_run_on") : sidecarText("go_app_run_on_other")
+    }
+
     static func until(_ at: Date?) -> String? { at.map { sidecarText("go_app_until", BotProgramWords.time($0)) } }
 
     /// A newer one keeps its id: nothing may hide who can open an address.
@@ -366,6 +371,11 @@ enum GoAppWords {
     }
 
     // MARK: the log
+
+    /// The log of a device that is off, as it was then; nil for one that goes on.
+    static func log(asOf at: Date?, deviceName: String) -> String? {
+        at.map { sidecarText("go_app_log_as_of", sidecarName(deviceName), sidecarWhen($0)) }
+    }
 
     /// Why it can't be read.
     static func noLog(_ shown: KitShown, deviceName: String) -> String {

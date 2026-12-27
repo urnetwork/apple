@@ -706086,175 +706086,175 @@
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "بعد ذلك توافق عليه ضمن «الموافقات المعلقة» وتضبط سجلات DNS الخاصة به. لا يُفتح شيء قبل ذلك. تعمل الصفحة ما دام الكمبيوتر نشطًا، وتنتهي عند إعادة تشغيل ur أو التطبيق عليه."
+            "value" : "بعد ذلك توافق عليه ضمن «الموافقات المعلقة» وتضبط سجلات DNS الخاصة به. لا يُفتح شيء قبل ذلك. تعمل الصفحة ما دام الكمبيوتر نشطًا، وتعود تلقائيًا كلما عمل ur أو التطبيق عليه من جديد."
           }
         },
         "cs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Potom to schválíte v části Čekající schválení a nastavíte záznamy DNS. Předtím se nic neotevře. Stránka funguje, dokud je počítač vzhůru, a skončí, když se na něm ur nebo aplikace restartuje."
+            "value" : "Potom to schválíte v části Čekající schválení a nastavíte záznamy DNS. Předtím se nic neotevře. Stránka funguje, dokud je počítač vzhůru, a vrátí se sama, kdykoli na něm ur nebo aplikace znovu běží."
           }
         },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Danach genehmigst du es unter „Ausstehende Genehmigungen“ und richtest die DNS-Einträge ein. Vorher ist nichts offen. Die Seite funktioniert, solange der Computer wach ist, und endet, wenn ur oder die App dort neu startet."
+            "value" : "Danach genehmigst du es unter „Ausstehende Genehmigungen“ und richtest die DNS-Einträge ein. Vorher ist nichts offen. Die Seite funktioniert, solange der Computer wach ist, und kommt von selbst zurück, sobald ur oder die App dort wieder läuft."
           }
         },
         "el" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Μετά το εγκρίνετε στις «Εκκρεμείς εγκρίσεις» και ορίζετε τις εγγραφές DNS. Πριν από αυτό δεν ανοίγει τίποτα. Η σελίδα λειτουργεί όσο ο υπολογιστής είναι ενεργός και λήγει όταν επανεκκινηθεί εκεί το ur ή η εφαρμογή."
+            "value" : "Μετά το εγκρίνετε στις «Εκκρεμείς εγκρίσεις» και ορίζετε τις εγγραφές DNS. Πριν από αυτό δεν ανοίγει τίποτα. Η σελίδα λειτουργεί όσο ο υπολογιστής είναι ενεργός και επιστρέφει αυτόματα κάθε φορά που εκτελείται ξανά εκεί το ur ή η εφαρμογή."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Next, you approve it under Pending approvals and set its DNS records. Nothing is open before that. The page works while the computer is awake, and ends when ur or the app restarts there."
+            "value" : "Next, you approve it under Pending approvals and set its DNS records. Nothing is open before that. The page works while the computer is awake, and comes back by itself whenever ur or the app runs there again."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Después lo apruebas en «Aprobaciones pendientes» y configuras sus registros DNS. Antes no se abre nada. La página funciona mientras el ordenador está activo y termina cuando ur o la app se reinicia allí."
+            "value" : "Después lo apruebas en «Aprobaciones pendientes» y configuras sus registros DNS. Antes no se abre nada. La página funciona mientras el ordenador está activo y vuelve sola cada vez que ur o la app se ejecuta allí de nuevo."
           }
         },
         "es-419" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Después lo apruebas en «Aprobaciones pendientes» y configuras sus registros DNS. Antes no se abre nada. La página funciona mientras la computadora está activa y termina cuando ur o la app se reinicia allí."
+            "value" : "Después lo apruebas en «Aprobaciones pendientes» y configuras sus registros DNS. Antes no se abre nada. La página funciona mientras la computadora está activa y vuelve sola cada vez que ur o la app se ejecuta allí de nuevo."
           }
         },
         "es-MX" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Después lo apruebas en «Aprobaciones pendientes» y configuras sus registros DNS. Antes no se abre nada. La página funciona mientras la computadora está activa y termina cuando ur o la app se reinicia allí."
+            "value" : "Después lo apruebas en «Aprobaciones pendientes» y configuras sus registros DNS. Antes no se abre nada. La página funciona mientras la computadora está activa y vuelve sola cada vez que ur o la app se ejecuta allí de nuevo."
           }
         },
         "fa" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "سپس آن را در «تأییدهای در انتظار» تأیید و رکوردهای DNS آن را تنظیم می‌کنید. پیش از آن چیزی باز نیست. صفحه تا وقتی رایانه بیدار است کار می‌کند و با راه‌اندازی دوبارهٔ ur یا برنامه در آنجا پایان می‌یابد."
+            "value" : "سپس آن را در «تأییدهای در انتظار» تأیید و رکوردهای DNS آن را تنظیم می‌کنید. پیش از آن چیزی باز نیست. صفحه تا وقتی رایانه بیدار است کار می‌کند و هر بار که ur یا برنامه دوباره در آنجا اجرا شود، خودش بازمی‌گردد."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ensuite, vous l’approuvez dans « Approbations en attente » et définissez ses enregistrements DNS. Rien n’est ouvert avant. La page fonctionne tant que l’ordinateur est actif, et prend fin quand ur ou l’application y redémarre."
+            "value" : "Ensuite, vous l’approuvez dans « Approbations en attente » et définissez ses enregistrements DNS. Rien n’est ouvert avant. La page fonctionne tant que l’ordinateur est actif, et revient toute seule chaque fois que ur ou l’application y fonctionne à nouveau."
           }
         },
         "he" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "אחר כך מאשרים אותו תחת ״אישורים ממתינים״ ומגדירים את רשומות ה־DNS שלו. שום דבר לא פתוח לפני כן. העמוד פועל כל עוד המחשב ער, ומסתיים כש־ur או האפליקציה מופעלים בו מחדש."
+            "value" : "אחר כך מאשרים אותו תחת ״אישורים ממתינים״ ומגדירים את רשומות ה־DNS שלו. שום דבר לא פתוח לפני כן. העמוד פועל כל עוד המחשב ער, וחוזר מעצמו בכל פעם ש־ur או האפליקציה פועלים בו שוב."
           }
         },
         "hi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "इसके बाद आप इसे “लंबित स्वीकृतियाँ” में मंज़ूरी देते हैं और इसके DNS रिकॉर्ड सेट करते हैं। उससे पहले कुछ नहीं खुलता। पेज तब तक काम करता है जब तक कंप्यूटर चालू है, और वहाँ ur या ऐप के फिर से शुरू होने पर खत्म हो जाता है।"
+            "value" : "इसके बाद आप इसे “लंबित स्वीकृतियाँ” में मंज़ूरी देते हैं और इसके DNS रिकॉर्ड सेट करते हैं। उससे पहले कुछ नहीं खुलता। पेज तब तक काम करता है जब तक कंप्यूटर चालू है, और वहाँ ur या ऐप के फिर से चलने पर हर बार अपने आप लौट आता है।"
           }
         },
         "id" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Selanjutnya, Anda menyetujuinya di “Persetujuan tertunda” dan mengatur data DNS-nya. Tidak ada yang terbuka sebelum itu. Halaman ini berfungsi selama komputer aktif, dan berakhir saat ur atau aplikasi dimulai ulang di sana."
+            "value" : "Selanjutnya, Anda menyetujuinya di “Persetujuan tertunda” dan mengatur data DNS-nya. Tidak ada yang terbuka sebelum itu. Halaman ini berfungsi selama komputer aktif, dan kembali sendiri setiap kali ur atau aplikasi berjalan lagi di sana."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Poi lo approvi in “Approvazioni in sospeso” e imposti i suoi record DNS. Prima non è aperto nulla. La pagina funziona finché il computer è attivo e termina quando ur o l’app si riavvia lì."
+            "value" : "Poi lo approvi in “Approvazioni in sospeso” e imposti i suoi record DNS. Prima non è aperto nulla. La pagina funziona finché il computer è attivo e torna da sola ogni volta che ur o l’app è di nuovo in esecuzione lì."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "次に「承認待ち」で承認し、DNS レコードを設定します。それまでは何も公開されません。このページはコンピューターが起動している間だけ使え、そこで ur またはアプリが再起動すると終了します。"
+            "value" : "次に「承認待ち」で承認し、DNS レコードを設定します。それまでは何も公開されません。このページはコンピューターが起動している間だけ使え、そこで ur またはアプリが再び動くと自動的に元に戻ります。"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "다음으로 ‘대기 중인 승인’에서 승인하고 DNS 레코드를 설정합니다. 그 전에는 아무것도 열리지 않습니다. 이 페이지는 컴퓨터가 켜져 있는 동안 작동하며, 그곳에서 ur 또는 앱이 다시 시작되면 끝납니다."
+            "value" : "다음으로 ‘대기 중인 승인’에서 승인하고 DNS 레코드를 설정합니다. 그 전에는 아무것도 열리지 않습니다. 이 페이지는 컴퓨터가 켜져 있는 동안 작동하며, 그곳에서 ur 또는 앱이 다시 실행될 때마다 자동으로 돌아옵니다."
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Hierna keur je het goed onder Openstaande goedkeuringen en stel je de DNS-records in. Daarvoor is er niets open. De pagina werkt zolang de computer wakker is en eindigt als ur of de app daar opnieuw start."
+            "value" : "Hierna keur je het goed onder Openstaande goedkeuringen en stel je de DNS-records in. Daarvoor is er niets open. De pagina werkt zolang de computer wakker is en komt vanzelf terug zodra ur of de app daar weer draait."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Teraz zatwierdź to w sekcji Oczekujące zatwierdzenia i ustaw rekordy DNS. Wcześniej nic nie jest otwarte. Strona działa, dopóki komputer nie jest uśpiony, i kończy się, gdy ur lub aplikacja uruchomią się tam ponownie."
+            "value" : "Teraz zatwierdź to w sekcji Oczekujące zatwierdzenia i ustaw rekordy DNS. Wcześniej nic nie jest otwarte. Strona działa, dopóki komputer nie jest uśpiony, i wraca sama za każdym razem, gdy ur lub aplikacja znów tam działa."
           }
         },
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "A seguir, aprove-o em Aprovações pendentes e defina os registos DNS. Antes disso, nada está aberto. A página funciona enquanto o computador estiver ativo e termina quando o ur ou a app reiniciar nesse computador."
+            "value" : "A seguir, aprove-o em Aprovações pendentes e defina os registos DNS. Antes disso, nada está aberto. A página funciona enquanto o computador estiver ativo e volta sozinha sempre que o ur ou a app voltar a funcionar nesse computador."
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Em seguida, aprove em Aprovações pendentes e configure os registros DNS. Antes disso, nada fica aberto. A página funciona enquanto o computador está ativo e termina quando o ur ou o app reinicia nele."
+            "value" : "Em seguida, aprove em Aprovações pendentes e configure os registros DNS. Antes disso, nada fica aberto. A página funciona enquanto o computador está ativo e volta sozinha sempre que o ur ou o app roda nele de novo."
           }
         },
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "A seguir, aprove-o em Aprovações pendentes e defina os registos DNS. Antes disso, nada está aberto. A página funciona enquanto o computador estiver ativo e termina quando o ur ou a app reiniciar nesse computador."
+            "value" : "A seguir, aprove-o em Aprovações pendentes e defina os registos DNS. Antes disso, nada está aberto. A página funciona enquanto o computador estiver ativo e volta sozinha sempre que o ur ou a app voltar a funcionar nesse computador."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Теперь одобрите это в разделе «Ожидающие одобрения» и задайте записи DNS. До этого ничего не открыто. Страница работает, пока компьютер не спит, и перестаёт работать, когда ur или приложение перезапускаются на нём."
+            "value" : "Теперь одобрите это в разделе «Ожидающие одобрения» и задайте записи DNS. До этого ничего не открыто. Страница работает, пока компьютер не спит, и возвращается сама каждый раз, когда ur или приложение снова запускаются на нём."
           }
         },
         "sv" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Därefter godkänner du det under Väntande godkännanden och anger dess DNS-poster. Inget är öppet innan dess. Sidan fungerar medan datorn är vaken och upphör när ur eller appen startas om där."
+            "value" : "Därefter godkänner du det under Väntande godkännanden och anger dess DNS-poster. Inget är öppet innan dess. Sidan fungerar medan datorn är vaken och kommer tillbaka av sig själv när ur eller appen körs där igen."
           }
         },
         "th" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "ขั้นต่อไป ให้คุณอนุมัติในคำขอที่รอการอนุมัติ และตั้งค่าระเบียน DNS ก่อนหน้านั้นจะยังไม่มีอะไรเปิด หน้านี้ใช้ได้ขณะที่คอมพิวเตอร์ตื่นอยู่ และสิ้นสุดเมื่อ ur หรือแอปเริ่มทำงานใหม่ที่นั่น"
+            "value" : "ขั้นต่อไป ให้คุณอนุมัติในคำขอที่รอการอนุมัติ และตั้งค่าระเบียน DNS ก่อนหน้านั้นจะยังไม่มีอะไรเปิด หน้านี้ใช้ได้ขณะที่คอมพิวเตอร์ตื่นอยู่ และกลับมาเองทุกครั้งที่ ur หรือแอปทำงานที่นั่นอีก"
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Sırada Bekleyen onaylar bölümünde onaylamanız ve DNS kayıtlarını ayarlamanız var. Ondan önce hiçbir şey açık değildir. Sayfa, bilgisayar uyanık olduğu sürece çalışır ve ur veya uygulama orada yeniden başladığında sona erer."
+            "value" : "Sırada Bekleyen onaylar bölümünde onaylamanız ve DNS kayıtlarını ayarlamanız var. Ondan önce hiçbir şey açık değildir. Sayfa, bilgisayar uyanık olduğu sürece çalışır ve ur veya uygulama orada her yeniden çalıştığında kendiliğinden geri gelir."
           }
         },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Тепер схваліть це в розділі «Запити на схвалення» й задайте записи DNS. До цього нічого не відкрито. Сторінка працює, поки комп’ютер не спить, і припиняє діяти, коли ur або застосунок перезапускається на ньому."
+            "value" : "Тепер схваліть це в розділі «Запити на схвалення» й задайте записи DNS. До цього нічого не відкрито. Сторінка працює, поки комп’ютер не спить, і повертається сама щоразу, коли ur або застосунок знову працює на ньому."
           }
         },
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tiếp theo, hãy phê duyệt trong mục Phê duyệt đang chờ và đặt các bản ghi DNS. Trước đó chưa mở gì. Trang hoạt động khi máy tính đang thức và kết thúc khi ur hoặc ứng dụng khởi động lại trên máy đó."
+            "value" : "Tiếp theo, hãy phê duyệt trong mục Phê duyệt đang chờ và đặt các bản ghi DNS. Trước đó chưa mở gì. Trang hoạt động khi máy tính đang thức và tự trở lại mỗi khi ur hoặc ứng dụng chạy lại trên máy đó."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "接下来，请在“待审批请求”中批准，并设置其 DNS 记录。在此之前，不会开放任何内容。该页面在电脑处于唤醒状态时有效，并在 ur 或应用在那里重新启动时终止。"
+            "value" : "接下来，请在“待审批请求”中批准，并设置其 DNS 记录。在此之前，不会开放任何内容。该页面在电脑处于唤醒状态时有效，每当 ur 或应用在那里重新运行时会自动恢复。"
           }
         },
         "zh-HK" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "接下來，請在「待審批請求」中批准，並設定其 DNS 記錄。在此之前，不會開放任何內容。該頁面在電腦處於喚醒狀態時有效，並在 ur 或應用程式在那裏重新啟動時終止。"
+            "value" : "接下來，請在「待審批請求」中批准，並設定其 DNS 記錄。在此之前，不會開放任何內容。該頁面在電腦處於喚醒狀態時有效，每當 ur 或應用程式在那裏重新執行時會自動恢復。"
           }
         }
       }

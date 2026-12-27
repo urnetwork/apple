@@ -65,6 +65,16 @@ struct StorageScreen: SidecarScreenValue {
         let holderName: String
     }
 
+    /// This device's own files on their way into the network's storage.
+    struct Join: Equatable {
+        /// an SdkSidecarStorageJoin* and an SdkSidecarStorageHolder*
+        let stateId: String
+        let holderKindId: String
+        let holderName: String
+        /// it is over, and not everything could come
+        let hasStayed: Bool
+    }
+
     var version: Int64 = 0
     var shown = KitShown.loading
     /// nil when the storage doesn't say enough of it
@@ -85,8 +95,8 @@ struct StorageScreen: SidecarScreenValue {
     var backup: Backup?
     var isMissingKeys = false
     /// this device has a storage of its own beside its network's: where bringing
-    /// it in stands, an SdkSidecarStorageJoin*, "" for none
-    var joinStateId = ""
+    /// it in stands, nil for none
+    var join: Join?
     /// why the storage on this device isn't open, an SdkSidecarStorageNotOpen*,
     /// "" for one that is. It is tried again by itself
     var notOpenId = ""
@@ -180,7 +190,10 @@ final class StorageController: SidecarScreenController {
                 fullHolderName: snapshot.fullHolderName,
                 backup: snapshot.backup.map { .init(isOn: $0.on, isApplied: $0.applied) },
                 isMissingKeys: snapshot.keysMissing,
-                joinStateId: snapshot.joinStateId,
+                join: snapshot.joinStateId.isEmpty ? nil : .init(
+                    stateId: snapshot.joinStateId, holderKindId: snapshot.joinHolderKindId,
+                    holderName: snapshot.joinHolderName, hasStayed: snapshot.joinSomeStays
+                ),
                 notOpenId: snapshot.notOpenId,
                 unsentCount: snapshot.conflictCount,
                 canPair: snapshot.canPair,

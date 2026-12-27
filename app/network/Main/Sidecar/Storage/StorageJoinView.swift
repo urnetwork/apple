@@ -174,16 +174,23 @@ enum StorageJoinWords {
 
     /// What the state says, over the number and the bar.
     static func lines(_ screen: StorageJoinScreen) -> [String] {
-        let holder = sidecarName(screen.holderName)
-        let about = screen.holderKindId == SdkSidecarStorageHolderHosted
+        lines(StorageScreen.Join(
+            stateId: screen.stateId, holderKindId: screen.holderKindId, holderName: screen.holderName,
+            hasStayed: !screen.stays.isEmpty
+        ))
+    }
+
+    private static func lines(_ join: StorageScreen.Join) -> [String] {
+        let holder = sidecarName(join.holderName)
+        let about = join.holderKindId == SdkSidecarStorageHolderHosted
             ? sidecarText("storage_join_about_hosted") : sidecarText("storage_join_about", holder)
-        switch screen.stateId {
+        switch join.stateId {
         case SdkSidecarStorageJoinAway: return [sidecarText("storage_join_away", holder)]
         case SdkSidecarStorageJoinCompare: return [about, sidecarText("storage_join_compare", holder)]
         case SdkSidecarStorageJoinAsk: return [about]
         case SdkSidecarStorageJoinLetIn: return [sidecarText("storage_join_let_in", holder)]
         case SdkSidecarStorageJoinDone:
-            return [sidecarText(screen.stays.isEmpty ? "storage_join_done" : "storage_join_done_some")]
+            return [sidecarText(join.hasStayed ? "storage_join_done_some" : "storage_join_done")]
         case SdkSidecarStorageJoinDeclined: return [sidecarText("storage_join_declined")]
         default: return []
         }
@@ -209,14 +216,12 @@ enum StorageJoinWords {
             )
     }
 
-    /// What the row in Storage says under its title; nil for a state whose line
-    /// needs more than the state.
-    static func row(_ stateId: String) -> String? {
-        switch stateId {
+    /// What the row in Storage says under its title, in one line.
+    static func row(_ join: StorageScreen.Join) -> String? {
+        switch join.stateId {
         case SdkSidecarStorageJoinLooking: return sidecarText("storage_join_looking")
         case SdkSidecarStorageJoinBringing: return sidecarText("storage_join_bringing")
-        case SdkSidecarStorageJoinDeclined: return sidecarText("storage_join_declined")
-        default: return nil
+        default: return lines(join).first
         }
     }
 }

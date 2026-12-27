@@ -57,6 +57,8 @@ struct StorageBringBackScreen: SidecarScreenValue {
     var hasRoom = true
     var can = Can()
     var progress = StorageBrought.Progress()
+    /// the device that has the storage, where the bytes wait for it
+    var holderName = ""
     /// an SdkSidecarStorageBringBackAct*, and the row it is for
     var actId = ""
     var actKey = ""
@@ -125,6 +127,7 @@ final class StorageBringBackController: SidecarScreenController {
                 doneByteCount: snapshot.doneByteCount, totalByteCount: snapshot.totalByteCount,
                 waitsId: snapshot.waitsId
             ),
+            holderName: snapshot.holderName,
             actId: snapshot.actId,
             actKey: snapshot.actKey,
             errorId: snapshot.errorId,

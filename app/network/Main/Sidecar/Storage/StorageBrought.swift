@@ -62,11 +62,10 @@ enum StorageBroughtWords {
     static func part(_ part: StorageBrought.Part) -> String? {
         switch part.id {
         case SdkSidecarStorageBroughtRepositories: return sidecarText("storage_brought_repositories", part.count)
-        case SdkSidecarStorageBroughtMail: return sidecarText("storage_brought_mail", part.count)
-        case SdkSidecarStorageBroughtAddresses: return sidecarText("storage_brought_addresses", part.count)
+        case SdkSidecarStorageBroughtMail: return sidecarText("storage_brought_mail")
+        case SdkSidecarStorageBroughtAddresses: return sidecarText("storage_brought_addresses")
         case SdkSidecarStorageBroughtVault: return sidecarText("storage_brought_vault")
-        case SdkSidecarStorageBroughtAgents: return sidecarText("storage_brought_agents", part.count)
-        case SdkSidecarStorageBroughtPrograms: return sidecarText("storage_brought_programs", part.count)
+        case SdkSidecarStorageBroughtAgents: return sidecarText("storage_brought_agents")
         case SdkSidecarStorageBroughtSettings: return sidecarText("storage_brought_settings")
         default: return nil
         }
@@ -85,6 +84,7 @@ enum StorageBroughtWords {
         case SdkSidecarStorageStaysReaders: return sidecarText("storage_stays_readers")
         case SdkSidecarStorageStaysRules: return sidecarText("storage_stays_rules")
         case SdkSidecarStorageStaysDiffers: return sidecarText("storage_stays_differs")
+        case SdkSidecarStorageStaysAccess: return sidecarText("storage_stays_access")
         case SdkSidecarStorageStaysLeftOut: return sidecarText("storage_stays_left_out")
         default: return nil
         }

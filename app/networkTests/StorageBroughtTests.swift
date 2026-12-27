@@ -26,6 +26,7 @@ struct StorageBroughtTests {
         let stays = [
             SdkSidecarStorageStaysOtherMember, SdkSidecarStorageStaysNotAdmin, SdkSidecarStorageStaysReaders,
             SdkSidecarStorageStaysRules, SdkSidecarStorageStaysDiffers, SdkSidecarStorageStaysLeftOut,
+            SdkSidecarStorageStaysAccess,
         ]
         #expect(Set(stays.compactMap(StorageBroughtWords.stays)).count == stays.count)
         #expect(StorageBroughtWords.stays("newer") == nil)
@@ -72,8 +73,14 @@ struct StorageBroughtTests {
             .init(kindId: SdkSidecarStorageBroughtRepositories, name: "team", reasonId: SdkSidecarStorageStaysNotAdmin),
         ])
         #expect(StorageJoinWords.lines(some) == [sidecarText("storage_join_done_some")])
-        // the row in Storage doesn't know of it, and claims nothing
-        #expect(StorageJoinWords.row(SdkSidecarStorageJoinDone) == nil)
+        // and so does the row in Storage
+        let row = { (hasStayed: Bool) in
+            StorageJoinWords.row(.init(
+                stateId: SdkSidecarStorageJoinDone, holderKindId: "", holderName: "nas", hasStayed: hasStayed
+            ))
+        }
+        #expect(row(true) == sidecarText("storage_join_done_some"))
+        #expect(row(false) == sidecarText("storage_join_done"))
     }
 
     @Test func aNameThatChangesIsToldBeforeAndAfter() throws {

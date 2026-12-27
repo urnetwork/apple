@@ -161,12 +161,12 @@ private struct StoragePage: View {
                 }
             }
             if screen.shown.body == .content {
-                if !screen.joinStateId.isEmpty {
+                if let join = screen.join {
                     KitSection {
                         KitGroup {
                             KitRow(
                                 title: sidecarText("storage_join_title"),
-                                supporting: StorageJoinWords.row(screen.joinStateId),
+                                supporting: StorageJoinWords.row(join),
                                 end: .go(),
                                 isWhole: true,
                                 action: openJoin

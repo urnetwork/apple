@@ -29,6 +29,8 @@ final class BotRunPages: ObservableObject {
     let leftOpenNotice = BotHolder(BotLeftOpenNoticeController.init)
     /// enclaves that the app was closed over while it made them
     let unfinished = BotHolder(CloudUnfinishedController.init)
+    /// the network's storage, closed in its enclave until the person opens it
+    let storageEnclave = BotHolder(StorageEnclaveController.init)
     /// settings that wait for the person since a device was removed
     let settingsToConfirm = BotHolder(SettingsToConfirmController.init)
     /// the runs in sessions of other harnesses (T19)
@@ -109,6 +111,7 @@ final class BotRunPages: ObservableObject {
         leftOpen.follow(source, id: sourceId, isShown: isShown)
         leftOpenNotice.follow(source, id: sourceId, isShown: isShown)
         unfinished.follow(source, id: sourceId, isShown: isShown)
+        storageEnclave.follow(source, id: sourceId, isShown: isShown)
         settingsToConfirm.follow(source, id: sourceId, isShown: isShown)
         attached.follow(source, id: sourceId, isShown: isShown)
         thread.follow(source, id: sourceId, isShown: isShown)

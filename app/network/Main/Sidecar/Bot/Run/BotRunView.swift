@@ -83,6 +83,11 @@ struct BotRunView: View {
         )
         BotRunWork(plan: pages.plan, isShort: room.isLow, onOpen: openPlan)
         if !room.isLow {
+            BotStorageEnclave(
+                enclave: pages.storageEnclave,
+                onMachine: { open(.account(.cloud(.machines(machineId: $0)))) },
+                onMove: { open(.account(.storage(.move))) }
+            )
             SettingsToConfirmNotice(settings: pages.settingsToConfirm) { open(.account(.settingsToConfirm)) }
             BotLeftOpenNoticeRow(notices: pages.leftOpenNotice) { open(.everythingLeftOpen) }
             BotUnfinishedEnclave(unfinished: pages.unfinished) {
@@ -252,6 +257,19 @@ private struct BotUnfinishedEnclave: View {
                     KitRow(title: sidecarText("cloud_unfinished_title"), end: .go(), isWhole: true, action: onOpen)
                 }
             }
+        }
+    }
+}
+
+/// The network's storage is closed in its enclave, or soon will be.
+private struct BotStorageEnclave: View {
+    @ObservedObject var enclave: BotHolder<StorageEnclaveController>
+    let onMachine: (String) -> Void
+    let onMove: () -> Void
+
+    var body: some View {
+        if let line = enclave.screen {
+            StorageEnclaveNotice(line: line, controller: enclave.controller, onMachine: onMachine, onMove: onMove)
         }
     }
 }

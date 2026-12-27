@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!--
+  macOS build of the same target. App group identifiers are team-id prefixed on
+  macOS (see extension/extension-macOS.entitlements for why the team id is
+  written out literally). Wired by CODE_SIGN_ENTITLEMENTS[sdk=macosx*]. The
+  sandbox, which the build settings switch on, lets it open no connection: it has
+  no network entitlement.
+-->
+<plist version="1.0">
+<dict>
+	<key>com.apple.developer.authentication-services.autofill-credential-provider</key>
+	<true/>
+	<key>com.apple.security.application-groups</key>
+	<array>
+		<string>6BGU69Q742.group.network.ur</string>
+	</array>
+	<key>keychain-access-groups</key>
+	<array>
+		<string>$(AppIdentifierPrefix)network.ur.fill</string>
+	</array>
+</dict>
+</plist>

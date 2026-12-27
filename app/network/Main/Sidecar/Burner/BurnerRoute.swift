@@ -63,6 +63,8 @@ enum BurnerRoute: SidecarRoute {
     case outbox
     /// one of those, by its key
     case kept(key: String)
+    /// B8, whether Burner fills in other apps on this device
+    case fill
     #if os(macOS)
     /// the web browsers on this Mac that may ask Burner
     case browsers

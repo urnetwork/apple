@@ -175974,6 +175974,28 @@
         }
       }
     },
+    "bot_run_connect_more" : {
+      "comment" : "The Bot tab: an agent needs more of a service that the person connected already, and its run waits. The title of its request. {name} is the person’s own name for that connection. Below it stands what the agent may do then, and the agent’s own reason.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The agent asks for more from %@"
+          }
+        }
+      }
+    },
+    "bot_run_connect_title" : {
+      "comment" : "The Bot tab: an agent needs a service that the person hasn’t connected, such as a calendar or a mailbox, and its run waits. The title of its request. {service} is the name of the service. Below it stands what the agent may do then, and the agent’s own reason.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The agent asks you to connect %@"
+          }
+        }
+      }
+    },
     "bot_run_context_percent" : {
       "comment" : "The Bot tab's run screen (T1 in DESIGN-UI.md): the person gives an AI agent on this device work to do and watches it happen, like a terminal. Beside the session's name, by a small meter: how much of the AI model's context window the session uses. {percent} is a whole number from 0 to 100.",
       "localizations" : {
@@ -410281,6 +410303,185 @@
         }
       }
     },
+    "compute_pay_left_page" : {
+      "comment" : "The compute plan sheets (T63 to T65 in DESIGN-UI.md), over the list of plans or the amount of credit, after the person went back from an open payment page to choose something else. That page still takes money, and the app can’t close it. The person is not known to have paid.",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "أغلق صفحة الدفع في متصفحك، لأن الدفع هناك لا يزال يُحتسب."
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zavřete platební stránku v prohlížeči, protože platba na ní stále platí."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Schließe die Zahlungsseite in deinem Browser, denn eine Zahlung dort zählt weiterhin."
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Κλείστε τη σελίδα πληρωμής στο πρόγραμμα περιήγησης, γιατί μια πληρωμή εκεί εξακολουθεί να ισχύει."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Close the payment page in your browser, because paying there still counts."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cierra la página de pago del navegador, porque un pago ahí sigue contando."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cierra la página de pago del navegador, porque un pago ahí sigue contando."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cierra la página de pago del navegador, porque un pago ahí sigue contando."
+          }
+        },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "صفحهٔ پرداخت را در مرورگرتان ببندید، چون پرداخت در آنجا هنوز حساب می‌شود."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fermez la page de paiement dans votre navigateur, car un paiement sur cette page compte toujours."
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "יש לסגור את דף התשלום בדפדפן, כי תשלום שם עדיין נחשב."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "अपने ब्राउज़र में भुगतान पेज बंद कर दें, क्योंकि वहाँ किया गया भुगतान अब भी मान्य होगा।"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tutup halaman pembayaran di browser, karena pembayaran di sana tetap berlaku."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chiudi la pagina di pagamento nel browser, perché un pagamento lì vale ancora."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ブラウザの支払いページを閉じてください。そこでの支払いは引き続き有効です。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "브라우저의 결제 페이지를 닫으세요. 거기서 결제하면 여전히 처리됩니다."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sluit de betaalpagina in je browser, want een betaling daar telt nog steeds."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zamknij stronę płatności w przeglądarce, bo płatność na niej nadal się liczy."
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Feche a página de pagamento no navegador, porque um pagamento nessa página continua a contar."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Feche a página de pagamento no navegador, porque um pagamento nela ainda vale."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Feche a página de pagamento no navegador, porque um pagamento nessa página continua a contar."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Закройте страницу оплаты в браузере: оплата на ней всё ещё действует."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stäng betalningssidan i webbläsaren, eftersom en betalning där fortfarande räknas."
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ปิดหน้าชำระเงินในเบราว์เซอร์ เพราะการชำระเงินที่นั่นยังมีผลอยู่"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tarayıcınızdaki ödeme sayfasını kapatın, çünkü orada yapılan ödeme hâlâ geçerlidir."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Закрийте сторінку оплати в браузері: оплата на ній досі діє."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hãy đóng trang thanh toán trong trình duyệt, vì thanh toán ở đó vẫn được tính."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "请关闭浏览器中的付款页面，因为在那里付款仍然有效。"
+          }
+        },
+        "zh-HK" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "請關閉瀏覽器中的付款頁面，因為在那裏付款仍然有效。"
+          }
+        }
+      }
+    },
     "compute_pay_no_browser" : {
       "comment" : "The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: the payment page couldn't be opened. A button under it copies its link.",
       "localizations" : {
@@ -411541,6 +411742,364 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "開啟付款頁面"
+          }
+        }
+      }
+    },
+    "compute_pay_other_credit" : {
+      "comment" : "The compute plan sheets (T65 in DESIGN-UI.md), while the payment page or the invoice for compute credit is open: a row that goes back to the amount and to how it is paid, by card or in a coin. It first looks whether the payment is in, and pays for nothing.",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "اختيار مبلغ آخر أو طريقة دفع أخرى"
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vybrat jinou částku nebo způsob platby"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Anderen Betrag oder andere Zahlungsart wählen"
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Επιλογή άλλου ποσού ή τρόπου πληρωμής"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Choose another amount or way to pay"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Elegir otro importe u otra forma de pago"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Elegir otro monto u otra forma de pago"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Elegir otro monto u otra forma de pago"
+          }
+        },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "انتخاب مبلغ یا روش پرداخت دیگر"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Choisir un autre montant ou moyen de paiement"
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "בחירת סכום אחר או דרך תשלום אחרת"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "दूसरी रकम या भुगतान का दूसरा तरीका चुनें"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pilih jumlah atau cara pembayaran lain"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Scegli un altro importo o metodo di pagamento"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "別の金額または支払い方法を選ぶ"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "다른 금액 또는 결제 방법 선택"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Een ander bedrag of een andere betaalwijze kiezen"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wybierz inną kwotę lub sposób płatności"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Escolher outro valor ou forma de pagamento"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Escolher outro valor ou forma de pagamento"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Escolher outro valor ou forma de pagamento"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Выбрать другую сумму или способ оплаты"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Välj ett annat belopp eller betalsätt"
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "เลือกจำนวนเงินหรือวิธีชำระเงินอื่น"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Başka bir tutar veya ödeme yöntemi seç"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Вибрати іншу суму або спосіб оплати"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chọn số tiền hoặc cách thanh toán khác"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "选择其他金额或付款方式"
+          }
+        },
+        "zh-HK" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "選擇其他金額或付款方式"
+          }
+        }
+      }
+    },
+    "compute_pay_other_plan" : {
+      "comment" : "The compute plan sheets (T63 in DESIGN-UI.md), while the payment page for a plan is open in the browser: a row that goes back to the list of plans. It first looks whether the payment is in, and pays for nothing.",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "اختيار خطة أخرى"
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vybrat jiný tarif"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Anderen Tarif wählen"
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Επιλογή άλλου προγράμματος"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Choose another plan"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Elegir otro plan"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Elegir otro plan"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Elegir otro plan"
+          }
+        },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "انتخاب طرح دیگر"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Choisir un autre forfait"
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "בחירת תוכנית אחרת"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "दूसरा प्लान चुनें"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pilih paket lain"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Scegli un altro piano"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "別のプランを選ぶ"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "다른 요금제 선택"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Een ander abonnement kiezen"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wybierz inny plan"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Escolher outro plano"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Escolher outro plano"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Escolher outro plano"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Выбрать другой тариф"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Välj en annan plan"
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "เลือกแพ็กเกจอื่น"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Başka bir plan seç"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Вибрати інший план"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chọn gói khác"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "选择其他套餐"
+          }
+        },
+        "zh-HK" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "選擇其他計劃"
           }
         }
       }
@@ -634649,6 +635208,84 @@
         }
       }
     },
+    "private_flag_entry" : {
+      "comment" : "One flagged entry of the Team’s record, by its id",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Entry %@"
+          }
+        }
+      }
+    },
+    "private_flag_erase" : {
+      "comment" : "One flagged entry of the Team’s record, to an Owner or Admin. The command follows, with a button Copy",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "To erase this entry, run this command in a terminal on a computer that has ur:"
+          }
+        }
+      }
+    },
+    "private_flag_fields" : {
+      "comment" : "One flagged entry of the Team’s record: the names of its fields that hold the redacted value, as the record writes them",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "In %@"
+          }
+        }
+      }
+    },
+    "private_flag_others" : {
+      "comment" : "One flagged entry of the Team’s record, to its author, who can’t erase it",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "An Owner or Admin of the Team can erase it with ur."
+          }
+        }
+      }
+    },
+    "private_flags_more" : {
+      "comment" : "Under the flagged entries of the Team’s record that are listed",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+            "one" : {
+              "stringUnit" : {
+                "state" : "translated",
+                "value" : "%lld more follows once some of these are erased."
+              }
+            },
+            "other" : {
+              "stringUnit" : {
+                "state" : "translated",
+                "value" : "%lld more follow once some of these are erased."
+              }
+            }
+            }
+          }
+        }
+      }
+    },
+    "private_flags_title" : {
+      "comment" : "Settings > Privacy: the entries of the Team’s shared record that hold a value which somebody redacted, one row each",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Flagged in the Team’s record"
+          }
+        }
+      }
+    },
     "private_found_at" : {
       "comment" : "Settings > Privacy, one secret: the label before when it was found",
       "localizations" : {
@@ -793467,6 +794104,17 @@
         }
       }
     },
+    "storage_copy_ahead" : {
+      "comment" : "Account > Storage > Full copies: further devices that keep everything the network stores. Beside a device whose copy has changes that the storage in use lost, so it is neither changed nor deleted",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Has changes that your network’s storage doesn’t have, so it stays as it is"
+          }
+        }
+      }
+    },
     "storage_copy_asked" : {
       "comment" : "Account > Storage > Full copies: further devices that keep everything the network stores. Beside a device that hasn't begun",
       "localizations" : {
@@ -842774,6 +843422,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "我沒有其他裝置了。這些裝置會失去存取權。"
+          }
+        }
+      }
+    },
+    "storage_restore_none_left_signs_out" : {
+      "comment" : "ur.io/app and the apps, on the free plan, \"Restore from an export\": under storage_restore_none_left and the list of devices it speaks of, before the person goes on. Only where the sdk says so (the export's sign_out_hint_id is ends): the apps on those devices are signed out of URnetwork too once this device is let in. The person must sign in to URnetwork again on such a device before its VPN and providing work. The same is said of one device in other_device_signs_out.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Their apps are also signed out of URnetwork. VPN and providing stop on them until you sign in there again."
           }
         }
       }
@@ -922658,6 +923317,185 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "MDM 描述檔"
+          }
+        }
+      }
+    },
+    "team_network_more" : {
+      "comment" : "Account > Team > the page to go to another network: under the list of the person's networks, which shows only the first ones.",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "لديك شبكات أخرى لا تظهر هنا."
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Máte další sítě, které tu nejsou vidět."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Du hast weitere Netzwerke, die hier nicht stehen."
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Έχετε και άλλα δίκτυα που δεν εμφανίζονται εδώ."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "You have more networks than are shown here."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tienes más redes de las que se muestran aquí."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tienes más redes de las que se muestran aquí."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tienes más redes de las que se muestran aquí."
+          }
+        },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "شبکه‌های دیگری دارید که اینجا نشان داده نشده‌اند."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vous avez d’autres réseaux qui ne sont pas affichés ici."
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "יש לך רשתות נוספות שלא מוצגות כאן."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "आपके और भी नेटवर्क हैं जो यहाँ नहीं दिखते।"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Anda punya jaringan lain yang tidak ditampilkan di sini."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hai altre reti che non sono mostrate qui."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ここに表示されていないネットワークがほかにもあります。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "여기에 표시되지 않은 네트워크가 더 있습니다."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Je hebt meer netwerken dan hier staan."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Masz więcej sieci, niż tu widać."
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tem mais redes do que as aqui apresentadas."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Você tem mais redes do que as mostradas aqui."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tem mais redes do que as aqui apresentadas."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "У вас есть и другие сети, которые здесь не показаны."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Du har fler nätverk än de som visas här."
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "คุณมีเครือข่ายอื่นที่ไม่ได้แสดงที่นี่"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Burada gösterilmeyen başka ağlarınız da var."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "У вас є й інші мережі, яких тут не показано."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bạn còn các mạng khác không hiển thị ở đây."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你还有其他网络未在此显示。"
+          }
+        },
+        "zh-HK" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你還有其他網絡未在此顯示。"
           }
         }
       }

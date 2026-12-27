@@ -107,6 +107,9 @@ struct RecordsScreen: SidecarScreenValue {
         var canFix = false
         var canChange = false
         var records = SidecarRows<Record>()
+        /// they are many, and `query` is what the shown ones match
+        var canSearch = false
+        var query = ""
         var events: [Event] = []
         var needsSetUp = false
         var canAddDelivery = false
@@ -305,6 +308,8 @@ final class RecordsController: SidecarScreenController {
         next.domain = .init(domain)
         next.canFix = page.canFix
         next.canChange = page.canChange
+        next.canSearch = page.canSearch
+        next.query = page.query
         next.events = burnerValues(page.events?.len()) { index in
             page.events?.get(index).map {
                 .init(
@@ -368,6 +373,7 @@ final class RecordsController: SidecarScreenController {
     func startAgain(_ id: String) { records.startAgain(id) }
     func searchDomains(_ query: String) { records.searchDomains(query) }
     func loadMoreDomains() { records.loadMoreDomains() }
+    func searchRecords(_ query: String) { records.searchRecords(query) }
     func loadMoreRecords() { records.loadMoreRecords() }
 
     func openFix() { records.openFix() }

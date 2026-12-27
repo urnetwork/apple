@@ -86,6 +86,7 @@ private extension RestoreScreen.Export {
             needByteCount: export.needByteCount,
             freeByteCount: export.freeByteCount,
             hasRoom: export.hasRoom,
+            signOutHintId: export.signOutHintId,
             wait: RestoreWait(
                 admitsAt: sidecarDate(millis: export.admitsAtMillis),
                 lapsesAt: sidecarDate(millis: export.lapsesAtMillis)

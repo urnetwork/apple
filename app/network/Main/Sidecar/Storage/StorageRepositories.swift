@@ -27,6 +27,8 @@ struct StorageRepositories {
         /// what this device has opened of it can be kept here, and is
         var canKeepOffline = false
         var keepsOffline = false
+        /// it is finished and this person can read it, so its rules for folders too
+        var canOpenFolders = false
 
         /// The same name finishes it here.
         var canFinish: Bool { isUnfinished && deviceName.isEmpty }
@@ -67,7 +69,8 @@ extension StorageRepositories.Repository {
         self.init(
             id: repository.key, name: repository.name, address: repository.address, isForTeam: repository.forTeam,
             accessId: repository.accessId, isUnfinished: repository.unfinished, deviceName: repository.deviceName,
-            canKeepOffline: repository.canKeepOffline, keepsOffline: repository.keepsOffline
+            canKeepOffline: repository.canKeepOffline, keepsOffline: repository.keepsOffline,
+            canOpenFolders: repository.canOpenFolders
         )
     }
 }

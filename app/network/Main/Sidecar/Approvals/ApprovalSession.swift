@@ -126,7 +126,7 @@ struct ApprovalSessionPromise: View {
             KitPlainText(text: replaces)
         }
         if session.isCopied {
-            KitPlainText(text: sidecarText("agent_access_copy_asked", sidecarName(session.harnessName)))
+            KitPlainText(text: sidecarText("agent_access_copy_asked", TeamSessionsWords.harness(session.harnessName)))
         }
         if session.isPrompt {
             KitPlainText(text: sidecarText("agent_access_cant_yours"))

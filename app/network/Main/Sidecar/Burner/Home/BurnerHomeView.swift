@@ -103,6 +103,7 @@ private struct BurnerHomePage: View {
                 BurnerElsewhere(receiver: screen.receiver, onPair: onPair) { open(.indexer) }
             }
             indexerNotice(screen)
+            fillRow
         case SdkSidecarBurnerHomeMail:
             mail(screen)
         default:
@@ -148,6 +149,12 @@ private struct BurnerHomePage: View {
                 KitMessage(text: sidecarText("bot_agents_no_match"))
             }
         }
+        fillRow
+    }
+
+    /// Passwords, passkeys, codes and addresses in other apps.
+    private var fillRow: some View {
+        FillRow(isSelected: open.selected == .fill) { open(.fill) }
     }
 
     /// Every member is told that a computer in a cloud receives the network's
@@ -274,6 +281,7 @@ private struct BurnerHomePage: View {
         groups(screen)
         categories(screen)
         logins(screen)
+        fillRow
     }
 
     private func top(_ screen: BurnerHomeScreen) -> some View {

@@ -240,6 +240,20 @@ final class SidecarAppConnection {
         host?.openSignOutViewController().map(SignOutController.init)
     }
 
+    // MARK: filling in other apps
+
+    /// What an earlier run of the app left for the AutoFill extension goes, also
+    /// where it ended between a sign-out and that.
+    func nobodySignedIn() {
+        guard account == nil, let host = host ?? (SidecarFillHost.hasLeft ? open() : nil) else { return }
+        queue.async { host.nobodySignedIn() }
+    }
+
+    func openFillSettings() -> (() -> FillSettingsController?)? {
+        guard let host else { return nil }
+        return { host.openFillSettingsViewController().map(FillSettingsController.init) }
+    }
+
     // MARK: a network that was deleted
 
     /// The server deleted `networkId`, as the person confirmed on this device,
@@ -306,6 +320,14 @@ final class SidecarAppConnection {
         host.setLocale(SidecarHost.languageTag)
         host.setConnect(SidecarConnectBrowser())
         host.setCloudKey(SidecarCloudKeys())
+        if let shared = FillShared() {
+            host.setFill(SidecarFillHost(shared: shared))
+            // for the app's life. Where the system holds the app still, it
+            // hears once it runs on
+            FillShared.onSaved { [queue] in
+                queue.async { host.fillChanged() }
+            }
+        }
         #if UR_PHONE_GO_APPS_OFF
         // an iPhone and iPad app without Go apps (the build setting
         // UR_PHONE_GO_APPS): the sdk shows nothing of them, and without an

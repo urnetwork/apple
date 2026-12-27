@@ -131,6 +131,8 @@ struct TeamScreen: SidecarScreenValue {
 
     var networksShown = KitShown.loading
     var networks: [Network] = []
+    /// the person has more than are listed
+    var hasMoreNetworks = false
     var closedNetworks: [ClosedNetwork] = []
     var switching: Switching?
 
@@ -234,6 +236,7 @@ final class TeamController: SidecarScreenController {
                 isCurrent: $0.current
             )
         }
+        next.hasMoreNetworks = snapshot.networksMore
         next.closedNetworks = sidecarValues(snapshot.networksClosed?.len(), { snapshot.networksClosed?.get($0) }) {
             .init(
                 id: $0.networkId,

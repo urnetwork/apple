@@ -41,7 +41,8 @@ func exportOptions(t *testing.T, name string) map[string]any {
 // names them per bundle id (the same names the targets are signed with in
 // project.pbxproj; test-direct-bundle-ids_test.go checks they agree). The
 // split tunnel extension's profile is created in the portal first (see
-// app/splittunnel/splittunnel-direct.entitlements).
+// app/splittunnel/splittunnel-direct.entitlements), and so is the AutoFill
+// extension's (app/fill/fill-direct.entitlements).
 func TestDeveloperIDExportOptions(t *testing.T) {
 	options := exportOptions(t, "ExportOptions-DeveloperID.plist")
 	want := map[string]any{
@@ -62,6 +63,7 @@ func TestDeveloperIDExportOptions(t *testing.T) {
 		"com.bringyour.urnetwork":             "URnetwork Download",
 		"com.bringyour.urnetwork.extension":   "URnetwork Extension Download",
 		"com.bringyour.urnetwork.splittunnel": "URnetwork Split Tunnel Download",
+		"com.bringyour.urnetwork.fill":        "URnetwork Fill Download",
 	}
 	if len(profiles) != len(wantProfiles) {
 		t.Fatalf("ExportOptions-DeveloperID.plist provisioningProfiles = %v, want %v", profiles, wantProfiles)

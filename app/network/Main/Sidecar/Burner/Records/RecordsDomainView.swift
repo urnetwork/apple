@@ -26,6 +26,7 @@ private struct RecordsDomainPage: View {
 
     @State private var confirmation: KitConfirmation?
     @State private var record: RecordsScreen.Record?
+    @State private var query = ""
 
     private var shown: KitShown { screen?.shown ?? .loading }
     private var page: RecordsScreen.Page? { screen?.page }
@@ -58,6 +59,7 @@ private struct RecordsDomainPage: View {
         .kitConfirmation($confirmation)
         .modifier(RecordsSheets(screen: screen, controller: controller))
         .burnerSheet(record, onClose: { record = nil }) { RecordSheet(record: $0) }
+        .sidecarSearch(query, in: controller) { controller?.searchRecords($0) }
     }
 
     @ViewBuilder
@@ -111,6 +113,13 @@ private struct RecordsDomainPage: View {
             }
         }
         KitSection(title: sidecarText("burner_records_title")) {
+            if page.canSearch {
+                KitSearch(text: $query, label: sidecarText("burner_search_title"))
+                    .padding(.bottom, KitSpace.gap(.tight))
+            }
+            if page.records.rows.isEmpty, !page.query.isEmpty {
+                KitNote(text: sidecarText("bot_agents_no_match"))
+            }
             KitRows(rows: page.records.rows) { record in
                 row(record)
             }

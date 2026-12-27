@@ -47,6 +47,9 @@ struct StorageCopiesScreen: SidecarScreenValue {
         /// beside those that are named
         let moreCount: Int64
         let canConfirm: Bool
+        /// what the lost device's removal does to its app, an
+        /// SdkSidecarSignOutHint*
+        var signOutHintId = ""
     }
 
     var version: Int64 = 0
@@ -63,6 +66,8 @@ struct StorageCopiesScreen: SidecarScreenValue {
     var takeOverName = ""
     /// the lost device, while it is still in the network after the storage moved
     var takeOverOldName = ""
+    /// what its removal does to its app, an SdkSidecarSignOutHint*
+    var signOutHintId = ""
     /// nil while nothing is asked
     var question: TakeOver?
     var progress = StorageBrought.Progress()
@@ -111,12 +116,13 @@ final class StorageCopiesController: SidecarScreenController {
                 takeOverId: snapshot.takeOverId,
                 takeOverName: snapshot.takeOverName,
                 takeOverOldName: snapshot.takeOverOldName,
+                signOutHintId: snapshot.signOutHintId,
                 question: snapshot.takeOverQuestion.map {
                     StorageCopiesScreen.TakeOver(
                         version: $0.questionVersion, key: $0.key, deviceName: $0.deviceName, oldName: $0.oldName,
                         currentAt: sidecarDate(millis: $0.currentAtMillis), isMissingKnown: $0.missingKnown,
                         missingCount: $0.missingCount, missingNames: $0.missingNames.map(sidecarStrings) ?? [],
-                        moreCount: $0.moreCount, canConfirm: $0.canConfirm
+                        moreCount: $0.moreCount, canConfirm: $0.canConfirm, signOutHintId: snapshot.signOutHintId
                     )
                 },
                 progress: StorageBrought.Progress(

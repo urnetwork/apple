@@ -323,9 +323,11 @@ struct ComputePlanRequest: View {
 
 // MARK: parts
 
-/// What a payment that took money, or may have, was for, who can help, and
-/// paying a second time, which only the person asks for.
-struct ComputeUnsettled: View {
+/// A payment that is under way, that took money or that may have, with nothing to
+/// buy beside it: what it is for, who can help with one that didn't go through,
+/// another choice in the place of one that waits, and paying a second time, both of
+/// which only the person asks for.
+struct ComputePayment: View {
     @EnvironmentObject private var deepLinkRouter: DeepLinkRouter
 
     let screen: ComputePlansScreen
@@ -334,26 +336,45 @@ struct ComputeUnsettled: View {
     var body: some View {
         let purchase = screen.purchase
         let plan = screen.plan(purchase.planId)
-        let isPaid = purchase.moneyMovedId == SdkSidecarComputeMoneyYes
-        if plan != nil || purchase.credits != 0 || isPaid || purchase.canPayAgain {
+        let isDone = purchase.stateId == SdkSidecarComputePurchaseDone
+        // once credit came it is the balance, never the amount: another member may
+        // have bought it
+        let credits = isDone ? 0 : purchase.credits
+        let needsHelp = purchase.stateId == SdkSidecarComputePurchaseFailed
+            && purchase.moneyMovedId == SdkSidecarComputeMoneyYes
+        #if DIRECT_DOWNLOAD
+        if let invoice = screen.invoice {
+            ComputeInvoiceView(invoice: invoice)
+        }
+        #endif
+        if plan != nil || credits != 0 || purchase.balanceNanoUsd != nil || needsHelp || purchase.canPayAgain
+            || !purchase.otherChoiceId.isEmpty {
             KitSection {
                 KitGroup {
                     if let plan {
                         KitRow(title: plan.name, supporting: ComputePlanWords.monthly(plan), isWhole: true)
-                    } else if 0 < purchase.credits {
+                    } else if 0 < credits {
                         KitRow(
-                            title: sidecarText("compute_add_credit"),
-                            end: .value(ComputePlanWords.dollars(purchase.credits))
+                            title: sidecarText("compute_add_credit"), end: .value(ComputePlanWords.dollars(credits))
                         )
                     }
                     if let balance = purchase.balanceNanoUsd {
                         ComputeBalanceNow(nanoUsd: balance)
                     }
-                    if isPaid {
+                    if needsHelp {
                         KitRow(title: String(localized: "Support"), end: .go()) {
                             controller?.dismiss()
                             deepLinkRouter.open(.place(.support([])))
                         }
+                    }
+                    if let other = ComputePlanWords.otherChoice(purchase) {
+                        let isReading = purchase.otherChoiceId == SdkSidecarComputeButtonBusy
+                        KitRow(
+                            title: other,
+                            end: isReading ? .busy : .go(),
+                            isEnabled: !isReading && controller != nil,
+                            isWhole: true
+                        ) { controller?.chooseAnother(purchase) }
                     }
                     if purchase.canPayAgain {
                         KitRow(

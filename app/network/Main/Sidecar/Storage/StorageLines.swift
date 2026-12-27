@@ -227,7 +227,7 @@ enum StorageLineWords {
 
     /// Nothing to fill in.
     static let plain: Set<String> = [
-        "storage_device_blocked_none", "storage_device_choose", "storage_device_row", "storage_end_deleted",
+        "other_device_signs_out", "other_device_signs_out_unless", "storage_device_blocked_none", "storage_device_choose", "storage_device_row", "storage_end_deleted",
         "storage_end_held", "storage_end_moving", "storage_end_read_only", "storage_end_title", "storage_end_today",
         "storage_end_what",
         "storage_export_open_app", "storage_home_blocked_device", "storage_home_blocked_plan", "storage_home_done",

@@ -88,7 +88,7 @@ private struct TeamProjectsPage: View {
             supporting: TeamProjectsWords.row(project),
             end: end(of: project),
             titleLines: 2,
-            action: project.isOpen ? { onFolders(project) } : nil
+            action: project.canOpenFolders ? { onFolders(project) } : nil
         )
         .privacySensitive()
     }
@@ -103,7 +103,7 @@ private struct TeamProjectsPage: View {
         if project.canAsk {
             return .act(KitAction(label: sidecarText("repo_access_ask")) { controller?.startAsk(project) })
         }
-        return project.isOpen ? .go() : .none
+        return project.canOpenFolders ? .go() : .none
     }
 }
 

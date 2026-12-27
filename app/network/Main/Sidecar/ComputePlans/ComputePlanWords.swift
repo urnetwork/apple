@@ -127,6 +127,13 @@ enum ComputePlanWords {
         }
     }
 
+    /// The way back to the choices from a page or an invoice that waits, nil where
+    /// there is none to leave.
+    static func otherChoice(_ purchase: ComputePlansScreen.Purchase) -> String? {
+        guard !purchase.otherChoiceId.isEmpty else { return nil }
+        return 0 < purchase.credits ? sidecarText("compute_pay_other_credit") : sidecarText("compute_pay_other_plan")
+    }
+
     /// Of one that isn't done. `error` has the words of what is bought beside
     /// the ones here.
     static func said(

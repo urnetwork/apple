@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!--
+  The AutoFill extension on iPhone and iPad. The keychain group holds the two keys
+  that it shares with the app (FillShared.swift), and it has no other group of the
+  app's: not the tunnel's credentials and not the payout key. Its App ID
+  (network.ur.fill) needs the AutoFill Credential Provider and App Groups
+  capabilities.
+-->
+<plist version="1.0">
+<dict>
+	<key>com.apple.developer.authentication-services.autofill-credential-provider</key>
+	<true/>
+	<key>com.apple.security.application-groups</key>
+	<array>
+		<string>group.network.ur</string>
+	</array>
+	<key>keychain-access-groups</key>
+	<array>
+		<string>$(AppIdentifierPrefix)network.ur.fill</string>
+	</array>
+</dict>
+</plist>

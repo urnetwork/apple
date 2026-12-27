@@ -285,6 +285,9 @@ struct TeamSessionsTests {
         #expect(TeamSessionsWords.copy(session) == sidecarText(
             "agent_access_copy_theirs", TeamSessionsWords.person("ana@example.com"), sidecarName("Codex")
         ))
+        // one whose program isn't known leaves no hole in the sentence
+        session.harnessName = ""
+        #expect(TeamSessionsWords.copy(session)?.contains(sidecarText("agent_access_other_harness")) == true)
     }
 
     /// Another harness, or a copy in place of the session itself, is another

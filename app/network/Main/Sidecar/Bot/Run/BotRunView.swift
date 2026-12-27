@@ -50,6 +50,7 @@ struct BotRunView: View {
                 onPrivacy: { deepLinkRouter.open(.place(.account([.sidecar(.privacy(.privacy))]))) },
                 onAttached: { open(.attachedRuns(runId: $0)) },
                 onKey: { open(.account(.plans(.key($0)))) },
+                onConnect: { open(.account(.connectedServices(.asked($0.service)))) },
                 onCredit: { open(.account(.computeBalance(.home))) }
             ) {
                 named(room)
@@ -334,13 +335,15 @@ private struct BotRunCards<Under: View>: View {
     let onPrivacy: () -> Void
     let onAttached: (_ runId: String) -> Void
     let onKey: (_ keyId: String) -> Void
+    let onConnect: (BotServiceAsk) -> Void
     let onCredit: () -> Void
     let under: Under
 
     init(
         pages: BotRunPages, room: BotRoom, opened: Binding<BotRunOpened?>, isWaiting: Binding<Bool>,
         onPrivacy: @escaping () -> Void, onAttached: @escaping (String) -> Void,
-        onKey: @escaping (String) -> Void, onCredit: @escaping () -> Void, @ViewBuilder under: () -> Under
+        onKey: @escaping (String) -> Void, onConnect: @escaping (BotServiceAsk) -> Void,
+        onCredit: @escaping () -> Void, @ViewBuilder under: () -> Under
     ) {
         self.pages = pages
         thread = pages.thread
@@ -358,6 +361,7 @@ private struct BotRunCards<Under: View>: View {
         self.onPrivacy = onPrivacy
         self.onAttached = onAttached
         self.onKey = onKey
+        self.onConnect = onConnect
         self.onCredit = onCredit
         self.under = under()
     }
@@ -394,7 +398,8 @@ private struct BotRunCards<Under: View>: View {
                     BotStopAsking(stateId: thread.screen?.stopAskingId ?? "") { thread.controller?.stopAskingAway() }
                     ForEach(waiting.requests) { request in
                         BotRequestCard(
-                            request: request, controller: requests.controller, onKey: onKey, onCredit: onCredit
+                            request: request, controller: requests.controller, onKey: onKey, onConnect: onConnect,
+                            onCredit: onCredit
                         ) {
                             opened = .disclosure(requestId: request.id)
                         }

@@ -94,6 +94,7 @@ const (
 	keychainIoBittensor     = "app/network/Main/Account/Earnings/BittensorKey/BittensorLocalKeyStore.swift"
 	keychainIoSidecar       = "app/network/Shared/Sidecar/Core/SidecarKeychainStore.swift"
 	keychainIoPresence      = "app/network/Shared/Sidecar/Core/SidecarPresenceKeys.swift"
+	keychainIoFill          = "app/network/Shared/Sidecar/Fill/FillShared.swift"
 )
 
 // The code of a swift source: comments and the text of string literals are
@@ -382,6 +383,11 @@ const keychainIoSidecarKeychain = "struct SystemSidecarKeychain: SidecarKeychain
 // (TestTheApprovalKeysAreTheSdksToCall).
 const keychainIoPresenceChip = "struct SecureEnclavePresenceChip: SidecarPresenceChip {"
 
+// The keys that the app and its AutoFill extension share: in the app the sdk's
+// to make, find and drop, on a goroutine of its own (SidecarFillHost). The
+// extension uses them on its library's goroutines, and off the main actor.
+const keychainIoFillKeys = "struct FillKeys {"
+
 // No app code calls the keychain outside the keychain queue: every keychain
 // call is in a store, and every call of a store's keychain functions is in a
 // closure the keychain queue runs, so none runs on the main actor.
@@ -414,6 +420,9 @@ func TestNoKeychainCallOutsideTheKeychainQueue(t *testing.T) {
 		}
 		if rel == keychainIoPresence {
 			layers = append(layers, keychainIoBody(t, rel, code, keychainIoPresenceChip))
+		}
+		if rel == keychainIoFill {
+			layers = append(layers, keychainIoBody(t, rel, code, keychainIoFillKeys))
 		}
 		exempt := [][2]int{}
 		if rel == keychainIoNetworkApp {
@@ -485,6 +494,24 @@ func TestTheApprovalKeysAreTheSdksToCall(t *testing.T) {
 	}
 	if !strings.Contains(keychainIoRead(t, keychainIoPresence), "SdkNewSidecarPresenceKeySigners(SidecarPresenceKeys(") {
 		t.Error("the approval keys don't go to the sdk")
+	}
+}
+
+// The app hands the keys of its AutoFill extension to the sdk, and calls none
+// of them itself.
+func TestTheFillKeysAreTheSdksToCall(t *testing.T) {
+	const host = "app/network/Shared/Sidecar/Core/SidecarFillHost.swift"
+	for _, rel := range keychainIoAppSources(t) {
+		code := keychainIoCode(keychainIoRead(t, rel))
+		if rel == host || rel == keychainIoFill {
+			continue
+		}
+		if uses := regexp.MustCompile(`\bFillKeys\b|\b(createUnlockKey|removeUnlockKey|unlockPoint|stampKey)\(`).FindAllString(code, -1); 0 < len(uses) {
+			t.Errorf("%s uses the fill keys: %q", rel, uses)
+		}
+	}
+	if !strings.Contains(keychainIoRead(t, host), "final class SidecarFillHost: NSObject, SdkSidecarFillHostProtocol {") {
+		t.Error("the fill keys don't go to the sdk")
 	}
 }
 

@@ -44,6 +44,13 @@ struct StorageLineTests {
         }
     }
 
+    /// What the removal of a lost device does to its app is in the question.
+    @Test func theQuestionOfALostDeviceSaysWhatItsAppLoses() {
+        for id in ["other_device_signs_out", "other_device_signs_out_unless"] {
+            #expect(StorageLineWords.text(line(id)) != nil)
+        }
+    }
+
     @Test func aPlaceIsFilledFromItsField() {
         #expect(StorageLineWords.ofDevice.allSatisfy { text($0).contains(phone) })
         #expect(StorageLineWords.ofNames.allSatisfy { text($0).contains("Notes") && text($0).contains("Photos") })

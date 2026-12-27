@@ -1,0 +1,512 @@
+{
+  "sourceLanguage" : "en",
+  "strings" : {
+    "fill_back" : {
+      "comment" : "The page that Burner shows over another app or Safari when it fills there, on iPhone, iPad and Mac (AutoFill). A button at the top: from the new login back to the list.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Back"
+          }
+        }
+      }
+    },
+    "fill_cancel" : {
+      "comment" : "The page that Burner shows over another app or Safari when it fills there, on iPhone, iPad and Mac (AutoFill). A button at the top: nothing is filled, and the person is back in the other app.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cancel"
+          }
+        }
+      }
+    },
+    "fill_choose_address" : {
+      "comment" : "The page that Burner shows over another app or Safari when it fills there, on iPhone, iPad and Mac (AutoFill). The title over the person’s Burner addresses, to put one into any field.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Choose an address"
+          }
+        }
+      }
+    },
+    "fill_choose_login" : {
+      "comment" : "The page that Burner shows over another app or Safari when it fills there, on iPhone, iPad and Mac (AutoFill). The title over the logins that fit. {site} is the site’s host, such as example.com.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Logins for %@"
+          }
+        }
+      }
+    },
+    "fill_code_waiting" : {
+      "comment" : "The page that Burner shows over another app or Safari when it fills there, on iPhone, iPad and Mac (AutoFill). While the shown code is about to end, for at most a few seconds.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The next code comes in a few seconds."
+          }
+        }
+      }
+    },
+    "fill_done" : {
+      "comment" : "The page that Burner shows over another app or Safari when it fills there, on iPhone, iPad and Mac (AutoFill). A button at the top of the page that says that filling is turned on (fill_ready_title).",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Done"
+          }
+        }
+      }
+    },
+    "fill_draw_password" : {
+      "comment" : "The page that Burner shows over another app or Safari when it fills there, on iPhone, iPad and Mac (AutoFill). A button under the password of a new login: another random one.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Make another password"
+          }
+        }
+      }
+    },
+    "fill_kind_code" : {
+      "comment" : "The page that Burner shows over another app or Safari when it fills there, on iPhone, iPad and Mac (AutoFill). A row of the list, before the account: the row fills a one-time sign-in code.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Code"
+          }
+        }
+      }
+    },
+    "fill_kind_new_address" : {
+      "comment" : "The page that Burner shows over another app or Safari when it fills there, on iPhone, iPad and Mac (AutoFill). A row of the list, under a new Burner address: choosing it makes the address.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "New address"
+          }
+        }
+      }
+    },
+    "fill_kind_passkey" : {
+      "comment" : "The page that Burner shows over another app or Safari when it fills there, on iPhone, iPad and Mac (AutoFill). A row of the list, before the account: the row signs in with a passkey.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Passkey"
+          }
+        }
+      }
+    },
+    "fill_locked" : {
+      "comment" : "The page that Burner shows over another app or Safari when it fills there, on iPhone, iPad and Mac (AutoFill). The page while the logins are locked, with the button Unlock.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Unlock to use your Burner logins."
+          }
+        }
+      }
+    },
+    "fill_more" : {
+      "comment" : "The page that Burner shows over another app or Safari when it fills there, on iPhone, iPad and Mac (AutoFill). Under a long list, which shows only its first part.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "There are more. Search to find them."
+          }
+        }
+      }
+    },
+    "fill_new_login" : {
+      "comment" : "The page that Burner shows over another app or Safari when it fills there, on iPhone, iPad and Mac (AutoFill). A button that makes a new login, and the choice to keep a passkey in a login of its own.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "New login"
+          }
+        }
+      }
+    },
+    "fill_new_login_for" : {
+      "comment" : "The page that Burner shows over another app or Safari when it fills there, on iPhone, iPad and Mac (AutoFill). A button that makes a new login for the site, and that page’s title. {site} is the site’s host, such as example.com.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "New login for %@"
+          }
+        }
+      }
+    },
+    "fill_no_new_address" : {
+      "comment" : "The page that Burner shows over another app or Safari when it fills there, on iPhone, iPad and Mac (AutoFill). Under the addresses, where the app has to run once before more can be made.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "To make more addresses, open URnetwork once."
+          }
+        }
+      }
+    },
+    "fill_no_site" : {
+      "comment" : "The page that Burner shows over another app or Safari when it fills there, on iPhone, iPad and Mac (AutoFill). The page, where the other app names no website that its logins belong to.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This app doesn’t say which site it belongs to, so Burner can’t fill it."
+          }
+        }
+      }
+    },
+    "fill_none" : {
+      "comment" : "The page that Burner shows over another app or Safari when it fills there, on iPhone, iPad and Mac (AutoFill). In place of the addresses, where Burner has none.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Burner has no address here."
+          }
+        }
+      }
+    },
+    "fill_none_for" : {
+      "comment" : "The page that Burner shows over another app or Safari when it fills there, on iPhone, iPad and Mac (AutoFill). In place of the logins, where Burner has none for the site. {site} is the site’s host, such as example.com.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Burner has nothing for %@."
+          }
+        }
+      }
+    },
+    "fill_not_set_up" : {
+      "comment" : "The page that Burner shows over another app or Safari when it fills there, on iPhone, iPad and Mac (AutoFill). The page, where the app hasn’t left any logins to fill on this device.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your logins aren’t here. Open URnetwork, then try again."
+          }
+        }
+      }
+    },
+    "fill_passkey_body" : {
+      "comment" : "The page that Burner shows over another app or Safari when it fills there, on iPhone, iPad and Mac (AutoFill). Under fill_passkey_title. {site} is the site’s host, such as example.com.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "It signs you in to %@ without a password."
+          }
+        }
+      }
+    },
+    "fill_passkey_create" : {
+      "comment" : "The page that Burner shows over another app or Safari when it fills there, on iPhone, iPad and Mac (AutoFill). The button that creates the passkey.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Create passkey"
+          }
+        }
+      }
+    },
+    "fill_passkey_into" : {
+      "comment" : "The page that Burner shows over another app or Safari when it fills there, on iPhone, iPad and Mac (AutoFill). Over the logins that a new passkey can be kept in.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Keep it in"
+          }
+        }
+      }
+    },
+    "fill_passkey_replaces" : {
+      "comment" : "The page that Burner shows over another app or Safari when it fills there, on iPhone, iPad and Mac (AutoFill). Under the login that a new passkey goes into, where that login has a passkey already.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This replaces the passkey in this login."
+          }
+        }
+      }
+    },
+    "fill_passkey_title" : {
+      "comment" : "The page that Burner shows over another app or Safari when it fills there, on iPhone, iPad and Mac (AutoFill). The title of the page that asks whether to create a passkey. {site} is the site’s host, such as example.com.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Create a passkey for %@"
+          }
+        }
+      }
+    },
+    "fill_passkey_unsupported" : {
+      "comment" : "The page that Burner shows over another app or Safari when it fills there, on iPhone, iPad and Mac (AutoFill). The page, where a site asks for a kind of passkey that Burner can’t create.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Burner can’t create the kind of passkey that this site asks for."
+          }
+        }
+      }
+    },
+    "fill_passkey_unsupported_by" : {
+      "comment" : "The page that Burner shows over another app or Safari when it fills there, on iPhone, iPad and Mac (AutoFill). The page, where a site asks for a kind of passkey that Burner can’t create. {site} is the site’s host, such as example.com.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Burner can’t create the kind of passkey that %@ asks for."
+          }
+        }
+      }
+    },
+    "fill_password" : {
+      "comment" : "The page that Burner shows over another app or Safari when it fills there, on iPhone, iPad and Mac (AutoFill). The field for the password of a new login, and the name of a hidden password.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Password"
+          }
+        }
+      }
+    },
+    "fill_problem_full" : {
+      "comment" : "The page that Burner shows over another app or Safari when it fills there, on iPhone, iPad and Mac (AutoFill). A line in red under a new login or passkey, where too many wait for the app.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Burner can’t keep more until you open URnetwork."
+          }
+        }
+      }
+    },
+    "fill_problem_locked_out" : {
+      "comment" : "The page that Burner shows over another app or Safari when it fills there, on iPhone, iPad and Mac (AutoFill). A line in red, where too many Face ID, Touch ID or password tries failed.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Too many tries. Lock this device, unlock it with its passcode or password, then try again."
+          }
+        }
+      }
+    },
+    "fill_problem_login_gone" : {
+      "comment" : "The page that Burner shows over another app or Safari when it fills there, on iPhone, iPad and Mac (AutoFill). A line in red over the list, where the login that was chosen above the keyboard no longer is in Burner.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This login is no longer in Burner."
+          }
+        }
+      }
+    },
+    "fill_problem_no_password" : {
+      "comment" : "The page that Burner shows over another app or Safari when it fills there, on iPhone, iPad and Mac (AutoFill). A line in red under a new login.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Enter a password."
+          }
+        }
+      }
+    },
+    "fill_problem_no_username" : {
+      "comment" : "The page that Burner shows over another app or Safari when it fills there, on iPhone, iPad and Mac (AutoFill). A line in red under a new login.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Enter an email or username."
+          }
+        }
+      }
+    },
+    "fill_problem_not_saved" : {
+      "comment" : "The page that Burner shows over another app or Safari when it fills there, on iPhone, iPad and Mac (AutoFill). A line in red under a new login or passkey.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This wasn’t saved. Try again."
+          }
+        }
+      }
+    },
+    "fill_problem_unlock" : {
+      "comment" : "The page that Burner shows over another app or Safari when it fills there, on iPhone, iPad and Mac (AutoFill). A line in red, where the system could not unlock the logins.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your logins didn’t unlock. Try again."
+          }
+        }
+      }
+    },
+    "fill_ready_body" : {
+      "comment" : "The page that Burner shows over another app or Safari when it fills there, on iPhone, iPad and Mac (AutoFill). Under fill_ready_title.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Open URnetwork once. Your logins then fill in other apps and in Safari."
+          }
+        }
+      }
+    },
+    "fill_ready_title" : {
+      "comment" : "The page that Burner shows over another app or Safari when it fills there, on iPhone, iPad and Mac (AutoFill). The title of the page that the system shows once the person has turned Burner on in the system’s settings.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Burner is turned on"
+          }
+        }
+      }
+    },
+    "fill_save" : {
+      "comment" : "The page that Burner shows over another app or Safari when it fills there, on iPhone, iPad and Mac (AutoFill). The button that keeps the login in Burner.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Save"
+          }
+        }
+      }
+    },
+    "fill_save_and_fill" : {
+      "comment" : "The page that Burner shows over another app or Safari when it fills there, on iPhone, iPad and Mac (AutoFill). The button of a new login: Burner keeps it, and the form is filled with it.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Save and fill"
+          }
+        }
+      }
+    },
+    "fill_save_title" : {
+      "comment" : "The page that Burner shows over another app or Safari when it fills there, on iPhone, iPad and Mac (AutoFill). The title of the page that asks whether to keep what the person typed into a form.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Save this login?"
+          }
+        }
+      }
+    },
+    "fill_save_title_for" : {
+      "comment" : "The page that Burner shows over another app or Safari when it fills there, on iPhone, iPad and Mac (AutoFill). The title of the page that asks whether to keep what the person typed into a form. {site} is the site’s host, such as example.com.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Save this login for %@?"
+          }
+        }
+      }
+    },
+    "fill_search" : {
+      "comment" : "The page that Burner shows over another app or Safari when it fills there, on iPhone, iPad and Mac (AutoFill). The field that searches the logins or addresses in the list.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Search"
+          }
+        }
+      }
+    },
+    "fill_search_none" : {
+      "comment" : "The page that Burner shows over another app or Safari when it fills there, on iPhone, iPad and Mac (AutoFill). In the list, where the search finds nothing.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nothing matches."
+          }
+        }
+      }
+    },
+    "fill_unlock" : {
+      "comment" : "The page that Burner shows over another app or Safari when it fills there, on iPhone, iPad and Mac (AutoFill). The button of the page that asks the person to unlock (fill_locked).",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Unlock"
+          }
+        }
+      }
+    },
+    "fill_unlock_reason" : {
+      "comment" : "The page that Burner shows over another app or Safari when it fills there, on iPhone, iPad and Mac (AutoFill). What the system’s Face ID, Touch ID or password prompt says. A Mac puts \"URnetwork is trying to\" before it.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "unlock your Burner logins"
+          }
+        }
+      }
+    },
+    "fill_unlock_reason_site" : {
+      "comment" : "The page that Burner shows over another app or Safari when it fills there, on iPhone, iPad and Mac (AutoFill). What the system’s Face ID, Touch ID or password prompt says. A Mac puts \"URnetwork is trying to\" before it. {site} is the site’s host, such as example.com.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "unlock your Burner logins for %@"
+          }
+        }
+      }
+    },
+    "fill_username" : {
+      "comment" : "The page that Burner shows over another app or Safari when it fills there, on iPhone, iPad and Mac (AutoFill). The field for the account of a new login.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Email or username"
+          }
+        }
+      }
+    }
+  },
+  "version" : "1.1"
+}

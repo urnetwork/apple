@@ -162,7 +162,7 @@ struct ComputePlanBody: View {
             // pay as you go reached its limit
             KitSection {
                 KitGroup {
-                    KitRow(title: sidecarText("compute_tier_raise"), end: .go(), isWhole: true, action: onPaygo)
+                    KitRow(title: sidecarText("compute_paygo_raise"), end: .go(), isWhole: true, action: onPaygo)
                 }
             }
         }

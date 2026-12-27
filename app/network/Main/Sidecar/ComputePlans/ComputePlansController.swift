@@ -376,8 +376,6 @@ final class ComputePlansController: SidecarScreenController {
         switch source {
         case .sidecar(let source):
             opened = source.sidecar.openComputePlansViewController(source.api)
-            // the texts to accept before an enclave starts are in the app's language
-            source.sidecar.setDisclosureLocale(SidecarHost.languageTag)
         case .signIn(let api):
             // it starts no enclave
             opened = api.openSidecarComputePlansViewController()
@@ -414,6 +412,8 @@ final class ComputePlansController: SidecarScreenController {
     /// was chosen stays.
     func cancelStart() { plans.cancelStart() }
     func refresh() { plans.refresh() }
+    /// The person came back, from the page where they pay or from anywhere else.
+    func returned() { plans.returned() }
     /// Does what the button said as it was shown. What it stands for having
     /// moved, nothing is bought and the new offer shows.
     func proceed(_ button: ComputePlansScreen.Button) { plans.proceed(button.offerId) }

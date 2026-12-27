@@ -25,19 +25,12 @@ protocol ComputePaygoActs: AnyObject {
     func refresh()
 }
 
-/// What the page does as it comes, goes and is come back to.
+/// What the page does as it comes and goes.
 enum ComputePaygoVisit {
     /// Another controller, as after a phone closed the first, hasn't it open.
     static func shown(_ paygo: ComputePlansScreen.Paygo, acts: ComputePaygoActs?) {
         if !paygo.isOpen {
             acts?.openPaygo()
-        }
-    }
-
-    /// What was done on a page in the browser shows only then.
-    static func returned(_ paygo: ComputePlansScreen.Paygo, acts: ComputePaygoActs?) {
-        if paygo.isOpen {
-            acts?.refresh()
         }
     }
 

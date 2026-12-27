@@ -131,8 +131,8 @@ struct CloudTests {
         #expect(!card.isBusy)
     }
 
-    /// The read after a refused delete can succeed, since the record is the
-    /// network's own: the refusal alone says that the cloud wants a sign-in.
+    /// The sdk says so for as long as the refusal stands, also where the read
+    /// after a refused delete succeeds.
     @Test func aDeleteThatWantsASignInAsksForItOnItsOwnCardAlone() {
         var screen = CloudMachinesScreen()
         screen.machines = [enclave(), enclave("b")]
@@ -141,6 +141,8 @@ struct CloudTests {
         screen.notice = CloudNotice(
             id: SdkSidecarCloudMachineNoticeRefused, errorId: SdkSidecarCloudErrorSignIn, text: ""
         )
+        #expect(!CloudUnfinished(enclave(), in: screen).asksSignIn)
+        screen.needsSignIn = true
         let refused = CloudUnfinished(enclave(), in: screen)
         #expect(refused.asksSignIn)
         #expect(refused.line == sidecarText("cloud_unfinished_signin", sidecarText("cloud_google")))
@@ -153,6 +155,7 @@ struct CloudTests {
 
         // signed in: what is left is deleted by the person's next Delete
         screen.actId = ""
+        screen.needsSignIn = false
         screen.notice = CloudNotice(id: SdkSidecarCloudMachineNoticeSignedIn, errorId: "", text: "")
         let signedIn = CloudUnfinished(enclave(), in: screen)
         #expect(!signedIn.asksSignIn)
@@ -180,6 +183,7 @@ struct CloudTests {
         screen.notice = CloudNotice(
             id: SdkSidecarCloudMachineNoticeRefused, errorId: SdkSidecarCloudErrorOtherAccount, text: ""
         )
+        screen.needsSignIn = true
         let card = CloudUnfinished(enclave(), in: screen)
         #expect(card.asksSignIn)
         #expect(card.note == sidecarText("cloud_error_other_account"))
@@ -194,6 +198,7 @@ struct CloudTests {
         screen.notice = CloudNotice(
             id: SdkSidecarCloudMachineNoticeRefused, errorId: SdkSidecarCloudErrorSignInEnded, text: "The core's English."
         )
+        screen.needsSignIn = true
         let card = CloudUnfinished(enclave(), in: screen)
         #expect(card.asksSignIn)
         #expect(card.note == sidecarText("cloud_error_sign_in_ended"))

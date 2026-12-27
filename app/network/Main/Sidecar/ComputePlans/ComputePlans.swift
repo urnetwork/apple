@@ -314,6 +314,12 @@ private struct ComputePlansHost: ViewModifier {
     let api: SdkApi
     let urApiService: UrApiServiceProtocol
 
+    #if os(iOS)
+    private static let didBecomeActive = UIApplication.didBecomeActiveNotification
+    #else
+    private static let didBecomeActive = NSApplication.didBecomeActiveNotification
+    #endif
+
     private struct Followed: Equatable {
         let sourceId: AnyHashable?
         let person: String
@@ -327,6 +333,9 @@ private struct ComputePlansHost: ViewModifier {
             .modifier(ComputePlansPresenting(plans: plans, urApiService: urApiService))
             .onAppear { follow(followed) }
             .onChange(of: followed) { follow($0) }
+            .onReceive(NotificationCenter.default.publisher(for: Self.didBecomeActive)) { _ in
+                plans.controller?.returned()
+            }
             .onChange(of: plans.screen?.purchase.stateId == SdkSidecarComputePurchaseDone) { isDone in
                 if isDone {
                     // the rest of the app learns of the plan

@@ -87,17 +87,12 @@ struct CloudUnfinished {
     init(_ machine: CloudMachine, in screen: CloudMachinesScreen) {
         let isOpen = screen.openId == machine.id
         let notice = isOpen ? screen.notice : nil
-        // the read after a refused delete may succeed, and then only the
-        // notice still has it
-        let isRefusedForSignIn = [SdkSidecarCloudErrorSignIn, SdkSidecarCloudErrorAccessRemoved]
-            .contains(notice?.errorId ?? "")
-        // Google ended that sign-in, or it was to another project: `note` says
-        // so, and it is asked for again
-        let isAskedAgain = [SdkSidecarCloudErrorSignInEnded, SdkSidecarCloudErrorOtherAccount]
-            .contains(notice?.errorId ?? "")
+        // `line` has these words already. That a sign-in ended or was to another
+        // project is said beside it
+        let isSaid = [SdkSidecarCloudErrorSignIn, SdkSidecarCloudErrorAccessRemoved].contains(notice?.errorId ?? "")
         let isDeleting = isOpen && screen.actId == SdkSidecarCloudMachineActDelete
         let cloud = CloudWords.name(machine.cloudId)
-        asksSignIn = isOpen && !isDeleting && (screen.needsSignIn || isRefusedForSignIn || isAskedAgain)
+        asksSignIn = isOpen && !isDeleting && screen.needsSignIn
         canDeleteRemoved = isOpen && screen.canDeleteRemoved
         isBusy = isDeleting || (isOpen && screen.actId == SdkSidecarCloudMachineActSignIn)
         line = asksSignIn ? sidecarText("cloud_unfinished_signin", cloud) : sidecarText("cloud_unfinished_line", cloud)
@@ -106,7 +101,7 @@ struct CloudUnfinished {
             machine.regionId.isEmpty ? nil : sidecarAddress(machine.regionId),
             machine.accountName.isEmpty ? nil : sidecarAddress(machine.accountName),
         ])
-        note = isRefusedForSignIn ? nil : notice.map { CloudWords.machineNotice($0, cloudId: machine.cloudId) }
+        note = isSaid ? nil : notice.map { CloudWords.machineNotice($0, cloudId: machine.cloudId) }
     }
 }
 

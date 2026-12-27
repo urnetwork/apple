@@ -60,6 +60,7 @@ echo "== xcodebuild URnetwork (iOS)"
 "$root/sdk/build/check_apple_size.sh" \
     --sdk "$root/sdk/build/apple/URnetworkSdk.xcframework" \
     --extension-sdk "$root/sdk/build/apple/URnetworkExtensionSdk.xcframework" \
+    --fill-sdk "$root/sdk/build/apple/URnetworkFillSdk.xcframework" \
     --extension "$derived_data/Build/Products/Release-iphoneos/URnetworkVPN.appex"
 
 echo "== xcodebuild URnetwork (macOS)"

@@ -30,6 +30,10 @@
   associated-domains lets a link to one of the app's sections on ur.io open the
   app (SidecarSectionLink). ur.io's apple-app-site-association says which ones.
   The App ID needs the Associated Domains capability.
+  autofill-credential-provider lets the app hand the system its suggestions and
+  open the system's switch for Burner's AutoFill extension (fill/). The third
+  keychain group is what the two share (FillShared.swift). The App ID needs the
+  AutoFill Credential Provider capability.
   bookmarks.app-scope keeps the folders the person picks for their agents after
   the app quits (PickedFolders). The sandbox enforces it, and no profile grants
   it.
@@ -48,6 +52,8 @@
 	<array>
 		<string>Default</string>
 	</array>
+	<key>com.apple.developer.authentication-services.autofill-credential-provider</key>
+	<true/>
 	<key>com.apple.developer.associated-domains</key>
 	<array>
 		<string>applinks:ur.io</string>
@@ -75,6 +81,7 @@
 	<array>
 		<string>$(AppIdentifierPrefix)network.ur.tunnel-credentials</string>
 		<string>$(AppIdentifierPrefix)network.ur.bittensor-key</string>
+		<string>$(AppIdentifierPrefix)network.ur.fill</string>
 	</array>
 </dict>
 </plist>

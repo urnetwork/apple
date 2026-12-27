@@ -90,12 +90,13 @@ func bittensorKeyGroups(t *testing.T, rel string) []string {
 // since an item added with no group goes there. Nothing else has it: an extension
 // that could read the Keychain item could read the phrase.
 func TestBittensorKeyGroupIsTheAppsAlone(t *testing.T) {
-	for rel, tunnelGroup := range map[string]string{
-		"app/network/network.entitlements":              "$(AppIdentifierPrefix)network.ur.tunnel-credentials",
-		"app/network/network-macOS.entitlements":        "$(AppIdentifierPrefix)network.ur.tunnel-credentials",
-		"app/network/network-macOS-direct.entitlements": "$(AppIdentifierPrefix)com.bringyour.urnetwork.tunnel-credentials",
+	for rel, product := range map[string]string{
+		"app/network/network.entitlements":              "$(AppIdentifierPrefix)network.ur",
+		"app/network/network-macOS.entitlements":        "$(AppIdentifierPrefix)network.ur",
+		"app/network/network-macOS-direct.entitlements": "$(AppIdentifierPrefix)com.bringyour.urnetwork",
 	} {
-		want := []string{"<string>" + tunnelGroup + "</string>", "<string>" + bittensorKeyGroup + "</string>"}
+		// the last is what the app shares with its AutoFill extension
+		want := []string{"<string>" + product + ".tunnel-credentials</string>", "<string>" + bittensorKeyGroup + "</string>", "<string>" + product + ".fill</string>"}
 		if got := bittensorKeyGroups(t, rel); !slices.Equal(got, want) {
 			t.Errorf("%s: keychain-access-groups %v, want %v", rel, got, want)
 		}

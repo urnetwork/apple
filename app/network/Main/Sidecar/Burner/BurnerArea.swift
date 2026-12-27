@@ -139,6 +139,8 @@ struct BurnerArea: View {
                 onPair: pair, onMove: openStorage, onCredits: openCredits, onCloud: openCloud,
                 onMailRecords: { open(.records) }
             ))
+        case .fill:
+            FillSettingsView(onPair: pair)
         case .search(let address, let category, let groupRepoId):
             SearchView(address: address, category: category, groupRepoId: groupRepoId, open: open)
         }

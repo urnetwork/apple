@@ -30,7 +30,10 @@ struct DeletedNetworkFirst<SignIn: View>: View {
         }
         // for as long as the app is signed out: the sdk may hear why the
         // sign-in ended a moment after the app does
-        .onAppear { holder.follow(host.openDeletedNetwork(), id: 0, isShown: true) }
+        .onAppear {
+            holder.follow(host.openDeletedNetwork(), id: 0, isShown: true)
+            host.nobodySignedIn()
+        }
         .onDisappear { holder.follow(nil, id: nil, isShown: false) }
     }
 }

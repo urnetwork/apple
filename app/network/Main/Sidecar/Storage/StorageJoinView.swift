@@ -47,7 +47,11 @@ private struct StorageJoinPage: View {
                 ForEach(Array(StorageJoinWords.names(screen).enumerated()), id: \.offset) { _, line in
                     KitPageNote(line)
                 }
-                StorageBroughtStays(stays: screen.stays)
+                StorageBroughtStays(
+                    stays: screen.stays,
+                    busyKey: screen.actId == SdkSidecarStorageJoinActBring ? screen.actKey : "",
+                    onBring: isIdle ? { controller?.bring($0) } : nil
+                )
             }
         }
         .kitFoot(isShown: screen.canAnswer || isAnswering) { answers }
@@ -210,7 +214,7 @@ enum StorageJoinWords {
 
     static func reader(_ reader: StorageJoinScreen.Reader) -> String {
         let people = reader.peopleNames.map(sidecarName)
-        let name = sidecarName(reader.name)
+        let name = sidecarName(StorageBroughtWords.title(reader.name, kindId: reader.kindId))
         return reader.moreCount == 0
             ? sidecarText("storage_join_readers", people.formatted(.list(type: .and)), name)
             : sidecarText(

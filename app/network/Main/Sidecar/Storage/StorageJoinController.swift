@@ -14,6 +14,8 @@ struct StorageJoinScreen: SidecarScreenValue {
     /// now. It comes along once the person said yes to them.
     struct Reader: Identifiable, Equatable {
         let id: String
+        let kindId: String
+        /// "" for a kind that there is one of
         let name: String
         let peopleNames: [String]
         let moreCount: Int64
@@ -36,7 +38,7 @@ struct StorageJoinScreen: SidecarScreenValue {
     var readers: [Reader] = []
     var stays: [StorageBrought.Stay] = []
     var progress = StorageBrought.Progress()
-    /// an SdkSidecarStorageJoinAct*, and the reader it is for
+    /// an SdkSidecarStorageJoinAct*, and the reader or the stay it is for
     var actId = ""
     var actKey = ""
     /// an SdkSidecarStorageNotice*
@@ -80,6 +82,7 @@ final class StorageJoinController: SidecarScreenController {
                 readers: sidecarValues(snapshot.readers?.len(), { snapshot.readers?.get($0) }) { reader in
                     StorageJoinScreen.Reader(
                         id: reader.key,
+                        kindId: reader.kindId,
                         name: reader.name,
                         peopleNames: sidecarValues(reader.peopleNames?.len(), { reader.peopleNames?.get($0) }) { $0 },
                         moreCount: reader.moreCount
@@ -108,6 +111,8 @@ final class StorageJoinController: SidecarScreenController {
     /// Its people may read it there from then on.
     func allow(_ reader: StorageJoinScreen.Reader) { join.allowReaders(reader.id) }
     func leaveOut(_ reader: StorageJoinScreen.Reader) { join.leaveOut(reader.id) }
+    /// Something that stayed comes along after all.
+    func bring(_ stay: StorageBrought.Stay) { join.bringStayed(stay.key) }
     func done() { join.done() }
     func dismissNotice() { join.dismissNotice() }
 }

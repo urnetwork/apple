@@ -283,14 +283,17 @@ final class SidecarAppConnection {
         }
     }
 
-    /// The sdk refuses it while anybody is signed in.
-    func eraseLeftData(_ networkSpace: SdkNetworkSpace?, _ answer: @escaping @MainActor (_ refusedId: String) -> Void) {
-        guard let networkSpace, let host else {
+    /// The sdk refuses it while anybody is signed in, and without a row's id.
+    func eraseLeftData(
+        _ networkSpace: SdkNetworkSpace?, ids: [String], _ answer: @escaping @MainActor (_ refusedId: String) -> Void
+    ) {
+        guard let networkSpace, let host, !ids.isEmpty, let list = SdkNewStringList() else {
             answer(Self.leftDataFailed)
             return
         }
+        ids.forEach { list.add($0) }
         queue.async {
-            host.eraseLeftData(networkSpace, callback: SidecarLeftDataErased(answer))
+            host.eraseLeftData(networkSpace, ids: list, callback: SidecarLeftDataErased(answer))
         }
     }
 
@@ -731,10 +734,16 @@ private final class SidecarLeftDataRead: NSObject, SdkSidecarLeftDataCallbackPro
     }
 
     func result(_ left: SdkSidecarLeftData?, err: (any Error)?) {
-        let screen = left.flatMap { left in
-            left.some
-                ? LeftDataScreen(byteCount: left.byteCount, lastUsedAt: sidecarDate(millis: left.lastUsedAtMillis)) : nil
-        }
+        let networks = left.map { left in
+            sidecarValues(left.networks?.len(), { left.networks?.get($0) }) {
+                LeftDataScreen.Network(
+                    id: $0.id_, networkId: $0.networkId, name: $0.networkName, byteCount: $0.byteCount,
+                    lastUsedAt: sidecarDate(millis: $0.lastUsedAtMillis)
+                )
+            }
+        } ?? []
+        // without a row there is nothing to ask about
+        let screen = networks.isEmpty ? nil : LeftDataScreen(networks: networks)
         DispatchQueue.main.async { [answer] in
             MainActor.assumeIsolated { answer(screen) }
         }

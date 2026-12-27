@@ -133,6 +133,25 @@ enum BridgeWords {
 
     // MARK: a harness
 
+    static func name(of harness: BridgeScreen.Harness) -> String {
+        harness.name.isEmpty ? sidecarText("bridge_harness") : sidecarName(harness.name)
+    }
+
+    /// What it works on, and how many sessions it has: always for the device's own,
+    /// and for a connected one that has several.
+    static func line(of harness: BridgeScreen.Harness) -> String? {
+        let isCounted = harness.name.isEmpty || 1 < harness.sessionCount
+        return KitRules.facts([
+            harness.text.isEmpty ? nil : sidecarName(harness.text),
+            isCounted ? BotHarnessWords.sessions(harness.sessionCount, statusId: harness.statusId) : nil,
+        ])
+    }
+
+    /// The harness whose sessions are shown, nil once it is gone or has a single one.
+    static func withSessions(_ key: String, of harnesses: [BridgeScreen.Harness]) -> BridgeScreen.Harness? {
+        harnesses.first { $0.id == key && 1 < $0.sessions.count }
+    }
+
     /// Nil where it isn't known.
     static func harness(_ statusId: String) -> (dot: KitDot, words: String)? {
         switch statusId {

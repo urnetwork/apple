@@ -214,7 +214,7 @@ private struct BotRunPills: View {
         if let run, let count = run.agentCount {
             pill(
                 .agents,
-                isWide ? sidecarText("bot_harnesses_agents", count) : count.formatted(),
+                isWide ? sidecarText("bot_harnesses_sessions", count) : count.formatted(),
                 icon: isWide ? nil : MainNavigationTabIcon.name(.bot, width: KitSpace.l, scale: displayScale),
                 isAmber: run.agentsWait,
                 spoken: run.agentsWait

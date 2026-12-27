@@ -98,7 +98,7 @@ private struct BotAgentPage: View {
                 sidecarText("bot_agents_started_by", sidecarName(name)), screen?.childCount, screen?.children.count
             )
         case .runs:
-            return Self.counted(sidecarText("bot_runs"), screen?.runCount, screen?.runs.count)
+            return Self.counted(sidecarText("bot_sessions_title"), screen?.runCount, screen?.runs.count)
         }
     }
 
@@ -263,7 +263,7 @@ private struct BotAgentOverview: View {
 
     @ViewBuilder
     private var runs: some View {
-        let title = sidecarText("bot_runs")
+        let title = sidecarText("bot_sessions_title")
         switch screen.runsShown.body {
         case .failed:
             KitRow(

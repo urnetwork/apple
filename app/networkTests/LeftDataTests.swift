@@ -12,10 +12,57 @@ import URnetworkSdk
 @MainActor
 struct LeftDataTests {
 
-    private func offered() -> LeftDataOffer {
+    private func offered(_ ids: [String] = ["a"]) -> LeftDataOffer {
         let offer = LeftDataOffer()
-        offer.look { $0(LeftDataScreen(byteCount: 5_000_000, lastUsedAt: Date(timeIntervalSince1970: 1_800_000_000))) }
+        offer.look { $0(LeftDataScreen(networks: ids.map { LeftDataScreen.Network(id: $0, networkId: $0) })) }
         return offer
+    }
+
+    /// Nobody loses a second network by an answer about the first.
+    @Test func onlyTheChosenRowsAreErased() {
+        let offer = offered(["a", "b"])
+        offer.ask()
+        #expect(offer.screen?.chosenIds == ["a", "b"])
+        offer.choose("b", false)
+        var erased: [[String]] = []
+        offer.erase({ ids, answer in
+            erased.append(ids)
+            // too late for what is on its way
+            offer.choose("b", true)
+            answer("failed")
+        }, again: {})
+        // the same press goes on with the same rows
+        offer.erase({ ids, answer in
+            erased.append(ids)
+            answer("")
+        }, again: {})
+        #expect(erased == [["a"], ["a"]])
+        #expect(offer.screen?.step == .erased)
+    }
+
+    @Test func withoutARowNothingIsErased() {
+        let offer = offered(["a", "b"])
+        offer.ask()
+        offer.choose("a", false)
+        offer.choose("b", false)
+        offer.erase({ _, _ in Issue.record("erased what nobody chose") }, again: {})
+        #expect(offer.screen?.step == .asked)
+        // all are chosen again as the question opens anew
+        offer.close()
+        offer.ask()
+        #expect(offer.screen?.chosenIds == ["a", "b"])
+    }
+
+    @Test func aRowNamesItsNetwork() {
+        let id = "0190a1b2-c3d4-7000-8000-000000000001"
+        func title(_ networkId: String, _ name: String) -> String {
+            LeftDataScreen.Network(id: "x", networkId: networkId, name: name).title
+        }
+        #expect(title(id, "home").contains("home"))
+        #expect(title(id, "home").contains("0190a1b2"))
+        #expect(!title(id, "home").contains(id))
+        #expect(title(id, "") == sidecarAddress(id))
+        #expect(title("", "") == sidecarText("left_data_unknown"))
     }
 
     @Test func nothingLeftIsNoButton() {
@@ -24,14 +71,14 @@ struct LeftDataTests {
         #expect(offer.screen == nil)
         // and nothing to ask about
         offer.ask()
-        offer.erase({ _ in Issue.record("erased without a question") }, again: {})
+        offer.erase({ _, _ in Issue.record("erased without a question") }, again: {})
         #expect(offer.screen == nil)
     }
 
     @Test func onlyTheRedButtonErases() {
         let offer = offered()
         // not before the question
-        offer.erase({ _ in Issue.record("erased without a question") }, again: {})
+        offer.erase({ _, _ in Issue.record("erased without a question") }, again: {})
         #expect(offer.screen?.step == .offered)
         offer.ask()
         #expect(offer.screen?.step == .asked)
@@ -43,13 +90,13 @@ struct LeftDataTests {
         let offer = offered()
         offer.ask()
         var answer: (@MainActor (String) -> Void)?
-        offer.erase({ answer = $0 }, again: {})
+        offer.erase({ answer = $1 }, again: {})
         #expect(offer.screen?.step == .erasing)
         #expect(offer.screen?.canClose == false)
         offer.close()
         #expect(offer.screen?.step == .erasing)
         // nor begun a second time
-        offer.erase({ _ in Issue.record("began twice") }, again: {})
+        offer.erase({ _, _ in Issue.record("began twice") }, again: {})
         answer?("")
         #expect(offer.screen?.step == .erased)
         offer.close()
@@ -59,10 +106,10 @@ struct LeftDataTests {
     @Test func whatIsLeftGoesOnWithTheSamePress() {
         let offer = offered()
         offer.ask()
-        offer.erase({ $0("failed") }, again: {})
+        offer.erase({ $1("failed") }, again: {})
         #expect(offer.screen?.step == .failed)
         #expect(offer.screen?.isOpen == true)
-        offer.erase({ $0("") }, again: {})
+        offer.erase({ $1("") }, again: {})
         #expect(offer.screen?.step == .erased)
     }
 
@@ -70,7 +117,7 @@ struct LeftDataTests {
         let offer = offered()
         offer.ask()
         var asked = 0
-        offer.erase({ $0(SdkSidecarLeftDataInUse) }, again: { asked += 1 })
+        offer.erase({ $1(SdkSidecarLeftDataInUse) }, again: { asked += 1 })
         #expect(offer.screen == nil)
         #expect(asked == 1)
     }
@@ -86,9 +133,12 @@ struct LeftDataTests {
     }
 
     @Test func theDayAndTheSizeStandOnlyWhereTheyAreKnown() {
-        #expect(LeftDataScreen().facts == nil)
-        #expect(LeftDataScreen(byteCount: 5_000_000).facts == sidecarSize(5_000_000))
+        func facts(_ byteCount: Int64, _ day: Date?) -> String? {
+            LeftDataScreen.Network(id: "x", byteCount: byteCount, lastUsedAt: day).facts
+        }
+        #expect(facts(0, nil) == nil)
+        #expect(facts(5_000_000, nil) == sidecarSize(5_000_000))
         let day = Date(timeIntervalSince1970: 1_800_000_000)
-        #expect(LeftDataScreen(lastUsedAt: day).facts?.contains(day.formatted(date: .abbreviated, time: .omitted)) == true)
+        #expect(facts(0, day)?.contains(day.formatted(date: .abbreviated, time: .omitted)) == true)
     }
 }

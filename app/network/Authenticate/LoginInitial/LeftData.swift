@@ -64,6 +64,14 @@ struct LeftDataScreen: Equatable {
     var canClose: Bool { step != .erasing }
     /// The rows that the person left chosen. Nothing else is ever erased.
     var chosenIds: [String] { networks.filter(\.isChosen).map(\.id) }
+    /// No row was left out.
+    var isAllChosen: Bool { networks.allSatisfy(\.isChosen) }
+    /// The networks that nothing stays of. A row that can't be read names none.
+    var chosenNetworkIds: Set<String> {
+        Set(networks.filter(\.isChosen).map(\.networkId))
+            .subtracting(networks.filter { !$0.isChosen }.map(\.networkId))
+            .subtracting([""])
+    }
 }
 
 /// Only the person's press on the red button erases: no link, notice or agent
@@ -104,15 +112,16 @@ final class LeftDataOffer: ObservableObject {
         }
     }
 
-    /// `erase` gets the chosen rows' ids and answers "" once all of them are gone,
-    /// or why not. `again` asks anew what is left.
+    /// `erase` gets the question as it was answered, and answers "" once the chosen
+    /// rows are gone, or why not. `again` asks anew what is left.
     func erase(
-        _ erase: (_ ids: [String], _ answer: @escaping @MainActor (_ refusedId: String) -> Void) -> Void,
+        _ erase: (_ answered: LeftDataScreen, _ answer: @escaping @MainActor (_ refusedId: String) -> Void) -> Void,
         again: @escaping @MainActor () -> Void
     ) {
-        guard let ids = screen?.chosenIds, !ids.isEmpty, screen?.step == .asked || screen?.step == .failed else { return }
+        guard let answered = screen, !answered.chosenIds.isEmpty, answered.step == .asked || answered.step == .failed
+        else { return }
         screen?.step = .erasing
-        erase(ids) { [weak self] refusedId in
+        erase(answered) { [weak self] refusedId in
             guard let self, self.screen?.step == .erasing else { return }
             switch refusedId {
             case "":
@@ -164,7 +173,7 @@ struct LeftDataErase: View {
 
     private func erase() {
         let networkSpace = deviceManager.networkSpace
-        offer.erase({ host.eraseLeftData(networkSpace, ids: $0, $1) }, again: look)
+        offer.erase({ host.eraseLeftData(networkSpace, $0, $1) }, again: look)
     }
 
     /// One that was left out is offered again.

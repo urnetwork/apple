@@ -25,19 +25,36 @@ struct LeftDataTests {
         #expect(offer.screen?.chosenIds == ["a", "b"])
         offer.choose("b", false)
         var erased: [[String]] = []
-        offer.erase({ ids, answer in
-            erased.append(ids)
+        offer.erase({ answered, answer in
+            erased.append(answered.chosenIds)
             // too late for what is on its way
             offer.choose("b", true)
             answer("failed")
         }, again: {})
         // the same press goes on with the same rows
-        offer.erase({ ids, answer in
-            erased.append(ids)
+        offer.erase({ answered, answer in
+            erased.append(answered.chosenIds)
             answer("")
         }, again: {})
         #expect(erased == [["a"], ["a"]])
         #expect(offer.screen?.step == .erased)
+    }
+
+    /// What the app keeps beside the sdk goes for the same rows.
+    @Test func aNetworkLeftOutKeepsWhatTheAppHasOfIt() {
+        func answered(_ rows: [(networkId: String, isChosen: Bool)]) -> LeftDataScreen {
+            LeftDataScreen(networks: rows.enumerated().map {
+                LeftDataScreen.Network(id: "\($0.offset)", networkId: $0.element.networkId, isChosen: $0.element.isChosen)
+            })
+        }
+        let one = answered([("a", true), ("b", false)])
+        #expect(!one.isAllChosen)
+        #expect(one.chosenNetworkIds == ["a"])
+        #expect(answered([("a", true), ("b", true)]).isAllChosen)
+        // data that can't be read names no network
+        #expect(answered([("", true), ("b", false)]).chosenNetworkIds.isEmpty)
+        // two rows of one network, and one of them stays
+        #expect(answered([("a", true), ("a", false)]).chosenNetworkIds.isEmpty)
     }
 
     @Test func withoutARowNothingIsErased() {

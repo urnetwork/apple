@@ -131,6 +131,25 @@ final class PickedFoldersTests {
         }
     }
 
+    /// They erased one network, and left the other out.
+    @MainActor @Test func aNetworkLeftOutOfTheEraseKeepsItsFolders() throws {
+        let (work, notes) = (try folder("work"), try folder("notes"))
+        try start("one").keep(work)
+        try start("two").keep(notes)
+        LeftBehind.forgetFolders(
+            LeftDataScreen(networks: [
+                LeftDataScreen.Network(id: "1", networkId: "one"),
+                LeftDataScreen.Network(id: "2", networkId: "two", isChosen: false),
+            ]),
+            in: try start(nil)
+        )
+        [work, notes].forEach(grants.system.stop)
+        _ = try start("one")
+        #expect(grants.inside.isEmpty)
+        _ = try start("two")
+        #expect(grants.inside == [notes.path])
+    }
+
     /// The list is read again before the sidecar has taken the new folder.
     @Test func aFolderJustPickedOutlivesAListWithoutIt() throws {
         let work = try folder("work")

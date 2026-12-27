@@ -66,6 +66,8 @@ struct StorageView: View {
                 openPairing: { open(.storage(.pairing)) },
                 openMove: { open(.storage(.moveTo($0))) },
                 openMachines: { open(.cloud(.machines(machineId: ""))) },
+                openMachine: { open(.cloud(.machines(machineId: $0))) },
+                openMoves: { open(.storage(.move)) },
                 openOldVersions: { open(.storage(.oldVersions)) },
                 openUnsentChanges: { open(.storage(.unsentChanges)) },
                 openTakeout: { open(.storage(.takeout)) },
@@ -116,6 +118,9 @@ private struct StoragePage: View {
     let openMove: (StorageMoveLook) -> Void
     /// the machines in the person's own cloud (CL10)
     let openMachines: () -> Void
+    let openMachine: (_ key: String) -> Void
+    /// the page of every move
+    let openMoves: () -> Void
     let openOldVersions: () -> Void
     let openUnsentChanges: () -> Void
     let openTakeout: () -> Void
@@ -137,6 +142,7 @@ private struct StoragePage: View {
     var body: some View {
         let unread = sidecarText("storage_unread")
         KitScreen(title: sidecarText("account_storage")) {
+            enclave
             SidecarWarningLine(place: .storage)
             StorageNotice(id: screen.noticeId, text: screen.noticeText) { controller?.dismissNotice() }
             if let planEnd = screen.planEnd {
@@ -292,6 +298,22 @@ private struct StoragePage: View {
             isSelected: besideId == StorageDetail.cap.key,
             action: { openDetail(.cap) }
         )
+    }
+
+    /// Read apart from the page, which can't be read while the storage is
+    /// closed.
+    private var enclave: some View {
+        SidecarScreen(isPart: true, open: StorageEnclaveController.init) { line, controller in
+            // a part of a page has to draw a view at all times
+            VStack(spacing: 0) {
+                Color.clear
+                    .frame(height: 0)
+                    .accessibilityHidden(true)
+                if let line {
+                    StorageEnclaveNotice(line: line, controller: controller, onMachine: openMachine, onMove: openMoves)
+                }
+            }
+        }
     }
 
     @ViewBuilder

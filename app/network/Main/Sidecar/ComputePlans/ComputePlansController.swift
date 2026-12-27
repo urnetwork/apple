@@ -100,6 +100,10 @@ struct ComputePlansScreen: SidecarScreenValue {
         var balanceNanoUsd: Int64?
         /// another payment's page may still be open, and takes money
         var isPageOpen = false
+        /// its page or its invoice can be left for another choice, an
+        /// SdkSidecarComputeButton*: busy while a press reads whether it was paid,
+        /// "" for nothing to leave
+        var otherChoiceId = ""
     }
 
     /// Credits by themselves, in dollars.
@@ -376,6 +380,12 @@ struct ComputePlansScreen: SidecarScreenValue {
     /// what needed compute: model, enclave, search or storage
     var actionId = ""
     var canDismiss = true
+    /// The sheet tells of the payment alone, with nothing to choose or buy beside
+    /// it: from when its page, its invoice or the store's sheet opened until the
+    /// service knows, or the person goes back to the choices.
+    var isPaymentOnly = false
+    /// a payment page that was left for another choice can still be paid
+    var hasPageLeft = false
     /// pay as you go reached its limit, which is raised on the web
     var raisesCap = false
     var currentPlanId = ""
@@ -490,6 +500,9 @@ final class ComputePlansController: SidecarScreenController {
     /// The person says to pay a second time. The sheet then sells again, and
     /// this buys nothing.
     func payAgain(_ purchase: ComputePlansScreen.Purchase) { plans.payAgain(purchase.id) }
+    /// Back to the choices from a page or an invoice that waits. It is read first
+    /// whether that was paid, and one that was is told instead.
+    func chooseAnother(_ purchase: ComputePlansScreen.Purchase) { plans.chooseAnother(purchase.id) }
     func choose(_ plan: ComputePlansScreen.Plan) { plans.choose(plan.id) }
     func setCredits(_ amount: Int64) { plans.setCredits(amount) }
     func setMethod(_ methodId: String) { plans.setMethod(methodId) }
@@ -573,6 +586,8 @@ private extension ComputePlansScreen {
         sheetId = snapshot.sheet
         actionId = snapshot.action
         canDismiss = snapshot.canDismiss
+        isPaymentOnly = snapshot.paymentOnly
+        hasPageLeft = snapshot.pageLeft
         raisesCap = snapshot.raiseCap
         currentPlanId = snapshot.currentPlan
         canBuy = snapshot.mayBuy
@@ -773,7 +788,8 @@ private extension ComputePlansScreen.Purchase {
             againMillis: purchase.againMillis,
             canPayAgain: purchase.canPayAgain,
             balanceNanoUsd: purchase.hasBalance ? purchase.balanceNanoUsd : nil,
-            isPageOpen: purchase.pageOpen
+            isPageOpen: purchase.pageOpen,
+            otherChoiceId: purchase.chooseAnother
         )
     }
 }

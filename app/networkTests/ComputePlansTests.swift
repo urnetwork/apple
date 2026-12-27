@@ -112,6 +112,17 @@ struct ComputePlansTests {
         #expect(ComputePlanWords.said(done).why == sidecarText("compute_pay_close_page"))
     }
 
+    /// While a page or an invoice waits, the choices are one press away, and only
+    /// then.
+    @Test func aPageThatWaitsCanBeLeftForAnotherChoice() {
+        var purchase = ComputePlansScreen.Purchase(stateId: SdkSidecarComputePurchaseBrowser, planId: "mini")
+        #expect(ComputePlanWords.otherChoice(purchase) == nil)
+        purchase.otherChoiceId = SdkSidecarComputeButtonReady
+        #expect(ComputePlanWords.otherChoice(purchase) == sidecarText("compute_pay_other_plan"))
+        purchase.credits = 20
+        #expect(ComputePlanWords.otherChoice(purchase) == sidecarText("compute_pay_other_credit"))
+    }
+
     @Test func aLimitSaysWhatWorksNow() {
         let said = ComputePlanWords.said(screen {
             $0.stateId = SdkSidecarComputePurchaseFailed

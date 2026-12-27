@@ -57,10 +57,11 @@ struct BridgeNewEnclaveFoot: View {
     }
 }
 
-/// How the enclave stands, with Stop, its machine, who sells it and what an
-/// hour costs, and at the end, by itself, its deletion.
+/// How the enclave stands, with Stop, its machine, who sells it, what an hour
+/// costs and its internet access, and at the end, by itself, its deletion.
 struct BridgeEnclaveSection: View {
     let enclave: BridgeScreen.Enclave
+    let internet: BridgeInternetChange?
     let onStop: () -> Void
     let onDelete: () -> Void
 
@@ -77,6 +78,9 @@ struct BridgeEnclaveSection: View {
                     isWhole: true
                 )
                 KitFacts(facts: BridgeWords.details(of: enclave))
+                if let internet = enclave.internet {
+                    BridgeInternetRow(internet: internet, change: self.internet, enclave: enclave)
+                }
                 if let deletion = BridgeWords.deletion(of: enclave) {
                     KitRow(
                         title: sidecarText("bridge_enclave_delete"),

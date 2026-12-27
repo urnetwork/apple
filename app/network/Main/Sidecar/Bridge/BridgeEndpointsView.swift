@@ -90,6 +90,7 @@ struct BridgeEndpointsPage: View {
                     }
                     BridgeEnclaveSection(
                         enclave: enclave,
+                        internet: controller?.internet,
                         onStop: { controller?.stop(enclave) },
                         onDelete: { controller?.deletion.ask(enclave) }
                     )

@@ -96,6 +96,8 @@ struct BridgeScreen: SidecarScreenValue {
         /// why it is stopped or stopping, an SdkSidecarBridgeStop* value, ""
         /// where nothing says it
         var stopCause = ""
+        /// nil where nothing is said of it
+        var internet: Internet?
 
         /// A hold on the network's compute stopped it: nothing that the person
         /// does starts it.
@@ -423,6 +425,8 @@ final class BridgeController: SidecarScreenController {
     func cancelStop(_ enclave: BridgeScreen.Enclave) { bridge.cancelStopEnclave(enclave.id) }
     /// It asks first as well, a failed one's too.
     var deletion: BridgeEnclaveDeletion { BridgeEnclaveDeletion(calls: bridge) }
+    /// It asks first, and then for the person's approval.
+    var internet: BridgeInternetChange { BridgeInternetChange(calls: bridge) }
 
     /// Whether the form is still to open: a page that comes back doesn't open
     /// it again.
@@ -545,6 +549,29 @@ private extension BridgeScreen.Enclave {
         deleteStepId = enclave.deleteStepId
         deleteLosesWork = enclave.deleteLosesWork
         stopCause = enclave.stopCause
+        internet = enclave.internet.map(BridgeScreen.Internet.init)
+    }
+}
+
+private extension BridgeScreen.Internet {
+    init(_ internet: SdkSidecarBridgeInternet) {
+        stateId = internet.stateId
+        modeId = internet.modeId
+        modeName = internet.modeName
+        chosenId = internet.chosenId
+        chosenName = internet.chosenName
+        reasonId = internet.reasonId
+        canChange = internet.canChange
+        choices = sidecarValues(internet.choices?.len(), { internet.choices?.get($0) }) {
+            Choice(
+                id: $0.key, modeId: $0.modeId, name: $0.name, isChosen: $0.isChosen, isAvailable: $0.isAvailable,
+                whyNotId: $0.whyNotId
+            )
+        }
+        stepId = internet.stepId
+        askedId = internet.askedId
+        askedName = internet.askedName
+        warningId = internet.warningId
     }
 }
 

@@ -226,6 +226,7 @@ private struct BridgeActs: ViewModifier {
         case change(BridgeScreen.Change)
         case stop(BridgeScreen.Enclave)
         case delete(BridgeScreen.Enclave)
+        case internet(BridgeScreen.Enclave, BridgeScreen.Internet)
 
         var id: String {
             switch self {
@@ -233,6 +234,7 @@ private struct BridgeActs: ViewModifier {
             case .change(let change): return "change \(change.id)"
             case .stop(let enclave): return "stop \(enclave.id)"
             case .delete(let enclave): return "delete \(enclave.id)"
+            case .internet(let enclave, _): return "internet \(enclave.id)"
             }
         }
     }
@@ -252,6 +254,10 @@ private struct BridgeActs: ViewModifier {
         if let enclave = screen.enclave, enclave.deleteStepId == SdkSidecarBridgeStepConfirm {
             return .delete(enclave)
         }
+        if let enclave = screen.enclave, let internet = enclave.internet,
+           internet.stepId == SdkSidecarBridgeStepConfirm {
+            return .internet(enclave, internet)
+        }
         guard let change = screen.change else { return nil }
         switch change.stateId {
         case SdkSidecarBridgeStepDone:
@@ -270,6 +276,7 @@ private struct BridgeActs: ViewModifier {
         case .change(let change): controller?.close(change)
         case .stop(let enclave): controller?.cancelStop(enclave)
         case .delete(let enclave): controller?.deletion.cancel(enclave)
+        case .internet(let enclave, _): controller?.internet.cancel(enclave)
         }
     }
 
@@ -300,6 +307,13 @@ private struct BridgeActs: ViewModifier {
                 confirm: KitAction(label: sidecarText("bridge_enclave_delete"), isDanger: true) {
                     controller?.deletion.confirm(enclave)
                 },
+                onCancel: { close(asked) }
+            )
+        case .internet(let enclave, let internet):
+            SidecarQuestion(
+                title: sidecarText("approval_act_egress_change"),
+                message: BridgeInternetWords.question(internet),
+                confirm: KitAction(label: String(localized: "Change")) { controller?.internet.confirm(enclave) },
                 onCancel: { close(asked) }
             )
         case .change(let change):

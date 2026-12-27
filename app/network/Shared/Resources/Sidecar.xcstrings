@@ -233124,6 +233124,94 @@
         }
       }
     },
+    "bridge_internet_after_input" : {
+      "comment" : "Bridge (BR1 and BR2 in DESIGN-UI.md), the person's own private network: their devices and what runs on them. An enclave is a computer in the cloud whose memory is encrypted, where the person's agents keep working. On an enclave's own page, its row Internet access, whose choices are None, Through URnetwork, an exit of the person's network, and Directly from its provider. In the list of choices, under Directly from its provider, which can't be tapped: the enclave read content from outside, such as web pages or mail, while its internet access was off. The person has to choose Through URnetwork or an exit first.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Choose another way first: it read content from outside while it had no internet."
+          }
+        }
+      }
+    },
+    "bridge_internet_ask_later" : {
+      "comment" : "Bridge (BR1 and BR2 in DESIGN-UI.md), the person's own private network: their devices and what runs on them. An enclave is a computer in the cloud whose memory is encrypted, where the person's agents keep working. On an enclave's own page, its row Internet access, whose choices are None, Through URnetwork, an exit of the person's network, and Directly from its provider. In the list of choices, under one that can't be tapped because the enclave has to answer first and doesn't at the moment.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Once this enclave answers"
+          }
+        }
+      }
+    },
+    "bridge_internet_changing" : {
+      "comment" : "Bridge (BR1 and BR2 in DESIGN-UI.md), the person's own private network: their devices and what runs on them. An enclave is a computer in the cloud whose memory is encrypted, where the person's agents keep working. On an enclave's own page, its row Internet access, whose choices are None, Through URnetwork, an exit of the person's network, and Directly from its provider. Under the row after the person chose another way and approved it, until the enclave itself says that it has it. way: one of those choices, as the row shows it.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Changing to: %@. This takes up to a minute."
+          }
+        }
+      }
+    },
+    "bridge_internet_not_applied" : {
+      "comment" : "Bridge (BR1 and BR2 in DESIGN-UI.md), the person's own private network: their devices and what runs on them. An enclave is a computer in the cloud whose memory is encrypted, where the person's agents keep working. On an enclave's own page, its row Internet access, whose choices are None, Through URnetwork, an exit of the person's network, and Directly from its provider. Under the row, while the enclave couldn't put into effect what the person chose and has turned its internet access off for that reason. It keeps trying by itself.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No internet for now: this enclave couldn’t switch to your choice."
+          }
+        }
+      }
+    },
+    "bridge_internet_note" : {
+      "comment" : "Bridge (BR1 and BR2 in DESIGN-UI.md), the person's own private network: their devices and what runs on them. An enclave is a computer in the cloud whose memory is encrypted, where the person's agents keep working. On an enclave's own page, its row Internet access, whose choices are None, Through URnetwork, an exit of the person's network, and Directly from its provider. Under the list of choices. The person's own devices on their private network can always reach the enclave and be reached from it, whatever internet access they choose.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your own devices stay reachable with every choice."
+          }
+        }
+      }
+    },
+    "bridge_internet_unasked" : {
+      "comment" : "Bridge (BR1 and BR2 in DESIGN-UI.md), the person's own private network: their devices and what runs on them. An enclave is a computer in the cloud whose memory is encrypted, where the person's agents keep working. On an enclave's own page, its row Internet access, whose choices are None, Through URnetwork, an exit of the person's network, and Directly from its provider. Under the row, when the enclave can't be reached, so nobody knows what internet access it has at the moment. The person's last choice is named. way: one of those choices, as the row shows it.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This enclave isn’t answering. Your choice: %@."
+          }
+        }
+      }
+    },
+    "bridge_internet_unread" : {
+      "comment" : "Bridge (BR1 and BR2 in DESIGN-UI.md), the person's own private network: their devices and what runs on them. An enclave is a computer in the cloud whose memory is encrypted, where the person's agents keep working. On an enclave's own page, its row Internet access, whose choices are None, Through URnetwork, an exit of the person's network, and Directly from its provider. Under the row, while the enclave can't read what the person chose and has turned its internet access off for that reason. It keeps trying by itself.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No internet for now: this enclave can’t read your choice."
+          }
+        }
+      }
+    },
+    "bridge_internet_waits" : {
+      "comment" : "Bridge (BR1 and BR2 in DESIGN-UI.md), the person's own private network: their devices and what runs on them. An enclave is a computer in the cloud whose memory is encrypted, where the person's agents keep working. On an enclave's own page, its row Internet access, whose choices are None, Through URnetwork, an exit of the person's network, and Directly from its provider. Under the row, while the request for the person's approval of the change is open, on this device or on another of theirs.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "It changes once you approve the request."
+          }
+        }
+      }
+    },
     "bridge_label_scope" : {
       "comment" : "Account Bridge endpoint and device controls. This replaces the port label and DNS-SD type. Leave both empty to clear the label and restore the default type.",
       "localizations" : {

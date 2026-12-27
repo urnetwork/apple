@@ -23,6 +23,8 @@ struct TeamSignInScreen: SidecarScreenValue {
         let authId: String
         let auths: [String]
         let needsSecret: Bool
+        /// the way needs the Team's key, which stands under it
+        let needsKey: Bool
         /// the controller holds the secret that was typed
         let hasSecret: Bool
         let canSend: Bool
@@ -72,6 +74,7 @@ struct TeamSignInScreen: SidecarScreenValue {
     var groupsReasonId = ""
     var groupsWaitingCount: Int64 = 0
     var syncUrl = ""
+    var keys = TeamSignInKeys()
     /// why nothing here can be changed, "" where it can
     var changeReasonId = ""
     var form: Form?
@@ -111,6 +114,7 @@ final class TeamSignInController: SidecarScreenController {
         next.groupsReasonId = snapshot.groupsReasonId
         next.groupsWaitingCount = snapshot.groupsWaitingCount
         next.syncUrl = snapshot.syncUrl
+        next.keys = TeamSignInKeys(snapshot.keys)
         next.changeReasonId = snapshot.changeReasonId
         next.form = snapshot.form.map {
             .init(
@@ -122,6 +126,7 @@ final class TeamSignInController: SidecarScreenController {
                 authId: $0.authId,
                 auths: $0.auths.map(sidecarStrings) ?? [],
                 needsSecret: $0.needsSecret,
+                needsKey: $0.needsKey,
                 hasSecret: $0.hasSecret,
                 canSend: $0.canSend,
                 sendReasonId: $0.sendReasonId,
@@ -165,6 +170,10 @@ final class TeamSignInController: SidecarScreenController {
 
     func askRenew(_ provider: TeamProvider) { signIn.openRenew(provider.id) }
     func askRemove(_ provider: TeamProvider) { signIn.openRemove(provider.id) }
+    /// At once: nothing signs in with another key.
+    func makeKey() { signIn.makeKey() }
+    func askNewKey() { signIn.openNewKey() }
+    func askUse(_ key: TeamSignInKeys.Key) { signIn.openUseKey(key.id) }
     func askRequire(_ isRequired: Bool) { signIn.openRequire(isRequired) }
     func choose(_ person: TeamLatePerson, isChosen: Bool) { signIn.chooseLate(person.id, chosen: isChosen) }
     func askLetInChosen() { signIn.openReadmitChosen() }

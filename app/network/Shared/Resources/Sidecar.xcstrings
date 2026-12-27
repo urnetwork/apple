@@ -5192,6 +5192,39 @@
         }
       }
     },
+    "agent_access_bound_program" : {
+      "comment" : "The page where a person answers a teammate's request to use one of their sessions, and the session's own page. What limits a teammate's tasks: money, as the session's own program counts it, and a number of tasks. {harness} is the program that runs the session, for example Claude Code. {count} is how many tasks, never 1. {minutes} is how many minutes, never 1.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Limited in dollars, as %1$@ counts them, and to %2$lld tasks of up to %3$lld minutes. What it costs you there can differ."
+          }
+        }
+      }
+    },
+    "agent_access_bound_spend" : {
+      "comment" : "The page where a person answers a teammate's request to use one of their sessions, and the session's own page. What limits a teammate's tasks: money, counted by us.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Limited in dollars, counted on this device: once the limit you approve is reached, nothing more is done."
+          }
+        }
+      }
+    },
+    "agent_access_bound_time" : {
+      "comment" : "The page where a person answers a teammate's request to use one of their sessions, and the session's own page. What limits a teammate's tasks: a number of tasks and minutes, and not money. {count} is how many tasks, never 1. {minutes} is how many minutes, never 1.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Limited to %1$lld tasks of up to %2$lld minutes. What they cost is not measured."
+          }
+        }
+      }
+    },
     "agent_access_cant" : {
       "comment" : "The sheet where a member of a team asks to use a teammate's session: work with an AI that runs on the teammate's device. What it can't do for them. Shown before they ask. \"Session\" is work with an AI in the Bot area, never a sign-in on a device. {person} is a teammate's name or address.",
       "localizations" : {
@@ -7157,185 +7190,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "向團隊顯示此工作階段"
-          }
-        }
-      }
-    },
-    "agent_access_for_team_harness" : {
-      "comment" : "A session's own page, the part about the team: whether the team sees it, who may use it, and answers for them. In place of the switch, for a session of another maker's program. \"Session\" is work with an AI in the Bot area, never a sign-in on a device. {harness} is the program that runs the session, for example Claude Code.",
-      "localizations" : {
-        "ar" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "لا يمكن بعد مشاركة جلسة %@، لأنه لا يمكن وضع حد لتكلفة مهام زميل الفريق هناك."
-          }
-        },
-        "cs" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Relaci %@ zatím nejde sdílet, protože tam nejde omezit, kolik budou úkoly kolegy stát."
-          }
-        },
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Eine Sitzung von %@ kann noch nicht geteilt werden, weil sich dort nicht begrenzen lässt, was die Aufgaben anderer aus dem Team kosten."
-          }
-        },
-        "el" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Μια συνεδρία του %@ δεν μπορεί ακόμα να κοινοποιηθεί, επειδή εκεί δεν μπορεί να περιοριστεί το κόστος των εργασιών ενός συναδέλφου."
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "A session of %@ can't be shared yet, because what a teammate's tasks cost there can't be limited."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Todavía no se puede compartir una sesión de %@, porque allí no se puede limitar lo que cuestan las tareas de un compañero de equipo."
-          }
-        },
-        "es-419" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Todavía no se puede compartir una sesión de %@, porque allí no se puede limitar lo que cuestan las tareas de un compañero de equipo."
-          }
-        },
-        "es-MX" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Todavía no se puede compartir una sesión de %@, porque allí no se puede limitar lo que cuestan las tareas de un compañero de equipo."
-          }
-        },
-        "fa" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "نشست %@ هنوز قابل هم‌رسانی نیست، چون آنجا نمی‌توان برای هزینهٔ کارهای هم‌تیمی سقف گذاشت."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Une session de %@ ne peut pas encore être partagée, car on ne peut pas y limiter ce que coûtent les tâches d’un coéquipier."
-          }
-        },
-        "he" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "עדיין אי אפשר לשתף סשן של %@, כי אי אפשר להגביל שם כמה יעלו המשימות של חבר צוות."
-          }
-        },
-        "hi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@ का सत्र अभी शेयर नहीं किया जा सकता, क्योंकि वहाँ टीम के साथी के कामों के खर्च की सीमा तय नहीं की जा सकती।"
-          }
-        },
-        "id" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Sesi %@ belum dapat dibagikan, karena biaya tugas rekan tim di sana tidak dapat dibatasi."
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Una sessione di %@ non si può ancora condividere, perché lì non si può limitare il costo delle attività di un collega."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@ のセッションはまだ共有できません。チームメイトのタスクにかかる費用をそこでは制限できないためです。"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@ 세션은 아직 공유할 수 없습니다. 팀원의 작업에 드는 비용을 그곳에서 제한할 수 없기 때문입니다."
-          }
-        },
-        "nl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Een sessie van %@ kan nog niet worden gedeeld, omdat daar niet kan worden begrensd wat de taken van een teamgenoot kosten."
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Sesji %@ nie można jeszcze udostępnić, ponieważ nie da się tam ograniczyć kosztu zadań osoby z zespołu."
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ainda não é possível partilhar uma sessão de %@, porque aí não se pode limitar o custo das tarefas de um colega de equipa."
-          }
-        },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ainda não é possível compartilhar uma sessão de %@, porque lá não dá para limitar o custo das tarefas de um colega de equipe."
-          }
-        },
-        "pt-PT" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ainda não é possível partilhar uma sessão de %@, porque aí não se pode limitar o custo das tarefas de um colega de equipa."
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Сеансом %@ пока нельзя поделиться, потому что там нельзя ограничить стоимость задач коллеги."
-          }
-        },
-        "sv" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "En session i %@ kan inte delas än, eftersom kostnaden för en teamkamrats uppgifter inte kan begränsas där."
-          }
-        },
-        "th" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "ยังแชร์เซสชันของ %@ ไม่ได้ เพราะที่นั่นจำกัดค่าใช้จ่ายของงานจากเพื่อนร่วมทีมไม่ได้"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@ oturumu henüz paylaşılamıyor, çünkü orada bir ekip arkadaşının görevlerinin maliyeti sınırlandırılamıyor."
-          }
-        },
-        "uk" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Сеансом %@ поки не можна поділитися, бо там не можна обмежити вартість завдань колеги."
-          }
-        },
-        "vi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Chưa thể chia sẻ phiên của %@, vì ở đó không thể giới hạn chi phí nhiệm vụ của người cùng nhóm."
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@ 的会话暂时无法共享，因为在那里无法限制团队成员的任务费用。"
-          }
-        },
-        "zh-HK" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@ 的工作階段暫時無法分享，因為在那裏無法限制團隊成員的工作費用。"
           }
         }
       }
@@ -9484,6 +9338,50 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "它使用的 AI 模型屬於一個只能供其擁有人使用的計劃。請對方選擇其他模型。"
+          }
+        }
+      }
+    },
+    "agent_access_held_program" : {
+      "comment" : "The page where a member of a team uses a teammate's session, which runs on the teammate's device. Why it did nothing. {harness} is the program that runs the session, for example Claude Code.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ couldn't be started there in a way that keeps the limits, so nothing was done."
+          }
+        }
+      }
+    },
+    "agent_access_held_tasks" : {
+      "comment" : "The page where a member of a team uses a teammate's session, which runs on the teammate's device. Why it did no more.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "All tasks of your access are used. Ask again if you need more."
+          }
+        }
+      }
+    },
+    "agent_access_held_terms" : {
+      "comment" : "The page where a member of a team uses a teammate's session, which runs on the teammate's device. Why it did nothing. \"Session\" is work with an AI in the Bot area, never a sign-in on a device.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The person it belongs to has to look at how this session is shared first."
+          }
+        }
+      }
+    },
+    "agent_access_held_time" : {
+      "comment" : "The page where a member of a team uses a teammate's session, which runs on the teammate's device. Why it did no more.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The task took longer than it may, so it was ended."
           }
         }
       }
@@ -12352,6 +12250,28 @@
         }
       }
     },
+    "agent_access_tasks_used" : {
+      "comment" : "A session's own page, the part about the team: whether the team sees it, who may use it, and answers for them. In a teammate's row, where tasks are limited by their number: how many were used. {count} is how many tasks, never 1. {used} is how many of them were used, also 0 or 1.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$lld of %2$lld tasks used"
+          }
+        }
+      }
+    },
+    "agent_access_tasks_yours" : {
+      "comment" : "The page where a member of a team uses a teammate's session, which runs on the teammate's device. What limits the member's tasks there. {count} is how many tasks, never 1. {minutes} is how many minutes, never 1.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Up to %1$lld tasks of up to %2$lld minutes"
+          }
+        }
+      }
+    },
     "agent_access_teammate" : {
       "comment" : "The page where a member of a team sees the sessions that teammates share: work with an AI that runs on a teammate's device. Stands in a sentence where the teammate's name isn't known, for example \"Waiting for your teammate to send the answer\".",
       "localizations" : {
@@ -13243,6 +13163,105 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%1$@ 要求使用你的工作階段 %2$@"
+          }
+        }
+      }
+    },
+    "agent_access_way" : {
+      "comment" : "A session's own page, the part about the team: whether the team sees it, who may use it, and answers for them. The heading over the choice of how a teammate's tasks are worked on. \"Session\" is work with an AI in the Bot area, never a sign-in on a device.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "How a teammate's tasks are worked on"
+          }
+        }
+      }
+    },
+    "agent_access_way_again" : {
+      "comment" : "A session's own page, the part about the team: whether the team sees it, who may use it, and answers for them. The button by which the person agrees to how the session is shared now. \"Session\" is work with an AI in the Bot area, never a sign-in on a device.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Show it like this"
+          }
+        }
+      }
+    },
+    "agent_access_way_asked" : {
+      "comment" : "The sheet where a member of a team asks to use a teammate's session, for one whose program isn't ours. \"Session\" is work with an AI in the Bot area, never a sign-in on a device. {person} is the teammate's address or their device's name.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ chose how tasks are worked on in this session, and sees what limits yours before approving."
+          }
+        }
+      }
+    },
+    "agent_access_way_changed" : {
+      "comment" : "A session's own page, the part about the team: whether the team sees it, who may use it, and answers for them. What the person agreed to when they shared the session can't be kept any more. \"Session\" is work with an AI in the Bot area, never a sign-in on a device.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "How this session is shared can't be kept as you agreed. Nothing more is done for teammates until you look at it and show the session again."
+          }
+        }
+      }
+    },
+    "agent_access_way_copy" : {
+      "comment" : "A session's own page, the part about the team: whether the team sees it, who may use it, and answers for them. One of two choices: our own program works on the tasks. \"Session\" is work with an AI in the Bot area, never a sign-in on a device.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "By URnetwork's harness"
+          }
+        }
+      }
+    },
+    "agent_access_way_copy_note" : {
+      "comment" : "A session's own page, the part about the team: whether the team sees it, who may use it, and answers for them. Under the choice that our own program works on the tasks. \"Session\" is work with an AI in the Bot area, never a sign-in on a device. {harness} is the program that runs the session, for example Claude Code.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "It works on a copy: this session as it is when you show it, and the files that git tracks in its folder. %@ isn't used, and your session and your files stay as they are."
+          }
+        }
+      }
+    },
+    "agent_access_way_program" : {
+      "comment" : "A session's own page, the part about the team: whether the team sees it, who may use it, and answers for them. One of two choices: the session's own program works on the tasks. \"Session\" is work with an AI in the Bot area, never a sign-in on a device. {harness} is the program that runs the session, for example Claude Code.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "By %@"
+          }
+        }
+      }
+    },
+    "agent_access_way_program_note" : {
+      "comment" : "A session's own page, the part about the team: whether the team sees it, who may use it, and answers for them. Under the choice that the session's own program works on the tasks. \"Session\" is work with an AI in the Bot area, never a sign-in on a device. {harness} is the program that runs the session, for example Claude Code.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "It works on a copy: this session, and the files that git tracks in its folder. %@ gets none of its own tools for it, only ours to read and change that copy. Your session and your files stay as they are."
+          }
+        }
+      }
+    },
+    "agent_access_way_program_terms" : {
+      "comment" : "A session's own page, the part about the team: whether the team sees it, who may use it, and answers for them. What the person agrees to by letting the session's own program work for others. Never left out. \"Session\" is work with an AI in the Bot area, never a sign-in on a device. {harness} is the program that runs the session, for example Claude Code.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "You agree that %@ works for teammates with your sign-in there. The terms of a personal plan may not allow work for other people: check them first."
           }
         }
       }
@@ -880712,6 +880731,28 @@
         }
       }
     },
+    "team_audit_provider_key_made" : {
+      "comment" : "Team, the audit log. What an event was, as the title of its row.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sign-in key for the identity provider made"
+          }
+        }
+      }
+    },
+    "team_audit_provider_key_used" : {
+      "comment" : "Team, the audit log. What an event was, as the title of its row.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sign-in key for the identity provider changed"
+          }
+        }
+      }
+    },
     "team_audit_provider_removed" : {
       "comment" : "Team, the audit log. What an event was, as the title of its row.",
       "localizations" : {
@@ -900630,6 +900671,39 @@
         }
       }
     },
+    "team_key_address" : {
+      "comment" : "Team, identity provider (TM8). The label of the web address where the provider reads the Team's public keys.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Key address"
+          }
+        }
+      }
+    },
+    "team_key_address_text" : {
+      "comment" : "Team, identity provider (TM8). Under the address.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Give your provider this address. If it takes the key itself, copy the public key."
+          }
+        }
+      }
+    },
+    "team_key_copy" : {
+      "comment" : "Team, identity provider (TM8). The button on a key's row. Copies the public key as text.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Copy public key"
+          }
+        }
+      }
+    },
     "team_key_end_lets_in" : {
       "comment" : "Team, auth keys (TM3, TM4 in DESIGN-UI.md). Before such a key is revoked: what that does.",
       "localizations" : {
@@ -900999,6 +901073,28 @@
         }
       }
     },
+    "team_key_error_gone" : {
+      "comment" : "Team, identity provider (TM8). The switch was refused: another Owner switched already.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This key is no longer there. The list was read again."
+          }
+        }
+      }
+    },
+    "team_key_error_waits" : {
+      "comment" : "Team, identity provider (TM8). A new key was refused: another Owner made one.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "There is a new key already. Use that one first."
+          }
+        }
+      }
+    },
     "team_key_lets_in" : {
       "comment" : "Team, auth keys (TM3, TM4 in DESIGN-UI.md). The switch on a new key: whoever has the key gets in with it.",
       "localizations" : {
@@ -901076,6 +901172,28 @@
         }
       }
     },
+    "team_key_made" : {
+      "comment" : "Team, identity provider (TM8). On a key's row. {date} is a day.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Made %@"
+          }
+        }
+      }
+    },
+    "team_key_make" : {
+      "comment" : "Team, identity provider (TM8). The button that makes the Team's first key.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Make the key"
+          }
+        }
+      }
+    },
     "team_key_name" : {
       "comment" : "Team, auth keys (TM3, TM4 in DESIGN-UI.md). The field for what the team calls a key.",
       "localizations" : {
@@ -901109,6 +901227,72 @@
         }
       }
     },
+    "team_key_new" : {
+      "comment" : "Team, identity provider (TM8). The button that makes a new key beside the one in use.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "New key"
+          }
+        }
+      }
+    },
+    "team_key_new_done" : {
+      "comment" : "Team, identity provider (TM8). After the new key was made.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The new key is at your key address."
+          }
+        }
+      }
+    },
+    "team_key_new_text" : {
+      "comment" : "Team, identity provider (TM8). Under the question.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sign-ins stay on the key in use. You switch once your provider has the new one."
+          }
+        }
+      }
+    },
+    "team_key_new_title" : {
+      "comment" : "Team, identity provider (TM8). The question before a new key.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Make a new key?"
+          }
+        }
+      }
+    },
+    "team_key_next" : {
+      "comment" : "Team, identity provider (TM8). How a key stands: it was made to replace the one in use, and waits for the person to switch.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "New, not in use"
+          }
+        }
+      }
+    },
+    "team_key_none" : {
+      "comment" : "Team, identity provider (TM8). Under the title while the Team has no key, and in the form that connects a provider once the private key is chosen there.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This way needs a key of your Team. We keep its private half, and your provider gets the public one."
+          }
+        }
+      }
+    },
     "team_key_only_admits" : {
       "comment" : "Team, auth keys (TM3, TM4 in DESIGN-UI.md). A caution on the row of a key that was ended elsewhere.",
       "localizations" : {
@@ -901116,6 +901300,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "This key was ended, but a copy of it still lets devices in. Revoke it here to stop that."
+          }
+        }
+      }
+    },
+    "team_key_past" : {
+      "comment" : "Team, identity provider (TM8). How a key stands: it was replaced, and stays at the address for a day. {time} is a day and a time.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Old, readable until %@"
           }
         }
       }
@@ -901321,6 +901516,17 @@
         }
       }
     },
+    "team_key_title" : {
+      "comment" : "Team, identity provider (TM8). The title above the key that the Team proves itself with at its provider (private_key_jwt).",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sign-in key"
+          }
+        }
+      }
+    },
     "team_key_unnamed" : {
       "comment" : "Team, auth keys (TM3, TM4 in DESIGN-UI.md). In place of the name of a key that has none.",
       "localizations" : {
@@ -901332,181 +901538,68 @@
         }
       }
     },
-    "team_key_used" : {
-      "comment" : "Team, auth keys. How many devices a key has added, of how many it may.",
+    "team_key_use" : {
+      "comment" : "Team, identity provider (TM8). The button that switches sign-ins to the new key: on its row, and in the question.",
       "localizations" : {
-        "ar" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "استُخدم %1$lld من %2$lld"
-          }
-        },
-        "cs" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Použito %1$lld z %2$lld"
-          }
-        },
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%1$lld von %2$lld verwendet"
-          }
-        },
-        "el" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Χρήσεις: %1$lld από %2$lld"
-          }
-        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Used %1$lld of %2$lld"
+            "value" : "Use the new key"
           }
-        },
-        "es" : {
+        }
+      }
+    },
+    "team_key_use_done" : {
+      "comment" : "Team, identity provider (TM8). After the switch.",
+      "localizations" : {
+        "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Usada %1$lld de %2$lld"
+            "value" : "Sign-ins use the new key."
           }
-        },
-        "es-419" : {
+        }
+      }
+    },
+    "team_key_use_fresh" : {
+      "comment" : "Team, identity provider (TM8). In the question, for a key that was made less than a day ago.",
+      "localizations" : {
+        "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Usada %1$lld de %2$lld"
+            "value" : "This key is less than a day old. A provider that reads your key address may still have the old one."
           }
-        },
-        "es-MX" : {
+        }
+      }
+    },
+    "team_key_use_text" : {
+      "comment" : "Team, identity provider (TM8). Under the question.",
+      "localizations" : {
+        "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Usada %1$lld de %2$lld"
+            "value" : "Your provider must have the new key first. If it doesn't, nobody can sign in through it. The old key stays readable for a day."
           }
-        },
-        "fa" : {
+        }
+      }
+    },
+    "team_key_use_title" : {
+      "comment" : "Team, identity provider (TM8). The question before the switch.",
+      "localizations" : {
+        "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$lld از %2$lld استفاده"
+            "value" : "Use the new key?"
           }
-        },
-        "fr" : {
+        }
+      }
+    },
+    "team_key_used" : {
+      "comment" : "Team, identity provider (TM8). How a key stands: sign-ins use it.",
+      "localizations" : {
+        "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Utilisée %1$lld sur %2$lld"
-          }
-        },
-        "he" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "נוצל %1$lld מתוך %2$lld"
-          }
-        },
-        "hi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%2$lld में से %1$lld बार इस्तेमाल"
-          }
-        },
-        "id" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Dipakai %1$lld dari %2$lld"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Usata %1$lld su %2$lld"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "使用回数: %1$lld/%2$lld"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%2$lld회 중 %1$lld회 사용"
-          }
-        },
-        "nl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%1$lld van %2$lld gebruikt"
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Użyto %1$lld z %2$lld"
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Usada %1$lld de %2$lld"
-          }
-        },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Usada %1$lld de %2$lld"
-          }
-        },
-        "pt-PT" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Usada %1$lld de %2$lld"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Использовано: %1$lld из %2$lld"
-          }
-        },
-        "sv" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Använd %1$lld av %2$lld"
-          }
-        },
-        "th" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "ใช้ไปแล้ว %1$lld จาก %2$lld"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%1$lld/%2$lld kullanıldı"
-          }
-        },
-        "uk" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Використано: %1$lld із %2$lld"
-          }
-        },
-        "vi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Đã dùng %1$lld/%2$lld"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "已使用 %1$lld/%2$lld 次"
-          }
-        },
-        "zh-HK" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "已使用 %1$lld/%2$lld 次"
+            "value" : "In use"
           }
         }
       }

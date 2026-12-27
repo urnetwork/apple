@@ -1045,6 +1045,14 @@ struct ConnectPeersLine: View {
     private var peersAvailable: Bool { networkPeersStore.peersAvailable }
 
     var body: some View {
+        if peersAvailable && networkPeersStore.isListOff {
+            NetworkPeersListOff(fillsWidth: fillsWidth)
+        } else {
+            line
+        }
+    }
+
+    private var line: some View {
         HStack(spacing: 8) {
             Circle()
                 .fill(peersAvailable

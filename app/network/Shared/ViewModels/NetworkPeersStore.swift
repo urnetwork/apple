@@ -109,6 +109,11 @@ class NetworkPeersStore: ObservableObject {
     // The UI shows a disabled-discovery state instead while this is false.
     @Published private(set) var peersAvailable: Bool = false
 
+    // The network has too many devices for the platform to list them live. The
+    // list and the count above are empty then and say nothing of who is
+    // online: the devices page has them all (NetworkPeersListOff).
+    @Published private(set) var isListOff: Bool = false
+
     private var device: SdkDeviceRemote?
     private var peerViewController: SdkPeerViewController?
     private var peersSub: SdkSubProtocol?
@@ -201,6 +206,7 @@ class NetworkPeersStore: ObservableObject {
         self.device = nil
         connectedProvidePeers = []
         connectedCount = 0
+        isListOff = false
         #if DEBUG
         debugLogTimer?.invalidate()
         debugLogTimer = nil
@@ -238,6 +244,10 @@ class NetworkPeersStore: ObservableObject {
         let count = vc.getConnectedCount()
         if count != connectedCount {
             connectedCount = count
+        }
+        let listOff = vc.getListOff()
+        if listOff != isListOff {
+            isListOff = listOff
         }
     }
 

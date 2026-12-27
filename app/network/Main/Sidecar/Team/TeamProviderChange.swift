@@ -82,6 +82,8 @@ struct TeamProviderChange: Identifiable, Equatable {
     var endsRequired = false
     var people: [TeamLatePerson] = []
     var letInCount: Int64 = 0
+    /// the key it switches to is new, and the provider may not have it
+    var isKeyFresh = false
     var canSend = false
     var refusal: TeamRefusal?
 
@@ -96,6 +98,8 @@ struct TeamProviderChange: Identifiable, Equatable {
         case SdkSidecarTeamSignInRequire: return sidecarText("team_provider_require_title")
         case SdkSidecarTeamSignInNotRequire: return sidecarText("team_provider_not_require_title")
         case SdkSidecarTeamSignInReadmit: return sidecarText("team_late_confirm")
+        case SdkSidecarTeamSignInNewKey: return sidecarText("team_key_new_title")
+        case SdkSidecarTeamSignInUseKey: return sidecarText("team_key_use_title")
         default: return ""
         }
     }
@@ -114,6 +118,10 @@ struct TeamProviderChange: Identifiable, Equatable {
             return [sidecarText("team_provider_not_require_effect")]
         case SdkSidecarTeamSignInReadmit:
             return [sidecarText("team_late_effect")]
+        case SdkSidecarTeamSignInNewKey:
+            return [sidecarText("team_key_new_text")]
+        case SdkSidecarTeamSignInUseKey:
+            return [sidecarText("team_key_use_text")] + (isKeyFresh ? [sidecarText("team_key_use_fresh")] : [])
         default:
             return []
         }
@@ -127,6 +135,8 @@ struct TeamProviderChange: Identifiable, Equatable {
         case SdkSidecarTeamSignInRequire: return sidecarText("team_provider_require")
         case SdkSidecarTeamSignInNotRequire: return String(localized: "Continue")
         case SdkSidecarTeamSignInReadmit: return sidecarText("team_late_let_in")
+        case SdkSidecarTeamSignInNewKey: return sidecarText("team_key_new")
+        case SdkSidecarTeamSignInUseKey: return sidecarText("team_key_use")
         default: return nil
         }
     }
@@ -138,6 +148,8 @@ struct TeamProviderChange: Identifiable, Equatable {
         case SdkSidecarTeamSignInRenew: return sidecarText("team_provider_renewed")
         case SdkSidecarTeamSignInRemove: return sidecarText("team_provider_removed")
         case SdkSidecarTeamSignInReadmit: return sidecarText("team_late_done", letInCount)
+        case SdkSidecarTeamSignInNewKey: return sidecarText("team_key_new_done")
+        case SdkSidecarTeamSignInUseKey: return sidecarText("team_key_use_done")
         default: return nil
         }
     }
@@ -147,6 +159,8 @@ struct TeamProviderChange: Identifiable, Equatable {
         switch refusal.id {
         case SdkSidecarTeamErrorOwnSignInFirst: return sidecarText("team_provider_error_own_sign_in")
         case SdkSidecarTeamErrorProviderGone, SdkSidecarTeamErrorNoProvider: return sidecarText("team_provider_error_gone")
+        case SdkSidecarTeamErrorKeyGone: return sidecarText("team_key_error_gone")
+        case SdkSidecarTeamErrorKeyWaits: return sidecarText("team_key_error_waits")
         case SdkTeamRepairErrorUsed: return sidecarText("team_repair_used")
         case SdkTeamRepairErrorOtherOwner: return sidecarText("team_repair_other_owner")
         default: return refusal.words
@@ -166,6 +180,7 @@ extension TeamProviderChange {
             endsRequired: change.endsRequired,
             people: TeamLatePerson.all(change.people),
             letInCount: change.letInCount,
+            isKeyFresh: change.keyFresh,
             canSend: change.canSend,
             refusal: TeamRefusal(id: change.errorId, message: change.errorMessage)
         )

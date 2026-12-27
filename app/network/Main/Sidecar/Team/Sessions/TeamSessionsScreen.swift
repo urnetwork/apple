@@ -36,8 +36,24 @@ struct TeamSessionsScreen: SidecarScreenValue {
         var canOpen = false
         var canTakeBack = false
         var isTakingBack = false
+        /// it is of another maker's harness, so whose it is chose how tasks are
+        /// worked on there
+        var isOfOtherHarness = false
 
         var isOwn: Bool { stateId == SdkSidecarTeamAgentOwn }
+    }
+
+    /// How a teammate's tasks are worked on in a session of another maker's
+    /// harness, and what bounds them.
+    struct Way: Identifiable, Equatable {
+        /// an SdkSidecarAgentWay*, "" for a session of our own harness
+        let id: String
+        /// an SdkSidecarAgentBound*
+        var boundId = ""
+        /// how many tasks one access has, and how long each may take, else 0
+        var taskCount: Int64 = 0
+        var taskMinutes: Int64 = 0
+        var harnessName = ""
     }
 
     /// The sessions of one harness on one device, in the order given.
@@ -97,6 +113,8 @@ struct TeamSessionsScreen: SidecarScreenValue {
         /// why it did nothing more for the person, an SdkSidecarAgentHeld*,
         /// "" for nothing
         var heldId = ""
+        /// nil until the session's device said it
+        var way: Way?
         var answer: Answer?
 
         var isPrompt: Bool { session.levelId == SdkSidecarAgentLevelPrompt }
@@ -117,7 +135,17 @@ struct TeamSessionsScreen: SidecarScreenValue {
         /// why it can't be shown, an SdkSidecarAgentShow*, "" for nothing to say
         var showReasonId = ""
         var isChanging = false
+        /// how a teammate's tasks can be worked on, the one that is picked, and
+        /// whether another can be. None for a session of our own harness
+        var ways: [Way] = []
+        var wayId = ""
+        var canChooseWay = false
+        /// what the person agreed to holds no more, and no task runs until they
+        /// show the session again
+        var isWayChanged = false
         var access: [Access] = []
+
+        var way: Way? { ways.first { $0.id == wayId } }
     }
 
     struct Access: Identifiable, Equatable {
@@ -128,6 +156,10 @@ struct TeamSessionsScreen: SidecarScreenValue {
         var until: Date?
         var spentText = ""
         var limitText = ""
+        /// an SdkSidecarAgentBound*, and what of so many tasks was used
+        var boundId = ""
+        var taskUsedCount: Int64 = 0
+        var taskCount: Int64 = 0
         /// it works for them now
         var isWorking = false
         var isEnding = false

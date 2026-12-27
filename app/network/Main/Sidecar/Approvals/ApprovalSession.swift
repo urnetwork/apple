@@ -25,6 +25,9 @@ struct ApprovalSession: Equatable {
     /// what they have there now, which an approval ends
     var replaces = false
     var replacesUntil: Date?
+    /// how their tasks are worked on and what bounds them, nil for a level that
+    /// has no tasks
+    var way: TeamSessionsScreen.Way?
 
     var isPrompt: Bool { levelId == SdkSidecarAgentLevelPrompt }
 
@@ -34,7 +37,7 @@ struct ApprovalSession: Equatable {
             personName, deviceName, sessionName, levelId, limitText, reason,
             until?.timeIntervalSince1970.description ?? "", replaces.description,
             replacesUntil?.timeIntervalSince1970.description ?? "",
-        ]
+        ] + ApprovalSessionWords.bounds(self)
     }
 }
 
@@ -49,7 +52,8 @@ extension ApprovalSession {
             until: sidecarDate(millis: agent.untilMillis),
             reason: agent.reason,
             replaces: agent.replaces,
-            replacesUntil: sidecarDate(millis: agent.replacesUntilMillis)
+            replacesUntil: sidecarDate(millis: agent.replacesUntilMillis),
+            way: agent.way.map { TeamSessionsScreen.Way($0) }
         )
     }
 }
@@ -81,7 +85,7 @@ enum ApprovalSessionWords {
                 // a level that this build has no words for is named all the same
                 value: TeamSessionsWords.level(session.levelId) ?? sidecarName(session.levelId)
             ),
-            session.isPrompt ? KitFact(label: sidecarText("agent_access_limit"), value: session.limitText) : nil,
+            session.isPrompt && !session.limitText.isEmpty ? KitFact(label: sidecarText("agent_access_limit"), value: session.limitText) : nil,
             session.until.map {
                 KitFact(label: sidecarText("approval_field_until"), value: TeamProjectsWords.date($0))
             },
@@ -103,6 +107,19 @@ enum ApprovalSessionWords {
         }
     }
 
+    /// What bounds the tasks that it lets them give, and whose sign-in works on
+    /// them: each said again here, though the person agreed to it before.
+    static func bounds(_ session: ApprovalSession) -> [String] {
+        guard session.isPrompt else { return [] }
+        guard let way = session.way, !way.id.isEmpty else { return [sidecarText("agent_access_limit_note_yours")] }
+        return [
+            way.boundId == SdkSidecarAgentBoundSpend ? sidecarText("agent_access_limit_note_yours") : nil,
+            TeamSessionsWords.bound(way),
+            way.id == SdkSidecarAgentWayProgram
+                ? sidecarText("agent_access_way_program_terms", sidecarName(way.harnessName)) : nil,
+        ].compactMap { $0 }
+    }
+
     /// What an approval ends; nil for nothing.
     static func replaces(_ session: ApprovalSession) -> String? {
         guard session.replaces else { return nil }
@@ -119,6 +136,7 @@ struct ApprovalSessionPromise: View {
         if let replaces = ApprovalSessionWords.replaces(session) {
             KitPlainText(text: replaces)
         }
+        ForEach(ApprovalSessionWords.bounds(session), id: \.self) { KitPlainText(text: $0) }
         if session.isPrompt {
             KitPlainText(text: sidecarText("agent_access_cant_yours"))
         }

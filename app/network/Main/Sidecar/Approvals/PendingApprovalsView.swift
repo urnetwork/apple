@@ -218,10 +218,6 @@ private struct PendingApprovalPage: View {
                     ApprovalLines(lines: PendingApprovalWords.lines(approval))
                 }
             }
-            if approval.session?.isPrompt == true {
-                KitNote(text: sidecarText("agent_access_limit_note_yours"))
-                    .padding(.top, KitSpace.gap(.tight))
-            }
             if let access = approval.access {
                 ApprovalAccessTimes(access: access, offersChoice: approval.offersApprove, isEnabled: isIdle) {
                     controller?.setHours($0, of: approval)

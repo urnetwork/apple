@@ -58,7 +58,9 @@ final class TeamSessionsController: SidecarScreenController {
     func sendAnswer(_ outgoing: TeamSessionsScreen.Outgoing) { sessions.sendAnswer(outgoing.id) }
     func keepAnswer(_ outgoing: TeamSessionsScreen.Outgoing) { sessions.keepAnswer(outgoing.id) }
     func askGiveUp(_ session: TeamSessionsScreen.Session) { sessions.askGiveUp(session.id) }
+    /// Turning it on agrees to the way that is picked.
     func setShown(_ isShown: Bool) { sessions.setShown(isShown) }
+    func set(_ way: TeamSessionsScreen.Way) { sessions.setWay(way.id) }
     func askEnd(of access: TeamSessionsScreen.Access) { sessions.askEnd(access.id) }
     func cancelEnd() { sessions.cancelEnd() }
     func confirm(_ end: TeamSessionsScreen.End) { sessions.confirmEnd(end.id) }
@@ -126,7 +128,17 @@ private extension TeamSessionsScreen.Session {
             canAsk: agent.canAsk,
             canOpen: agent.canOpen,
             canTakeBack: agent.canTakeBack,
-            isTakingBack: agent.isTakingBack
+            isTakingBack: agent.isTakingBack,
+            isOfOtherHarness: agent.otherHarness
+        )
+    }
+}
+
+extension TeamSessionsScreen.Way {
+    init(_ way: SdkSidecarTeamAgentWay) {
+        self.init(
+            id: way.id_, boundId: way.boundId, taskCount: way.taskCount, taskMinutes: way.taskMinutes,
+            harnessName: way.harnessName
         )
     }
 }
@@ -166,6 +178,7 @@ private extension TeamSessionsScreen.Use {
             isStopping: use.isStopping,
             sentCount: use.sentCount,
             heldId: use.heldId,
+            way: use.way.map { TeamSessionsScreen.Way($0) },
             answer: use.answer.map { TeamSessionsScreen.Answer(stateId: $0.stateId, text: $0.text) }
         )
     }
@@ -182,10 +195,15 @@ private extension TeamSessionsScreen.Page {
             canShow: page.canShow,
             showReasonId: page.showReasonId,
             isChanging: page.isChanging,
+            ways: sidecarValues(page.ways?.len(), { page.ways?.get($0) }) { TeamSessionsScreen.Way($0) },
+            wayId: page.wayId,
+            canChooseWay: page.canChooseWay,
+            isWayChanged: page.wayChanged,
             access: sidecarValues(page.access?.len(), { page.access?.get($0) }) {
                 TeamSessionsScreen.Access(
                     id: $0.key, personName: $0.personName, deviceName: $0.deviceName, levelId: $0.levelId,
                     until: sidecarDate(millis: $0.untilMillis), spentText: $0.spentText, limitText: $0.limitText,
+                    boundId: $0.boundId, taskUsedCount: $0.taskUsedCount, taskCount: $0.taskCount,
                     isWorking: $0.isWorking, isEnding: $0.isEnding
                 )
             }

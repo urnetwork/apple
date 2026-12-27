@@ -135,13 +135,18 @@ enum TeamSessionsWords {
 
     /// Why it did nothing more; nil for nothing. One that this build doesn't
     /// know is said all the same.
-    static func held(_ heldId: String) -> String? {
+    static func held(_ heldId: String, way: TeamSessionsScreen.Way? = nil) -> String? {
         switch heldId {
         case "": return nil
         case SdkSidecarAgentHeldLimit: return sidecarText("agent_access_held_limit")
         case SdkSidecarAgentHeldEnded: return sidecarText("agent_access_held_ended")
         case SdkSidecarAgentHeldModel: return sidecarText("agent_access_held_model")
         case SdkSidecarAgentHeldTool: return sidecarText("agent_access_held_tool")
+        case SdkSidecarAgentHeldTasks: return sidecarText("agent_access_held_tasks")
+        case SdkSidecarAgentHeldTime: return sidecarText("agent_access_held_time")
+        case SdkSidecarAgentHeldTerms: return sidecarText("agent_access_held_terms")
+        case SdkSidecarAgentHeldProgram where way?.harnessName.isEmpty == false:
+            return sidecarText("agent_access_held_program", sidecarName(way?.harnessName ?? ""))
         default: return sidecarText("agent_access_held")
         }
     }
@@ -159,6 +164,47 @@ enum TeamSessionsWords {
         }
     }
 
+    // MARK: how the tasks are worked on in a session of another maker's harness
+
+    static func title(_ way: TeamSessionsScreen.Way) -> String {
+        way.id == SdkSidecarAgentWayProgram
+            ? sidecarText("agent_access_way_program", sidecarName(way.harnessName))
+            : sidecarText("agent_access_way_copy")
+    }
+
+    /// What it means, whole and never behind a tap.
+    static func note(_ way: TeamSessionsScreen.Way) -> String {
+        let harness = sidecarName(way.harnessName)
+        return way.id == SdkSidecarAgentWayProgram
+            ? [
+                sidecarText("agent_access_way_program_note", harness),
+                sidecarText("agent_access_way_program_terms", harness),
+            ].joined(separator: "\n")
+            : sidecarText("agent_access_way_copy_note", harness)
+    }
+
+    /// What bounds the tasks, directly over the switch and over Approve. Nil for
+    /// a bound that this build has no words for.
+    static func bound(_ way: TeamSessionsScreen.Way) -> String? {
+        switch way.boundId {
+        case SdkSidecarAgentBoundSpend: return sidecarText("agent_access_bound_spend")
+        case SdkSidecarAgentBoundProgram:
+            return sidecarText(
+                "agent_access_bound_program", sidecarName(way.harnessName), Int(way.taskCount), Int(way.taskMinutes)
+            )
+        case SdkSidecarAgentBoundTime:
+            return sidecarText("agent_access_bound_time", Int(way.taskCount), Int(way.taskMinutes))
+        default: return nil
+        }
+    }
+
+    /// How much a teammate can ask of it, never how much is left. Nil where only
+    /// the limit in dollars says it.
+    static func tasks(_ way: TeamSessionsScreen.Way?) -> String? {
+        guard let way, 0 < way.taskCount else { return nil }
+        return sidecarText("agent_access_tasks_yours", Int(way.taskCount), Int(way.taskMinutes))
+    }
+
     // MARK: the person's own
 
     static func facts(_ access: TeamSessionsScreen.Access) -> String? {
@@ -167,6 +213,8 @@ enum TeamSessionsWords {
             TeamProjectsWords.until(access.until, open: nil),
             access.levelId == SdkSidecarAgentLevelPrompt && !access.limitText.isEmpty
                 ? sidecarText("agent_access_spent_of", access.spentText, access.limitText) : nil,
+            0 < access.taskCount
+                ? sidecarText("agent_access_tasks_used", Int(access.taskUsedCount), Int(access.taskCount)) : nil,
         ])
         let lines = [facts, access.isWorking ? sidecarText("agent_access_works_for_them") : nil].compactMap { $0 }
         return lines.isEmpty ? nil : lines.joined(separator: "\n")
@@ -196,7 +244,6 @@ enum TeamSessionsWords {
     /// Why the Team can't be shown it; nil for nothing to say.
     static func unshown(_ page: TeamSessionsScreen.Page) -> String? {
         switch page.showReasonId {
-        case SdkSidecarAgentShowHarness: return sidecarText("agent_access_for_team_harness", sidecarName(page.harnessName))
         case SdkSidecarAgentShowClosed: return sidecarText("agent_access_rules_closed")
         default: return nil
         }

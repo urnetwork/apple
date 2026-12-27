@@ -66,6 +66,8 @@ enum TeamAuditWords {
         SdkSidecarTeamAuditPersonWithdrawn: "team_audit_person_withdrawn",
         SdkSidecarTeamAuditGroupChanged: "team_audit_group_changed",
         SdkSidecarTeamAuditRolesChanged: "team_audit_roles_changed",
+        SdkSidecarTeamAuditProviderKeyMade: "team_audit_provider_key_made",
+        SdkSidecarTeamAuditProviderKeyUsed: "team_audit_provider_key_used",
         SdkSidecarTeamAuditRemovalSigned: "team_audit_removal_signed",
         SdkSidecarTeamAuditPersonAccessEnded: "team_audit_person_access_ended",
         SdkSidecarTeamAuditPersonSuspended: "team_audit_person_suspended",

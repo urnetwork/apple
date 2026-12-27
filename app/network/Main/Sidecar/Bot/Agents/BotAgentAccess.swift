@@ -60,8 +60,9 @@ private struct BotAgentAccessParts: View {
 
     @ViewBuilder
     private func managed(_ page: TeamSessionsScreen.Page) -> some View {
+        ways(page)
         if page.canShow {
-            KitSection(title: sidecarText("approval_field_access")) {
+            KitSection(title: page.ways.isEmpty ? sidecarText("approval_field_access") : nil) {
                 KitGroup {
                     KitRow(
                         title: sidecarText("agent_access_for_team"),
@@ -70,6 +71,13 @@ private struct BotAgentAccessParts: View {
                         isEnabled: controller != nil,
                         isWhole: true
                     )
+                    if page.isWayChanged {
+                        KitRow(
+                            title: sidecarText("agent_access_way_again"),
+                            isEnabled: controller != nil && !page.isChanging,
+                            action: { controller?.setShown(true) }
+                        )
+                    }
                 }
             }
         } else if let unshown = TeamSessionsWords.unshown(page) {
@@ -93,6 +101,40 @@ private struct BotAgentAccessParts: View {
                         titleLines: 2
                     )
                     .privacySensitive()
+                }
+            }
+        }
+    }
+}
+
+private extension BotAgentAccessParts {
+    /// How a teammate's tasks are worked on in a session of another maker's
+    /// harness, and over the switch what bounds them. None of it is folded away:
+    /// turning the switch on agrees to it.
+    @ViewBuilder
+    func ways(_ page: TeamSessionsScreen.Page) -> some View {
+        if !page.ways.isEmpty {
+            KitSection(title: sidecarText("agent_access_way")) {
+                VStack(alignment: .leading, spacing: KitSpace.s) {
+                    if page.isWayChanged {
+                        KitNote(text: sidecarText("agent_access_way_changed"), tone: .caution)
+                    }
+                    KitGroup {
+                        ForEach(page.canChooseWay ? page.ways : page.ways.filter { $0.id == page.wayId }) { way in
+                            KitRow(
+                                title: TeamSessionsWords.title(way),
+                                supporting: TeamSessionsWords.note(way),
+                                end: page.canChooseWay && 1 < page.ways.count
+                                    ? .choice(isChosen: way.id == page.wayId) : .none,
+                                isEnabled: controller != nil && !page.isChanging,
+                                isWhole: true,
+                                action: page.canChooseWay && 1 < page.ways.count ? { controller?.set(way) } : nil
+                            )
+                        }
+                    }
+                    if let bound = page.way.flatMap(TeamSessionsWords.bound) {
+                        KitPlainText(text: bound)
+                    }
                 }
             }
         }

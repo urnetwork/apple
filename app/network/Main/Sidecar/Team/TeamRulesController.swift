@@ -320,6 +320,19 @@ extension TeamRulesScreen {
     }
 }
 
+extension TeamRulesScreen.Choice {
+    init(_ choice: SdkSidecarTeamAccessChoice) {
+        self.init(
+            id: choice.key, kindId: choice.kindId, roleId: choice.roleId, name: choice.name,
+            email: choice.email, address: choice.address
+        )
+    }
+
+    static func list(_ choices: SdkSidecarTeamAccessChoiceList?) -> [Self] {
+        sidecarValues(choices?.len(), { choices?.get($0) }) { Self($0) }
+    }
+}
+
 final class TeamRulesController: SidecarScreenController, TeamRulesDrafting {
     private let rules: SdkSidecarTeamRulesViewController
 
@@ -397,10 +410,7 @@ final class TeamRulesController: SidecarScreenController, TeamRulesDrafting {
     }
 
     private static func choice(_ choice: SdkSidecarTeamAccessChoice) -> TeamRulesScreen.Choice {
-        .init(
-            id: choice.key, kindId: choice.kindId, roleId: choice.roleId, name: choice.name,
-            email: choice.email, address: choice.address
-        )
+        TeamRulesScreen.Choice(choice)
     }
 
     private static func check(_ check: SdkSidecarTeamAccessCheck) -> TeamRulesScreen.Check {

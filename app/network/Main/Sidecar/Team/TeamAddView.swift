@@ -72,25 +72,20 @@ struct TeamAuthKeysView: View {
                     KitGroup {
                         ForEach(screen.keys) { key in
                             KitRow(
-                                title: sidecarAddress(key.id),
-                                supporting: facts(of: key),
+                                title: TeamKeyWords.title(key),
+                                supporting: TeamKeyWords.line(key),
                                 end: revoke(key.canRevoke) { controller?.askEnd(key) },
                                 isWhole: true
                             )
+                            if key.isOnlyAdmitting {
+                                KitNote(text: sidecarText("team_key_only_admits"), tone: .caution)
+                                    .padding(.bottom, KitSpace.s)
+                            }
                         }
                     }
                 }
             }
         }
-    }
-
-    private func facts(of key: TeamAddScreen.AuthKey) -> String? {
-        KitRules.facts([
-            key.isMine ? sidecarText("team_people_you") : nil,
-            sidecarText("team_key_used", key.uses, key.maxUses),
-            key.expiresAt.map { String(localized: "Expires") + " " + sidecarWhen($0) },
-            key.isEphemeral ? sidecarText("team_key_ephemeral") : nil,
-        ])
     }
 }
 
@@ -178,7 +173,7 @@ private struct TeamKeyEndSheet: View {
             let isSending = end.stateId == SdkSidecarTeamStepSending
             SidecarQuestion(
                 title: title,
-                message: sidecarText(end.isKey ? "team_auth_key_end_effect" : "team_oauth_client_end_effect"),
+                message: TeamKeyWords.effect(of: end),
                 confirm: KitAction(label: title, isDanger: true) { controller?.confirm(end) },
                 isBusy: isSending,
                 onCancel: { controller?.close(end) }

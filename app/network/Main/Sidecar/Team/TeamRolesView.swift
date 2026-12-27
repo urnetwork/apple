@@ -54,7 +54,8 @@ struct TeamRolesView: View {
                 rules: { open(.team(.rules(roleKey: role.id))) },
                 people: { open(.team(.group(roleKey: role.id))) },
                 edit: { open(.team(.ownRole(roleKey: role.id))) },
-                rights: { open(.team(.rights(roleKey: role.id))) }
+                rights: { open(.team(.rights(roleKey: role.id))) },
+                groups: { open(.team(.groupRoles)) }
             )
         )
     }
@@ -82,6 +83,8 @@ private struct TeamRoleLinks {
     let edit: () -> Void
     /// what its people may manage
     let rights: () -> Void
+    /// the provider's groups and the roles that follow them
+    let groups: () -> Void
 }
 
 private struct TeamRolesList: View {
@@ -329,6 +332,13 @@ private struct TeamRolePage: View {
                         end: .go(),
                         action: links.people
                     )
+                }
+            }
+        }
+        if TeamRolesWords.isOwn(role) || TeamRolesWords.isBuiltIn(role) {
+            KitSection {
+                KitGroup {
+                    KitRow(title: sidecarText("team_groups_follow"), end: .go(), action: links.groups)
                 }
             }
         }

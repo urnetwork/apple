@@ -42,6 +42,8 @@ enum TeamRoute: Hashable {
     case sessions
     /// the identity provider and the directory sync
     case signIn
+    /// the provider's groups and the roles that follow them
+    case groupRoles
     case domains
     case audit
     /// where the audit log is sent
@@ -89,7 +91,9 @@ struct TeamArea: View {
         case .sessions:
             TeamSessionsView(open: open)
         case .signIn:
-            TeamSignInView()
+            TeamSignInView(open: open)
+        case .groupRoles:
+            TeamGroupRolesView(open: open)
         case .domains:
             TeamDomainsView()
         case .audit:

@@ -10,9 +10,11 @@ import SwiftUI
 import URnetworkSdk
 
 struct TeamSignInView: View {
+    let open: SidecarAccountOpen
+
     var body: some View {
         SidecarScreen(pageId: "", open: TeamSignInController.init) { screen, controller in
-            TeamSignInPage(screen: screen ?? TeamSignInScreen(), controller: controller)
+            TeamSignInPage(screen: screen ?? TeamSignInScreen(), controller: controller, open: open)
         }
     }
 }
@@ -20,6 +22,7 @@ struct TeamSignInView: View {
 struct TeamSignInPage: View {
     let screen: TeamSignInScreen
     let controller: TeamSignInController?
+    let open: SidecarAccountOpen
 
     var body: some View {
         KitScreen(title: sidecarText("team_identity_provider")) {
@@ -31,6 +34,14 @@ struct TeamSignInPage: View {
                 late
                 if let isSyncOn = screen.isSyncOn {
                     sync(isOn: isSyncOn)
+                }
+                KitSection {
+                    KitGroup {
+                        KitRow(
+                            title: sidecarText("team_groups_row"), end: .go(),
+                            action: { open(.team(.groupRoles)) }
+                        )
+                    }
                 }
             }
         }

@@ -19,12 +19,19 @@ struct TeamDomainsScreen: SidecarScreenValue {
         let droppedAt: Date?
         let records: [Record]
         let isRecordsUnread: Bool
+        /// how the names that sign the Team's mail are set, an
+        /// SdkSidecarTeamMail*, and the ways to choose from, none where the
+        /// domain has no such choice
+        let mailWayId: String
+        let mailWayIds: [String]
+        /// the zone was ours at the domain's name servers when last looked
+        let isZoneSet: Bool
     }
 
     struct Record: Identifiable {
         /// an SdkSidecarTeamRecord*
         let useId: String
-        /// TXT or CNAME
+        /// TXT, CNAME or NS
         let type: String
         let name: String
         let value: String
@@ -100,7 +107,10 @@ final class TeamDomainsController: SidecarScreenController {
                 records: sidecarValues(row.records?.len(), { row.records?.get($0) }) {
                     .init(useId: $0.useId, type: $0.type, name: $0.name, value: $0.value)
                 },
-                isRecordsUnread: row.recordsUnread
+                isRecordsUnread: row.recordsUnread,
+                mailWayId: row.mailWayId,
+                mailWayIds: row.mailWayIds.map(sidecarStrings) ?? [],
+                isZoneSet: row.zoneSet
             )
         }
         next.isWhole = snapshot.whole
@@ -133,6 +143,8 @@ final class TeamDomainsController: SidecarScreenController {
     func close(_ form: TeamDomainsScreen.Form) { domains.closeAdd(form.id) }
 
     func check(_ domain: TeamDomainsScreen.Domain) { domains.checkNow(domain.id) }
+    /// Changes only what is shown here.
+    func set(_ domain: TeamDomainsScreen.Domain, mailWayId: String) { domains.setMailWay(domain.id, wayId: mailWayId) }
     func askRemoval(_ domain: TeamDomainsScreen.Domain) { domains.openRemoval(domain.id) }
     func confirm(_ removal: TeamDomainsScreen.Act) { domains.confirmRemoval(removal.id) }
     func close(_ removal: TeamDomainsScreen.Act) { domains.cancelRemoval(removal.id) }

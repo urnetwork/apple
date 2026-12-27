@@ -549,6 +549,7 @@ enum OtherDevicesWords {
     static func about(_ device: OtherDevicesScreen.Device) -> String? {
         let lines = [
             device.addedAt.map { sidecarText("approval_device_added", day($0)) },
+            device.letIn?.words,
             device.isKeepSaving ? sidecarText("other_device_keep_saving") : nil,
             device.isNotKept ? sidecarText("other_device_keep_not", sidecarName(name(device.name))) : nil,
         ].compactMap { $0 }

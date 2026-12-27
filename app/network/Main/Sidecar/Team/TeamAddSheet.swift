@@ -119,15 +119,30 @@ private struct TeamKeyFields: View {
     let form: TeamAddScreen.Form
     let controller: TeamAddController?
 
+    @State private var name: String
     @State private var uses: String
 
     init(form: TeamAddScreen.Form, controller: TeamAddController?) {
         self.form = form
         self.controller = controller
+        _name = State(initialValue: form.keyName)
         _uses = State(initialValue: String(form.uses))
     }
 
     var body: some View {
+        if form.keyNameReasonId.isEmpty {
+            KitSection {
+                TeamField(
+                    label: sidecarText("team_key_name"),
+                    text: $name,
+                    kind: .words,
+                    error: TeamOwnRoleWords.error(form.keyNameErrorId),
+                    isEnabled: !form.isSending
+                )
+            }
+            .onChange(of: name) { controller?.set(form, keyName: $0) }
+        }
+        role
         // a code is for the one device that reads it
         if form.wayId != SdkSidecarTeamWayQrCode {
             KitSection {
@@ -143,18 +158,45 @@ private struct TeamKeyFields: View {
         }
         KitSection {
             TeamDays(
-                days: Self.days,
+                days: Self.days.filter { $0 * TeamWords.daySeconds <= form.maxExpireSeconds },
                 chosen: form.expireSeconds / TeamWords.daySeconds,
                 onChoose: { controller?.set(form, expireSeconds: $0 * TeamWords.daySeconds) }
             )
         }
-        KitSection(note: sidecarText("team_key_still_waits")) {
+        KitSection(note: TeamKeyWords.note(form)) {
             KitGroup {
+                KitRow(
+                    title: sidecarText("team_key_lets_in"),
+                    supporting: TeamKeyWords.preApprovedReason(form.preApprovedReasonId),
+                    end: .toggle(isOn: form.isPreApproved) { controller?.set(form, isPreApproved: $0) },
+                    isEnabled: form.preApprovedReasonId.isEmpty,
+                    isWhole: true
+                )
                 KitRow(
                     title: sidecarText("team_key_ephemeral"),
                     supporting: sidecarText("team_key_ephemeral_note"),
                     end: .toggle(isOn: form.isEphemeral) { controller?.set(form, isEphemeral: $0) }
                 )
+            }
+        }
+    }
+
+    /// Whose its devices are: the person's own, or the Team's with a role.
+    private var role: some View {
+        KitSection(title: sidecarText("team_key_role"), note: TeamKeyWords.accessReason(form.keyRoleReasonId)) {
+            KitGroup {
+                KitRow(
+                    title: sidecarText("team_key_role_own"),
+                    end: .choice(isChosen: form.keyRole == nil),
+                    action: { controller?.set(form, keyRole: nil) }
+                )
+                ForEach(form.keyRoles) { role in
+                    KitRow(
+                        title: TeamRulesWords.title(role),
+                        end: .choice(isChosen: form.keyRole?.id == role.id),
+                        action: { controller?.set(form, keyRole: role) }
+                    )
+                }
             }
         }
     }
@@ -187,6 +229,9 @@ private struct TeamMade: View {
         if form.wayId == SdkSidecarTeamWayQrCode, let secret = form.secret {
             TeamCode(secret: secret, name: TeamWords.way(form.wayId))
         }
+        if form.isPreApproved {
+            KitPageNote(sidecarText("team_key_lets_in_done"))
+        }
         KitPageNote(sidecarText("team_secret_once"))
         if !form.clientId.isEmpty {
             KitSection {
@@ -204,6 +249,9 @@ private struct TeamMade: View {
             KitSection {
                 TeamCopySecret(secret: secret)
             }
+        }
+        if form.isNameUnsaved {
+            KitPageNote(sidecarText("team_key_name_unsaved"))
         }
     }
 }

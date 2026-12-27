@@ -23,6 +23,8 @@ struct OtherDevicesScreen: SidecarScreenValue {
         /// still being saved, or they weren't kept after all
         var isKeepSaving = false
         var isNotKept = false
+        /// nil where this device can't tell
+        var letIn: DeviceLetIn?
     }
 
     /// a line of the plan: what goes, stays or changes with the device
@@ -158,7 +160,8 @@ final class OtherDevicesController: SidecarScreenController {
                         addedAt: sidecarDate(millis: $0.admittedAtMillis),
                         canRevoke: $0.canRevoke,
                         isKeepSaving: $0.keepSaving,
-                        isNotKept: $0.notKept
+                        isNotKept: $0.notKept,
+                        letIn: $0.letIn.map { DeviceLetIn($0) }
                     )
                 }
             }

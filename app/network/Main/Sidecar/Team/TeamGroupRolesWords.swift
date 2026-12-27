@@ -1,0 +1,89 @@
+//
+//  TeamGroupRolesWords.swift
+//  URnetwork
+//
+//  The words of Groups and roles.
+//
+
+import Foundation
+import URnetworkSdk
+
+enum TeamGroupRolesWords {
+    static func role(_ role: TeamRulesScreen.Choice?) -> String {
+        role.map(TeamRulesWords.title) ?? sidecarText("team_groups_no_role")
+    }
+
+    /// Under a group's name: how many people it has, and the role that follows
+    /// it.
+    static func facts(_ group: TeamGroupRolesScreen.Group) -> String? {
+        KitRules.facts([
+            people(group),
+            role(group.role),
+        ])
+    }
+
+    static func people(_ group: TeamGroupRolesScreen.Group) -> String {
+        sidecarText("team_groups_people", Int(group.personCount))
+    }
+
+    /// Under a person who waits or leaves: the role, the group, and why there is
+    /// nothing to press.
+    static func facts(_ person: TeamGroupRolesScreen.Person) -> String? {
+        KitRules.facts([
+            person.role.map(TeamRulesWords.title),
+            person.group.isEmpty ? nil : sidecarName(person.group),
+            reason(person.reasonId),
+        ])
+    }
+
+    static func reason(_ reasonId: String) -> String? {
+        switch reasonId {
+        case SdkSidecarTeamGroupNoDevice: return sidecarText("team_groups_reason_no_device")
+        case SdkSidecarTeamGroupWaits: return sidecarText("team_groups_reason_waits")
+        case SdkSidecarTeamGroupSignatures: return sidecarText("team_groups_reason_signatures")
+        case SdkSidecarTeamGroupOwner: return sidecarText("team_groups_reason_owner")
+        case SdkSidecarTeamGroupOtherRole: return sidecarText("team_groups_reason_other_role")
+        default: return TeamKeyWords.accessReason(reasonId)
+        }
+    }
+
+    static func title(_ change: TeamGroupRolesScreen.Change) -> String {
+        switch change.actId {
+        case SdkSidecarTeamGroupFollow:
+            return sidecarText("team_groups_follow_title", role(change.role), sidecarName(change.group))
+        case SdkSidecarTeamGroupUnfollow:
+            return sidecarText("team_groups_unfollow_title", role(change.role), sidecarName(change.group))
+        case SdkSidecarTeamGroupGive: return sidecarText("team_groups_give_title")
+        case SdkSidecarTeamGroupTake: return sidecarText("team_groups_take_title")
+        default: return sidecarText("team_groups_title")
+        }
+    }
+
+    /// What it does, each only where it holds.
+    static func effects(_ change: TeamGroupRolesScreen.Change) -> [String] {
+        let effect: String?
+        switch change.actId {
+        case SdkSidecarTeamGroupFollow: effect = sidecarText("team_groups_follow_effect")
+        case SdkSidecarTeamGroupUnfollow: effect = sidecarText("team_groups_unfollow_effect")
+        case SdkSidecarTeamGroupTake: effect = sidecarText("team_groups_take_effect")
+        // the people by name say it
+        default: effect = nil
+        }
+        return [
+            effect,
+            change.isManaging ? sidecarText("team_groups_follow_manages") : nil,
+            0 < change.lackCount ? sidecarText("team_groups_follow_lack", Int(change.lackCount)) : nil,
+            0 < change.besideCount ? sidecarText("team_groups_follow_beside", Int(change.besideCount)) : nil,
+            1 < change.neededCount ? sidecarText("team_groups_signatures", Int(change.neededCount)) : nil,
+        ].compactMap { $0 }
+    }
+
+    /// The button of the question.
+    static func act(_ change: TeamGroupRolesScreen.Change) -> String {
+        switch change.actId {
+        case SdkSidecarTeamGroupGive: return sidecarText("team_groups_give", Int64(change.people.count))
+        case SdkSidecarTeamGroupTake: return sidecarText("team_groups_take")
+        default: return String(localized: "Save")
+        }
+    }
+}

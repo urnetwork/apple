@@ -103,6 +103,16 @@ private struct TeamDomainPage: View {
                     )
                 }
             }
+            if !domain.mailWayIds.isEmpty {
+                KitSection(title: sidecarText("team_mail_way"), note: TeamDomainWords.zoneSet(domain)) {
+                    KitChoice(
+                        label: sidecarText("team_mail_way"),
+                        options: TeamDomainWords.mailWays(domain),
+                        selected: domain.mailWayId,
+                        onSelect: { controller?.set(domain, mailWayId: $0) }
+                    )
+                }
+            }
             if !domain.records.isEmpty {
                 KitSection {
                     KitGroup {
@@ -226,10 +236,33 @@ private enum TeamDomainWords {
         }
     }
 
+    /// How the names that sign the Team's mail can be set.
+    static func mailWays(_ domain: TeamDomainsScreen.Domain) -> [KitOption<String>] {
+        domain.mailWayIds.compactMap { wayId in
+            switch wayId {
+            case SdkSidecarTeamMailZone:
+                return KitOption(
+                    id: wayId, label: sidecarText("team_mail_way_zone"), detail: sidecarText("team_mail_way_zone_note")
+                )
+            case SdkSidecarTeamMailNames:
+                return KitOption(
+                    id: wayId, label: sidecarText("team_mail_way_names"),
+                    detail: sidecarText("team_mail_way_names_note")
+                )
+            default: return nil
+            }
+        }
+    }
+
+    static func zoneSet(_ domain: TeamDomainsScreen.Domain) -> String? {
+        domain.isZoneSet ? sidecarText("team_mail_zone_set") : nil
+    }
+
     static func use(_ id: String) -> String {
         switch id {
         case SdkSidecarTeamRecordOwnership: return sidecarText("team_record_ownership")
         case SdkSidecarTeamRecordCertificate: return sidecarText("team_record_certificate")
+        case SdkSidecarTeamRecordMailZone: return sidecarText("team_mail_way_zone")
         default: return sidecarText("team_record_mail")
         }
     }

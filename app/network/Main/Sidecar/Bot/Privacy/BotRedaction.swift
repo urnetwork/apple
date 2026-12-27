@@ -66,7 +66,8 @@ struct BotRunText: View {
         switch style {
         case .body: return themeManager.currentTheme.kitBodyFont
         case .detail: return themeManager.currentTheme.kitDetailFont
-        case .code: return themeManager.currentTheme.kitCodeFont
+        // nothing of a run is a code to compare
+        case .code, .largeCode: return themeManager.currentTheme.kitCodeFont
         }
     }
 }

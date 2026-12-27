@@ -136,6 +136,14 @@ struct BotRunTests {
         #expect(words("of a newer core") == sidecarText("bot_run_notes_unavailable"))
     }
 
+    @Test func anAgentStartedElsewhereSaysWhere() {
+        func words(_ place: String) -> String? {
+            BotRunWords.line(.init(whatId: SdkSidecarThreadLineSpawned, text: "helper", detail: place, first: 0, second: 0))
+        }
+        #expect(words("") == sidecarText("bot_run_spawned", sidecarName("helper")))
+        #expect(words("laptop") == sidecarText("bot_run_spawned_on", sidecarName("helper"), sidecarName("laptop")))
+    }
+
     @Test func eachCauseOfAWaitHasItsOwnSentence() {
         let causes = [
             "person", "approval", "job", "agent", "provider", "store", "session", "device", "key", "host", "a later one",

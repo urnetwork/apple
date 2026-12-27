@@ -187967,6 +187967,17 @@
         }
       }
     },
+    "bot_run_spawned_on" : {
+      "comment" : "The Bot tab's run screen (T1 in DESIGN-UI.md). A line in the run when the agent starts a helper agent that runs somewhere else than the run itself. {name} is the helper's name, written by the agent; {place} is the name of a device or of a cloud computer. The same line for a helper beside it is bot_run_spawned",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Started %1$@ on %2$@"
+          }
+        }
+      }
+    },
     "bot_run_start_failed" : {
       "comment" : "The Bot tab's run screen (T1 in DESIGN-UI.md): the person gives an AI agent on this device work to do and watches it happen, like a terminal. A red line above the message field: a new session with an agent could not start; the system's reason shows below it.",
       "localizations" : {
@@ -383453,12 +383464,12 @@
       }
     },
     "cloud_part_boot_disk" : {
-      "comment" : "As cloud_part_vm: the small disk that the machine starts from, of about 20 GB, which comes and goes with it.",
+      "comment" : "As cloud_part_vm: the disks of the machine's own, which come and go with it: the one that it starts from, of 20 GB, and a sealed computer's scratch disk, of 32 GB.",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Its small start disk"
+            "value" : "Its own disks"
           }
         }
       }
@@ -383899,12 +383910,12 @@
       }
     },
     "cloud_price_boot_disk" : {
-      "comment" : "In the cloud setup's price (CL6), a line under the machine and the disk: the small disk that the machine starts from.",
+      "comment" : "In the cloud setup's price (CL6), a line under the machine and the disk: the disks of the machine's own, which come and go with it.",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Small start disk"
+            "value" : "The machine's own disks"
           }
         }
       }

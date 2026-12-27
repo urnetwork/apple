@@ -368,7 +368,11 @@ enum BotRunWords {
             return waited(causeId: line.causeId, time: wait(millis: line.first))
         case SdkSidecarThreadLineFailed: return sidecarText("bot_run_run_failed")
         case SdkSidecarThreadLineRetrying: return sidecarText("bot_run_retrying", line.first, line.second)
-        case SdkSidecarThreadLineSpawned: return sidecarText("bot_run_spawned", sidecarName(line.text))
+        case SdkSidecarThreadLineSpawned:
+            // where it runs, "" beside the run itself
+            return line.detail.isEmpty
+                ? sidecarText("bot_run_spawned", sidecarName(line.text))
+                : sidecarText("bot_run_spawned_on", sidecarName(line.text), sidecarName(line.detail))
         case SdkSidecarThreadLineExited: return sidecarText("bot_run_exited", sidecarName(line.text))
         case SdkSidecarThreadLinePlanLimit: return sidecarText("plan_limit_title", sidecarName(line.text))
         case SdkSidecarThreadLineEnded: return sidecarText("bot_run_ended")

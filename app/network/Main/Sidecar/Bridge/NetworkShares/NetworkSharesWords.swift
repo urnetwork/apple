@@ -69,12 +69,15 @@ enum NetworkSharesWords {
         case SdkSidecarNetworkShareReasonTooLarge: return sidecarText("netshare_reason_too_large")
         case SdkSidecarNetworkShareReasonOwnPlan: return sidecarText("netshare_reason_own_plan")
         case SdkSidecarNetworkShareReasonOwnStanding: return sidecarText("netshare_reason_own_standing")
-        case SdkSidecarNetworkShareReasonOwnStorage: return sidecarText("netshare_reason_own_storage")
         case SdkSidecarNetworkShareReasonOtherNetwork: return sidecarText("netshare_reason_other_network")
         case SdkSidecarNetworkShareReasonRenewal:
             return sidecarText("netshare_reason_renewal", sidecarName(share.keyDeviceName))
         case SdkSidecarNetworkShareReasonTime: return sidecarText("netshare_reason_time")
         case SdkSidecarNetworkShareReasonEndedThere: return sidecarText("netshare_reason_ended_there")
+        case SdkSidecarNetworkShareReasonEndedHere:
+            return share.storageDeviceName.isEmpty
+                ? sidecarText("netshare_reason_ended_here_unnamed")
+                : sidecarText("netshare_reason_ended_here", sidecarName(share.storageDeviceName))
         case SdkSidecarNetworkShareReasonMakerLeft:
             // a paused one goes on once they are an admin again
             guard share.stateId == SdkSidecarNetworkShareStatePaused else {
@@ -169,6 +172,15 @@ enum NetworkSharesWords {
         }
     }
 
+    /// What URnetwork's servers learn by it. Nil for nothing new.
+    static func serversLearn(_ id: String) -> String? {
+        switch id {
+        case SdkSidecarNetworkShareServersLearnTurnOn: return sidecarText("netshare_servers_turn_on")
+        case SdkSidecarNetworkShareServersLearnUse: return sidecarText("netshare_servers_use")
+        default: return nil
+        }
+    }
+
     static func lifetime(_ id: String) -> String {
         switch id {
         case SdkSidecarNetworkShareLifetimeHour: return sidecarText("filelink_hour")
@@ -202,7 +214,6 @@ enum NetworkSharesWords {
         case SdkSidecarNetworkSharesBlockedNotAdmin: return sidecarText("netshare_blocked_not_admin")
         case SdkSidecarNetworkSharesBlockedDevice: return sidecarText("netshare_blocked_device")
         case SdkSidecarNetworkSharesBlockedPlan: return sidecarText("netshare_blocked_plan")
-        case SdkSidecarNetworkSharesBlockedOwnStorage: return sidecarText("netshare_blocked_own_storage")
         case SdkSidecarNetworkSharesBlockedBetaOff: return sidecarText("coming_soon")
         default: return nil
         }
@@ -222,7 +233,7 @@ enum NetworkSharesWords {
         case SdkSidecarNetworkShareOutcomeNotAllowed: return sidecarText("team_reason_role")
         case SdkSidecarNetworkShareOutcomePlan: return sidecarText("netshare_blocked_plan")
         case SdkSidecarNetworkShareOutcomeStanding: return sidecarText("netshare_reason_own_standing")
-        case SdkSidecarNetworkShareOutcomeOwnStorage: return sidecarText("netshare_blocked_own_storage")
+        case SdkSidecarNetworkShareOutcomeStorageOffline: return sidecarText("unsent_error_holder_offline")
         case SdkSidecarNetworkShareOutcomeNoRoom: return sidecarText("netshare_look_no_room")
         case SdkSidecarNetworkShareOutcomeTooLarge: return sidecarText("netshare_look_too_large")
         case SdkSidecarNetworkShareOutcomeNoCode: return sidecarText("netshare_no_code")

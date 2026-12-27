@@ -314,6 +314,7 @@ private struct NetworkShareReviewSheet: View {
             if opens {
                 NetworkShareTargets(targets: review.share.targets)
             }
+            KitPageNote(NetworkSharesWords.serversLearn(review.serversLearnId))
             if isTurningOn {
                 if !review.share.checkNumber.isEmpty {
                     KitSection(note: sidecarText("netshare_check_line")) {

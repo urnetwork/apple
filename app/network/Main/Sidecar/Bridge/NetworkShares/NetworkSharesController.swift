@@ -53,6 +53,9 @@ struct NetworkSharesScreen: SidecarScreenValue {
         /// SdkSidecarNetworkShareAct* values, in order
         let actIds: [String]
         let isActing: Bool
+        /// where it was ended here: the device that holds the network's storage
+        /// and hasn't heard of it, "" where its name isn't known
+        var storageDeviceName = ""
 
         var isTaken: Bool { sideId == SdkSidecarNetworkShareSideTaken }
     }
@@ -101,6 +104,8 @@ struct NetworkSharesScreen: SidecarScreenValue {
         let lifetimeId: String
         /// what it is about is still read
         let isReading: Bool
+        /// an SdkSidecarNetworkShareServersLearn* value, "" for nothing new
+        var serversLearnId = ""
     }
 
     struct Notice: Equatable {
@@ -216,7 +221,8 @@ final class NetworkSharesController: SidecarScreenController {
                 .init(
                     revision: review.revision, actId: review.actId, share: Self.share(share),
                     lifetimeIds: burnerValues(review.lifetimes?.len()) { review.lifetimes?.get($0) },
-                    lifetimeId: review.lifetimeId, isReading: review.isReading
+                    lifetimeId: review.lifetimeId, isReading: review.isReading,
+                    serversLearnId: review.serversLearnId
                 )
             }
         }
@@ -239,7 +245,8 @@ final class NetworkSharesController: SidecarScreenController {
             endsAt: sidecarDate(millis: share.endsAtMillis), inviteEndsAt: sidecarDate(millis: share.inviteEndsAtMillis),
             checkNumber: share.checkNumber, keyDeviceName: share.keyDeviceName,
             dueAt: sidecarDate(millis: share.dueAtMillis),
-            actIds: burnerValues(share.actIds?.len()) { share.actIds?.get($0) }, isActing: share.isActing
+            actIds: burnerValues(share.actIds?.len()) { share.actIds?.get($0) }, isActing: share.isActing,
+            storageDeviceName: share.storageDeviceName
         )
     }
 

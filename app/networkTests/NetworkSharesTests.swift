@@ -84,15 +84,23 @@ struct NetworkSharesTests {
         #expect(Set([given, taken, ended].compactMap { $0 }).count == 3)
     }
 
-    /// The network keeps its storage on its own devices: the page, a paused
-    /// share and a refused act each say so.
-    @Test func aNetworkWithItsOwnStorageSaysWhyNothingIsOffered() {
-        let words = sidecarText("netshare_blocked_own_storage")
-        #expect(NetworkSharesWords.blocked(SdkSidecarNetworkSharesBlockedOwnStorage) == words)
-        #expect(NetworkSharesWords.notice(.init(outcomeId: SdkSidecarNetworkShareOutcomeOwnStorage)) == words)
-        let paused = share(SdkSidecarNetworkShareStatePaused, reasonId: SdkSidecarNetworkShareReasonOwnStorage)
-        #expect(NetworkSharesWords.reason(paused) == sidecarText("netshare_reason_own_storage"))
+    /// The network keeps its storage on a device of its own that is offline: a
+    /// refused act says so, and one that was ended says what it waits for.
+    @Test func anEndWithoutTheStorageSaysWhichDeviceItWaitsFor() throws {
+        let refused = NetworkSharesWords.notice(.init(outcomeId: SdkSidecarNetworkShareOutcomeStorageOffline))
+        #expect(refused == sidecarText("unsent_error_holder_offline"))
+        var ended = share(SdkSidecarNetworkShareStateEnded, reasonId: SdkSidecarNetworkShareReasonEndedHere)
+        #expect(NetworkSharesWords.reason(ended) == sidecarText("netshare_reason_ended_here_unnamed"))
+        ended.storageDeviceName = "Studio"
+        #expect(try #require(NetworkSharesWords.reason(ended)).contains("Studio"))
         #expect(NetworkSharesWords.blocked("newer") == nil)
+    }
+
+    /// Only an act that tells our servers something new says so.
+    @Test func theQuestionSaysWhatOurServersLearn() {
+        let ids = [SdkSidecarNetworkShareServersLearnTurnOn, SdkSidecarNetworkShareServersLearnUse]
+        #expect(Set(ids.compactMap(NetworkSharesWords.serversLearn)).count == ids.count)
+        #expect(NetworkSharesWords.serversLearn("") == nil)
     }
 
     @Test func aTargetSaysHowItIsReached() throws {

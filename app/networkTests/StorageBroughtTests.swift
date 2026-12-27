@@ -194,6 +194,14 @@ struct StorageBroughtTests {
         #expect(StorageCopiesWords.until(at, now: at.addingTimeInterval(200_000)) != time)
     }
 
+    /// Once the storage moved nothing says that it still moves, also while the
+    /// lost device waits to be removed.
+    @Test(arguments: [SdkSidecarStorageTakeOverWaits, SdkSidecarStorageTakeOverDone])
+    func aCopyThatTookOverIsNoLongerTakingOver(takeOverId: String) {
+        let screen = StorageCopiesScreen(isOffered: true, takeOverId: takeOverId, takeOverName: "desk")
+        #expect(StorageCopiesWords.takeOver(screen) == sidecarText("storage_copy_took_over", sidecarName("desk")))
+    }
+
     @Test func aHolderThatIsGoneSaysSo() {
         var screen = StorageCopiesScreen(isOffered: true, holderName: "nas")
         #expect(StorageCopiesWords.about(screen).count == 1)

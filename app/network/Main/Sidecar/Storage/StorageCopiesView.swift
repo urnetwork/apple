@@ -58,13 +58,30 @@ private struct StorageCopiesPage: View {
     private var takeOver: some View {
         if let words = StorageCopiesWords.takeOver(screen) {
             KitSection {
-                if screen.takeOverId == SdkSidecarStorageTakeOverDone {
-                    KitProgressLines(dot: .good, words: words)
-                } else {
+                if screen.takeOverId == SdkSidecarStorageTakeOverRunning {
                     StorageBroughtBar(progress: screen.progress, holderName: screen.holderName, activity: words)
+                } else {
+                    KitProgressLines(dot: .good, words: words)
                 }
+                if screen.takeOverId == SdkSidecarStorageTakeOverWaits { lost }
             }
         }
+    }
+
+    /// The storage moved, and the lost device still has access to the network
+    /// until it is removed.
+    @ViewBuilder
+    private var lost: some View {
+        let old = sidecarName(screen.takeOverOldName)
+        KitPageNote(sidecarText("storage_copy_lost_stays", old))
+        // the device's unlock is the question
+        KitButton(
+            action: KitAction(
+                label: sidecarText("storage_copy_lost_remove", old), isDanger: true,
+                isEnabled: controller != nil && screen.actId.isEmpty
+            ) { controller?.removeLost() },
+            isBusy: screen.actId == SdkSidecarStorageCopyActionRemoveLost
+        )
     }
 
     @ViewBuilder
@@ -184,9 +201,10 @@ enum StorageCopiesWords {
     static func takeOver(_ screen: StorageCopiesScreen) -> String? {
         let device = sidecarName(screen.takeOverName)
         switch screen.takeOverId {
-        case SdkSidecarStorageTakeOverRunning, SdkSidecarStorageTakeOverWaits:
-            return sidecarText("storage_copy_taking_over", device)
-        case SdkSidecarStorageTakeOverDone: return sidecarText("storage_copy_took_over", device)
+        case SdkSidecarStorageTakeOverRunning: return sidecarText("storage_copy_taking_over", device)
+        // the lost device that stays has a sentence of its own
+        case SdkSidecarStorageTakeOverWaits, SdkSidecarStorageTakeOverDone:
+            return sidecarText("storage_copy_took_over", device)
         default: return nil
         }
     }

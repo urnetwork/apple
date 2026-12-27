@@ -61,6 +61,8 @@ struct StorageCopiesScreen: SidecarScreenValue {
     /// an SdkSidecarStorageTakeOver*
     var takeOverId = ""
     var takeOverName = ""
+    /// the lost device, while it is still in the network after the storage moved
+    var takeOverOldName = ""
     /// nil while nothing is asked
     var question: TakeOver?
     var progress = StorageBrought.Progress()
@@ -108,6 +110,7 @@ final class StorageCopiesController: SidecarScreenController {
                 },
                 takeOverId: snapshot.takeOverId,
                 takeOverName: snapshot.takeOverName,
+                takeOverOldName: snapshot.takeOverOldName,
                 question: snapshot.takeOverQuestion.map {
                     StorageCopiesScreen.TakeOver(
                         version: $0.questionVersion, key: $0.key, deviceName: $0.deviceName, oldName: $0.oldName,
@@ -141,6 +144,8 @@ final class StorageCopiesController: SidecarScreenController {
     /// The person's yes to the question as it was drawn: the lost holder can't
     /// come back into the storage. To an older one it does nothing.
     func confirm(_ question: StorageCopiesScreen.TakeOver) { copies.confirmTakeOver(question.version) }
+    /// Takes the lost device out of the network, with the person's key.
+    func removeLost() { copies.removeLost() }
     func dismissNotice() { copies.dismissNotice() }
 }
 

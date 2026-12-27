@@ -72,6 +72,32 @@ struct YesWaitsTests {
         #expect(TeamWaitingWords.browser(newer) == "In English.")
     }
 
+    /// A yes names the browsers that it signs out: they stand there first, also
+    /// for a browser that can only read, and another list asks again.
+    @Test func whomAYesSignsOutIsSaidBeforeIt() {
+        func signingOut(_ names: [String]) -> TeamWaitingScreen.Request {
+            var request = waiting()
+            request.signsOut = .init(
+                noteId: names.count == 1 ? SdkSidecarApprovalNoteSignsOutBrowser : SdkSidecarApprovalNoteSignsOutBrowsers,
+                noteText: "In English.", days: 90,
+                browsers: names.map { .init(name: $0, lastUseMillis: 1_766_000_000_000) }
+            )
+            return request
+        }
+        #expect(!TeamWaitingWords.saysBefore(waiting()))
+        let one = signingOut(["Safari on Desk"])
+        #expect(TeamWaitingWords.browser(one) == nil && TeamWaitingWords.saysBefore(one))
+        #expect(TeamWaitingWords.signsOut(one)?.contains("Safari on Desk") == true)
+        #expect(TeamWaitingWords.signedOut(one).isEmpty)
+        let two = signingOut(["Safari on Desk", "Firefox"])
+        #expect(TeamWaitingWords.signsOut(two)?.contains(2.formatted()) == true)
+        #expect(TeamWaitingWords.signedOut(two).count == 2)
+        #expect(waits(one.asked, after: waiting().asked))
+        #expect(waits(two.asked, after: one.asked))
+        #expect(waits(signingOut(["Safari on Desk", "Opera"]).asked, after: two.asked))
+        #expect(!waits(signingOut(["Safari on Desk", "Firefox"]).asked, after: two.asked))
+    }
+
     /// Letting an invited person's first device in lets the person in too, so who
     /// and as what is part of what is approved.
     @Test func anInvitedPersonIsLetInByWhoTheyAreAndAsWhat() {

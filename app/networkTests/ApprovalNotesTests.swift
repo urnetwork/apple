@@ -63,6 +63,38 @@ struct ApprovalNotesTests {
         #expect(ApprovalNoteWords.sentence(outside) == "The core's English.")
     }
 
+    /// Which browsers a yes signs out: the only one by its name and the day of
+    /// its last use, or how many there are.
+    @Test func whomAYesSignsOutIsSaid() {
+        let day = value("day", id: "day", text: "the core's day", number: 1_766_000_000_000)
+        let device = value("device", id: "device", text: "Safari on Desk")
+        for id in ["signs_out_browser", "signs_out_their_browser"] {
+            let sentence = ApprovalNoteWords.sentence(note(id, values: [device, day]))
+            #expect(sentence.contains("Safari on Desk") && sentence.contains(ApprovalNoteWords.value(day) ?? "none"))
+            #expect(!sentence.contains("%") && sentence != "The core's English.")
+            #expect(ApprovalNoteWords.sentence(note(id, values: [device])) == "The core's English.")
+        }
+        for id in ["signs_out_browsers", "signs_out_their_browsers"] {
+            let sentence = ApprovalNoteWords.sentence(
+                note(id, values: [value("count", id: "count", number: 3), value("count", id: "days", number: 90)])
+            )
+            #expect(sentence.contains(3.formatted()) && sentence.contains(90.formatted()))
+            #expect(!sentence.contains("%"))
+            #expect(ApprovalNoteWords.sentence(note(id, values: [value("count", number: 3)])) == "The core's English.")
+        }
+    }
+
+    /// A line for each of several, the day without a time.
+    @Test func eachBrowserThatIsSignedOutHasALine() {
+        let day = value("day", id: "day", text: "the core's day", number: 1_766_000_000_000)
+        let fact = PendingApprovalWords.fact(
+            line("signs_out", name: "Also signs out", values: [value("device", text: "Safari on Desk"), day])
+        )
+        #expect(fact.label == sidecarText("approval_field_signs_out"))
+        #expect(fact.value == "Safari on Desk\n" + Date(timeIntervalSince1970: 1_766_000_000)
+            .formatted(date: .abbreviated, time: .omitted))
+    }
+
     @Test func whatTheRequestHoldsStandsBesideTheSentence() {
         let link = note("event_link", values: [value("content", id: "url", text: "https://example.com/")])
         #expect(!ApprovalNoteWords.sentence(link).contains("example.com"))

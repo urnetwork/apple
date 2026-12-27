@@ -98,6 +98,14 @@ enum ApprovalNoteWords {
     /// A sentence in the person's language, else the core's English. What it is
     /// about stands beside it (`quoted`).
     static func sentence(_ note: ApprovalNote) -> String {
+        switch note.id {
+        case SdkSidecarApprovalNoteSignsOutBrowsers:
+            return counted(note) { sidecarText("approval_note_signs_out_browsers", $0, $1) }
+        case SdkSidecarApprovalNoteSignsOutTheirBrowsers:
+            return counted(note) { sidecarText("approval_note_signs_out_their_browsers", $0, $1) }
+        default:
+            break
+        }
         guard !note.id.isEmpty, let sentence = words("approval_note_" + note.id) else { return note.text }
         let wanted = placeholders(sentence)
         if wanted.isEmpty {
@@ -114,6 +122,15 @@ enum ApprovalNoteWords {
             return note.text
         }
         return String(format: sentence, locale: .current, arguments: values)
+    }
+
+    /// A sentence of how many there are and for how many days, whose form goes
+    /// by the first; else the core's English.
+    private static func counted(_ note: ApprovalNote, _ sentence: (Int64, Int64) -> String) -> String {
+        guard note.values.count == 2, note.values.allSatisfy({ $0.kindId == SdkSidecarApprovalValueCount }) else {
+            return note.text
+        }
+        return sentence(note.values[0].number, note.values[1].number)
     }
 
     /// What of the request the sentence is about, each on a line of its own.
@@ -133,6 +150,8 @@ enum ApprovalNoteWords {
         case SdkSidecarApprovalValueTime:
             // the very time that is approved, not how far away it is
             return sidecarDate(millis: value.number)?.formatted(date: .abbreviated, time: .shortened) ?? value.text
+        case SdkSidecarApprovalValueDay:
+            return sidecarDate(millis: value.number)?.formatted(date: .abbreviated, time: .omitted) ?? value.text
         case SdkSidecarApprovalValueAmount:
             return amount(value.number, currency: value.text)
         case SdkSidecarApprovalValueWord:

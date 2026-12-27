@@ -278,7 +278,8 @@ struct IndexerReviewWords: Equatable {
             title = sidecarText(review.isOn ? "burner_indexer_mail_allow" : "burner_indexer_mail_stop")
             line = sidecarText(review.isOn ? "burner_indexer_mail_allow_line" : "burner_indexer_mail_stop_line")
             act = review.isOn ? String(localized: "Allow") : title
-            readersId = review.isOn ? screen.notice?.readersId : nil
+            // the review's own: the notice can be missing
+            readersId = review.isOn && !review.readersId.isEmpty ? review.readersId : nil
         }
     }
 }

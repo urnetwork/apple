@@ -86,21 +86,36 @@ struct MailIndexerTests {
 
     // MARK: what is asked before a change
 
-    private func review(_ kind: String, isOn: Bool, keeperId: String = "") -> IndexerScreen.Review {
+    private func review(
+        _ kind: String, isOn: Bool, keeperId: String = "", readersId: String = ""
+    ) -> IndexerScreen.Review {
         .init(
-            number: 1, kind: kind, name: "", provider: "", label: "", shape: "", isOn: isOn, keeperId: keeperId,
+            number: 1, kind: kind, name: "", provider: "", readersId: readersId, label: "", shape: "", isOn: isOn, keeperId: keeperId,
             terms: "in English", commitmentNanoUsd: 0, canConfirm: true, errorId: "", task: BurnerTask()
         )
     }
 
+    /// Also where the notice couldn't be read: the review says it itself.
     @Test func lettingItIntoSavedMailSaysWhoCanReadIt() {
-        var screen = IndexerScreen()
-        screen.notice = notice()
-        #expect(IndexerReviewWords(review(SdkSidecarMailIndexerMailbox, isOn: true), in: screen).readersId
-            == SdkSidecarMailReadersCathedral)
+        let screen = IndexerScreen()
+        #expect(screen.notice == nil)
+        let on = review(SdkSidecarMailIndexerMailbox, isOn: true, readersId: SdkSidecarMailReadersCathedral)
+        #expect(IndexerReviewWords(on, in: screen).readersId == SdkSidecarMailReadersCathedral)
+        #expect(IndexerReviewWords(review(SdkSidecarMailIndexerMailbox, isOn: true), in: screen).readersId == nil)
         let off = IndexerReviewWords(review(SdkSidecarMailIndexerMailbox, isOn: false), in: screen)
         #expect(off.readersId == nil)
         #expect(off.title == sidecarText("burner_indexer_mail_stop"))
+    }
+
+    @Test func onlyLettingItInWaitsForWhoCanReadIt() {
+        var screen = IndexerScreen()
+        screen.canChange = true
+        #expect(!screen.canShareMail)
+        #expect(screen.canStopMail)
+        screen.canChange = false
+        #expect(!screen.canStopMail)
+        screen.canShareMail = true
+        #expect(screen.canStopMail)
     }
 
     @Test func aKeepersTermsAreInThePersonsLanguage() {

@@ -7,9 +7,16 @@ import Foundation
 
 extension SidecarMigrationBar {
 
+    /// What it says, a line each.
+    var words: [String] {
+        kind == .planEnd ? lines.compactMap { StorageLineWords.text($0) } : [line]
+    }
+
     /// "3 repos, 1.2 GB on sam-phone aren't on nas yet"
-    var line: String {
+    private var line: String {
         switch kind {
+        case .planEnd:
+            return ""
         case .outside:
             return sidecarText("migration_bar_outside", Self.size(byteCount))
         case .waiting:

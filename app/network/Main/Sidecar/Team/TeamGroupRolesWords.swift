@@ -119,7 +119,7 @@ enum TeamGroupRolesWords {
     /// All that a yes agrees to of it.
     static func lines(_ losing: TeamGroupRolesScreen.Losing) -> [String] {
         [losingCount(losing), losing.isBySignIn ? sidecarText("team_groups_follow_by_sign_in") : nil].compactMap { $0 }
-            + losing.people.map { [$0.id, $0.email, losing($0) ?? ""].joined(separator: "\n") }
+            + losing.people.map { [$0.id, $0.email, Self.losing($0) ?? ""].joined(separator: "\n") }
     }
 
     /// Why it wasn't done, nil for nothing.

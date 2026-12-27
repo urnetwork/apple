@@ -498,7 +498,25 @@ final class TeamRulesController: SidecarScreenController, TeamRulesDrafting {
 
     /// A group's page has the same.
     static func change(_ change: SdkSidecarTeamRulesChange) -> TeamRulesScreen.Change {
-        .init(
+        // each by itself: the compiler gives up on all of it at once
+        let items: [TeamRulesScreen.Item] = sidecarValues(change.items?.len(), { change.items?.get($0) }) {
+            .init(markId: $0.markId, before: $0.before, after: $0.after, group: $0.group, email: $0.email)
+        }
+        let people: [TeamRulesScreen.Named] = sidecarValues(change.people?.len(), { change.people?.get($0) }) {
+            .init(email: $0.email, roleId: $0.roleId, deviceCount: $0.deviceCount)
+        }
+        let problems: [TeamRuleProblem] = sidecarValues(
+            change.problems?.len(), { change.problems?.get($0) }, TeamRuleProblem.init
+        )
+        let failed: [TeamRulesScreen.FailedTest] = sidecarValues(
+            change.failed?.len(), { change.failed?.get($0) }
+        ) {
+            .init(
+                id: $0.key, asker: $0.asker.map(TeamRulePart.init), check: $0.check,
+                wantsAllowed: $0.wantsAllowed, isUnknown: $0.unknown
+            )
+        }
+        return .init(
             id: change.id_,
             changeId: change.changeId,
             stateId: change.stateId,
@@ -508,9 +526,7 @@ final class TeamRulesController: SidecarScreenController, TeamRulesDrafting {
             pending: records(change.pending),
             errorId: change.errorId,
             presenceId: change.presenceId,
-            items: sidecarValues(change.items?.len(), { change.items?.get($0) }) {
-                .init(markId: $0.markId, before: $0.before, after: $0.after, group: $0.group, email: $0.email)
-            },
+            items: items,
             gains: effects(change.gains),
             loses: effects(change.loses),
             moreEffectCount: change.moreEffectCount,
@@ -518,18 +534,11 @@ final class TeamRulesController: SidecarScreenController, TeamRulesDrafting {
             needsUnderstood: change.needsUnderstood,
             isUnderstood: change.understood,
             canConfirm: change.canConfirm,
-            people: sidecarValues(change.people?.len(), { change.people?.get($0) }) {
-                .init(email: $0.email, roleId: $0.roleId, deviceCount: $0.deviceCount)
-            },
+            people: people,
             repoCount: change.repoCount,
             addresses: change.addresses.map(addresses),
-            problems: sidecarValues(change.problems?.len(), { change.problems?.get($0) }, TeamRuleProblem.init),
-            failed: sidecarValues(change.failed?.len(), { change.failed?.get($0) }) {
-                .init(
-                    id: $0.key, asker: $0.asker.map(TeamRulePart.init), check: $0.check,
-                    wantsAllowed: $0.wantsAllowed, isUnknown: $0.unknown
-                )
-            },
+            problems: problems,
+            failed: failed,
             departed: change.departed.map(sidecarStrings) ?? []
         )
     }

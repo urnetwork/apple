@@ -151,7 +151,7 @@ extension CalendarOfferScreen.Event {
             day: event.day, lastDay: event.lastDay, isAllDay: event.allDay,
             startsAt: event.allDay ? nil : Date(timeIntervalSince1970: Double(event.startMillis) / 1000),
             endsAt: event.allDay ? nil : Date(timeIntervalSince1970: Double(event.endMillis) / 1000),
-            zone: event.zone, people: event.people.map(sidecarStrings) ?? [],
+            zone: event.timeZone, people: event.people.map(sidecarStrings) ?? [],
             remindMinutes: (0..<(minutes?.len() ?? 0)).compactMap { minutes?.get($0) },
             isRepeated: event.repeats, repeatEvery: event.repeatEvery, repeatInterval: event.repeatInterval,
             repeatCount: event.repeatCount, repeatsUntil: sidecarDate(millis: event.repeatUntilMillis),

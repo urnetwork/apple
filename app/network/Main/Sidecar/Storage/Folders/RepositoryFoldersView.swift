@@ -189,7 +189,7 @@ private struct RepositoryFoldersPage: View {
                 RepositoryFolderRules(rules: screen.rules, isIdle: isIdle, controller: controller)
             }
             if screen.canChange {
-                KitButton(action: KitAction(label: sidecarText("repo_folders_start"), isEnabled: isIdle) {
+                KitButton(action: KitAction(label: sidecarText("repo_folders_start"), isEnabled: screen.canStart) {
                     controller?.startRule()
                 })
                 .padding(.top, KitSpace.gap(.tight))
@@ -392,7 +392,7 @@ private struct RepositoryFolderPage: View {
             }
             if screen.canChange, !folder.path.isEmpty {
                 KitSection {
-                    KitButton(action: KitAction(label: sidecarText("repo_folders_start"), isEnabled: isIdle) {
+                    KitButton(action: KitAction(label: sidecarText("repo_folders_start"), isEnabled: screen.canStart) {
                         controller?.startRule(for: folder.path)
                     })
                 }

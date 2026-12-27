@@ -96,6 +96,9 @@ struct RepositoryFoldersTests {
         #expect(words.contains("Ben") && words.contains("web"))
         #expect(!words.contains(sidecarText("repo_folders_reset_elsewhere")))
         branch.canReset = false
+        // another act runs: it can be set back here, and not now
+        #expect(Words.state(branch)?.contains(sidecarText("repo_folders_reset_elsewhere")) == false)
+        branch.isResetElsewhere = true
         branch.path = ""
         branch.personName = ""
         let less = try #require(Words.state(branch))

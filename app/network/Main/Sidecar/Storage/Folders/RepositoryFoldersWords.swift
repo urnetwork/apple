@@ -163,7 +163,7 @@ enum RepositoryFoldersWords {
                     ? sidecarText("repo_folders_branch_stopped_no_path", person)
                     : sidecarText("repo_folders_branch_stopped", person, sidecarAddress(branch.path)),
                 branch.deviceName.isEmpty ? nil : sidecarName(branch.deviceName),
-                branch.canReset ? nil : sidecarText("repo_folders_reset_elsewhere"),
+                branch.isResetElsewhere ? sidecarText("repo_folders_reset_elsewhere") : nil,
             ])
         default: return nil
         }
@@ -241,7 +241,6 @@ enum RepositoryFoldersWords {
         SdkSidecarFoldersErrorNotConfirmed: "repo_folders_error_not_confirmed",
         SdkSidecarFoldersErrorOffline: "repo_folders_error_offline",
         SdkSidecarFoldersErrorNotAllowed: "repo_folders_error_not_allowed",
-        SdkSidecarFoldersErrorContent: "repo_folders_error_content",
         SdkSidecarFoldersErrorUnsure: "repo_folders_error_unsure",
     ]
 

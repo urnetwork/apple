@@ -104,6 +104,8 @@ struct RepositoryFoldersScreen: SidecarScreenValue {
         var deviceName = ""
         var path = ""
         var canReset = false
+        /// an administrator of the repository sets it back, and not this person
+        var isResetElsewhere = false
         var isResetting = false
     }
 
@@ -144,6 +146,8 @@ struct RepositoryFoldersScreen: SidecarScreenValue {
     /// an SdkSidecarFolders* of the rules: free, held, waiting or update
     var stateId = ""
     var canChange = false
+    /// a rule can be added now
+    var canStart = false
     /// SdkSidecarFoldersNote* values, in the order they stand
     var noteIds: [String] = []
     var offersRepository = false
@@ -264,6 +268,7 @@ extension RepositoryFoldersScreen {
         name = snapshot.name
         stateId = snapshot.stateId
         canChange = snapshot.canChange
+        canStart = snapshot.canStart
         noteIds = snapshot.noteIds.map(sidecarStrings) ?? []
         offersRepository = snapshot.offersRepository
         own = snapshot.own.map(Person.init)
@@ -285,7 +290,8 @@ extension RepositoryFoldersScreen {
         branches = sidecarValues(snapshot.branches?.len(), { snapshot.branches?.get($0) }) {
             Branch(
                 id: $0.key, name: $0.name, stateId: $0.stateId, personName: $0.personName, deviceName: $0.deviceName,
-                path: $0.path, canReset: $0.canReset, isResetting: $0.isResetting
+                path: $0.path, canReset: $0.canReset, isResetElsewhere: $0.resetElsewhere,
+                isResetting: $0.isResetting
             )
         }
         breaches = sidecarValues(snapshot.breaches?.len(), { snapshot.breaches?.get($0) }) {

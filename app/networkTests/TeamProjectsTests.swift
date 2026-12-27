@@ -163,6 +163,9 @@ struct TeamProjectsTests {
         #expect(named.map(\.id) == [SdkSidecarApprovalFieldReason, "a newer line"])
         // somebody else wrote the reason: a box of its own, and no link
         #expect(named.first?.isOutside == true)
+        // the device's name says nothing of who it is for
+        let nobody = ApprovalAccessWords.lines(asked { $0.personName = "" }, lines)
+        #expect(nobody.map(\.id) == [SdkSidecarApprovalFieldFor, SdkSidecarApprovalFieldReason, "a newer line"])
         let unnamed = ApprovalAccessWords.lines(asked { $0.projectName = "" }, lines)
         #expect(unnamed.count == lines.count - 1)
         #expect(!unnamed.contains { $0.id == SdkSidecarApprovalFieldUntil })

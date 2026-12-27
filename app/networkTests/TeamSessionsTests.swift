@@ -189,6 +189,35 @@ struct TeamSessionsTests {
         #expect(ApprovalSessionWords.facts(asked).first?.tone == .caution)
     }
 
+    /// The device's name says nothing of who it is for.
+    @Test func whoItIsForStaysWhereThePersonHasNoName() {
+        let lines = [
+            SdkSidecarApprovalFieldTarget, SdkSidecarApprovalFieldAccess, SdkSidecarApprovalFieldFor,
+            SdkSidecarApprovalFieldUntil, "a newer line",
+        ].map {
+            ApprovalLine(
+                id: $0, name: "", values: [], text: "x", isOutside: false, entryNumber: 0, before: "", isChange: false
+            )
+        }
+        var asked = ApprovalSession(
+            personName: "ana@example.com", deviceName: "Tablet", sessionName: "otter", levelId: SdkSidecarAgentLevelLook
+        )
+        #expect(ApprovalSessionWords.lines(asked, lines).map(\.id) == ["a newer line"])
+        asked.personName = ""
+        #expect(ApprovalSessionWords.lines(asked, lines).map(\.id) == [SdkSidecarApprovalFieldFor, "a newer line"])
+    }
+
+    /// An answer is sent or kept on the session's own device alone, also where
+    /// that one has no name.
+    @Test func anotherDeviceIsNamedOrCalledAnother() {
+        var page = TeamSessionsScreen.Page(canManage: true)
+        #expect(TeamSessionsWords.answeredOn(page) == nil)
+        page.canManage = false
+        #expect(TeamSessionsWords.answeredOn(page) == sidecarText("bot_run_request_elsewhere"))
+        page.answeredOnName = "Tablet"
+        #expect(TeamSessionsWords.answeredOn(page) == sidecarText("bot_run_answer_on_one", sidecarName("Tablet")))
+    }
+
     @Test func theLimitIsAFactOnlyWhereTasksMayBeGiven() {
         let limit = sidecarText("agent_access_limit")
         var asked = ApprovalSession(sessionName: "otter", levelId: SdkSidecarAgentLevelLook, limitText: "$5")

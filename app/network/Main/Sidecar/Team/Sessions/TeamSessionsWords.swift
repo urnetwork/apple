@@ -179,6 +179,14 @@ enum TeamSessionsWords {
             )
     }
 
+    /// Where it is decided who uses it and what goes out, nil for this device. The
+    /// other one may have no name.
+    static func answeredOn(_ page: TeamSessionsScreen.Page) -> String? {
+        guard !page.canManage else { return nil }
+        return page.answeredOnName.isEmpty
+            ? sidecarText("bot_run_request_elsewhere") : sidecarText("bot_run_answer_on_one", sidecarName(page.answeredOnName))
+    }
+
     /// Why the Team can't be shown it; nil for nothing to say.
     static func unshown(_ page: TeamSessionsScreen.Page) -> String? {
         switch page.showReasonId {

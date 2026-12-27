@@ -94,15 +94,17 @@ enum ApprovalAccessWords {
         ].compactMap { $0 }
     }
 
-    /// The request's lines that nothing else on the page says. Until when is the
-    /// choice under them. A reason is somebody else's words: in a box, as text.
+    /// The request's lines that nothing else on the page says: who it is for
+    /// too, where the person has no name. Until when is the choice under them. A
+    /// reason is somebody else's words: in a box, as text.
     static func lines(_ access: ApprovalAccess, _ lines: [ApprovalLine]) -> [ApprovalLine] {
-        let said = access.isNamed
-            ? [
-                SdkSidecarApprovalFieldTarget, SdkSidecarApprovalFieldAccess, SdkSidecarApprovalFieldFor,
-                SdkSidecarApprovalFieldUntil,
-            ]
-            : [SdkSidecarApprovalFieldUntil]
+        var said = [SdkSidecarApprovalFieldUntil]
+        if access.isNamed {
+            said += [SdkSidecarApprovalFieldTarget, SdkSidecarApprovalFieldAccess]
+            if !access.personName.isEmpty {
+                said.append(SdkSidecarApprovalFieldFor)
+            }
+        }
         return lines.filter { !said.contains($0.id) }.map { line in
             guard line.id == SdkSidecarApprovalFieldReason else { return line }
             return ApprovalLine(

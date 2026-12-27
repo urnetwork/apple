@@ -72,8 +72,8 @@ enum PendingApprovalWords {
     /// The lines of its card, without those that stand elsewhere on the page.
     static func lines(_ approval: PendingApproval) -> [ApprovalLine] {
         let lines = approval.lines.filter { !isForSupport($0) }
-        if approval.session != nil {
-            return ApprovalSessionWords.lines(lines)
+        if let session = approval.session {
+            return ApprovalSessionWords.lines(session, lines)
         }
         return approval.access.map { ApprovalAccessWords.lines($0, lines) } ?? lines
     }

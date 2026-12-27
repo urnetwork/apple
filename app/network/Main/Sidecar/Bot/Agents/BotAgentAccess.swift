@@ -39,13 +39,13 @@ private struct BotAgentAccessParts: View {
                     ForEach(screen.outgoing) { outgoing in
                         BotAgentOutgoing(
                             outgoing: outgoing,
-                            answeredOnName: page.canManage ? "" : page.answeredOnName,
+                            answeredOn: TeamSessionsWords.answeredOn(page),
                             controller: controller
                         )
                     }
                     if page.canManage {
                         managed(page)
-                    } else if let answered = TeamProjectsWords.answeredOn(page.answeredOnName) {
+                    } else if let answered = TeamSessionsWords.answeredOn(page) {
                         KitSection(title: sidecarText("approval_field_access")) {
                             KitPlainText(text: answered)
                         }
@@ -101,8 +101,8 @@ private struct BotAgentAccessParts: View {
 /// as it would go out, and says whether it does: neither is chosen for them.
 private struct BotAgentOutgoing: View {
     let outgoing: TeamSessionsScreen.Outgoing
-    /// the device where it is decided, "" for this one
-    let answeredOnName: String
+    /// where it is decided, nil for this device
+    let answeredOn: String?
     let controller: TeamSessionsController?
 
     private var person: String { TeamSessionsWords.person(outgoing.personName) }
@@ -122,8 +122,8 @@ private struct BotAgentOutgoing: View {
                 if let blocked = TeamSessionsWords.blocked(outgoing) {
                     KitNote(text: blocked, tone: .caution)
                 }
-                if let answered = TeamProjectsWords.answeredOn(answeredOnName) {
-                    KitPlainNote(text: answered)
+                if let answeredOn {
+                    KitPlainNote(text: answeredOn)
                 } else {
                     answers
                 }

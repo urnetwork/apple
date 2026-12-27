@@ -88,13 +88,12 @@ enum ApprovalSessionWords {
         ].compactMap { $0 }
     }
 
-    /// The request's lines that nothing else on the page says. A reason is
-    /// somebody else's words: in a box, as text.
-    static func lines(_ lines: [ApprovalLine]) -> [ApprovalLine] {
-        let said = [
-            SdkSidecarApprovalFieldTarget, SdkSidecarApprovalFieldAccess, SdkSidecarApprovalFieldFor,
-            SdkSidecarApprovalFieldUntil,
-        ]
+    /// The request's lines that nothing else on the page says: who it is for
+    /// too, where the person has no name. A reason is somebody else's words: in a
+    /// box, as text.
+    static func lines(_ session: ApprovalSession, _ lines: [ApprovalLine]) -> [ApprovalLine] {
+        let said = [SdkSidecarApprovalFieldTarget, SdkSidecarApprovalFieldAccess, SdkSidecarApprovalFieldUntil]
+            + (session.personName.isEmpty ? [] : [SdkSidecarApprovalFieldFor])
         return lines.filter { !said.contains($0.id) }.map { line in
             guard line.id == SdkSidecarApprovalFieldReason else { return line }
             return ApprovalLine(

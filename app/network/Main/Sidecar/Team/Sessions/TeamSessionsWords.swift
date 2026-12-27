@@ -223,6 +223,8 @@ enum TeamSessionsWords {
         case SdkSidecarTeamAgentErrorRules: return sidecarText("agent_access_rules_closed")
         case SdkSidecarTeamAgentErrorBusy: return sidecarText("agent_access_error_busy")
         case SdkSidecarTeamAgentErrorLevel: return sidecarText("agent_access_error_level")
+        // the words of a repository speak of one
+        case SdkSidecarTeamProjectErrorClosed: return sidecarText("repo_access_error_gone")
         default: return TeamProjectsWords.error(errorId, answeredOnName: answeredOnName)
         }
     }

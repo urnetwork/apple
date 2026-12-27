@@ -99,7 +99,7 @@ private struct TakeoutPage: View {
         .kitOnChange(of: screen.version) { _ in beginIfReady() }
         .kitOnChange(of: screen.stage) { stage in
             if stage == .done {
-                KitAnnouncement.say(TakeoutWords.done(screen))
+                KitAnnouncement.say(TakeoutWords.ended(screen))
             } else if stage == .stopped {
                 KitAnnouncement.say(sidecarText("takeout_stopped"))
             }

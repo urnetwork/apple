@@ -184,6 +184,8 @@ struct TeamSessionsTests {
             == sidecarText("agent_access_error_busy"))
         #expect(TeamSessionsWords.error(SdkSidecarTeamAgentErrorLevel, answeredOnName: "")
             == sidecarText("agent_access_error_level"))
+        #expect(TeamSessionsWords.error(SdkSidecarTeamProjectErrorClosed, answeredOnName: "")
+            == sidecarText("repo_access_error_gone"))
         #expect(TeamSessionsWords.error(SdkSidecarTeamProjectErrorGone, answeredOnName: "")
             == sidecarText("repo_access_error_gone"))
     }

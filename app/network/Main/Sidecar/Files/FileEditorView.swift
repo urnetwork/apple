@@ -79,7 +79,8 @@ private struct FileEditorPage: View {
         if let screen, let file = screen.file {
             if let conflict = screen.conflict {
                 FileConflictPage(screen: screen, file: file, conflict: conflict, controller: controller)
-            } else if let text = screen.text {
+            } else if let text = screen.text ?? screen.document.map({ _ in FileEditorScreen.Text.empty }) {
+                // a picture, or a file from Word, has no text of its own
                 FileTextPage(screen: screen, file: file, text: text, controller: controller, onBuild: build(file))
                     .id(file.path)
             }

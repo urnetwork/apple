@@ -106,6 +106,8 @@ struct FileEditorScreen: SidecarScreenValue {
         let text: String
         /// in UTF-16
         let cursor: Int
+
+        static let empty = Text(revision: 0, text: "", cursor: 0)
     }
 
     var version: Int64 = 0

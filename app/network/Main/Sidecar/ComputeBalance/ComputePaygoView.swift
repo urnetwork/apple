@@ -104,6 +104,10 @@ private struct ComputePaygoStanding: View {
             if let state = page.state {
                 ComputeNotice(text: state, isFailed: page.isSuspended)
                     .kitOnChange(of: state) { KitAnnouncement.say($0) }
+                if let refused = page.refused {
+                    ComputeNotice(text: refused, isFailed: true)
+                        .onAppear { KitAnnouncement.say(refused) }
+                }
                 if let pay = page.pay {
                     KitButton(action: pay, weight: .primary, isBusy: page.isPageOpening)
                 }

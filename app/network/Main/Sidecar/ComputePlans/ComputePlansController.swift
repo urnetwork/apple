@@ -169,6 +169,9 @@ struct ComputePlansScreen: SidecarScreenValue {
         var webId = ""
         /// why nothing can be changed, an SdkSidecarComputeError*
         var reasonId = ""
+        /// why the setup finished last isn't used, an SdkSidecarComputePaygoSetup*,
+        /// "" for no such setup
+        var setupRefusedId = ""
         var canOpenBilling = false
         /// of the page that opens, an SdkSidecarComputeAction*, and why it failed
         var pageStateId = ""
@@ -585,7 +588,7 @@ private extension ComputePlansScreen.Paygo {
             blockNanoUsd: paygo.blockNanoUsd, addedNanoUsd: paygo.addedNanoUsd,
             thresholdNanoUsd: paygo.thresholdNanoUsd, billAtNanoUsd: paygo.billAtNanoUsd, capNanoUsd: paygo.capNanoUsd,
             canTurnOn: paygo.canTurnOn, canTurnOff: paygo.canTurnOff, webId: paygo.webId, reasonId: paygo.reasonId,
-            canOpenBilling: paygo.canOpenBilling, pageStateId: paygo.pageState, pageErrorId: paygo.pageErrorId,
+            setupRefusedId: paygo.setupRefusedId, canOpenBilling: paygo.canOpenBilling, pageStateId: paygo.pageState, pageErrorId: paygo.pageErrorId,
             ask: paygo.ask.map(ComputePlansScreen.PaygoAsk.init) ?? ComputePlansScreen.PaygoAsk()
         )
     }

@@ -206,6 +206,30 @@ struct ComputePaygoTests {
         #expect(reason("") == nil)
     }
 
+    /// Once: the question that waited for the setup says it as long as it is there.
+    @Test func aSetupThatIsNotUsedSaysWhy() throws {
+        for (id, words) in [
+            (SdkSidecarComputePaygoSetupCard, "site_compute_paygo_refused_card"),
+            (SdkSidecarComputePaygoSetupChanged, "site_compute_paygo_refused_changed"),
+            // of a newer sdk
+            ("paygo_setup_other", "site_compute_paygo_refused_changed"),
+        ] {
+            #expect(ComputePaygoPage(paygo { $0.setupRefusedId = id }, acts: Acts()).refused == sidecarText(words))
+        }
+        #expect(ComputePaygoPage(paygo(), acts: Acts()).refused == nil)
+
+        let card = SdkSidecarComputePaygoSetupCard
+        var asked = asking(Self.on, SdkSidecarComputeActionFailed, errorId: card)
+        asked.setupRefusedId = card
+        #expect(ComputePaygoPage(asked, acts: Acts()).refused == nil)
+        let question = try #require(ComputePaygoQuestion(asked, acts: Acts()))
+        #expect(question.isFailed)
+        #expect(question.notice == sidecarText("site_compute_paygo_refused_card"))
+        // another failure doesn't hide it
+        asked.ask.errorId = SdkSidecarComputeErrorOffline
+        #expect(ComputePaygoPage(asked, acts: Acts()).refused != nil)
+    }
+
     @Test func aPageThatOpensOrDidNotIsSaid() {
         func page(_ stateId: String, _ errorId: String = "") -> ComputePaygoPage {
             ComputePaygoPage(paygo {

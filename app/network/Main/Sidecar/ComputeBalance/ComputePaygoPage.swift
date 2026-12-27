@@ -49,6 +49,8 @@ struct ComputePaygoPage {
     /// how it stands, nil until it was read
     let state: String?
     let isSuspended: Bool
+    /// why the setup finished last isn't used
+    var refused: String?
     /// what it does, and its limits as they are. A store's build says neither
     var rule: String?
     var limits: [KitFact] = []
@@ -75,6 +77,11 @@ struct ComputePaygoPage {
         isSuspended = paygo.stateId == SdkSidecarComputePaygoSuspended
         isPageOpening = paygo.pageStateId == SdkSidecarComputeActionSending
         guard state != nil else { return }
+        // the question over the page says it, as long as it is there
+        if Self.refused(paygo.ask.errorId) == nil {
+            refused = paygo.setupRefusedId.isEmpty ? nil
+                : Self.refused(paygo.setupRefusedId) ?? sidecarText("site_compute_paygo_refused_changed")
+        }
         if paygo.showsTerms {
             rule = sidecarText("site_compute_paygo_rule", KitMoney.text(nanoUsd: paygo.blockNanoUsd, form: .balance))
             limits = [
@@ -123,6 +130,15 @@ struct ComputePaygoPage {
             )
         case SdkSidecarComputePaygoSuspended: return sidecarText("site_compute_paygo_failed")
         case SdkSidecarComputePaygoOff: return String(localized: "Off")
+        default: return nil
+        }
+    }
+
+    /// Why a finished setup isn't used, nil for what is no such reason.
+    static func refused(_ errorId: String) -> String? {
+        switch errorId {
+        case SdkSidecarComputePaygoSetupCard: return sidecarText("site_compute_paygo_refused_card")
+        case SdkSidecarComputePaygoSetupChanged: return sidecarText("site_compute_paygo_refused_changed")
         default: return nil
         }
     }
@@ -230,7 +246,9 @@ struct ComputePaygoQuestion {
         case SdkSidecarComputeErrorOffline: return sidecarText("compute_pay_offline")
         case SdkSidecarComputeErrorBusy: return sidecarText("compute_redeem_rate_limited")
         case SdkSidecarComputeErrorNoBrowser: return sidecarText("compute_manage_failed")
-        default: return isOn ? sidecarText("compute_paygo_page_failed") : sidecarText("compute_paygo_off_failed")
+        default:
+            return ComputePaygoPage.refused(errorId)
+                ?? (isOn ? sidecarText("compute_paygo_page_failed") : sidecarText("compute_paygo_off_failed"))
         }
     }
 }

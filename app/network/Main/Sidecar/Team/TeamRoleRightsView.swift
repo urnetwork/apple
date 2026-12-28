@@ -178,7 +178,7 @@ private struct TeamRightsChangeSheet: View {
             }
         }
         .presentationDetents([.medium, .large])
-        .interactiveDismissDisabled(isSending)
+        .sheetWaits(isSending)
         .privacySensitive()
         .kitOnChange(of: change.stateId) { _ in
             if isDone {

@@ -197,7 +197,7 @@ private struct TeamWebhookRemovalSheet: View {
                 isBusy: change.isSending,
                 onCancel: { controller?.close(change) }
             )
-            .interactiveDismissDisabled(change.isSending)
+            .sheetWaits(change.isSending)
         }
     }
 }

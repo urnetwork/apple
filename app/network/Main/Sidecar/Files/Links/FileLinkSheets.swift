@@ -235,7 +235,7 @@ struct FileLinkOpenSheet: View {
             foot
         }
         .secretForm()
-        .interactiveDismissDisabled(isRunning)
+        .sheetWaits(isRunning)
         .kitOnChange(of: screen.openStepId) { _ in arrive() }
         .onAppear(perform: arrive)
         .onDisappear(perform: leave)

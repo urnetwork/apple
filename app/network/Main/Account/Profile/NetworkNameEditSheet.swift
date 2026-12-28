@@ -49,7 +49,7 @@ struct NetworkNameEditSheet: View {
             )
         }
         .onAppear { viewModel.startEditingNetworkName(currentName: networkName) }
-        .interactiveDismissDisabled(viewModel.isSavingNetworkName)
+        .sheetWaits(viewModel.isSavingNetworkName)
     }
 
     private var canSave: Bool {

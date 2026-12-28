@@ -204,7 +204,7 @@ private struct ConnectedAppsQuestion: View {
                 isBusy: change.stateId == SdkSidecarConnectedAppsWorking,
                 onCancel: { controller?.close(change) }
             )
-            .interactiveDismissDisabled(change.stateId == SdkSidecarConnectedAppsWorking)
+            .sheetWaits(change.stateId == SdkSidecarConnectedAppsWorking)
         }
     }
 }

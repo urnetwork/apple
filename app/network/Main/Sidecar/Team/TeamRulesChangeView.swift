@@ -118,7 +118,7 @@ private struct TeamRulesChangeSheet: View {
             }
         }
         .presentationDetents([.medium, .large])
-        .interactiveDismissDisabled(isSaving)
+        .sheetWaits(isSaving)
         .privacySensitive()
     }
 

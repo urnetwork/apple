@@ -72,7 +72,7 @@ private struct TeamLeavePage: View {
         }
         .kitConfirmation($confirmation)
         .privacySensitive()
-        .interactiveDismissDisabled(screen.isSending)
+        .sheetWaits(screen.isSending)
         .kitOnChange(of: screen.networkId) { readKey(of: $0) }
         .onAppear { readKey(of: screen.networkId) }
     }

@@ -86,7 +86,7 @@ struct TeamDeletionSheet: View {
             }
         }
         .privacySensitive()
-        .interactiveDismissDisabled(isSending)
+        .sheetWaits(isSending)
         .onAppear(perform: readKey)
     }
 

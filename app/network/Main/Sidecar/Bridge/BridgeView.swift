@@ -354,7 +354,7 @@ private struct BridgeActs: ViewModifier {
                     isBusy: change.stateId == SdkSidecarBridgeStepWorking,
                     onCancel: { close(asked) }
                 )
-                .interactiveDismissDisabled(change.stateId == SdkSidecarBridgeStepWorking)
+                .sheetWaits(change.stateId == SdkSidecarBridgeStepWorking)
             }
         }
     }

@@ -48,7 +48,7 @@ struct RepositoryFolderRuleSheet: View {
                 )
             }
         }
-        .interactiveDismissDisabled(sheet.isSending)
+        .sheetWaits(sheet.isSending)
         .kitOnChange(of: sheet.errorId) { errorId in
             if !errorId.isEmpty { KitAnnouncement.say(RepositoryFoldersWords.error(errorId)) }
         }

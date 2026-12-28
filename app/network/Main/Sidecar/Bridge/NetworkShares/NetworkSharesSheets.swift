@@ -137,7 +137,7 @@ private struct NetworkShareDraftSheet: View {
                 )
             }
         }
-        .interactiveDismissDisabled(draft.isMaking)
+        .sheetWaits(draft.isMaking)
         .sidecarSearch(query, in: controller) { controller?.search($0) }
     }
 }
@@ -251,7 +251,7 @@ private struct NetworkShareCodeSheet: View {
             }
         }
         .secretForm()
-        .interactiveDismissDisabled(offer?.isAccepting == true)
+        .sheetWaits(offer?.isAccepting == true)
         .onDisappear { entry.clear() }
         .kitOnChange(of: look?.stateId) { stateId in
             if stateId != nil {

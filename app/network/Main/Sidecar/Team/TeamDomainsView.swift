@@ -160,7 +160,7 @@ private struct TeamDomainPage: View {
                 isBusy: removal.isSending,
                 onCancel: { controller?.close(removal) }
             )
-            .interactiveDismissDisabled(removal.isSending)
+            .sheetWaits(removal.isSending)
         }
     }
 
@@ -216,7 +216,7 @@ private struct TeamDomainSheet: View {
             )
         }
         .presentationDetents([.medium, .large])
-        .interactiveDismissDisabled(form.isSending)
+        .sheetWaits(form.isSending)
         .onChange(of: domain) { controller?.set(form, domain: $0) }
     }
 }

@@ -99,7 +99,7 @@ private struct SignOutSheet: View {
             }
         }
         .presentationDetents([.medium, .large])
-        .interactiveDismissDisabled(screen.isSigningOut)
+        .sheetWaits(screen.isSigningOut)
         .kitOnChange(of: screen.stepId) { _ in
             KitAnnouncement.say(([screen.title] + screen.lines).joined(separator: " "))
         }

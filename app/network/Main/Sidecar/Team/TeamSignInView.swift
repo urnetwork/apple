@@ -282,7 +282,7 @@ private struct TeamProviderSheet: View {
                 )
             }
         }
-        .interactiveDismissDisabled(form.isSending)
+        .sheetWaits(form.isSending)
         .onChange(of: issuer) { controller?.set(form, issuer: $0) }
         .onChange(of: clientId) { controller?.set(form, clientId: $0) }
         .onChange(of: secret) { controller?.set(form, clientSecret: $0) }
@@ -378,7 +378,7 @@ private struct TeamSyncSheet: View {
                 isBusy: isSending,
                 onCancel: { controller?.close(sync) }
             )
-            .interactiveDismissDisabled(isSending)
+            .sheetWaits(isSending)
         }
     }
 

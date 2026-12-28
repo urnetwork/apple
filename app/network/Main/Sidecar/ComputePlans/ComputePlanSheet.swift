@@ -28,7 +28,7 @@ struct ComputePlansPresenting: ViewModifier {
         ) { screen in
             ComputePlanSheet(screen: screen, enclaveWhy: plans.enclaveWhy, controller: plans.controller)
                 .environment(\.computePlans, plans)
-                .interactiveDismissDisabled(!screen.canDismiss)
+                .sheetWaits(!screen.canDismiss)
                 .modifier(ComputeSigningIn(plans: plans, urApiService: urApiService))
         }
         // pay as you go asks on a page of its own, with none of the sheets open

@@ -283,7 +283,7 @@ struct TeamProviderChangeSheet: View {
             }
         }
         .presentationDetents([.medium, .large])
-        .interactiveDismissDisabled(change.isSending)
+        .sheetWaits(change.isSending)
         .onChange(of: secret) { setSecret($0) }
         .kitOnChange(of: change.hasSecret) { hasSecret in
             // sent, refused, or the person had left the app: it is typed again

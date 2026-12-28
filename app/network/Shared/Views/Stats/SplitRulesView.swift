@@ -285,7 +285,7 @@ struct SplitRulesView: View {
             .environmentObject(ThemeManager.sheet)
             .environmentObject(splitRulesStore)
             #if os(macOS)
-            .frame(minWidth: 400, minHeight: 380)
+            .frame(minWidth: KitSpace.dialogWide, minHeight: 380)
             #endif
         }
     }
@@ -530,7 +530,7 @@ struct SplitRuleRowView: View {
     var body: some View {
         HStack(alignment: .top, spacing: KitSpace.s) {
 
-            ChipFlowLayout(spacing: KitSpace.s, lineSpacing: 6) {
+            ChipFlowLayout(spacing: KitSpace.s, lineSpacing: KitSpace.s) {
                 ForEach(rule.hosts, id: \.self) { value in
                     RuleChip(text: value, style: .matched)
                 }
@@ -585,7 +585,7 @@ struct BlockActionRowView: View {
 
             VStack(alignment: .leading, spacing: KitSpace.s) {
 
-                ChipFlowLayout(spacing: KitSpace.s, lineSpacing: 6) {
+                ChipFlowLayout(spacing: KitSpace.s, lineSpacing: KitSpace.s) {
                     // green: the exact hosts and ips that matched an override
                     ForEach(action.matchedHosts, id: \.self) { name in
                         RuleChip(text: name, style: .matched)

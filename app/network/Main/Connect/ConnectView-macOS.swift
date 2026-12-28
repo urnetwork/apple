@@ -399,7 +399,7 @@ import URnetworkSdk
                     referralLinkViewModel: referralLinkViewModel,
                     dismiss: { isPresentedReferrals = false }
                 )
-                .frame(minWidth: 560, minHeight: 640)
+                .frame(minWidth: KitSpace.dialogWide, minHeight: 640)
             }
             // "About your data", from the usage bar and the out-of-balance notice
             .dataInfoSheet(isPresented: $isPresentedDataInfo, isPro: isPro)
@@ -450,7 +450,7 @@ import URnetworkSdk
                     },
                     dismiss: { isPresentedAdvanced = false }
                 )
-                .frame(minWidth: 480, minHeight: 640)
+                .frame(minWidth: KitSpace.dialogWide, minHeight: 640)
                 .environmentObject(ThemeManager.sheet)
                 .environmentObject(advancedSettingsStore)
                 .environmentObject(connectViewModel)
@@ -576,7 +576,7 @@ import URnetworkSdk
                         isProviderTableVisible
                             ? ThemePalette.faintDecorationColor : Color.clear
                     )
-                    .cornerRadius(4)
+                    .cornerRadius(KitRadius.small)
                 }
             }
         }

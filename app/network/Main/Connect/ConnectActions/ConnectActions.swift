@@ -241,13 +241,10 @@ struct ConnectActions: View {
                 .accessibilityIdentifier("acceptance.insufficientBalance.willReconnect")
 
             if notice.cancel {
-                Button(action: cancelBalanceRecovery) {
-                    Text("Cancel")
-                        .font(themeManager.currentTheme.secondaryBodyFont)
-                        .underline()
-                        .foregroundColor(themeManager.currentTheme.textMutedColor)
-                }
-                .buttonStyle(.plain)
+                KitButton(
+                    action: KitAction(label: String(localized: "Cancel"), run: cancelBalanceRecovery),
+                    weight: .text
+                )
                 .accessibilityIdentifier("acceptance.insufficientBalance.cancelReconnect")
             }
         }
@@ -397,13 +394,11 @@ struct ConnectActions: View {
                 HStack(alignment: .firstTextBaseline) {
                     FreeRefreshCountdownText()
 
-                    Button(action: openDataInfo) {
-                        Text("Why?")
-                            .font(themeManager.currentTheme.secondaryBodyFont)
-                            .underline()
-                            .foregroundColor(themeManager.currentTheme.textMutedColor)
-                    }
-                    .buttonStyle(.plain)
+                    KitButton(
+                        action: KitAction(label: String(localized: "Why?"), run: openDataInfo),
+                        weight: .text
+                    )
+                    .accessibilityIdentifier("acceptance.insufficientBalance.why")
                     .accessibilityIdentifier("acceptance.insufficientBalance.why")
                 }
             }
@@ -768,7 +763,7 @@ struct ConnectActions: View {
             Button(action: dismissProFeatures) {
                 Image(systemName: "xmark")
                     .foregroundColor(themeManager.currentTheme.textMutedColor)
-                    .padding(KitSpace.xs)
+                    .frame(minWidth: KitSpace.target, minHeight: KitSpace.target)
                     .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
@@ -832,7 +827,7 @@ struct ConnectActions: View {
             .font(themeManager.currentTheme.secondaryBodyFont)
             .foregroundColor(themeManager.currentTheme.textMutedColor)
             .frame(maxWidth: .infinity, alignment: .leading)
-            .padding(.leading, showsPeers ? 16 : 0)
+            .padding(.leading, showsPeers ? KitSpace.l : 0)
 
         Spacer().frame(height: KitSpace.xl)
 
@@ -930,12 +925,12 @@ struct ConnectActions: View {
 
                     // only once the server said Free
                     if shownPlan.offersUpgrade {
-                        Button(action: {
-                            openUpgradeSheet(.getPro)
-                        }) {
-                            Text("Get Pro")
-                                .font(themeManager.currentTheme.secondaryBodyFont)
-                        }
+                        KitButton(
+                            action: KitAction(label: String(localized: "Get Pro")) {
+                                openUpgradeSheet(.getPro)
+                            },
+                            weight: .text
+                        )
                     }
 
                 }

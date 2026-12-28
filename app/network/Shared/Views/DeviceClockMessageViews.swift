@@ -60,13 +60,13 @@ struct DeviceClockMessageBanner: View {
                 .accessibilityIdentifier("acceptance.deviceClock.close")
             }
         }
-        .padding(style == .prominent ? 12 : 10)
+        .padding(KitSpace.m)
         .background(style == .prominent
                     ? themeManager.currentTheme.tintedBackgroundBase
                     : Color.clear)
         .overlay(
             RoundedRectangle(cornerRadius: KitRadius.small)
-                .strokeBorder(Color.urAmber.opacity(style == .prominent ? 0.6 : 0.3), lineWidth: 1)
+                .strokeBorder(Color.urAmber.opacity(style == .prominent ? 1 : 0.35), lineWidth: KitSpace.hairline)
         )
         .clipShape(RoundedRectangle(cornerRadius: KitRadius.small))
     }

@@ -147,18 +147,18 @@ struct TransportDistributionBar: View {
         .skeletonGroup("Loading...")
     }
 
-    /// The legend rows are set in the fixed 11pt medium system font.
+    /// A legend row is at least one line of the caption style.
     private var legendRowHeight: CGFloat {
         #if os(iOS)
-        return UIFont.systemFont(ofSize: 11, weight: .medium).lineHeight
+        return UIFont.systemFont(ofSize: 12).lineHeight
         #else
-        return NSFont.systemFont(ofSize: 11, weight: .medium).boundingRectForFont.height
+        return NSFont.systemFont(ofSize: 11).boundingRectForFont.height
         #endif
     }
 
     private func legendRow(_ shares: [TransportShare]) -> some View {
         let theme = themeManager.currentTheme
-        return FlowRow(horizontalSpacing: 12, verticalSpacing: 4) {
+        return FlowRow(horizontalSpacing: KitSpace.m, verticalSpacing: KitSpace.xs) {
             ForEach(shares) { share in
                 HStack(spacing: KitSpace.xs) {
                     Circle()
@@ -193,7 +193,7 @@ struct TransportDistributionBar: View {
 
     private func unusedRow(_ shares: [TransportShare]) -> some View {
         let theme = themeManager.currentTheme
-        return FlowRow(horizontalSpacing: 12, verticalSpacing: 4) {
+        return FlowRow(horizontalSpacing: KitSpace.m, verticalSpacing: KitSpace.xs) {
             Text("unused")
                 .font(themeManager.currentTheme.kitCaptionFont)
                 .foregroundColor(theme.textFaintColor)

@@ -122,7 +122,7 @@ struct SelectedProvider: View {
             connectViewModel.toggleFavoriteLocation(location)
         } label: {
             Image(systemName: isFavorite ? "star.fill" : "star")
-                .foregroundColor(isFavorite ? Color.urYellow : themeManager.currentTheme.textMutedColor)
+                .foregroundColor(isFavorite ? ThemePalette.connectingStatusColor : themeManager.currentTheme.textMutedColor)
         }
         .buttonStyle(.plain)
         .help(label)

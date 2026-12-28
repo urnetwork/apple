@@ -267,13 +267,10 @@ struct HotspotProxyView: View {
                     .foregroundColor(themeManager.currentTheme.textMutedColor)
                     .fixedSize(horizontal: false, vertical: true)
 
-                Button {
-                    openNotificationSettings()
-                } label: {
-                    Text("Open Settings")
-                        .font(themeManager.currentTheme.bodyFont)
-                }
-                .buttonStyle(.bordered)
+                KitButton(
+                    action: KitAction(label: String(localized: "Open Settings"), run: openNotificationSettings),
+                    weight: .text
+                )
             }
         }
     }
@@ -404,14 +401,12 @@ struct HotspotProxyView: View {
 
                     Spacer(minLength: 0)
 
-                    Button {
-                        store.allow(blocked)
-                    } label: {
-                        Text("Allow")
-                            .font(themeManager.currentTheme.bodyFont)
-                    }
-                    .buttonStyle(.bordered)
-                    .disabled(!screen.actionsAvailable)
+                    KitButton(
+                        action: KitAction(label: String(localized: "Allow"), isEnabled: screen.actionsAvailable) {
+                            store.allow(blocked)
+                        },
+                        weight: .text
+                    )
                 }
                 .padding(KitSpace.m)
                 .background(themeManager.currentTheme.tintedBackgroundBase)

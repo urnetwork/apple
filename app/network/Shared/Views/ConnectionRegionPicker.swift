@@ -81,7 +81,7 @@ private struct ConnectionRegionRow: View {
                             .font(themeManager.currentTheme.secondaryBodyFont)
                             .foregroundColor(themeManager.currentTheme.textMutedColor)
                         Text(verbatim: resolvers.encrypted.joined(separator: "\n"))
-                            .font(.caption.monospaced())
+                            .font(themeManager.currentTheme.kitCodeFont)
                             .foregroundColor(themeManager.currentTheme.textMutedColor)
                     }
                     if !resolvers.plainFallback.isEmpty {
@@ -89,7 +89,7 @@ private struct ConnectionRegionRow: View {
                             .font(themeManager.currentTheme.secondaryBodyFont)
                             .foregroundColor(themeManager.currentTheme.textMutedColor)
                         Text(verbatim: resolvers.plainFallback.joined(separator: "\n"))
-                            .font(.caption.monospaced())
+                            .font(themeManager.currentTheme.kitCodeFont)
                             .foregroundColor(themeManager.currentTheme.textMutedColor)
                     }
                 }
@@ -115,7 +115,7 @@ private struct ConnectionRegionSheetModifier: ViewModifier {
             ConnectionRegionPickerSheet(store: store, dismiss: { isPresented = false })
                 .environmentObject(ThemeManager.sheet)
                 #if os(macOS)
-                .frame(minWidth: 420, minHeight: 480)
+                .frame(minWidth: KitSpace.dialogWide, minHeight: 480)
                 #endif
         }
     }
@@ -145,7 +145,7 @@ struct ConnectionRegionLoginControl: View {
                     Text(verbatim: ":")
                     Text(verbatim: store.selectedName)
                     Image(systemName: "chevron.down")
-                        .font(.caption)
+                        .font(themeManager.currentTheme.kitCaptionFont)
                 }
                 .font(themeManager.currentTheme.secondaryBodyFont)
                 .foregroundColor(themeManager.currentTheme.textMutedColor)
@@ -263,7 +263,7 @@ struct ConnectionRegionSettingsSection: View {
                     Text(verbatim: store.selectedName)
                         .foregroundColor(themeManager.currentTheme.textMutedColor)
                     Image(systemName: "chevron.right")
-                        .font(.caption)
+                        .font(themeManager.currentTheme.kitCaptionFont)
                         .foregroundColor(themeManager.currentTheme.textMutedColor)
                 }
                 .contentShape(Rectangle())

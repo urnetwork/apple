@@ -166,7 +166,7 @@ enum ExtenderProvideDot: Equatable, CaseIterable {
         case .grey:
             return mutedColor
         case .yellow:
-            return .urYellow
+            return ThemePalette.connectingStatusColor
         case .green:
             return .urGreen
         case .red:

@@ -511,7 +511,7 @@ struct DnsSettingsView: View {
                     personalIdEntry(pick)
                 }
             }
-            .padding(.leading, Self.markWidth + 10)
+            .padding(.leading, Self.markWidth + KitSpace.s)
 
         }
         .padding(.vertical, KitSpace.xs)

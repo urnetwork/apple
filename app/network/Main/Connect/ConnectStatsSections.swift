@@ -544,7 +544,7 @@ struct ConnectStatsSheets: ViewModifier {
             settings: transportSettingsStore.clientSettings
         )
         #if os(macOS)
-        transportView.frame(minWidth: 480, minHeight: 540)
+        transportView.frame(minWidth: KitSpace.dialogWide, minHeight: 540)
         #else
         transportView
         #endif
@@ -562,7 +562,7 @@ struct ConnectStatsSheets: ViewModifier {
             }
         )
         #if os(macOS)
-        dnsView.frame(minWidth: 480, minHeight: 540)
+        dnsView.frame(minWidth: KitSpace.dialogWide, minHeight: 540)
         #else
         dnsView
         #endif
@@ -603,7 +603,7 @@ struct StatsSheetContainer<Content: View>: View {
         }
         .background(themeManager.currentTheme.backgroundColor)
         #if os(macOS)
-        .frame(minWidth: 480, minHeight: 540)
+        .frame(minWidth: KitSpace.dialogWide, minHeight: 540)
         #endif
     }
 }

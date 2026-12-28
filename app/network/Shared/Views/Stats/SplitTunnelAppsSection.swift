@@ -71,7 +71,7 @@ struct SplitTunnelAppsSection: View {
             SplitTunnelAppPickerView(applications: applications)
                 .environmentObject(ThemeManager.sheet)
                 .environmentObject(appSplitStore)
-                .frame(minWidth: 420, minHeight: 460)
+                .frame(minWidth: KitSpace.dialogWide, minHeight: 460)
         }
     }
 

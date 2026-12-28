@@ -191,6 +191,16 @@ struct TeamPlanTests {
         #expect(lines[2] == sidecarText("team_seats_waiting", Int64(2)))
     }
 
+    /// By their address and since when; two without one are told apart.
+    @Test func whoWaitsForASeatIsNamed() {
+        let since = Date(timeIntervalSince1970: 1_766_600_000)
+        let day = sidecarText("team_seat_waiting_since", since.formatted(date: .abbreviated, time: .omitted))
+        let known = TeamPlanScreen.Seats.Waiting(id: "a", email: "new@team.example", since: since)
+        #expect(TeamPlanWords.waiting(known) == day)
+        let unknown = TeamPlanScreen.Seats.Waiting(id: "0123456789", email: "", since: since)
+        #expect(TeamPlanWords.waiting(unknown)?.hasSuffix(day) == true && TeamPlanWords.waiting(unknown) != day)
+    }
+
     @Test func theSeatsAreSetOnlyWhereAReasonDoesNotForbidIt() {
         var seats = TeamPlanScreen.Seats(paid: 5, used: 4, next: 5, least: 3, most: 100)
         #expect(seats.range == 3...100)

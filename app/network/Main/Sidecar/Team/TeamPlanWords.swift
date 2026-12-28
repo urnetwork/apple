@@ -139,6 +139,14 @@ enum TeamPlanWords {
         return lines + [storage(seats.storageByteCount)].compactMap { $0 }
     }
 
+    /// Which person it is where there is no address, and since when they wait.
+    static func waiting(_ person: TeamPlanScreen.Seats.Waiting) -> String? {
+        KitRules.facts([
+            TeamWords.personId(person.email, id: person.id),
+            person.since.map { sidecarText("team_seat_waiting_since", $0.formatted(date: .abbreviated, time: .omitted)) },
+        ])
+    }
+
     /// Why none can be added or removed, each said once. That the button sells
     /// them needs no words.
     static func reasons(_ seats: TeamPlanScreen.Seats) -> [String] {

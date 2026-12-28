@@ -3,7 +3,7 @@
 //  URnetwork
 //
 //  The seats of a Team that has its plan (DESIGN-UI TM1): how many are taken,
-//  who bills them, and more or fewer of them. What a change costs is asked
+//  who waits for one, who bills them, and more or fewer of them. What a change costs is asked
 //  first, and only the change that was shown is made.
 //
 
@@ -40,8 +40,25 @@ struct TeamSeatsView: View {
                 acts(seats)
             }
             .kitOnChange(of: seats.next) { _ in chosen = nil }
+            waiting(seats)
         }
         bills
+    }
+
+    /// Those who joined while every seat was taken, the longest first.
+    @ViewBuilder
+    private func waiting(_ seats: TeamPlanScreen.Seats) -> some View {
+        if !seats.waiting.isEmpty {
+            KitSection(title: sidecarText("team_seat_waiting")) {
+                KitRows(rows: seats.waiting) { person in
+                    KitRow(
+                        title: TeamWords.person(person.email),
+                        supporting: TeamPlanWords.waiting(person), isWhole: true
+                    )
+                }
+            }
+            .privacySensitive()
+        }
     }
 
     private var isAsking: Bool { screen.change.stateId == SdkSidecarTeamStepChecking || screen.change.isSending }

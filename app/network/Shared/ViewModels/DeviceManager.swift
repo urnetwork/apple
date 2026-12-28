@@ -530,6 +530,11 @@ class DeviceManager: ObservableObject {
     /// dismisses it, or until the next sign-in or sign-out clears it.
     @Published private(set) var accountSignInNotice: AccountSignInNotice? = nil
 
+    /// The sign-up that just signed in lost its password at its code: the main
+    /// screens say that a new one has to be set, until the user dismisses it
+    /// or signs out.
+    @Published private(set) var signUpPasswordRetired = false
+
     private var deviceAuthCallbackOwner: DeviceAuthCallbackOwner?
     private let authCallbackDispatch: DeviceAuthCallbackDispatch
     private let authCallbackEffects: DeviceAuthCallbackEffects
@@ -3177,6 +3182,13 @@ extension DeviceManager {
         signedOutNotice = nil
     }
 
+    /// Whether the code that signs the person in ended the password from their
+    /// sign-up (CreateNetworkVerifyView), or false once they dismissed what the
+    /// main screens say of it.
+    func setSignUpPasswordRetired(_ retired: Bool) {
+        signUpPasswordRetired = retired
+    }
+
     /// The main screens showed the account's sign-in notice and the user
     /// dismissed it. The SDK keeps the notice in the device's local state and
     /// reports it again after a restart until this ends it there
@@ -3544,8 +3556,10 @@ extension DeviceManager {
         retireNetworkLoginRequests()
         retireStoredAuthenticationStartup()
         retireDeviceAuthCallbacks()
-        // the account's sign-in notice belongs to the sign-in this ends
+        // the account's sign-in notice belongs to the sign-in this ends, and
+        // so does what was said of its password
         accountSignInNotice = nil
+        signUpPasswordRetired = false
         accountLeaves?()
         if let device = owner.device { logoutStarted?(device) }
         #if os(macOS)

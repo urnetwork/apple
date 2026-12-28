@@ -83,6 +83,8 @@ struct TeamProviderChange: Identifiable, Equatable {
     /// what a removal does to the people's access, and did once it is done. Nil
     /// while it is read, and where it can't be known
     var effect: TeamProviderEffect?
+    /// a removal is asked about with no effect: who keeps their access isn't known
+    var isEffectUnknown = false
     var people: [TeamLatePerson] = []
     var letInCount: Int64 = 0
     /// the key it switches to is new, and the provider may not have it
@@ -121,6 +123,7 @@ struct TeamProviderChange: Identifiable, Equatable {
         case SdkSidecarTeamSignInRemove:
             return [sidecarText("team_provider_remove_effect")]
                 + (endsRequired ? [sidecarText("team_provider_remove_ends_required")] : [])
+                + (isEffectUnknown ? [sidecarText("team_provider_remove_effect_unknown")] : [])
         case SdkSidecarTeamSignInRequire:
             return [sidecarText("team_provider_require_effect")]
         case SdkSidecarTeamSignInNotRequire:
@@ -194,6 +197,7 @@ extension TeamProviderChange {
             hasSecret: change.hasSecret,
             endsRequired: change.endsRequired,
             effect: change.effect.map { TeamProviderEffect($0) },
+            isEffectUnknown: change.effectUnknown,
             people: TeamLatePerson.all(change.people),
             letInCount: change.letInCount,
             isKeyFresh: change.keyFresh,

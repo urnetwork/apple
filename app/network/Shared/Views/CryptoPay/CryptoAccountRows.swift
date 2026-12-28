@@ -29,13 +29,13 @@ struct CryptoPaymentInProgressRow: View {
         let display = store.display
         Button(action: open) {
             HStack {
-                VStack(alignment: .leading, spacing: 2) {
+                VStack(alignment: .leading, spacing: KitSpace.xs) {
                     Text("Payment in progress")
                         .font(themeManager.currentTheme.bodyFont)
                         .foregroundColor(themeManager.currentTheme.textColor)
 
                     // the network, and where the payment is
-                    HStack(spacing: 6) {
+                    HStack(spacing: KitSpace.s) {
                         let network = CryptoPayCopy.line(display.networkLine)
                         if let network {
                             Text(verbatim: network)
@@ -62,11 +62,11 @@ struct CryptoPaymentInProgressRow: View {
                 Spacer()
 
                 Image(systemName: "chevron.right")
-                    .font(.system(size: 12, weight: .semibold))
+                    .font(themeManager.currentTheme.kitCaptionFont)
                     .foregroundColor(themeManager.currentTheme.textMutedColor)
             }
             .contentShape(Rectangle())
-            .padding(.vertical, 12)
+            .padding(.vertical, KitSpace.m)
         }
         .buttonStyle(.plain)
         .accessibilityIdentifier("acceptance.account.cryptoPayment")
@@ -94,7 +94,7 @@ struct CryptoTermNotice: View {
         TimelineView(.periodic(from: .now, by: 60)) { _ in
             if CryptoPaymentSdk.termNoticeDue(term), let graceEnd = term.graceEnd {
                 let date = graceEnd.formatted(date: .long, time: .omitted)
-                VStack(alignment: .leading, spacing: 8) {
+                VStack(alignment: .leading, spacing: KitSpace.s) {
                     Text("Your paid year of Pro has ended. Renew by \(date) to keep Pro.")
                         .font(themeManager.currentTheme.secondaryBodyFont)
                         .foregroundColor(themeManager.currentTheme.textColor)
@@ -106,7 +106,7 @@ struct CryptoTermNotice: View {
                     }
                     .accessibilityIdentifier("acceptance.account.cryptoRenew")
                 }
-                .padding(.vertical, 8)
+                .padding(.vertical, KitSpace.s)
             }
         }
     }

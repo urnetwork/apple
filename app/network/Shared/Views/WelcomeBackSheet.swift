@@ -31,7 +31,7 @@ struct WelcomeBackSheet: View {
     var body: some View {
         StatsSheetContainer(title: "Welcome back") {
             ScrollView {
-                VStack(alignment: .leading, spacing: 24) {
+                VStack(alignment: .leading, spacing: KitSpace.xl) {
 
                     changes
 
@@ -45,17 +45,17 @@ struct WelcomeBackSheet: View {
                             .font(themeManager.currentTheme.bodyFont)
                             .foregroundStyle(themeManager.currentTheme.textMutedColor)
                             .frame(maxWidth: .infinity)
-                            .padding(.vertical, 12)
+                            .padding(.vertical, KitSpace.m)
                             .contentShape(Rectangle())
                     }
                     .buttonStyle(.plain)
 
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
-                .padding(.horizontal)
+                .padding(.horizontal, KitSpace.l)
                 // a wide window keeps the sheet in the readable column
                 .tabletReadableColumn()
-                .padding(.bottom)
+                .padding(.bottom, KitSpace.l)
             }
         }
         .onAppear(perform: shown)
@@ -72,7 +72,7 @@ struct WelcomeBackSheet: View {
                 .foregroundStyle(themeManager.currentTheme.textColor)
                 .fixedSize(horizontal: false, vertical: true)
         } else {
-            VStack(alignment: .leading, spacing: 12) {
+            VStack(alignment: .leading, spacing: KitSpace.m) {
                 Text("What changed since you last connected")
                     .font(themeManager.currentTheme.secondaryBodyFont)
                     .foregroundStyle(themeManager.currentTheme.textMutedColor)
@@ -92,7 +92,7 @@ struct WelcomeBackSheet: View {
     /// "Why did you stop?" and the five answers in the sdk's order, or the
     /// thanks once one was taken.
     private var whyStopped: some View {
-        VStack(alignment: .leading, spacing: 12) {
+        VStack(alignment: .leading, spacing: KitSpace.m) {
             Text("Why did you stop?")
                 .font(themeManager.currentTheme.secondaryTitleFont)
                 .foregroundStyle(themeManager.currentTheme.textColor)

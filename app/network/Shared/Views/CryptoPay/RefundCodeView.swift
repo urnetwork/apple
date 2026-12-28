@@ -64,22 +64,22 @@ struct RefundCodeView: View {
     }
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 6) {
+        VStack(alignment: .leading, spacing: KitSpace.s) {
             // set off from what is above it by a hairline, as on ur.io
             Rectangle()
                 .fill(onCard ? themeManager.currentTheme.inverseTextColor.opacity(0.14) : themeManager.currentTheme.borderBaseColor)
                 .frame(height: 1)
-                .padding(.bottom, 8)
+                .padding(.bottom, KitSpace.s)
 
             Text(verbatim: label)
                 .font(themeManager.currentTheme.secondaryBodyFont)
                 .foregroundColor(mutedColor)
 
-            HStack(alignment: .firstTextBaseline, spacing: 12) {
+            HStack(alignment: .firstTextBaseline, spacing: KitSpace.m) {
                 // one long word: left to right in every language, wrapping at
                 // its dashes, selectable
                 Text(verbatim: code)
-                    .font(.system(size: 13, design: .monospaced))
+                    .font(themeManager.currentTheme.kitCodeFont)
                     .foregroundColor(textColor)
                     .textSelection(.enabled)
                     .fixedSize(horizontal: false, vertical: true)
@@ -128,7 +128,7 @@ struct RefundCodeView: View {
             .accessibilityIdentifier("acceptance.refundCode.save")
         }
         .frame(maxWidth: .infinity, alignment: .leading)
-        .padding(.bottom, 16)
+        .padding(.bottom, KitSpace.l)
         .accessibilityElement(children: .contain)
         .accessibilityIdentifier("acceptance.refundCode")
         // the paid invoice's code shows nowhere else; an open invoice shows

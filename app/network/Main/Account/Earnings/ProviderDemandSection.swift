@@ -31,22 +31,22 @@ struct ProviderDemandSection: View {
             HStack(alignment: .firstTextBaseline) {
                 // styled like the other provider plot titles
                 Text("Demand")
-                    .font(.system(size: 11, weight: .medium))
+                    .font(themeManager.currentTheme.kitCaptionFont)
                     .foregroundColor(themeManager.currentTheme.textMutedColor)
                 Spacer()
                 if case .histogram(let histogram) = presentation.area {
                     Text(histogram.totalText)
-                        .font(.system(size: 11, weight: .medium).monospacedDigit())
+                        .font(themeManager.currentTheme.kitCaptionFont.monospacedDigit())
                         .foregroundColor(themeManager.currentTheme.textMutedColor)
                 }
             }
 
             Text("Times clients were offered this device, per minute, last hour")
-                .font(.system(size: 11))
+                .font(themeManager.currentTheme.kitCaptionFont)
                 .foregroundColor(themeManager.currentTheme.textMutedColor)
                 .fixedSize(horizontal: false, vertical: true)
 
-            Spacer().frame(height: 6)
+            Spacer().frame(height: KitSpace.s)
 
             switch presentation.area {
             case .loading:
@@ -58,7 +58,7 @@ struct ProviderDemandSection: View {
             }
 
             if presentation.showsWhy {
-                Spacer().frame(height: 8)
+                Spacer().frame(height: KitSpace.s)
                 why
             }
         }
@@ -76,7 +76,7 @@ struct ProviderDemandSection: View {
     /// The bars of the last hour, the note when they are all empty, and the
     /// time axis under them.
     private func chart(_ histogram: ProviderDemandHistogram) -> some View {
-        VStack(alignment: .leading, spacing: 2) {
+        VStack(alignment: .leading, spacing: KitSpace.xs) {
             ProviderDemandBars(
                 fractions: histogram.fractions,
                 barColor: .urGreen,
@@ -86,7 +86,7 @@ struct ProviderDemandSection: View {
             .overlay {
                 if histogram.isEmpty {
                     Text("Not offered to clients in the last hour")
-                        .font(.system(size: 11))
+                        .font(themeManager.currentTheme.kitCaptionFont)
                         .foregroundColor(themeManager.currentTheme.textMutedColor)
                         .multilineTextAlignment(.center)
                 }
@@ -97,7 +97,7 @@ struct ProviderDemandSection: View {
                 Spacer()
                 Text("Now")
             }
-            .font(.system(size: 11))
+            .font(themeManager.currentTheme.kitCaptionFont)
             .foregroundColor(themeManager.currentTheme.textMutedColor)
         }
         .accessibilityElement(children: .ignore)
@@ -112,13 +112,13 @@ struct ProviderDemandSection: View {
             Button(action: {
                 whyExpanded.toggle()
             }) {
-                HStack(spacing: 4) {
+                HStack(spacing: KitSpace.xs) {
                     // one catalog entry with the data info sheet's "Why?"
                     Text("Why?")
                         .font(themeManager.currentTheme.secondaryBodyFont)
                         .foregroundColor(themeManager.currentTheme.textColor)
                     Image(systemName: "chevron.right")
-                        .font(.system(size: 11, weight: .medium))
+                        .font(themeManager.currentTheme.kitCaptionFont)
                         .foregroundColor(themeManager.currentTheme.textMutedColor)
                         .rotationEffect(.degrees(whyExpanded ? 90 : 0))
                     Spacer()
@@ -131,7 +131,7 @@ struct ProviderDemandSection: View {
                 let rows = providerStatusRows(numbers: snapshot.numbers, country: snapshot.country)
                 VStack(alignment: .leading, spacing: 0) {
                     ForEach(rows) { row in
-                        Spacer().frame(height: 8)
+                        Spacer().frame(height: KitSpace.s)
                         ProviderStatusRowView(row: row)
                     }
                 }
@@ -153,8 +153,8 @@ private struct ProviderStatusRowView: View {
     let row: ProviderStatusRow
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 2) {
-            HStack(alignment: .firstTextBaseline, spacing: 8) {
+        VStack(alignment: .leading, spacing: KitSpace.xs) {
+            HStack(alignment: .firstTextBaseline, spacing: KitSpace.s) {
                 Text(row.label)
                     .font(themeManager.currentTheme.secondaryBodyFont)
                     .foregroundColor(themeManager.currentTheme.textColor)
@@ -165,13 +165,13 @@ private struct ProviderStatusRowView: View {
                     .multilineTextAlignment(.trailing)
             }
             Text(row.help)
-                .font(.system(size: 11))
+                .font(themeManager.currentTheme.kitCaptionFont)
                 .foregroundColor(themeManager.currentTheme.textMutedColor)
                 .fixedSize(horizontal: false, vertical: true)
             // already in the reader's language (providerStatusReasons)
             ForEach(Array(row.reasons.enumerated()), id: \.offset) { _, reason in
                 Text(verbatim: reason)
-                    .font(.system(size: 11))
+                    .font(themeManager.currentTheme.kitCaptionFont)
                     .foregroundColor(themeManager.currentTheme.textColor)
                     .fixedSize(horizontal: false, vertical: true)
             }

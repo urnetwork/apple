@@ -29,7 +29,7 @@ struct ClaimAlphaSheet: View {
 
     var body: some View {
         ScrollView {
-            VStack(alignment: .leading, spacing: 16) {
+            VStack(alignment: .leading, spacing: KitSpace.l) {
 
                 Text("Claim SN25α")
                     .font(themeManager.currentTheme.toolbarTitleFont)
@@ -38,7 +38,7 @@ struct ClaimAlphaSheet: View {
                 VStack(alignment: .leading, spacing: 0) {
                     UrLabel(text: "Unclaimed")
                     Text(verbatim: amountText)
-                        .font(Font.custom("ABCGravity-ExtraCondensed", size: 42))
+                        .font(themeManager.currentTheme.titleCondensedFont)
                         .foregroundColor(themeManager.currentTheme.textColor)
                     Text(SnClaimText.claimableEpochs(claimableCount))
                         .font(themeManager.currentTheme.secondaryBodyFont)
@@ -53,7 +53,7 @@ struct ClaimAlphaSheet: View {
                     }
                 }
 
-                VStack(alignment: .leading, spacing: 8) {
+                VStack(alignment: .leading, spacing: KitSpace.s) {
                     Text("Each epoch's claims open after its payout list is finalized and stay open until they expire.")
                     Text("Your device sends the claim to the vault contract. Gas is paid in TAO from your gas key. Alpha lands on your coldkey.")
                 }
@@ -78,13 +78,13 @@ struct ClaimAlphaSheet: View {
                             }
                         }
                     }
-                    .padding(.horizontal)
+                    .padding(.horizontal, KitSpace.l)
                     .background(themeManager.currentTheme.tintedBackgroundBase)
-                    .cornerRadius(12)
+                    .cornerRadius(KitRadius.group)
                 }
 
                 ForEach(viewModel.claimFailureMessages, id: \.epoch) { failure in
-                    HStack(alignment: .top, spacing: 8) {
+                    HStack(alignment: .top, spacing: KitSpace.s) {
                         Image(systemName: "exclamationmark.triangle.fill")
                             .foregroundColor(themeManager.currentTheme.dangerColor)
                         failureText(epoch: failure.epoch, message: failure.message)
@@ -111,7 +111,7 @@ struct ClaimAlphaSheet: View {
                     )
                 }
             }
-            .padding()
+            .padding(KitSpace.l)
             .frame(maxWidth: .infinity, alignment: .leading)
         }
         .background(themeManager.currentTheme.backgroundColor)
@@ -128,7 +128,7 @@ struct ClaimAlphaSheet: View {
                 .foregroundColor(themeManager.currentTheme.textColor)
             ClaimStatusPill(status: claim.status, progress: viewModel.claimProgress[claim.epoch])
         }
-        .padding(.vertical, 12)
+        .padding(.vertical, KitSpace.m)
     }
 
     /// Failures start with a stable code, then ": " and the detail.
@@ -177,7 +177,7 @@ struct ClaimGasCard: View {
     @State private var copiedMirror = false
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 8) {
+        VStack(alignment: .leading, spacing: KitSpace.s) {
             UrLabel(text: "Gas key")
             if let gasKey {
                 HStack {
@@ -192,7 +192,7 @@ struct ClaimGasCard: View {
                         }
                     }) {
                         Image(systemName: copiedMirror ? "checkmark" : "doc.on.doc")
-                            .font(.system(size: 13))
+                            .font(themeManager.currentTheme.kitDetailFont)
                             .foregroundColor(themeManager.currentTheme.textMutedColor)
                     }
                     .buttonStyle(.plain)
@@ -220,10 +220,10 @@ struct ClaimGasCard: View {
                     .foregroundColor(themeManager.currentTheme.textMutedColor)
             }
         }
-        .padding()
+        .padding(KitSpace.l)
         .frame(maxWidth: .infinity, alignment: .leading)
         .background(themeManager.currentTheme.tintedBackgroundBase)
-        .cornerRadius(12)
+        .cornerRadius(KitRadius.group)
     }
 }
 
@@ -276,10 +276,10 @@ struct ClaimStatusPill: View {
 
     var body: some View {
         label
-            .font(.system(size: 11, weight: .bold))
+            .font(themeManager.currentTheme.kitCaptionFont)
             .foregroundColor(color)
-            .padding(.horizontal, 8)
-            .padding(.vertical, 4)
+            .padding(.horizontal, KitSpace.s)
+            .padding(.vertical, KitSpace.xs)
             .background(color.opacity(0.15))
             .clipShape(Capsule())
     }

@@ -176,7 +176,7 @@ struct WalletDisconnectSheet: View {
 
     var body: some View {
         ScrollView {
-            VStack(alignment: .leading, spacing: 16) {
+            VStack(alignment: .leading, spacing: KitSpace.l) {
                 Text("Disconnect your payout wallet?")
                     .font(themeManager.currentTheme.toolbarTitleFont)
                     .foregroundColor(themeManager.currentTheme.textColor)
@@ -252,7 +252,7 @@ struct WalletDisconnectSheet: View {
                 .buttonStyle(.plain)
                 .disabled(model.isBusy)
             }
-            .padding()
+            .padding(KitSpace.l)
             .frame(maxWidth: .infinity, alignment: .leading)
         }
         .background(themeManager.currentTheme.backgroundColor)

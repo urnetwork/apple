@@ -70,7 +70,7 @@ struct BittensorKeyNoConsentBody: View {
             BittensorKeyCardBody(text: "Setup stopped before signing, so nothing was paid to this key. Finish setup signs the consent with it.")
             BittensorKeyFailureLine(key: key)
             if key.offersFinishSetup {
-                Spacer().frame(height: 4)
+                Spacer().frame(height: KitSpace.xs)
                 UrButton(
                     text: "Finish setup",
                     action: actions.finishSetup,
@@ -92,7 +92,7 @@ struct BittensorKeyNoConsentBody: View {
             BittensorKeyCardTitle(text: "No payout wallet yet. Earnings aren't paid until you set one up.")
             BittensorKeyCardBody(text: "URnetwork is not a wallet. Set up payouts creates a Bittensor key on this device, and your whole network's SN25α is paid to it. Back up its recovery phrase: if you lose this device before saving it, your SN25α can't be reached.")
             BittensorKeyFailureLine(key: key)
-            Spacer().frame(height: 4)
+            Spacer().frame(height: KitSpace.xs)
             UrButton(
                 text: "Set up payouts",
                 action: actions.setUp,
@@ -201,7 +201,7 @@ struct BittensorKeyActiveBody: View {
     @ViewBuilder
     private var changeWalletButton: some View {
         if changesWallet {
-            Spacer().frame(height: 4)
+            Spacer().frame(height: KitSpace.xs)
             UrButton(text: "Change wallet", action: changeWallet, style: .secondary, accessibilityIdentifier: "earnings.key.changeWallet")
             Text("A new wallet takes effect from the next epoch.")
                 .font(themeManager.currentTheme.secondaryBodyFont)
@@ -270,7 +270,7 @@ struct BittensorKeyCardTitle: View {
 
     var body: some View {
         text
-            .font(themeManager.currentTheme.bodyFont.weight(.semibold))
+            .font(themeManager.currentTheme.bodyBoldFont)
             .foregroundColor(themeManager.currentTheme.textColor)
             .fixedSize(horizontal: false, vertical: true)
     }
@@ -301,7 +301,7 @@ struct BittensorKeyAddressRow: View {
     @State private var copied = false
 
     var body: some View {
-        HStack(spacing: 8) {
+        HStack(spacing: KitSpace.s) {
             Image(systemName: "checkmark.seal.fill")
                 .foregroundColor(ThemePalette.accentMarkColor)
                 .accessibilityHidden(true)
@@ -316,7 +316,7 @@ struct BittensorKeyAddressRow: View {
                 }
             }) {
                 Image(systemName: copied ? "checkmark" : "doc.on.doc")
-                    .font(.system(size: 13))
+                    .font(themeManager.currentTheme.kitDetailFont)
                     .foregroundColor(themeManager.currentTheme.textMutedColor)
             }
             .buttonStyle(.plain)
@@ -337,7 +337,7 @@ struct BittensorKeyStatusRow: View {
     let text: LocalizedStringKey
 
     var body: some View {
-        HStack(spacing: 8) {
+        HStack(spacing: KitSpace.s) {
             if let dot {
                 Circle()
                     .fill(dot)
@@ -349,7 +349,7 @@ struct BittensorKeyStatusRow: View {
                     .accessibilityHidden(true)
             }
             Text(text)
-                .font(themeManager.currentTheme.secondaryBodyFont.weight(.semibold))
+                .font(themeManager.currentTheme.secondaryBodyBoldFont)
                 .foregroundColor(themeManager.currentTheme.textColor)
                 .fixedSize(horizontal: false, vertical: true)
         }
@@ -387,7 +387,7 @@ struct BittensorFundsDisclaimerText: View {
 
     var body: some View {
         if let text = Self.text(disclaimer) {
-            HStack(alignment: .top, spacing: 8) {
+            HStack(alignment: .top, spacing: KitSpace.s) {
                 Image(systemName: "checkmark.shield")
                     .foregroundColor(themeManager.currentTheme.textMutedColor)
                     .accessibilityHidden(true)
@@ -445,7 +445,7 @@ struct BittensorKeyCardLink: View {
     var body: some View {
         Button(action: action) {
             Text(text)
-                .font(themeManager.currentTheme.secondaryBodyFont.weight(.semibold))
+                .font(themeManager.currentTheme.secondaryBodyBoldFont)
                 .foregroundColor(.urLightBlue)
                 .frame(maxWidth: .infinity)
                 .contentShape(Rectangle())
@@ -465,13 +465,13 @@ struct BittensorKeyBackupBanner: View {
 
     var body: some View {
         Button(action: open) {
-            HStack(alignment: .top, spacing: 10) {
+            HStack(alignment: .top, spacing: KitSpace.s) {
                 Image(systemName: "exclamationmark.triangle.fill")
                     .foregroundColor(.urYellow)
                     .accessibilityHidden(true)
-                VStack(alignment: .leading, spacing: 4) {
+                VStack(alignment: .leading, spacing: KitSpace.xs) {
                     Text("Back up your key")
-                        .font(themeManager.currentTheme.bodyFont.weight(.semibold))
+                        .font(themeManager.currentTheme.bodyBoldFont)
                         .foregroundColor(themeManager.currentTheme.textColor)
                     Text("If you lose this device before saving your recovery phrase, your SN25α can't be reached.")
                         .font(themeManager.currentTheme.secondaryBodyFont)
@@ -481,16 +481,16 @@ struct BittensorKeyBackupBanner: View {
                 }
                 Spacer(minLength: 0)
                 Image(systemName: "chevron.right")
-                    .font(.system(size: 12, weight: .semibold))
+                    .font(themeManager.currentTheme.kitCaptionFont)
                     .foregroundColor(themeManager.currentTheme.textMutedColor)
                     .accessibilityHidden(true)
             }
-            .padding()
+            .padding(KitSpace.l)
             .frame(maxWidth: .infinity, alignment: .leading)
             .background(themeManager.currentTheme.tintedBackgroundBase)
-            .cornerRadius(12)
+            .cornerRadius(KitRadius.group)
             .overlay(
-                RoundedRectangle(cornerRadius: 12)
+                RoundedRectangle(cornerRadius: KitRadius.group)
                     .stroke(Color.urYellow.opacity(0.6), lineWidth: 1)
             )
             .contentShape(Rectangle())

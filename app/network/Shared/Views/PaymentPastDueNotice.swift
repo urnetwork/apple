@@ -36,7 +36,7 @@ struct PaymentPastDueNotice: View {
     @State private var isOpening = false
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 8) {
+        VStack(alignment: .leading, spacing: KitSpace.s) {
             Text(SubscriptionStateText.paymentFailedMessage(pastDue, distribution: distribution))
                 .font(themeManager.currentTheme.secondaryBodyFont)
                 .foregroundColor(themeManager.currentTheme.textColor)
@@ -52,7 +52,7 @@ struct PaymentPastDueNotice: View {
                     .accessibilityIdentifier("acceptance.paymentPastDue.billedElsewhere")
             }
         }
-        .padding(.vertical, 8)
+        .padding(.vertical, KitSpace.s)
     }
 
     @ViewBuilder

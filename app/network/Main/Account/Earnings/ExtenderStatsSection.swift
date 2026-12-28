@@ -25,7 +25,7 @@ struct ExtenderStatsSection: View {
                 Spacer()
             }
 
-            Spacer().frame(height: 8)
+            Spacer().frame(height: KitSpace.s)
 
             Self.chart(
                 points: throughputStore.extenderPoints,

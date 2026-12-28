@@ -80,8 +80,8 @@ struct ProtocolClaimedDetailSheet: View {
         let name = ProtocolName.of(row)
 
         ScrollView {
-            VStack(alignment: .leading, spacing: 16) {
-                HStack(spacing: 12) {
+            VStack(alignment: .leading, spacing: KitSpace.l) {
+                HStack(spacing: KitSpace.m) {
                     if !row.tag.isEmpty {
                         Text(verbatim: row.tag)
                             .font(.system(size: 20))
@@ -89,7 +89,7 @@ struct ProtocolClaimedDetailSheet: View {
                             .background(Circle().fill(themeManager.currentTheme.accentColor.opacity(0.25)))
                             .accessibilityHidden(true)
                     }
-                    VStack(alignment: .leading, spacing: 2) {
+                    VStack(alignment: .leading, spacing: KitSpace.xs) {
                         Text(verbatim: row.fleets.map { ProtocolText.uid($0.uid) }.joined(separator: ", "))
                             .font(themeManager.currentTheme.secondaryTitleFont)
                             .foregroundStyle(themeManager.currentTheme.textColor)
@@ -108,9 +108,9 @@ struct ProtocolClaimedDetailSheet: View {
                 }
 
                 if row.fleets.contains(where: { $0.incentive != nil }) {
-                    HStack(alignment: .firstTextBaseline, spacing: 8) {
+                    HStack(alignment: .firstTextBaseline, spacing: KitSpace.s) {
                         Image(systemName: "info.circle")
-                            .font(.system(size: 13))
+                            .font(themeManager.currentTheme.kitDetailFont)
                             .foregroundStyle(Color.urAmber)
                             .accessibilityHidden(true)
                         Text(verbatim: ProtocolText.detailIncentiveNote)
@@ -127,7 +127,7 @@ struct ProtocolClaimedDetailSheet: View {
                     accessibilityIdentifier: "leaderboard.protocol.detail.close"
                 )
             }
-            .padding(20)
+            .padding(KitSpace.xl)
         }
         .background(themeManager.currentTheme.backgroundColor)
     }
@@ -145,18 +145,18 @@ struct ProtocolClaimedDetailSheet: View {
     }
 
     private func fleetSection(_ fleet: SnTopFleetInfo, showsUid: Bool) -> some View {
-        VStack(alignment: .leading, spacing: 8) {
-            HStack(spacing: 8) {
+        VStack(alignment: .leading, spacing: KitSpace.s) {
+            HStack(spacing: KitSpace.s) {
                 if showsUid {
                     ProtocolUidBadge(uid: fleet.uid)
                 }
                 Spacer(minLength: 0)
                 if let selection = ProtocolClaimedDetail.selection(fleet) {
                     Text(verbatim: selection)
-                        .font(themeManager.currentTheme.secondaryBodyFont.weight(.semibold))
+                        .font(themeManager.currentTheme.secondaryBodyBoldFont)
                         .foregroundStyle(fleet.selected == true ? Color.urGreen : themeManager.currentTheme.textMutedColor)
-                        .padding(.horizontal, 9)
-                        .padding(.vertical, 3)
+                        .padding(.horizontal, KitSpace.s)
+                        .padding(.vertical, KitSpace.xs)
                         .background(Capsule().fill(fleet.selected == true ? Color.urGreen.opacity(0.12) : Color.clear))
                         .overlay(Capsule().stroke(
                             fleet.selected == true ? Color.urGreen.opacity(0.45) : themeManager.currentTheme.borderEmphasisColor,
@@ -170,24 +170,24 @@ struct ProtocolClaimedDetailSheet: View {
                     if index > 0 {
                         Divider()
                     }
-                    HStack(alignment: .firstTextBaseline, spacing: 12) {
+                    HStack(alignment: .firstTextBaseline, spacing: KitSpace.m) {
                         Text(verbatim: fact.label)
                             .font(themeManager.currentTheme.secondaryBodyFont)
                             .foregroundStyle(themeManager.currentTheme.textMutedColor)
-                        Spacer(minLength: 8)
+                        Spacer(minLength: KitSpace.s)
                         Text(verbatim: fact.value)
-                            .font(themeManager.currentTheme.bodyFont.weight(.semibold))
+                            .font(themeManager.currentTheme.bodyBoldFont)
                             .foregroundStyle(themeManager.currentTheme.textColor)
                             .monospacedDigit()
                             .multilineTextAlignment(.trailing)
                     }
-                    .padding(.horizontal, 14)
-                    .padding(.vertical, 12)
+                    .padding(.horizontal, KitSpace.l)
+                    .padding(.vertical, KitSpace.m)
                     .accessibilityElement(children: .combine)
                 }
             }
             .background(themeManager.currentTheme.tintedBackgroundBase)
-            .cornerRadius(12)
+            .cornerRadius(KitRadius.group)
         }
     }
 }

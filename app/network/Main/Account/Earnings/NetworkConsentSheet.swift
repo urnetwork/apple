@@ -29,7 +29,7 @@ struct NetworkConsentSheet: View {
         // the manual form shows the whole message, about 2 KB of JSON, with
         // the signature field and Continue below it
         ScrollView {
-            VStack(alignment: .leading, spacing: 16) {
+            VStack(alignment: .leading, spacing: KitSpace.l) {
                 HStack {
                     Text("Payout consent")
                         .font(themeManager.currentTheme.toolbarTitleFont)
@@ -38,7 +38,7 @@ struct NetworkConsentSheet: View {
                 }
                 content
             }
-            .padding()
+            .padding(KitSpace.l)
             .frame(maxWidth: .infinity, alignment: .leading)
         }
         .background(themeManager.currentTheme.backgroundColor)
@@ -65,9 +65,9 @@ struct NetworkConsentSheet: View {
                     .fixedSize(horizontal: false, vertical: true)
                 BittensorFundsDisclaimerText(disclaimer: createKeyDisclaimer, boxed: true)
                 Text("Or choose your Bittensor wallet")
-                    .font(themeManager.currentTheme.secondaryBodyFont.weight(.semibold))
+                    .font(themeManager.currentTheme.secondaryBodyBoldFont)
                     .foregroundColor(themeManager.currentTheme.textColor)
-                    .padding(.top, 8)
+                    .padding(.top, KitSpace.s)
             } else {
                 Text("Sign once with your Bittensor wallet so this network's earnings are paid to it.")
                     .font(themeManager.currentTheme.secondaryBodyFont)
@@ -132,7 +132,7 @@ struct NetworkConsentSheet: View {
             ProgressView()
 
         case .failed(let failure):
-            HStack(alignment: .top, spacing: 12) {
+            HStack(alignment: .top, spacing: KitSpace.m) {
                 Image(systemName: "exclamationmark.triangle.fill")
                     .foregroundColor(themeManager.currentTheme.dangerColor)
                 Text(verbatim: failure.text)
@@ -156,7 +156,7 @@ struct NetworkConsentSheet: View {
     }
 
     private var waiting: some View {
-        HStack(spacing: 12) {
+        HStack(spacing: KitSpace.m) {
             ProgressView()
             Text("Waiting for your wallet's signature…")
                 .font(themeManager.currentTheme.secondaryBodyFont)

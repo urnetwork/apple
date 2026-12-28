@@ -85,7 +85,7 @@ struct PurchaseSuccessView: View {
                         Spacer()
                     }
 
-                    Spacer().frame(height: 12)
+                    Spacer().frame(height: KitSpace.m)
 
                     HStack {
                         if phase == .confirmed {
@@ -104,7 +104,7 @@ struct PurchaseSuccessView: View {
                         Spacer()
                     }
 
-                    Spacer().frame(height: 8)
+                    Spacer().frame(height: KitSpace.s)
 
                     HStack {
                         switch phase {
@@ -128,7 +128,7 @@ struct PurchaseSuccessView: View {
                     // which account the plan is on, in every phase: customers
                     // with several accounts paid on one and read another
                     if !accountName.isEmpty {
-                        Spacer().frame(height: 8)
+                        Spacer().frame(height: KitSpace.s)
 
                         HStack {
                             Text("Account: \(accountName)")
@@ -139,7 +139,7 @@ struct PurchaseSuccessView: View {
                     }
 
                     if phase == .confirming {
-                        Spacer().frame(height: 16)
+                        Spacer().frame(height: KitSpace.l)
 
                         HStack {
                             ProgressView()
@@ -154,7 +154,7 @@ struct PurchaseSuccessView: View {
                      */
                     if phase == .delayed, let restore {
 
-                        Spacer().frame(height: 24)
+                        Spacer().frame(height: KitSpace.xl)
 
                         UrButton(
                             text: "Restore purchases",
@@ -165,7 +165,7 @@ struct PurchaseSuccessView: View {
                         )
 
                         if let restoreMessage {
-                            Spacer().frame(height: 8)
+                            Spacer().frame(height: KitSpace.s)
 
                             HStack {
                                 Text(restoreMessage)
@@ -178,7 +178,7 @@ struct PurchaseSuccessView: View {
 
                     #if DIRECT_DOWNLOAD
                     if !refundCode.isEmpty {
-                        Spacer().frame(height: 24)
+                        Spacer().frame(height: KitSpace.xl)
 
                         RefundCodeView(code: refundCode, onCard: true)
                     }
@@ -196,10 +196,10 @@ struct PurchaseSuccessView: View {
 
 
                 }
-                .padding(24)
+                .padding(KitSpace.xl)
                 .background(ThemePalette.paleYellowCardColor)
-                .cornerRadius(12)
-                .padding()
+                .cornerRadius(KitRadius.group)
+                .padding(KitSpace.l)
                 .frame(maxWidth: .infinity)
 
             }

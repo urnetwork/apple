@@ -71,7 +71,7 @@ struct BalanceCodeRedeemedView: View {
                         Spacer()
                     }
 
-                    Spacer().frame(height: 12)
+                    Spacer().frame(height: KitSpace.m)
 
                     HStack {
                         Text("Balance code redeemed.")
@@ -81,7 +81,7 @@ struct BalanceCodeRedeemedView: View {
                     }
 
                     if let message = Self.message(redeemed) {
-                        Spacer().frame(height: 8)
+                        Spacer().frame(height: KitSpace.s)
 
                         HStack {
                             Text(message)
@@ -91,7 +91,7 @@ struct BalanceCodeRedeemedView: View {
                         }
                     }
 
-                    Spacer().frame(height: 64)
+                    Spacer().frame(height: KitSpace.xxl)
 
                     UrButton(
                         text: "Close",
@@ -102,10 +102,10 @@ struct BalanceCodeRedeemedView: View {
                     )
 
                 }
-                .padding(24)
+                .padding(KitSpace.xl)
                 .background(ThemePalette.paleYellowCardColor)
-                .cornerRadius(12)
-                .padding()
+                .cornerRadius(KitRadius.group)
+                .padding(KitSpace.l)
                 .frame(maxWidth: .infinity)
 
             }

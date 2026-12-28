@@ -158,7 +158,7 @@ struct PaymentMethodRowView: View {
     let choose: (PaymentMethod) -> Void
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 6) {
+        VStack(alignment: .leading, spacing: KitSpace.s) {
             MethodTabRow {
                 MethodTabButton(
                     isSelected: row.selectedTabId.isEmpty,
@@ -203,10 +203,10 @@ struct PaymentMethodRowView: View {
                 }
             }
         ) {
-            HStack(spacing: 10) {
+            HStack(spacing: KitSpace.s) {
                 if !marks.isEmpty {
                     // each mark on its own, with clear space around it
-                    HStack(spacing: 8) {
+                    HStack(spacing: KitSpace.s) {
                         ForEach(marks, id: \.self) { mark in
                             CoinMark(imageName: mark, size: 14)
                         }
@@ -223,7 +223,7 @@ struct PaymentMethodRowView: View {
 
     /// The coins of a tab of several coins, titled with the tab's name.
     private func coinList(_ tab: CryptoPayTab) -> some View {
-        VStack(alignment: .leading, spacing: 4) {
+        VStack(alignment: .leading, spacing: KitSpace.xs) {
             Text(verbatim: CryptoPayCopy.label(key: tab.labelKey, english: tab.label))
                 .font(themeManager.currentTheme.secondaryBodyFont)
                 .foregroundColor(themeManager.currentTheme.textMutedColor)
@@ -232,7 +232,7 @@ struct PaymentMethodRowView: View {
                 CoinChoiceRow(coin: coin, isSelected: coin.asset == row.selected.asset, choose: choose)
             }
         }
-        .padding(.top, 6)
+        .padding(.top, KitSpace.s)
     }
 }
 
@@ -315,8 +315,8 @@ private struct MethodTabButton<Label: View>: View {
     @ViewBuilder
     private var tab: some View {
         let content = label()
-            .padding(.horizontal, 8)
-            .padding(.vertical, 6)
+            .padding(.horizontal, KitSpace.s)
+            .padding(.vertical, KitSpace.s)
             // the tab fills its share of the line (MethodTabRow)
             .frame(maxWidth: .infinity, minHeight: 32, maxHeight: .infinity)
             .overlay(alignment: .bottom) {
@@ -356,7 +356,7 @@ private struct MethodTabName: View {
     }
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 2) {
+        VStack(alignment: .leading, spacing: KitSpace.xs) {
             Text(verbatim: name)
                 .font(themeManager.currentTheme.secondaryBodyFont)
                 .foregroundColor(color)
@@ -407,7 +407,7 @@ private struct CoinChoiceRow: View {
     }
 
     private var content: some View {
-        HStack(spacing: 10) {
+        HStack(spacing: KitSpace.s) {
             Image(systemName: isSelected ? "largecircle.fill.circle" : "circle")
                 .foregroundColor(isSelected ? ThemePalette.accentMarkColor : themeManager.currentTheme.textFaintColor)
                 .accessibilityHidden(true)
@@ -416,7 +416,7 @@ private struct CoinChoiceRow: View {
                 CoinMark(imageName: mark, size: 18)
             }
 
-            VStack(alignment: .leading, spacing: 2) {
+            VStack(alignment: .leading, spacing: KitSpace.xs) {
                 Text(verbatim: CryptoPayCopy.label(key: coin.labelKey, english: coin.label))
                     .font(themeManager.currentTheme.bodyFont)
                     .foregroundColor(coin.available ? themeManager.currentTheme.textColor : ThemePalette.faintDecorationColor)
@@ -434,7 +434,7 @@ private struct CoinChoiceRow: View {
 
             Spacer(minLength: 0)
         }
-        .padding(.vertical, 4)
+        .padding(.vertical, KitSpace.xs)
         .contentShape(Rectangle())
     }
 }

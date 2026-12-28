@@ -76,13 +76,13 @@ struct RedeemBalanceCodeSheet: View {
                         .foregroundColor(themeManager.currentTheme.textMutedColor)
                         .fixedSize(horizontal: false, vertical: true)
                         .frame(maxWidth: .infinity, alignment: .leading)
-                        .padding(.top, 12)
+                        .padding(.top, KitSpace.m)
                 }
 
                 Spacer()
 
             }
-            .padding()
+            .padding(KitSpace.l)
             .toolbar {
                 
                 ToolbarItem(placement: .primaryAction) {

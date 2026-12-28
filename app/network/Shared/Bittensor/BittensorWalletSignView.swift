@@ -28,7 +28,7 @@ struct BittensorWalletSignView: View {
     var signsOnSite = true
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 16) {
+        VStack(alignment: .leading, spacing: KitSpace.l) {
             switch connector.stage {
 
             case .idle, .choosing:
@@ -60,7 +60,7 @@ struct BittensorWalletSignView: View {
                 cancelButton
 
             case .requestingChallenge:
-                HStack(spacing: 12) {
+                HStack(spacing: KitSpace.m) {
                     ProgressView()
                     Text("Connecting to wallet...")
                         .font(themeManager.currentTheme.secondaryBodyFont)
@@ -69,7 +69,7 @@ struct BittensorWalletSignView: View {
                 cancelButton
 
             case .awaitingBrowser(let walletId):
-                HStack(alignment: .top, spacing: 12) {
+                HStack(alignment: .top, spacing: KitSpace.m) {
                     ProgressView()
                     if walletId == SdkBittensorWalletWalletConnect {
                         Text("Continue in your browser: scan the code with your wallet app, or open the wallet on this device.")
@@ -87,7 +87,7 @@ struct BittensorWalletSignView: View {
                 manualForm(walletId: walletId, message: message)
 
             case .failed(let errorText):
-                HStack(alignment: .top, spacing: 12) {
+                HStack(alignment: .top, spacing: KitSpace.m) {
                     Image(systemName: "exclamationmark.triangle.fill")
                         .foregroundColor(themeManager.currentTheme.dangerColor)
                     Text(verbatim: errorText)

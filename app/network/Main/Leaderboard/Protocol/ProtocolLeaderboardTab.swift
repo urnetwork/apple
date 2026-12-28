@@ -77,11 +77,11 @@ struct ProtocolLeaderboardTab: View {
                                     pointsStore: pointsStore,
                                     claimOnEarnings: claimOnEarnings
                                 )
-                                .padding(.horizontal)
-                                .padding(.top)
-                                .padding(.bottom, 16)
+                                .padding(.horizontal, KitSpace.l)
+                                .padding(.top, KitSpace.l)
+                                .padding(.bottom, KitSpace.l)
                             } else {
-                                Spacer().frame(height: 8)
+                                Spacer().frame(height: KitSpace.s)
                             }
                         }
                         .id(LeaderboardListAnchor.top)
@@ -207,14 +207,14 @@ struct ProtocolLeaderboardTab: View {
             SectionLoadFailedView(retry: {
                 store.retryList()
             })
-            .padding()
+            .padding(KitSpace.l)
         case .empty:
             Text(verbatim: ProtocolText.empty)
                 .font(themeManager.currentTheme.bodyFont)
                 .foregroundStyle(themeManager.currentTheme.textMutedColor)
                 .multilineTextAlignment(.center)
                 .frame(maxWidth: .infinity)
-                .padding()
+                .padding(KitSpace.l)
         case .list:
             if state.refreshFailed {
                 refreshFailedNotice
@@ -244,7 +244,7 @@ struct ProtocolLeaderboardTab: View {
 
     /// A refresh failed: the rows stay, with this notice.
     private var refreshFailedNotice: some View {
-        HStack(alignment: .firstTextBaseline, spacing: 8) {
+        HStack(alignment: .firstTextBaseline, spacing: KitSpace.s) {
             Image(systemName: "exclamationmark.triangle")
                 .foregroundStyle(themeManager.currentTheme.textMutedColor)
                 .accessibilityHidden(true)
@@ -256,16 +256,16 @@ struct ProtocolLeaderboardTab: View {
                 store.refresh()
             }
             .buttonStyle(.plain)
-            .font(.system(size: 14, weight: .semibold))
+            .font(themeManager.currentTheme.kitDetailFont)
             .foregroundStyle(themeManager.currentTheme.accentTextColor)
         }
-        .padding(.horizontal)
-        .padding(.vertical, 10)
+        .padding(.horizontal, KitSpace.l)
+        .padding(.vertical, KitSpace.s)
     }
 
     @ViewBuilder
     private func footer(_ state: ProtocolTopState) -> some View {
-        VStack(spacing: 8) {
+        VStack(spacing: KitSpace.s) {
             if state.pageLoading {
                 ProgressView()
             } else if state.pageFailed {
@@ -273,13 +273,13 @@ struct ProtocolLeaderboardTab: View {
                     store.retryList()
                 })
             } else {
-                Spacer().frame(height: 8)
+                Spacer().frame(height: KitSpace.s)
             }
         }
         .frame(maxWidth: .infinity)
-        .padding()
+        .padding(KitSpace.l)
         // room for the You pill over the last rows
-        .padding(.bottom, 56)
+        .padding(.bottom, KitSpace.xxl)
     }
 
     /// The caller's standing, pinned to the bottom while neither its row nor
@@ -303,8 +303,8 @@ struct ProtocolLeaderboardTab: View {
                     }
                 }
             )
-            .padding(.horizontal)
-            .padding(.bottom, 12)
+            .padding(.horizontal, KitSpace.l)
+            .padding(.bottom, KitSpace.m)
         }
     }
 
@@ -438,10 +438,9 @@ struct ProtocolRowView: View {
     }
 
     private var content: some View {
-        HStack(spacing: 8) {
+        HStack(spacing: KitSpace.s) {
             Text(verbatim: ProtocolFormat.count(row.position))
-                .font(themeManager.currentTheme.bodyFont)
-                .fontWeight(row.isMe ? .heavy : .regular)
+                .font(row.isMe ? themeManager.currentTheme.bodyBoldFont : themeManager.currentTheme.bodyFont)
                 .foregroundStyle(row.isMe ? Color.urGreen : themeManager.currentTheme.textMutedColor)
                 .monospacedDigit()
                 .lineLimit(1)
@@ -450,10 +449,9 @@ struct ProtocolRowView: View {
 
             // the name on the first line and the emoji tag below it, as the
             // points rows stack them
-            VStack(alignment: .leading, spacing: 2) {
+            VStack(alignment: .leading, spacing: KitSpace.xs) {
                 Text(verbatim: name.text)
-                    .font(themeManager.currentTheme.bodyFont)
-                    .fontWeight(row.isMe ? .heavy : .regular)
+                    .font(row.isMe ? themeManager.currentTheme.bodyBoldFont : themeManager.currentTheme.bodyFont)
                     .foregroundStyle(nameColor)
                     .lineLimit(1)
                 if !row.tag.isEmpty {
@@ -466,7 +464,7 @@ struct ProtocolRowView: View {
 
             if !row.measurable {
                 Image(systemName: "eye.slash")
-                    .font(.system(size: 12))
+                    .font(themeManager.currentTheme.kitCaptionFont)
                     .foregroundStyle(themeManager.currentTheme.textMutedColor)
                     .accessibilityHidden(true)
             }
@@ -492,10 +490,9 @@ struct ProtocolRowView: View {
                 ProtocolUidBadge(uid: fleet.uid)
             }
 
-            HStack(spacing: 3) {
+            HStack(spacing: KitSpace.xs) {
                 Text(verbatim: ProtocolFormat.score(row.projectedScore))
-                    .font(themeManager.currentTheme.bodyFont)
-                    .fontWeight(row.isMe ? .heavy : .regular)
+                    .font(row.isMe ? themeManager.currentTheme.bodyBoldFont : themeManager.currentTheme.bodyFont)
                     .foregroundStyle(row.isMe ? Color.urGreen : themeManager.currentTheme.textColor)
                     .monospacedDigit()
                     .lineLimit(1)
@@ -506,8 +503,8 @@ struct ProtocolRowView: View {
             }
             .frame(width: isWide ? 72 : 76, alignment: .trailing)
         }
-        .padding(.horizontal, 16)
-        .padding(.vertical, 6)
+        .padding(.horizontal, KitSpace.l)
+        .padding(.vertical, KitSpace.s)
         .frame(minHeight: Self.minHeight)
         .background(background)
         .opacity(row.measurable ? 1 : 0.55)
@@ -524,14 +521,14 @@ struct ProtocolRowPlaceholders: View {
             ForEach(0..<count, id: \.self) { index in
                 VStack(spacing: 0) {
                     Divider()
-                    HStack(spacing: 8) {
+                    HStack(spacing: KitSpace.s) {
                         Skeleton(width: 28, height: 12)
                             .frame(width: 40, alignment: .leading)
                         Skeleton(width: CGFloat(110 + (index % 3) * 24), height: 14)
                         Spacer(minLength: 0)
                         Skeleton(width: 44, height: 14)
                     }
-                    .padding(.horizontal, 16)
+                    .padding(.horizontal, KitSpace.l)
                     .frame(minHeight: ProtocolRowView.minHeight)
                 }
             }
@@ -548,12 +545,12 @@ struct ProtocolLineDivider: View {
     let cutoff: Double
 
     var body: some View {
-        HStack(spacing: 8) {
+        HStack(spacing: KitSpace.s) {
             ProtocolDashedRule()
                 .stroke(Color.urLightBlue, style: StrokeStyle(lineWidth: 2, dash: [5, 4]))
                 .frame(height: 2)
             Text(verbatim: ProtocolText.line(cutoff: cutoff))
-                .font(themeManager.currentTheme.secondaryBodyFont.weight(.bold))
+                .font(themeManager.currentTheme.secondaryBodyBoldFont)
                 .foregroundStyle(Color.urLightBlue)
                 .lineLimit(1)
                 .fixedSize()
@@ -561,7 +558,7 @@ struct ProtocolLineDivider: View {
                 .stroke(Color.urLightBlue, style: StrokeStyle(lineWidth: 2, dash: [5, 4]))
                 .frame(width: 12, height: 2)
         }
-        .padding(.horizontal, 16)
+        .padding(.horizontal, KitSpace.l)
         .frame(height: 36)
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(Text(verbatim: ProtocolText.lineAccessibility(cutoff: cutoff)))
@@ -628,7 +625,7 @@ struct ProtocolLabelChip: View {
         Text(verbatim: ProtocolText.label(label))
             .font(compact
                 ? themeManager.currentTheme.secondaryBodyFont
-                : themeManager.currentTheme.secondaryBodyFont.weight(.semibold))
+                : themeManager.currentTheme.secondaryBodyBoldFont)
             .foregroundStyle(foreground)
             .lineLimit(1)
             .padding(.horizontal, compact ? 7 : 9)
@@ -648,13 +645,13 @@ struct ProtocolUidBadge: View {
 
     var body: some View {
         Text(verbatim: ProtocolText.uid(uid))
-            .font(themeManager.currentTheme.secondaryBodyFont.weight(.semibold))
+            .font(themeManager.currentTheme.secondaryBodyBoldFont)
             .foregroundStyle(Color.urLightBlue)
             .lineLimit(1)
-            .padding(.horizontal, 7)
-            .padding(.vertical, 2)
+            .padding(.horizontal, KitSpace.s)
+            .padding(.vertical, KitSpace.xs)
             .background(
-                RoundedRectangle(cornerRadius: 6)
+                RoundedRectangle(cornerRadius: KitRadius.small)
                     .fill(themeManager.currentTheme.accentColor.opacity(0.35))
             )
             .fixedSize()
@@ -679,7 +676,7 @@ struct ProtocolTrendGlyph: View {
                     .accessibilityHidden(true)
             }
         } else {
-            HStack(spacing: 2) {
+            HStack(spacing: KitSpace.xs) {
                 Image(systemName: trend > 0 ? "arrow.up" : "arrow.down")
                     .font(.system(size: showsCount ? 11 : 10, weight: .bold))
                 if showsCount {
@@ -708,12 +705,12 @@ struct ProtocolYouPill: View {
         let rank = ProtocolFormat.rank(row.position)
         let margin = ProtocolText.margin(row.margin)
         Button(action: action) {
-            HStack(spacing: 10) {
+            HStack(spacing: KitSpace.s) {
                 Text(verbatim: ProtocolText.you)
-                    .font(themeManager.currentTheme.secondaryBodyFont.weight(.bold))
+                    .font(themeManager.currentTheme.secondaryBodyBoldFont)
                     .foregroundStyle(Color.urGreen)
                 Text(verbatim: rank)
-                    .font(themeManager.currentTheme.bodyFont.weight(.bold))
+                    .font(themeManager.currentTheme.bodyBoldFont)
                     .foregroundStyle(themeManager.currentTheme.textColor)
                     .monospacedDigit()
                 Text(verbatim: margin)
@@ -722,17 +719,17 @@ struct ProtocolYouPill: View {
                     .lineLimit(1)
                     .frame(maxWidth: .infinity, alignment: .leading)
                 Image(systemName: pointsUp ? "arrow.up" : "arrow.down")
-                    .font(.system(size: 14, weight: .semibold))
+                    .font(themeManager.currentTheme.kitDetailFont)
                     .foregroundStyle(Color.urGreen)
             }
-            .padding(.horizontal, 14)
+            .padding(.horizontal, KitSpace.l)
             .frame(height: 48)
             .background(
-                RoundedRectangle(cornerRadius: 12)
+                RoundedRectangle(cornerRadius: KitRadius.group)
                     .fill(themeManager.currentTheme.tintedBackgroundBase)
             )
             .overlay(
-                RoundedRectangle(cornerRadius: 12)
+                RoundedRectangle(cornerRadius: KitRadius.group)
                     .stroke(Color.urGreen.opacity(0.45), lineWidth: 1)
             )
             .contentShape(Rectangle())
@@ -758,7 +755,7 @@ struct ProtocolSidePane: View {
                 pointsStore: pointsStore,
                 claimOnEarnings: claimOnEarnings
             )
-            .padding()
+            .padding(KitSpace.l)
             .frame(maxWidth: TabletLayout.contentWidth, alignment: .leading)
             .frame(maxWidth: .infinity)
         }

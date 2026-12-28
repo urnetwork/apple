@@ -37,7 +37,7 @@ struct Top200ClaimView: View {
 
     var body: some View {
         ScrollView {
-            VStack(alignment: .leading, spacing: 16) {
+            VStack(alignment: .leading, spacing: KitSpace.l) {
                 Group {
                     if claim.loaded {
                         state
@@ -45,10 +45,10 @@ struct Top200ClaimView: View {
                         Top200ClaimSkeleton()
                     }
                 }
-                .padding()
+                .padding(KitSpace.l)
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .background(themeManager.currentTheme.tintedBackgroundBase)
-                .cornerRadius(12)
+                .cornerRadius(KitRadius.group)
 
                 if let deviceText = text(claim.deviceTextId) {
                     thisDevice(deviceText)
@@ -56,8 +56,8 @@ struct Top200ClaimView: View {
 
                 BittensorFundsDisclaimerText(disclaimer: claim.fundsDisclaimer, boxed: true)
             }
-            .padding(.horizontal)
-            .padding(.vertical, 16)
+            .padding(.horizontal, KitSpace.l)
+            .padding(.vertical, KitSpace.l)
             .tabletReadableColumn()
         }
         .background(themeManager.currentTheme.backgroundColor)
@@ -120,7 +120,7 @@ struct Top200ClaimView: View {
 
     @ViewBuilder
     private var state: some View {
-        VStack(alignment: .leading, spacing: 12) {
+        VStack(alignment: .leading, spacing: KitSpace.m) {
             if let title = text(claim.titleId) {
                 Text(verbatim: title)
                     .font(themeManager.currentTheme.toolbarTitleFont)
@@ -158,7 +158,7 @@ struct Top200ClaimView: View {
                     isProcessing: claim.busy,
                     accessibilityIdentifier: "top200.claim.action"
                 )
-                .padding(.top, 4)
+                .padding(.top, KitSpace.xs)
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
@@ -195,7 +195,7 @@ struct Top200ClaimView: View {
 
     /// The address the text names, whole, with Copy address.
     private var address: some View {
-        VStack(alignment: .leading, spacing: 8) {
+        VStack(alignment: .leading, spacing: KitSpace.s) {
             monospaced(claim.addressText)
                 .accessibilityIdentifier("top200.claim.address")
             UrButton(
@@ -223,9 +223,9 @@ struct Top200ClaimView: View {
             .textSelection(.enabled)
             .fixedSize(horizontal: false, vertical: true)
             .frame(maxWidth: .infinity, alignment: .leading)
-            .padding(12)
+            .padding(KitSpace.m)
             .background(themeManager.currentTheme.backgroundColor)
-            .cornerRadius(8)
+            .cornerRadius(KitRadius.small)
     }
 
     private func copy(_ value: String, item: CopiedItem) {
@@ -242,11 +242,11 @@ struct Top200ClaimView: View {
 
     /// This device's own place in the spot, and its way out of it or back in.
     private func thisDevice(_ deviceText: String) -> some View {
-        VStack(alignment: .leading, spacing: 8) {
+        VStack(alignment: .leading, spacing: KitSpace.s) {
             UrLabel(text: "This device")
             paragraph(deviceText, color: themeManager.currentTheme.textColor)
             if claim.deviceAction != SdkSnFleetClaimDeviceActionNone, let label = text(claim.deviceActionLabelId) {
-                HStack(spacing: 8) {
+                HStack(spacing: KitSpace.s) {
                     link(LocalizedStringKey(label), accessibilityIdentifier: "top200.claim.device", action: actOnDevice)
                         .disabled(claim.deviceBusy)
                     if claim.deviceBusy {
@@ -256,10 +256,10 @@ struct Top200ClaimView: View {
                 }
             }
         }
-        .padding()
+        .padding(KitSpace.l)
         .frame(maxWidth: .infinity, alignment: .leading)
         .background(themeManager.currentTheme.tintedBackgroundBase)
-        .cornerRadius(12)
+        .cornerRadius(KitRadius.group)
     }
 
     private func actOnDevice() {
@@ -289,9 +289,9 @@ struct Top200ClaimView: View {
     ) -> some View {
         Button(action: action) {
             Text(label)
-                .font(themeManager.currentTheme.secondaryBodyFont.weight(.semibold))
+                .font(themeManager.currentTheme.secondaryBodyBoldFont)
                 .foregroundColor(.urLightBlue)
-                .padding(.vertical, 6)
+                .padding(.vertical, KitSpace.s)
                 .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
@@ -308,7 +308,7 @@ struct Top200ClaimParagraphs: View {
     let claim: Top200ClaimInfo
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 8) {
+        VStack(alignment: .leading, spacing: KitSpace.s) {
             if let bodyText = Top200ClaimText.text(claim.bodyId, claim: claim) {
                 paragraph(bodyText, color: themeManager.currentTheme.textColor)
             }
@@ -338,21 +338,21 @@ struct Top200ClaimSkeleton: View {
     var framed = true
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 12) {
+        VStack(alignment: .leading, spacing: KitSpace.m) {
             if framed {
                 Skeleton(width: 160, height: 20)
             }
-            VStack(alignment: .leading, spacing: 8) {
+            VStack(alignment: .leading, spacing: KitSpace.s) {
                 Skeleton(height: 14)
                 Skeleton(height: 14)
                 Skeleton(width: 220, height: 14)
             }
-            VStack(alignment: .leading, spacing: 8) {
+            VStack(alignment: .leading, spacing: KitSpace.s) {
                 Skeleton(height: 14)
                 Skeleton(width: 180, height: 14)
             }
             if framed {
-                Skeleton(height: 48, cornerRadius: 8)
+                Skeleton(height: 48, cornerRadius: KitRadius.small)
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
@@ -381,7 +381,7 @@ struct Top200ClaimWalletSheet: View {
     var body: some View {
         // the manual form shows the whole message
         ScrollView {
-            VStack(alignment: .leading, spacing: 16) {
+            VStack(alignment: .leading, spacing: KitSpace.l) {
                 if let title = Top200ClaimText.text("top200_claim_wallet_sign_title") {
                     Text(verbatim: title)
                         .font(themeManager.currentTheme.toolbarTitleFont)
@@ -404,7 +404,7 @@ struct Top200ClaimWalletSheet: View {
                 )
                 BittensorFundsDisclaimerText(disclaimer: claim.fundsDisclaimer, boxed: true)
             }
-            .padding()
+            .padding(KitSpace.l)
             .frame(maxWidth: .infinity, alignment: .leading)
         }
         .background(themeManager.currentTheme.backgroundColor)

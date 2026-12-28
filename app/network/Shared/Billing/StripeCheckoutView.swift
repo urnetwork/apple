@@ -50,7 +50,7 @@ struct StripeCheckoutView: View {
                 .buttonStyle(.plain)
                 .help(String(localized: "Close"))
             }
-            .padding()
+            .padding(KitSpace.l)
 
             StripeCheckoutWebView(
                 request: request,

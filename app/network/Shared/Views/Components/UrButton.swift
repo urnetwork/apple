@@ -157,6 +157,50 @@ struct UrButton: View {
     }
 }
 
+/// The same button for a control the system draws itself, such as ShareLink
+/// and PhotosPicker: primary or secondary, as wide as its place.
+struct UrSystemButtonStyle: ButtonStyle {
+
+    var isPrimary = false
+
+    func makeBody(configuration: Configuration) -> some View {
+        UrSystemButtonBody(configuration: configuration, isPrimary: isPrimary)
+    }
+}
+
+private struct UrSystemButtonBody: View {
+
+    @EnvironmentObject private var themeManager: ThemeManager
+    @Environment(\.isEnabled) private var isEnabled
+
+    let configuration: ButtonStyleConfiguration
+    let isPrimary: Bool
+
+    private var fill: Color {
+        if isPrimary {
+            return configuration.isPressed ? ThemePalette.primaryPressedColor : themeManager.currentTheme.accentColor
+        }
+        return configuration.isPressed ? ThemePalette.pressedSurfaceColor : .clear
+    }
+
+    var body: some View {
+        configuration.label
+            .font(themeManager.currentTheme.kitButtonFont)
+            .foregroundColor(isPrimary ? ThemePalette.onBlueFillTextColor : themeManager.currentTheme.textColor)
+            .multilineTextAlignment(.center)
+            .frame(maxWidth: .infinity)
+            .frame(minHeight: KitSpace.button)
+            .padding(.horizontal, KitSpace.l)
+            .background(RoundedRectangle(cornerRadius: KitRadius.group).fill(fill))
+            .overlay(
+                RoundedRectangle(cornerRadius: KitRadius.group)
+                    .strokeBorder(isPrimary ? .clear : themeManager.currentTheme.borderEmphasisColor, lineWidth: KitSpace.hairline)
+            )
+            .contentShape(Rectangle())
+            .opacity(isEnabled ? 1 : 0.38)
+    }
+}
+
 /// The button's fill, at rest, under the pointer and pressed, and the one
 /// focus ring (owner, 2026-12-07, the light theme review: "2 px with a 2 px
 /// gap: #0039DE in light, #D6E6F4 in dark"), which from iOS 17 and macOS 14

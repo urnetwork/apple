@@ -83,13 +83,13 @@ struct PostQuantumIdentityShareSheet: View {
                 ) {
                     shareLabel
                 }
-                .buttonStyle(.borderedProminent)
+                .buttonStyle(UrSystemButtonStyle(isPrimary: true))
             } else {
                 // the png is here once the raster shows
                 Button(action: {}) {
                     shareLabel
                 }
-                .buttonStyle(.borderedProminent)
+                .buttonStyle(UrSystemButtonStyle(isPrimary: true))
                 .disabled(true)
             }
 
@@ -98,7 +98,7 @@ struct PostQuantumIdentityShareSheet: View {
         }
         .padding(.horizontal, KitSpace.xl)
         #if os(macOS)
-        .frame(minWidth: 420, minHeight: 560)
+        .frame(minWidth: KitSpace.dialog, minHeight: 560)
         #endif
 
     }

@@ -90,9 +90,6 @@ enum KitRadius {
     static let group: CGFloat = 12
     /// what sits on a card: chips, a code block
     static let small: CGFloat = 8
-    /// the Mac's cards on the shipped Settings page, as round as the shipped
-    /// cards above and below them
-    static let shippedCard: CGFloat = 16
 }
 
 /// The type, by its use. The faces and sizes are the shipped app's; each grows

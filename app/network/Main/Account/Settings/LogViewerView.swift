@@ -53,7 +53,7 @@ struct LogViewerView: View {
                         Text(verbatim: "\(section.source)/\(section.name)")
                             .font(themeManager.currentTheme.secondaryBodyFont)
                             .foregroundColor(themeManager.currentTheme.textMutedColor)
-                            .padding(.top, section.id == 0 ? 0 : 16)
+                            .padding(.top, section.id == 0 ? 0 : KitSpace.l)
                             .padding(.bottom, KitSpace.xs)
                         if section.truncated {
                             Text(verbatim: "…")

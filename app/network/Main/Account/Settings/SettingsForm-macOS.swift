@@ -61,7 +61,7 @@ struct SettingsForm_macOS: View {
         if !provideEnabled {
             return .urCoral
         } else if providePaused {
-            return .urYellow
+            return ThemePalette.connectingStatusColor
         } else {
             return .urGreen
         }

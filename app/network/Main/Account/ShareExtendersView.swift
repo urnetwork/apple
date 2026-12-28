@@ -91,10 +91,8 @@ struct ShareExtendersView: View {
                                 Image(systemName: "square.and.arrow.up")
                                 Text("Share extenders")
                             }
-                            .frame(maxWidth: .infinity)
-                            .padding(.vertical, KitSpace.s)
                         }
-                        .buttonStyle(.borderedProminent)
+                        .buttonStyle(UrSystemButtonStyle(isPrimary: true))
                     }
 
                 }

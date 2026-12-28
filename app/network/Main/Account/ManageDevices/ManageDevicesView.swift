@@ -504,7 +504,7 @@ struct ManageDevicesSheet: View {
                 }
         }
         #if os(macOS)
-        .frame(minWidth: 480, minHeight: 520)
+        .frame(minWidth: KitSpace.dialogWide, minHeight: 520)
         #endif
     }
 }

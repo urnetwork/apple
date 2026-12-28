@@ -215,7 +215,7 @@ struct LicenseDetailView: View {
                     Divider()
 
                     Text(verbatim: entry.text)
-                        .font(.system(.footnote, design: .monospaced))
+                        .font(themeManager.currentTheme.kitCodeFont)
                         .foregroundColor(themeManager.currentTheme.textColor)
                         .textSelection(.enabled)
                         .fixedSize(horizontal: false, vertical: true)

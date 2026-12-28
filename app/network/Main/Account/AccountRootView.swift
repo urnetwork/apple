@@ -897,7 +897,7 @@ struct AccountRootView: View {
         // method is added to THIS network, so its plan and balance stay
         .signedInSheet(isPresented: $viewModel.isPresentedCreateAccount) {
             createAccountSheet
-                .frame(minWidth: 520, minHeight: 620)
+                .frame(minWidth: KitSpace.dialogWide, minHeight: 620)
         }
         .toolbar {
             ToolbarItem(placement: .automatic) {

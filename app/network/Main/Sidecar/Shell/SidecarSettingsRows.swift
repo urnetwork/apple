@@ -244,7 +244,7 @@ struct SidecarSettingsRows: View {
                 .padding(.vertical, KitSpace.l)
                 .padding(.horizontal, KitSpace.edge)
                 .background(themeManager.currentTheme.tintedBackgroundBase)
-                .clipShape(RoundedRectangle(cornerRadius: KitRadius.shippedCard, style: .continuous))
+                .clipShape(RoundedRectangle(cornerRadius: KitRadius.group, style: .continuous))
 
             Spacer().frame(height: KitSpace.xxl)
             #endif
@@ -279,7 +279,7 @@ struct SidecarSettingsRows: View {
             }
             .padding(.horizontal, KitSpace.edge)
             .background(themeManager.currentTheme.tintedBackgroundBase)
-            .clipShape(RoundedRectangle(cornerRadius: KitRadius.shippedCard, style: .continuous))
+            .clipShape(RoundedRectangle(cornerRadius: KitRadius.group, style: .continuous))
 
             Spacer().frame(height: KitSpace.xxl)
             #endif

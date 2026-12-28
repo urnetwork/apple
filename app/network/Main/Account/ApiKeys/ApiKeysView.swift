@@ -403,7 +403,7 @@ private struct ApiKeyCreateSheet: View {
         }
         .sheetHeld(held)
         #if os(macOS)
-        .frame(minWidth: 440, idealWidth: 480, minHeight: 340)
+        .frame(minWidth: KitSpace.dialog, minHeight: 340)
         #endif
     }
 
@@ -495,7 +495,7 @@ private struct ApiKeyCreateSheet: View {
                     .foregroundColor(themeManager.currentTheme.textMutedColor)
 
                 Text(verbatim: keyShown ? created.apiKey : String(repeating: "•", count: 24))
-                    .font(.system(.body, design: .monospaced))
+                    .font(themeManager.currentTheme.kitCodeFont)
                     .foregroundColor(themeManager.currentTheme.textColor)
                     .fixedSize(horizontal: false, vertical: true)
                     .frame(maxWidth: .infinity, alignment: .leading)

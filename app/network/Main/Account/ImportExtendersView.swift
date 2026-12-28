@@ -161,10 +161,8 @@ struct ImportExtendersView: View {
                 Image(systemName: "photo")
                 Text("Choose photo")
             }
-            .frame(maxWidth: .infinity)
-            .padding(.vertical, KitSpace.s)
         }
-        .buttonStyle(.bordered)
+        .buttonStyle(UrSystemButtonStyle())
         .disabled(store.changing != nil)
 
         #if os(macOS)

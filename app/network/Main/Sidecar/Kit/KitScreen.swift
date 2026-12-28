@@ -267,6 +267,9 @@ struct KitConfirmation {
     let message: String
     /// names the act, never "OK"
     let action: KitAction
+    /// where leaving things as they are has words of its own and tells the
+    /// sdk: it is what Escape and back do too
+    var cancel: KitAction?
 }
 
 extension View {
@@ -286,7 +289,11 @@ extension View {
             ),
             presenting: confirmation.wrappedValue
         ) { asked in
-            Button("Cancel", role: .cancel) {}
+            Button(role: .cancel) {
+                asked.cancel?.run()
+            } label: {
+                Text(verbatim: asked.cancel?.label ?? String(localized: "Cancel"))
+            }
             Button(role: asked.action.isDanger ? .destructive : nil, action: asked.action.run) {
                 Text(verbatim: asked.action.label)
             }

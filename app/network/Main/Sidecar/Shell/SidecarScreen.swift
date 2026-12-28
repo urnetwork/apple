@@ -142,6 +142,17 @@ struct SidecarHostStateView: View {
     @Environment(\.sidecarSignIn) private var signIn
     @Environment(\.sidecarEnter) private var enter
     @State private var confirmation: KitConfirmation?
+    @State private var isShowingStorage = false
+
+    /// After a removal the storage may still be here, to be exported.
+    private var openStorage: KitAction? {
+        guard host.opened != nil else { return nil }
+        switch host.state {
+        case .revoked, .waiting(by: SdkSidecarWaitingRemoved, _): break
+        default: return nil
+        }
+        return KitAction(label: sidecarText("account_storage")) { isShowingStorage = true }
+    }
 
     var body: some View {
         KitColumn {
@@ -158,6 +169,19 @@ struct SidecarHostStateView: View {
             }
         }
         .kitConfirmation($confirmation)
+        .signedInSheet(isPresented: $isShowingStorage) {
+            NavigationStack {
+                StorageExportView(isAfterRemoval: true)
+                    .toolbar {
+                        ToolbarItem(placement: .cancellationAction) {
+                            Button(String(localized: "Close")) { isShowingStorage = false }
+                        }
+                    }
+            }
+            #if os(macOS)
+            .frame(minWidth: 400, idealWidth: TabletLayout.contentWidth, minHeight: 480)
+            #endif
+        }
         // the question is about a state that went
         .kitOnChange(of: host.state.action) { _ in confirmation = nil }
     }
@@ -169,8 +193,8 @@ struct SidecarHostStateView: View {
             text: [host.state.words, host.state.message, host.state.comesFirst(signIn)]
                 .filter { !$0.isEmpty }
                 .joined(separator: "\n"),
-            action: first ?? own,
-            other: first == nil ? nil : own
+            action: first ?? own ?? openStorage,
+            other: first != nil ? own : own != nil ? openStorage : nil
         )
     }
 

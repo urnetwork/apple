@@ -44,6 +44,8 @@ struct StorageEnclaveLine: SidecarScreenValue, Hashable {
     var alsoMovesOut = false
     /// why the last try didn't open it
     var errorId = ""
+    /// a device that the person is asked about after Unlock, nil for none
+    var otherHolder: StorageOtherHolder?
 
     var isOpening: Bool { stateId == SdkSidecarStorageEnclaveOpening }
     var isSigningIn: Bool { signInPageId != SdkSidecarSignInPageNone }
@@ -88,7 +90,8 @@ final class StorageEnclaveController: SidecarScreenController {
                 signInPageId: $0.signInPageId,
                 endsAt: sidecarDate(millis: $0.endsAtMillis),
                 alsoMovesOut: $0.alsoMoveOut,
-                errorId: $0.errorId
+                errorId: $0.errorId,
+                otherHolder: StorageOtherHolder($0.otherHolder)
             )
         }
     }
@@ -97,6 +100,10 @@ final class StorageEnclaveController: SidecarScreenController {
     func unlock() { enclave.unlock() }
     func signIn() { enclave.signIn() }
     func cancelSignIn() { enclave.cancelSignIn() }
+    /// The person still has the device that was asked about: nothing changes.
+    func keepOtherHolder() { enclave.cancelHolderLost() }
+    /// Their word that the device of `key` is lost too.
+    func confirmHolderLost(_ key: String) { enclave.confirmHolderLost(key) }
 }
 
 /// The controller's listener, on an sdk thread.

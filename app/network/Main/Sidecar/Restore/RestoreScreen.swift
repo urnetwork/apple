@@ -92,6 +92,8 @@ struct RestoreScreen {
     var actId = ""
     /// an SdkSidecarStorageRestoreError id, "" for none
     var errorId = ""
+    /// a device that the person is asked about after the words, nil for none
+    var otherHolder: StorageOtherHolder?
     /// nothing else can be done with this device until it is over
     var hasBegun = false
     /// the set-up page has the way here
@@ -187,10 +189,15 @@ struct RestoreWait: Equatable {
 extension RestoreScreen {
     /// Why the last act did nothing, nil for nothing to say. An id of a later
     /// sdk is one that may be tried again.
-    var error: String? { errorId.isEmpty ? nil : Self.words(errorId) }
+    var error: String? {
+        errorId.isEmpty || (errorId == SdkSidecarStorageRestoreErrorOtherHolder && otherHolder != nil)
+            ? nil : Self.words(errorId)
+    }
 
     static func words(_ errorId: String) -> String {
         switch errorId {
+        case SdkSidecarStorageRestoreErrorOtherHolder:
+            return sidecarText("storage_other_holder_kept")
         case SdkSidecarStorageRestoreErrorWordsOther:
             return sidecarText("storage_restore_words_other")
         case SdkSidecarStorageRestoreErrorWordsReplaced:

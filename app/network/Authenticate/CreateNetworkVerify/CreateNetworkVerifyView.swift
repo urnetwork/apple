@@ -225,6 +225,9 @@ struct CreateNetworkVerifyView: View {
                     #endif
                 }
                 .navigationBarBackButtonHidden(true)
+                .onDisappear {
+                    viewModel.leave()
+                }
                 .onReceive(cooldownTimer) { _ in
                     viewModel.tick()
                 }
@@ -259,6 +262,8 @@ struct CreateNetworkVerifyView: View {
             hideKeyboard()
             #endif
             
+            // the main screens say so once they stand (ContentView)
+            deviceManager.setSignUpPasswordRetired(viewModel.passwordRetired)
             await handleSuccess(jwt, request)
             // TODO: clear viewmodel loading state
             break

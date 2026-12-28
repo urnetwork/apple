@@ -800,11 +800,11 @@ struct BittensorKeyWordGrid: View {
                 HStack(spacing: KitSpace.xs) {
                     Text(verbatim: "\(index + 1).")
                         .foregroundColor(mutedColor)
-                        .font(.system(.caption, design: .monospaced))
+                        .font(Theme.standard.kitCodeFont)
                         .frame(width: 24, alignment: .trailing)
                     Text(verbatim: word)
                         .foregroundColor(textColor)
-                        .font(.system(.body, design: .monospaced))
+                        .font(Theme.standard.kitCodeFont)
                         .lineLimit(1)
                     Spacer(minLength: 0)
                 }

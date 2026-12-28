@@ -153,29 +153,33 @@ struct EmojiTagSheet: View {
             HStack(spacing: KitSpace.s) {
                 Spacer()
                 if !currentTag.isEmpty {
-                    Button(action: onClear) {
-                        Text("Clear")
-                    }
-                    .disabled(isSaving)
+                    KitButton(
+                        action: KitAction(label: String(localized: "Clear"), isEnabled: !isSaving, run: onClear),
+                        weight: .text
+                    )
                 }
-                Button(action: onDismiss) {
-                    Text("Cancel")
-                }
-                .disabled(isSaving)
-                Button(action: {
-                    if canSave {
-                        onSave(normalized)
-                    }
-                }) {
-                    Text("Save")
-                }
-                .buttonStyle(.borderedProminent)
-                .disabled(!canSave)
+                UrButton(
+                    text: "Cancel",
+                    action: onDismiss,
+                    style: .secondary,
+                    enabled: !isSaving,
+                    isFullWidth: false
+                )
+                UrButton(
+                    text: "Save",
+                    action: {
+                        if canSave {
+                            onSave(normalized)
+                        }
+                    },
+                    enabled: canSave,
+                    isFullWidth: false
+                )
             }
         }
         .padding(KitSpace.l)
         #if os(macOS)
-        .frame(minWidth: 480, minHeight: 600)
+        .frame(minWidth: KitSpace.dialogWide, minHeight: 600)
         #endif
         .background(themeManager.currentTheme.backgroundColor.ignoresSafeArea())
     }

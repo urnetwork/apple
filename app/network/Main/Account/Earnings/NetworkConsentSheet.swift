@@ -85,7 +85,7 @@ struct NetworkConsentSheet: View {
         case .addressEntry:
             TextField("", text: $flow.address, prompt: Text("Enter a Bittensor address"))
                 .textFieldStyle(.roundedBorder)
-                .font(.system(.body, design: .monospaced))
+                .font(themeManager.currentTheme.kitCodeFont)
                 .autocorrectionDisabled()
                 #if os(iOS)
                 .textInputAutocapitalization(.never)

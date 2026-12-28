@@ -149,7 +149,7 @@ struct Top200SignView: View {
                 .buttonStyle(.plain)
             }
             TextEditor(text: $model.bindingText)
-                .font(.system(.footnote, design: .monospaced))
+                .font(themeManager.currentTheme.kitCodeFont)
                 .autocorrectionDisabled()
                 #if os(iOS)
                 .textInputAutocapitalization(.never)
@@ -192,7 +192,7 @@ struct Top200SignView: View {
                 .font(themeManager.currentTheme.secondaryBodyFont)
                 .foregroundColor(themeManager.currentTheme.textColor)
             Text(verbatim: payload)
-                .font(.system(.footnote, design: .monospaced))
+                .font(themeManager.currentTheme.kitCodeFont)
                 .foregroundColor(themeManager.currentTheme.textColor)
                 .textSelection(.enabled)
                 .frame(maxWidth: .infinity, alignment: .leading)
@@ -215,7 +215,7 @@ struct Top200SignView: View {
                 .foregroundColor(themeManager.currentTheme.textMutedColor)
             Spacer()
             Text(verbatim: value.map(Top200Bindings.shortHex) ?? "—")
-                .font(.system(.body, design: .monospaced))
+                .font(themeManager.currentTheme.kitCodeFont)
                 .foregroundColor(themeManager.currentTheme.textColor)
             if let value {
                 Button(action: {
@@ -238,7 +238,7 @@ struct Top200SignView: View {
                 .foregroundColor(themeManager.currentTheme.textMutedColor)
             Spacer()
             Text(verbatim: value)
-                .font(.system(.body, design: .monospaced))
+                .font(themeManager.currentTheme.kitCodeFont)
                 .foregroundColor(themeManager.currentTheme.textColor)
         }
     }
@@ -251,7 +251,7 @@ struct Top200SignView: View {
                 .font(themeManager.currentTheme.secondaryBodyFont)
                 .foregroundColor(themeManager.currentTheme.textMutedColor)
             Text(verbatim: value)
-                .font(.system(.footnote, design: .monospaced))
+                .font(themeManager.currentTheme.kitCodeFont)
                 .foregroundColor(themeManager.currentTheme.textColor)
                 .textSelection(.enabled)
                 .fixedSize(horizontal: false, vertical: true)

@@ -461,7 +461,7 @@ struct OutOfDataUpsellPresenter: ViewModifier {
                     dismiss: { isPresentedDataPacks = false }
                 )
                 #if os(macOS)
-                .frame(minWidth: 480, minHeight: 480)
+                .frame(minWidth: KitSpace.dialogWide, minHeight: 480)
                 #endif
             }
     }

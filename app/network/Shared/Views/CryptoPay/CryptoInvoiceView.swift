@@ -342,7 +342,7 @@ struct CryptoInvoiceView: View {
 
             HStack(alignment: .firstTextBaseline, spacing: KitSpace.m) {
                 Text(verbatim: value)
-                    .font(monospaced ? .system(size: 13, design: .monospaced) : themeManager.currentTheme.bodyFont)
+                    .font(monospaced ? themeManager.currentTheme.kitCodeFont : themeManager.currentTheme.bodyFont)
                     .foregroundColor(themeManager.currentTheme.textColor)
                     .textSelection(.enabled)
                     .fixedSize(horizontal: false, vertical: true)

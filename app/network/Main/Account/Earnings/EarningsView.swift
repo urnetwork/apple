@@ -324,7 +324,7 @@ struct EarningsView: View {
             .presentationDetents([.medium])
             .presentationDragIndicator(.visible)
             #elseif os(macOS)
-            .frame(minWidth: 460, minHeight: 320)
+            .frame(minWidth: KitSpace.dialog, minHeight: 320)
             #endif
         }
         .sheetOffTheFold(isPresented: $presentClaimSheet) {
@@ -337,7 +337,7 @@ struct EarningsView: View {
             .presentationDetents([.large])
             .presentationDragIndicator(.visible)
             #elseif os(macOS)
-            .frame(minWidth: 480, minHeight: 560)
+            .frame(minWidth: KitSpace.dialogWide, minHeight: 560)
             #endif
         }
         .sheetOffTheFold(isPresented: $presentLedgerClaimSheet) {
@@ -350,7 +350,7 @@ struct EarningsView: View {
             .presentationDetents([.large])
             .presentationDragIndicator(.visible)
             #elseif os(macOS)
-            .frame(minWidth: 480, minHeight: 560)
+            .frame(minWidth: KitSpace.dialogWide, minHeight: 560)
             #endif
         }
         .sheetOffTheFold(isPresented: $presentRelayClaimSheet) {
@@ -369,7 +369,7 @@ struct EarningsView: View {
             .presentationDetents([.large])
             .presentationDragIndicator(.visible)
             #elseif os(macOS)
-            .frame(minWidth: 480, minHeight: 560)
+            .frame(minWidth: KitSpace.dialogWide, minHeight: 560)
             #endif
         }
         .sheetOffTheFold(isPresented: $presentWalletDisconnectSheet) {
@@ -392,7 +392,7 @@ struct EarningsView: View {
             .presentationDetents([.medium, .large])
             .presentationDragIndicator(.visible)
             #elseif os(macOS)
-            .frame(minWidth: 460, minHeight: 320)
+            .frame(minWidth: KitSpace.dialog, minHeight: 320)
             #endif
         }
         .sheetOffTheFold(isPresented: $presentConsentSheet, onDismiss: {
@@ -416,7 +416,7 @@ struct EarningsView: View {
             .presentationDetents([.medium, .large])
             .presentationDragIndicator(.visible)
             #elseif os(macOS)
-            .frame(minWidth: 460, minHeight: 320)
+            .frame(minWidth: KitSpace.dialog, minHeight: 320)
             #endif
         }
         // leaving discards a phrase that is only in memory; a signed consent on
@@ -440,7 +440,7 @@ struct EarningsView: View {
                 .presentationDetents([.large])
                 .presentationDragIndicator(.visible)
                 #elseif os(macOS)
-                .frame(minWidth: 480, minHeight: 560)
+                .frame(minWidth: KitSpace.dialogWide, minHeight: 560)
                 #endif
         }
         // a conversion that was sent goes on without the screen
@@ -454,7 +454,7 @@ struct EarningsView: View {
             .presentationDetents([.large])
             .presentationDragIndicator(.visible)
             #elseif os(macOS)
-            .frame(minWidth: 480, minHeight: 560)
+            .frame(minWidth: KitSpace.dialogWide, minHeight: 560)
             #endif
         }
         // a key replaces the payout wallet from the next epoch: warned first,

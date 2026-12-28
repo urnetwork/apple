@@ -96,7 +96,7 @@ struct Top200ClaimView: View {
             .presentationDetents([.medium, .large])
             .presentationDragIndicator(.visible)
             #elseif os(macOS)
-            .frame(minWidth: 460, minHeight: 360)
+            .frame(minWidth: KitSpace.dialog, minHeight: 360)
             #endif
         }
         .alert(
@@ -218,7 +218,7 @@ struct Top200ClaimView: View {
 
     private func monospaced(_ value: String) -> some View {
         Text(verbatim: value)
-            .font(.system(.footnote, design: .monospaced))
+            .font(themeManager.currentTheme.kitCodeFont)
             .foregroundColor(themeManager.currentTheme.textColor)
             .textSelection(.enabled)
             .fixedSize(horizontal: false, vertical: true)

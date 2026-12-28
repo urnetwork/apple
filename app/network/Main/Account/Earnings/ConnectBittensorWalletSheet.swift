@@ -65,7 +65,7 @@ struct ConnectBittensorWalletSheet: View {
             WalletNotRetroactiveNote()
             TextField("", text: $flow.manualAddress, prompt: Text("Enter a Bittensor address"))
                 .textFieldStyle(.roundedBorder)
-                .font(.system(.body, design: .monospaced))
+                .font(themeManager.currentTheme.kitCodeFont)
                 .autocorrectionDisabled()
                 #if os(iOS)
                 .textInputAutocapitalization(.never)
@@ -99,7 +99,7 @@ struct ConnectBittensorWalletSheet: View {
             }
             if let address = flow.address {
                 Text(verbatim: address)
-                    .font(.system(.footnote, design: .monospaced))
+                    .font(themeManager.currentTheme.kitCodeFont)
                     .foregroundColor(themeManager.currentTheme.textMutedColor)
             }
             UrButton(text: "Continue", action: {

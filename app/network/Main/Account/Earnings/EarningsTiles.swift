@@ -291,7 +291,7 @@ struct BittensorWalletCard: View {
                     Image(systemName: "checkmark.seal.fill")
                         .foregroundColor(ThemePalette.accentMarkColor)
                     Text(verbatim: shortAddress(wallet.coldkeySs58))
-                        .font(.system(.body, design: .monospaced))
+                        .font(themeManager.currentTheme.kitCodeFont)
                         .foregroundColor(themeManager.currentTheme.textColor)
                     Button(action: {
                         EarningsClipboard.copy(wallet.coldkeySs58)
@@ -327,7 +327,7 @@ struct BittensorWalletCard: View {
                         .foregroundColor(localKey.linked ? ThemePalette.accentMarkColor : themeManager.currentTheme.textMutedColor)
                         .accessibilityHidden(true)
                     Text(verbatim: shortAddress(localKey.address))
-                        .font(.system(.body, design: .monospaced))
+                        .font(themeManager.currentTheme.kitCodeFont)
                         .foregroundColor(themeManager.currentTheme.textColor)
                     Spacer()
                 }

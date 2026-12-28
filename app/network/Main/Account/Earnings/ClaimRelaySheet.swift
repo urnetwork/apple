@@ -374,7 +374,7 @@ struct SnClaimRelayRows: View {
                         .buttonStyle(.plain)
                     }
                 }
-                .padding(.vertical, inSheet ? 12 : 4)
+                .padding(.vertical, inSheet ? KitSpace.m : KitSpace.xs)
                 if inSheet, row.id != rows.last?.id {
                     Divider()
                 }

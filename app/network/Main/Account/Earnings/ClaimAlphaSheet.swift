@@ -182,7 +182,7 @@ struct ClaimGasCard: View {
             if let gasKey {
                 HStack {
                     Text(verbatim: shortSs58(gasKey.mirrorSs58))
-                        .font(.system(.body, design: .monospaced))
+                        .font(themeManager.currentTheme.kitCodeFont)
                         .foregroundColor(themeManager.currentTheme.textColor)
                     Button(action: {
                         EarningsClipboard.copy(gasKey.mirrorSs58)

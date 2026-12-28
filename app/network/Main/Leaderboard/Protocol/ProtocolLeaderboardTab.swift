@@ -193,7 +193,7 @@ struct ProtocolLeaderboardTab: View {
                 .presentationDetents([.medium, .large])
                 .presentationDragIndicator(.visible)
                 #elseif os(macOS)
-                .frame(minWidth: 420, minHeight: 520)
+                .frame(minWidth: KitSpace.dialogWide, minHeight: 520)
                 #endif
         }
     }
@@ -602,7 +602,7 @@ struct ProtocolLabelChip: View {
         case .likely:
             return Color.urGreen.opacity(0.12)
         case .borderline:
-            return Color.urAmber.opacity(0.12)
+            return Color.urAmber.opacity(0.14)
         case .estimate, .unlikely, .notMeasurable:
             return .clear
         }
@@ -613,7 +613,7 @@ struct ProtocolLabelChip: View {
         case .likely:
             return Color.urGreen.opacity(0.45)
         case .borderline:
-            return Color.urAmber.opacity(0.45)
+            return Color.urAmber.opacity(0.35)
         case .estimate:
             return themeManager.currentTheme.textMutedColor.opacity(0.7)
         case .unlikely, .notMeasurable:
@@ -628,8 +628,8 @@ struct ProtocolLabelChip: View {
                 : themeManager.currentTheme.secondaryBodyBoldFont)
             .foregroundStyle(foreground)
             .lineLimit(1)
-            .padding(.horizontal, compact ? 7 : 9)
-            .padding(.vertical, compact ? 2 : 3)
+            .padding(.horizontal, KitSpace.s)
+            .padding(.vertical, KitSpace.xs)
             .background(Capsule().fill(fill))
             .overlay(Capsule().stroke(stroke, lineWidth: 1))
             .fixedSize()
@@ -678,7 +678,7 @@ struct ProtocolTrendGlyph: View {
         } else {
             HStack(spacing: KitSpace.xs) {
                 Image(systemName: trend > 0 ? "arrow.up" : "arrow.down")
-                    .font(.system(size: showsCount ? 11 : 10, weight: .bold))
+                    .font(themeManager.currentTheme.kitCaptionFont)
                 if showsCount {
                     Text(verbatim: ProtocolFormat.count(abs(trend)))
                         .font(themeManager.currentTheme.secondaryBodyFont)

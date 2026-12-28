@@ -512,7 +512,7 @@ struct PointsPositionIndicator: View {
                 if labelShown {
                     dragLabel
                         .frame(height: labelHeight)
-                        .padding(.trailing, PointsLeaderboardIndicator.thumbWidth + 4)
+                        .padding(.trailing, PointsLeaderboardIndicator.thumbWidth + KitSpace.xs)
                         .padding(.top, trackInset)
                         .offset(y: offset + thumbLength / 2 - labelHeight / 2)
                         .transition(.opacity)

@@ -159,7 +159,7 @@ struct BittensorKeyActiveBody: View {
                 BittensorKeyStatusRow(dot: .urGreen, text: "Key on this device, recovery phrase saved")
                 BittensorKeyCardLink(text: "View key", action: actions.openKeyScreen, accessibilityIdentifier: "earnings.key.show")
             } else {
-                BittensorKeyStatusRow(dot: .urYellow, text: "Key on this device, not backed up yet")
+                BittensorKeyStatusRow(dot: ThemePalette.connectingStatusColor, text: "Key on this device, not backed up yet")
                 UrButton(
                     text: "Back up your key",
                     action: actions.openKeyScreen,
@@ -306,7 +306,7 @@ struct BittensorKeyAddressRow: View {
                 .foregroundColor(ThemePalette.accentMarkColor)
                 .accessibilityHidden(true)
             Text(verbatim: shortAddress(address))
-                .font(.system(.body, design: .monospaced))
+                .font(themeManager.currentTheme.kitCodeFont)
                 .foregroundColor(themeManager.currentTheme.textColor)
             Button(action: {
                 EarningsClipboard.copy(address)
@@ -396,7 +396,7 @@ struct BittensorFundsDisclaimerText: View {
                     .foregroundColor(themeManager.currentTheme.textColor)
                     .fixedSize(horizontal: false, vertical: true)
             }
-            .padding(boxed ? 12 : 0)
+            .padding(boxed ? KitSpace.m : 0)
             .frame(maxWidth: .infinity, alignment: .leading)
             .background(boxed ? themeManager.currentTheme.tintedBackgroundBase : Color.clear)
             .cornerRadius(boxed ? 8 : 0)
@@ -467,7 +467,7 @@ struct BittensorKeyBackupBanner: View {
         Button(action: open) {
             HStack(alignment: .top, spacing: KitSpace.s) {
                 Image(systemName: "exclamationmark.triangle.fill")
-                    .foregroundColor(.urYellow)
+                    .foregroundColor(ThemePalette.connectingStatusColor)
                     .accessibilityHidden(true)
                 VStack(alignment: .leading, spacing: KitSpace.xs) {
                     Text("Back up your key")
@@ -491,7 +491,7 @@ struct BittensorKeyBackupBanner: View {
             .cornerRadius(KitRadius.group)
             .overlay(
                 RoundedRectangle(cornerRadius: KitRadius.group)
-                    .stroke(Color.urYellow.opacity(0.6), lineWidth: 1)
+                    .stroke(ThemePalette.connectingStatusColor, lineWidth: KitSpace.hairline)
             )
             .contentShape(Rectangle())
         }

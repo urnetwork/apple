@@ -203,7 +203,7 @@ struct BittensorConvertScreen: View {
                 set: { model.edit($0) }
             ))
                 .textFieldStyle(.roundedBorder)
-                .font(.system(.body, design: .monospaced))
+                .font(themeManager.currentTheme.kitCodeFont)
                 .autocorrectionDisabled()
                 #if os(iOS)
                 .keyboardType(.decimalPad)
@@ -234,7 +234,7 @@ struct BittensorConvertScreen: View {
             Spacer(minLength: 0)
             // an empty number still measures as one line
             Text(verbatim: value.isEmpty ? " " : value)
-                .font(.system(.body, design: .monospaced))
+                .font(themeManager.currentTheme.kitCodeFont)
                 .foregroundColor(themeManager.currentTheme.textColor)
                 .multilineTextAlignment(.trailing)
                 .overlay(alignment: .trailing) {

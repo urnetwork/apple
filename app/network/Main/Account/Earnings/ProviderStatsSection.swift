@@ -191,7 +191,7 @@ struct ProviderStatsSection: View {
             )
             Group {
                 #if os(macOS)
-                transportView.frame(minWidth: 480, minHeight: 540)
+                transportView.frame(minWidth: KitSpace.dialogWide, minHeight: 540)
                 #else
                 transportView
                 #endif

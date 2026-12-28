@@ -495,6 +495,13 @@ private struct StorageExportPage: View {
             primary: isRunning ? nil : primary
         ) {
             if isSignedOut {
+                if let place = screen.place {
+                    KitSection {
+                        KitGroup {
+                            KitRow(title: StorageWords.place(place), supporting: StorageWords.cloud(place))
+                        }
+                    }
+                }
                 KitPageNote(StorageWords.apart(screen.apartId))
             }
             KitPageNote(sidecarText("storage_export_about"))

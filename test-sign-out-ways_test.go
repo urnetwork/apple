@@ -96,7 +96,11 @@ func TestOnlyTheOneSignOutEndsTheSignIn(t *testing.T) {
 		{"the sidecar's sign-out", `\.(signOut|deleteStorageAndSignOut|leaveStorageAndSignOut|signOutAndLeave)\(version\)`, map[string]int{
 			"Main/Sidecar/SignOut/SidecarSignOut.swift": 4,
 		}},
-		{"the question", `\bsignOut\.begin\(?`, map[string]int{"ContentView.swift": 2, "NetworkApp.swift": 1}},
+		{"the question", `\bsignOut\.begin\(?`, map[string]int{
+			"ContentView.swift": 2, "NetworkApp.swift": 1,
+			// Sign out on the page of a removed device that still keeps its storage
+			"Main/Sidecar/Shell/SidecarScreen.swift": 1,
+		}},
 	} {
 		found := signOutWaysCalls(files, check.pattern)
 		for path, n := range found {

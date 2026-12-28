@@ -124,7 +124,7 @@ struct KitButton: View {
 
     private func look(words: Color, edge: Color = .clear, washes: Bool = false, surface: Bool = false) -> UrButtonLook {
         UrButtonLook(
-            font: themeManager.currentTheme.kitBodyFont.weight(KitType.strong),
+            font: themeManager.currentTheme.kitButtonFont,
             words: words,
             edge: edge,
             radius: KitRadius.group,

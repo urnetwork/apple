@@ -608,6 +608,8 @@ func TestSidecarKitValuesAreTheTables(t *testing.T) {
 		"Font.custom(\"ABCGravity-Extended\", size: 20, relativeTo: .body)",
 		"Font.custom(\"PPNeueMontreal-Regular\", size: 11, relativeTo: .caption)",
 		"Font.custom(\"PPNeueMontreal-Regular\", size: 12, relativeTo: .caption)",
+		// a button's words: the bar's face and size, held below, in bold
+		"var kitButtonFont: Font { toolbarTitleFont.bold() }",
 		// 13 on a Mac and 15 on a phone, both growing with the text size
 		".system(.body, design: .monospaced)", ".system(.subheadline, design: .monospaced)",
 	} {
@@ -644,6 +646,10 @@ func TestSidecarKitValuesAreTheTables(t *testing.T) {
 		if !strings.Contains(text, want) {
 			t.Errorf("KitCodeText.swift lacks %q", want)
 		}
+	}
+	// a primary and a secondary button take it
+	if !strings.Contains(sidecarFoundationRead(t, "app/network/Main/Sidecar/Kit/KitControls.swift"), "font: themeManager.currentTheme.kitButtonFont,") {
+		t.Error("the kit's filled and outlined buttons take the button's words")
 	}
 	// what names no type of its own on a page or a sheet has the body face
 	screen := sidecarFoundationRead(t, "app/network/Main/Sidecar/Kit/KitScreen.swift")

@@ -130,6 +130,9 @@ extension Theme {
         .system(.subheadline, design: .monospaced)
         #endif
     }
+    /// the words of a primary or a secondary button, as the shipped app's
+    /// buttons have them, on a phone and on a Mac alike
+    var kitButtonFont: Font { toolbarTitleFont.bold() }
     /// the chevron at a row's or a title's end, a mark and not text
     var kitChevronFont: Font { .footnote.weight(.semibold) }
 }

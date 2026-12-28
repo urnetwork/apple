@@ -11,11 +11,13 @@ import SwiftUI
 /// first: the window can't open one over it.
 struct SignOutQuestionHost: ViewModifier {
     @EnvironmentObject private var deepLinkRouter: DeepLinkRouter
+    @EnvironmentObject private var host: SidecarHost
     @Environment(\.sidecarEnter) private var enter
     @ObservedObject var signOut: SidecarSignOut
     /// what the sheet shows as it slides away
     @StateObject private var last = SidecarLast<SignOutScreen>()
     @State private var next: (() -> Void)?
+    @State private var isShowingStorage = false
 
     func body(content: Content) -> some View {
         content
@@ -43,6 +45,9 @@ struct SignOutQuestionHost: ViewModifier {
                     }
                 }
             }
+            .signedInSheet(isPresented: $isShowingStorage) {
+                StorageExportSheet(isAfterRemoval: host.signedOutStorage) { isShowingStorage = false }
+            }
     }
 
     private func page(for act: SignOutScreen.Act) -> (() -> Void)? {
@@ -52,6 +57,8 @@ struct SignOutQuestionHost: ViewModifier {
             return { enter?(.setUp) }
         case .showWork:
             return { deepLinkRouter.open(.place(.bot([.unsavedWork]))) }
+        case .exportStorage:
+            return { isShowingStorage = true }
         case .showDevices:
             return { deepLinkRouter.open(.place(.account([.sidecar(.otherDevices(.home))]))) }
         default:
@@ -75,6 +82,10 @@ private struct SignOutSheet: View {
             }
         } foot: {
             VStack(alignment: .leading, spacing: KitSpace.s) {
+                // first, and never pressed for the person
+                if screen.offersExport, let export = action(.exportStorage) {
+                    KitButton(action: export, isFullWidth: true)
+                }
                 KitButtonPair(
                     secondary: KitAction(label: String(localized: "Cancel"), isEnabled: !screen.isSigningOut, run: cancel),
                     primary: action(screen.primary) ?? KitAction(
@@ -112,6 +123,8 @@ private struct SignOutSheet: View {
             return KitAction(label: sidecarText("other_device_title"), run: run)
         case .showWork:
             return KitAction(label: sidecarText("kept_title"), run: run)
+        case .exportStorage:
+            return KitAction(label: sidecarText("storage_export"), run: run)
         }
     }
 }

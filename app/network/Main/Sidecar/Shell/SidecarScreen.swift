@@ -165,17 +165,7 @@ struct SidecarHostStateView: View {
         }
         .kitConfirmation($confirmation)
         .signedInSheet(isPresented: $isShowingStorage) {
-            NavigationStack {
-                StorageExportView(isAfterRemoval: true)
-                    .toolbar {
-                        ToolbarItem(placement: .cancellationAction) {
-                            Button(String(localized: "Close")) { isShowingStorage = false }
-                        }
-                    }
-            }
-            #if os(macOS)
-            .frame(minWidth: 400, idealWidth: TabletLayout.contentWidth, minHeight: 480)
-            #endif
+            StorageExportSheet(isAfterRemoval: true) { isShowingStorage = false }
         }
         .kitOnChange(of: host.signedOutStorage) { _ in isShowingStorage = false }
         // the question is about a state that went

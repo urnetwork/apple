@@ -480,6 +480,27 @@ struct StorageExportView: View {
     }
 }
 
+/// The export over the page that led to it, with Close: from the page of a
+/// removed device and from its sign-out's question.
+struct StorageExportSheet: View {
+    var isAfterRemoval = false
+    let close: () -> Void
+
+    var body: some View {
+        NavigationStack {
+            StorageExportView(isAfterRemoval: isAfterRemoval)
+                .toolbar {
+                    ToolbarItem(placement: .cancellationAction) {
+                        Button("Close", action: close)
+                    }
+                }
+        }
+        #if os(macOS)
+        .frame(minWidth: KitSpace.dialog, idealWidth: TabletLayout.contentWidth, minHeight: 480)
+        #endif
+    }
+}
+
 /// ST5: a sealed copy of the store in a folder the person chose.
 private struct StorageExportPage: View {
     let screen: StorageScreen

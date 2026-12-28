@@ -36,13 +36,13 @@ struct ProviderDemandSection: View {
                 Spacer()
                 if case .histogram(let histogram) = presentation.area {
                     Text(histogram.totalText)
-                        .font(.system(size: 10, weight: .medium).monospacedDigit())
+                        .font(.system(size: 11, weight: .medium).monospacedDigit())
                         .foregroundColor(themeManager.currentTheme.textMutedColor)
                 }
             }
 
             Text("Times clients were offered this device, per minute, last hour")
-                .font(.system(size: 10))
+                .font(.system(size: 11))
                 .foregroundColor(themeManager.currentTheme.textMutedColor)
                 .fixedSize(horizontal: false, vertical: true)
 
@@ -97,7 +97,7 @@ struct ProviderDemandSection: View {
                 Spacer()
                 Text("Now")
             }
-            .font(.system(size: 10))
+            .font(.system(size: 11))
             .foregroundColor(themeManager.currentTheme.textMutedColor)
         }
         .accessibilityElement(children: .ignore)
@@ -118,7 +118,7 @@ struct ProviderDemandSection: View {
                         .font(themeManager.currentTheme.secondaryBodyFont)
                         .foregroundColor(themeManager.currentTheme.textColor)
                     Image(systemName: "chevron.right")
-                        .font(.system(size: 10, weight: .medium))
+                        .font(.system(size: 11, weight: .medium))
                         .foregroundColor(themeManager.currentTheme.textMutedColor)
                         .rotationEffect(.degrees(whyExpanded ? 90 : 0))
                     Spacer()

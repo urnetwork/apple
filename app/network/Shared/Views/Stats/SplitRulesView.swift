@@ -664,7 +664,7 @@ struct BlockActionRowView: View {
                     Image(systemName: "info.circle")
                         .imageScale(.small)
                 }
-                .font(.system(size: 10, weight: .medium))
+                .font(.system(size: 11, weight: .medium))
                 .foregroundColor(Color.urAmber)
                 .padding(.horizontal, 7)
                 .padding(.vertical, 3)
@@ -683,7 +683,7 @@ struct BlockActionRowView: View {
                             .imageScale(.small)
                         Text("Route locally")
                     }
-                    .font(.system(size: 10, weight: .medium))
+                    .font(.system(size: 11, weight: .medium))
                     .foregroundColor(Color.urGreen)
                     .padding(.horizontal, 7)
                     .padding(.vertical, 3)
@@ -785,7 +785,7 @@ struct ExitChip: View {
         let text = split ? themeManager.currentTheme.dangerColor : ThemePalette.blueTintTextColor
         let tint = split ? themeManager.currentTheme.dangerColor : themeManager.currentTheme.accentTextColor
         Text("via \(exitShortId)")
-            .font(.system(size: 10, weight: .medium).monospaced())
+            .font(.system(size: 11, weight: .medium).monospaced())
             .foregroundColor(text)
             .padding(.horizontal, 7)
             .padding(.vertical, 3)
@@ -855,7 +855,7 @@ struct StateChip: View {
 
     var body: some View {
         Text(text)
-            .font(.system(size: 10, weight: .medium))
+            .font(.system(size: 11, weight: .medium))
             .foregroundColor(highlighted ? (fillLabelColor ?? themeManager.currentTheme.onAccentTextColor) : color)
             .padding(.horizontal, 7)
             .padding(.vertical, 3)

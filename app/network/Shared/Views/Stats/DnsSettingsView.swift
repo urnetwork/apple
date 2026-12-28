@@ -850,7 +850,7 @@ struct DnsSettingsView: View {
                                             .font(themeManager.currentTheme.bodyFont)
                                             .foregroundColor(themeManager.currentTheme.textColor)
                                         Text(server.countryCode.uppercased())
-                                            .font(.system(size: 10, weight: .medium))
+                                            .font(.system(size: 11, weight: .medium))
                                             .foregroundColor(themeManager.currentTheme.textFaintColor)
                                     }
                                     Text(server.ipv4)

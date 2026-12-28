@@ -367,7 +367,7 @@ private struct ContractStackView: View {
 
             // the scale anchor: all circles are sized relative to this
             Text("max \(formatByteCountCompact(stackMax))")
-                .font(.system(size: 10).monospacedDigit())
+                .font(.system(size: 11).monospacedDigit())
                 .foregroundColor(themeManager.currentTheme.textFaintColor)
                 .opacity(displayed.isEmpty ? 0 : 1)
 
@@ -394,7 +394,7 @@ private struct ContractStackView: View {
 
     private var headerTotal: some View {
         Text(0 < byteCount ? formatByteCountCompact(byteCount) : " ")
-            .font(.system(size: 9, weight: .medium).monospacedDigit())
+            .font(.system(size: 11, weight: .medium).monospacedDigit())
             .foregroundColor(color)
             .opacity(0 < byteCount ? 1 : 0)
     }
@@ -564,7 +564,7 @@ private struct ContractBlock: View {
                 .font(.system(size: 11, weight: .medium).monospacedDigit())
                 .foregroundColor(themeManager.currentTheme.textColor)
             Text("of \(formatByteCountCompact(entry.totalByteCount))")
-                .font(.system(size: 10).monospacedDigit())
+                .font(.system(size: 11).monospacedDigit())
                 .foregroundColor(themeManager.currentTheme.textMutedColor)
         }
     }

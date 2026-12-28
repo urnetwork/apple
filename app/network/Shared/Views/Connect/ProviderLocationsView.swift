@@ -508,7 +508,7 @@ private struct ProviderIpFamilyTag: View {
 
     var body: some View {
         Text(verbatim: label)
-            .font(.system(size: 10, weight: .medium).monospaced())
+            .font(.system(size: 11, weight: .medium).monospaced())
             .foregroundColor(themeManager.currentTheme.textMutedColor)
             .padding(.horizontal, 6)
             .padding(.vertical, 2)

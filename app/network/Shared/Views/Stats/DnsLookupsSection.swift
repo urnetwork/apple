@@ -145,7 +145,7 @@ private struct DnsLookupsNewPill: View {
             Button(action: showNewest) {
                 HStack(spacing: 4) {
                     Image(systemName: "arrow.up")
-                        .font(.system(size: 10, weight: .semibold))
+                        .font(.system(size: 11, weight: .semibold))
                     // real plural rules live in Localizable.xcstrings ("%lld new")
                     Text("\(store.pendingCount) new")
                         .font(.system(size: 12, weight: .medium).monospacedDigit())
@@ -413,7 +413,7 @@ private struct DnsLookupTypeChip: View {
 
     var body: some View {
         Text(verbatim: type)
-            .font(.system(size: 10, weight: .medium))
+            .font(.system(size: 11, weight: .medium))
             .foregroundColor(themeManager.currentTheme.textMutedColor)
             .padding(.horizontal, 7)
             .padding(.vertical, 3)

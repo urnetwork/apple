@@ -4,9 +4,9 @@
 //
 //  Settings › Agents › Assistants (C15): a computer of the person's on for
 //  Claude, ChatGPT and other assistants, its address, and every assistant that
-//  is let in, each with Remove. A phone lets them in and removes them, and
-//  serves none itself. It turns on a cloud computer of the person's like any
-//  device of theirs.
+//  is let in, each with Remove. A Mac's app serves them by itself while it
+//  runs. A phone lets them in and removes them, and serves none. Each turns on
+//  a cloud computer of the person's like any device of theirs.
 //
 
 import SwiftUI
@@ -70,7 +70,8 @@ private struct AssistantsPage: View {
                 onRetry: { controller?.refresh() }
             ) {
                 AssistantsStatus(
-                    title: sidecarText("assistants_here"), here: screen.here, actId: screen.actId,
+                    title: sidecarText("assistants_here"), here: screen.here, isInApp: AssistantsWords.isInApp,
+                    actId: screen.actId,
                     isReady: controller != nil, openApprovals: openApprovals, onConnect: { controller?.connect() },
                     onTurnOn: { controller?.askTurnOn() }, onTurnOff: { controller?.askTurnOff() }
                 )
@@ -162,6 +163,8 @@ private struct AssistantsStatus: View {
     /// the computer's, over what is said of it; nil for this one
     var name: String?
     let here: AssistantsScreen.Here
+    /// this app is what serves them
+    var isInApp = false
     /// what runs for the switch, an SdkSidecarAssistantsAct*, "" for nothing
     let actId: String
     let isReady: Bool
@@ -178,9 +181,9 @@ private struct AssistantsStatus: View {
                     KitRow(title: name, isWhole: true)
                 }
                 if here.stateId == SdkSidecarAssistantsAsked {
-                    KitRow(title: AssistantsWords.here(here), end: .go(), isWhole: true, action: openApprovals)
+                    KitRow(title: AssistantsWords.here(here, isInApp: isInApp), end: .go(), isWhole: true, action: openApprovals)
                 } else {
-                    KitCardText(text: AssistantsWords.here(here))
+                    KitCardText(text: AssistantsWords.here(here, isInApp: isInApp))
                 }
                 if 0 < here.waitingCount {
                     KitRow(
@@ -194,7 +197,7 @@ private struct AssistantsStatus: View {
             KitSection(
                 title: sidecarText("assistants_address"),
                 action: KitAction(label: String(localized: "Copy")) { KitCopy.copy(here.address) },
-                note: sidecarText("assistants_awake")
+                note: AssistantsWords.awake(isInApp: isInApp)
             ) {
                 KitGroup { KitCardText(text: here.address, isCode: true) }
             }

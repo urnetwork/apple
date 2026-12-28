@@ -177,7 +177,10 @@ struct AssistantsWordsTests {
         let off = AssistantsScreen.Review(
             id: "r", actId: SdkSidecarAssistantsActTurnOff, assistantCount: 0, assistant: nil
         )
-        #expect(AssistantsWords.question(off)?.body == sidecarText("assistants_turn_off_none"))
+        #expect(
+            AssistantsWords.question(off)?.body
+                == sidecarText(AssistantsWords.isInApp ? "assistants_turn_off_none_app" : "assistants_turn_off_none")
+        )
         let remove = AssistantsScreen.Review(
             id: "r", actId: SdkSidecarAssistantsActRemove, assistantCount: 0, assistant: assistant
         )

@@ -65,7 +65,7 @@ struct EmojiTagSheet: View {
 
         VStack(alignment: .leading, spacing: 0) {
             Text("Emoji tag")
-                .font(themeManager.currentTheme.titleFont)
+                .font(themeManager.currentTheme.secondaryTitleFont)
                 .foregroundStyle(themeManager.currentTheme.textColor)
 
             Spacer().frame(height: 8)

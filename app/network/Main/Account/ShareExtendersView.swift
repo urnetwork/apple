@@ -80,7 +80,7 @@ struct ShareExtendersView: View {
                     UrButton(
                         text: "Copy share text",
                         action: copyShareText,
-                        style: .outlineSecondary,
+                        style: .secondary,
                         enabled: !share.isEmpty,
                         leadingSystemImage: "doc.on.doc"
                     )

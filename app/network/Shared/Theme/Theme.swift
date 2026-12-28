@@ -41,11 +41,12 @@ struct Theme {
     let borderStrongColor: Color
     let borderEmphasisColor: Color
 
-    let titleFont: Font
     let titleCondensedFont: Font
     let secondaryTitleFont: Font
     let bodyFont: Font
-    let bodyFontLarge: Font
+    /// Body and Detail in Bold, the one step up
+    let bodyBoldFont: Font
+    let secondaryBodyBoldFont: Font
     let secondaryBodyFont: Font
     let toolbarTitleFont: Font
 }

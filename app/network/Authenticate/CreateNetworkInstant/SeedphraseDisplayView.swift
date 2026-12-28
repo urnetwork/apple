@@ -75,7 +75,7 @@ struct SeedphraseDisplayView: View {
     private var titleView: some View {
         Text("Your Seedphrase")
             .foregroundColor(.urWhite)
-            .font(themeManager.currentTheme.titleFont)
+            .font(themeManager.currentTheme.secondaryTitleFont)
     }
 
     private var warningView: some View {
@@ -147,7 +147,7 @@ struct SeedphraseDisplayView: View {
                     hasCopied = false
                 }
             },
-            style: .outlineSecondary,
+            style: .secondary,
             enabled: !hasCopied,
             leadingSystemImage: hasCopied ? "checkmark" : "doc.on.doc",
             accessibilityIdentifier: "acceptance.instant.copy"

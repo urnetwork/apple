@@ -493,7 +493,7 @@ extension TransferChart {
             route: .remote,
             title: "Blocked",
             byteColor: .urCoral,
-            packetColor: .urMutedCoral
+            packetColor: ThemePalette.connectFailedColor
         )
     }
     .padding()

@@ -120,7 +120,7 @@ struct ConnectStatsSections: View {
                 height: 64,  // secondary series — half height
                 window: throughputStore.windowDuration,
                 byteColor: .urCoral,
-                packetColor: .urMutedCoral
+                packetColor: ThemePalette.connectFailedColor
             )
             /**
              * Tapping the blocked plot does nothing: it is not part of

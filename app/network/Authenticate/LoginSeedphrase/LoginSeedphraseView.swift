@@ -32,7 +32,7 @@ struct LoginSeedphraseView: View {
 
                 Text("Sign in with Seedphrase")
                     .foregroundColor(.urWhite)
-                    .font(themeManager.currentTheme.titleFont)
+                    .font(themeManager.currentTheme.secondaryTitleFont)
 
                 Spacer().frame(height: 48)
 

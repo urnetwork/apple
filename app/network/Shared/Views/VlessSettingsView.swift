@@ -97,7 +97,7 @@ struct VlessSettingsView: View {
             UrButton(
                 text: "Paste link",
                 action: pasteLink,
-                style: .outlineSecondary,
+                style: .secondary,
                 enabled: store.loaded,
                 leadingSystemImage: "doc.on.clipboard"
             )
@@ -107,7 +107,7 @@ struct VlessSettingsView: View {
             UrButton(
                 text: "Copy link",
                 action: copyLink,
-                style: .outlineSecondary,
+                style: .secondary,
                 enabled: store.loaded && store.validationErrorId.isEmpty,
                 leadingSystemImage: "doc.on.doc"
             )

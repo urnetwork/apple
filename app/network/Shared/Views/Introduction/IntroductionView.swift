@@ -706,12 +706,12 @@ struct IntroductionView: View {
                     Spacer().frame(height: 20)
                     
                     Text("Welcome to URnetwork")
-                        .font(themeManager.currentTheme.titleFont)
+                        .font(themeManager.currentTheme.secondaryTitleFont)
                     
                     Spacer().frame(height: 16)
                     
                     Text("Encryption for everyday use.")
-                        .font(themeManager.currentTheme.bodyFontLarge)
+                        .font(themeManager.currentTheme.toolbarTitleFont)
                     
                     // room for the plan box's halo, and air between it and the tagline
                     Spacer().frame(height: 52)

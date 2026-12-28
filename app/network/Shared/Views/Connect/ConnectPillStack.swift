@@ -391,7 +391,7 @@ struct ConnectPillGemShape: Shape {
 /// The mode switch's toast (ConnectPillStack.toastKey), near the bottom of the
 /// connect screen, above the location row: 14 pt corners, 12 by 14 pt of
 /// padding, 13 pt words, inverted against the page (ThemePalette
-/// .connectPillToastColor). It shows while the sdk's snapshot has it (the
+/// .snackbarColor). It shows while the sdk's snapshot has it (the
 /// controller hides it after ToastMillis), and each tap's toast is a new one
 /// (toastId), shown and read again. A screen reader hears it as it shows; it
 /// takes no touches, so nothing under it is blocked.
@@ -406,14 +406,14 @@ struct ConnectPillToast: View {
             if let text = ConnectPillText.string(stack.toastKey) {
                 Text(text)
                     .font(.system(size: textSize))
-                    .foregroundColor(ThemePalette.connectPillToastTextColor)
+                    .foregroundColor(ThemePalette.snackbarTextColor)
                     .multilineTextAlignment(.leading)
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .padding(.vertical, 12)
                     .padding(.horizontal, 14)
                     .background(
                         RoundedRectangle(cornerRadius: 14, style: .continuous)
-                            .fill(ThemePalette.connectPillToastColor)
+                            .fill(ThemePalette.snackbarColor)
                     )
                     .id(stack.toastId)
                     .transition(.opacity)

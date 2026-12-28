@@ -278,7 +278,7 @@ struct ManageDevicesView: View {
                 UrButton(
                     text: "Get Pro",
                     action: openUpgrade,
-                    style: .outlineSecondary,
+                    style: .secondary,
                     accessibilityIdentifier: "acceptance.manageDevices.proFeatures.upgrade"
                 )
             }

@@ -149,7 +149,7 @@ struct ImportExtendersView: View {
         UrButton(
             text: "Scan QR code",
             action: startScanning,
-            style: .outlineSecondary,
+            style: .secondary,
             enabled: store.changing == nil,
             leadingSystemImage: "qrcode.viewfinder"
         )
@@ -172,7 +172,7 @@ struct ImportExtendersView: View {
         UrButton(
             text: "Choose file",
             action: { choosingFile = true },
-            style: .outlineSecondary,
+            style: .secondary,
             enabled: store.changing == nil,
             leadingSystemImage: "folder"
         )
@@ -181,7 +181,7 @@ struct ImportExtendersView: View {
         UrButton(
             text: "Paste share text",
             action: pasteShareText,
-            style: .outlineSecondary,
+            style: .secondary,
             enabled: store.changing == nil,
             leadingSystemImage: "doc.on.clipboard"
         )

@@ -19,12 +19,17 @@ struct UrTextEditor: View {
         TextEditor(
             text: $text
         )
-        .padding(.horizontal, 4)
+        .padding(.horizontal, KitSpace.xs)
         .frame(height: height)
         .disabled(!enabled)
         .scrollContentBackground(.hidden) // otherwise background color doesn't work
         .background(themeManager.currentTheme.tintedBackgroundBase)
-        .cornerRadius(8)
+        .cornerRadius(KitRadius.small)
+        .overlay(
+            RoundedRectangle(cornerRadius: KitRadius.small)
+                .strokeBorder(themeManager.currentTheme.borderEmphasisColor, lineWidth: KitSpace.hairline)
+        )
+        .font(themeManager.currentTheme.bodyFont)
         .foregroundColor(themeManager.currentTheme.textColor)
     }
 }

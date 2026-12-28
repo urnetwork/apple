@@ -186,7 +186,7 @@ struct TransportSettingsView: View {
                                 sdkDraft = sdkDefault.clone() ?? sdkDefault
                                 draft = TransportSettings(sdkDraft)
                             },
-                            style: .outlineSecondary
+                            style: .secondary
                         )
                         .padding(.vertical, 4)
                     }

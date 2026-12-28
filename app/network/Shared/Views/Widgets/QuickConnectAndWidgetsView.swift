@@ -24,7 +24,7 @@ struct QuickConnectAndWidgetsView: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
             Text("Turn URnetwork on and off from Control Center, and keep an eye on it from your Home Screen.")
-                .font(themeManager.currentTheme.bodyFontLarge)
+                .font(themeManager.currentTheme.toolbarTitleFont)
 
             Spacer().frame(height: 32)
 

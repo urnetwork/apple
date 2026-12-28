@@ -30,7 +30,7 @@ struct IntroductionQuickConnectView: View {
                     Spacer().frame(height: 16)
 
                     Text("Connect in one tap")
-                        .font(themeManager.currentTheme.titleFont)
+                        .font(themeManager.currentTheme.secondaryTitleFont)
 
                     Spacer().frame(height: 16)
 

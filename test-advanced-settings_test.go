@@ -780,12 +780,11 @@ func TestSpeedCheckStopsTesting(t *testing.T) {
 		"let stops = panel.speedButton == SdkProviderSpeedButtonStop",
 		"let off = panel.speedButton == SdkProviderSpeedButtonDisabled",
 		"Button(action: { if stops { advancedSettingsStore.stopTest() } else { advancedSettingsStore.testConnectedProviders() } }) {",
-		`if stops { Text("Stop testing") .foregroundColor(ThemePalette.inkColor) } else { Text("Test connected providers") .foregroundColor(themeManager.currentTheme.textColor) }`,
+		`if stops { Text("Stop testing") .foregroundColor(themeManager.currentTheme.textColor) } else { Text("Test connected providers") .foregroundColor(themeManager.currentTheme.textColor) }`,
 		// the same place and size either way
 		".frame(maxWidth: .infinity, minHeight: 44)",
-		// the secondary style while it stops: its fill and its edge
-		".fill(stops ? ThemePalette.secondaryButtonColor : Color.clear)",
-		"stops ? ThemePalette.secondaryButtonBorderColor : ThemePalette.accentMarkColor,",
+		// the secondary style either way: the control's outline and no fill
+		"themeManager.currentTheme.borderEmphasisColor,",
 		// off as the sdk says
 		".disabled(off)",
 		".opacity(off ? 0.5 : 1)")

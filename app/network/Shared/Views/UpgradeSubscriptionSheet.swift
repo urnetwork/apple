@@ -300,7 +300,7 @@ struct UpgradeSubscriptionSheet: View {
 
                                 HStack {
                                     Text("Get Pro")
-                                        .font(themeManager.currentTheme.titleFont)
+                                        .font(themeManager.currentTheme.secondaryTitleFont)
                                         .foregroundColor(themeManager.currentTheme.textColor)
 
                                     Spacer()
@@ -343,7 +343,7 @@ struct UpgradeSubscriptionSheet: View {
                                     UrButton(
                                         text: "Wait for refresh",
                                         action: dismiss,
-                                        style: .outlineSecondary,
+                                        style: .secondary,
                                         accessibilityIdentifier: "acceptance.upgrade.waitForRefresh"
                                     )
                                 }

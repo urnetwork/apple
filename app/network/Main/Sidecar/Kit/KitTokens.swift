@@ -99,19 +99,16 @@ enum KitRadius {
 /// with the person's text size.
 extension Theme {
     /// a tab's first page, a sheet or a dialog
-    var kitHeadingFont: Font {
-        #if os(macOS)
-        Font.custom("ABCGravity-Extended", size: 20, relativeTo: .body)
-        #else
-        secondaryTitleFont
-        #endif
-    }
+    var kitHeadingFont: Font { secondaryTitleFont }
     /// the one number a page is about, such as a balance
     var kitFigureFont: Font { titleCondensedFont }
     /// what a person reads and taps: a row's title, a message, an action
     var kitBodyFont: Font { bodyFont }
     /// what supports it: a second line, a section's name, a state, a note
     var kitDetailFont: Font { secondaryBodyFont }
+    /// an unread row, and the name a page's text hangs on
+    var kitBodyBoldFont: Font { bodyBoldFont }
+    var kitDetailBoldFont: Font { secondaryBodyBoldFont }
     /// the least: a chip, a chart's labels
     var kitCaptionFont: Font {
         #if os(macOS)
@@ -132,14 +129,13 @@ extension Theme {
     }
     /// the words of a primary or a secondary button, as the shipped app's
     /// buttons have them, on a phone and on a Mac alike
-    var kitButtonFont: Font { toolbarTitleFont.bold() }
+    var kitButtonFont: Font { toolbarTitleFont }
     /// the chevron at a row's or a title's end, a mark and not text
     var kitChevronFont: Font { .footnote.weight(.semibold) }
 }
 
-/// The one step up from the regular weight.
+/// How far a label may give way.
 enum KitType {
-    static let strong = Font.Weight.semibold
     /// as far as a one-line label of the detail size shrinks before it is cut:
     /// to the caption's size, and no smaller
     #if os(macOS)

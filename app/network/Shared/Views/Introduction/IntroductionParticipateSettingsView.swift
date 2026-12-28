@@ -33,12 +33,12 @@ struct IntroductionParticipateSettingsView: View {
                     Spacer().frame(height: 16)
                     
                     Text("Contribute bandwidth")
-                        .font(themeManager.currentTheme.titleFont)
+                        .font(themeManager.currentTheme.secondaryTitleFont)
 
                     Spacer().frame(height: 16)
 
                     Text("Your choice, completely optional:")
-                        .font(themeManager.currentTheme.bodyFontLarge)
+                        .font(themeManager.currentTheme.toolbarTitleFont)
 
                     Spacer().frame(height: 16)
 
@@ -100,7 +100,7 @@ struct IntroductionParticipateSettingsView: View {
                     
                     Button(action: continueAction) {
                         Text("Next")
-                            .font(themeManager.currentTheme.toolbarTitleFont.bold())
+                            .font(themeManager.currentTheme.toolbarTitleFont)
                             .foregroundColor(.white)
                             .frame(maxWidth: .infinity)
                             .padding()

@@ -105,7 +105,7 @@ struct CreateNetworkView: View {
                 VStack(alignment: .center) {
                     Text("Join URnetwork", comment: "URnetwork is the project name and should not be translated")
                         .foregroundColor(.urWhite)
-                        .font(themeManager.currentTheme.titleFont)
+                        .font(themeManager.currentTheme.secondaryTitleFont)
                     
                     Spacer().frame(height: 48)
                     

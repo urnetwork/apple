@@ -44,7 +44,7 @@ struct CreateNetworkInstantView: View {
 
                 Text("Create Instant Account")
                     .foregroundColor(.urWhite)
-                    .font(themeManager.currentTheme.titleFont)
+                    .font(themeManager.currentTheme.secondaryTitleFont)
 
                 Spacer().frame(height: 16)
 

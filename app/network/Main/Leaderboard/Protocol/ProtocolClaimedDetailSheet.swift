@@ -123,7 +123,7 @@ struct ProtocolClaimedDetailSheet: View {
                 UrButton(
                     text: "Close",
                     action: dismiss,
-                    style: .outlineSecondary,
+                    style: .secondary,
                     accessibilityIdentifier: "leaderboard.protocol.detail.close"
                 )
             }

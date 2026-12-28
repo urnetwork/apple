@@ -138,7 +138,7 @@ struct ProviderStatsSection: View {
                     height: 64,  // secondary series — half height
                     window: throughputStore.windowDuration,
                     byteColor: .urCoral,
-                    packetColor: .urMutedCoral
+                    packetColor: ThemePalette.connectFailedColor
                 )
 
                 // how often clients were offered this device, after the

@@ -225,14 +225,14 @@ struct BittensorKeyScreen: View {
                 UrButton(
                     text: "Hide",
                     action: model.hide,
-                    style: .outlineSecondary,
+                    style: .secondary,
                     leadingSystemImage: "eye.slash",
                     accessibilityIdentifier: "earnings.key.hide"
                 )
                 UrButton(
                     text: model.copied ? "Copied" : "Copy",
                     action: model.copy,
-                    style: .outlineSecondary,
+                    style: .secondary,
                     leadingSystemImage: model.copied ? "checkmark" : "doc.on.doc",
                     accessibilityIdentifier: "earnings.key.copy"
                 )

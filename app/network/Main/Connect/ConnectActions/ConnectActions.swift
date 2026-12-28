@@ -451,7 +451,7 @@ struct ConnectActions: View {
                             promptMoreDataFlow()
                         }
                     },
-                    style: .outlineSecondary,
+                    style: .secondary,
                     accessibilityIdentifier: "acceptance.insufficientBalance.upgrade"
                 )
 
@@ -459,7 +459,7 @@ struct ConnectActions: View {
                     UrButton(
                         text: "Disconnect",
                         action: disconnect,
-                        style: .outlineSecondary,
+                        style: .secondary,
                         accessibilityIdentifier: "acceptance.disconnect"
                     )
                 }
@@ -554,7 +554,7 @@ struct ConnectActions: View {
                 UrButton(
                     text: BillingDistribution.current.buyDataLink != nil ? "Buy data" : "Redeem Balance Code",
                     action: openOutOfDataUpsell,
-                    style: .outlineSecondary,
+                    style: .secondary,
                     accessibilityIdentifier: "acceptance.dataLimit.dataPacks"
                 )
             }
@@ -598,7 +598,7 @@ struct ConnectActions: View {
                     UrButton(
                         text: "Disconnect",
                         action: disconnect,
-                        style: .outlineSecondary,
+                        style: .secondary,
                         accessibilityIdentifier: "acceptance.disconnect"
                     )
                 }
@@ -607,7 +607,7 @@ struct ConnectActions: View {
                 UrButton(
                     text: "Disconnect",
                     action: disconnect,
-                    style: .outlineSecondary,
+                    style: .secondary,
                     accessibilityIdentifier: "acceptance.disconnect"
                 )
                 .connectActionsFold()
@@ -665,7 +665,7 @@ struct ConnectActions: View {
         UrButton(
             text: "Turn off post-quantum",
             action: turnOffPostQuantum,
-            style: .outlineSecondary,
+            style: .secondary,
             accessibilityIdentifier: "acceptance.postQuantumUnavailable.turnOff"
         )
     }
@@ -719,7 +719,7 @@ struct ConnectActions: View {
             UrButton(
                 text: "Get Pro",
                 action: { openUpgradeSheet(.featureGate(SdkPaywallFeatureClientLimit)) },
-                style: .outlineSecondary,
+                style: .secondary,
                 accessibilityIdentifier: "acceptance.clientLimit.upgrade"
             )
         }
@@ -729,7 +729,7 @@ struct ConnectActions: View {
         UrButton(
             text: "Manage devices",
             action: openManageDevices,
-            style: .outlineSecondary,
+            style: .secondary,
             accessibilityIdentifier: "acceptance.clientLimit.manageDevices"
         )
     }
@@ -738,7 +738,7 @@ struct ConnectActions: View {
         UrButton(
             text: "Retry",
             action: retryClientLimit,
-            style: .outlineSecondary,
+            style: .secondary,
             accessibilityIdentifier: "acceptance.clientLimit.retry"
         )
     }
@@ -802,7 +802,7 @@ struct ConnectActions: View {
         UrButton(
             text: "Get Pro",
             action: { openUpgradeSheet(.featureGate(SdkPaywallFeatureProxyProtocol)) },
-            style: .outlineSecondary,
+            style: .secondary,
             accessibilityIdentifier: "acceptance.proFeatures.upgrade"
         )
     }
@@ -811,7 +811,7 @@ struct ConnectActions: View {
         UrButton(
             text: "Manage devices",
             action: openManageDevices,
-            style: .outlineSecondary,
+            style: .secondary,
             accessibilityIdentifier: "acceptance.proFeatures.manageDevices"
         )
     }

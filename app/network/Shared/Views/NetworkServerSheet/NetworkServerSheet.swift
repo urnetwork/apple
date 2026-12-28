@@ -152,7 +152,7 @@ struct NetworkServerSheet: View {
                     let (hostName, apiUrl, connectUrl) = viewModel.resetToDefault()
                     apply(hostName: hostName, apiUrl: apiUrl, connectUrl: connectUrl)
                 },
-                style: .outlineSecondary,
+                style: .secondary,
                 enabled: managerAvailable
             )
 

@@ -31,7 +31,7 @@ struct EmailChangeSheet: View {
                 VStack(alignment: .leading, spacing: 16) {
 
                     Text("Change your email")
-                        .font(themeManager.currentTheme.titleFont)
+                        .font(themeManager.currentTheme.secondaryTitleFont)
                         .foregroundColor(themeManager.currentTheme.textColor)
 
                     switch model.step {

@@ -60,6 +60,7 @@ struct MailRowView: View {
                 line(
                     MailWords.sender(name: row.senderName, address: row.senderAddress),
                     font: themeManager.currentTheme.kitBodyFont,
+                    unreadFont: themeManager.currentTheme.kitBodyBoldFont,
                     isStrong: true
                 )
                 .frame(maxWidth: .infinity, alignment: .leading)
@@ -89,6 +90,7 @@ struct MailRowView: View {
             line(
                 MailWords.subject(row.subject),
                 font: themeManager.currentTheme.kitDetailFont,
+                unreadFont: themeManager.currentTheme.kitDetailBoldFont,
                 isStrong: true
             )
             if !row.snippet.isEmpty {
@@ -109,11 +111,10 @@ struct MailRowView: View {
         }
     }
 
-    // an unread one is semibold, and its snippet stays quiet
-    private func line(_ text: String, font: Font, isStrong: Bool) -> some View {
+    // an unread one is bold, and its snippet stays quiet
+    private func line(_ text: String, font: Font, unreadFont: Font? = nil, isStrong: Bool) -> some View {
         Text(verbatim: text)
-            .font(font)
-            .fontWeight(isStrong && row.isUnread ? KitType.strong : nil)
+            .font(row.isUnread ? unreadFont ?? font : font)
             .foregroundColor(isStrong ? themeManager.currentTheme.textColor : themeManager.currentTheme.textMutedColor)
             .lineLimit(1)
             .burnerDirection(of: text)

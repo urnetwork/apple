@@ -429,7 +429,7 @@ private struct ApiKeyCreateSheet: View {
     private func nameForm(creating: Bool, failureText: String?) -> some View {
         VStack(alignment: .leading, spacing: 16) {
             Text("Create API key")
-                .font(themeManager.currentTheme.titleFont)
+                .font(themeManager.currentTheme.secondaryTitleFont)
                 .foregroundColor(themeManager.currentTheme.textColor)
 
             UrTextField(
@@ -476,7 +476,7 @@ private struct ApiKeyCreateSheet: View {
     private func createdKey(_ created: ApiKeyCreatedItem) -> some View {
         VStack(alignment: .leading, spacing: 16) {
             Text("Your new API key")
-                .font(themeManager.currentTheme.titleFont)
+                .font(themeManager.currentTheme.secondaryTitleFont)
                 .foregroundColor(themeManager.currentTheme.textColor)
 
             Label {

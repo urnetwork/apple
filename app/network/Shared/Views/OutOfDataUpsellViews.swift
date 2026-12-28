@@ -160,14 +160,14 @@ struct DataPlanAlertBanner: View {
                 UrButton(
                     text: "Get Pro",
                     action: action,
-                    style: .outlineSecondary,
+                    style: .secondary,
                     accessibilityIdentifier: "acceptance.dataPlanAlert.getPro"
                 )
             case .proEnding:
                 UrButton(
                     text: "Renew",
                     action: action,
-                    style: .outlineSecondary,
+                    style: .secondary,
                     accessibilityIdentifier: "acceptance.dataPlanAlert.renew"
                 )
             }
@@ -259,7 +259,7 @@ struct DataPackSheet: View {
             }
 
             Text("Data limit reached")
-                .font(themeManager.currentTheme.titleFont)
+                .font(themeManager.currentTheme.secondaryTitleFont)
                 .foregroundColor(themeManager.currentTheme.textColor)
 
             Spacer().frame(height: 8)
@@ -328,7 +328,7 @@ struct DataPackSheet: View {
                 UrButton(
                     text: "Redeem Balance Code",
                     action: redeem,
-                    style: .outlineSecondary,
+                    style: .secondary,
                     accessibilityIdentifier: "acceptance.outOfData.redeem"
                 )
             } else {

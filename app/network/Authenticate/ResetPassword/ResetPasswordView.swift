@@ -38,7 +38,7 @@ struct ResetPasswordView: View {
                 VStack {
                     Text("Forgot your password?")
                         .foregroundColor(.urWhite)
-                        .font(themeManager.currentTheme.titleFont)
+                        .font(themeManager.currentTheme.secondaryTitleFont)
                     
                     Spacer().frame(height: 64)
                     

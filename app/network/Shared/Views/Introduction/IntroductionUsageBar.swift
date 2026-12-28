@@ -34,12 +34,12 @@ struct IntroductionUsageBar: View {
                     Spacer().frame(height: 16)
                     
                     Text("Your bandwidth")
-                        .font(themeManager.currentTheme.titleFont)
+                        .font(themeManager.currentTheme.secondaryTitleFont)
 
                     Spacer().frame(height: 16)
 
                     Text("You get free data every day.")
-                        .font(themeManager.currentTheme.bodyFontLarge)
+                        .font(themeManager.currentTheme.toolbarTitleFont)
                     
                     Spacer().frame(height: 32)
                     
@@ -70,7 +70,7 @@ struct IntroductionUsageBar: View {
                      
                         Button(action: continueAction) {
                             Text("Next")
-                                .font(themeManager.currentTheme.toolbarTitleFont.bold())
+                                .font(themeManager.currentTheme.toolbarTitleFont)
                                 .foregroundColor(.white)
                                 .frame(maxWidth: .infinity)
                                 .padding()

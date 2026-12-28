@@ -36,12 +36,12 @@ struct ParticipateReferView: View {
                     Spacer().frame(height: 16)
                     
                     Text("Refer friends")
-                        .font(themeManager.currentTheme.titleFont)
+                        .font(themeManager.currentTheme.secondaryTitleFont)
                     
                     Spacer().frame(height: 16)
                     
                     Text("When you refer a friend:")
-                        .font(themeManager.currentTheme.bodyFontLarge)
+                        .font(themeManager.currentTheme.toolbarTitleFont)
                     
                     Spacer().frame(height: 16)
                     

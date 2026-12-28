@@ -115,14 +115,14 @@ struct ExtendersView: View {
                     UrButton(
                         text: "Share extenders",
                         action: { presentedSheet = .share },
-                        style: .outlineSecondary,
+                        style: .secondary,
                         leadingSystemImage: "qrcode"
                     )
 
                     UrButton(
                         text: "Import extenders",
                         action: { presentedSheet = .import },
-                        style: .outlineSecondary,
+                        style: .secondary,
                         enabled: changeOffered,
                         leadingSystemImage: "qrcode.viewfinder",
                         isProcessing: store.changing == .importShare
@@ -134,7 +134,7 @@ struct ExtendersView: View {
                     UrButton(
                         text: "Reset extenders",
                         action: { store.requestResetExtenders() },
-                        style: .outlineSecondary,
+                        style: .secondary,
                         enabled: store.loaded && changeOffered,
                         leadingSystemImage: "arrow.counterclockwise",
                         isProcessing: store.resettingExtenders

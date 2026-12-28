@@ -78,7 +78,7 @@ struct ControlDohSettingsSection: View {
                     action: {
                         store.useChinaPreset()
                     },
-                    style: .outlineSecondary,
+                    style: .secondary,
                     enabled: enabled
                 )
 
@@ -96,7 +96,7 @@ struct ControlDohSettingsSection: View {
                         await store.reset()
                     }
                 },
-                style: .outlineSecondary,
+                style: .secondary,
                 enabled: enabled
             )
 

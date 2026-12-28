@@ -127,7 +127,7 @@ struct UrTextField: View {
                     .keyboardType(keyboardType)
                     .textInputAutocapitalization(autoCapitalization)
                     .disableAutocorrection(shouldDisableAutocorrection)
-                    .foregroundColor(ThemePalette.typedTextColor)
+                    .foregroundColor(themeManager.currentTheme.textColor)
                     .disabled(!isEnabled)
                     .focused($isFocused)
                     .onChange(of: text) { newValue in
@@ -145,15 +145,15 @@ struct UrTextField: View {
                             .foregroundColor(themeManager.currentTheme.textFaintColor)
                     )
                     .textFieldStyle(.plain)
-                    .padding(.horizontal, 12)
-                    .padding(.vertical, 8)
+                    .padding(.horizontal, KitSpace.m)
+                    .padding(.vertical, KitSpace.s)
                     .background(themeManager.currentTheme.tintedBackgroundBase)
-                    .cornerRadius(4)
+                    .cornerRadius(KitRadius.small)
                     .overlay(
-                        RoundedRectangle(cornerRadius: 4)
+                        RoundedRectangle(cornerRadius: KitRadius.small)
                             .stroke(
                                 isFocused
-                                ? themeManager.currentTheme.textMutedColor
+                                ? ThemePalette.focusRingColor
                                 : themeManager.currentTheme.borderEmphasisColor,
                                 lineWidth: 1
                             )
@@ -163,7 +163,7 @@ struct UrTextField: View {
                     .onSubmit {
                         onSubmit?()
                     }
-                    .foregroundColor(ThemePalette.typedTextColor)
+                    .foregroundColor(themeManager.currentTheme.textColor)
                     .disabled(!isEnabled)
                     .focused($isFocused)
                     .onChange(of: text) { newValue in
@@ -192,7 +192,7 @@ struct UrTextField: View {
                     .keyboardType(keyboardType)
                     .textInputAutocapitalization(autoCapitalization)
                     .disableAutocorrection(shouldDisableAutocorrection)
-                    .foregroundColor(ThemePalette.typedTextColor)
+                    .foregroundColor(themeManager.currentTheme.textColor)
                     .disabled(!isEnabled)
                     .focused($isFocused)
                     .onChange(of: text) { newValue in
@@ -210,15 +210,15 @@ struct UrTextField: View {
                             .foregroundColor(themeManager.currentTheme.textFaintColor)
                     )
                     .textFieldStyle(.plain)
-                    .padding(.horizontal, 12)
-                    .padding(.vertical, 8)
+                    .padding(.horizontal, KitSpace.m)
+                    .padding(.vertical, KitSpace.s)
                     .background(themeManager.currentTheme.tintedBackgroundBase)
-                    .cornerRadius(4)
+                    .cornerRadius(KitRadius.small)
                     .overlay(
-                        RoundedRectangle(cornerRadius: 4)
+                        RoundedRectangle(cornerRadius: KitRadius.small)
                             .stroke(
                                 isFocused
-                                ? themeManager.currentTheme.textMutedColor
+                                ? ThemePalette.focusRingColor
                                 : themeManager.currentTheme.borderEmphasisColor,
                                 lineWidth: 1
                             )
@@ -228,7 +228,7 @@ struct UrTextField: View {
                     .onSubmit {
                         onSubmit?()
                     }
-                    .foregroundColor(ThemePalette.typedTextColor)
+                    .foregroundColor(themeManager.currentTheme.textColor)
                     .disabled(!isEnabled)
                     .focused($isFocused)
                     .onChange(of: text) { newValue in
@@ -245,17 +245,18 @@ struct UrTextField: View {
                     if validationState == .invalid {
                         Image("ur.symbols.warning")
                             .renderingMode(.template)
-                            .foregroundColor(ThemePalette.warningIconColor)
+                            .foregroundColor(ThemePalette.connectFailedColor)
                     }
                     
                     if validationState == .validating {
                         ProgressView()
                             .progressViewStyle(CircularProgressViewStyle())
-                            .frame(height: 24)
+                            .frame(height: KitSpace.icon)
                     }
                 }
             }
-            .frame(height: 24)
+            .font(themeManager.currentTheme.bodyFont)
+            .frame(minHeight: KitSpace.icon)
         
             #if os(iOS)
             // divider
@@ -263,7 +264,7 @@ struct UrTextField: View {
                 // the control outline at rest, where the system's Divider drew
                 // its own gray
                 Rectangle()
-                    .fill(isFocused ? themeManager.currentTheme.borderStrongColor : themeManager.currentTheme.borderEmphasisColor)
+                    .fill(isFocused ? ThemePalette.focusRingColor : themeManager.currentTheme.borderEmphasisColor)
                     .frame(height: 1)
             }
             #endif

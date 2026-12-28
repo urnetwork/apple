@@ -56,11 +56,11 @@ struct CreateNetworkVerifyView: View {
                         // until a code is sent, do not say one was; the send error replaces the instructions
                         if viewModel.codeSent {
                             Text(isEmail ? "You've got mail" : "Check your phone")
-                                .font(themeManager.currentTheme.titleFont)
+                                .font(themeManager.currentTheme.secondaryTitleFont)
                                 .foregroundColor(themeManager.currentTheme.textColor)
                         } else {
                             Text("Verify")
-                                .font(themeManager.currentTheme.titleFont)
+                                .font(themeManager.currentTheme.secondaryTitleFont)
                                 .foregroundColor(themeManager.currentTheme.textColor)
                         }
                         

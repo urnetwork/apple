@@ -621,7 +621,7 @@ private struct PointsHeader: View {
                 // the same way
                 HStack(spacing: 10) {
                     Text(ownName)
-                        .font(themeManager.currentTheme.bodyFontLarge)
+                        .font(themeManager.currentTheme.toolbarTitleFont)
                         .fontWeight(.bold)
                         .foregroundStyle(themeManager.currentTheme.textColor)
                         .lineLimit(1)

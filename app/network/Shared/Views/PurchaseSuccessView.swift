@@ -110,15 +110,15 @@ struct PurchaseSuccessView: View {
                         switch phase {
                         case .confirmed:
                             Text("Thanks for building the new internet with us")
-                                .font(themeManager.currentTheme.titleFont)
+                                .font(themeManager.currentTheme.secondaryTitleFont)
                                 .foregroundColor(themeManager.currentTheme.inverseTextColor)
                         case .confirming:
                             Text(confirmingMessage ?? String(localized: "We're confirming your purchase with the App Store. Your plan will update automatically."))
-                                .font(themeManager.currentTheme.titleFont)
+                                .font(themeManager.currentTheme.secondaryTitleFont)
                                 .foregroundColor(themeManager.currentTheme.inverseTextColor)
                         case .delayed:
                             Text("We couldn't confirm your purchase yet. If you completed checkout, your plan will update automatically in a few minutes — there's no need to buy again.")
-                                .font(themeManager.currentTheme.titleFont)
+                                .font(themeManager.currentTheme.secondaryTitleFont)
                                 .foregroundColor(themeManager.currentTheme.inverseTextColor)
                         }
 
@@ -159,7 +159,7 @@ struct PurchaseSuccessView: View {
                         UrButton(
                             text: "Restore purchases",
                             action: restore,
-                            style: .outlinePrimary,
+                            style: .secondary,
                             enabled: !isRestoring,
                             isProcessing: isRestoring
                         )
@@ -191,7 +191,7 @@ struct PurchaseSuccessView: View {
                         action: {
                             dismiss()
                         },
-                        style: .outlinePrimary
+                        style: .secondary
                     )
 
 

@@ -119,7 +119,7 @@ struct WelcomeBackSheet: View {
                                     answered = true
                                 }
                             },
-                            style: .outlineSecondary
+                            style: .secondary
                         )
                     }
                 }

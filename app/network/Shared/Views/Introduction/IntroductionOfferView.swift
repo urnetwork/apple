@@ -193,14 +193,14 @@ struct IntroductionOfferView: View {
 
                         // the headline is the offer itself, so no sub-line repeats it
                         Text(PlanPresentation.percentOffHeadline(offer.percentOff))
-                            .font(themeManager.currentTheme.titleFont)
+                            .font(themeManager.currentTheme.secondaryTitleFont)
                     } else {
                         // no offer this build can redeem (none issued, or the
                         // App Store build without its offer code): the card
                         // below is the plain yearly plan at its full price, so
                         // no discount is promised above it
                         Text("Get Pro")
-                            .font(themeManager.currentTheme.titleFont)
+                            .font(themeManager.currentTheme.secondaryTitleFont)
                     }
 
                     // what Pro adds, as on every Get Pro sheet; the

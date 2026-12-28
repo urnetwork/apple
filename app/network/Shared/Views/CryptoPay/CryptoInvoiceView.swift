@@ -113,7 +113,7 @@ struct CryptoInvoiceView: View {
                     Text("Get Pro")
                 }
             }
-            .font(themeManager.currentTheme.titleFont)
+            .font(themeManager.currentTheme.secondaryTitleFont)
             .foregroundColor(themeManager.currentTheme.textColor)
             Spacer()
             Button(action: {
@@ -219,7 +219,7 @@ struct CryptoInvoiceView: View {
                         _ = openExternal(url)
                     }
                 },
-                style: .outlineSecondary,
+                style: .secondary,
                 accessibilityIdentifier: "acceptance.cryptoInvoice.openWallet"
             )
 
@@ -520,7 +520,7 @@ struct CryptoInvoiceView: View {
             action: {
                 store.closeInvoice()
             },
-            style: .outlineSecondary
+            style: .secondary
         )
     }
 }

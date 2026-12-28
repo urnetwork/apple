@@ -534,7 +534,7 @@ struct WelcomeAnimation: View {
                         
                         HStack {
                             Text("Step into the internet as it should be.")
-                                .font(themeManager.currentTheme.titleFont)
+                                .font(themeManager.currentTheme.secondaryTitleFont)
                                 .foregroundColor(themeManager.currentTheme.inverseTextColor)
                             
                             Spacer()
@@ -545,7 +545,7 @@ struct WelcomeAnimation: View {
                             action: {
                                 handleExit()
                             },
-                            style: .outlinePrimary,
+                            style: .secondary,
                             enabled: !subscriptionBalanceLoading,
                             isProcessing: subscriptionBalanceLoading,
                         )

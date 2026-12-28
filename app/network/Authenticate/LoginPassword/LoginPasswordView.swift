@@ -38,7 +38,7 @@ struct LoginPasswordView: View {
                 VStack {
                     Text("It's nice to see you again")
                         .foregroundColor(.urWhite)
-                        .font(themeManager.currentTheme.titleFont)
+                        .font(themeManager.currentTheme.secondaryTitleFont)
                     
                     Spacer().frame(height: 64)
                     

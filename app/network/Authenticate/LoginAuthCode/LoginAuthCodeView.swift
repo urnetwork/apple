@@ -37,7 +37,7 @@ struct LoginAuthCodeView: View {
 
                 Text("Auth code login")
                     .foregroundColor(.urWhite)
-                    .font(themeManager.currentTheme.titleFont)
+                    .font(themeManager.currentTheme.secondaryTitleFont)
 
                 Spacer().frame(height: 48)
 

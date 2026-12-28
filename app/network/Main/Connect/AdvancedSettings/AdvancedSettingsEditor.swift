@@ -303,7 +303,7 @@ struct AdvancedSettingsEditor: View {
                 Group {
                     if stops {
                         Text("Stop testing")
-                            .foregroundColor(ThemePalette.inkColor)
+                            .foregroundColor(themeManager.currentTheme.textColor)
                     } else {
                         Text("Test connected providers")
                             .foregroundColor(themeManager.currentTheme.textColor)
@@ -311,14 +311,10 @@ struct AdvancedSettingsEditor: View {
                 }
                 .font(themeManager.currentTheme.bodyFont)
                 .frame(maxWidth: .infinity, minHeight: 44)
-                .background(
-                    RoundedRectangle(cornerRadius: 12)
-                        .fill(stops ? ThemePalette.secondaryButtonColor : Color.clear)
-                )
                 .overlay(
                     RoundedRectangle(cornerRadius: 12)
                         .stroke(
-                            stops ? ThemePalette.secondaryButtonBorderColor : ThemePalette.accentMarkColor,
+                            themeManager.currentTheme.borderEmphasisColor,
                             lineWidth: 1
                         )
                 )

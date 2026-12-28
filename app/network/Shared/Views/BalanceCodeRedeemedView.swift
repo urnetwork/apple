@@ -85,7 +85,7 @@ struct BalanceCodeRedeemedView: View {
 
                         HStack {
                             Text(message)
-                                .font(themeManager.currentTheme.titleFont)
+                                .font(themeManager.currentTheme.secondaryTitleFont)
                                 .foregroundColor(themeManager.currentTheme.inverseTextColor)
                             Spacer()
                         }
@@ -98,7 +98,7 @@ struct BalanceCodeRedeemedView: View {
                         action: {
                             dismiss()
                         },
-                        style: .outlinePrimary
+                        style: .secondary
                     )
 
                 }

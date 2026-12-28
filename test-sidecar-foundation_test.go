@@ -605,11 +605,11 @@ func TestSidecarKitValuesAreTheTables(t *testing.T) {
 		"dialog: CGFloat = 440\n", "dialogWide: CGFloat = 560\n", "disabledOpacity = 0.38\n",
 		"hoverWash = 0.08\n", "pressedWash = 0.12\n",
 		"leading: CGFloat = 3\n", "codeLeading: CGFloat = 4\n", "codeLeading: CGFloat = 6\n",
-		"Font.custom(\"ABCGravity-Extended\", size: 20, relativeTo: .body)",
+		"var kitHeadingFont: Font { secondaryTitleFont }",
 		"Font.custom(\"PPNeueMontreal-Regular\", size: 11, relativeTo: .caption)",
 		"Font.custom(\"PPNeueMontreal-Regular\", size: 12, relativeTo: .caption)",
-		// a button's words: the bar's face and size, held below, in bold
-		"var kitButtonFont: Font { toolbarTitleFont.bold() }",
+		// a button's words: the bar's face and size, held below
+		"var kitButtonFont: Font { toolbarTitleFont }",
 		// 13 on a Mac and 15 on a phone, both growing with the text size
 		".system(.body, design: .monospaced)", ".system(.subheadline, design: .monospaced)",
 	} {
@@ -623,9 +623,11 @@ func TestSidecarKitValuesAreTheTables(t *testing.T) {
 		values []string
 	}{
 		{"titleCondensedFont", []string{"32", "32"}},
-		{"secondaryTitleFont", []string{"24", "24"}},
+		{"secondaryTitleFont", []string{"24", "20"}},
 		{"bodyFont", []string{"16", "14"}},
 		{"secondaryBodyFont", []string{"14", "12"}},
+		{"bodyBoldFont", []string{"16", "14"}},
+		{"secondaryBodyBoldFont", []string{"14", "12"}},
 		{"toolbarTitleFont", []string{"24", "24"}},
 	} {
 		found := regexp.MustCompile(`(?m)^\s*`+size.name+`: Font\.custom\("[^"]+", size: (\d+)\)`).FindAllStringSubmatch(theme, -1)
@@ -648,7 +650,7 @@ func TestSidecarKitValuesAreTheTables(t *testing.T) {
 		}
 	}
 	// a primary and a secondary button take it
-	if !strings.Contains(sidecarFoundationRead(t, "app/network/Main/Sidecar/Kit/KitControls.swift"), "font: themeManager.currentTheme.kitButtonFont,") {
+	if !strings.Contains(sidecarFoundationRead(t, "app/network/Shared/Views/Components/UrButton.swift"), ".font(themeManager.currentTheme.kitButtonFont)") {
 		t.Error("the kit's filled and outlined buttons take the button's words")
 	}
 	// what names no type of its own on a page or a sheet has the body face
@@ -806,6 +808,7 @@ var sidecarGuideColors = strings.Fields(`
 // drawn only by screens from before the sidecar, or is a fill or a state the
 // guide names elsewhere.
 var sidecarOtherColors = map[string]string{
+	"33384A": "the chosen segment or chip", "C9D5F2": "and in light",
 	// the guide's role table and "Dark and light themes"
 	"C8C8C8": "the drawer's handle", "6B7280": "a provider not added",
 	"000000": "the notice pill and the scrim",

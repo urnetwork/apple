@@ -11,11 +11,6 @@ import SwiftUI
 // for SwiftUI Colors
 extension Color {
 
-    // a muted coral, used for the blocked packet series (maroon reads as
-    // near-black against the dark background); #A04030 under the light
-    // appearance (4.8:1 on the page, a chart's line)
-    static let urMutedCoral = Color(dark: Color(hex: "C8604F"), light: Color(hex: "A04030"))
-
     // amber, used for runtime constraint warnings (a degraded Auto transport
     // policy); byte-matched to the other platforms' amber and distinct from
     // the whodis pump brand yellow. #734A00 under the light appearance

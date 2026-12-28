@@ -7,25 +7,13 @@
 
 import SwiftUI
 
+/// The button's weight (mmm/DESIGNSTYLE.md "Buttons"): filled blue, or an
+/// outline; and each as one that deletes, stops or signs out.
 enum UrButtonStyle {
     case primary
     case secondary
-    case outlinePrimary
-    case outlineSecondary
-    /// deletes, stops or signs out: filled, and outlined
     case danger
     case outlineDanger
-}
-
-/// What a button of the sidecar's kit has of its own.
-struct UrButtonLook {
-    let font: Font
-    let words: Color
-    var edge: Color = .clear
-    var radius: CGFloat
-    var sides: CGFloat
-    var washes = false
-    var surface = false
 }
 
 struct UrButton: View {
@@ -45,10 +33,8 @@ struct UrButton: View {
     // a label already in the person's language, drawn as it is in the place
     // of `text`
     var words: String? = nil
-    var height: CGFloat = 48
-    // the sidecar's kit draws its own weights (mmm/DESIGNSTYLE.md "Buttons");
-    // the screens from before it have nil, and keep theirs
-    var look: UrButtonLook? = nil
+    /// the least it takes: it grows with its words
+    var height: CGFloat = KitSpace.button
     
     var body: some View {
         
@@ -68,7 +54,7 @@ struct UrButton: View {
                         }
                     }
                 } else {
-                    HStack(spacing: 8) {
+                    HStack(spacing: KitSpace.s) {
                         buttonText
                         
                         if isProcessing {
@@ -78,8 +64,8 @@ struct UrButton: View {
                 }
             }
             .frame(maxWidth: isFullWidth ? .infinity : nil)
-            .frame(minHeight: height, maxHeight: look == nil ? height : nil)
-            .padding(.horizontal, look?.sides ?? 32)
+            .frame(minHeight: height)
+            .padding(.horizontal, KitSpace.l)
             .contentShape(Rectangle())
         }
         // a filled button's fill darkens under the pointer and while pressed,
@@ -89,13 +75,16 @@ struct UrButton: View {
             hoverFill: ThemePalette.primaryHoverColor,
             pressedFill: ThemePalette.primaryPressedColor,
             darkens: style == .primary,
-            radius: look?.radius ?? 8,
-            washes: look?.washes ?? false,
-            surface: look?.surface ?? false
+            radius: KitRadius.group,
+            washes: style == .danger,
+            surface: isOutlined
         ))
         .overlay(
-            RoundedRectangle(cornerRadius: look?.radius ?? 8)
-                .stroke(look.map { $0.edge } ?? borderColor, lineWidth: borderWidth)
+            RoundedRectangle(cornerRadius: KitRadius.group)
+                .strokeBorder(
+                    isOutlined ? themeManager.currentTheme.borderEmphasisColor : .clear,
+                    lineWidth: KitSpace.hairline
+                )
         )
         .opacity(opacity)
         .disabled(!enabled || isProcessing)
@@ -103,29 +92,24 @@ struct UrButton: View {
     }
     
     private var buttonText: some View {
-        HStack(spacing: 8) {
+        HStack(spacing: KitSpace.s) {
             if let leadingSystemImage {
                 Image(systemName: leadingSystemImage)
-                    .font(labelFont)
+                    .font(themeManager.currentTheme.kitButtonFont)
                     .foregroundColor(wordColor)
             }
 
             (words.map { Text(verbatim: $0) } ?? Text(text))
                 .foregroundColor(wordColor)
-                .font(labelFont)
+                .font(themeManager.currentTheme.kitButtonFont)
+                // a second line before a cut word
+                .multilineTextAlignment(.center)
+                .fixedSize(horizontal: false, vertical: true)
             
             if let trailingIcon {
                 Image(trailingIcon)
             }
         }
-    }
-    
-    private var labelFont: Font {
-        look?.font ?? themeManager.currentTheme.toolbarTitleFont.bold()
-    }
-    
-    private var wordColor: Color {
-        look?.words ?? foregroundColor
     }
     
     private var processingIndicator: some View {
@@ -135,44 +119,31 @@ struct UrButton: View {
             .frame(width: 18, height: 18)
     }
     
+    private var isOutlined: Bool {
+        style == .secondary || style == .outlineDanger
+    }
+
     private var backgroundColor: Color {
         switch style {
         case .primary:
             return themeManager.currentTheme.accentColor
-        case .secondary:
-            // white under the dark appearance; under the light one #F1F3F7
-            // with the hairline: white is for other brands' buttons
-            return ThemePalette.secondaryButtonColor
         case .danger:
             return themeManager.currentTheme.dangerColor
-        case .outlinePrimary, .outlineSecondary, .outlineDanger:
+        case .secondary, .outlineDanger:
             return Color.clear
         }
     }
 
-    
-    private var foregroundColor: Color {
+    private var wordColor: Color {
         switch style {
         case .primary:
-            return .white
+            return ThemePalette.onBlueFillTextColor
         case .secondary:
-            return ThemePalette.inkColor
-        case .outlinePrimary:
-            return ThemePalette.inkColor
-        case .outlineSecondary:
-            return themeManager.currentTheme.textMutedColor
+            return themeManager.currentTheme.textColor
         case .danger:
-            return themeManager.currentTheme.backgroundColor
+            return themeManager.currentTheme.onAccentTextColor
         case .outlineDanger:
             return themeManager.currentTheme.dangerColor
-        }
-    }
-    
-    private var borderWidth: CGFloat {
-        if style == .outlinePrimary || style == .outlineSecondary || style == .outlineDanger || style == .secondary {
-            return 1
-        } else {
-            return 0
         }
     }
     
@@ -182,21 +153,6 @@ struct UrButton: View {
             1
         } else {
             0.38
-        }
-    }
-    
-    private var borderColor: Color {
-        if style == .outlinePrimary {
-            ThemePalette.inkColor
-        } else if style == .outlineSecondary {
-            themeManager.currentTheme.borderEmphasisColor
-        } else if style == .outlineDanger {
-            themeManager.currentTheme.dangerColor
-        } else if style == .secondary {
-            // the hairline under the light appearance; none under the dark
-            ThemePalette.secondaryButtonBorderColor
-        } else {
-            .clear
         }
     }
 }
@@ -323,94 +279,15 @@ struct UrInlineErrorText: View {
 
 
 #Preview {
-    
-    let themeManager = ThemeManager.shared
-    
-    VStack {
-        // primary
-        UrButton(
-            text: "Primary button",
-            action: {}
-        )
-        
-        Spacer()
-            .frame(height: 32)
-        
-        // primary disabled
-        UrButton(
-            text: "Primary button disabled",
-            action: {},
-            enabled: false
-        )
-        
-        Spacer()
-            .frame(height: 32)
-        
-        // secondary
-        UrButton(
-            text: "Secondary button",
-            action: {},
-            style: UrButtonStyle.secondary
-        )
-        
-        Spacer()
-            .frame(height: 32)
-        
-        VStack {
-            // outline primary
-            // has a black border, so we add a background color for visibility
-            UrButton(
-                text: "Outline primary",
-                action: {},
-                style: UrButtonStyle.outlinePrimary
-            )
-            
-            Spacer()
-                .frame(height: 32)
-            
-            // disabled outline primary
-            UrButton(
-                text: "Outline primary disabled",
-                action: {},
-                style: UrButtonStyle.outlinePrimary,
-                enabled: false
-            )
-        }
-        .padding(16)
-        .frame(maxWidth: .infinity)
-        .background(.urGreen)
-        
-        Spacer()
-            .frame(height: 32)
-        
-        // outline secondary
-        UrButton(
-            text: "Outline secondary",
-            action: {},
-            style: UrButtonStyle.outlineSecondary
-        )
-        
-        Spacer()
-            .frame(height: 32)
-        
-        // outline secondary - full width false
-        UrButton(
-            text: "Outline secondary",
-            action: {},
-            style: UrButtonStyle.outlineSecondary,
-            isFullWidth: false
-        )
-        
-        // is processing
-        UrButton(
-            text: "Processing",
-            action: {},
-            isProcessing: true
-        )
+    VStack(spacing: KitSpace.l) {
+        UrButton(text: "Primary button", action: {})
+        UrButton(text: "Primary button disabled", action: {}, enabled: false)
+        UrButton(text: "Secondary button", action: {}, style: .secondary)
+        UrButton(text: "Delete", action: {}, style: .danger)
+        UrButton(text: "Sign out", action: {}, style: .outlineDanger)
+        UrButton(text: "Processing", action: {}, isProcessing: true)
     }
-    .environmentObject(themeManager)
-    .frame(maxWidth: .infinity, maxHeight: .infinity)
-    .padding()
-    .background(themeManager.currentTheme.backgroundColor)
-    
+    .padding(KitSpace.l)
+    .environmentObject(ThemeManager.shared)
+    .background(ThemeManager.shared.currentTheme.backgroundColor)
 }

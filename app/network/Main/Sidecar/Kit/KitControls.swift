@@ -78,24 +78,18 @@ struct KitButton: View {
                 isFullWidth: isFullWidth,
                 isProcessing: isBusy,
                 words: action.label,
-                height: KitSpace.button,
-                look: look(words: action.isDanger ? ThemePalette.onAccentTextColor : ThemePalette.onBlueFillTextColor, washes: action.isDanger)
+                height: KitSpace.button
             )
         case .secondary:
             UrButton(
                 text: "",
                 action: action.run,
-                style: action.isDanger ? .outlineDanger : .outlineSecondary,
+                style: action.isDanger ? .outlineDanger : .secondary,
                 enabled: isEnabled,
                 isFullWidth: isFullWidth,
                 isProcessing: isBusy,
                 words: action.label,
-                height: KitSpace.button,
-                look: look(
-                    words: action.isDanger ? themeManager.currentTheme.dangerColor : themeManager.currentTheme.textColor,
-                    edge: themeManager.currentTheme.borderEmphasisColor,
-                    surface: true
-                )
+                height: KitSpace.button
             )
         case .text:
             Button(role: action.isDanger ? .destructive : nil, action: action.run) {
@@ -120,18 +114,6 @@ struct KitButton: View {
             .buttonStyle(KitMinimalStyle())
             .disabled(!isEnabled || isBusy)
         }
-    }
-
-    private func look(words: Color, edge: Color = .clear, washes: Bool = false, surface: Bool = false) -> UrButtonLook {
-        UrButtonLook(
-            font: themeManager.currentTheme.kitButtonFont,
-            words: words,
-            edge: edge,
-            radius: KitRadius.group,
-            sides: KitSpace.l,
-            washes: washes,
-            surface: surface
-        )
     }
 
     private var textColor: Color {

@@ -91,7 +91,7 @@ struct HotspotProxyView: View {
                         UrButton(
                             text: "New password",
                             action: store.regenerateCredentials,
-                            style: .outlineSecondary,
+                            style: .secondary,
                             enabled: store.canRegenerate
                         )
 
@@ -550,7 +550,7 @@ struct HotspotProxyDeviceSheetView: View {
                         store.requestDisconnect()
                     } label: {
                         Text("Disconnect")
-                            .font(themeManager.currentTheme.toolbarTitleFont.bold())
+                            .font(themeManager.currentTheme.toolbarTitleFont)
                             .foregroundColor(themeManager.currentTheme.dangerColor)
                             .frame(maxWidth: .infinity)
                             .frame(height: 48)

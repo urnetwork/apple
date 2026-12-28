@@ -225,14 +225,14 @@ func TestLightThemeColorsetsKeepDarkAndTakeLight(t *testing.T) {
 		light string
 	}{
 		{name: "UrBlack", dark: "101010", light: "DCDFE4"},        // the page
-		{name: "UrWhite", dark: "F8F8F8", light: "101010"},        // primary text
+		{name: "UrWhite", dark: "FFFFFF", light: "101010"},        // primary text
 		{name: "UrElectricBlue", dark: "0039DE", light: "2A60FF"}, // the button blue
 		{name: "UrPink", dark: "ED8FFF", light: "A417B4"},         // the pink link
 		{name: "UrCoral", dark: "FF6C58", light: "E5351D"},        // the coral
 		{name: "UrGreen", dark: "87FB67", light: "185710"},     // success text
 		{name: "UrLightBlue", dark: "D6E6F4", light: "245785"}, // info blue
-		{name: "UrLightYellow", dark: "EFF7BB", light: "5B6400"},
-		{name: "UrYellow", dark: "E6EA23", light: "626200"},
+		{name: "UrLightYellow", dark: "EFF7BB", light: "4F5C00"},
+		{name: "UrYellow", dark: "E6EA23", light: "4F5C00"},
 		{name: "UrNavyBlue", dark: "1A1460", light: "1A1460"},
 		{name: "UrMaroon", dark: "421006", light: "421006"},
 	}
@@ -298,7 +298,6 @@ func TestLightThemePaletteKeepsDarkAndTakesLight(t *testing.T) {
 		{name: "accentTextColor", dark: "Color(hex: 0x638BFC)", light: "Color(hex: 0x0039DE)"},
 		{name: "dangerColor", dark: "Color(hex: 0xFF6C58)", light: "Color(hex: 0xA0221A)"},
 		{name: "onAccentTextColor", dark: "Color(hex: 0x101010)", light: "Color.white"},
-		{name: "warningIconColor", dark: "Color(hex: 0xFF6C58)", light: "Color(hex: 0xB4280F)"},
 		{name: "noticeBoxColor", dark: "Color.black", light: "Color(hex: 0xE9EBEF)"},
 		{name: "proGoldTextColor", dark: "introProGold", light: "Color(hex: 0x6A5100)"},
 		{name: "proGoldLightTextColor", dark: "introProGoldLight", light: "Color(hex: 0x6A5100)"},
@@ -358,7 +357,6 @@ func TestLightThemePaletteKeepsDarkAndTakesLight(t *testing.T) {
 	color := lightThemeCode(lightThemeRead(t, "app/network/Shared/Extensions/Color.swift"))
 	for _, want := range []string{
 		`static let urAmber = Color(dark: Color(hex: "F5C242"), light: Color(hex: "734A00"))`,
-		`static let urMutedCoral = Color(dark: Color(hex: "C8604F"), light: Color(hex: "A04030"))`,
 	} {
 		if !strings.Contains(color, want) {
 			t.Errorf("Color.swift is not %s", want)
@@ -760,12 +758,11 @@ func TestLightThemeInkOnBrightFillsStaysDark(t *testing.T) {
 	}
 
 	button := lightThemeCode(lightThemeRead(t, "app/network/Shared/Views/Components/UrButton.swift"))
+	// white on the blue, the text color in the outline
 	lightThemeInOrder(t, "UrButton", button,
-		"case .secondary: return ThemePalette.secondaryButtonColor",
-		"case .primary: return .white",
-		"case .secondary: return ThemePalette.inkColor",
-		"case .outlinePrimary: return ThemePalette.inkColor",
-		"if style == .outlinePrimary { ThemePalette.inkColor")
+		"case .secondary, .outlineDanger: return Color.clear",
+		"case .primary: return ThemePalette.onBlueFillTextColor",
+		"case .secondary: return themeManager.currentTheme.textColor")
 }
 
 // The connect drawer is the raised #E9EBEF under the light appearance with

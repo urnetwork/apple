@@ -357,6 +357,8 @@ private struct TeamSyncSheet: View {
     let sync: TeamSignInScreen.SyncChange
     let controller: TeamSignInController?
 
+    @State private var isCopied = false
+
     private var title: String {
         sidecarText(sync.isNewToken ? "team_sync_new_token" : "team_sync_turn_off")
     }
@@ -390,7 +392,7 @@ private struct TeamSyncSheet: View {
             KitOutcome(sync.refusal?.words)
             if let secret = sync.secret {
                 KitSection(note: sidecarText("team_secret_once")) {
-                    TeamCopySecret(secret: secret)
+                    TeamCopySecret(secret: secret) { isCopied = true }
                 }
                 if !sync.url.isEmpty {
                     KitSection {
@@ -412,7 +414,8 @@ private struct TeamSyncSheet: View {
             TeamDone { controller?.close(sync) }
         }
         .presentationDetents([.medium, .large])
-        // the token is given here alone, so only Done takes it away
-        .interactiveDismissDisabled(sync.secret != nil)
+        // the token is given here alone, so until it was copied only Done takes
+        // it away
+        .sheetHeld(sync.secret != nil && !isCopied)
     }
 }

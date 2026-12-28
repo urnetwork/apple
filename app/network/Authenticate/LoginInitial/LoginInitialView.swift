@@ -115,7 +115,7 @@ struct LoginInitialView: View {
                         } else if !besideCarousel {
                             LoginCarousel()
 
-                            Spacer().frame(height: 64)
+                            Spacer().frame(height: KitSpace.xxl)
                         }
 
                         LoginInitialFormView(
@@ -231,7 +231,7 @@ struct LoginInitialView: View {
                         cancelBittensorSignIn()
                     }
                 )
-                .padding()
+                .padding(KitSpace.l)
                 .background(themeManager.currentTheme.backgroundColor)
                 .environmentObject(ThemeManager.sheet)
             }
@@ -266,7 +266,7 @@ struct LoginInitialView: View {
                     
                     ToolbarItem(placement: .principal) {
                         Text(signsInAgain ? "Sign in" : "Create Account")
-                            .font(themeManager.currentTheme.toolbarTitleFont).fontWeight(.bold)
+                            .font(themeManager.currentTheme.toolbarTitleFont)
                     }
                 }
             }
@@ -303,7 +303,7 @@ struct LoginInitialView: View {
             // the sheet's VLESS row edits the active network space
             .environmentObject(deviceManager)
             #if os(macOS)
-            .frame(minWidth: 420, minHeight: 480)
+            .frame(minWidth: KitSpace.dialogWide, minHeight: 480)
             #endif
         }
         #if os(iOS)
@@ -924,18 +924,18 @@ private struct LoginInitialFormView: View {
             )
             
             Spacer()
-                .frame(height: 8)
+                .frame(height: KitSpace.s)
             
             UrInlineErrorText(message: loginErrorMessage)
             
             Spacer()
-                .frame(height: 16)
+                .frame(height: KitSpace.l)
             
             Text("or", comment: "Referring to the two options 'Get started' *or* 'Login with Apple'")
                 .foregroundColor(themeManager.currentTheme.textMutedColor)
             
             Spacer()
-                .frame(height: 16)
+                .frame(height: KitSpace.l)
          
             #if os(iOS)
             UrTextField(
@@ -987,7 +987,7 @@ private struct LoginInitialFormView: View {
             #endif
             
             Spacer()
-                .frame(height: 16)
+                .frame(height: KitSpace.l)
             
             UrButton(
                 text: "Get started",
@@ -1004,7 +1004,7 @@ private struct LoginInitialFormView: View {
             TeamSignInPart(address: userAuth, isEnabled: !isLoginActionInFlight)
             
             Spacer()
-                .frame(height: 8)
+                .frame(height: KitSpace.s)
 
             HStack {
                 if let presentNetworkServer {
@@ -1021,7 +1021,7 @@ private struct LoginInitialFormView: View {
             }
             
             Spacer()
-                .frame(height: 8)
+                .frame(height: KitSpace.s)
 
             // optional: where the user connects from (ingress DNS), and the
             // can't-reach prompt
@@ -1071,29 +1071,14 @@ private struct LoginFullButtons: View {
             
             // Instant create account button
             if let presentCreateInstant {
-                Button(action: presentCreateInstant) {
-                    HStack {
-                        Image(systemName: "bolt.fill")
-                            .resizable()
-                            .scaledToFit()
-                            .frame(width: LoginStackMetrics.pillIcon)
-                        Spacer().frame(width: 8)
-                        Text("Create Instant Account")
-                            .foregroundColor(themeManager.currentTheme.inverseTextColor)
-                            .font(
-                                Font.system(size: LoginStackMetrics.pillFont, weight: .medium)
-                            )
-                    }
-                    .frame(maxWidth: .infinity)
-                }
-                .frame(height: LoginStackMetrics.pillHeight)
-                .frame(maxWidth: .infinity)
-                .background(ThemePalette.loginPillColor)
-                .loginPill()
-                .buttonStyle(.plain)
-                .opacity(isLoginActionInFlight ? 0.3 : 1)
-                .disabled(isLoginActionInFlight)
-                .accessibilityIdentifier("acceptance.login.instant")
+                UrButton(
+                    text: "Create Instant Account",
+                    action: presentCreateInstant,
+                    style: .secondary,
+                    enabled: !isLoginActionInFlight,
+                    leadingSystemImage: "bolt.fill",
+                    accessibilityIdentifier: "acceptance.login.instant"
+                )
             }
             
         }
@@ -1251,9 +1236,9 @@ private struct LoginTiles: View {
     }
     
     var body: some View {
-        VStack(spacing: LoginStackMetrics.tileGap) {
+        VStack(spacing: KitSpace.s) {
             ForEach(Array(rows.enumerated()), id: \.offset) { _, row in
-                HStack(spacing: LoginStackMetrics.tileGap) {
+                HStack(spacing: KitSpace.s) {
                     ForEach(row) { tile in
                         LoginTileButton(
                             spec: tile,
@@ -1281,7 +1266,7 @@ private struct LoginTileButton: View {
     
     var body: some View {
         Button(action: spec.action) {
-            VStack(spacing: 6) {
+            VStack(spacing: KitSpace.s) {
                 ZStack {
                     if isActive {
                         ProgressView()
@@ -1295,7 +1280,7 @@ private struct LoginTileButton: View {
                 
                 Text(spec.caption)
                     .foregroundColor(themeManager.currentTheme.inverseTextColor)
-                    .font(Font.system(size: LoginStackMetrics.tileCaption, weight: .medium))
+                    .font(themeManager.currentTheme.kitCaptionFont)
                     .lineLimit(1)
                     .minimumScaleFactor(0.8)
             }
@@ -1303,9 +1288,9 @@ private struct LoginTileButton: View {
             .frame(height: LoginStackMetrics.tileHeight)
         }
         .background(.white)
-        .clipShape(RoundedRectangle(cornerRadius: LoginStackMetrics.tileRadius, style: .continuous))
+        .clipShape(RoundedRectangle(cornerRadius: KitRadius.group, style: .continuous))
         .buttonStyle(.plain)
-        .opacity(isLoginActionInFlight && !isActive ? 0.3 : 1)
+        .opacity(isLoginActionInFlight && !isActive ? KitColor.disabledOpacity : 1)
         .disabled(isLoginActionInFlight)
         .accessibilityIdentifier(spec.accessibilityIdentifier)
     }

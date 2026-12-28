@@ -14,12 +14,12 @@ struct ProvideControlModeList: View {
     @EnvironmentObject var deviceManager: DeviceManager
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 4) {
+        VStack(alignment: .leading, spacing: KitSpace.xs) {
             ForEach(ProvideControlMode.allCases) { mode in
                 Button(action: {
                     deviceManager.provideControlMode = mode
                 }) {
-                    HStack(alignment: .center, spacing: 12) {
+                    HStack(alignment: .center, spacing: KitSpace.m) {
                         let selected = deviceManager.provideControlMode == mode
                         Circle()
                             .fill(selected ? ThemePalette.accentMarkColor : Color.clear)
@@ -30,9 +30,9 @@ struct ProvideControlModeList: View {
                                     lineWidth: 2
                                 )
                             )
-                            .padding(.leading, 4)
+                            .padding(.leading, KitSpace.xs)
 
-                        VStack(alignment: .leading, spacing: 2) {
+                        VStack(alignment: .leading, spacing: KitSpace.xs) {
                             Text(provideControlModeLabel(mode))
                                 .font(themeManager.currentTheme.bodyFont)
                                 .foregroundColor(themeManager.currentTheme.textColor)
@@ -46,7 +46,7 @@ struct ProvideControlModeList: View {
 
                         Spacer(minLength: 0)
                     }
-                    .padding(.vertical, 8)
+                    .padding(.vertical, KitSpace.s)
                     .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)

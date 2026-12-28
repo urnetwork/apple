@@ -44,15 +44,15 @@ struct SolanaSignMessageSheet: View {
                     #endif
                     
                 }
-                // .padding(.horizontal, 16)
+                // .padding(.horizontal, KitSpace.l)
                 
-                Spacer().frame(height: 16)
+                Spacer().frame(height: KitSpace.l)
                 
                 /**
                  * Wallet disconnected
                  */
              
-                HStack(spacing: 12) {
+                HStack(spacing: KitSpace.m) {
                      
                     Button(
                         action: {
@@ -65,9 +65,9 @@ struct SolanaSignMessageSheet: View {
                                 .resizable()
                                 .aspectRatio(contentMode: .fit)
                                 .frame(width: 36, height: 36)
-                                .padding()
+                                .padding(KitSpace.l)
                                 .background(Color(hex: "#ab9ff2"))
-                                .cornerRadius(12)
+                                .cornerRadius(KitRadius.group)
                             
 
                             Text("Phantom")
@@ -89,9 +89,9 @@ struct SolanaSignMessageSheet: View {
                                 .resizable()
                                 .aspectRatio(contentMode: .fit)
                                 .frame(width: 36, height: 36)
-                                .padding()
+                                .padding(KitSpace.l)
                                 .background(ThemePalette.logoTileColor)
-                                .cornerRadius(12)
+                                .cornerRadius(KitRadius.group)
                             
                             
                             Text("Solflare")
@@ -108,7 +108,7 @@ struct SolanaSignMessageSheet: View {
                 
                 if (!connectWalletProviderViewModel.isWalletAppInstalled(.solflare) && !connectWalletProviderViewModel.isWalletAppInstalled(.phantom)) {
                     
-                    Spacer().frame(height: 12)
+                    Spacer().frame(height: KitSpace.m)
                     
                     HStack {
                         Text("Please install Phantom or Solflare to use this feature")
@@ -126,9 +126,9 @@ struct SolanaSignMessageSheet: View {
                         .font(themeManager.currentTheme.toolbarTitleFont)
                     Spacer()
                 }
-                // .padding(.horizontal, 16)
+                // .padding(.horizontal, KitSpace.l)
                 
-                Spacer().frame(height: 16)
+                Spacer().frame(height: KitSpace.l)
                 
                 HStack {
                     /**
@@ -180,13 +180,13 @@ struct SolanaSignMessageSheet: View {
                     )
                     
                 }
-                // .padding(.horizontal, 16)
+                // .padding(.horizontal, KitSpace.l)
                 // .frame(maxWidth: .infinity)
                 
             }
             
         }
-        .padding()
+        .padding(KitSpace.l)
     }
 }
 

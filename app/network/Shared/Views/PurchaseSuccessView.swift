@@ -85,7 +85,7 @@ struct PurchaseSuccessView: View {
                         Spacer()
                     }
 
-                    Spacer().frame(height: 12)
+                    Spacer().frame(height: KitSpace.m)
 
                     HStack {
                         if phase == .confirmed {
@@ -104,21 +104,21 @@ struct PurchaseSuccessView: View {
                         Spacer()
                     }
 
-                    Spacer().frame(height: 8)
+                    Spacer().frame(height: KitSpace.s)
 
                     HStack {
                         switch phase {
                         case .confirmed:
                             Text("Thanks for building the new internet with us")
-                                .font(themeManager.currentTheme.titleFont)
+                                .font(themeManager.currentTheme.secondaryTitleFont)
                                 .foregroundColor(themeManager.currentTheme.inverseTextColor)
                         case .confirming:
                             Text(confirmingMessage ?? String(localized: "We're confirming your purchase with the App Store. Your plan will update automatically."))
-                                .font(themeManager.currentTheme.titleFont)
+                                .font(themeManager.currentTheme.secondaryTitleFont)
                                 .foregroundColor(themeManager.currentTheme.inverseTextColor)
                         case .delayed:
                             Text("We couldn't confirm your purchase yet. If you completed checkout, your plan will update automatically in a few minutes — there's no need to buy again.")
-                                .font(themeManager.currentTheme.titleFont)
+                                .font(themeManager.currentTheme.secondaryTitleFont)
                                 .foregroundColor(themeManager.currentTheme.inverseTextColor)
                         }
 
@@ -128,7 +128,7 @@ struct PurchaseSuccessView: View {
                     // which account the plan is on, in every phase: customers
                     // with several accounts paid on one and read another
                     if !accountName.isEmpty {
-                        Spacer().frame(height: 8)
+                        Spacer().frame(height: KitSpace.s)
 
                         HStack {
                             Text("Account: \(accountName)")
@@ -139,7 +139,7 @@ struct PurchaseSuccessView: View {
                     }
 
                     if phase == .confirming {
-                        Spacer().frame(height: 16)
+                        Spacer().frame(height: KitSpace.l)
 
                         HStack {
                             ProgressView()
@@ -154,18 +154,18 @@ struct PurchaseSuccessView: View {
                      */
                     if phase == .delayed, let restore {
 
-                        Spacer().frame(height: 24)
+                        Spacer().frame(height: KitSpace.xl)
 
                         UrButton(
                             text: "Restore purchases",
                             action: restore,
-                            style: .outlinePrimary,
+                            style: .secondary,
                             enabled: !isRestoring,
                             isProcessing: isRestoring
                         )
 
                         if let restoreMessage {
-                            Spacer().frame(height: 8)
+                            Spacer().frame(height: KitSpace.s)
 
                             HStack {
                                 Text(restoreMessage)
@@ -178,7 +178,7 @@ struct PurchaseSuccessView: View {
 
                     #if DIRECT_DOWNLOAD
                     if !refundCode.isEmpty {
-                        Spacer().frame(height: 24)
+                        Spacer().frame(height: KitSpace.xl)
 
                         RefundCodeView(code: refundCode, onCard: true)
                     }
@@ -191,15 +191,15 @@ struct PurchaseSuccessView: View {
                         action: {
                             dismiss()
                         },
-                        style: .outlinePrimary
+                        style: .secondary
                     )
 
 
                 }
-                .padding(24)
+                .padding(KitSpace.xl)
                 .background(ThemePalette.paleYellowCardColor)
-                .cornerRadius(12)
-                .padding()
+                .cornerRadius(KitRadius.group)
+                .padding(KitSpace.l)
                 .frame(maxWidth: .infinity)
 
             }

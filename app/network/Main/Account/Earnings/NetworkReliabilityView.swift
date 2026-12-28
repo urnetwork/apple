@@ -160,18 +160,18 @@ struct NetworkReliabilityView: View {
             
             if countryMultipliers.count > 0 {
                 
-                Spacer().frame(height: 12)
+                Spacer().frame(height: KitSpace.m)
              
                 Divider()
                 
-                Spacer().frame(height: 12)
+                Spacer().frame(height: KitSpace.m)
                 
                 CountryMultiplierList(countryMultipliers: countryMultipliers)
                 
             }
             
         }
-        .padding(.bottom)
+        .padding(.bottom, KitSpace.l)
     }
 }
 
@@ -192,7 +192,7 @@ struct CountryMultiplierList: View {
                 Spacer()
             }
             
-            Spacer().frame(height: 12)
+            Spacer().frame(height: KitSpace.m)
             
             HStack {
                 UrLabel(text: "Country")
@@ -202,7 +202,7 @@ struct CountryMultiplierList: View {
             
             ForEach(countryMultipliers, id: \.countryLocationId) { countryMultiplier in
                 
-                Spacer().frame(height: 4)
+                Spacer().frame(height: KitSpace.xs)
                 
                 HStack {
                     Text(countryMultiplier.country)

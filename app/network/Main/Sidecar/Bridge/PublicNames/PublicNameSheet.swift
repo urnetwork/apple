@@ -135,7 +135,7 @@ struct PublicNameSheet: View {
                 )
             }
         }
-        .interactiveDismissDisabled(form.isWorking)
+        .sheetWaits(form.isWorking)
         .kitConfirmation($confirmation)
         // what the sdk filled in, until the person types
         .kitOnChange(of: form.portText) { text in

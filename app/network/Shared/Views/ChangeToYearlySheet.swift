@@ -32,7 +32,7 @@ struct ChangeToYearlySheet: View {
         let state = store.state
         StatsSheetContainer(title: "Change to yearly") {
             ScrollView {
-                VStack(alignment: .leading, spacing: 12) {
+                VStack(alignment: .leading, spacing: KitSpace.m) {
 
                     ForEach(Array(PlanChangeText.lines(state).enumerated()), id: \.offset) { index, line in
                         Text(verbatim: line)
@@ -44,7 +44,7 @@ struct ChangeToYearlySheet: View {
                     if state.isLoading {
                         ProgressView()
                             .frame(maxWidth: .infinity)
-                            .padding(.vertical, 24)
+                            .padding(.vertical, KitSpace.xl)
                     }
 
                     if let message = PlanChangeText.message(state) {
@@ -55,7 +55,7 @@ struct ChangeToYearlySheet: View {
                             .accessibilityIdentifier("acceptance.planChange.message")
                     }
 
-                    Spacer().frame(height: 4)
+                    Spacer().frame(height: KitSpace.xs)
 
                     if let pay = PlanChangeText.pay(state) {
                         UrButton(
@@ -76,8 +76,8 @@ struct ChangeToYearlySheet: View {
                     }
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
-                .padding(.horizontal)
-                .padding(.bottom)
+                .padding(.horizontal, KitSpace.l)
+                .padding(.bottom, KitSpace.l)
             }
         }
         .onChange(of: state.phase) { _ in

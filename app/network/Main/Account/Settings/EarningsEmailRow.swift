@@ -28,12 +28,12 @@ struct EarningsEmailRow: View {
             #if os(macOS)
             // the macOS card's divider from the row above, drawn only with
             // the row
-            Spacer().frame(height: 16)
+            Spacer().frame(height: KitSpace.l)
             Divider()
-            Spacer().frame(height: 16)
+            Spacer().frame(height: KitSpace.l)
             #endif
 
-            VStack(alignment: .leading, spacing: 8) {
+            VStack(alignment: .leading, spacing: KitSpace.s) {
 
                 toggle
 

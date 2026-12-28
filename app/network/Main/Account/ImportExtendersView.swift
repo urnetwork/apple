@@ -62,7 +62,7 @@ struct ImportExtendersView: View {
 
             ScrollView {
 
-                VStack(alignment: .leading, spacing: 16) {
+                VStack(alignment: .leading, spacing: KitSpace.l) {
 
                     sources
 
@@ -78,7 +78,7 @@ struct ImportExtendersView: View {
                     }
 
                 }
-                .padding()
+                .padding(KitSpace.l)
                 .tabletReadableColumn()
 
             }
@@ -149,7 +149,7 @@ struct ImportExtendersView: View {
         UrButton(
             text: "Scan QR code",
             action: startScanning,
-            style: .outlineSecondary,
+            style: .secondary,
             enabled: store.changing == nil,
             leadingSystemImage: "qrcode.viewfinder"
         )
@@ -157,14 +157,12 @@ struct ImportExtendersView: View {
 
         // a photo out of the library, on every platform
         PhotosPicker(selection: $photoItem, matching: .images) {
-            HStack(spacing: 8) {
+            HStack(spacing: KitSpace.s) {
                 Image(systemName: "photo")
                 Text("Choose photo")
             }
-            .frame(maxWidth: .infinity)
-            .padding(.vertical, 10)
         }
-        .buttonStyle(.bordered)
+        .buttonStyle(UrSystemButtonStyle())
         .disabled(store.changing != nil)
 
         #if os(macOS)
@@ -172,7 +170,7 @@ struct ImportExtendersView: View {
         UrButton(
             text: "Choose file",
             action: { choosingFile = true },
-            style: .outlineSecondary,
+            style: .secondary,
             enabled: store.changing == nil,
             leadingSystemImage: "folder"
         )
@@ -181,7 +179,7 @@ struct ImportExtendersView: View {
         UrButton(
             text: "Paste share text",
             action: pasteShareText,
-            style: .outlineSecondary,
+            style: .secondary,
             enabled: store.changing == nil,
             leadingSystemImage: "doc.on.clipboard"
         )
@@ -472,18 +470,18 @@ struct ExtenderCodeScannerView: View {
                 Color.black.ignoresSafeArea()
                 Text("Camera access is needed to scan a code.")
                     .foregroundColor(.white)
-                    .padding()
+                    .padding(KitSpace.l)
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
             }
 
             Button(action: onCancel) {
                 Text("Cancel")
-                    .padding(.horizontal, 16)
-                    .padding(.vertical, 8)
+                    .padding(.horizontal, KitSpace.l)
+                    .padding(.vertical, KitSpace.s)
                     .background(Capsule().fill(Color.black.opacity(0.6)))
                     .foregroundColor(.white)
             }
-            .padding()
+            .padding(KitSpace.l)
         }
     }
 }

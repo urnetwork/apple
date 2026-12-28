@@ -125,7 +125,7 @@ struct OptimizeLineView: View {
     }
 
     private func row<Mark: View>(words: String, @ViewBuilder mark: () -> Mark) -> some View {
-        HStack(spacing: 8) {
+        HStack(spacing: KitSpace.s) {
             mark()
                 .frame(width: markSide, height: markSide)
                 // a gauge and a check read the same way in every language

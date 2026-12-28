@@ -178,7 +178,7 @@ private struct TeamKeyEndSheet: View {
                 isBusy: isSending,
                 onCancel: { controller?.close(end) }
             )
-            .interactiveDismissDisabled(isSending)
+            .sheetWaits(isSending)
         }
     }
 }

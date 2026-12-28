@@ -97,7 +97,7 @@ struct ProviderListSheetView: View {
                             Spacer()
                         }
                             .padding(.horizontal, padding)
-                            .padding(.vertical, 8)
+                            .padding(.vertical, KitSpace.s)
                     ) {
                         
                         ProviderListItemView(

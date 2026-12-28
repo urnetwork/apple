@@ -24,7 +24,7 @@ struct DeviceClockMessageBanner: View {
     var body: some View {
         HStack(alignment: .top) {
             Button(action: DeviceClockSettings.open) {
-                HStack(alignment: .top, spacing: 8) {
+                HStack(alignment: .top, spacing: KitSpace.s) {
                     Image(systemName: "clock.badge.exclamationmark")
                         .foregroundColor(.urAmber)
                     Text(DeviceClockMessageText.message(skewMillis: skewMillis))
@@ -45,13 +45,13 @@ struct DeviceClockMessageBanner: View {
                                      ? "acceptance.deviceClock.prominent"
                                      : "acceptance.deviceClock.banner")
 
-            Spacer(minLength: 8)
+            Spacer(minLength: KitSpace.s)
 
             if let dismiss {
                 Button(action: dismiss) {
                     Image(systemName: "xmark")
                         .foregroundColor(themeManager.currentTheme.textMutedColor)
-                        .padding(4)
+                        .padding(KitSpace.xs)
                         .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
@@ -60,15 +60,15 @@ struct DeviceClockMessageBanner: View {
                 .accessibilityIdentifier("acceptance.deviceClock.close")
             }
         }
-        .padding(style == .prominent ? 12 : 10)
+        .padding(KitSpace.m)
         .background(style == .prominent
                     ? themeManager.currentTheme.tintedBackgroundBase
                     : Color.clear)
         .overlay(
-            RoundedRectangle(cornerRadius: 8)
-                .strokeBorder(Color.urAmber.opacity(style == .prominent ? 0.6 : 0.3), lineWidth: 1)
+            RoundedRectangle(cornerRadius: KitRadius.small)
+                .strokeBorder(Color.urAmber.opacity(style == .prominent ? 1 : 0.35), lineWidth: KitSpace.hairline)
         )
-        .clipShape(RoundedRectangle(cornerRadius: 8))
+        .clipShape(RoundedRectangle(cornerRadius: KitRadius.small))
     }
 }
 

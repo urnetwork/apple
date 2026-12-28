@@ -235,8 +235,8 @@ struct ConnectView_iOS: View {
                         }
                     )
                 }
-                .padding(.top, 8)
-                .padding(.trailing, 16)
+                .padding(.top, KitSpace.s)
+                .padding(.trailing, KitSpace.l)
             }
             // the location picker: a sheet at compact width, and at regular
             // width a popover pointing at the location row, in that row's
@@ -505,12 +505,12 @@ struct ConnectView_iOS: View {
 
                 // the action buttons stay at the pane's foot, under the thumb
                 connectActions(.actionButtons)
-                    .padding()
+                    .padding(KitSpace.l)
             }
             .frame(height: size.height - panes.secondStart)
             .background(
                 drawerBackground
-                    .clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
+                    .clipShape(RoundedRectangle(cornerRadius: KitRadius.group, style: .continuous))
                     .ignoresSafeArea(edges: .bottom)
             )
             .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottom)
@@ -584,7 +584,7 @@ struct ConnectView_iOS: View {
                 // it once dragged up, else the foot of the connect pane
                 .overlay(alignment: .bottom) {
                     ConnectPillToast(stack: connectViewModel.connectPillStack)
-                        .padding(.horizontal, 20)
+                        .padding(.horizontal, KitSpace.xl)
                         .padding(.bottom, (arrangement == .drawer ? max(0, slot.size.height - drawerTop) : 0) + 12)
                 }
                 .onAppear {
@@ -619,7 +619,7 @@ struct ConnectView_iOS: View {
                 // Disconnect at the pane's foot, under the thumb
                 connectActions(.actionButtons)
                     .frame(maxWidth: TabletLayout.contentWidth)
-                    .padding()
+                    .padding(KitSpace.l)
             }
 
         }
@@ -781,11 +781,11 @@ struct ConnectView_iOS: View {
             // feeds the collapsed peek, which shows header + content
             // above the fold + the standard gap over the tab bar.
             VStack(spacing: 0) {
-                VStack(spacing: 8) {
+                VStack(spacing: KitSpace.s) {
                     RoundedRectangle(cornerRadius: 2)
                         .fill(ThemePalette.drawerHandleColor)
                         .frame(width: 36, height: 4)
-                        .padding(.vertical, 16)
+                        .padding(.vertical, KitSpace.l)
                 }
                 .frame(maxWidth: .infinity)
 
@@ -863,12 +863,12 @@ struct ConnectView_iOS: View {
         // it; phones in portrait are narrower than the column
         .frame(maxWidth: TabletLayout.contentWidth)
         .background(drawerBackground)
-        .clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
+        .clipShape(RoundedRectangle(cornerRadius: KitRadius.group, style: .continuous))
         // a floating surface's edge: the hairline, and under the light
         // appearance the floating shadow (the dark one's as before)
         .floatingShadow(dark: Color.black.opacity(0.2), radius: 8, y: -2)
         .overlay(
-            RoundedRectangle(cornerRadius: 16).stroke(themeManager.currentTheme.borderBaseColor)
+            RoundedRectangle(cornerRadius: KitRadius.group).stroke(themeManager.currentTheme.borderBaseColor)
         )
         // UIKit pan under the hood: vertical drags anywhere on the
         // sheet move it, while taps and horizontal slides pass through
@@ -945,7 +945,7 @@ struct ConnectView_iOS: View {
                 
                 ToolbarItem(placement: .principal) {
                     Text("Available providers")
-                        .font(themeManager.currentTheme.toolbarTitleFont).fontWeight(.bold)
+                        .font(themeManager.currentTheme.toolbarTitleFont)
                 }
                 
                 ToolbarItem(placement: .navigationBarTrailing) {

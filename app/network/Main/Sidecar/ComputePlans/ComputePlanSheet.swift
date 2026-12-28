@@ -28,7 +28,7 @@ struct ComputePlansPresenting: ViewModifier {
         ) { screen in
             ComputePlanSheet(screen: screen, enclaveWhy: plans.enclaveWhy, controller: plans.controller)
                 .environment(\.computePlans, plans)
-                .interactiveDismissDisabled(!screen.canDismiss)
+                .sheetWaits(!screen.canDismiss)
                 .modifier(ComputeSigningIn(plans: plans, urApiService: urApiService))
         }
         // pay as you go asks on a page of its own, with none of the sheets open
@@ -63,7 +63,7 @@ private struct ComputeSigningIn: ViewModifier {
                     plans.signInAdded()
                 }
                 #if os(macOS)
-                .frame(minWidth: 520, minHeight: 620)
+                .frame(minWidth: KitSpace.dialogWide, minHeight: 620)
                 #endif
             }
             .signedInSheet(

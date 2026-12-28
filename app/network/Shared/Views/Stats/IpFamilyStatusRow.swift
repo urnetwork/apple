@@ -38,10 +38,9 @@ struct IpFamilyStatusRow: View {
     // the app's general tween, matching the transport bar
     private let tweenDuration: Double = 1.0
 
-    /// the pixel face of the labels, at the smallest size the app sets it
-    private let labelFont = Font.custom("PP NeueBit", size: 16).weight(.bold)
+    private let labelFont = Theme.standard.secondaryBodyBoldFont
     /// the status lines, in the face of the neighboring panels' rows
-    private let statusFont = Font.system(size: 11, weight: .medium).monospacedDigit()
+    private let statusFont = Theme.standard.kitCaptionFont.monospacedDigit()
 
     var body: some View {
         let statuses = ipFamilyColumnStatuses(connectViewModel.gridPoints)
@@ -60,7 +59,7 @@ struct IpFamilyStatusRow: View {
             .hidden()
             .accessibilityHidden(true)
 
-            HStack(alignment: .top, spacing: 8) {
+            HStack(alignment: .top, spacing: KitSpace.s) {
                 ForEach(statuses) { status in
                     column(
                         label: label(status.column),
@@ -80,7 +79,7 @@ struct IpFamilyStatusRow: View {
     /// One column: the label over its status lines, all in the tier's color.
     /// A line fades in and out in place; a count rolls to its new value.
     private func column(label: Text, lines: [IpFamilyStatusLine], color: Color) -> some View {
-        VStack(alignment: .leading, spacing: 2) {
+        VStack(alignment: .leading, spacing: KitSpace.xs) {
             label
                 .font(labelFont)
                 .foregroundColor(color)

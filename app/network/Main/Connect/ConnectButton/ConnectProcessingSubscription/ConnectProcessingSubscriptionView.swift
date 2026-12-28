@@ -20,7 +20,7 @@ struct ConnectProcessingSubscriptionView: View {
                 .foregroundColor(themeManager.currentTheme.textFaintColor)
                 .opacity(opacity)
         }
-        .padding(.horizontal, 4)
+        .padding(.horizontal, KitSpace.xs)
         .onAppear {
             // Delay the animation by 500ms
             DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) {

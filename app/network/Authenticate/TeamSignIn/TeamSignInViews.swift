@@ -45,7 +45,7 @@ struct TeamSignInPart: View {
                     UrButton(
                         text: "",
                         action: { teamSignIn.open() },
-                        style: .outlineSecondary,
+                        style: .secondary,
                         enabled: isEnabled,
                         isProcessing: teamSignIn.screen.isBusy,
                         accessibilityIdentifier: "acceptance.login.team",

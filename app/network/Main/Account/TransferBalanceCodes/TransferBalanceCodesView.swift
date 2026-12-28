@@ -95,9 +95,9 @@ struct TransferBalanceCodesView: View {
                                     .foregroundStyle(themeManager.currentTheme.textMutedColor)
                                 
                             }
-                            .font(themeManager.currentTheme.bodyFont.weight(.semibold))
+                            .font(themeManager.currentTheme.bodyBoldFont)
                             .textCase(nil) // prevent automatic uppercasing in some styles
-                            .padding(.vertical, 4)
+                            .padding(.vertical, KitSpace.xs)
                         }
                     }
                     

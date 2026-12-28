@@ -46,7 +46,7 @@ struct PostQuantumIdentityPanel: View {
                 Spacer()
             }
 
-            Spacer().frame(height: 12)
+            Spacer().frame(height: KitSpace.m)
 
             // this device's own identity: the large identicon, then the key
             // hash and client id, each tap to copy
@@ -63,10 +63,10 @@ struct PostQuantumIdentityPanel: View {
                     isPresentedShareSheet = true
                 }
 
-                Spacer().frame(height: 12)
+                Spacer().frame(height: KitSpace.m)
 
                 Text(ownRow.displayHash)
-                    .font(.system(size: 13, weight: .medium).monospaced())
+                    .font(themeManager.currentTheme.kitCodeFont)
                     .foregroundColor(themeManager.currentTheme.textColor)
                     .fixedSize(horizontal: false, vertical: true)
                     .contentShape(Rectangle())
@@ -74,10 +74,10 @@ struct PostQuantumIdentityPanel: View {
                         copy(ownRow.publicKeyHash, message: String(localized: "Provider identity key hash copied"))
                     }
 
-                Spacer().frame(height: 4)
+                Spacer().frame(height: KitSpace.xs)
 
                 Text(ownRow.clientId)
-                    .font(.system(size: 11).monospaced())
+                    .font(themeManager.currentTheme.kitCodeFont)
                     .foregroundColor(themeManager.currentTheme.textFaintColor)
                     .fixedSize(horizontal: false, vertical: true)
                     .contentShape(Rectangle())
@@ -85,14 +85,14 @@ struct PostQuantumIdentityPanel: View {
                         copy(ownRow.clientId, message: String(localized: "Client ID copied"))
                     }
 
-                Spacer().frame(height: 12)
+                Spacer().frame(height: KitSpace.m)
 
             }
 
             // the connected peer identity deck with the peer count: always
             // visible (a "0 peers" status when none), tap for details
             providerDeck
-            Spacer().frame(height: 12)
+            Spacer().frame(height: KitSpace.m)
 
             Text("Your provider identity key is stored locally on this device. If any peer's key appears different than their locally stored key, it means the network operator cannot be trusted.")
                 .font(themeManager.currentTheme.secondaryBodyFont)
@@ -138,7 +138,7 @@ struct PostQuantumIdentityPanel: View {
         return Button(action: {
             navigate(.providerIdentities)
         }) {
-            HStack(spacing: 8) {
+            HStack(spacing: KitSpace.s) {
                 if !visible.isEmpty {
                     HStack(spacing: -Self.deckOverlap) {
                         ForEach(visible) { row in

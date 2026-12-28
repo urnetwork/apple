@@ -150,7 +150,11 @@ private struct AmplifiersPage: View {
 
 enum MentorWords {
     static func line(_ screen: MentorScreen) -> String {
-        [sidecarText("amp_mentor_line"), screen.followsDefault ? sidecarText("programs_follows_default") : nil]
+        [
+            sidecarText("amp_mentor_line"),
+            screen.followsDefault ? sidecarText("programs_follows_default") : nil,
+            screen.mentorNote.isEmpty ? nil : screen.mentorNote,
+        ]
             .compactMap { $0 }.joined(separator: "\n")
     }
 

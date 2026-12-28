@@ -217,7 +217,7 @@ struct TeamSeatsSheet: View {
             }
         }
         .presentationDetents([.medium, .large])
-        .interactiveDismissDisabled(change.isSending)
+        .sheetWaits(change.isSending)
         // what became of it comes in place of the question
         .onChange(of: lines) { KitAnnouncement.say($0.joined(separator: " ")) }
     }

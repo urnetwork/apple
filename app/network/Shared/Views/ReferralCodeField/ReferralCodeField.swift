@@ -157,7 +157,7 @@ struct ReferralCodeFieldView: View {
 
             if entry.isApplied {
 
-                Spacer().frame(height: 16)
+                Spacer().frame(height: KitSpace.l)
 
                 ReferralAppliedChip()
             }

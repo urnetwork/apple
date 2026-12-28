@@ -171,7 +171,7 @@ private struct ApplicationEndSheet: View {
                 isBusy: end.isWorking,
                 onCancel: { controller?.close(end) }
             )
-            .interactiveDismissDisabled(end.isWorking)
+            .sheetWaits(end.isWorking)
         }
     }
 }

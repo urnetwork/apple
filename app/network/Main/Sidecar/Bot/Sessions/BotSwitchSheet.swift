@@ -79,7 +79,7 @@ struct BotSwitchSheet: View {
             }
         }
         // once it was sent it is not put away before its answer
-        .interactiveDismissDisabled(isSending)
+        .sheetWaits(isSending)
         .signedInSheet(isPresented: $isChoosingModel) {
             BotModelChoiceSheet(onCancel: { isChoosingModel = false }) { model in
                 isChoosingModel = false

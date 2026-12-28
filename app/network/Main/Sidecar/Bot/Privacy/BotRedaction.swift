@@ -57,9 +57,6 @@ struct BotRunText: View {
 
     let text: String
     var style = KitTextFace.body
-    /// the person's own words. The app has the face in one weight, so this
-    /// shows only where the system's stands in for it
-    var isStrong = false
     let color: Color
 
     var body: some View {
@@ -70,7 +67,6 @@ struct BotRunText: View {
             BotRedactableText(text: text, style: style, color: color, redaction: redaction, erase: nil)
         } else {
             Text(verbatim: text)
-                .fontWeight(isStrong ? .medium : nil)
                 .font(font)
                 .foregroundColor(color)
                 .textSelection(.enabled)

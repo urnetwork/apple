@@ -58,7 +58,7 @@ struct SupportInput: View {
                 .textFieldStyle(.plain)
                 .lineLimit(1...6)
                 .font(themeManager.currentTheme.kitBodyFont)
-                .foregroundColor(ThemePalette.typedTextColor)
+                .foregroundColor(ThemePalette.textColor)
                 .focused($isWriting)
                 .disabled(isSending || !isLive)
                 .accessibilityLabel(Text(verbatim: sidecarText("support_write")))
@@ -123,7 +123,7 @@ private struct SupportFieldShape: ViewModifier {
             .padding(.vertical, KitSpace.s)
             .frame(maxWidth: .infinity, minHeight: KitSpace.target, alignment: .leading)
             .background(
-                themeManager.currentTheme.tintedBackgroundBase, in: RoundedRectangle(cornerRadius: KitRadius.group)
+                themeManager.currentTheme.tintedBackgroundBase, in: RoundedRectangle(cornerRadius: KitRadius.small)
             )
             .contentShape(Rectangle())
     }

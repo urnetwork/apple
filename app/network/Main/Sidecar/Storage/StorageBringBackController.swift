@@ -49,6 +49,8 @@ struct StorageBringBackScreen: SidecarScreenValue {
     var deviceName = ""
     /// things in it that a newer app made: they stay out
     var unknownCount: Int64 = 0
+    /// not 0: some of it couldn't be read and is missing from the files
+    var leftOutCount: Int64 = 0
     /// from when the 12 words open it
     var admitsAt: Date?
     var rows: [Row] = []
@@ -110,6 +112,7 @@ final class StorageBringBackController: SidecarScreenController {
             madeAt: sidecarDate(millis: snapshot.madeAtMillis),
             deviceName: snapshot.deviceName,
             unknownCount: snapshot.unknownCount,
+            leftOutCount: snapshot.leftOutCount,
             admitsAt: sidecarDate(millis: snapshot.admitsAtMillis),
             rows: sidecarValues(snapshot.rows?.len(), { snapshot.rows?.get($0) }) {
                 StorageBringBackScreen.Row(

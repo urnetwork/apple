@@ -28,6 +28,8 @@ struct StorageCopiesScreen: SidecarScreenValue {
         /// an SdkSidecarStorageCopyAction*
         let actionId: String
         let canRemove: Bool
+        /// not 0: some of it couldn't be read and is missing from the copy
+        var leftOutCount: Int64 = 0
     }
 
     /// Asked before a copy takes the place of a holder that is lost: what the
@@ -50,6 +52,8 @@ struct StorageCopiesScreen: SidecarScreenValue {
         /// what the lost device's removal does to its app, an
         /// SdkSidecarSignOutHint*
         var signOutHintId = ""
+        /// not 0: some of it couldn't be read and is missing from the copy
+        var leftOutCount: Int64 = 0
     }
 
     var version: Int64 = 0
@@ -81,6 +85,8 @@ struct StorageCopiesScreen: SidecarScreenValue {
     /// an SdkSidecarStorageNotice*
     var noticeId = ""
     var noticeText = ""
+    /// a device that the person is asked about, nil for none
+    var otherHolder: StorageOtherHolder?
 }
 
 final class StorageCopiesController: SidecarScreenController {
@@ -116,7 +122,7 @@ final class StorageCopiesController: SidecarScreenController {
                         id: $0.key, groupId: $0.groupId, deviceName: $0.deviceName, isThisDevice: $0.thisDevice,
                         stateId: $0.stateId, doneByteCount: $0.doneByteCount, totalByteCount: $0.totalByteCount,
                         unreadCount: $0.unreadCount, currentAt: sidecarDate(millis: $0.currentAtMillis),
-                        actionId: $0.actionId, canRemove: $0.canRemove
+                        actionId: $0.actionId, canRemove: $0.canRemove, leftOutCount: $0.leftOutCount
                     )
                 },
                 takeOverId: snapshot.takeOverId,
@@ -128,7 +134,8 @@ final class StorageCopiesController: SidecarScreenController {
                         version: $0.questionVersion, key: $0.key, deviceName: $0.deviceName, oldName: $0.oldName,
                         currentAt: sidecarDate(millis: $0.currentAtMillis), isMissingKnown: $0.missingKnown,
                         missingCount: $0.missingCount, missingNames: $0.missingNames.map(sidecarStrings) ?? [],
-                        moreCount: $0.moreCount, canConfirm: $0.canConfirm, signOutHintId: snapshot.signOutHintId
+                        moreCount: $0.moreCount, canConfirm: $0.canConfirm, signOutHintId: snapshot.signOutHintId,
+                        leftOutCount: $0.leftOutCount
                     )
                 },
                 progress: StorageBrought.Progress(
@@ -138,7 +145,8 @@ final class StorageCopiesController: SidecarScreenController {
                 actId: snapshot.actId,
                 actKey: snapshot.actKey,
                 noticeId: snapshot.noticeId,
-                noticeText: snapshot.noticeText
+                noticeText: snapshot.noticeText,
+                otherHolder: StorageOtherHolder(snapshot.otherHolder)
             )
         }
     }
@@ -162,6 +170,10 @@ final class StorageCopiesController: SidecarScreenController {
     /// Takes the lost device out of the network, with the person's key.
     func removeLost() { copies.removeLost() }
     func dismissNotice() { copies.dismissNotice() }
+    /// The person still has the device that was asked about: nothing changes.
+    func keepOtherHolder() { copies.cancelHolderLost() }
+    /// Their word that the device of `key` is lost too.
+    func confirmHolderLost(_ key: String) { copies.confirmHolderLost(key) }
 }
 
 /// The controller's listener, on an sdk thread.

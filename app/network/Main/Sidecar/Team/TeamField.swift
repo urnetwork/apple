@@ -48,7 +48,7 @@ struct TeamField: View {
                 .textInputAutocapitalization(.never)
                 #endif
                 .font(themeManager.currentTheme.kitBodyFont)
-                .foregroundColor(isEnabled ? ThemePalette.typedTextColor : themeManager.currentTheme.textMutedColor)
+                .foregroundColor(isEnabled ? ThemePalette.textColor : themeManager.currentTheme.textMutedColor)
                 .focused($isFocused)
                 .onSubmit(onSubmit)
                 .disabled(!isEnabled)
@@ -58,10 +58,10 @@ struct TeamField: View {
                 .accessibilityHint(Text(verbatim: error ?? ""))
                 .background(
                     themeManager.currentTheme.tintedBackgroundBase,
-                    in: RoundedRectangle(cornerRadius: KitRadius.group)
+                    in: RoundedRectangle(cornerRadius: KitRadius.small)
                 )
                 .overlay(
-                    RoundedRectangle(cornerRadius: KitRadius.group)
+                    RoundedRectangle(cornerRadius: KitRadius.small)
                         .strokeBorder(
                             error == nil ? themeManager.currentTheme.borderEmphasisColor : themeManager.currentTheme.dangerColor,
                             lineWidth: KitSpace.hairline

@@ -17,6 +17,8 @@ struct Theme {
     /// A raised surface on the page: cards, the connect drawer. In a sheet
     /// the sheet's cards, the page color under the light appearance.
     var tintedBackgroundBase: Color
+    /// A panel in such a card: code, a quote, a result.
+    var panelColor: Color = ThemePalette.panelColor
 
     /// The button blue: filled buttons, toggles, strokes and icons.
     let accentColor: Color
@@ -39,11 +41,12 @@ struct Theme {
     let borderStrongColor: Color
     let borderEmphasisColor: Color
 
-    let titleFont: Font
     let titleCondensedFont: Font
     let secondaryTitleFont: Font
     let bodyFont: Font
-    let bodyFontLarge: Font
+    /// Body and Detail in Bold, the one step up
+    let bodyBoldFont: Font
+    let secondaryBodyBoldFont: Font
     let secondaryBodyFont: Font
     let toolbarTitleFont: Font
 }

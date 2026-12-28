@@ -27,61 +27,24 @@ import SwiftUI
 /// treatment.
 enum LoginStackMetrics {
     #if os(iOS)
-    static let pillHeight: CGFloat = 48
-    static let pillFont: CGFloat = 19
     static let pillIcon: CGFloat = 16
     static let ssoLogo: CGFloat = 18
-    static let ssoLogoGap: CGFloat = 10
-    static let pillSpinnerInset: CGFloat = 16
-    static let gap: CGFloat = 12
+    static let pillSpinnerInset = KitSpace.l
+    static let gap = KitSpace.m
     static let tileHeight: CGFloat = 64
-    static let tileRadius: CGFloat = 14
-    static let tileIcon: CGFloat = 22
-    static let tileCaption: CGFloat = 11
+    static let tileIcon: CGFloat = 24
     #else
-    static let pillHeight: CGFloat = 30
-    static let pillFont: CGFloat = 12
     static let pillIcon: CGFloat = 12
-    static let ssoLogo: CGFloat = 12
-    static let ssoLogoGap: CGFloat = 6
-    static let pillSpinnerInset: CGFloat = 10
-    static let gap: CGFloat = 8
+    static let ssoLogo: CGFloat = 16
+    static let pillSpinnerInset = KitSpace.m
+    static let gap = KitSpace.s
     static let tileHeight: CGFloat = 48
-    static let tileRadius: CGFloat = 8
-    static let tileIcon: CGFloat = 14
-    static let tileCaption: CGFloat = 10
+    static let tileIcon: CGFloat = 16
     #endif
-    static let tileGap: CGFloat = 8
     static let tilesPerRow = 4
-    /// a button while another sign-in is in flight
-    static let disabledOpacity: Double = 0.3
-    /// a single sign-on button while pressed
     static let pressedOpacity: Double = 0.7
 }
 
-/// The pill shape of the full-width buttons: a capsule on iOS, the compact
-/// 6pt rounded rectangle on macOS.
-struct LoginPillShape: ViewModifier {
-    func body(content: Content) -> some View {
-        #if os(iOS)
-        content.clipShape(Capsule())
-        #else
-        content.cornerRadius(6)
-        #endif
-    }
-}
-
-extension View {
-    func loginPill() -> some View {
-        modifier(LoginPillShape())
-    }
-}
-
-/// One single sign-on button. `action` starts the provider's sign-in.
-/// `isProcessing` is this provider's sign-in in flight (the spinner);
-/// `enabled` false is another sign-in in flight (dimmed). Neither takes a
-/// tap. `isOff` is a service the server switched off (SsoSignInRow.off): dimmed
-/// too, but it takes the tap, whose action then says what to do.
 struct SsoSignInButton: View {
 
     @EnvironmentObject var themeManager: ThemeManager
@@ -94,18 +57,18 @@ struct SsoSignInButton: View {
 
     var body: some View {
         Button(action: action) {
-            HStack(spacing: LoginStackMetrics.ssoLogoGap) {
+            HStack(spacing: KitSpace.s) {
                 SsoProviderLogo(provider: provider)
                     .frame(width: LoginStackMetrics.ssoLogo, height: LoginStackMetrics.ssoLogo)
                     .accessibilityHidden(true)
                 Text(provider.signInTitle)
                     .foregroundColor(themeManager.currentTheme.inverseTextColor)
-                    .font(Font.system(size: LoginStackMetrics.pillFont, weight: .medium))
+                    .font(themeManager.currentTheme.kitButtonFont)
                     .lineLimit(1)
                     .minimumScaleFactor(0.8)
             }
             .frame(maxWidth: .infinity)
-            .frame(height: LoginStackMetrics.pillHeight)
+            .frame(minHeight: KitSpace.button)
             .background(ThemePalette.loginPillColor)
             .overlay(alignment: .trailing) {
                 if isProcessing {
@@ -115,10 +78,10 @@ struct SsoSignInButton: View {
                         .padding(.trailing, LoginStackMetrics.pillSpinnerInset)
                 }
             }
-            .loginPill()
+            .clipShape(RoundedRectangle(cornerRadius: KitRadius.group))
         }
         .buttonStyle(SsoSignInButtonStyle())
-        .opacity((enabled && !isOff) || isProcessing ? 1 : LoginStackMetrics.disabledOpacity)
+        .opacity((enabled && !isOff) || isProcessing ? 1 : KitColor.disabledOpacity)
         .disabled(!enabled || isProcessing)
         .accessibilityHint(isOff ? Text(provider.signInOffText) : Text(verbatim: ""))
         .accessibilityIdentifier("acceptance.login.\(provider.rawValue)")

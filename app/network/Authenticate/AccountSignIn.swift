@@ -124,7 +124,7 @@ struct AccountSignInSheet: View {
         }
         .background(themeManager.currentTheme.backgroundColor)
         #if os(macOS)
-        .frame(minWidth: 480, minHeight: 640)
+        .frame(minWidth: KitSpace.dialogWide, minHeight: 640)
         #endif
     }
 

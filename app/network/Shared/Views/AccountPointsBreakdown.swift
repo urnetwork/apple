@@ -36,36 +36,36 @@ struct AccountPointsBreakdown: View {
             case .loaded:
                 points
             case .loading:
-                Spacer().frame(height: 8)
+                Spacer().frame(height: KitSpace.s)
                 ProgressView()
             case .failed:
-                Spacer().frame(height: 8)
+                Spacer().frame(height: KitSpace.s)
                 SectionLoadFailedView(retry: retry)
             }
 
             if let payoutLine {
-                Spacer().frame(height: 12)
+                Spacer().frame(height: KitSpace.m)
                 Divider()
-                Spacer().frame(height: 12)
+                Spacer().frame(height: KitSpace.m)
                 SnPayoutLineView(line: payoutLine, claim: claim, setColdkey: setColdkey)
             }
         }
-        .padding()
+        .padding(KitSpace.l)
         .frame(maxWidth: .infinity, alignment: .leading)
         .background(themeManager.currentTheme.tintedBackgroundBase)
-        .cornerRadius(12)
+        .cornerRadius(KitRadius.group)
     }
 
     @ViewBuilder
     private var points: some View {
         Text(verbatim: SnAlpha.formatPoints(netPoints))
-            .font(Font.custom("ABCGravity-ExtraCondensed", size: 42))
+            .font(themeManager.currentTheme.titleCondensedFont)
             .foregroundColor(themeManager.currentTheme.textColor)
             .padding(.bottom, -4)
 
-        Spacer().frame(height: 16)
+        Spacer().frame(height: KitSpace.l)
         Divider()
-        Spacer().frame(height: 12)
+        Spacer().frame(height: KitSpace.m)
 
         HStack {
             column("Providing", providingPoints)
@@ -76,15 +76,15 @@ struct AccountPointsBreakdown: View {
         }
 
         if multiplierPoints > 0 {
-            Spacer().frame(height: 12)
+            Spacer().frame(height: KitSpace.m)
             Divider()
-            Spacer().frame(height: 12)
+            Spacer().frame(height: KitSpace.m)
             HStack(alignment: .center) {
                 Image("2x")
                     .resizable()
                     .scaledToFill()
                     .frame(width: 32, height: 32)
-                Spacer().frame(width: 16)
+                Spacer().frame(width: KitSpace.l)
                 VStack(alignment: .leading) {
                     Text("Seeker Token Verified!")
                         .font(themeManager.currentTheme.bodyFont)
@@ -102,7 +102,7 @@ struct AccountPointsBreakdown: View {
     }
 
     private func column(_ label: LocalizedStringKey, _ points: Double) -> some View {
-        VStack(alignment: .leading, spacing: 2) {
+        VStack(alignment: .leading, spacing: KitSpace.xs) {
             UrLabel(text: label)
             Text(verbatim: SnAlpha.formatPoints(points))
                 .font(themeManager.currentTheme.titleCondensedFont)
@@ -121,6 +121,6 @@ struct AccountPointsBreakdown: View {
         reliabilityPoints: 1_000
     )
     .environmentObject(themeManager)
-    .padding()
+    .padding(KitSpace.l)
     .background(themeManager.currentTheme.backgroundColor)
 }

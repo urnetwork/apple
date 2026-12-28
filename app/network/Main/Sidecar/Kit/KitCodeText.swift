@@ -38,7 +38,7 @@ enum KitTextFace {
         case .body: return face(16)
         case .detail: return face(14)
         case .code:
-            let points = UIFont.preferredFont(forTextStyle: .callout, compatibleWith: traits).pointSize
+            let points = UIFont.preferredFont(forTextStyle: .subheadline, compatibleWith: traits).pointSize
             return .monospacedSystemFont(ofSize: points, weight: .regular)
         case .largeCode:
             let points = UIFont.preferredFont(forTextStyle: .title1, compatibleWith: traits).pointSize
@@ -54,7 +54,7 @@ enum KitTextFace {
         case .body: return face(14)
         case .detail: return face(12)
         case .code:
-            return .monospacedSystemFont(ofSize: NSFont.preferredFont(forTextStyle: .callout).pointSize, weight: .regular)
+            return .monospacedSystemFont(ofSize: NSFont.preferredFont(forTextStyle: .body).pointSize, weight: .regular)
         case .largeCode:
             return .monospacedSystemFont(ofSize: NSFont.preferredFont(forTextStyle: .title1).pointSize, weight: .medium)
         }
@@ -184,6 +184,7 @@ final class KitCodeLayout: NSObject, NSLayoutManagerDelegate {
     private var viewRoom: CGFloat = -1
     private var sizes: [CGFloat: CGSize] = [:]
     private var font: KitPlatformFont?
+    private var leading: CGFloat = 0
     private var color: Color?
 
     override init() {
@@ -221,8 +222,11 @@ final class KitCodeLayout: NSObject, NSLayoutManagerDelegate {
         self.color = color
         self.isWords = isWords
         self.tints = tints
+        // words are in the brand face, everything else is code
+        leading = font.fontName.hasPrefix("PPNeueMontreal") ? KitSpace.leading : KitSpace.codeLeading
         let attributes: [NSAttributedString.Key: Any] = [
-            .font: font, .foregroundColor: KitPlatformColor(color), .paragraphStyle: Self.paragraph(isRightToLeft: false),
+            .font: font, .foregroundColor: KitPlatformColor(color),
+            .paragraphStyle: Self.paragraph(isRightToLeft: false, leading: leading),
         ]
         if storage.string == text {
             storage.setAttributes(attributes, range: NSRange(location: 0, length: storage.length))
@@ -241,7 +245,7 @@ final class KitCodeLayout: NSObject, NSLayoutManagerDelegate {
         )
         for line in rule.ownLines where isRightToLeft(line.lowerBound) {
             storage.addAttribute(
-                .paragraphStyle, value: Self.paragraph(isRightToLeft: true),
+                .paragraphStyle, value: Self.paragraph(isRightToLeft: true, leading: leading),
                 range: (text as NSString).paragraphRange(for: NSRange(location: line.lowerBound, length: 0))
             )
         }
@@ -250,8 +254,9 @@ final class KitCodeLayout: NSObject, NSLayoutManagerDelegate {
         return true
     }
 
-    private static func paragraph(isRightToLeft: Bool) -> NSParagraphStyle {
+    private static func paragraph(isRightToLeft: Bool, leading: CGFloat) -> NSParagraphStyle {
         let paragraph = NSMutableParagraphStyle()
+        paragraph.lineSpacing = leading
         // each line's width says where it ends
         paragraph.lineBreakMode = .byCharWrapping
         paragraph.alignment = isRightToLeft ? .right : .left
@@ -274,7 +279,9 @@ final class KitCodeLayout: NSObject, NSLayoutManagerDelegate {
         if let size = sizes[room] { return size }
         fit(room)
         let used = manager.usedRect(for: container)
-        let size = CGSize(width: used.width.rounded(.up), height: used.height.rounded(.up))
+        // the room under the last line is between no two lines
+        let height = max(0, used.height - (storage.length == 0 ? 0 : leading))
+        let size = CGSize(width: used.width.rounded(.up), height: height.rounded(.up))
         sizes[room] = size
         if 0 <= viewRoom {
             // what is drawn, and touched, is still what its view has

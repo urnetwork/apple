@@ -188,7 +188,7 @@ private struct ComputePaygoSheet: View {
         } foot: {
             ComputeQuestionButtons(cancel: question.close, send: question.send, isSending: question.isSending)
         }
-        .interactiveDismissDisabled(question.isSending)
+        .sheetWaits(question.isSending)
         .kitOnChange(of: question.notice) {
             if let said = $0 {
                 KitAnnouncement.say(said)

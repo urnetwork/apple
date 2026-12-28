@@ -322,10 +322,11 @@ func pillStackSelf(t *testing.T) string {
 	return source
 }
 
-// The design: one stack, aligned right, 6 pt apart, square corners. The mode
+// The design: one stack, aligned right, 8 pt apart, 12 round as the guide has
+// every shape that stands free. The mode
 // pill is a 44 pt button on the card with the hairline, its icon, words, tag
 // (a hairline on its left, muted) and the two arrows; the post-quantum pill a
-// 32 pt muted readout with the lock; the toast rounded, inverted, near the
+// 32 pt muted readout with the lock; the toast the guide's snackbar, near the
 // bottom, read to a screen reader and taking no touches.
 func TestConnectPillStackFollowsTheDesign(t *testing.T) {
 	stack := pillStackRead(t, "app/network/Shared/Views/Connect/ConnectPillStack.swift")
@@ -334,7 +335,7 @@ func TestConnectPillStackFollowsTheDesign(t *testing.T) {
 		"struct ConnectPillStackView: View {", "value: pills)")
 	pillStackInOrder(t, "ConnectPillStackView", view,
 		"let pills = hidden ? [] : stack.pills",
-		"VStack(alignment: .trailing, spacing: 6) {",
+		"VStack(alignment: .trailing, spacing: KitSpace.s) {",
 		"ForEach(pills) { pill in")
 
 	mode := pillStackSection(t, "ConnectPillStack", stack,
@@ -343,21 +344,20 @@ func TestConnectPillStackFollowsTheDesign(t *testing.T) {
 		"if pill.tappable {",
 		"Button(action: toggleMode) {",
 		".accessibilityLabel(Text(accessibilityLabel))",
-		"HStack(spacing: 8) {",
+		"HStack(spacing: KitSpace.s) {",
 		"ConnectPillIcon(iconId: pill.iconId, size: iconSize)",
-		"Text(label) .font(.system(size: labelSize, weight: .semibold)) .foregroundColor(ThemePalette.textColor)",
+		"Text(label) .font(Theme.standard.kitDetailBoldFont) .foregroundColor(ThemePalette.textColor)",
 		"if let tag = ConnectPillText.string(pill.tagKey) {",
-		"Text(tag) .font(.system(size: tagSize, weight: .medium)) .foregroundColor(ThemePalette.textMutedColor)",
-		".padding(.leading, 8)",
+		"Text(tag) .font(Theme.standard.kitCaptionFont) .foregroundColor(ThemePalette.textMutedColor)",
+		".padding(.leading, KitSpace.s)",
 		".overlay(alignment: .leading) { Rectangle() .fill(ThemePalette.borderBaseColor) .frame(width: 1) }",
 		"ConnectPillIcon(iconId: pill.trailingIconId, size: trailingIconSize)",
-		".padding(.horizontal, 12)",
+		".padding(.horizontal, KitSpace.m)",
 		".frame(minHeight: 44)",
 		".background(ThemePalette.raisedColor)",
-		".overlay(Rectangle().strokeBorder(ThemePalette.borderBaseColor, lineWidth: 1))")
+		".clipShape(RoundedRectangle(cornerRadius: KitRadius.group))",
+		".overlay(RoundedRectangle(cornerRadius: KitRadius.group).strokeBorder(ThemePalette.borderBaseColor, lineWidth: KitSpace.hairline))")
 	for _, size := range []string{
-		"private var labelSize: CGFloat = 14",
-		"private var tagSize: CGFloat = 12",
 		"private var iconSize: CGFloat = 18",
 		"private var trailingIconSize: CGFloat = 14",
 	} {
@@ -369,15 +369,15 @@ func TestConnectPillStackFollowsTheDesign(t *testing.T) {
 	status := pillStackSection(t, "ConnectPillStack", stack,
 		"struct ConnectStatusPill: View {", "struct ConnectPillNotice: View {")
 	pillStackInOrder(t, "ConnectStatusPill", status,
-		"private var labelSize: CGFloat = 12",
 		"private var iconSize: CGFloat = 14",
-		"HStack(spacing: 6) {",
+		"HStack(spacing: KitSpace.s) {",
 		"ConnectPillIcon(iconId: pill.iconId, size: iconSize)",
-		"Text(label) .font(.system(size: labelSize)) .foregroundColor(ThemePalette.textMutedColor)",
-		".padding(.horizontal, 12)",
+		"Text(label) .font(Theme.standard.kitCaptionFont) .foregroundColor(ThemePalette.textMutedColor)",
+		".padding(.horizontal, KitSpace.m)",
 		".frame(minHeight: 32)",
 		".background(ThemePalette.raisedColor)",
-		".overlay(Rectangle().strokeBorder(ThemePalette.borderBaseColor, lineWidth: 1))",
+		".clipShape(RoundedRectangle(cornerRadius: KitRadius.group))",
+		".overlay(RoundedRectangle(cornerRadius: KitRadius.group).strokeBorder(ThemePalette.borderBaseColor, lineWidth: KitSpace.hairline))",
 		".accessibilityElement(children: .ignore)",
 		".accessibilityLabel(Text(accessibilityLabel))")
 	for _, control := range []string{"Button", "onTapGesture"} {
@@ -386,13 +386,16 @@ func TestConnectPillStackFollowsTheDesign(t *testing.T) {
 		}
 	}
 
-	// every pill is square
+	// every pill has the guide's corners, never its own and never a capsule
 	pills := pillStackSection(t, "ConnectPillStack", stack,
 		"struct ConnectPillStackView: View {", "struct ConnectPillToast: View {")
-	for _, rounded := range []string{"cornerRadius", "RoundedRectangle", "Capsule", "clipShape", "Circle()"} {
-		if strings.Contains(pills, rounded) {
-			t.Errorf("the pill stack has %q: its pills are square", rounded)
+	for _, corner := range []string{"Capsule", "Circle()"} {
+		if strings.Contains(pills, corner) {
+			t.Errorf("the pill stack has %q: its pills are 12 round", corner)
 		}
+	}
+	if strings.Count(pills, "cornerRadius:") != strings.Count(pills, "cornerRadius: KitRadius.group") {
+		t.Error("a pill has a corner that is not the kit's 12")
 	}
 
 	icons := pillStackSection(t, "ConnectPillStack", stack,
@@ -408,12 +411,11 @@ func TestConnectPillStackFollowsTheDesign(t *testing.T) {
 	toast := pillStackSection(t, "ConnectPillStack", stack,
 		"struct ConnectPillToast: View {", ".allowsHitTesting(false)")
 	pillStackInOrder(t, "ConnectPillToast", toast,
-		"private var textSize: CGFloat = 13",
 		"if let text = ConnectPillText.string(stack.toastKey) {",
-		"Text(text) .font(.system(size: textSize)) .foregroundColor(ThemePalette.connectPillToastTextColor)",
-		".padding(.vertical, 12)",
-		".padding(.horizontal, 14)",
-		"RoundedRectangle(cornerRadius: 14, style: .continuous) .fill(ThemePalette.connectPillToastColor)",
+		"Text(text) .font(Theme.standard.kitDetailFont) .foregroundColor(ThemePalette.snackbarTextColor)",
+		".padding(.vertical, KitSpace.m)",
+		".padding(.horizontal, KitSpace.l)",
+		"RoundedRectangle(cornerRadius: KitRadius.group, style: .continuous) .fill(ThemePalette.snackbarColor)",
 		".id(stack.toastId)",
 		".onAppear { ProductUpdatesRow.announce(text) }")
 
@@ -424,7 +426,7 @@ func TestConnectPillStackFollowsTheDesign(t *testing.T) {
 		".frame(width: slot.size.width, height: slot.size.height)",
 		".overlay(alignment: .bottom) {",
 		"ConnectPillToast(stack: connectViewModel.connectPillStack)",
-		".padding(.horizontal, 20)",
+		".padding(.horizontal, KitSpace.xl)",
 		".padding(.bottom, (arrangement == .drawer ? max(0, slot.size.height - drawerTop) : 0) + 12)")
 	mac := pillStackRead(t, "app/network/Main/Connect/ConnectView-macOS.swift")
 	pillStackInOrder(t, "ConnectView-macOS", mac,
@@ -433,8 +435,8 @@ func TestConnectPillStackFollowsTheDesign(t *testing.T) {
 		".overlay(alignment: .bottom) {",
 		"ConnectPillToast(stack: connectViewModel.connectPillStack)",
 		".frame(maxWidth: 600)",
-		".padding(.horizontal, 20)",
-		"Spacer().frame(height: 24)",
+		".padding(.horizontal, KitSpace.xl)",
+		"Spacer().frame(height: KitSpace.xl)",
 		"ConnectActions(")
 
 	// the mock's colours, from the theme
@@ -442,8 +444,8 @@ func TestConnectPillStackFollowsTheDesign(t *testing.T) {
 	for _, want := range []string{
 		"static let connectPillQualityColor = Color.urPink",
 		"static let connectPillSpeedColor = Color( dark: Color(hex: 0x87FB67), light: Color(hex: 0x1B8308) )",
-		"static let connectPillToastColor = Color( dark: Color(hex: 0xE9EBEF), light: Color(hex: 0x1C1C1C) )",
-		"static let connectPillToastTextColor = Color( dark: Color(hex: 0x101010), light: Color.white )",
+		"static let snackbarColor = Color( dark: Color(hex: 0x1C1C1C), light: Color(hex: 0x101010) )",
+		"static let snackbarTextColor = Color( dark: Color.white, light: Color(hex: 0xE9EBEF) )",
 	} {
 		if !strings.Contains(theme, want) {
 			t.Errorf("ThemePalette is not %s", want)

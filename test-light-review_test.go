@@ -208,7 +208,6 @@ func TestLightReviewPaletteAsDecided(t *testing.T) {
 		"drawerHandleColor":      "A9AEB6",
 		"sheetColor":             "E9EBEF",
 		"sheetCardColor":         "DCDFE4",
-		"secondaryButtonColor":   "F1F3F7",
 		"primaryHoverColor":      "2152E6",
 		"primaryPressedColor":    "1A47CC",
 		"focusRingColor":         "0039DE",
@@ -234,7 +233,7 @@ func TestLightReviewPaletteAsDecided(t *testing.T) {
 			t.Errorf("%s is #%s under the light appearance, decided #%s", name, got, want)
 		}
 	}
-	for name, want := range map[string]string{"urAmber": "734A00", "urMutedCoral": "A04030"} {
+	for name, want := range map[string]string{"urAmber": "734A00"} {
 		match := regexp.MustCompile(`static let ` + name + ` = Color\(dark: Color\(hex: "[0-9A-F]{6}"\), light: Color\(hex: "([0-9A-F]{6})"\)\)`).FindStringSubmatch(color)
 		if match == nil || match[1] != want {
 			t.Errorf("Color.%s is not #%s under the light appearance", name, want)
@@ -246,7 +245,6 @@ func TestLightReviewPaletteAsDecided(t *testing.T) {
 	for _, want := range []string{
 		"static let borderBaseColor = Color( dark: Color(red: 1, green: 1, blue: 1, opacity: 0.12), light: Color(hex: 0x101010, opacity: 0.16) )",
 		"static let borderEmphasisColor = Color( dark: Color(red: 1, green: 1, blue: 1, opacity: 0.35), light: Color(hex: 0x101010, opacity: 0.35) )",
-		"static let secondaryButtonBorderColor = Color( dark: Color.clear, light: Color(hex: 0x101010, opacity: 0.16) )",
 		"static let connectCoverRingColor = Color( dark: Color.clear, light: Color(hex: 0x101010, opacity: 0.24) )",
 		"static let floatingShadowColor = Color(hex: 0x101010, opacity: 0.14)",
 		"static let focusRingColor = Color( dark: Color(hex: 0xD6E6F4), light: Color(hex: 0x0039DE) )",
@@ -259,7 +257,7 @@ func TestLightReviewPaletteAsDecided(t *testing.T) {
 
 	text := []string{"textColor", "textMutedColor", "textFaintColor", "dangerColor", "accentTextColor",
 		"proGoldTextColor", "referralGoldTextColor", "UrGreen", "UrLightBlue", "urAmber", "UrPink"}
-	marks := []string{"UrElectricBlue", "connectingStatusColor", "urMutedCoral", "focusRingColor"}
+	marks := []string{"UrElectricBlue", "connectingStatusColor", "focusRingColor"}
 	for _, ground := range []string{reviewPage, reviewRaised} {
 		for _, name := range text {
 			if ratio := reviewContrast(light[name], ground); ratio < 4.5 {
@@ -289,10 +287,6 @@ func TestLightReviewPaletteAsDecided(t *testing.T) {
 	}
 	if ratio := reviewContrast(light["snackbarTextColor"], light["snackbarColor"]); ratio < 4.5 {
 		t.Errorf("the snackbar's text is %.2f:1", ratio)
-	}
-	// text on the secondary button's #F1F3F7
-	if ratio := reviewContrast("101010", light["secondaryButtonColor"]); ratio < 4.5 {
-		t.Errorf("ink on the secondary button is %.2f:1", ratio)
 	}
 	// a chip's text on its own 14% tint, over either surface
 	tint := func(fg, ground string) string {
@@ -516,7 +510,7 @@ func TestLightReviewSheets(t *testing.T) {
 		}
 	}
 	reviewInOrder(t, "Theme.sheet", manager,
-		"static let sheet: Theme = { var theme = Theme.standard theme.backgroundColor = ThemePalette.sheetColor theme.tintedBackgroundBase = ThemePalette.sheetCardColor return theme }()")
+		"static let sheet: Theme = { var theme = Theme.standard theme.backgroundColor = ThemePalette.sheetColor theme.tintedBackgroundBase = ThemePalette.sheetCardColor theme.panelColor = ThemePalette.sheetPanelColor return theme }()")
 
 	fold := reviewCode(reviewRead(t, "app/network/Shared/Extensions/FoldPresentation.swift"))
 	if n := strings.Count(fold, ".modifier(SheetOffTheFold()) .sheetSurface()"); n != 2 {
@@ -594,19 +588,17 @@ func TestLightReviewSheets(t *testing.T) {
 // hairline and the floating shadow.
 func TestLightReviewControlsAndFloatingSurfaces(t *testing.T) {
 	button := reviewCode(reviewRead(t, "app/network/Shared/Views/Components/UrButton.swift"))
+	// a filled button darkens; a secondary one is an outline with no fill
 	reviewInOrder(t, "UrButton", button,
-		".buttonStyle(UrButtonFillStyle( fill: backgroundColor, hoverFill: ThemePalette.primaryHoverColor, pressedFill: ThemePalette.primaryPressedColor, darkens: style == .primary ))",
-		"case .secondary: return ThemePalette.secondaryButtonColor",
-		"if enabled || isProcessing { 1 } else { 0.38 }",
-		"} else if style == .secondary { ThemePalette.secondaryButtonBorderColor")
-	if strings.Contains(button, "case .secondary: return .white") {
-		t.Error("the secondary button is still white")
-	}
+		".buttonStyle(UrButtonFillStyle( fill: backgroundColor, hoverFill: ThemePalette.primaryHoverColor, pressedFill: ThemePalette.primaryPressedColor, darkens: style == .primary, radius: KitRadius.group, washes: style == .danger, surface: isOutlined ))",
+		"isOutlined ? themeManager.currentTheme.borderEmphasisColor : .clear,",
+		"case .secondary, .outlineDanger: return Color.clear",
+		"if enabled || isProcessing { 1 } else { 0.38 }")
 	reviewInOrder(t, "UrButtonFillBody", button,
 		"@Environment(\\.isFocused) private var isFocused",
 		"if configuration.isPressed { return pressedFill } return isHovered ? hoverFill : fill",
-		"RoundedRectangle(cornerRadius: 12) .stroke(ThemePalette.focusRingColor, lineWidth: 2) .padding(-3) .opacity(isFocused ? 1 : 0)",
-		".background(RoundedRectangle(cornerRadius: 8).fill(currentFill))",
+		"RoundedRectangle(cornerRadius: radius + 4) .stroke(ThemePalette.focusRingColor, lineWidth: 2) .padding(-3) .opacity(isFocused ? 1 : 0)",
+		".background( RoundedRectangle(cornerRadius: radius) .fill(currentFill) .overlay(RoundedRectangle(cornerRadius: radius).fill(ThemePalette.inkColor).opacity(wash)) )",
 		"if #available(iOS 17.0, macOS 14.0, *) { label .focusEffectDisabled() .overlay(ring) }")
 
 	manager := reviewCode(reviewRead(t, "app/network/Shared/Theme/ThemeManager.swift"))
@@ -622,7 +614,7 @@ func TestLightReviewControlsAndFloatingSurfaces(t *testing.T) {
 	drawer := reviewCode(reviewRead(t, "app/network/Main/Connect/ConnectView-iOS.swift"))
 	reviewInOrder(t, "the iOS drawer", drawer,
 		".floatingShadow(dark: Color.black.opacity(0.2), radius: 8, y: -2)",
-		"RoundedRectangle(cornerRadius: 16).stroke(themeManager.currentTheme.borderBaseColor)")
+		"RoundedRectangle(cornerRadius: KitRadius.group).stroke(themeManager.currentTheme.borderBaseColor)")
 }
 
 // A slow provider's row says "Slow" in both appearances, and a row waiting

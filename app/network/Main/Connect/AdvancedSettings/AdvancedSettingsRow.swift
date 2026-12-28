@@ -20,15 +20,15 @@ struct AdvancedSettingsRow: View {
 
     var body: some View {
         Button(action: open) {
-            HStack(spacing: 12) {
-                VStack(alignment: .leading, spacing: 6) {
+            HStack(spacing: KitSpace.m) {
+                VStack(alignment: .leading, spacing: KitSpace.s) {
                     Text("Advanced")
                         .font(themeManager.currentTheme.bodyFont)
                         .foregroundColor(themeManager.currentTheme.textColor)
 
                     let chips = advancedSettingsStore.panel?.chips ?? []
                     if !chips.isEmpty {
-                        AdvancedChipFlow(spacing: 6) {
+                        AdvancedChipFlow(spacing: KitSpace.s) {
                             ForEach(chips, id: \.self) { chip in
                                 AdvancedSummaryChipView(chip: chip)
                             }
@@ -60,13 +60,13 @@ struct AdvancedSummaryChipView: View {
 
     var body: some View {
         label
-            .font(.system(size: 12))
+            .font(themeManager.currentTheme.kitCaptionFont)
             .foregroundColor(.urLightBlue)
             .lineLimit(1)
-            .padding(.horizontal, 8)
-            .padding(.vertical, 3)
+            .padding(.horizontal, KitSpace.s)
+            .padding(.vertical, KitSpace.xs)
             .background(ThemePalette.chipColor)
-            .cornerRadius(10)
+            .cornerRadius(KitRadius.group)
     }
 
     private var label: Text {

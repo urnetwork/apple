@@ -260,7 +260,7 @@ private struct SidecarAccountRowEnd: View {
 
     private func words(_ text: String) -> some View {
         Text(verbatim: text)
-            .font(themeManager.currentTheme.secondaryBodyFont)
+            .font(themeManager.currentTheme.kitDetailFont)
             .foregroundColor(themeManager.currentTheme.textMutedColor)
             .lineLimit(1)
     }

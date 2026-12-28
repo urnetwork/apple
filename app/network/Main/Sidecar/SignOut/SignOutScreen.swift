@@ -78,6 +78,14 @@ struct SignOutScreen: Equatable {
     var morePersonCount = 0
     /// a SignOutCode where it didn't go through
     var errorId = ""
+    /// this device is out of its network and still keeps the storage; only our
+    /// servers say so where `isRemovedByServers`
+    var isRemoved = false
+    var isRemovedByServers = false
+
+    /// The storage's question of a removed device has Export above its answers,
+    /// which opens the Storage page.
+    var offersExport: Bool { stepId == SignOutStep.storage && isRemoved }
 
     /// A question, or the wait after its yes.
     var isAsking: Bool { !stepId.isEmpty && stepId != SignOutStep.done }
@@ -108,6 +116,8 @@ extension SignOutScreen {
         case showDevices
         /// where that work can still be pushed
         case showWork
+        /// of a removed device's storage, to take what is in it
+        case exportStorage
     }
 
     /// The button of its own weight. Nil while there is nothing to answer.
@@ -160,7 +170,7 @@ extension SignOutScreen {
         case SignOutStep.ask:
             return askLines
         case SignOutStep.storage:
-            return [sidecarText("sign_out_storage_own"), holds].filter { !$0.isEmpty }
+            return storageLines
         case SignOutStep.shared:
             return [sidecarText("sign_out_storage_shared", users), sidecarText("sign_out_storage_shared_reach")]
         case SignOutStep.moving:
@@ -181,6 +191,16 @@ extension SignOutScreen {
         default:
             return []
         }
+    }
+
+    /// A removed device's storage may hold the only copy of what others saved.
+    private var storageLines: [String] {
+        guard isRemoved else {
+            return [sidecarText("sign_out_storage_own"), holds].filter { !$0.isEmpty }
+        }
+        let removed = isRemovedByServers ? "sign_out_storage_removed_servers" : "sign_out_storage_removed"
+        let others = users.isEmpty ? "" : sidecarText("sign_out_storage_removed_others", users)
+        return [sidecarText(removed), holds, others].filter { !$0.isEmpty }
     }
 
     /// Out of the app alone, with everything left here.

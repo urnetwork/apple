@@ -96,7 +96,7 @@ struct ProviderLocationsView: View {
                             .font(themeManager.currentTheme.bodyFont)
                             .foregroundColor(themeManager.currentTheme.textMutedColor)
                             .multilineTextAlignment(.center)
-                            .padding(24)
+                            .padding(KitSpace.xl)
                         Spacer()
                     }
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
@@ -190,7 +190,7 @@ struct ProviderLocationsView: View {
     private var unavailableState: some View {
         VStack {
             Spacer()
-            HStack(spacing: 8) {
+            HStack(spacing: KitSpace.s) {
                 Circle()
                     .fill(themeManager.currentTheme.textMutedColor)
                     .frame(width: 8, height: 8)
@@ -198,7 +198,7 @@ struct ProviderLocationsView: View {
                     .font(themeManager.currentTheme.secondaryBodyFont)
                     .foregroundColor(themeManager.currentTheme.textMutedColor)
             }
-            .padding(24)
+            .padding(KitSpace.xl)
             Spacer()
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
@@ -243,16 +243,16 @@ private struct ProviderLocationRowView: View {
                 selected: selected
             )
 
-            VStack(alignment: .leading, spacing: 2) {
+            VStack(alignment: .leading, spacing: KitSpace.xs) {
 
                 // the client id, tap to copy, with the identity identicon as a
                 // trailing badge when the session is verified end-to-end
                 // encrypted. The badge is conditionally built — never
                 // IdenticonView(image: nil, ...), which draws the placeholder
                 // square — so absence is the "not e2e" state.
-                HStack(alignment: .center, spacing: 6) {
+                HStack(alignment: .center, spacing: KitSpace.s) {
                     Text(row.id)
-                        .font(.system(size: 11, weight: .medium).monospaced())
+                        .font(themeManager.currentTheme.kitCodeFont)
                         .foregroundColor(
                             selected
                                 ? themeManager.currentTheme.textColor
@@ -276,7 +276,7 @@ private struct ProviderLocationRowView: View {
                 // the place, with the provider's address families as a small
                 // tag: "both", "v4" or "v6", the same words as the histogram
                 // rows in the connect drawer
-                HStack(alignment: .firstTextBaseline, spacing: 6) {
+                HStack(alignment: .firstTextBaseline, spacing: KitSpace.s) {
                     Text(providerPlaceLabel(row))
                         .font(themeManager.currentTheme.bodyFont)
                         .foregroundColor(themeManager.currentTheme.textColor)
@@ -319,7 +319,7 @@ private struct ProviderLocationRowView: View {
                     }
                         .font(themeManager.currentTheme.secondaryBodyFont)
                         .foregroundColor(themeManager.currentTheme.textMutedColor)
-                        .padding(.top, 4)
+                        .padding(.top, KitSpace.xs)
                     if let onStay {
                         // borderless, so only the button takes the tap and the
                         // row's own tap still selects
@@ -339,7 +339,7 @@ private struct ProviderLocationRowView: View {
                     }
                         .font(themeManager.currentTheme.secondaryBodyFont)
                         .foregroundColor(themeManager.currentTheme.textMutedColor)
-                        .padding(.top, 4)
+                        .padding(.top, KitSpace.xs)
                 case .none:
                     EmptyView()
                 }
@@ -347,7 +347,7 @@ private struct ProviderLocationRowView: View {
             .frame(maxWidth: .infinity, alignment: .leading)
         }
         .padding(.horizontal, Self.rowPadding)
-        .padding(.vertical, 12)
+        .padding(.vertical, KitSpace.m)
         .contentShape(Rectangle())
         .onTapGesture {
             onSelect()
@@ -413,12 +413,12 @@ private struct ProviderExtenderLine: View {
     private static let ringSize: CGFloat = 10
 
     var body: some View {
-        HStack(alignment: .center, spacing: 6) {
+        HStack(alignment: .center, spacing: KitSpace.s) {
             Circle()
                 .strokeBorder(Color(hex: extender.colorHex), lineWidth: extenderRingStrokeWidth)
                 .frame(width: Self.ringSize, height: Self.ringSize)
             Text(verbatim: extender.ip)
-                .font(.system(size: 11, weight: .medium).monospaced())
+                .font(themeManager.currentTheme.kitCodeFont)
                 .foregroundColor(
                     selected
                         ? themeManager.currentTheme.textColor
@@ -427,7 +427,7 @@ private struct ProviderExtenderLine: View {
                 .lineLimit(1)
                 .truncationMode(.middle)
         }
-        .padding(.top, 2)
+        .padding(.top, KitSpace.xs)
         .contentShape(Rectangle())
         .onTapGesture {
             onCopy()
@@ -508,10 +508,10 @@ private struct ProviderIpFamilyTag: View {
 
     var body: some View {
         Text(verbatim: label)
-            .font(.system(size: 10, weight: .medium).monospaced())
+            .font(themeManager.currentTheme.kitCodeFont)
             .foregroundColor(themeManager.currentTheme.textMutedColor)
-            .padding(.horizontal, 6)
-            .padding(.vertical, 2)
+            .padding(.horizontal, KitSpace.s)
+            .padding(.vertical, KitSpace.xs)
             .background(Capsule().fill(themeManager.currentTheme.borderBaseColor))
             .accessibilityLabel(providerIpFamilyAccessibilityLabel(label))
     }

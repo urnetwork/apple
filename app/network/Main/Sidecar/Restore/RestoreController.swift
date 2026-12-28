@@ -47,6 +47,7 @@ final class RestoreController: SidecarScreenController {
             ),
             actId: snapshot.actId,
             errorId: snapshot.errorId,
+            otherHolder: StorageOtherHolder(snapshot.otherHolder),
             hasBegun: snapshot.begun,
             isOffered: snapshot.offered,
             doneByteCount: snapshot.doneByteCount,
@@ -67,6 +68,10 @@ final class RestoreController: SidecarScreenController {
     }
     func cancel() { restore.cancel() }
     func giveUp() { restore.giveUp() }
+    /// The person still has the device that was asked about: nothing changes.
+    func keepOtherHolder() { restore.cancelHolderLost() }
+    /// Their word that the device of `key` is lost too.
+    func confirmHolderLost(_ key: String) { restore.confirmHolderLost(key) }
     /// False where it is no recovery code, and nothing begins. The words are
     /// kept nowhere, nor in an error.
     func restore(words: String) -> Bool { restore.restore(words) }

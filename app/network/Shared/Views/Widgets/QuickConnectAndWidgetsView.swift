@@ -24,20 +24,20 @@ struct QuickConnectAndWidgetsView: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
             Text("Turn URnetwork on and off from Control Center, and keep an eye on it from your Home Screen.")
-                .font(themeManager.currentTheme.bodyFontLarge)
+                .font(themeManager.currentTheme.toolbarTitleFont)
 
-            Spacer().frame(height: 32)
+            Spacer().frame(height: KitSpace.xxl)
 
             /**
              * The quick connect control: both states, then how to add it
              */
-            HStack(spacing: 28) {
+            HStack(spacing: KitSpace.xl) {
                 QuickConnectControlPreview(connected: true)
                 QuickConnectControlPreview(connected: false)
                 Spacer()
             }
 
-            Spacer().frame(height: 12)
+            Spacer().frame(height: KitSpace.m)
 
             #if os(macOS)
             Text("Open Control Center, choose Edit Controls, and add URnetwork.")
@@ -49,7 +49,7 @@ struct QuickConnectAndWidgetsView: View {
                 .foregroundColor(themeManager.currentTheme.textMutedColor)
             #endif
 
-            Spacer().frame(height: 32)
+            Spacer().frame(height: KitSpace.xxl)
 
             /**
              * The widgets
@@ -57,15 +57,15 @@ struct QuickConnectAndWidgetsView: View {
             Text("Add Home Screen widgets")
                 .font(themeManager.currentTheme.toolbarTitleFont)
 
-            Spacer().frame(height: 12)
+            Spacer().frame(height: KitSpace.m)
 
             WidgetPreviewCard {
                 DashboardWidgetPreview(data: data, openCompute: openCompute)
             }
 
-            Spacer().frame(height: 10)
+            Spacer().frame(height: KitSpace.s)
 
-            HStack(alignment: .top, spacing: 10) {
+            HStack(alignment: .top, spacing: KitSpace.s) {
                 WidgetPreviewCard {
                     GlobeWidgetPreview(data: data)
                 }
@@ -74,7 +74,7 @@ struct QuickConnectAndWidgetsView: View {
                 }
             }
 
-            Spacer().frame(height: 12)
+            Spacer().frame(height: KitSpace.m)
 
             #if os(macOS)
             Text("Open the widget gallery from Notification Center, search URnetwork, and drag a widget to the desktop.")
@@ -100,9 +100,9 @@ private struct QuickConnectControlPreview: View {
     @EnvironmentObject var themeManager: ThemeManager
 
     var body: some View {
-        VStack(spacing: 8) {
+        VStack(spacing: KitSpace.s) {
             ZStack {
-                RoundedRectangle(cornerRadius: 22)
+                RoundedRectangle(cornerRadius: KitRadius.group)
                     .fill(connected ? WidgetTheme.urPink : Color(red: 0.23, green: 0.23, blue: 0.24))
                 Image("ur.symbols.connector.fill")
                     .font(.system(size: 30))
@@ -134,10 +134,10 @@ private struct WidgetPreviewCard<Content: View>: View {
         VStack(alignment: .leading, spacing: 0) {
             content
         }
-        .padding(14)
+        .padding(KitSpace.l)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background(WidgetTheme.background, in: RoundedRectangle(cornerRadius: 20))
-        .overlay(RoundedRectangle(cornerRadius: 20).stroke(Color.white.opacity(0.14), lineWidth: 1))
+        .background(WidgetTheme.background, in: RoundedRectangle(cornerRadius: KitRadius.group))
+        .overlay(RoundedRectangle(cornerRadius: KitRadius.group).stroke(ThemePalette.borderBaseColor, lineWidth: KitSpace.hairline))
     }
 }
 
@@ -151,7 +151,7 @@ private struct DashboardWidgetPreview: View {
     let openCompute: () -> Void
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 10) {
+        VStack(alignment: .leading, spacing: KitSpace.s) {
             header
             BalanceBarView(balance: data.balance)
             if let compute = data.compute {
@@ -167,9 +167,9 @@ private struct DashboardWidgetPreview: View {
     }
 
     private var header: some View {
-        HStack(spacing: 10) {
+        HStack(spacing: KitSpace.s) {
             LocationColorDot(location: data.showsTunnelData ? data.tunnel.location : nil)
-            VStack(alignment: .leading, spacing: 2) {
+            VStack(alignment: .leading, spacing: KitSpace.xs) {
                 Text(locationTitle)
                     .font(WidgetTheme.title)
                     .foregroundStyle(WidgetTheme.text)
@@ -179,13 +179,13 @@ private struct DashboardWidgetPreview: View {
                     .foregroundStyle(WidgetTheme.textMuted)
                     .lineLimit(1)
             }
-            Spacer(minLength: 4)
+            Spacer(minLength: KitSpace.xs)
             // the quick connect button, tinted like the widget's when the tunnel is up
             Image(WidgetTheme.connectorSymbolFill)
                 .font(.system(size: 18))
                 .foregroundStyle(WidgetTheme.text)
-                .padding(.horizontal, 12)
-                .padding(.vertical, 6)
+                .padding(.horizontal, KitSpace.m)
+                .padding(.vertical, KitSpace.s)
                 .background(data.isOn ? WidgetTheme.tint : WidgetTheme.card, in: Capsule())
         }
     }
@@ -224,7 +224,7 @@ private struct DashboardWidgetPreview: View {
 
     private var charts: some View {
         let throughput = data.tunnel.throughput
-        return VStack(spacing: 8) {
+        return VStack(spacing: KitSpace.s) {
             ThroughputChartView(
                 title: "Client",
                 color: WidgetTheme.byteSeries,
@@ -327,8 +327,8 @@ private struct GlobeWidgetPreview: View {
             Text(providers.isEmpty ? "No providers" : "\(providers.count) providers")
                 .font(WidgetTheme.caption)
                 .foregroundStyle(WidgetTheme.textMuted)
-                .padding(.horizontal, 8)
-                .padding(.vertical, 3)
+                .padding(.horizontal, KitSpace.s)
+                .padding(.vertical, KitSpace.xs)
                 .background(WidgetTheme.background, in: Capsule())
         }
         .frame(height: 150)
@@ -346,7 +346,7 @@ private struct ContractsWidgetPreview: View {
     }
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 6) {
+        VStack(alignment: .leading, spacing: KitSpace.s) {
             HStack(alignment: .firstTextBaseline) {
                 Text("Contracts")
                     .font(WidgetTheme.title)
@@ -374,7 +374,7 @@ private struct ContractsWidgetPreview: View {
                     .frame(maxWidth: .infinity)
                 Spacer(minLength: 0)
             } else {
-                ContractFlowLayout(spacing: 6) {
+                ContractFlowLayout(spacing: KitSpace.s) {
                     ForEach(peers) { peer in
                         ContractPeerCard(peer: peer, compact: true)
                     }
@@ -399,7 +399,7 @@ private struct ContractsWidgetPreview: View {
 #Preview {
     ScrollView {
         QuickConnectAndWidgetsView(openCompute: {})
-            .padding()
+            .padding(KitSpace.l)
     }
     .background(Color.urBlack)
     .environmentObject(ThemeManager.shared)

@@ -48,9 +48,9 @@ struct ClaimLedgerSheet: View {
 
     var body: some View {
         ScrollView {
-            VStack(alignment: .leading, spacing: 16) {
+            VStack(alignment: .leading, spacing: KitSpace.l) {
 
-                VStack(alignment: .leading, spacing: 4) {
+                VStack(alignment: .leading, spacing: KitSpace.xs) {
                     UrLabel(text: "Settlement v2")
                     Text("Claim SN25α")
                         .font(themeManager.currentTheme.toolbarTitleFont)
@@ -68,7 +68,7 @@ struct ClaimLedgerSheet: View {
                     VStack(alignment: .leading, spacing: 0) {
                         UrLabel(text: "Claimable")
                         Text(verbatim: amountText)
-                            .font(Font.custom("ABCGravity-ExtraCondensed", size: 42))
+                            .font(themeManager.currentTheme.titleCondensedFont)
                             .foregroundColor(themeManager.currentTheme.textColor)
                     }
                 }
@@ -95,13 +95,13 @@ struct ClaimLedgerSheet: View {
                             }
                         }
                     }
-                    .padding(.horizontal)
+                    .padding(.horizontal, KitSpace.l)
                     .background(themeManager.currentTheme.tintedBackgroundBase)
-                    .cornerRadius(12)
+                    .cornerRadius(KitRadius.group)
                 }
 
                 ForEach(viewModel.ledgerClaimFailures, id: \.key) { entry in
-                    HStack(alignment: .top, spacing: 8) {
+                    HStack(alignment: .top, spacing: KitSpace.s) {
                         Image(systemName: "exclamationmark.triangle.fill")
                             .foregroundColor(themeManager.currentTheme.dangerColor)
                         failureText(entry.failure)
@@ -130,14 +130,14 @@ struct ClaimLedgerSheet: View {
                     )
                 }
             }
-            .padding()
+            .padding(KitSpace.l)
             .frame(maxWidth: .infinity, alignment: .leading)
         }
         .background(themeManager.currentTheme.backgroundColor)
     }
 
     private func claimRow(_ row: SnLedgerClaimRow) -> some View {
-        VStack(alignment: .leading, spacing: 4) {
+        VStack(alignment: .leading, spacing: KitSpace.xs) {
             HStack {
                 Text(verbatim: row.name.text())
                     .font(themeManager.currentTheme.bodyFont)
@@ -168,10 +168,10 @@ struct ClaimLedgerSheet: View {
                 Button(action: {
                     openURL(explorerUrl)
                 }) {
-                    HStack(spacing: 4) {
+                    HStack(spacing: KitSpace.xs) {
                         Text("Transaction")
                         Image(systemName: "arrow.up.right")
-                            .font(.system(size: 11, weight: .bold))
+                            .font(themeManager.currentTheme.kitCaptionFont)
                     }
                     .font(themeManager.currentTheme.secondaryBodyFont)
                     .foregroundColor(themeManager.currentTheme.accentTextColor)
@@ -179,7 +179,7 @@ struct ClaimLedgerSheet: View {
                 .buttonStyle(.plain)
             }
         }
-        .padding(.vertical, 12)
+        .padding(.vertical, KitSpace.m)
     }
 
     /// The words the v1 claim dialog uses for the same failure.
@@ -252,10 +252,10 @@ struct LedgerClaimStatusPill: View {
 
     var body: some View {
         label
-            .font(.system(size: 11, weight: .bold))
+            .font(themeManager.currentTheme.kitCaptionFont)
             .foregroundColor(color)
-            .padding(.horizontal, 8)
-            .padding(.vertical, 4)
+            .padding(.horizontal, KitSpace.s)
+            .padding(.vertical, KitSpace.xs)
             .background(color.opacity(0.15))
             .clipShape(Capsule())
     }

@@ -46,7 +46,7 @@ struct SelectedProvider: View {
                     .frame(width: 32, height: 32)
                     .foregroundColor(getProviderColor(selectedProvider))
 
-                Spacer().frame(width: 16)
+                Spacer().frame(width: KitSpace.l)
 
                 VStack(alignment: .leading) {
                     Text(label(for: selectedProvider))
@@ -79,7 +79,7 @@ struct SelectedProvider: View {
                     .frame(width: 32, height: 32)
                     .foregroundColor(.urCoral)
 
-                Spacer().frame(width: 16)
+                Spacer().frame(width: KitSpace.l)
 
                 VStack(alignment: .leading) {
                     Text("Best available provider")
@@ -105,7 +105,7 @@ struct SelectedProvider: View {
             }
 
         }
-        .padding(.vertical, 8)
+        .padding(.vertical, KitSpace.s)
         .contentShape(Rectangle())
         .onTapGesture {
             openSelectProvider()
@@ -122,7 +122,7 @@ struct SelectedProvider: View {
             connectViewModel.toggleFavoriteLocation(location)
         } label: {
             Image(systemName: isFavorite ? "star.fill" : "star")
-                .foregroundColor(isFavorite ? Color.urYellow : themeManager.currentTheme.textMutedColor)
+                .foregroundColor(isFavorite ? ThemePalette.connectingStatusColor : themeManager.currentTheme.textMutedColor)
         }
         .buttonStyle(.plain)
         .help(label)

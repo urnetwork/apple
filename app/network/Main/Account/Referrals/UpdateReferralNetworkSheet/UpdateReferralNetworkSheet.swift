@@ -42,7 +42,7 @@ struct UpdateReferralNetworkSheet: View {
 
         if showRoyalWelcome {
             VStack {
-                Spacer().frame(height: 24)
+                Spacer().frame(height: KitSpace.xl)
 
                 RoyalWelcomeContent(
                     referredBonusGiBPerDay: referralLinkViewModel.terms.referredBonusGiBPerDay,
@@ -51,8 +51,8 @@ struct UpdateReferralNetworkSheet: View {
 
                 Spacer()
             }
-            .padding(.horizontal, 12)
-            .padding(.vertical, 24)
+            .padding(.horizontal, KitSpace.m)
+            .padding(.vertical, KitSpace.xl)
             .task {
                 try? await Task.sleep(nanoseconds: 2_000_000_000)
                 onSuccess()
@@ -65,7 +65,7 @@ struct UpdateReferralNetworkSheet: View {
     private var sheetContent: some View {
         VStack {
 
-            Spacer().frame(height: 24)
+            Spacer().frame(height: KitSpace.xl)
 
             HStack {
                 Text("Update referral network")
@@ -84,7 +84,7 @@ struct UpdateReferralNetworkSheet: View {
 
             }
 
-            Spacer().frame(height: 8)
+            Spacer().frame(height: KitSpace.s)
 
             HStack {
                 UrTextField(
@@ -116,7 +116,7 @@ struct UpdateReferralNetworkSheet: View {
 
             if case .linked(let referralNetworkName) = referralLinkViewModel.referralNetwork {
 
-                Spacer().frame(height: 18)
+                Spacer().frame(height: KitSpace.l)
 
                 HStack {
                     Text("Unlink referral network")
@@ -125,7 +125,7 @@ struct UpdateReferralNetworkSheet: View {
                     Spacer()
                 }
 
-                Spacer().frame(height: 8)
+                Spacer().frame(height: KitSpace.s)
 
                 HStack(alignment: .bottom) {
 
@@ -185,8 +185,8 @@ struct UpdateReferralNetworkSheet: View {
             Spacer()
 
         }
-        .padding(.horizontal, 12)
-        .padding(.vertical, 24)
+        .padding(.horizontal, KitSpace.m)
+        .padding(.vertical, KitSpace.xl)
         .onAppear {
             // the referral network as it is now, for the unlink row
             referralLinkViewModel.refreshReferralNetwork()

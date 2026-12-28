@@ -65,30 +65,30 @@ struct EmojiTagSheet: View {
 
         VStack(alignment: .leading, spacing: 0) {
             Text("Emoji tag")
-                .font(themeManager.currentTheme.titleFont)
+                .font(themeManager.currentTheme.secondaryTitleFont)
                 .foregroundStyle(themeManager.currentTheme.textColor)
 
-            Spacer().frame(height: 8)
+            Spacer().frame(height: KitSpace.s)
 
             Text(String(format: String(localized: "Pick 1 to %d emoji to show next to your network."), Int32(maxCount)))
                 .font(themeManager.currentTheme.secondaryBodyFont)
                 .foregroundStyle(themeManager.currentTheme.textMutedColor)
 
-            Spacer().frame(height: 16)
+            Spacer().frame(height: KitSpace.l)
 
             // the draft: read-only, edited only through the keys below
-            HStack(spacing: 4) {
+            HStack(spacing: KitSpace.xs) {
                 HStack {
                     Text(draft)
                         .font(.system(size: 28))
                         .lineLimit(1)
                     Spacer(minLength: 0)
                 }
-                .padding(.horizontal, 16)
-                .padding(.vertical, 8)
+                .padding(.horizontal, KitSpace.l)
+                .padding(.vertical, KitSpace.s)
                 .frame(minHeight: 56)
                 .background(themeManager.currentTheme.tintedBackgroundBase)
-                .cornerRadius(12)
+                .cornerRadius(KitRadius.group)
 
                 Button(action: {
                     draft = EmojiTagEditor.dropLastEmoji(draft)
@@ -111,7 +111,7 @@ struct EmojiTagSheet: View {
                 .accessibilityLabel(Text("Suggest another"))
             }
 
-            Spacer().frame(height: 6)
+            Spacer().frame(height: KitSpace.s)
 
             Group {
                 if let saveError {
@@ -136,7 +136,7 @@ struct EmojiTagSheet: View {
                     : themeManager.currentTheme.textMutedColor
             )
 
-            Spacer().frame(height: 12)
+            Spacer().frame(height: KitSpace.m)
 
             // the keyboard: emoji only
             EmojiKeyboardView(onPick: { emoji in
@@ -146,36 +146,40 @@ struct EmojiTagSheet: View {
             })
             .frame(height: 320)
             .background(themeManager.currentTheme.borderBaseColor)
-            .cornerRadius(12)
+            .cornerRadius(KitRadius.group)
 
-            Spacer().frame(height: 12)
+            Spacer().frame(height: KitSpace.m)
 
-            HStack(spacing: 8) {
+            HStack(spacing: KitSpace.s) {
                 Spacer()
                 if !currentTag.isEmpty {
-                    Button(action: onClear) {
-                        Text("Clear")
-                    }
-                    .disabled(isSaving)
+                    KitButton(
+                        action: KitAction(label: String(localized: "Clear"), isEnabled: !isSaving, run: onClear),
+                        weight: .text
+                    )
                 }
-                Button(action: onDismiss) {
-                    Text("Cancel")
-                }
-                .disabled(isSaving)
-                Button(action: {
-                    if canSave {
-                        onSave(normalized)
-                    }
-                }) {
-                    Text("Save")
-                }
-                .buttonStyle(.borderedProminent)
-                .disabled(!canSave)
+                UrButton(
+                    text: "Cancel",
+                    action: onDismiss,
+                    style: .secondary,
+                    enabled: !isSaving,
+                    isFullWidth: false
+                )
+                UrButton(
+                    text: "Save",
+                    action: {
+                        if canSave {
+                            onSave(normalized)
+                        }
+                    },
+                    enabled: canSave,
+                    isFullWidth: false
+                )
             }
         }
-        .padding(16)
+        .padding(KitSpace.l)
         #if os(macOS)
-        .frame(minWidth: 480, minHeight: 600)
+        .frame(minWidth: KitSpace.dialogWide, minHeight: 600)
         #endif
         .background(themeManager.currentTheme.backgroundColor.ignoresSafeArea())
     }
@@ -189,13 +193,13 @@ struct EmojiTagSheet: View {
 private struct EmojiKeyboardView: View {
     let onPick: (String) -> Void
 
-    private let columns = [GridItem(.adaptive(minimum: 40), spacing: 2)]
+    private let columns = [GridItem(.adaptive(minimum: 40), spacing: KitSpace.xs)]
 
     var body: some View {
         ScrollView {
-            LazyVStack(alignment: .leading, spacing: 12) {
+            LazyVStack(alignment: .leading, spacing: KitSpace.m) {
                 ForEach(EmojiKeyboardCatalog.sections) { section in
-                    LazyVGrid(columns: columns, spacing: 2) {
+                    LazyVGrid(columns: columns, spacing: KitSpace.xs) {
                         ForEach(section.emoji, id: \.self) { emoji in
                             Button(action: {
                                 onPick(emoji)
@@ -210,7 +214,7 @@ private struct EmojiKeyboardView: View {
                     }
                 }
             }
-            .padding(8)
+            .padding(KitSpace.s)
         }
     }
 }

@@ -56,18 +56,18 @@ struct CreateNetworkVerifyView: View {
                         // until a code is sent, do not say one was; the send error replaces the instructions
                         if viewModel.codeSent {
                             Text(isEmail ? "You've got mail" : "Check your phone")
-                                .font(themeManager.currentTheme.titleFont)
+                                .font(themeManager.currentTheme.secondaryTitleFont)
                                 .foregroundColor(themeManager.currentTheme.textColor)
                         } else {
                             Text("Verify")
-                                .font(themeManager.currentTheme.titleFont)
+                                .font(themeManager.currentTheme.secondaryTitleFont)
                                 .foregroundColor(themeManager.currentTheme.textColor)
                         }
                         
                         Spacer()
                     }
                     
-                    Spacer().frame(height: 32)
+                    Spacer().frame(height: KitSpace.xxl)
                     
                     if viewModel.codeSent {
                         Text("Tell us who you really are. Enter the code we sent you to verify your identity.")
@@ -77,7 +77,7 @@ struct CreateNetworkVerifyView: View {
                         UrInlineErrorText(message: viewModel.resendErrorMessage)
                     }
                     
-                    Spacer().frame(height: 40)
+                    Spacer().frame(height: KitSpace.xxl)
                     
                     // OTP Text field
                     
@@ -148,17 +148,17 @@ struct CreateNetworkVerifyView: View {
                     }
                     
                     if viewModel.isSubmitting {
-                        Spacer().frame(height: 12)
+                        Spacer().frame(height: KitSpace.m)
                         
                         ProgressView()
                             .progressViewStyle(CircularProgressViewStyle())
                     }
                     
-                    Spacer().frame(height: 8)
+                    Spacer().frame(height: KitSpace.s)
                     
                     UrInlineErrorText(message: viewModel.otpErrorMessage)
                     
-                    Spacer().frame(height: 40)
+                    Spacer().frame(height: KitSpace.xxl)
                     
                     HStack {
                      
@@ -177,7 +177,7 @@ struct CreateNetworkVerifyView: View {
                                 }
                             }
                         }) {
-                            HStack(spacing: 6) {
+                            HStack(spacing: KitSpace.s) {
                                 Text("Resend code")
                                     .foregroundColor(themeManager.currentTheme.textColor)
                                     .font(themeManager.currentTheme.secondaryBodyFont)
@@ -195,7 +195,7 @@ struct CreateNetworkVerifyView: View {
                     }
                     
                     if viewModel.codeSent {
-                        Spacer().frame(height: 8)
+                        Spacer().frame(height: KitSpace.s)
                         
                         UrInlineErrorText(message: viewModel.resendErrorMessage)
                     }
@@ -231,7 +231,7 @@ struct CreateNetworkVerifyView: View {
                 .onReceive(cooldownTimer) { _ in
                     viewModel.tick()
                 }
-                .padding()
+                .padding(KitSpace.l)
                 .frame(minHeight: geometry.size.height)
                 .frame(maxWidth: 400)
                 .frame(maxWidth: .infinity)
@@ -294,7 +294,7 @@ struct CreateNetworkVerifyView: View {
                 let charIndex = viewModel.otp.index(startIndex, offsetBy: index)
                 let charToString = String(viewModel.otp[charIndex])
                 Text(charToString)
-                    .font(Font.custom("PPNeueBit-Bold", size: 24))
+                    .font(themeManager.currentTheme.toolbarTitleFont)
             } else {
                 Text(" ")
             }
@@ -305,7 +305,7 @@ struct CreateNetworkVerifyView: View {
             // let isFocused = (isKeyboardShowing && index == viewModel.opt.count - 1)
             let isFocused = (isKeyboardShowing && index == viewModel.otp.count)
             
-            RoundedRectangle(cornerRadius: 6, style: .continuous)
+            RoundedRectangle(cornerRadius: KitRadius.small, style: .continuous)
                 .stroke(
                     isFocused ? ThemePalette.accentMarkColor : themeManager.currentTheme.borderEmphasisColor,
                     lineWidth: isFocused ? 1 : 0.5

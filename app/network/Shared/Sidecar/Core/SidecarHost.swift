@@ -25,6 +25,7 @@ final class SidecarHost: ObservableObject {
     @Published private(set) var opened: Ready?
     /// for Support's form
     @Published private(set) var help = SidecarHelp()
+    @Published private(set) var signedOutStorage = false
     /// who the shell is open for, with or without a sidecar
     @Published private var account: Account?
 
@@ -196,8 +197,9 @@ final class SidecarHost: ObservableObject {
     /// What a screen opens on now, nil while there is no Sidecar.
     var source: SidecarSource? { ready.flatMap(Self.source(of:)) }
 
-    /// Signing out asks what goes with this device, which is in its network.
-    var asksAtSignOut: Bool { ready != nil }
+    /// Signing out asks what goes with this device, which is in its network or
+    /// still keeps its storage.
+    var asksAtSignOut: Bool { ready != nil || signedOutStorage }
 
     /// The link in AWS's console, with which the system opened the app: true
     /// where a sign-in waited for it. It is a secret of a few minutes and is
@@ -244,6 +246,9 @@ final class SidecarHost: ObservableObject {
     private func publish() {
         if state != connection.state {
             state = connection.state
+        }
+        if signedOutStorage != connection.signedOutStorage {
+            signedOutStorage = connection.signedOutStorage
         }
         if help != connection.help {
             help = connection.help

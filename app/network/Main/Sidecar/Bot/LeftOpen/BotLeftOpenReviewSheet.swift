@@ -45,7 +45,7 @@ struct BotLeftOpenReviewSheet: View {
                 }
             }
         }
-        .interactiveDismissDisabled(review.isConfirming)
+        .sheetWaits(review.isConfirming)
         #if os(macOS)
         .frame(minWidth: 480, idealWidth: TabletLayout.contentWidth, minHeight: 480)
         #endif

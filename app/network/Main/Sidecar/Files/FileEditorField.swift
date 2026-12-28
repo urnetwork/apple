@@ -171,7 +171,7 @@ private final class FileEditorTextView: UITextView {
             return (self.kit.storage.string as NSString, NSMaxRange(self.selectedRange))
         }
         backgroundColor = .clear
-        textColor = UIColor(ThemePalette.typedTextColor)
+        textColor = UIColor(ThemePalette.textColor)
         alwaysBounceVertical = true
         keyboardDismissMode = .interactive
         autocorrectionType = .no
@@ -201,7 +201,7 @@ private final class FileEditorTextView: UITextView {
         if typing.take(revision: text.revision, text: text.text) {
             hearing.isTaking = true
             self.text = text.text
-            textColor = UIColor(ThemePalette.typedTextColor)
+            textColor = UIColor(ThemePalette.textColor)
             hearing.isTaking = false
             markedRange = nil
             marked = nil
@@ -373,8 +373,8 @@ private final class FileEditorTextView: NSTextView {
         isHorizontallyResizable = false
         autoresizingMask = [.width]
         maxSize = NSSize(width: CGFloat.greatestFiniteMagnitude, height: CGFloat.greatestFiniteMagnitude)
-        textColor = NSColor(ThemePalette.typedTextColor)
-        insertionPointColor = NSColor(ThemePalette.typedTextColor)
+        textColor = NSColor(ThemePalette.textColor)
+        insertionPointColor = NSColor(ThemePalette.textColor)
         baseWritingDirection = .leftToRight
         alignment = .left
     }
@@ -385,7 +385,7 @@ private final class FileEditorTextView: NSTextView {
         if typing.take(revision: text.revision, text: text.text) {
             hearing.isTaking = true
             string = text.text
-            textColor = NSColor(ThemePalette.typedTextColor)
+            textColor = NSColor(ThemePalette.textColor)
             hearing.isTaking = false
             markedRange = nil
             marked = nil

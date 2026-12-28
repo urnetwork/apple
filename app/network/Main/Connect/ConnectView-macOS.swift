@@ -151,10 +151,10 @@ import URnetworkSdk
                         .overlay(alignment: .bottom) {
                             ConnectPillToast(stack: connectViewModel.connectPillStack)
                                 .frame(maxWidth: 600)
-                                .padding(.horizontal, 20)
+                                .padding(.horizontal, KitSpace.xl)
                         }
 
-                        Spacer().frame(height: 24)
+                        Spacer().frame(height: KitSpace.xl)
                         
                         VStack {
                          
@@ -245,9 +245,9 @@ import URnetworkSdk
                             
                         }
                         .frame(maxWidth: 600)
-                        .clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
+                        .clipShape(RoundedRectangle(cornerRadius: KitRadius.group, style: .continuous))
 
-                        Spacer().frame(height: 32)
+                        Spacer().frame(height: KitSpace.xxl)
 
                     }
                     .frame(maxWidth: .infinity)
@@ -264,8 +264,8 @@ import URnetworkSdk
                                 connectViewModel.toggleConnectPillMode(applyingTo: deviceManager)
                             }
                         )
-                        .padding(.top, 8)
-                        .padding(.trailing, 16)
+                        .padding(.top, KitSpace.s)
+                        .padding(.trailing, KitSpace.l)
                     }
 
                     Divider()
@@ -399,7 +399,7 @@ import URnetworkSdk
                     referralLinkViewModel: referralLinkViewModel,
                     dismiss: { isPresentedReferrals = false }
                 )
-                .frame(minWidth: 560, minHeight: 640)
+                .frame(minWidth: KitSpace.dialogWide, minHeight: 640)
             }
             // "About your data", from the usage bar and the out-of-balance notice
             .dataInfoSheet(isPresented: $isPresentedDataInfo, isPro: isPro)
@@ -450,7 +450,7 @@ import URnetworkSdk
                     },
                     dismiss: { isPresentedAdvanced = false }
                 )
-                .frame(minWidth: 480, minHeight: 640)
+                .frame(minWidth: KitSpace.dialogWide, minHeight: 640)
                 .environmentObject(ThemeManager.sheet)
                 .environmentObject(advancedSettingsStore)
                 .environmentObject(connectViewModel)
@@ -576,7 +576,7 @@ import URnetworkSdk
                         isProviderTableVisible
                             ? ThemePalette.faintDecorationColor : Color.clear
                     )
-                    .cornerRadius(4)
+                    .cornerRadius(KitRadius.small)
                 }
             }
         }
@@ -633,7 +633,7 @@ import URnetworkSdk
                 if isLoading {
                     ProgressView()
                         .frame(maxWidth: .infinity, alignment: .center)
-                        .padding(32)
+                        .padding(KitSpace.xxl)
                 } else {
 
                     /**
@@ -675,7 +675,7 @@ import URnetworkSdk
                                 Spacer()
                             }
                                 .padding(.horizontal, padding)
-                                .padding(.vertical, 8)
+                                .padding(.vertical, KitSpace.s)
                         ) {
                             
                             ProviderListItemView(

@@ -512,7 +512,7 @@ struct PointsPositionIndicator: View {
                 if labelShown {
                     dragLabel
                         .frame(height: labelHeight)
-                        .padding(.trailing, PointsLeaderboardIndicator.thumbWidth + 4)
+                        .padding(.trailing, PointsLeaderboardIndicator.thumbWidth + KitSpace.xs)
                         .padding(.top, trackInset)
                         .offset(y: offset + thumbLength / 2 - labelHeight / 2)
                         .transition(.opacity)
@@ -530,10 +530,9 @@ struct PointsPositionIndicator: View {
 
     /// the rank with the tier beneath it, beside the thumb
     private var dragLabel: some View {
-        VStack(alignment: .trailing, spacing: 2) {
+        VStack(alignment: .trailing, spacing: KitSpace.xs) {
             Text(PointsLeaderboardIndicator.rankText(position))
-                .font(themeManager.currentTheme.bodyFont)
-                .fontWeight(.bold)
+                .font(themeManager.currentTheme.bodyBoldFont)
                 .foregroundStyle(themeManager.currentTheme.textColor)
             if let tier = tierText {
                 Text(tier)
@@ -543,14 +542,14 @@ struct PointsPositionIndicator: View {
         }
         .lineLimit(1)
         .fixedSize()
-        .padding(.horizontal, 12)
-        .padding(.vertical, 6)
+        .padding(.horizontal, KitSpace.m)
+        .padding(.vertical, KitSpace.s)
         .background(themeManager.currentTheme.tintedBackgroundBase)
         .overlay(
-            RoundedRectangle(cornerRadius: 10)
+            RoundedRectangle(cornerRadius: KitRadius.group)
                 .stroke(themeManager.currentTheme.borderBaseColor, lineWidth: 1)
         )
-        .cornerRadius(10)
+        .cornerRadius(KitRadius.group)
         .shadow(color: .black.opacity(0.25), radius: 6, y: 2)
     }
 
@@ -619,10 +618,9 @@ private struct PointsHeader: View {
                 // the editor on the first line, the emoji tag on its own line
                 // below it, then the ranked count; the rows stack name over tag
                 // the same way
-                HStack(spacing: 10) {
+                HStack(spacing: KitSpace.s) {
                     Text(ownName)
-                        .font(themeManager.currentTheme.bodyFontLarge)
-                        .fontWeight(.bold)
+                        .font(themeManager.currentTheme.toolbarTitleFont)
                         .foregroundStyle(themeManager.currentTheme.textColor)
                         .lineLimit(1)
                     Spacer(minLength: 0)
@@ -638,19 +636,19 @@ private struct PointsHeader: View {
                     Text(store.emojiTag)
                         .font(.system(size: 28))
                         .lineLimit(1)
-                        .padding(.top, 4)
+                        .padding(.top, KitSpace.xs)
                 }
                 if store.totalRanked > 0 {
                     Text(String(format: String(localized: "%@ ranked networks"), SdkFormatPoints(Double(store.totalRanked))))
                         .font(themeManager.currentTheme.secondaryBodyFont)
                         .foregroundStyle(themeManager.currentTheme.textMutedColor)
-                        .padding(.top, 4)
+                        .padding(.top, KitSpace.xs)
                 }
 
-                Spacer().frame(height: 16)
+                Spacer().frame(height: KitSpace.l)
 
                 // the three dimensions, each with its own rank
-                HStack(alignment: .top, spacing: 8) {
+                HStack(alignment: .top, spacing: KitSpace.s) {
                     PointsStatTile(
                         label: "Points",
                         value: ownRow?.totalPointsText ?? "-",
@@ -672,7 +670,7 @@ private struct PointsHeader: View {
                 }
 
                 if let ownRow {
-                    Spacer().frame(height: 8)
+                    Spacer().frame(height: KitSpace.s)
                     HStack(spacing: 0) {
                         Text("Longest streak")
                         Text(verbatim: ": \(ownRow.longestStreakText)")
@@ -681,10 +679,10 @@ private struct PointsHeader: View {
                     .foregroundStyle(themeManager.currentTheme.textMutedColor)
                 }
 
-                Spacer().frame(height: 16)
+                Spacer().frame(height: KitSpace.l)
                 Divider()
                     .background(themeManager.currentTheme.borderBaseColor)
-                Spacer().frame(height: 16)
+                Spacer().frame(height: KitSpace.l)
 
                 UrSwitchToggle(
                     isOn: Binding(
@@ -699,27 +697,27 @@ private struct PointsHeader: View {
                 }
 
                 if !store.isPointsPublic {
-                    Spacer().frame(height: 8)
+                    Spacer().frame(height: KitSpace.s)
                     Text("Your network appears as Anonymous until you turn this on.")
                         .font(themeManager.currentTheme.secondaryBodyFont)
                         .foregroundStyle(themeManager.currentTheme.textMutedColor)
                 }
             }
-            .padding()
+            .padding(KitSpace.l)
             .frame(maxWidth: .infinity, alignment: .leading)
             .background(themeManager.currentTheme.tintedBackgroundBase)
-            .cornerRadius(12)
+            .cornerRadius(KitRadius.group)
 
-            Spacer().frame(height: 16)
+            Spacer().frame(height: KitSpace.l)
 
             Text("All-time points. A block is one week; the streak counts consecutive blocks with points, and a week whose points couldn't be awarded, or are still being awarded, doesn't break it.")
                 .font(themeManager.currentTheme.secondaryBodyFont)
                 .foregroundStyle(themeManager.currentTheme.textMutedColor)
 
-            Spacer().frame(height: 16)
+            Spacer().frame(height: KitSpace.l)
         }
-        .padding(.horizontal)
-        .padding(.top)
+        .padding(.horizontal, KitSpace.l)
+        .padding(.top, KitSpace.l)
     }
 }
 
@@ -732,7 +730,7 @@ private struct PointsStatTile: View {
     let emphasized: Bool
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 4) {
+        VStack(alignment: .leading, spacing: KitSpace.xs) {
             Text(label)
                 .font(themeManager.currentTheme.secondaryBodyFont)
                 .foregroundStyle(themeManager.currentTheme.textMutedColor)
@@ -742,13 +740,12 @@ private struct PointsStatTile: View {
                 .lineLimit(1)
                 .minimumScaleFactor(0.7)
             Text(rank)
-                .font(themeManager.currentTheme.secondaryBodyFont)
-                .fontWeight(.bold)
+                .font(themeManager.currentTheme.secondaryBodyBoldFont)
                 .foregroundStyle(emphasized ? .urGreen : themeManager.currentTheme.textMutedColor)
-                .padding(.horizontal, 8)
-                .padding(.vertical, 2)
+                .padding(.horizontal, KitSpace.s)
+                .padding(.vertical, KitSpace.xs)
                 .background(emphasized ? Color.urGreen.opacity(0.18) : themeManager.currentTheme.borderBaseColor)
-                .cornerRadius(6)
+                .cornerRadius(KitRadius.small)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
     }
@@ -772,8 +769,8 @@ private struct PointsSortChips: View {
         }
         .pickerStyle(.segmented)
         .labelsHidden()
-        .padding(.horizontal)
-        .padding(.bottom, 16)
+        .padding(.horizontal, KitSpace.l)
+        .padding(.bottom, KitSpace.l)
     }
 }
 
@@ -808,8 +805,7 @@ private struct PointsRow: View {
     var body: some View {
         HStack(spacing: 0) {
             Text(rank)
-                .font(themeManager.currentTheme.bodyFont)
-                .fontWeight(isNetworkRow ? .heavy : .regular)
+                .font(isNetworkRow ? themeManager.currentTheme.bodyBoldFont : themeManager.currentTheme.bodyFont)
                 .foregroundStyle(isNetworkRow ? .urGreen : themeManager.currentTheme.textMutedColor)
                 .frame(width: 56, alignment: .leading)
                 .lineLimit(1)
@@ -817,19 +813,17 @@ private struct PointsRow: View {
             // identity cell: the name on the first line, the emoji tag on its
             // own line below it, so a long tag never squeezes the name on a
             // narrow screen (the own-stats header stacks name over tag the same way)
-            VStack(alignment: .leading, spacing: 2) {
+            VStack(alignment: .leading, spacing: KitSpace.xs) {
                 if row.anonymous || row.displayName.isEmpty {
                     // the caller's own row reads Anonymous like everyone else's until the
                     // network opts in; only the highlight marks it
                     Text(String(localized: "Anonymous"))
-                        .font(themeManager.currentTheme.bodyFont)
-                        .fontWeight(isNetworkRow ? .heavy : .regular)
+                        .font(isNetworkRow ? themeManager.currentTheme.bodyBoldFont : themeManager.currentTheme.bodyFont)
                         .foregroundStyle(nameColor)
                         .lineLimit(1)
                 } else {
                     Text(row.displayName)
-                        .font(themeManager.currentTheme.bodyFont)
-                        .fontWeight(isNetworkRow ? .heavy : .regular)
+                        .font(isNetworkRow ? themeManager.currentTheme.bodyBoldFont : themeManager.currentTheme.bodyFont)
                         .foregroundStyle(nameColor)
                         .lineLimit(1)
                 }
@@ -841,7 +835,7 @@ private struct PointsRow: View {
             }
             .frame(maxWidth: .infinity, alignment: .leading)
 
-            Spacer().frame(width: 8)
+            Spacer().frame(width: KitSpace.s)
 
             // the three values, the sorted one emphasized
             PointsRowValue(
@@ -863,8 +857,8 @@ private struct PointsRow: View {
                 width: 44
             )
         }
-        .padding(.horizontal, 16)
-        .padding(.vertical, 12)
+        .padding(.horizontal, KitSpace.l)
+        .padding(.vertical, KitSpace.m)
     }
 }
 
@@ -888,8 +882,11 @@ private struct PointsRowValue: View {
 
     var body: some View {
         Text(value)
-            .font(emphasized ? themeManager.currentTheme.bodyFont : themeManager.currentTheme.secondaryBodyFont)
-            .fontWeight(isNetworkRow || emphasized ? .heavy : .regular)
+            .font(
+                emphasized
+                    ? themeManager.currentTheme.bodyBoldFont
+                    : isNetworkRow ? themeManager.currentTheme.secondaryBodyBoldFont : themeManager.currentTheme.secondaryBodyFont
+            )
             .foregroundStyle(color)
             .frame(width: width, alignment: .trailing)
             .lineLimit(1)
@@ -907,7 +904,7 @@ private struct PointsFooter: View {
     let retry: () -> Void
 
     var body: some View {
-        VStack(spacing: 8) {
+        VStack(spacing: KitSpace.s) {
             if isLoading {
                 ProgressView()
             } else if !errorMessage.isEmpty {
@@ -924,10 +921,10 @@ private struct PointsFooter: View {
                     .foregroundStyle(themeManager.currentTheme.textMutedColor)
                     .multilineTextAlignment(.center)
             } else {
-                Spacer().frame(height: 8)
+                Spacer().frame(height: KitSpace.s)
             }
         }
         .frame(maxWidth: .infinity)
-        .padding()
+        .padding(KitSpace.l)
     }
 }

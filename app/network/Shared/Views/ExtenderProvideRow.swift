@@ -52,7 +52,7 @@ struct ExtenderProvideRow: View {
     private func setting(_ display: ExtenderProvideDisplay) -> some View {
         // the lines under the title start under it: the bare dot and the gap
         let textInset = ExtenderProvideIndicator.size + Self.spacing
-        return VStack(alignment: .leading, spacing: 4) {
+        return VStack(alignment: .leading, spacing: KitSpace.xs) {
             Toggle(isOn: $deviceManager.provideExtender) {
                 HStack(spacing: Self.spacing) {
                     // bare, like the provide mode picker's own dot above it,
@@ -85,7 +85,7 @@ struct ExtenderProvideRow: View {
     ) -> some View {
         let textInset = Self.framedIndicatorSize + Self.spacing
         return Button(action: action) {
-            VStack(alignment: .leading, spacing: 4) {
+            VStack(alignment: .leading, spacing: KitSpace.xs) {
                 HStack(spacing: Self.spacing) {
                     ExtenderProvideIndicator(dot: display.dot)
                         .frame(width: Self.framedIndicatorSize, height: Self.framedIndicatorSize)
@@ -93,7 +93,7 @@ struct ExtenderProvideRow: View {
                     Spacer()
                     // `ProvideModeRow`'s chevron
                     Image(systemName: "chevron.right")
-                        .font(.system(size: 12, weight: .medium))
+                        .font(themeManager.currentTheme.kitCaptionFont)
                         .foregroundColor(themeManager.currentTheme.textFaintColor)
                 }
                 stateLine(display)

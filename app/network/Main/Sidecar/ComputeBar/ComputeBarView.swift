@@ -91,7 +91,7 @@ struct ComputeBarDrawing: View {
                     .foregroundStyle(themeManager.currentTheme.textMutedColor)
             }
         }
-        .font(themeManager.currentTheme.secondaryBodyFont)
+        .font(themeManager.currentTheme.kitDetailFont)
     }
 
     private var amountColor: Color {
@@ -197,7 +197,7 @@ struct ComputeBarParts: View {
         return Text(verbatim: sizes ?? ComputeBarWords.storage(
             used: Self.sampleUsedByteCount, included: Self.sampleIncludedByteCount
         ))
-        .font(themeManager.currentTheme.secondaryBodyFont)
+        .font(themeManager.currentTheme.kitDetailFont)
         .foregroundStyle(themeManager.currentTheme.textMutedColor)
         .monospacedDigit()
         .fixedSize(horizontal: false, vertical: true)
@@ -228,9 +228,9 @@ struct ComputeBarParts: View {
 /// takes its lines and the bar the rest. Text too large for that makes the two
 /// higher, and never the bar nothing.
 struct BalanceBarLayout: Layout {
-    static let height: CGFloat = 32
-    static let gap: CGFloat = 8
-    static let leastBar: CGFloat = 6
+    static let height = KitSpace.xxl
+    static let gap = KitSpace.s
+    static let leastBar = KitSpace.track
 
     static func height(legend: CGFloat) -> CGFloat {
         max(height, legend + gap + leastBar)
@@ -263,15 +263,15 @@ struct BalanceBarName: View {
     let color: Color
 
     var body: some View {
-        HStack(spacing: 4) {
+        HStack(spacing: KitSpace.xs) {
             Circle()
                 .fill(color)
-                .frame(width: 8, height: 8)
+                .frame(width: KitSpace.dot, height: KitSpace.dot)
             Text(verbatim: name)
-                .font(themeManager.currentTheme.secondaryBodyFont)
+                .font(themeManager.currentTheme.kitDetailFont)
                 .foregroundStyle(themeManager.currentTheme.textMutedColor)
                 .lineLimit(1)
-                .minimumScaleFactor(0.8)
+                .minimumScaleFactor(KitType.detailLeastScale)
         }
     }
 }
@@ -309,7 +309,7 @@ struct BalanceBarName: View {
             screen: ComputeBarScreen(version: 1, shown: KitShown(body: .failed, canRetry: true)), open: {}
         )
     }
-    .padding()
+    .padding(KitSpace.edge)
     .background(ThemeManager.shared.currentTheme.backgroundColor)
     .environmentObject(ThemeManager.shared)
 }

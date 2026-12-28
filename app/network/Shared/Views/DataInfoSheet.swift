@@ -29,7 +29,7 @@ struct DataInfoSheet: View {
     var body: some View {
         StatsSheetContainer(title: "About your data") {
             ScrollView {
-                VStack(alignment: .leading, spacing: 16) {
+                VStack(alignment: .leading, spacing: KitSpace.l) {
 
                     // the same names and colors as the usage bar
                     row(
@@ -55,7 +55,7 @@ struct DataInfoSheet: View {
 
                     Divider()
 
-                    VStack(alignment: .leading, spacing: 8) {
+                    VStack(alignment: .leading, spacing: KitSpace.s) {
                         HStack {
                             Text("Daily Data Balance:")
                             Spacer()
@@ -75,8 +75,8 @@ struct DataInfoSheet: View {
                     }
 
                 }
-                .padding(.horizontal)
-                .padding(.bottom)
+                .padding(.horizontal, KitSpace.l)
+                .padding(.bottom, KitSpace.l)
             }
         }
     }
@@ -84,7 +84,7 @@ struct DataInfoSheet: View {
     /// One amount: the usage bar's dot and name, the amount, and what it
     /// means.
     private func row(label: String, color: Color, amount: String, explanation: Text) -> some View {
-        VStack(alignment: .leading, spacing: 4) {
+        VStack(alignment: .leading, spacing: KitSpace.xs) {
             HStack {
                 Circle()
                     .fill(color)

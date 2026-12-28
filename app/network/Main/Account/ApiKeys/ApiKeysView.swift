@@ -41,7 +41,7 @@ struct ApiKeysView: View {
             #if os(macOS)
             .toolbar {
                 ToolbarItem(placement: .automatic) {
-                    HStack(spacing: 8) {
+                    HStack(spacing: KitSpace.s) {
                         if store.snapshot.refreshing {
                             ProgressView()
                                 .controlSize(.small)
@@ -114,7 +114,7 @@ struct ApiKeysView: View {
                 }
             case .loadFailed:
                 stateRow {
-                    VStack(spacing: 12) {
+                    VStack(spacing: KitSpace.m) {
                         Text(verbatim: ApiKeysFailure.load(kind: snapshot.loadFailureKind))
                             .font(themeManager.currentTheme.bodyFont)
                             .foregroundColor(themeManager.currentTheme.textMutedColor)
@@ -158,14 +158,14 @@ struct ApiKeysView: View {
     /// What keys are for, and the API documentation.
     private var intro: some View {
         Section {
-            VStack(alignment: .leading, spacing: 12) {
+            VStack(alignment: .leading, spacing: KitSpace.m) {
                 Text("API keys let your own tools and scripts use your URnetwork account through the API. Anyone with a key has full access to your account until you delete it.")
                     .font(themeManager.currentTheme.secondaryBodyFont)
                     .foregroundColor(themeManager.currentTheme.textMutedColor)
                     .fixedSize(horizontal: false, vertical: true)
 
                 Link(destination: ApiKeysLinks.docs) {
-                    HStack(spacing: 4) {
+                    HStack(spacing: KitSpace.xs) {
                         Text("How to use API keys")
                         Image(systemName: "arrow.up.right.square")
                             .accessibilityHidden(true)
@@ -181,7 +181,7 @@ struct ApiKeysView: View {
         Button(action: {
             store.startCreate()
         }) {
-            HStack(spacing: 8) {
+            HStack(spacing: KitSpace.s) {
                 Image(systemName: "plus")
                     .accessibilityHidden(true)
                 Text("Create API key")
@@ -204,7 +204,7 @@ struct ApiKeysView: View {
             content()
             Spacer(minLength: 0)
         }
-        .padding(.vertical, 24)
+        .padding(.vertical, KitSpace.xl)
         .listRowBackground(Color.clear)
     }
 
@@ -213,7 +213,7 @@ struct ApiKeysView: View {
     private func refreshFailedNotice(_ snapshot: ApiKeysSnapshot) -> some View {
         if snapshot.refreshFailed {
             Section {
-                VStack(alignment: .leading, spacing: 8) {
+                VStack(alignment: .leading, spacing: KitSpace.s) {
                     Label {
                         Text(verbatim: ApiKeysFailure.load(kind: snapshot.loadFailureKind))
                             .font(themeManager.currentTheme.secondaryBodyFont)
@@ -281,14 +281,14 @@ private struct ApiKeyRowView: View {
     let delete: () -> Void
 
     var body: some View {
-        HStack(alignment: .center, spacing: 16) {
-            HStack(alignment: .center, spacing: 16) {
+        HStack(alignment: .center, spacing: KitSpace.l) {
+            HStack(alignment: .center, spacing: KitSpace.l) {
                 Image("ur.symbols.api.key")
                     .renderingMode(.template)
                     .foregroundColor(themeManager.currentTheme.textMutedColor)
                     .accessibilityHidden(true)
 
-                VStack(alignment: .leading, spacing: 4) {
+                VStack(alignment: .leading, spacing: KitSpace.xs) {
                     Text(verbatim: row.name)
                         .font(themeManager.currentTheme.bodyFont)
                         .foregroundColor(themeManager.currentTheme.textColor)
@@ -334,7 +334,7 @@ private struct ApiKeyRowView: View {
                 #endif
             }
         }
-        .padding(.vertical, 8)
+        .padding(.vertical, KitSpace.s)
     }
 }
 
@@ -363,7 +363,7 @@ private struct ApiKeyCreateSheet: View {
     var body: some View {
         NavigationStack {
             ScrollView {
-                VStack(alignment: .leading, spacing: 16) {
+                VStack(alignment: .leading, spacing: KitSpace.l) {
                     switch store.createStep {
                     case .naming(let failed, let failureKind):
                         nameForm(creating: false, failureText: failed ? ApiKeysFailure.create(kind: failureKind) : nil)
@@ -377,7 +377,7 @@ private struct ApiKeyCreateSheet: View {
                     }
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
-                .padding()
+                .padding(KitSpace.l)
             }
             .background(themeManager.currentTheme.backgroundColor.ignoresSafeArea())
             .toolbar {
@@ -403,7 +403,7 @@ private struct ApiKeyCreateSheet: View {
         }
         .sheetHeld(held)
         #if os(macOS)
-        .frame(minWidth: 440, idealWidth: 480, minHeight: 340)
+        .frame(minWidth: KitSpace.dialog, minHeight: 340)
         #endif
     }
 
@@ -427,9 +427,9 @@ private struct ApiKeyCreateSheet: View {
     /// `failureText`: the last create's failure, by the sdk's kind of its
     /// error; nil while none failed
     private func nameForm(creating: Bool, failureText: String?) -> some View {
-        VStack(alignment: .leading, spacing: 16) {
+        VStack(alignment: .leading, spacing: KitSpace.l) {
             Text("Create API key")
-                .font(themeManager.currentTheme.titleFont)
+                .font(themeManager.currentTheme.secondaryTitleFont)
                 .foregroundColor(themeManager.currentTheme.textColor)
 
             UrTextField(
@@ -474,9 +474,9 @@ private struct ApiKeyCreateSheet: View {
     }
 
     private func createdKey(_ created: ApiKeyCreatedItem) -> some View {
-        VStack(alignment: .leading, spacing: 16) {
+        VStack(alignment: .leading, spacing: KitSpace.l) {
             Text("Your new API key")
-                .font(themeManager.currentTheme.titleFont)
+                .font(themeManager.currentTheme.secondaryTitleFont)
                 .foregroundColor(themeManager.currentTheme.textColor)
 
             Label {
@@ -489,22 +489,22 @@ private struct ApiKeyCreateSheet: View {
                     .foregroundColor(themeManager.currentTheme.dangerColor)
             }
 
-            VStack(alignment: .leading, spacing: 8) {
+            VStack(alignment: .leading, spacing: KitSpace.s) {
                 Text(verbatim: ApiKeyLabels.name(ApiKeyItem(id: created.id, name: created.name)))
                     .font(themeManager.currentTheme.secondaryBodyFont)
                     .foregroundColor(themeManager.currentTheme.textMutedColor)
 
                 Text(verbatim: keyShown ? created.apiKey : String(repeating: "•", count: 24))
-                    .font(.system(.body, design: .monospaced))
+                    .font(themeManager.currentTheme.kitCodeFont)
                     .foregroundColor(themeManager.currentTheme.textColor)
                     .fixedSize(horizontal: false, vertical: true)
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .privacySensitive()
                     .accessibilityIdentifier("acceptance.apikeys.key")
             }
-            .padding()
+            .padding(KitSpace.l)
             .background(themeManager.currentTheme.tintedBackgroundBase)
-            .cornerRadius(8)
+            .cornerRadius(KitRadius.small)
 
             UrButton(
                 text: copied ? "Copied" : "Copy key",

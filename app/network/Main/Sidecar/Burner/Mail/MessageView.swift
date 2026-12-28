@@ -233,8 +233,7 @@ private struct MessagePage: View {
             SenderCircle(initial: message.senderInitial, color: message.senderColor)
             VStack(alignment: .leading, spacing: 0) {
                 Text(verbatim: MailWords.sender(name: message.senderName, address: message.senderAddress))
-                    .font(themeManager.currentTheme.kitBodyFont)
-                    .fontWeight(.bold)
+                    .font(themeManager.currentTheme.kitBodyBoldFont)
                     .foregroundColor(themeManager.currentTheme.textColor)
                     .textSelection(.enabled)
                     .burnerDirection(of: message.senderName)

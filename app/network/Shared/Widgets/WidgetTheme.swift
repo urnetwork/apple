@@ -76,14 +76,14 @@ enum WidgetTheme {
     static let receiveStack = urPink
 
     /// The globe's neutral for providers whose country is unknown.
-    static let unknownCountry = Color(hex: 0x0099FF)
+    static let unknownCountry = Color(hex: 0x2A60FF)
 
     // MARK: Fonts
 
     static let title = Font.system(size: 13, weight: .semibold)
     static let body = Font.system(size: 12)
-    static let caption = Font.system(size: 10, weight: .medium)
-    static let label = Font.system(size: 10, weight: .medium).monospacedDigit()
+    static let caption = Font.system(size: 11, weight: .medium)
+    static let label = Font.system(size: 11, weight: .medium).monospacedDigit()
 }
 
 /// The mark next to the location name in the dashboard: a filled disc in the

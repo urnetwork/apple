@@ -49,7 +49,7 @@ struct DnsLookupsSection: View {
                 }
             }
         } header: {
-            VStack(alignment: .leading, spacing: 4) {
+            VStack(alignment: .leading, spacing: KitSpace.xs) {
                 Text(DnsLookupCopy.title)
                     .dnsLookupsPlace { DnsLookupsPlace(titleBottom: $0.maxY) }
                 Text(DnsLookupCopy.note)
@@ -143,21 +143,21 @@ private struct DnsLookupsNewPill: View {
     var body: some View {
         if !store.atTop && 0 < store.pendingCount {
             Button(action: showNewest) {
-                HStack(spacing: 4) {
+                HStack(spacing: KitSpace.xs) {
                     Image(systemName: "arrow.up")
-                        .font(.system(size: 10, weight: .semibold))
+                        .font(themeManager.currentTheme.kitCaptionFont)
                     // real plural rules live in Localizable.xcstrings ("%lld new")
                     Text("\(store.pendingCount) new")
-                        .font(.system(size: 12, weight: .medium).monospacedDigit())
+                        .font(themeManager.currentTheme.kitCaptionFont.monospacedDigit())
                 }
                 .foregroundColor(ThemePalette.onBlueFillTextColor)
-                .padding(.horizontal, 10)
-                .padding(.vertical, 6)
+                .padding(.horizontal, KitSpace.s)
+                .padding(.vertical, KitSpace.s)
                 .background(themeManager.currentTheme.accentColor)
                 .clipShape(Capsule())
             }
             .buttonStyle(.plain)
-            .padding(.top, 8)
+            .padding(.top, KitSpace.s)
         }
     }
 }
@@ -328,9 +328,9 @@ private struct DnsLookupRow: View {
     }()
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 4) {
+        VStack(alignment: .leading, spacing: KitSpace.xs) {
 
-            HStack(spacing: 6) {
+            HStack(spacing: KitSpace.s) {
                 // the root's name is empty
                 Text(verbatim: lookup.name.isEmpty ? "." : lookup.name)
                     .font(themeManager.currentTheme.bodyFont)
@@ -343,10 +343,10 @@ private struct DnsLookupRow: View {
                         .fixedSize()
                 }
 
-                Spacer(minLength: 8)
+                Spacer(minLength: KitSpace.s)
 
                 Text(verbatim: Self.timeFormatter.string(from: lookup.time))
-                    .font(.system(size: 11).monospacedDigit())
+                    .font(themeManager.currentTheme.kitCaptionFont.monospacedDigit())
                     .foregroundColor(themeManager.currentTheme.textFaintColor)
                     .fixedSize()
             }
@@ -357,12 +357,12 @@ private struct DnsLookupRow: View {
                 .lineLimit(3)
 
             Text(verbatim: detail)
-                .font(.system(size: 11).monospacedDigit())
+                .font(themeManager.currentTheme.kitCaptionFont.monospacedDigit())
                 .foregroundColor(themeManager.currentTheme.textMutedColor)
                 .fixedSize(horizontal: false, vertical: true)
 
         }
-        .padding(.vertical, 4)
+        .padding(.vertical, KitSpace.xs)
         .accessibilityElement(children: .combine)
     }
 
@@ -413,10 +413,10 @@ private struct DnsLookupTypeChip: View {
 
     var body: some View {
         Text(verbatim: type)
-            .font(.system(size: 10, weight: .medium))
+            .font(themeManager.currentTheme.kitCaptionFont)
             .foregroundColor(themeManager.currentTheme.textMutedColor)
-            .padding(.horizontal, 7)
-            .padding(.vertical, 3)
+            .padding(.horizontal, KitSpace.s)
+            .padding(.vertical, KitSpace.xs)
             .background(themeManager.currentTheme.textMutedColor.opacity(0.14))
             .clipShape(Capsule())
     }

@@ -125,7 +125,7 @@ private struct AgentInstructionsField: View {
             .textFieldStyle(.plain)
             .lineLimit(4...)
             .font(themeManager.currentTheme.kitBodyFont)
-            .foregroundColor(isEnabled ? ThemePalette.typedTextColor : themeManager.currentTheme.textMutedColor)
+            .foregroundColor(isEnabled ? ThemePalette.textColor : themeManager.currentTheme.textMutedColor)
             .disabled(!isEnabled)
             .focused($isFocused)
             .accessibilityLabel(Text(verbatim: sidecarText("agent_prefs_instructions")))

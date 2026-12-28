@@ -127,6 +127,11 @@ private struct StorageBringBackPage: View {
         case SdkSidecarStorageBringBackChoose:
             made
             KitPageNote(unknown)
+            if screen.leftOutCount != 0 {
+                KitSection {
+                    StorageLeftOut()
+                }
+            }
             rows
         case SdkSidecarStorageBringBackDone:
             KitPageNote(sidecarText("storage_back_done"))

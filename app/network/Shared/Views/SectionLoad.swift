@@ -37,14 +37,14 @@ struct SectionLoadFailedView: View {
     let retry: () -> Void
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 8) {
+        VStack(alignment: .leading, spacing: KitSpace.s) {
             Text("Couldn't load. Check your connection and try again.")
                 .font(themeManager.currentTheme.secondaryBodyFont)
                 .foregroundColor(themeManager.currentTheme.textMutedColor)
                 .fixedSize(horizontal: false, vertical: true)
             Button("Retry", action: retry)
                 .buttonStyle(.plain)
-                .font(.system(size: 14, weight: .semibold))
+                .font(themeManager.currentTheme.kitDetailFont)
                 .foregroundColor(themeManager.currentTheme.accentTextColor)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
@@ -55,6 +55,6 @@ struct SectionLoadFailedView: View {
     let themeManager = ThemeManager.shared
     SectionLoadFailedView(retry: {})
         .environmentObject(themeManager)
-        .padding()
+        .padding(KitSpace.l)
         .background(themeManager.currentTheme.backgroundColor)
 }

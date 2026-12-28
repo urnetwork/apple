@@ -186,6 +186,7 @@ private struct StoragePage: View {
                     } else {
                         KitMessage(text: unread, action: KitAction(label: String(localized: "Retry")) { controller?.refresh() })
                     }
+                    apart
                 }
             }
             if screen.shown.body == .content {
@@ -239,6 +240,22 @@ private struct StoragePage: View {
                 more
             }
             LeftStorageGroup(onUse: enter.map { enter in { enter(.takeBack(chosenId: $0)) } })
+        }
+    }
+
+    /// That this device's storage isn't the network's, and what stayed here.
+    @ViewBuilder
+    private var apart: some View {
+        if let words = StorageWords.apart(screen.apartId) {
+            KitPageNote(words)
+            if screen.apartId == SdkSidecarStorageApartSomeLeft {
+                ForEach(Array(screen.apartNames.enumerated()), id: \.offset) { _, name in
+                    KitNote(text: sidecarName(name))
+                }
+                if screen.apartMoreCount != 0 {
+                    KitNote(text: sidecarText("storage_copy_take_over_missing_more", screen.apartMoreCount))
+                }
+            }
         }
     }
 
@@ -450,10 +467,37 @@ private struct StorageCapPage: View {
 
 /// The export as a page of its own, where another page leads to it.
 struct StorageExportView: View {
+    /// the Storage page of a device that was removed, where no sidecar runs
+    /// for the other pages
+    var isAfterRemoval = false
+
     var body: some View {
-        SidecarScreen(open: StorageController.init) { screen, controller in
+        SidecarScreen(
+            on: isAfterRemoval ? .opened(StorageController.init) : .sidecar(StorageController.init)
+        ) { screen, controller in
             StorageExportPage(screen: screen ?? StorageScreen(), controller: controller)
         }
+    }
+}
+
+/// The export over the page that led to it, with Close: from the page of a
+/// removed device and from its sign-out's question.
+struct StorageExportSheet: View {
+    var isAfterRemoval = false
+    let close: () -> Void
+
+    var body: some View {
+        NavigationStack {
+            StorageExportView(isAfterRemoval: isAfterRemoval)
+                .toolbar {
+                    ToolbarItem(placement: .cancellationAction) {
+                        Button("Close", action: close)
+                    }
+                }
+        }
+        #if os(macOS)
+        .frame(minWidth: KitSpace.dialog, idealWidth: TabletLayout.contentWidth, minHeight: 480)
+        #endif
     }
 }
 
@@ -467,7 +511,20 @@ private struct StorageExportPage: View {
     private var isRunning: Bool { screen.export?.stateId == SdkSidecarStorageExportRunning }
 
     var body: some View {
-        KitScreen(title: sidecarText("programs_export"), primary: isRunning ? nil : primary) {
+        KitScreen(
+            title: sidecarText(isSignedOut ? "account_storage" : "programs_export"),
+            primary: isRunning ? nil : primary
+        ) {
+            if isSignedOut {
+                if let place = screen.place {
+                    KitSection {
+                        KitGroup {
+                            KitRow(title: StorageWords.place(place), supporting: StorageWords.cloud(place))
+                        }
+                    }
+                }
+                KitPageNote(StorageWords.apart(screen.apartId))
+            }
             KitPageNote(sidecarText("storage_export_about"))
             if !screen.exportWaitsForName.isEmpty {
                 KitPageNote(sidecarText("storage_export_waits", sidecarName(screen.exportWaitsForName)))
@@ -485,6 +542,8 @@ private struct StorageExportPage: View {
             }
         }
     }
+
+    private var isSignedOut: Bool { screen.apartId == SdkSidecarStorageApartSignedOut }
 
     private var primary: KitAction {
         if screen.export?.stateId == SdkSidecarStorageExportFailed {
@@ -510,6 +569,9 @@ private struct StorageExportPage: View {
             )
         default:
             KitProgressLines(dot: .good, words: sidecarText("storage_export_done", size))
+            if export.leftOutCount != 0 {
+                StorageLeftOut()
+            }
         }
     }
 }

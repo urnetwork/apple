@@ -382,14 +382,14 @@ extension Theme {
         borderStrongColor: ThemePalette.borderStrongColor,
         borderEmphasisColor: ThemePalette.borderEmphasisColor,
 
-        titleFont: Font.custom("ABCGravity-Extended", size: 32),
         titleCondensedFont: Font.custom("ABCGravity-ExtraCondensed", size: 32),
         secondaryTitleFont: Font.custom("ABCGravity-Extended", size: 24),
 
         bodyFont: Font.custom("PPNeueMontreal-Regular", size: 16),
-        bodyFontLarge: Font.custom("PP NeueBit", size: 28).bold(),
+        bodyBoldFont: Font.custom("PPNeueMontreal-Bold", size: 16),
+        secondaryBodyBoldFont: Font.custom("PPNeueMontreal-Bold", size: 14),
         secondaryBodyFont: Font.custom("PPNeueMontreal-Regular", size: 14),
-        toolbarTitleFont: Font.custom("PP NeueBit", size: 24)
+        toolbarTitleFont: Font.custom("PPNeueBit-Bold", size: 24)
     )
     #elseif os(macOS)
     static let standard = Theme(
@@ -410,14 +410,14 @@ extension Theme {
         borderStrongColor: ThemePalette.borderStrongColor,
         borderEmphasisColor: ThemePalette.borderEmphasisColor,
 
-        titleFont: Font.custom("ABCGravity-Extended", size: 32),
         titleCondensedFont: Font.custom("ABCGravity-ExtraCondensed", size: 32),
-        secondaryTitleFont: Font.custom("ABCGravity-Extended", size: 24),
+        secondaryTitleFont: Font.custom("ABCGravity-Extended", size: 20),
 
         bodyFont: Font.custom("PPNeueMontreal-Regular", size: 14),
-        bodyFontLarge: Font.custom("PP NeueBit", size: 28).bold(),
+        bodyBoldFont: Font.custom("PPNeueMontreal-Bold", size: 14),
+        secondaryBodyBoldFont: Font.custom("PPNeueMontreal-Bold", size: 12),
         secondaryBodyFont: Font.custom("PPNeueMontreal-Regular", size: 12),
-        toolbarTitleFont: Font.custom("PP NeueBit", size: 24)
+        toolbarTitleFont: Font.custom("PPNeueBit-Bold", size: 24)
     )
     #endif
 
@@ -427,6 +427,7 @@ extension Theme {
         var theme = Theme.standard
         theme.backgroundColor = ThemePalette.sheetColor
         theme.tintedBackgroundBase = ThemePalette.sheetCardColor
+        theme.panelColor = ThemePalette.sheetPanelColor
         return theme
     }()
 }
@@ -572,20 +573,6 @@ enum ThemePalette {
         dark: Color(hex: 0x151515),
         light: Color(hex: 0xE9EBEF)
     )
-    /// The app's own secondary button, white no more under the light
-    /// appearance: #F1F3F7, the ladder's top step, with the hairline. White
-    /// under the dark appearance, as before. (Sign-in buttons and wallet logo
-    /// tiles keep their brands' white.)
-    static let secondaryButtonColor = Color(
-        dark: Color.white,
-        light: Color(hex: 0xF1F3F7)
-    )
-    /// Its edge: the hairline under the light appearance, none under the
-    /// dark one, as before.
-    static let secondaryButtonBorderColor = Color(
-        dark: Color.clear,
-        light: Color(hex: 0x101010, opacity: 0.16)
-    )
     /// A filled button under the pointer and pressed: darker under both
     /// appearances, never lighter under its white label. The dark button blue
     /// under #101010 at 8% and 12%, #0136CE and #0234C5 (white text 8.7:1 and
@@ -636,6 +623,31 @@ enum ThemePalette {
         light: Color(hex: 0xE9EBEF)
     )
     /// White, light #101010 (14.2:1 on the page).
+    /// A panel in a card: code, a quote, a result. On the page's card, and on
+    /// a sheet's.
+    static let panelColor = Color(
+        dark: Color(hex: 0x2A2A2A),
+        light: Color(hex: 0xDCDFE4)
+    )
+    static let sheetPanelColor = Color(
+        dark: Color(hex: 0x2A2A2A),
+        light: Color(hex: 0xE9EBEF)
+    )
+    /// The chosen segment or chip, its words in the text color.
+    static let chosenColor = Color(
+        dark: Color(hex: 0x33384A),
+        light: Color(hex: 0xC9D5F2)
+    )
+    /// A surface that is pressed: two steps up its ladder.
+    static let pressedSurfaceColor = Color(
+        dark: Color(hex: 0x2A2A2A),
+        light: Color(hex: 0xF1F3F7)
+    )
+    /// What lies behind a sheet or a dialog of the app's own.
+    static let scrimColor = Color(
+        dark: Color.black.opacity(0.6),
+        light: Color(hex: 0x101010, opacity: 0.32)
+    )
     static let textColor = Color(
         dark: Color.white,
         light: Color(hex: 0x101010)
@@ -657,7 +669,7 @@ enum ThemePalette {
     /// appearance: disabled content, tracks and dividers, the skeleton's
     /// shimmer, inactive page dots; light #5C6066 as before.
     static let faintDecorationColor = Color(
-        dark: Color(hex: 0x595959),
+        dark: Color(hex: 0x5A5A5A),
         light: Color(hex: 0x5C6066)
     )
     /// Blue text and links: #638BFC under the dark appearance (6.0:1 on the
@@ -728,12 +740,6 @@ enum ThemePalette {
     static let onBlueFillTextColor = Color.white
     /// The full-width sign-in buttons, white in both themes with ink on them.
     static let loginPillColor = Color.white
-    /// The text a person types in a field: #D3D3D3 under the dark appearance,
-    /// a step under the labels' white; the text color under the light one.
-    static let typedTextColor = Color(
-        dark: Color(hex: 0xD3D3D3),
-        light: Color(hex: 0x101010)
-    )
     /// The coral, light #A0221A (5.7:1): the map's coral (#E5351D, 3.2:1)
     /// is for icons, and danger is mostly text.
     static let dangerColor = Color(
@@ -763,12 +769,6 @@ enum ThemePalette {
     /// A wallet logo's white tile (#F8F8F8, the dark UrWhite) under both
     /// appearances.
     static let logoTileColor = Color(hex: 0xF8F8F8)
-    /// The text field's warning mark: the one danger color #FF6C58 under the
-    /// dark appearance (it was its art's #F8523B), light #B4280F (4.8:1).
-    static let warningIconColor = Color(
-        dark: Color(hex: 0xFF6C58),
-        light: Color(hex: 0xB4280F)
-    )
     /// The slow internet pill's and the kill switch notice's box: black,
     /// light the raised #E9EBEF, its amber the light amber (5.2:1).
     static let noticeBoxColor = Color(
@@ -783,17 +783,6 @@ enum ThemePalette {
     static let connectPillSpeedColor = Color(
         dark: Color(hex: 0x87FB67),
         light: Color(hex: 0x1B8308)
-    )
-    /// The mode switch's toast, inverted against the page: #E9EBEF with
-    /// #101010 words under the dark appearance, #1C1C1C with white words
-    /// under the light one.
-    static let connectPillToastColor = Color(
-        dark: Color(hex: 0xE9EBEF),
-        light: Color(hex: 0x1C1C1C)
-    )
-    static let connectPillToastTextColor = Color(
-        dark: Color(hex: 0x101010),
-        light: Color.white
     )
     /// The brand's light blue and green on a surface that stays dark under
     /// both appearances (the referral gold panel): the colorsets' dark values.

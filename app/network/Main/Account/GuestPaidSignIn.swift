@@ -164,7 +164,7 @@ struct GuestPaidSignInPresenter: ViewModifier {
             .signedInSheet(isPresented: $isPresentedConversion) {
                 GuestConversionSheet(urApiService: urApiService)
                     #if os(macOS)
-                    .frame(minWidth: 520, minHeight: 620)
+                    .frame(minWidth: KitSpace.dialogWide, minHeight: 620)
                     #endif
             }
     }

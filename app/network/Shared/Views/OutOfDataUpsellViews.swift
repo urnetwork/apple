@@ -26,10 +26,9 @@ struct OutOfDataFreeHeader: View {
     @EnvironmentObject var themeManager: ThemeManager
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 4) {
+        VStack(alignment: .leading, spacing: KitSpace.xs) {
             Text("You've used today's free data")
-                .font(themeManager.currentTheme.bodyFont)
-                .fontWeight(.semibold)
+                .font(themeManager.currentTheme.bodyBoldFont)
                 .foregroundColor(themeManager.currentTheme.textColor)
                 .fixedSize(horizontal: false, vertical: true)
                 .accessibilityIdentifier("acceptance.outOfData.freeTitle")
@@ -127,7 +126,7 @@ struct DataPlanAlertBanner: View {
     }
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 8) {
+        VStack(alignment: .leading, spacing: KitSpace.s) {
             HStack(alignment: .firstTextBaseline) {
                 Text(title)
                     .font(themeManager.currentTheme.bodyFont)
@@ -135,12 +134,12 @@ struct DataPlanAlertBanner: View {
                     .fixedSize(horizontal: false, vertical: true)
                     .accessibilityIdentifier("acceptance.dataPlanAlert.title")
 
-                Spacer(minLength: 8)
+                Spacer(minLength: KitSpace.s)
 
                 Button(action: dismiss) {
                     Image(systemName: "xmark")
                         .foregroundColor(themeManager.currentTheme.textMutedColor)
-                        .padding(4)
+                        .padding(KitSpace.xs)
                         .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
@@ -160,14 +159,14 @@ struct DataPlanAlertBanner: View {
                 UrButton(
                     text: "Get Pro",
                     action: action,
-                    style: .outlineSecondary,
+                    style: .secondary,
                     accessibilityIdentifier: "acceptance.dataPlanAlert.getPro"
                 )
             case .proEnding:
                 UrButton(
                     text: "Renew",
                     action: action,
-                    style: .outlineSecondary,
+                    style: .secondary,
                     accessibilityIdentifier: "acceptance.dataPlanAlert.renew"
                 )
             }
@@ -259,10 +258,10 @@ struct DataPackSheet: View {
             }
 
             Text("Data limit reached")
-                .font(themeManager.currentTheme.titleFont)
+                .font(themeManager.currentTheme.secondaryTitleFont)
                 .foregroundColor(themeManager.currentTheme.textColor)
 
-            Spacer().frame(height: 8)
+            Spacer().frame(height: KitSpace.s)
 
             Text("You've used your plan's data. A data pack keeps you connected and stays valid for a year.")
                 .font(themeManager.currentTheme.secondaryBodyFont)
@@ -271,7 +270,7 @@ struct DataPackSheet: View {
                 .accessibilityIdentifier("acceptance.outOfData.proBody")
 
             if let trafficLine {
-                Spacer().frame(height: 8)
+                Spacer().frame(height: KitSpace.s)
 
                 Text(trafficLine)
                     .font(themeManager.currentTheme.secondaryBodyFont)
@@ -279,7 +278,7 @@ struct DataPackSheet: View {
                     .fixedSize(horizontal: false, vertical: true)
             }
 
-            Spacer().frame(height: 24)
+            Spacer().frame(height: KitSpace.xl)
 
             if let buyDataLink = BillingDistribution.current.buyDataLink {
                 // sold outside a store: ur.io's data packs
@@ -304,7 +303,7 @@ struct DataPackSheet: View {
                     // a disconnect leaves the kill switch dropping the page's
                     // traffic (SPEC D3 addendum 2): nothing opens, and this
                     // says why
-                    Spacer().frame(height: 8)
+                    Spacer().frame(height: KitSpace.s)
 
                     Text("The kill switch is on, so this page can't load here. Turn it off in Settings, or open ur.io/buy-data on another device.")
                         .font(themeManager.currentTheme.secondaryBodyFont)
@@ -314,7 +313,7 @@ struct DataPackSheet: View {
                 } else if buyDataStep == .disconnectThenOpen {
                     // the held tunnel would keep the page from loading (SPEC
                     // D3 addendum): the tap disconnects first, said before it
-                    Spacer().frame(height: 8)
+                    Spacer().frame(height: KitSpace.s)
 
                     Text("You'll be disconnected so the page can load.")
                         .font(themeManager.currentTheme.secondaryBodyFont)
@@ -323,12 +322,12 @@ struct DataPackSheet: View {
                         .accessibilityIdentifier("acceptance.outOfData.buyDataDisconnectNote")
                 }
 
-                Spacer().frame(height: 12)
+                Spacer().frame(height: KitSpace.m)
 
                 UrButton(
                     text: "Redeem Balance Code",
                     action: redeem,
-                    style: .outlineSecondary,
+                    style: .secondary,
                     accessibilityIdentifier: "acceptance.outOfData.redeem"
                 )
             } else {
@@ -339,9 +338,9 @@ struct DataPackSheet: View {
                 )
             }
 
-            Spacer(minLength: 24)
+            Spacer(minLength: KitSpace.xl)
         }
-        .padding()
+        .padding(KitSpace.l)
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
     }
 
@@ -462,7 +461,7 @@ struct OutOfDataUpsellPresenter: ViewModifier {
                     dismiss: { isPresentedDataPacks = false }
                 )
                 #if os(macOS)
-                .frame(minWidth: 480, minHeight: 480)
+                .frame(minWidth: KitSpace.dialogWide, minHeight: 480)
                 #endif
             }
     }

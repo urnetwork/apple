@@ -285,6 +285,8 @@ struct KitAttentionCard<Words: View, Acts: View>: View {
 /// it and never cut, and left to right in every language. `isWords` is for what
 /// someone wrote, such as a mail, which keeps its own direction.
 struct KitCode: View {
+    @EnvironmentObject private var themeManager: ThemeManager
+
     let text: String
     var isWords = false
     var selectionAction: KitSelectionAction?
@@ -294,7 +296,7 @@ struct KitCode: View {
             .padding(.horizontal, KitSpace.m)
             .padding(.vertical, KitSpace.s)
             .frame(maxWidth: .infinity, alignment: .leading)
-            .background(KitColor.selected, in: RoundedRectangle(cornerRadius: KitRadius.small))
+            .background(themeManager.currentTheme.panelColor, in: RoundedRectangle(cornerRadius: KitRadius.small))
     }
 }
 

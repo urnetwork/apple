@@ -234,7 +234,7 @@ private struct TeamWaitingRequestPage: View {
                 isBusy: asked.isSending,
                 onCancel: { controller?.leaveRefusal(asked) }
             )
-            .interactiveDismissDisabled(asked.isSending)
+            .sheetWaits(asked.isSending)
         }
         .privacySensitive()
     }

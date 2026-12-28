@@ -18,7 +18,7 @@ struct ConnectBittensorWalletSheet: View {
     let dismiss: () -> Void
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 16) {
+        VStack(alignment: .leading, spacing: KitSpace.l) {
             HStack {
                 Text("Bittensor wallet")
                     .font(themeManager.currentTheme.toolbarTitleFont)
@@ -28,7 +28,7 @@ struct ConnectBittensorWalletSheet: View {
             content
             Spacer(minLength: 0)
         }
-        .padding()
+        .padding(KitSpace.l)
         .frame(maxWidth: .infinity, alignment: .leading)
         .background(themeManager.currentTheme.backgroundColor)
     }
@@ -65,7 +65,7 @@ struct ConnectBittensorWalletSheet: View {
             WalletNotRetroactiveNote()
             TextField("", text: $flow.manualAddress, prompt: Text("Enter a Bittensor address"))
                 .textFieldStyle(.roundedBorder)
-                .font(.system(.body, design: .monospaced))
+                .font(themeManager.currentTheme.kitCodeFont)
                 .autocorrectionDisabled()
                 #if os(iOS)
                 .textInputAutocapitalization(.never)
@@ -82,7 +82,7 @@ struct ConnectBittensorWalletSheet: View {
             cancelButton
 
         case .checking:
-            HStack(spacing: 12) {
+            HStack(spacing: KitSpace.m) {
                 ProgressView()
                 Text("Checking address…")
                     .font(themeManager.currentTheme.secondaryBodyFont)
@@ -90,7 +90,7 @@ struct ConnectBittensorWalletSheet: View {
             }
 
         case .newWalletWarning:
-            HStack(alignment: .top, spacing: 12) {
+            HStack(alignment: .top, spacing: KitSpace.m) {
                 Image(systemName: "exclamationmark.triangle.fill")
                     .foregroundColor(.urAmber)
                 Text("This address has no activity on the Bittensor chain yet. It looks like a new wallet. Make sure it is yours before continuing.")
@@ -99,7 +99,7 @@ struct ConnectBittensorWalletSheet: View {
             }
             if let address = flow.address {
                 Text(verbatim: address)
-                    .font(.system(.footnote, design: .monospaced))
+                    .font(themeManager.currentTheme.kitCodeFont)
                     .foregroundColor(themeManager.currentTheme.textMutedColor)
             }
             UrButton(text: "Continue", action: {
@@ -110,7 +110,7 @@ struct ConnectBittensorWalletSheet: View {
             cancelButton
 
         case .blocked:
-            HStack(alignment: .top, spacing: 12) {
+            HStack(alignment: .top, spacing: KitSpace.m) {
                 Image(systemName: "xmark.octagon.fill")
                     .foregroundColor(themeManager.currentTheme.dangerColor)
                 Text("This wallet can't be used with URnetwork.")
@@ -133,7 +133,7 @@ struct ConnectBittensorWalletSheet: View {
             )
 
         case .connecting:
-            HStack(spacing: 12) {
+            HStack(spacing: KitSpace.m) {
                 ProgressView()
                 Text("Connect Bittensor wallet")
                     .font(themeManager.currentTheme.secondaryBodyFont)
@@ -141,7 +141,7 @@ struct ConnectBittensorWalletSheet: View {
             }
 
         case .failed(let message):
-            HStack(alignment: .top, spacing: 12) {
+            HStack(alignment: .top, spacing: KitSpace.m) {
                 Image(systemName: "exclamationmark.triangle.fill")
                     .foregroundColor(themeManager.currentTheme.dangerColor)
                 Text(verbatim: message)

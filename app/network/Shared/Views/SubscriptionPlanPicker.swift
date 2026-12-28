@@ -147,7 +147,7 @@ struct SubscriptionPlanPicker: View {
                 deadline: presentation.availableUntilLine()
             )
 
-            Spacer().frame(height: 18)
+            Spacer().frame(height: KitSpace.l)
 
             ProductOptionCard(
                 title: presentation.monthlyTitle,
@@ -162,13 +162,13 @@ struct SubscriptionPlanPicker: View {
                 isEnabled: methodRow.allowsMonthly
             )
 
-            Spacer().frame(height: 18)
+            Spacer().frame(height: KitSpace.l)
 
             #if DIRECT_DOWNLOAD
             if methodRow.isShown {
                 PaymentMethodRowView(row: methodRow, choose: chooseMethod)
 
-                Spacer().frame(height: 12)
+                Spacer().frame(height: KitSpace.m)
             }
             #endif
 
@@ -178,7 +178,7 @@ struct SubscriptionPlanPicker: View {
             )
 
             if let terms = termsLine {
-                Spacer().frame(height: 10)
+                Spacer().frame(height: KitSpace.s)
 
                 // the billed amount and the renewal, under the button, every time
                 Text(terms)
@@ -187,7 +187,7 @@ struct SubscriptionPlanPicker: View {
             }
 
             if let note = planNote(selectedPaymentOption, !methodRow.selected.isCoin) {
-                Spacer().frame(height: 10)
+                Spacer().frame(height: KitSpace.s)
 
                 Text(verbatim: note)
                     .font(themeManager.currentTheme.secondaryBodyFont)

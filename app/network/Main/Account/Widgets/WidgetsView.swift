@@ -36,7 +36,7 @@ struct WidgetsView: View {
     var body: some View {
         ScrollView {
             QuickConnectAndWidgetsView(data: model.data, openCompute: openCompute)
-                .padding()
+                .padding(KitSpace.l)
                 .tabletReadableColumn()
         }
         .onAppear {

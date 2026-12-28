@@ -27,7 +27,7 @@ struct OtherPlanNotice: View {
     var body: some View {
         // words from a newer sdk: nothing rather than the wrong sentence
         if let message = SubscriptionStateText.otherPlanMessage(otherPlan) {
-            VStack(alignment: .leading, spacing: 8) {
+            VStack(alignment: .leading, spacing: KitSpace.s) {
                 HStack(alignment: .firstTextBaseline) {
                     Text(message)
                         .font(themeManager.currentTheme.secondaryBodyFont)
@@ -36,12 +36,12 @@ struct OtherPlanNotice: View {
                         .accessibilityIdentifier("acceptance.otherPlan.notice")
 
                     if otherPlan.renewalOff {
-                        Spacer(minLength: 8)
+                        Spacer(minLength: KitSpace.s)
 
                         Button(action: close) {
                             Image(systemName: "xmark")
                                 .foregroundColor(themeManager.currentTheme.textMutedColor)
-                                .padding(4)
+                                .padding(KitSpace.xs)
                                 .contentShape(Rectangle())
                         }
                         .buttonStyle(.plain)
@@ -60,7 +60,7 @@ struct OtherPlanNotice: View {
                     .accessibilityIdentifier("acceptance.otherPlan.cancel")
                 }
             }
-            .padding(.vertical, 8)
+            .padding(.vertical, KitSpace.s)
         }
     }
 

@@ -179,7 +179,7 @@ struct ComposeFields: View {
                     TextField("", text: typed(field, text))
                         .textFieldStyle(.plain)
                         .font(themeManager.currentTheme.kitBodyFont)
-                        .foregroundColor(ThemePalette.typedTextColor)
+                        .foregroundColor(ThemePalette.textColor)
                         .autocorrectionDisabled()
                         #if os(iOS)
                         .textInputAutocapitalization(.never)
@@ -219,7 +219,7 @@ struct ComposeFields: View {
             TextField("", text: typed(.subject, $texts.subject))
                 .textFieldStyle(.plain)
                 .font(themeManager.currentTheme.kitBodyFont)
-                .foregroundColor(screen.isLocked ? themeManager.currentTheme.textMutedColor : ThemePalette.typedTextColor)
+                .foregroundColor(screen.isLocked ? themeManager.currentTheme.textMutedColor : ThemePalette.textColor)
                 #if os(iOS)
                 .submitLabel(.next)
                 #endif
@@ -302,7 +302,7 @@ private struct ComposeTextArea: View {
             .overlay {
                 TextEditor(text: $text)
                     .font(themeManager.currentTheme.kitBodyFont)
-                    .foregroundColor(isLocked ? themeManager.currentTheme.textMutedColor : ThemePalette.typedTextColor)
+                    .foregroundColor(isLocked ? themeManager.currentTheme.textMutedColor : ThemePalette.textColor)
                     .scrollContentBackground(.hidden)
                     .scrollDisabled(true)
                     .disabled(isLocked)

@@ -17,7 +17,22 @@ enum StorageWords {
         case SdkSidecarStorageNoticeNone: return nil
         case SdkSidecarStorageNoticeNoUnlock: return sidecarText("approval_unlock_unsupported")
         case SdkSidecarStorageNoticeRefused: return text.isEmpty ? sidecarText("storage_act_refused") : text
+        case SdkSidecarStorageNoticeOtherHolder: return sidecarText("storage_other_holder_kept")
         default: return sidecarText("storage_act_check")
+        }
+    }
+
+    /// Why this device's storage stands apart from the network's, below where
+    /// the data lives; nil for none and for a value that this build doesn't
+    /// know.
+    static func apart(_ id: String) -> String? {
+        switch id {
+        case SdkSidecarStorageApartKeeps: return sidecarText("storage_apart_keeps_own")
+        case SdkSidecarStorageApartOutside: return sidecarText("storage_apart_outside")
+        case SdkSidecarStorageApartSignedOut: return sidecarText("storage_apart_signed_out")
+        case SdkSidecarStorageApartFurther: return sidecarText("storage_apart_further")
+        case SdkSidecarStorageApartSomeLeft: return sidecarText("storage_apart_some_left")
+        default: return nil
         }
     }
 

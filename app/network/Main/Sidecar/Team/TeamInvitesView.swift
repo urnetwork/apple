@@ -78,7 +78,7 @@ private struct TeamInviteTakeBackSheet: View {
                 isBusy: asked.isSending,
                 onCancel: { controller?.close(asked) }
             )
-            .interactiveDismissDisabled(asked.isSending)
+            .sheetWaits(asked.isSending)
         }
     }
 }

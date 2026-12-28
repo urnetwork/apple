@@ -164,13 +164,11 @@ struct BotThreadRowView: View, Equatable {
         }
         HStack(alignment: .firstTextBaseline, spacing: KitSpace.s) {
             Text(verbatim: "›")
-                .fontWeight(.bold)
                 .foregroundColor(themeManager.currentTheme.accentTextColor)
                 .opacity(row.continues ? 0 : 1)
                 .accessibilityHidden(true)
             BotRunText(
                 text: text,
-                isStrong: row.isPerson,
                 color: row.isPerson ? themeManager.currentTheme.textColor : themeManager.currentTheme.textMutedColor
             )
             .frame(maxWidth: .infinity, alignment: .leading)

@@ -86,7 +86,7 @@ struct SplitRulesView: View {
             /**
              * Info: how rules apply, and what they match
              */
-            VStack(alignment: .leading, spacing: 8) {
+            VStack(alignment: .leading, spacing: KitSpace.s) {
                 // connect extends a block to the destination's co-associated
                 // cluster; every other rule applies to the values it names
                 Text("A block covers the whole co-associated network cluster, so related traffic is caught together. Other rules apply only to the hosts and addresses they name.")
@@ -95,9 +95,9 @@ struct SplitRulesView: View {
             .font(themeManager.currentTheme.secondaryBodyFont)
             .foregroundColor(themeManager.currentTheme.textMutedColor)
             .frame(maxWidth: .infinity, alignment: .leading)
-            .padding(12)
+            .padding(KitSpace.m)
             .background(
-                RoundedRectangle(cornerRadius: 12)
+                RoundedRectangle(cornerRadius: KitRadius.group)
                     .fill(themeManager.currentTheme.tintedBackgroundBase)
             )
             .listRowInsets(EdgeInsets(top: 8, leading: 16, bottom: 8, trailing: 16))
@@ -171,7 +171,7 @@ struct SplitRulesView: View {
                     Spacer()
                     if 0 < blockActionsStore.allowedCount || 0 < blockActionsStore.blockedCount {
                         Text("\(blockActionsStore.allowedCount) allowed · \(blockActionsStore.blockedCount) blocked")
-                            .font(.system(size: 11).monospacedDigit())
+                            .font(themeManager.currentTheme.kitCaptionFont.monospacedDigit())
                             .foregroundColor(themeManager.currentTheme.textFaintColor)
                             .textCase(nil)
                     }
@@ -223,21 +223,21 @@ struct SplitRulesView: View {
                         scrollProxy.scrollTo(Self.topMarkerId, anchor: .top)
                     }
                 }) {
-                    HStack(spacing: 4) {
+                    HStack(spacing: KitSpace.xs) {
                         Image(systemName: "arrow.up")
-                            .font(.system(size: 10, weight: .semibold))
+                            .font(themeManager.currentTheme.kitCaptionFont)
                         // real plural rules live in Localizable.xcstrings ("%lld new")
                         Text("\(pending) new")
-                            .font(.system(size: 12, weight: .medium).monospacedDigit())
+                            .font(themeManager.currentTheme.kitCaptionFont.monospacedDigit())
                     }
                     .foregroundColor(ThemePalette.onBlueFillTextColor)
-                    .padding(.horizontal, 10)
-                    .padding(.vertical, 6)
+                    .padding(.horizontal, KitSpace.s)
+                    .padding(.vertical, KitSpace.s)
                     .background(themeManager.currentTheme.accentColor)
                     .clipShape(Capsule())
                 }
                 .buttonStyle(.plain)
-                .padding(.top, 8)
+                .padding(.top, KitSpace.s)
             }
         }
 
@@ -285,7 +285,7 @@ struct SplitRulesView: View {
             .environmentObject(ThemeManager.sheet)
             .environmentObject(splitRulesStore)
             #if os(macOS)
-            .frame(minWidth: 400, minHeight: 380)
+            .frame(minWidth: KitSpace.dialogWide, minHeight: 380)
             #endif
         }
     }
@@ -380,7 +380,7 @@ struct SplitRulesView: View {
      */
     @ViewBuilder
     private var addRuleRow: some View {
-        VStack(alignment: .leading, spacing: 4) {
+        VStack(alignment: .leading, spacing: KitSpace.xs) {
             Button(action: {
                 editorTarget = EditorTarget(
                     id: Self.newRuleTargetId,
@@ -394,7 +394,7 @@ struct SplitRulesView: View {
                     mode: SdkSplitModeBypass
                 )
             }) {
-                HStack(spacing: 8) {
+                HStack(spacing: KitSpace.s) {
                     Image(systemName: "plus.circle.fill")
                         .foregroundColor(
                             splitRulesStore.canCreateRule
@@ -450,7 +450,7 @@ struct SplitRulesView: View {
                 }
             }
         } label: {
-            HStack(spacing: 8) {
+            HStack(spacing: KitSpace.s) {
                 Image(systemName: "list.bullet.circle.fill")
                     .foregroundColor(
                         splitRulesStore.canCreateRule
@@ -528,9 +528,9 @@ struct SplitRuleRowView: View {
     let rule: SplitHostRule
 
     var body: some View {
-        HStack(alignment: .top, spacing: 8) {
+        HStack(alignment: .top, spacing: KitSpace.s) {
 
-            ChipFlowLayout(spacing: 6, lineSpacing: 6) {
+            ChipFlowLayout(spacing: KitSpace.s, lineSpacing: KitSpace.s) {
                 ForEach(rule.hosts, id: \.self) { value in
                     RuleChip(text: value, style: .matched)
                 }
@@ -540,7 +540,7 @@ struct SplitRuleRowView: View {
             modeChip
 
         }
-        .padding(.vertical, 4)
+        .padding(.vertical, KitSpace.xs)
     }
 
     // a bypassed value routes locally: the same Local language as the
@@ -581,11 +581,11 @@ struct BlockActionRowView: View {
     @State private var isPresentingSafetyRuleDetail = false
 
     var body: some View {
-        HStack(alignment: .top, spacing: 8) {
+        HStack(alignment: .top, spacing: KitSpace.s) {
 
-            VStack(alignment: .leading, spacing: 6) {
+            VStack(alignment: .leading, spacing: KitSpace.s) {
 
-                ChipFlowLayout(spacing: 6, lineSpacing: 6) {
+                ChipFlowLayout(spacing: KitSpace.s, lineSpacing: KitSpace.s) {
                     // green: the exact hosts and ips that matched an override
                     ForEach(action.matchedHosts, id: \.self) { name in
                         RuleChip(text: name, style: .matched)
@@ -603,7 +603,7 @@ struct BlockActionRowView: View {
                     }
                 }
 
-                HStack(spacing: 6) {
+                HStack(spacing: KitSpace.s) {
                     Text(relativeTime(action.time))
                     if 0 < action.byteCount {
                         Text(formatByteCountCompact(action.byteCount))
@@ -618,7 +618,7 @@ struct BlockActionRowView: View {
                         )
                     }
                 }
-                .font(.system(size: 11).monospacedDigit())
+                .font(themeManager.currentTheme.kitCaptionFont.monospacedDigit())
                 .foregroundColor(themeManager.currentTheme.textFaintColor)
 
                 if action.safetyRule {
@@ -628,7 +628,7 @@ struct BlockActionRowView: View {
             }
             .frame(maxWidth: .infinity, alignment: .leading)
 
-            VStack(alignment: .trailing, spacing: 4) {
+            VStack(alignment: .trailing, spacing: KitSpace.xs) {
                 StateChip(
                     text: action.block ? "Blocked" : "Allowed",
                     color: action.block ? themeManager.currentTheme.dangerColor : themeManager.currentTheme.textMutedColor,
@@ -643,7 +643,7 @@ struct BlockActionRowView: View {
             }
 
         }
-        .padding(.vertical, 4)
+        .padding(.vertical, KitSpace.xs)
         .alert("Safety rule", isPresented: $isPresentingSafetyRuleDetail) {
             Button("Got it", role: .cancel) {}
         } message: {
@@ -655,19 +655,19 @@ struct BlockActionRowView: View {
 
     @ViewBuilder
     private var safetyRuleRow: some View {
-        HStack(spacing: 6) {
+        HStack(spacing: KitSpace.s) {
             Button {
                 isPresentingSafetyRuleDetail = true
             } label: {
-                HStack(spacing: 3) {
+                HStack(spacing: KitSpace.xs) {
                     Text("Safety rule")
                     Image(systemName: "info.circle")
                         .imageScale(.small)
                 }
-                .font(.system(size: 10, weight: .medium))
+                .font(themeManager.currentTheme.kitCaptionFont)
                 .foregroundColor(Color.urAmber)
-                .padding(.horizontal, 7)
-                .padding(.vertical, 3)
+                .padding(.horizontal, KitSpace.s)
+                .padding(.vertical, KitSpace.xs)
                 .background(Color.urAmber.opacity(0.14))
                 .clipShape(Capsule())
             }
@@ -678,15 +678,15 @@ struct BlockActionRowView: View {
             // guard is the store's, so the shortcut follows it
             if action.offersRouteLocal, let routeLocal, splitRulesStore.canCreateRule {
                 Button(action: routeLocal) {
-                    HStack(spacing: 3) {
+                    HStack(spacing: KitSpace.xs) {
                         Image(systemName: "arrow.uturn.down")
                             .imageScale(.small)
                         Text("Route locally")
                     }
-                    .font(.system(size: 10, weight: .medium))
+                    .font(themeManager.currentTheme.kitCaptionFont)
                     .foregroundColor(Color.urGreen)
-                    .padding(.horizontal, 7)
-                    .padding(.vertical, 3)
+                    .padding(.horizontal, KitSpace.s)
+                    .padding(.vertical, KitSpace.xs)
                     .overlay(
                         Capsule()
                             .stroke(Color.urGreen, lineWidth: 1)
@@ -730,14 +730,14 @@ struct RuleChip: View {
 
     var body: some View {
         Text(text)
-            .font(.system(size: 11, weight: .medium))
+            .font(themeManager.currentTheme.kitCaptionFont)
             .lineLimit(1)
             .truncationMode(.middle)
             .foregroundColor(style == .matched ? Color.urGreen : themeManager.currentTheme.textColor)
-            .padding(.horizontal, 8)
-            .padding(.vertical, 4)
+            .padding(.horizontal, KitSpace.s)
+            .padding(.vertical, KitSpace.xs)
             .overlay(
-                RoundedRectangle(cornerRadius: 6)
+                RoundedRectangle(cornerRadius: KitRadius.small)
                     .stroke(
                         style == .matched ? Color.urGreen : themeManager.currentTheme.textColor.opacity(0.3),
                         lineWidth: 1
@@ -756,10 +756,10 @@ struct IPsPill: View {
     var body: some View {
         // plural rules live in Localizable.xcstrings ("%lld IPs")
         Text("\(count) IPs")
-            .font(.system(size: 11, weight: .medium).monospacedDigit())
+            .font(themeManager.currentTheme.kitCaptionFont.monospacedDigit())
             .foregroundColor(themeManager.currentTheme.textMutedColor)
-            .padding(.horizontal, 8)
-            .padding(.vertical, 4)
+            .padding(.horizontal, KitSpace.s)
+            .padding(.vertical, KitSpace.xs)
             .overlay(
                 Capsule()
                     .stroke(themeManager.currentTheme.textColor.opacity(0.3), lineWidth: 1)
@@ -785,10 +785,10 @@ struct ExitChip: View {
         let text = split ? themeManager.currentTheme.dangerColor : ThemePalette.blueTintTextColor
         let tint = split ? themeManager.currentTheme.dangerColor : themeManager.currentTheme.accentTextColor
         Text("via \(exitShortId)")
-            .font(.system(size: 10, weight: .medium).monospaced())
+            .font(themeManager.currentTheme.kitCodeFont)
             .foregroundColor(text)
-            .padding(.horizontal, 7)
-            .padding(.vertical, 3)
+            .padding(.horizontal, KitSpace.s)
+            .padding(.vertical, KitSpace.xs)
             .background(tint.opacity(0.14))
             .clipShape(Capsule())
     }
@@ -855,10 +855,10 @@ struct StateChip: View {
 
     var body: some View {
         Text(text)
-            .font(.system(size: 10, weight: .medium))
+            .font(themeManager.currentTheme.kitCaptionFont)
             .foregroundColor(highlighted ? (fillLabelColor ?? themeManager.currentTheme.onAccentTextColor) : color)
-            .padding(.horizontal, 7)
-            .padding(.vertical, 3)
+            .padding(.horizontal, KitSpace.s)
+            .padding(.vertical, KitSpace.xs)
             .background(highlighted ? color : color.opacity(0.14))
             .clipShape(Capsule())
     }
@@ -991,7 +991,7 @@ struct SplitRuleEditorView: View {
                 }
                 .buttonStyle(.plain)
             }
-            .padding()
+            .padding(KitSpace.l)
 
             // what the rule does with the selected hosts, one exclusive choice
             VStack(spacing: 0) {
@@ -999,7 +999,7 @@ struct SplitRuleEditorView: View {
                     modeRow(rowMode)
                 }
             }
-            .padding(.horizontal)
+            .padding(.horizontal, KitSpace.l)
 
             List {
                 hostEntryRow
@@ -1033,7 +1033,7 @@ struct SplitRuleEditorView: View {
             .listStyle(.plain)
             .scrollContentBackground(.hidden)
 
-            VStack(spacing: 12) {
+            VStack(spacing: KitSpace.m) {
 
                 UrButton(
                     text: isEditing ? "Update" : "Create",
@@ -1057,7 +1057,7 @@ struct SplitRuleEditorView: View {
                 }
 
             }
-            .padding()
+            .padding(KitSpace.l)
 
         }
         .background(themeManager.currentTheme.backgroundColor)
@@ -1077,8 +1077,8 @@ struct SplitRuleEditorView: View {
     @ViewBuilder
     private var hostEntryRow: some View {
         let validation = self.validation
-        VStack(alignment: .leading, spacing: 4) {
-            HStack(spacing: 8) {
+        VStack(alignment: .leading, spacing: KitSpace.xs) {
+            HStack(spacing: KitSpace.s) {
                 TextField("example.com, *.example.com, 10.0.0.0/8", text: $newHost)
                     .font(themeManager.currentTheme.bodyFont)
                     .foregroundColor(themeManager.currentTheme.textColor)
@@ -1168,7 +1168,7 @@ struct SplitRuleEditorView: View {
     private func modeRow(_ rowMode: String) -> some View {
         let selected = mode == rowMode
         let text = Self.modeText(rowMode)
-        return HStack(alignment: .top, spacing: 10) {
+        return HStack(alignment: .top, spacing: KitSpace.s) {
 
             Image(systemName: selected ? "circle.inset.filled" : "circle")
                 .foregroundColor(
@@ -1177,7 +1177,7 @@ struct SplitRuleEditorView: View {
                         : themeManager.currentTheme.textFaintColor
                 )
 
-            VStack(alignment: .leading, spacing: 2) {
+            VStack(alignment: .leading, spacing: KitSpace.xs) {
                 Text(text.title)
                     .font(themeManager.currentTheme.bodyFont)
                     .foregroundColor(themeManager.currentTheme.textColor)
@@ -1190,7 +1190,7 @@ struct SplitRuleEditorView: View {
             Spacer(minLength: 0)
 
         }
-        .padding(.vertical, 6)
+        .padding(.vertical, KitSpace.s)
         .contentShape(Rectangle())
         .onTapGesture {
             mode = rowMode

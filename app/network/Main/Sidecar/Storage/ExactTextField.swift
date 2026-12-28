@@ -26,7 +26,7 @@ struct ExactTextField: View {
             ExactTextInput(label: label, text: $text)
                 .modifier(BotFieldShape())
                 .disabled(!isEnabled)
-                .opacity(isEnabled ? 1 : 0.5)
+                .opacity(isEnabled ? 1 : KitColor.disabledOpacity)
         }
     }
 }
@@ -41,9 +41,9 @@ private struct ExactTextInput: UIViewRepresentable {
         BittensorKeyWordField.quiet(field)
         field.keyboardType = .default
         field.returnKeyType = .done
-        field.font = .preferredFont(forTextStyle: .body)
+        field.font = KitTextFace.body.font(at: context.environment.dynamicTypeSize)
         field.adjustsFontForContentSizeCategory = true
-        field.textColor = UIColor(ThemePalette.typedTextColor)
+        field.textColor = UIColor(ThemePalette.textColor)
         field.setContentHuggingPriority(.defaultLow, for: .horizontal)
         field.setContentCompressionResistancePriority(.defaultLow, for: .horizontal)
         field.delegate = context.coordinator
@@ -92,8 +92,8 @@ private struct ExactTextInput: NSViewRepresentable {
         field.drawsBackground = false
         field.focusRingType = .none
         field.isAutomaticTextCompletionEnabled = false
-        field.font = .preferredFont(forTextStyle: .body)
-        field.textColor = NSColor(ThemePalette.typedTextColor)
+        field.font = KitTextFace.body.font(at: context.environment.dynamicTypeSize)
+        field.textColor = NSColor(ThemePalette.textColor)
         field.usesSingleLineMode = true
         field.cell?.isScrollable = true
         field.setContentHuggingPriority(.defaultLow, for: .horizontal)

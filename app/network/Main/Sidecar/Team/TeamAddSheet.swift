@@ -14,10 +14,12 @@ struct TeamAddSheet: View {
     let form: TeamAddScreen.Form
     let controller: TeamAddController?
 
+    @State private var isCopied = false
+
     var body: some View {
         KitSheet(heading: TeamWords.way(form.wayId)) {
             if form.isDone {
-                TeamMade(form: form)
+                TeamMade(form: form) { isCopied = true }
             } else {
                 fields
                     .disabled(form.isSending)
@@ -39,8 +41,9 @@ struct TeamAddSheet: View {
                 )
             }
         }
-        // what was made is given here alone, so only Done takes it away
-        .interactiveDismissDisabled(form.isSending || form.isDone)
+        // what was made is given here alone, so until it was copied only Done
+        // takes it away
+        .sheetHeld(form.isSending || form.isDone && form.secret != nil && !isCopied)
     }
 
     @ViewBuilder
@@ -220,6 +223,7 @@ private struct TeamDays: View {
 /// itself is not drawn.
 private struct TeamMade: View {
     let form: TeamAddScreen.Form
+    let onCopied: () -> Void
 
     var body: some View {
         if form.wayId == SdkSidecarTeamWayQrCode, let secret = form.secret {
@@ -243,7 +247,7 @@ private struct TeamMade: View {
         }
         if let secret = form.secret {
             KitSection {
-                TeamCopySecret(secret: secret)
+                TeamCopySecret(secret: secret, onCopied: onCopied)
             }
         }
         if form.isNameUnsaved {
@@ -255,10 +259,15 @@ private struct TeamMade: View {
 /// Copies it, marked as a secret.
 struct TeamCopySecret: View {
     let secret: TeamSecret
+    var onCopied: () -> Void = {}
 
     var body: some View {
         KitButton(
-            action: KitAction(label: String(localized: "Copy")) { KitCopy.copy(secret.text, isSecret: true) },
+            action: KitAction(label: String(localized: "Copy")) {
+                if KitCopy.copy(secret.text, isSecret: true) {
+                    onCopied()
+                }
+            },
             isFullWidth: true
         )
     }
@@ -277,7 +286,7 @@ private struct TeamCode: View {
     var body: some View {
         KitSection {
             if isDrawn {
-                VStack {
+                VStack(spacing: KitSpace.s) {
                     ExtenderShareCode(text: secret.text, size: Self.size)
                 }
                 .frame(maxWidth: .infinity)

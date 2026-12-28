@@ -45,7 +45,7 @@ enum ExtenderGossipDisplayState: String, CaseIterable {
         case .connected:
             return .urGreen
         case .connecting:
-            return .urLightYellow
+            return ThemePalette.connectingStatusColor
         case .disconnected:
             return .urCoral
         }

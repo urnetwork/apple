@@ -71,7 +71,7 @@ struct SplitTunnelAppsSection: View {
             SplitTunnelAppPickerView(applications: applications)
                 .environmentObject(ThemeManager.sheet)
                 .environmentObject(appSplitStore)
-                .frame(minWidth: 420, minHeight: 460)
+                .frame(minWidth: KitSpace.dialogWide, minHeight: 460)
         }
     }
 
@@ -104,7 +104,7 @@ struct SplitTunnelAppsSection: View {
         action: LocalizedStringKey,
         perform: @escaping () -> Void
     ) -> some View {
-        VStack(alignment: .leading, spacing: 6) {
+        VStack(alignment: .leading, spacing: KitSpace.s) {
             Text(message)
                 .font(themeManager.currentTheme.secondaryBodyFont)
                 .foregroundColor(Color.urAmber)
@@ -123,7 +123,7 @@ struct SplitTunnelAppsSection: View {
         Button(action: {
             isPresentingPicker = true
         }) {
-            HStack(spacing: 8) {
+            HStack(spacing: KitSpace.s) {
                 Image(systemName: "plus.circle.fill")
                     .foregroundColor(
                         appSplitStore.canAddRule
@@ -170,8 +170,8 @@ private struct SplitTunnelAppRuleRow: View {
 
     var body: some View {
         let application = InstalledApplicationCatalog.application(for: row.id, in: applications)
-        HStack(spacing: 8) {
-            HStack(spacing: 8) {
+        HStack(spacing: KitSpace.s) {
+            HStack(spacing: KitSpace.s) {
                 if let application {
                     Image(nsImage: InstalledApplicationScanner.icon(for: application))
                         .resizable()
@@ -193,7 +193,7 @@ private struct SplitTunnelAppRuleRow: View {
                 StateChip(text: "Local", color: .urGreen, highlighted: row.active)
             }
         }
-        .padding(.vertical, 4)
+        .padding(.vertical, KitSpace.xs)
     }
 }
 
@@ -226,13 +226,13 @@ struct SplitTunnelAppPickerView: View {
                 }
                 .buttonStyle(.plain)
             }
-            .padding()
+            .padding(KitSpace.l)
 
             TextField("Search apps", text: $query)
                 .textFieldStyle(.roundedBorder)
                 .autocorrectionDisabled()
-                .padding(.horizontal)
-                .padding(.bottom, 8)
+                .padding(.horizontal, KitSpace.l)
+                .padding(.bottom, KitSpace.s)
 
             List {
                 if let applications {
@@ -270,16 +270,16 @@ struct SplitTunnelAppPickerView: View {
             appSplitStore.setAppMode(appId: application.identifier, mode: SdkSplitModeBypass)
             dismiss()
         }) {
-            HStack(spacing: 10) {
+            HStack(spacing: KitSpace.s) {
                 Image(nsImage: InstalledApplicationScanner.icon(for: application))
                     .resizable()
                     .frame(width: 24, height: 24)
-                VStack(alignment: .leading, spacing: 2) {
+                VStack(alignment: .leading, spacing: KitSpace.xs) {
                     Text(application.name)
                         .font(themeManager.currentTheme.bodyFont)
                         .foregroundColor(themeManager.currentTheme.textColor)
                     Text(application.identifier)
-                        .font(.system(size: 11))
+                        .font(themeManager.currentTheme.kitCaptionFont)
                         .foregroundColor(themeManager.currentTheme.textFaintColor)
                         .lineLimit(1)
                         .truncationMode(.middle)

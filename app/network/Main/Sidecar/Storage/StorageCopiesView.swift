@@ -44,6 +44,11 @@ private struct StorageCopiesPage: View {
             }
         }
         .kitConfirmation($confirmation)
+        .storageOtherHolderQuestion(
+            screen.otherHolder,
+            keep: { controller?.keepOtherHolder() },
+            confirm: { controller?.confirmHolderLost($0) }
+        )
         .sidecarSheet(screen.question, id: \.key, onClose: { controller?.cancelTakeOver() }) { question in
             StorageTakeOverSheet(
                 question: question, onCancel: { controller?.cancelTakeOver() }, onConfirm: { controller?.confirm(question) }
@@ -91,9 +96,14 @@ private struct StorageCopiesPage: View {
         if !rows.isEmpty {
             KitSection(title: title) {
                 KitRows(rows: rows) { row in
-                    KitRow(
-                        title: row.deviceName, supporting: StorageCopiesWords.row(row), end: end(row), isWhole: true
-                    )
+                    VStack(alignment: .leading, spacing: 0) {
+                        KitRow(
+                            title: row.deviceName, supporting: StorageCopiesWords.row(row), end: end(row), isWhole: true
+                        )
+                        if row.leftOutCount != 0 {
+                            StorageLeftOut()
+                        }
+                    }
                 }
             }
         }
@@ -163,6 +173,11 @@ private struct StorageTakeOverSheet: View {
                     KitPlainText(text: StorageCopiesWords.takeOverTime(question))
                 }
                 .padding(.horizontal, KitSpace.edge)
+            }
+            if question.leftOutCount != 0 {
+                KitSection {
+                    StorageLeftOut()
+                }
             }
             if !question.isMissingKnown {
                 KitSection {
@@ -242,7 +257,8 @@ enum StorageCopiesWords {
         case SdkSidecarStorageCopyAsked: return sidecarText("storage_copy_asked", device)
         case SdkSidecarStorageCopyCopying:
             return sidecarText("storage_copy_copying", sidecarSize(row.doneByteCount), sidecarSize(row.totalByteCount))
-        case SdkSidecarStorageCopyCurrent: return row.currentAt.map { sidecarText("storage_copy_current", until($0)) }
+        // what it lacks is said under the row
+        case SdkSidecarStorageCopyCurrent, SdkSidecarStorageCopyPartial: return row.currentAt.map { sidecarText("storage_copy_current", until($0)) }
         case SdkSidecarStorageCopyBehind: return row.currentAt.map { sidecarText("storage_copy_behind", until($0)) }
         case SdkSidecarStorageCopyFull: return sidecarText("storage_copy_full", device)
         case SdkSidecarStorageCopyDamaged: return sidecarText("storage_copy_damaged")

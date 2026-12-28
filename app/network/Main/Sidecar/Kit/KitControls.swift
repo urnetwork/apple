@@ -84,7 +84,7 @@ struct KitButton: View {
             UrButton(
                 text: "",
                 action: action.run,
-                style: action.isDanger ? .outlineDanger : .outlineSecondary,
+                style: action.isDanger ? .outlineDanger : .secondary,
                 enabled: isEnabled,
                 isFullWidth: isFullWidth,
                 isProcessing: isBusy,
@@ -111,7 +111,7 @@ struct KitButton: View {
                 .frame(minWidth: KitSpace.target, minHeight: KitSpace.target)
                 .contentShape(Rectangle())
             }
-            .buttonStyle(.plain)
+            .buttonStyle(KitMinimalStyle())
             .disabled(!isEnabled || isBusy)
         }
     }
@@ -121,6 +121,32 @@ struct KitButton: View {
             return themeManager.currentTheme.textMutedColor
         }
         return action.isDanger ? themeManager.currentTheme.dangerColor : themeManager.currentTheme.accentTextColor
+    }
+}
+
+/// The minimal button: no fill and no edge until it is under the pointer or
+/// pressed.
+private struct KitMinimalStyle: ButtonStyle {
+    func makeBody(configuration: Configuration) -> some View {
+        KitMinimalPress(isPressed: configuration.isPressed) {
+            configuration.label
+        }
+    }
+}
+
+private struct KitMinimalPress<Label: View>: View {
+    @State private var isHovered = false
+
+    let isPressed: Bool
+    @ViewBuilder let label: Label
+
+    var body: some View {
+        label
+            .background(
+                isPressed ? ThemePalette.pressedSurfaceColor : isHovered ? KitColor.selected : .clear,
+                in: RoundedRectangle(cornerRadius: KitRadius.group)
+            )
+            .onHover { isHovered = $0 }
     }
 }
 
@@ -357,7 +383,7 @@ struct KitSearch: View {
             )
             .textFieldStyle(.plain)
             .font(themeManager.currentTheme.kitBodyFont)
-            .foregroundColor(ThemePalette.typedTextColor)
+            .foregroundColor(ThemePalette.textColor)
             .autocorrectionDisabled()
             #if os(iOS)
             .textInputAutocapitalization(.never)
@@ -381,7 +407,7 @@ struct KitSearch: View {
         .padding(.trailing, text.isEmpty ? KitSpace.m : 0)
         .frame(minHeight: KitSpace.target)
         .background(themeManager.currentTheme.tintedBackgroundBase, in: Capsule())
-        .overlay(Capsule().strokeBorder(themeManager.currentTheme.borderBaseColor, lineWidth: KitSpace.hairline))
+        .overlay(Capsule().strokeBorder(themeManager.currentTheme.borderEmphasisColor, lineWidth: KitSpace.hairline))
     }
 }
 
@@ -496,7 +522,7 @@ struct KitFilters<ID: Hashable>: View {
                     .font(themeManager.currentTheme.kitDetailFont)
                     .foregroundColor(isOn ? KitTone.info.textColor : themeManager.currentTheme.textMutedColor)
                     .padding(.horizontal, KitSpace.m)
-                    .padding(.vertical, KitSpace.xs + KitSpace.xs / 2)
+                    .padding(.vertical, KitSpace.s)
                     .background(isOn ? KitTone.info.tint : .clear, in: RoundedRectangle(cornerRadius: KitRadius.small))
                     .overlay(
                         RoundedRectangle(cornerRadius: KitRadius.small)

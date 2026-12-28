@@ -36,7 +36,7 @@ struct ProductOptionCard: View {
     }
 
     private var priceFont: Font {
-        Font.custom("PP NeueBit", size: 22).weight(.bold)
+        Theme.standard.toolbarTitleFont
     }
 
     private func line(_ text: String) -> some View {
@@ -46,7 +46,7 @@ struct ProductOptionCard: View {
     }
 
     private var content: some View {
-        VStack(alignment: .leading, spacing: 2) {
+        VStack(alignment: .leading, spacing: KitSpace.xs) {
             Text(title)
                 .font(priceFont)
             ForEach(lines, id: \.self) { text in
@@ -56,7 +56,7 @@ struct ProductOptionCard: View {
                 Text(deadline)
                     .font(themeManager.currentTheme.secondaryBodyFont)
                     .foregroundColor(themeManager.currentTheme.textMutedColor)
-                    .padding(.top, 4)
+                    .padding(.top, KitSpace.xs)
             }
         }
     }
@@ -78,13 +78,13 @@ struct ProductOptionCard: View {
                                 .stroke(isSelected ? accent : themeManager.currentTheme.textMutedColor, lineWidth: 2)
                         )
 
-                    Spacer().frame(width: 18)
+                    Spacer().frame(width: KitSpace.l)
 
                     if reservedLineCount > lines.count {
                         // the other card's lines, invisible, size this card; the
                         // visible lines sit in the middle of that space
                         ZStack(alignment: .leading) {
-                            VStack(alignment: .leading, spacing: 2) {
+                            VStack(alignment: .leading, spacing: KitSpace.xs) {
                                 Text(title)
                                     .font(priceFont)
                                 ForEach(0..<reservedLineCount, id: \.self) { _ in
@@ -106,14 +106,14 @@ struct ProductOptionCard: View {
             }
             .frame(maxWidth: .infinity)
             // taller than wide: the plan lines get room to breathe
-            .padding(.horizontal, 16)
-            .padding(.vertical, 24)
+            .padding(.horizontal, KitSpace.l)
+            .padding(.vertical, KitSpace.xl)
             .background(
                 Group {
                     if bestValue {
                         Color.clear
                     } else {
-                        RoundedRectangle(cornerRadius: 8)
+                        RoundedRectangle(cornerRadius: KitRadius.small)
                             .stroke(isSelected ? .accent : themeManager.currentTheme.borderEmphasisColor, lineWidth: 2)
                     }
                 }
@@ -144,13 +144,13 @@ private struct OptionalGoldDress: ViewModifier {
             // no clip here: the halo spills past the card on purpose
             content.goldPlanDress(selected: selected, blendSelection: selected)
         } else {
-            content.cornerRadius(8)
+            content.cornerRadius(KitRadius.small)
         }
     }
 }
 
 #Preview {
-    VStack(spacing: 32) {
+    VStack(spacing: KitSpace.xxl) {
         ProductOptionCard(
             title: "$39.99/year",
             lines: ["≈ $3.34/month · billed once a year", "Includes 14 day free trial"],
@@ -160,7 +160,7 @@ private struct OptionalGoldDress: ViewModifier {
         )
         ProductOptionCard(title: "$4.99/month", lines: ["Billed monthly · cancel anytime"], select: {}, isSelected: false, reservedLineCount: 2)
     }
-    .padding(24)
+    .padding(KitSpace.xl)
     .background(Color.urBlack)
     .environmentObject(ThemeManager.shared)
 }

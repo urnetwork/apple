@@ -75,7 +75,7 @@ private final class FileCellTextView: UITextView, UITextViewDelegate {
         super.init(frame: .zero, textContainer: nil)
         delegate = self
         backgroundColor = .clear
-        textColor = UIColor(ThemePalette.typedTextColor)
+        textColor = UIColor(ThemePalette.textColor)
         textContainerInset = UIEdgeInsets(top: KitSpace.xs, left: 0, bottom: KitSpace.xs, right: 0)
         textContainer.lineFragmentPadding = 0
         autocorrectionType = .no
@@ -204,8 +204,8 @@ private final class FileCellTextView: NSTextView, NSTextViewDelegate {
         isVerticallyResizable = false
         isHorizontallyResizable = false
         textContainerInset = NSSize(width: 0, height: KitSpace.xs)
-        textColor = NSColor(ThemePalette.typedTextColor)
-        insertionPointColor = NSColor(ThemePalette.typedTextColor)
+        textColor = NSColor(ThemePalette.textColor)
+        insertionPointColor = NSColor(ThemePalette.textColor)
     }
 
     /// The view holds only its container, and the text would go without this.

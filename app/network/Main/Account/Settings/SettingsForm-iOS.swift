@@ -96,7 +96,7 @@ struct SettingsForm_iOS: View {
             // MARK: - Seedphrase Management
 
             Section("Seedphrase") {
-                VStack(alignment: .leading, spacing: 8) {
+                VStack(alignment: .leading, spacing: KitSpace.s) {
                     if let networkUser = networkUserViewModel?.networkUser {
                         let hasSeedphrase = authTypesContains(networkUser.authTypes, "seedphrase")
                         if hasSeedphrase {
@@ -189,7 +189,7 @@ struct SettingsForm_iOS: View {
                           !networkUserViewModel.isFetchingNetworkUser {
                     // the load failed: say so in its kind's words, never a
                     // spinner that never ends (support 10280)
-                    VStack(alignment: .leading, spacing: 8) {
+                    VStack(alignment: .leading, spacing: KitSpace.s) {
                         Text(verbatim: NetworkUserViewModel.loadFailureText(loadFailure))
                             .font(themeManager.currentTheme.secondaryBodyFont)
                             .foregroundColor(themeManager.currentTheme.textMutedColor)
@@ -425,7 +425,7 @@ struct SettingsForm_iOS: View {
                  * extension (HotspotProxyView)
                  */
                 HStack {
-                    VStack(alignment: .leading, spacing: 2) {
+                    VStack(alignment: .leading, spacing: KitSpace.xs) {
                         Text("Hotspot proxy")
                             .font(themeManager.currentTheme.bodyFont)
                             .foregroundColor(themeManager.currentTheme.textColor)
@@ -449,7 +449,7 @@ struct SettingsForm_iOS: View {
                  * router are created on ur.io (SPEC D7)
                  */
                 HStack {
-                    VStack(alignment: .leading, spacing: 2) {
+                    VStack(alignment: .leading, spacing: KitSpace.xs) {
                         Text("Use on a TV, console or router")
                             .font(themeManager.currentTheme.bodyFont)
                             .foregroundColor(themeManager.currentTheme.textColor)
@@ -589,7 +589,7 @@ struct SettingsForm_iOS: View {
                  * Appearance: Dark, Light or Auto
                  */
                 AppearanceSettingRow()
-                    .padding(.vertical, 4)
+                    .padding(.vertical, KitSpace.xs)
 
                 /**
                  * Version, which opens the release notes
@@ -670,7 +670,7 @@ struct SettingsForm_iOS: View {
                 .disabled(isCheckingDeleteAccountSubscriptions)
                 .accessibilityIdentifier("acceptance.account.delete.request")
                 if isCheckingDeleteAccountSubscriptions {
-                    HStack(spacing: 8) {
+                    HStack(spacing: KitSpace.s) {
                         ProgressView()
                         Text("Checking your subscriptions…")
                             .font(themeManager.currentTheme.secondaryBodyFont)

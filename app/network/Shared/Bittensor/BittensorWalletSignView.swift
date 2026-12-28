@@ -28,7 +28,7 @@ struct BittensorWalletSignView: View {
     var signsOnSite = true
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 16) {
+        VStack(alignment: .leading, spacing: KitSpace.l) {
             switch connector.stage {
 
             case .idle, .choosing:
@@ -60,7 +60,7 @@ struct BittensorWalletSignView: View {
                 cancelButton
 
             case .requestingChallenge:
-                HStack(spacing: 12) {
+                HStack(spacing: KitSpace.m) {
                     ProgressView()
                     Text("Connecting to wallet...")
                         .font(themeManager.currentTheme.secondaryBodyFont)
@@ -69,7 +69,7 @@ struct BittensorWalletSignView: View {
                 cancelButton
 
             case .awaitingBrowser(let walletId):
-                HStack(alignment: .top, spacing: 12) {
+                HStack(alignment: .top, spacing: KitSpace.m) {
                     ProgressView()
                     if walletId == SdkBittensorWalletWalletConnect {
                         Text("Continue in your browser: scan the code with your wallet app, or open the wallet on this device.")
@@ -87,7 +87,7 @@ struct BittensorWalletSignView: View {
                 manualForm(walletId: walletId, message: message)
 
             case .failed(let errorText):
-                HStack(alignment: .top, spacing: 12) {
+                HStack(alignment: .top, spacing: KitSpace.m) {
                     Image(systemName: "exclamationmark.triangle.fill")
                         .foregroundColor(themeManager.currentTheme.dangerColor)
                     Text(verbatim: errorText)
@@ -128,7 +128,7 @@ struct BittensorWalletSignView: View {
             .font(themeManager.currentTheme.secondaryBodyFont)
             .foregroundColor(themeManager.currentTheme.textMutedColor)
         Text(verbatim: message)
-            .font(.system(.footnote, design: .monospaced))
+            .font(themeManager.currentTheme.kitCodeFont)
             .foregroundColor(themeManager.currentTheme.textColor)
             .textSelection(.enabled)
             .fixedSize(horizontal: false, vertical: true)
@@ -143,7 +143,7 @@ struct BittensorWalletSignView: View {
 
         TextField("", text: $connector.manualAddress, prompt: Text("Enter a Bittensor address"))
             .textFieldStyle(.roundedBorder)
-            .font(.system(.body, design: .monospaced))
+            .font(themeManager.currentTheme.kitCodeFont)
             .autocorrectionDisabled()
             .disabled(connector.addressLocked)
             #if os(iOS)
@@ -155,7 +155,7 @@ struct BittensorWalletSignView: View {
             .foregroundColor(themeManager.currentTheme.textMutedColor)
         TextField("", text: $connector.manualSignature, prompt: Text("Paste the 0x… signature"))
             .textFieldStyle(.roundedBorder)
-            .font(.system(.body, design: .monospaced))
+            .font(themeManager.currentTheme.kitCodeFont)
             .autocorrectionDisabled()
             #if os(iOS)
             .textInputAutocapitalization(.never)

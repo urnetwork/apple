@@ -23,7 +23,7 @@ struct ProvideModeRow: View {
 
     var body: some View {
         Button(action: action) {
-            HStack(spacing: 8) {
+            HStack(spacing: KitSpace.s) {
                 ProvideModeIndicator()
                 Text("Provide mode")
                     .font(themeManager.currentTheme.bodyFont)
@@ -32,7 +32,7 @@ struct ProvideModeRow: View {
                     .font(themeManager.currentTheme.bodyFont)
                     .foregroundColor(themeManager.currentTheme.textMutedColor)
                 Image(systemName: "chevron.right")
-                    .font(.system(size: 12, weight: .medium))
+                    .font(themeManager.currentTheme.kitCaptionFont)
                     .foregroundColor(themeManager.currentTheme.textFaintColor)
             }
             .contentShape(Rectangle())

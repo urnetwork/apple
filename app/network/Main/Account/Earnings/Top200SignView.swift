@@ -67,7 +67,7 @@ struct Top200SignView: View {
 
     var body: some View {
         ScrollView {
-            VStack(alignment: .leading, spacing: 16) {
+            VStack(alignment: .leading, spacing: KitSpace.l) {
                 Text("Your fleet operator builds this device's binding on the Top 200 page at ur.io. Paste it here to sign it with this device's client key. Nothing is sent: you copy the signed payload back to the page yourself.")
                     .font(themeManager.currentTheme.secondaryBodyFont)
                     .foregroundColor(themeManager.currentTheme.textMutedColor)
@@ -95,7 +95,7 @@ struct Top200SignView: View {
                     signed(payload)
                 }
             }
-            .padding()
+            .padding(KitSpace.l)
             .frame(maxWidth: .infinity, alignment: .leading)
         }
         .background(themeManager.currentTheme.backgroundColor)
@@ -105,7 +105,7 @@ struct Top200SignView: View {
     }
 
     private var thisDevice: some View {
-        VStack(alignment: .leading, spacing: 8) {
+        VStack(alignment: .leading, spacing: KitSpace.s) {
             UrLabel(text: "This device")
             valueRow(label: "Client ID", value: model.clientId, item: .clientId)
             valueRow(label: "Client key", value: model.clientKey.isEmpty ? nil : model.clientKey, item: .clientKey)
@@ -126,14 +126,14 @@ struct Top200SignView: View {
                 enabled: model.memberEntry != nil
             )
         }
-        .padding()
+        .padding(KitSpace.l)
         .frame(maxWidth: .infinity, alignment: .leading)
         .background(themeManager.currentTheme.tintedBackgroundBase)
-        .cornerRadius(12)
+        .cornerRadius(KitRadius.group)
     }
 
     private var bindingField: some View {
-        VStack(alignment: .leading, spacing: 8) {
+        VStack(alignment: .leading, spacing: KitSpace.s) {
             HStack {
                 UrLabel(text: "Binding to sign")
                 Spacer()
@@ -143,22 +143,22 @@ struct Top200SignView: View {
                     }
                 }) {
                     Text("Paste")
-                        .font(themeManager.currentTheme.bodyFont.weight(.semibold))
+                        .font(themeManager.currentTheme.bodyBoldFont)
                         .foregroundColor(themeManager.currentTheme.accentTextColor)
                 }
                 .buttonStyle(.plain)
             }
             TextEditor(text: $model.bindingText)
-                .font(.system(.footnote, design: .monospaced))
+                .font(themeManager.currentTheme.kitCodeFont)
                 .autocorrectionDisabled()
                 #if os(iOS)
                 .textInputAutocapitalization(.never)
                 #endif
                 .scrollContentBackground(.hidden)
                 .frame(minHeight: 120)
-                .padding(8)
+                .padding(KitSpace.s)
                 .background(themeManager.currentTheme.tintedBackgroundBase)
-                .cornerRadius(8)
+                .cornerRadius(KitRadius.small)
                 .accessibilityIdentifier("earnings.top200.sign.binding")
             if let error = model.error {
                 errorText(error.message)
@@ -167,7 +167,7 @@ struct Top200SignView: View {
     }
 
     private func review(_ binding: Top200Binding) -> some View {
-        VStack(alignment: .leading, spacing: 8) {
+        VStack(alignment: .leading, spacing: KitSpace.s) {
             Text("Check that the fleet ID, hotkey and epochs match the Top 200 page before you sign.")
                 .font(themeManager.currentTheme.secondaryBodyFont)
                 .foregroundColor(themeManager.currentTheme.textColor)
@@ -180,25 +180,25 @@ struct Top200SignView: View {
                 .font(themeManager.currentTheme.secondaryBodyFont)
                 .foregroundColor(themeManager.currentTheme.textColor)
         }
-        .padding()
+        .padding(KitSpace.l)
         .frame(maxWidth: .infinity, alignment: .leading)
         .background(themeManager.currentTheme.tintedBackgroundBase)
-        .cornerRadius(12)
+        .cornerRadius(KitRadius.group)
     }
 
     private func signed(_ payload: String) -> some View {
-        VStack(alignment: .leading, spacing: 8) {
+        VStack(alignment: .leading, spacing: KitSpace.s) {
             Text("Signed. Copy the payload and paste it on the Top 200 page under Device signature.")
                 .font(themeManager.currentTheme.secondaryBodyFont)
                 .foregroundColor(themeManager.currentTheme.textColor)
             Text(verbatim: payload)
-                .font(.system(.footnote, design: .monospaced))
+                .font(themeManager.currentTheme.kitCodeFont)
                 .foregroundColor(themeManager.currentTheme.textColor)
                 .textSelection(.enabled)
                 .frame(maxWidth: .infinity, alignment: .leading)
-                .padding(8)
+                .padding(KitSpace.s)
                 .background(themeManager.currentTheme.tintedBackgroundBase)
-                .cornerRadius(8)
+                .cornerRadius(KitRadius.small)
             UrButton(
                 text: copied == .payload ? "Copied!" : "Copy payload",
                 action: {
@@ -209,20 +209,20 @@ struct Top200SignView: View {
     }
 
     private func valueRow(label: LocalizedStringKey, value: String?, item: CopiedItem) -> some View {
-        HStack(spacing: 8) {
+        HStack(spacing: KitSpace.s) {
             Text(label)
                 .font(themeManager.currentTheme.secondaryBodyFont)
                 .foregroundColor(themeManager.currentTheme.textMutedColor)
             Spacer()
             Text(verbatim: value.map(Top200Bindings.shortHex) ?? "—")
-                .font(.system(.body, design: .monospaced))
+                .font(themeManager.currentTheme.kitCodeFont)
                 .foregroundColor(themeManager.currentTheme.textColor)
             if let value {
                 Button(action: {
                     copy(value, item: item)
                 }) {
                     Image(systemName: copied == item ? "checkmark" : "doc.on.doc")
-                        .font(.system(size: 13))
+                        .font(themeManager.currentTheme.kitDetailFont)
                         .foregroundColor(themeManager.currentTheme.textMutedColor)
                 }
                 .buttonStyle(.plain)
@@ -232,13 +232,13 @@ struct Top200SignView: View {
     }
 
     private func reviewRow(label: LocalizedStringKey, value: String) -> some View {
-        HStack(spacing: 8) {
+        HStack(spacing: KitSpace.s) {
             Text(label)
                 .font(themeManager.currentTheme.secondaryBodyFont)
                 .foregroundColor(themeManager.currentTheme.textMutedColor)
             Spacer()
             Text(verbatim: value)
-                .font(.system(.body, design: .monospaced))
+                .font(themeManager.currentTheme.kitCodeFont)
                 .foregroundColor(themeManager.currentTheme.textColor)
         }
     }
@@ -246,12 +246,12 @@ struct Top200SignView: View {
     /// A value too long for one line beside its label (the full hotkey):
     /// the label above, the value wrapping below it, selectable.
     private func fullReviewRow(label: LocalizedStringKey, value: String) -> some View {
-        VStack(alignment: .leading, spacing: 4) {
+        VStack(alignment: .leading, spacing: KitSpace.xs) {
             Text(label)
                 .font(themeManager.currentTheme.secondaryBodyFont)
                 .foregroundColor(themeManager.currentTheme.textMutedColor)
             Text(verbatim: value)
-                .font(.system(.footnote, design: .monospaced))
+                .font(themeManager.currentTheme.kitCodeFont)
                 .foregroundColor(themeManager.currentTheme.textColor)
                 .textSelection(.enabled)
                 .fixedSize(horizontal: false, vertical: true)

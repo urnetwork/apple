@@ -543,7 +543,7 @@ private struct BotInstructionsSheet: View {
                     .textFieldStyle(.plain)
                     .lineLimit(6...)
                     .font(themeManager.currentTheme.kitDetailFont)
-                    .foregroundColor(ThemePalette.typedTextColor)
+                    .foregroundColor(ThemePalette.textColor)
                     .accessibilityLabel(Text(verbatim: sidecarText("agent_prefs_instructions")))
                     .modifier(BotFieldShape())
             }

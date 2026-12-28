@@ -25,7 +25,7 @@ struct FeedbackSentConfirmation: View {
     @State private var copyCount = 0
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 8) {
+        VStack(alignment: .leading, spacing: KitSpace.s) {
             Text("Sent! Thanks for your feedback.")
                 .font(themeManager.currentTheme.bodyFont)
                 .foregroundColor(themeManager.currentTheme.textColor)
@@ -35,11 +35,11 @@ struct FeedbackSentConfirmation: View {
                     .font(themeManager.currentTheme.secondaryBodyFont)
                     .foregroundColor(themeManager.currentTheme.textMutedColor)
 
-                HStack(alignment: .firstTextBaseline, spacing: 12) {
+                HStack(alignment: .firstTextBaseline, spacing: KitSpace.m) {
                     // one long word: left to right in every language,
                     // selectable
                     Text(verbatim: sent.feedbackId)
-                        .font(.system(size: 13, design: .monospaced))
+                        .font(themeManager.currentTheme.kitCodeFont)
                         .foregroundColor(themeManager.currentTheme.textColor)
                         .textSelection(.enabled)
                         .fixedSize(horizontal: false, vertical: true)
@@ -78,9 +78,9 @@ struct FeedbackSentConfirmation: View {
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
-        .padding(12)
+        .padding(KitSpace.m)
         .background(themeManager.currentTheme.tintedBackgroundBase)
-        .cornerRadius(8)
+        .cornerRadius(KitRadius.small)
     }
 
     @ViewBuilder

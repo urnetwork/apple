@@ -88,7 +88,7 @@ struct CryptoInvoiceView: View {
                     content(display)
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
-                .padding([.horizontal, .bottom])
+                .padding([.horizontal, .bottom], KitSpace.l)
             }
         }
         .frame(minWidth: 480, minHeight: 560)
@@ -113,7 +113,7 @@ struct CryptoInvoiceView: View {
                     Text("Get Pro")
                 }
             }
-            .font(themeManager.currentTheme.titleFont)
+            .font(themeManager.currentTheme.secondaryTitleFont)
             .foregroundColor(themeManager.currentTheme.textColor)
             Spacer()
             Button(action: {
@@ -126,7 +126,7 @@ struct CryptoInvoiceView: View {
             .help(String(localized: "Close"))
             .accessibilityLabel("Close")
         }
-        .padding()
+        .padding(KitSpace.l)
     }
 
     @ViewBuilder
@@ -138,7 +138,7 @@ struct CryptoInvoiceView: View {
                     .progressViewStyle(CircularProgressViewStyle())
                 Spacer()
             }
-            .padding(.vertical, 48)
+            .padding(.vertical, KitSpace.xxl)
         } else if display.inReview {
             // nothing else to do: support sorts it out
             Text("We received a payment that needs a manual check. Contact support and we'll sort it out.")
@@ -146,7 +146,7 @@ struct CryptoInvoiceView: View {
                 .foregroundColor(themeManager.currentTheme.textColor)
                 .fixedSize(horizontal: false, vertical: true)
 
-            Spacer().frame(height: 24)
+            Spacer().frame(height: KitSpace.xl)
 
             refundCode(display)
 
@@ -156,19 +156,19 @@ struct CryptoInvoiceView: View {
                 .font(themeManager.currentTheme.bodyFont)
                 .foregroundColor(themeManager.currentTheme.textColor)
 
-            Spacer().frame(height: 24)
+            Spacer().frame(height: KitSpace.xl)
 
             payAnotherWayButton
         } else if display.isAwaitingStatus {
             // a resumed invoice before its first poll: nothing payable yet
-            HStack(spacing: 8) {
+            HStack(spacing: KitSpace.s) {
                 ProgressView()
                     .controlSize(.small)
                 Text("Loading...")
                     .font(themeManager.currentTheme.secondaryBodyFont)
                     .foregroundColor(themeManager.currentTheme.textMutedColor)
             }
-            .padding(.vertical, 24)
+            .padding(.vertical, KitSpace.xl)
 
             refundCode(display)
 
@@ -186,7 +186,7 @@ struct CryptoInvoiceView: View {
                 .foregroundColor(themeManager.currentTheme.textMutedColor)
                 .fixedSize(horizontal: false, vertical: true)
 
-            Spacer().frame(height: 16)
+            Spacer().frame(height: KitSpace.l)
         }
 
         // the SDK's QR text: the server's URI, which the SDK checked pays this
@@ -198,7 +198,7 @@ struct CryptoInvoiceView: View {
                 Spacer()
             }
 
-            Spacer().frame(height: 12)
+            Spacer().frame(height: KitSpace.m)
 
             if display.hasNoPaymentLink, let note = CryptoPayCopy.line(display.noPaymentLinkNote) {
                 Text(verbatim: note)
@@ -206,7 +206,7 @@ struct CryptoInvoiceView: View {
                     .foregroundColor(themeManager.currentTheme.textMutedColor)
                     .fixedSize(horizontal: false, vertical: true)
 
-                Spacer().frame(height: 12)
+                Spacer().frame(height: KitSpace.m)
             }
         }
 
@@ -219,11 +219,11 @@ struct CryptoInvoiceView: View {
                         _ = openExternal(url)
                     }
                 },
-                style: .outlineSecondary,
+                style: .secondary,
                 accessibilityIdentifier: "acceptance.cryptoInvoice.openWallet"
             )
 
-            Spacer().frame(height: 20)
+            Spacer().frame(height: KitSpace.xl)
         }
 
         // where "Open in wallet" would be: the amount and the address go into
@@ -234,7 +234,7 @@ struct CryptoInvoiceView: View {
                 .foregroundColor(themeManager.currentTheme.textColor)
                 .fixedSize(horizontal: false, vertical: true)
 
-            Spacer().frame(height: 16)
+            Spacer().frame(height: KitSpace.l)
         }
 
         if let amount = display.amount, let value = display.amountValue {
@@ -250,7 +250,7 @@ struct CryptoInvoiceView: View {
 
         // short of the amount: the rest, to the same address, with Copy
         if let remaining = display.remaining, let value = display.remainingValue {
-            HStack(alignment: .firstTextBaseline, spacing: 12) {
+            HStack(alignment: .firstTextBaseline, spacing: KitSpace.m) {
                 Text("\(remaining) more to send")
                     .font(themeManager.currentTheme.bodyFont)
                     .foregroundColor(themeManager.currentTheme.textColor)
@@ -259,7 +259,7 @@ struct CryptoInvoiceView: View {
 
                 copyButton(value, field: .remaining)
             }
-            .padding(.bottom, 16)
+            .padding(.bottom, KitSpace.l)
         }
 
         if let address = display.address {
@@ -285,7 +285,7 @@ struct CryptoInvoiceView: View {
                 .foregroundColor(themeManager.currentTheme.textMutedColor)
                 .fixedSize(horizontal: false, vertical: true)
 
-            Spacer().frame(height: 16)
+            Spacer().frame(height: KitSpace.l)
         }
 
         countdown(display)
@@ -298,7 +298,7 @@ struct CryptoInvoiceView: View {
                 .foregroundColor(themeManager.currentTheme.textMutedColor)
                 .fixedSize(horizontal: false, vertical: true)
 
-            Spacer().frame(height: 8)
+            Spacer().frame(height: KitSpace.s)
         }
 
         if display.showsZcashExchangeNote {
@@ -307,10 +307,10 @@ struct CryptoInvoiceView: View {
                 .foregroundColor(themeManager.currentTheme.textMutedColor)
                 .fixedSize(horizontal: false, vertical: true)
 
-            Spacer().frame(height: 8)
+            Spacer().frame(height: KitSpace.s)
         }
 
-        Spacer().frame(height: 16)
+        Spacer().frame(height: KitSpace.l)
 
         refundCode(display)
 
@@ -335,14 +335,14 @@ struct CryptoInvoiceView: View {
     /// A labelled value with its copy button (`copyTitle`: Copy, or "Copy
     /// amount" and "Copy address" on an invoice that has both).
     private func copyField(title: Text, value: String, copyValue: String, field: CopiedField, monospaced: Bool, copyTitle: Text = Text("Copy")) -> some View {
-        VStack(alignment: .leading, spacing: 4) {
+        VStack(alignment: .leading, spacing: KitSpace.xs) {
             title
                 .font(themeManager.currentTheme.secondaryBodyFont)
                 .foregroundColor(themeManager.currentTheme.textMutedColor)
 
-            HStack(alignment: .firstTextBaseline, spacing: 12) {
+            HStack(alignment: .firstTextBaseline, spacing: KitSpace.m) {
                 Text(verbatim: value)
-                    .font(monospaced ? .system(size: 13, design: .monospaced) : themeManager.currentTheme.bodyFont)
+                    .font(monospaced ? themeManager.currentTheme.kitCodeFont : themeManager.currentTheme.bodyFont)
                     .foregroundColor(themeManager.currentTheme.textColor)
                     .textSelection(.enabled)
                     .fixedSize(horizontal: false, vertical: true)
@@ -351,7 +351,7 @@ struct CryptoInvoiceView: View {
                 copyButton(copyValue, field: field, title: copyTitle)
             }
         }
-        .padding(.bottom, 16)
+        .padding(.bottom, KitSpace.l)
     }
 
     /// `title` (Copy), which reads "Copied" for a moment after a tap.
@@ -397,7 +397,7 @@ struct CryptoInvoiceView: View {
             // with the countdown: how long a payment can take to confirm, and
             // that one sent in time is credited at this price (Bitcoin's alone)
             if let note = CryptoPayCopy.line(display.confirmationNote) {
-                Spacer().frame(height: 4)
+                Spacer().frame(height: KitSpace.xs)
 
                 Text(verbatim: note)
                     .font(themeManager.currentTheme.secondaryBodyFont)
@@ -405,7 +405,7 @@ struct CryptoInvoiceView: View {
                     .fixedSize(horizontal: false, vertical: true)
             }
 
-            Spacer().frame(height: 16)
+            Spacer().frame(height: KitSpace.l)
         case .awaitingConfirmation:
             // in place of the expired copy while a payment sent within the
             // quote may still confirm: no Refresh quote, which the server
@@ -416,7 +416,7 @@ struct CryptoInvoiceView: View {
                     .foregroundColor(themeManager.currentTheme.textColor)
                     .fixedSize(horizontal: false, vertical: true)
 
-                Spacer().frame(height: 16)
+                Spacer().frame(height: KitSpace.l)
             }
         case .expired:
             Text("This quote expired. Refresh it for a new amount.")
@@ -424,7 +424,7 @@ struct CryptoInvoiceView: View {
                 .foregroundColor(themeManager.currentTheme.textColor)
                 .fixedSize(horizontal: false, vertical: true)
 
-            Spacer().frame(height: 12)
+            Spacer().frame(height: KitSpace.m)
 
             if display.refresh != .hidden {
                 UrButton(
@@ -436,7 +436,7 @@ struct CryptoInvoiceView: View {
                     accessibilityIdentifier: "acceptance.cryptoInvoice.refresh"
                 )
 
-                Spacer().frame(height: 16)
+                Spacer().frame(height: KitSpace.l)
             }
         case nil:
             EmptyView()
@@ -463,21 +463,21 @@ struct CryptoInvoiceView: View {
     @ViewBuilder
     private func steps(_ display: CryptoInvoiceDisplay) -> some View {
         if !display.steps.isEmpty {
-            VStack(alignment: .leading, spacing: 8) {
+            VStack(alignment: .leading, spacing: KitSpace.s) {
                 ForEach(Array(display.steps.enumerated()), id: \.offset) { _, row in
-                    HStack(spacing: 10) {
+                    HStack(spacing: KitSpace.s) {
                         stepMark(row.progress)
                             .frame(width: 16, height: 16)
 
                         Text(row.step.title)
-                            .font(row.progress == .current ? themeManager.currentTheme.bodyFont.bold() : themeManager.currentTheme.bodyFont)
+                            .font(row.progress == .current ? themeManager.currentTheme.bodyBoldFont : themeManager.currentTheme.bodyFont)
                             .foregroundColor(row.progress == .upcoming ? themeManager.currentTheme.textFaintColor : themeManager.currentTheme.textColor)
                     }
                 }
 
             }
 
-            Spacer().frame(height: 20)
+            Spacer().frame(height: KitSpace.xl)
         }
     }
 
@@ -520,7 +520,7 @@ struct CryptoInvoiceView: View {
             action: {
                 store.closeInvoice()
             },
-            style: .outlineSecondary
+            style: .secondary
         )
     }
 }
@@ -548,9 +548,9 @@ struct CryptoPaymentQrCode: View {
                     .frame(width: size, height: size)
             }
         }
-        .padding(12)
+        .padding(KitSpace.m)
         .background(Color.white)
-        .cornerRadius(8)
+        .cornerRadius(KitRadius.small)
         // the amount and the address rows carry the same payment as text
         .accessibilityHidden(true)
         .onAppear {

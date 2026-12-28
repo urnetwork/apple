@@ -186,7 +186,7 @@ private struct LeftDataQuestion: View {
                 question
             }
         }
-        .interactiveDismissDisabled(screen.isErasing)
+        .sheetWaits(screen.isErasing)
         .presentationDetents([.medium, .large])
         .kitOnChange(of: screen.stateId) { stateId in
             switch stateId {

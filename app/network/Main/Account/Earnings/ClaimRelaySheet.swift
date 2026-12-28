@@ -33,20 +33,20 @@ struct SnClaimRelaySection: View {
     let inSheet: Bool
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 8) {
+        VStack(alignment: .leading, spacing: KitSpace.s) {
             if status.relayClaims {
-                HStack(spacing: 8) {
+                HStack(spacing: KitSpace.s) {
                     Image(systemName: "arrow.triangle.2.circlepath")
                         .foregroundColor(.urLightBlue)
                         .accessibilityHidden(true)
                     Text("URnetwork claims this for you")
-                        .font(themeManager.currentTheme.secondaryBodyFont.weight(.semibold))
+                        .font(themeManager.currentTheme.secondaryBodyBoldFont)
                         .foregroundColor(themeManager.currentTheme.textColor)
                 }
                 .accessibilityIdentifier("earnings.claimRelay.forYou")
             }
             if 0 < status.claimableRao {
-                HStack(alignment: .top, spacing: 8) {
+                HStack(alignment: .top, spacing: KitSpace.s) {
                     SnClaimRelayPill(text: "Pending")
                     SnClaimRelayReason(status: status)
                 }
@@ -56,7 +56,7 @@ struct SnClaimRelaySection: View {
                     // nothing is left to claim: the claimed state, which opens the
                     // claim sheet with its transaction
                     Button(action: claimNow) {
-                        HStack(alignment: .top, spacing: 8) {
+                        HStack(alignment: .top, spacing: KitSpace.s) {
                             Image(systemName: "checkmark.circle.fill")
                                 .foregroundColor(.urGreen)
                                 .accessibilityHidden(true)
@@ -64,7 +64,7 @@ struct SnClaimRelaySection: View {
                                 .multilineTextAlignment(.leading)
                             Spacer(minLength: 0)
                             Image(systemName: "chevron.right")
-                                .font(.system(size: 12, weight: .semibold))
+                                .font(themeManager.currentTheme.kitCaptionFont)
                                 .foregroundColor(themeManager.currentTheme.textMutedColor)
                                 .accessibilityHidden(true)
                         }
@@ -108,7 +108,7 @@ struct SnClaimRelayReason: View {
     let status: SnClaimStatusInfo
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 2) {
+        VStack(alignment: .leading, spacing: KitSpace.xs) {
             switch status.reason {
             case SdkSnClaimReasonUnderThreshold:
                 title("Below the automatic threshold.")
@@ -141,7 +141,7 @@ struct SnClaimRelayReason: View {
 
     private func title(_ text: LocalizedStringKey) -> some View {
         Text(text)
-            .font(themeManager.currentTheme.secondaryBodyFont.weight(.semibold))
+            .font(themeManager.currentTheme.secondaryBodyBoldFont)
             .foregroundColor(themeManager.currentTheme.textColor)
             .fixedSize(horizontal: false, vertical: true)
     }
@@ -211,7 +211,7 @@ struct SnClaimNowQueuedText: View {
     let status: SnClaimStatusInfo
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 2) {
+        VStack(alignment: .leading, spacing: KitSpace.xs) {
             Text("Claim now is queued. It goes out ahead of automatic claims, in the order requests came in, as each day's budget allows.")
                 .fixedSize(horizontal: false, vertical: true)
             if 0 < status.claimNowPeriodDays {
@@ -230,10 +230,10 @@ struct SnClaimRelayPill: View {
 
     var body: some View {
         Text(text)
-            .font(themeManager.currentTheme.secondaryBodyFont.weight(.semibold))
+            .font(themeManager.currentTheme.secondaryBodyBoldFont)
             .foregroundColor(themeManager.currentTheme.textColor)
-            .padding(.horizontal, 8)
-            .padding(.vertical, 2)
+            .padding(.horizontal, KitSpace.s)
+            .padding(.vertical, KitSpace.xs)
             .background(Capsule().fill(themeManager.currentTheme.textMutedColor.opacity(0.2)))
     }
 }
@@ -272,8 +272,8 @@ struct SnClaimRelayClaimed: View {
     var linksTransaction = true
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 8) {
-            HStack(alignment: .top, spacing: 8) {
+        VStack(alignment: .leading, spacing: KitSpace.s) {
+            HStack(alignment: .top, spacing: KitSpace.s) {
                 Image(systemName: "checkmark.circle.fill")
                     .foregroundColor(.urGreen)
                     .accessibilityHidden(true)
@@ -283,10 +283,10 @@ struct SnClaimRelayClaimed: View {
                 Button(action: {
                     openURL(url)
                 }) {
-                    HStack(spacing: 4) {
+                    HStack(spacing: KitSpace.xs) {
                         Text("Transaction")
                         Image(systemName: "arrow.up.right")
-                            .font(.system(size: 11, weight: .bold))
+                            .font(themeManager.currentTheme.kitCaptionFont)
                     }
                     .font(themeManager.currentTheme.secondaryBodyFont)
                     .foregroundColor(themeManager.currentTheme.accentTextColor)
@@ -295,10 +295,10 @@ struct SnClaimRelayClaimed: View {
                 .accessibilityIdentifier("earnings.claimRelay.transaction")
             }
         }
-        .padding(12)
+        .padding(KitSpace.m)
         .frame(maxWidth: .infinity, alignment: .leading)
         .overlay(
-            RoundedRectangle(cornerRadius: 10)
+            RoundedRectangle(cornerRadius: KitRadius.group)
                 .stroke(Color.urGreen.opacity(0.6), lineWidth: 1)
         )
         .accessibilityIdentifier("earnings.claimRelay.claimed")
@@ -323,9 +323,9 @@ struct SnClaimRelayRows: View {
     var body: some View {
         if inSheet {
             list
-                .padding(.horizontal)
+                .padding(.horizontal, KitSpace.l)
                 .background(themeManager.currentTheme.tintedBackgroundBase)
-                .cornerRadius(12)
+                .cornerRadius(KitRadius.group)
                 .accessibilityIdentifier("earnings.claimRelay.pools")
         } else {
             list
@@ -336,7 +336,7 @@ struct SnClaimRelayRows: View {
     private var list: some View {
         VStack(spacing: 0) {
             ForEach(rows) { row in
-                VStack(alignment: .leading, spacing: 4) {
+                VStack(alignment: .leading, spacing: KitSpace.xs) {
                     HStack {
                         Text(verbatim: title(row))
                             .font(themeManager.currentTheme.bodyFont)
@@ -363,10 +363,10 @@ struct SnClaimRelayRows: View {
                         Button(action: {
                             openURL(txUrl)
                         }) {
-                            HStack(spacing: 4) {
+                            HStack(spacing: KitSpace.xs) {
                                 Text("Transaction")
                                 Image(systemName: "arrow.up.right")
-                                    .font(.system(size: 11, weight: .bold))
+                                    .font(themeManager.currentTheme.kitCaptionFont)
                             }
                             .font(themeManager.currentTheme.secondaryBodyFont)
                             .foregroundColor(themeManager.currentTheme.accentTextColor)
@@ -374,7 +374,7 @@ struct SnClaimRelayRows: View {
                         .buttonStyle(.plain)
                     }
                 }
-                .padding(.vertical, inSheet ? 12 : 4)
+                .padding(.vertical, inSheet ? KitSpace.m : KitSpace.xs)
                 if inSheet, row.id != rows.last?.id {
                     Divider()
                 }
@@ -433,8 +433,8 @@ struct ClaimRelaySheet: View {
 
     var body: some View {
         ScrollView {
-            VStack(alignment: .leading, spacing: 16) {
-                VStack(alignment: .leading, spacing: 4) {
+            VStack(alignment: .leading, spacing: KitSpace.l) {
+                VStack(alignment: .leading, spacing: KitSpace.xs) {
                     UrLabel(text: "Settlement v2")
                     Text("Claim SN25α")
                         .font(themeManager.currentTheme.toolbarTitleFont)
@@ -460,7 +460,7 @@ struct ClaimRelaySheet: View {
                     .accessibilityIdentifier("earnings.claimRelay.close")
                 }
             }
-            .padding()
+            .padding(KitSpace.l)
             .frame(maxWidth: .infinity, alignment: .leading)
         }
         .background(themeManager.currentTheme.backgroundColor)
@@ -471,11 +471,11 @@ struct ClaimRelaySheet: View {
         // no total while none of the coldkey's pools could be read, never 0:
         // the rows say which could not
         if let claimableRao = status.knownClaimableRao {
-            VStack(alignment: .leading, spacing: 4) {
+            VStack(alignment: .leading, spacing: KitSpace.xs) {
                 UrLabel(text: "Claimable")
-                HStack(alignment: .firstTextBaseline, spacing: 6) {
+                HStack(alignment: .firstTextBaseline, spacing: KitSpace.s) {
                     Text(verbatim: SnAlpha.formatAmount(rao: claimableRao))
-                        .font(Font.custom("ABCGravity-ExtraCondensed", size: 42))
+                        .font(themeManager.currentTheme.titleCondensedFont)
                         .foregroundColor(themeManager.currentTheme.textColor)
                     Text(verbatim: SnAlpha.symbol)
                         .font(themeManager.currentTheme.secondaryBodyFont)

@@ -38,7 +38,7 @@ struct ProviderListItemView: View {
                 color: color,
             )
             
-            Spacer().frame(width: 16)
+            Spacer().frame(width: KitSpace.l)
             
             VStack(alignment: .leading) {
                 Text(name)
@@ -86,7 +86,7 @@ struct ProviderListItemView: View {
                 
                 if (isStrongPrivacy) {
                     
-                    Spacer().frame(width: 8)
+                    Spacer().frame(width: KitSpace.s)
                  
                     /**
                      * strong privacy
@@ -101,7 +101,7 @@ struct ProviderListItemView: View {
                     
                 }
                 
-                Spacer().frame(width: 16)
+                Spacer().frame(width: KitSpace.l)
                 
                 Image(systemName: "checkmark")
                     .foregroundColor(isSelected ? ThemePalette.accentMarkColor : .clear)
@@ -111,7 +111,7 @@ struct ProviderListItemView: View {
             }
             
         }
-        .padding(.vertical, 8)
+        .padding(.vertical, KitSpace.s)
         .padding(.horizontal, padding)
         .frame(maxWidth: .infinity)
         .contentShape(Rectangle())

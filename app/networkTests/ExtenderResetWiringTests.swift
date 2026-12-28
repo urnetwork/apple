@@ -54,7 +54,7 @@ struct ExtenderResetWiringTests {
 
         let button = try Self.section(view, from: "text: \"\(Self.button)\"", to: ")\n")
         #expect(button.contains("action: { store.requestResetExtenders() }"))
-        #expect(button.contains("style: .outlineSecondary"))
+        #expect(button.contains("style: .secondary"))
         #expect(button.contains("enabled: store.loaded && changeOffered,"))
         #expect(button.contains("isProcessing: store.resettingExtenders"))
     }

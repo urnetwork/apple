@@ -32,6 +32,18 @@ struct StorageEnclaveNotice: View {
     }
 
     var body: some View {
+        // always there: the question needs a view to be asked over
+        VStack(alignment: .leading, spacing: 0) { card }
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .storageOtherHolderQuestion(
+                line.otherHolder,
+                keep: { controller?.keepOtherHolder() },
+                confirm: { controller?.confirmHolderLost($0) }
+            )
+    }
+
+    @ViewBuilder
+    private var card: some View {
         if let title = StorageEnclaveWords.line(line) {
             let details = StorageEnclaveWords.details(line)
             KitSection {
@@ -132,7 +144,7 @@ enum StorageEnclaveWords {
     /// browser.
     static func details(_ line: StorageEnclaveLine) -> [String] {
         [
-            line.errorId.isEmpty ? nil : error(line.errorId, cloudId: line.cloudId),
+            line.errorId.isEmpty || line.otherHolder != nil ? nil : error(line.errorId, cloudId: line.cloudId),
             line.isSigningIn ? sidecarText("sign_in_finish_in_browser") : nil,
         ].compactMap { $0 }
     }
@@ -140,6 +152,7 @@ enum StorageEnclaveWords {
     /// Never the words that came with it.
     static func error(_ errorId: String, cloudId: String) -> String {
         switch errorId {
+        case SdkSidecarStorageEnclaveErrorOtherHolder: return sidecarText("storage_other_holder_kept")
         case SdkSidecarStorageEnclaveErrorOlder: return sidecarText("enclave_reopen_error_older")
         case SdkSidecarStorageEnclaveErrorOther: return sidecarText("enclave_reopen_error_other")
         case SdkSidecarStorageEnclaveErrorSigner: return sidecarText("enclave_reopen_error_signer")

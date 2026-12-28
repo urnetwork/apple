@@ -74,6 +74,7 @@ private struct KitPage: ViewModifier {
 
     private func page(_ content: Content) -> some View {
         content
+            .kitType()
             .safeAreaInset(edge: .bottom, spacing: 0) {
                 if let primary {
                     KitButton(action: primary, weight: .primary, isFullWidth: true, isBusy: isBusy)
@@ -246,11 +247,14 @@ struct KitSheet<Content: View, Foot: View>: View {
                     .padding(KitSpace.edge)
             }
         }
-        .frame(maxWidth: TabletLayout.contentWidth)
+        // a dialog's edge is wider than a page's
+        .padding(.horizontal, KitSpace.dialogEdge - KitSpace.edge)
+        .frame(maxWidth: KitSpace.dialogWide)
         .frame(maxWidth: .infinity)
+        .kitType()
         .background(themeManager.currentTheme.backgroundColor.ignoresSafeArea())
         #if os(macOS)
-        .frame(minWidth: 400, idealWidth: TabletLayout.contentWidth, minHeight: 320)
+        .frame(minWidth: KitSpace.dialog, idealWidth: KitSpace.dialogWide, minHeight: 320)
         #endif
     }
 }
@@ -263,6 +267,9 @@ struct KitConfirmation {
     let message: String
     /// names the act, never "OK"
     let action: KitAction
+    /// where leaving things as they are has words of its own and tells the
+    /// sdk: it is what Escape and back do too
+    var cancel: KitAction?
 }
 
 extension View {
@@ -282,7 +289,11 @@ extension View {
             ),
             presenting: confirmation.wrappedValue
         ) { asked in
-            Button("Cancel", role: .cancel) {}
+            Button(role: .cancel) {
+                asked.cancel?.run()
+            } label: {
+                Text(verbatim: asked.cancel?.label ?? String(localized: "Cancel"))
+            }
             Button(role: asked.action.isDanger ? .destructive : nil, action: asked.action.run) {
                 Text(verbatim: asked.action.label)
             }

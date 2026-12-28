@@ -61,6 +61,8 @@ struct StorageScreen: SidecarScreenValue {
         let stateId: String
         let byteCount: Int64
         let errorText: String
+        /// not 0: some of it couldn't be read and is missing from the export
+        var leftOutCount: Int64 = 0
     }
 
     /// Until it uses that store its reads and saves fail, and none is lost.
@@ -80,6 +82,11 @@ struct StorageScreen: SidecarScreenValue {
 
     var version: Int64 = 0
     var shown = KitShown.loading
+    /// an SdkSidecarStorageApart*, "" for none, and with "some_left" the names
+    /// of what stayed here and how many more there are
+    var apartId = ""
+    var apartNames: [String] = []
+    var apartMoreCount: Int64 = 0
     /// nil when the storage doesn't say enough of it
     var place: Place?
     /// there is no `place` because the network's plan isn't known yet, which
@@ -165,6 +172,9 @@ final class StorageController: SidecarScreenController {
             next = StorageScreen(
                 version: snapshot.version,
                 shown: KitShown(snapshot.read),
+                apartId: snapshot.apartId,
+                apartNames: snapshot.apartNames.map(sidecarStrings) ?? [],
+                apartMoreCount: snapshot.apartMoreCount,
                 place: snapshot.where.map {
                     .init(
                         id: $0.id_,
@@ -220,7 +230,10 @@ final class StorageController: SidecarScreenController {
                 includedByteCount: snapshot.includedByteCount,
                 exportWaitsForName: snapshot.exportWaitsForName,
                 export: snapshot.export.map {
-                    .init(stateId: $0.stateId, byteCount: $0.byteCount, errorText: $0.errorText)
+                    .init(
+                        stateId: $0.stateId, byteCount: $0.byteCount, errorText: $0.errorText,
+                        leftOutCount: $0.leftOutCount
+                    )
                 },
                 hasUnreadParts: 0 < (snapshot.unreadPartIds?.len() ?? 0),
                 actId: snapshot.actId,

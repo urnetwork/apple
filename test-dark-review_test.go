@@ -21,7 +21,7 @@ import (
 // and P2P series #2A60FF; the drawer and sheets #151515; the drawer's handle
 // #C8C8C8 and its rule the hairline; inactive tabs #989898; disabled 38%; one
 // danger color, icons included; faint text the secondary #989898 with
-// decoration kept at #595959; control outlines white at 35%; one snackbar;
+// decoration kept at #5A5A5A; control outlines white at 35%; one snackbar;
 // location colors lightened for the dark cards; providers not added gray.
 // Both palettes are pinned here with their floors: 4.5:1 for text and 3:1 for
 // marks, on #DCDFE4 and #E9EBEF in light and on #101010, #151515, #1C1C1C and
@@ -174,14 +174,12 @@ func TestDarkReviewBothPalettes(t *testing.T) {
 		"textColor":              {"FFFFFF", "101010"},
 		"textMutedColor":         {"989898", "4A4D52"},
 		"textFaintColor":         {"989898", "5C6066"},
-		"faintDecorationColor":   {"595959", "5C6066"},
+		"faintDecorationColor":   {"5A5A5A", "5C6066"},
 		"dangerColor":            {"FF6C58", "A0221A"},
-		"warningIconColor":       {"FF6C58", "B4280F"},
 		"accentTextColor":        {"638BFC", "0039DE"},
 		"accentMarkColor":        {"638BFC", "2A60FF"},
 		"accentDotColor":         {"2A60FF", "2A60FF"},
 		"blueTintTextColor":      {"D6E6F4", "0039DE"},
-		"typedTextColor":         {"D3D3D3", "101010"},
 		"drawerColor":            {"151515", "E9EBEF"},
 		"sheetColor":             {"151515", "E9EBEF"},
 		"sheetPresentationColor": {"151515", "E9EBEF"},
@@ -232,8 +230,8 @@ func TestDarkReviewBothPalettes(t *testing.T) {
 		t.Error("the drawer is still the raised color multiplied")
 	}
 
-	text := []string{"textColor", "textMutedColor", "textFaintColor", "dangerColor", "accentTextColor", "typedTextColor", "UrGreen", "UrLightBlue", "UrPink", "urAmber"}
-	marks := []string{"accentMarkColor", "accentDotColor", "connectFailedColor", "connectAddedColor", "connectingStatusColor", "warningIconColor", "connectNotAddedColor"}
+	text := []string{"textColor", "textMutedColor", "textFaintColor", "dangerColor", "accentTextColor", "UrGreen", "UrLightBlue", "UrPink", "urAmber"}
+	marks := []string{"accentMarkColor", "accentDotColor", "connectFailedColor", "connectAddedColor", "connectingStatusColor", "connectNotAddedColor"}
 	for _, surface := range darkReviewDarkSurfaces {
 		for _, name := range text {
 			if ratio := darkReviewContrast(values[name].dark, surface); ratio < 4.5 {
@@ -247,12 +245,12 @@ func TestDarkReviewBothPalettes(t *testing.T) {
 		}
 	}
 	for _, surface := range darkReviewLightSurfaces {
-		for _, name := range []string{"textColor", "textMutedColor", "textFaintColor", "dangerColor", "accentTextColor", "typedTextColor", "UrGreen", "UrLightBlue", "UrPink", "urAmber", "blueTintTextColor"} {
+		for _, name := range []string{"textColor", "textMutedColor", "textFaintColor", "dangerColor", "accentTextColor", "UrGreen", "UrLightBlue", "UrPink", "urAmber", "blueTintTextColor"} {
 			if ratio := darkReviewContrast(values[name].light, surface); ratio < 4.5 {
 				t.Errorf("light text %s #%s is %.2f:1 on #%s, under 4.5:1", name, values[name].light, ratio, surface)
 			}
 		}
-		for _, name := range []string{"accentMarkColor", "accentDotColor", "connectFailedColor", "connectingStatusColor", "warningIconColor", "focusRingColor"} {
+		for _, name := range []string{"accentMarkColor", "accentDotColor", "connectFailedColor", "connectingStatusColor", "focusRingColor"} {
 			if ratio := darkReviewContrast(values[name].light, surface); ratio < 3 {
 				t.Errorf("light mark %s #%s is %.2f:1 on #%s, under 3:1", name, values[name].light, ratio, surface)
 			}
@@ -324,7 +322,7 @@ func TestDarkReviewBlueIsAFillOnly(t *testing.T) {
 	}
 	// a label on the blue fill is white; text on a blue tint the info blue
 	for _, rel := range []string{"app/network/Shared/Views/Stats/DnsLookupsSection.swift", "app/network/Shared/Views/Stats/SplitRulesView.swift", "app/network/Shared/Views/Stats/ContractDetailsView.swift"} {
-		if !strings.Contains(darkReviewCode(darkReviewRead(t, rel)), ".foregroundColor(ThemePalette.onBlueFillTextColor) .padding(.horizontal, 10) .padding(.vertical, 6) .background(themeManager.currentTheme.accentColor)") {
+		if !strings.Contains(darkReviewCode(darkReviewRead(t, rel)), ".foregroundColor(ThemePalette.onBlueFillTextColor) .padding(.horizontal, KitSpace.s) .padding(.vertical, KitSpace.s) .background(themeManager.currentTheme.accentColor)") {
 			t.Errorf("%s: the chip's label on the blue fill is not white", rel)
 		}
 	}
@@ -404,7 +402,7 @@ func TestDarkReviewSurfacesAndStates(t *testing.T) {
 	}
 
 	button := darkReviewCode(darkReviewRead(t, "app/network/Shared/Views/Components/UrButton.swift"))
-	for _, want := range []string{"darkens: style == .primary ))", "if enabled || isProcessing { 1 } else { 0.38 }"} {
+	for _, want := range []string{"darkens: style == .primary, radius: KitRadius.group,", "if enabled || isProcessing { 1 } else { 0.38 }"} {
 		if !strings.Contains(button, want) {
 			t.Errorf("UrButton is not %s", want)
 		}
@@ -414,14 +412,14 @@ func TestDarkReviewSurfacesAndStates(t *testing.T) {
 	}
 
 	field := darkReviewCode(darkReviewRead(t, "app/network/Shared/Views/Components/UrTextField/UrTextField.swift"))
-	if n := strings.Count(field, "isFocused ? themeManager.currentTheme.textMutedColor : themeManager.currentTheme.borderEmphasisColor,"); n != 2 {
+	if n := strings.Count(field, "isFocused ? ThemePalette.focusRingColor : themeManager.currentTheme.borderEmphasisColor,"); n != 2 {
 		t.Errorf("the Mac's fields rest on the control outline %d of 2 times", n)
 	}
-	if !strings.Contains(field, "Rectangle() .fill(isFocused ? themeManager.currentTheme.borderStrongColor : themeManager.currentTheme.borderEmphasisColor) .frame(height: 1)") || strings.Contains(field, "Divider()") {
+	if !strings.Contains(field, "Rectangle() .fill(isFocused ? ThemePalette.focusRingColor : themeManager.currentTheme.borderEmphasisColor) .frame(height: 1)") || strings.Contains(field, "Divider()") {
 		t.Error("the iOS field's rule is not the control outline at rest")
 	}
-	if n := strings.Count(field, ".foregroundColor(ThemePalette.typedTextColor)"); n != 4 {
-		t.Errorf("the fields draw typed text in typedTextColor %d of 4 times", n)
+	if n := strings.Count(field, ".foregroundColor(themeManager.currentTheme.textColor)"); n != 4 {
+		t.Errorf("the fields draw typed text in the text color %d of 4 times", n)
 	}
 
 	snackbar := darkReviewCode(darkReviewRead(t, "app/network/Shared/Views/Components/UrSnackbar/UrSnackBar.swift"))
@@ -430,7 +428,7 @@ func TestDarkReviewSurfacesAndStates(t *testing.T) {
 		".foregroundColor(ThemePalette.snackbarTextColor)",
 		".stroke(themeManager.currentTheme.borderBaseColor, lineWidth: 1)")
 
-	// decoration keeps #595959, text and meaningful icons take #989898
+	// decoration keeps #5A5A5A, text and meaningful icons take #989898
 	decoration := 0
 	for _, rel := range []string{
 		"app/network/Shared/Views/Components/Skeleton.swift",
@@ -530,7 +528,7 @@ func TestDarkReviewSurfacesAndStates(t *testing.T) {
 
 // Row arrows read (owner, 2026-12-08: "Readable gray on all"): every chevron
 // takes a readable role, the faint text or the secondary (#989898 under the
-// dark appearance), never the decorative #595959 role.
+// dark appearance), never the decorative #5A5A5A role.
 func TestDarkReviewChevronsReadable(t *testing.T) {
 	root := darkReviewRoot(t)
 	chevron := regexp.MustCompile(`Image\(systemName: "chevron[^"]*"\)`)

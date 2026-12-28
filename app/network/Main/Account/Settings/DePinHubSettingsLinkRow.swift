@@ -20,7 +20,7 @@ struct DePinHubSettingsLinkRow: View {
                 .scaledToFit()
                 .frame(width: 24, height: 24)
             
-            Spacer().frame(width: 4)
+            Spacer().frame(width: KitSpace.xs)
             
             Text(
                 // note - we don't pass in depinHubLink to the markdown since it breaks in macOS

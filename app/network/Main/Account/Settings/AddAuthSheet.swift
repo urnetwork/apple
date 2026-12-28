@@ -83,9 +83,9 @@ struct AddAuthSheet: View {
             ScrollView {
                 if let userAuth = verifyModel.userAuth {
                     verifyCodeView(userAuth: userAuth)
-                        .padding()
+                        .padding(KitSpace.l)
                 } else {
-                    VStack(alignment: .leading, spacing: 16) {
+                    VStack(alignment: .leading, spacing: KitSpace.l) {
                     
                         Text("Add a sign-in method")
                             .font(themeManager.currentTheme.secondaryTitleFont)
@@ -95,7 +95,7 @@ struct AddAuthSheet: View {
                             .font(themeManager.currentTheme.secondaryBodyFont)
                             .foregroundColor(themeManager.currentTheme.textMutedColor)
                     
-                        Spacer().frame(height: 16)
+                        Spacer().frame(height: KitSpace.l)
                     
                         Picker("Method", selection: $selectedMethod) {
                             // the login screen's single sign-on stack, in its
@@ -143,7 +143,7 @@ struct AddAuthSheet: View {
                         }
                     
                         if selectedMethod == .email {
-                            Spacer().frame(height: 16)
+                            Spacer().frame(height: KitSpace.l)
                         
                             UrButton(
                                 text: "Add Sign-In Method",
@@ -157,7 +157,7 @@ struct AddAuthSheet: View {
                             )
                         }
                     }
-                    .padding()
+                    .padding(KitSpace.l)
                 }
             }
             .background(themeManager.currentTheme.backgroundColor.ignoresSafeArea())
@@ -251,7 +251,7 @@ struct AddAuthSheet: View {
     // MARK: - Apple Sign-In
     
     private var appleSignInView: some View {
-        VStack(alignment: .leading, spacing: 12) {
+        VStack(alignment: .leading, spacing: KitSpace.m) {
             Text("Sign in with your Apple ID to add it as a sign-in method.")
                 .font(themeManager.currentTheme.secondaryBodyFont)
                 .foregroundColor(themeManager.currentTheme.textMutedColor)
@@ -286,7 +286,7 @@ struct AddAuthSheet: View {
     // MARK: - Google Sign-In
     
     private var googleSignInView: some View {
-        VStack(alignment: .leading, spacing: 12) {
+        VStack(alignment: .leading, spacing: KitSpace.m) {
             Text("Sign in with Google to add it as a sign-in method.")
                 .font(themeManager.currentTheme.secondaryBodyFont)
                 .foregroundColor(themeManager.currentTheme.textMutedColor)
@@ -307,7 +307,7 @@ struct AddAuthSheet: View {
     // MARK: - Microsoft and X Sign-In
 
     private func apiBrowserSignInView(_ provider: ApiBrowserSignInProvider) -> some View {
-        VStack(alignment: .leading, spacing: 12) {
+        VStack(alignment: .leading, spacing: KitSpace.m) {
             Text(apiBrowserSignInHint(provider))
                 .font(themeManager.currentTheme.secondaryBodyFont)
                 .foregroundColor(themeManager.currentTheme.textMutedColor)
@@ -501,7 +501,7 @@ struct AddAuthSheet: View {
     @State private var walletChallengeMessage: String = ""
     
     private var walletSignInView: some View {
-        VStack(alignment: .leading, spacing: 12) {
+        VStack(alignment: .leading, spacing: KitSpace.m) {
             Picker("Wallet", selection: $selectedWalletChain) {
                 ForEach(addAuthWalletChains, id: \.self) { chain in
                     switch chain {
@@ -527,7 +527,7 @@ struct AddAuthSheet: View {
     // MARK: - Bittensor Wallet
 
     private var bittensorWalletView: some View {
-        VStack(alignment: .leading, spacing: 12) {
+        VStack(alignment: .leading, spacing: KitSpace.m) {
             Text("Connect a Bittensor wallet to add it as a sign-in method.")
                 .font(themeManager.currentTheme.secondaryBodyFont)
                 .foregroundColor(themeManager.currentTheme.textMutedColor)
@@ -559,14 +559,14 @@ struct AddAuthSheet: View {
     // MARK: - Solana Wallet
 
     private var solanaWalletView: some View {
-        VStack(alignment: .leading, spacing: 12) {
+        VStack(alignment: .leading, spacing: KitSpace.m) {
             Text("Connect a Solana wallet to add it as a sign-in method.")
                 .font(themeManager.currentTheme.secondaryBodyFont)
                 .foregroundColor(themeManager.currentTheme.textMutedColor)
             
             switch walletStep {
             case .disconnected:
-                HStack(spacing: 12) {
+                HStack(spacing: KitSpace.m) {
                     Button(action: {
                         walletConnectionTask = Task {
                             await connectWallet(.phantom)
@@ -577,9 +577,9 @@ struct AddAuthSheet: View {
                                 .resizable()
                                 .aspectRatio(contentMode: .fit)
                                 .frame(width: 36, height: 36)
-                                .padding()
+                                .padding(KitSpace.l)
                                 .background(Color(hex: "#ab9ff2"))
-                                .cornerRadius(12)
+                                .cornerRadius(KitRadius.group)
                             Text("Phantom")
                                 .font(themeManager.currentTheme.secondaryBodyFont)
                                 .foregroundColor(themeManager.currentTheme.textColor)
@@ -598,9 +598,9 @@ struct AddAuthSheet: View {
                                 .resizable()
                                 .aspectRatio(contentMode: .fit)
                                 .frame(width: 36, height: 36)
-                                .padding()
+                                .padding(KitSpace.l)
                                 .background(ThemePalette.logoTileColor)
-                                .cornerRadius(12)
+                                .cornerRadius(KitRadius.group)
                             Text("Solflare")
                                 .font(themeManager.currentTheme.secondaryBodyFont)
                                 .foregroundColor(themeManager.currentTheme.textColor)
@@ -813,7 +813,7 @@ struct AddAuthSheet: View {
     // MARK: - Email Fields
     
     private var emailFields: some View {
-        VStack(alignment: .leading, spacing: 12) {
+        VStack(alignment: .leading, spacing: KitSpace.m) {
             UrTextField(
                 text: $email,
                 label: "Email",
@@ -990,7 +990,7 @@ struct AddAuthSheet: View {
                     .foregroundColor(themeManager.currentTheme.textColor)
             }
 
-            Spacer().frame(height: 16)
+            Spacer().frame(height: KitSpace.l)
 
             if verifyModel.codeSent {
                 Text("Tell us who you really are. Enter the code we sent you to verify your identity.")
@@ -1000,7 +1000,7 @@ struct AddAuthSheet: View {
                 UrInlineErrorText(message: verifyModel.sendErrorMessage)
             }
 
-            Spacer().frame(height: 32)
+            Spacer().frame(height: KitSpace.xxl)
 
             HStack(spacing: 0) {
                 ForEach(0..<verifyModel.codeCount, id: \.self) { index in
@@ -1040,18 +1040,18 @@ struct AddAuthSheet: View {
             }
 
             if verifyModel.isVerifying {
-                Spacer().frame(height: 12)
+                Spacer().frame(height: KitSpace.m)
 
                 ProgressView()
                     .progressViewStyle(CircularProgressViewStyle())
                     .frame(maxWidth: .infinity)
             }
 
-            Spacer().frame(height: 8)
+            Spacer().frame(height: KitSpace.s)
 
             UrInlineErrorText(message: verifyModel.otpErrorMessage)
 
-            Spacer().frame(height: 32)
+            Spacer().frame(height: KitSpace.xxl)
 
             HStack {
                 Text("Don't see it? ", comment: "Referring to the OTP code")
@@ -1066,7 +1066,7 @@ struct AddAuthSheet: View {
                         }
                     }
                 }) {
-                    HStack(spacing: 6) {
+                    HStack(spacing: KitSpace.s) {
                         Text("Resend code")
                             .foregroundColor(themeManager.currentTheme.textColor)
                             .font(themeManager.currentTheme.secondaryBodyFont)
@@ -1083,7 +1083,7 @@ struct AddAuthSheet: View {
             }
 
             if verifyModel.codeSent {
-                Spacer().frame(height: 8)
+                Spacer().frame(height: KitSpace.s)
 
                 UrInlineErrorText(message: verifyModel.sendErrorMessage)
             }
@@ -1097,7 +1097,7 @@ struct AddAuthSheet: View {
             if verifyModel.otp.count > index {
                 let charIndex = verifyModel.otp.index(verifyModel.otp.startIndex, offsetBy: index)
                 Text(String(verifyModel.otp[charIndex]))
-                    .font(Font.custom("PPNeueBit-Bold", size: 24))
+                    .font(themeManager.currentTheme.toolbarTitleFont)
             } else {
                 Text(" ")
             }
@@ -1106,7 +1106,7 @@ struct AddAuthSheet: View {
         .background {
             let isFocused = (isCodeFieldFocused && index == verifyModel.otp.count)
 
-            RoundedRectangle(cornerRadius: 6, style: .continuous)
+            RoundedRectangle(cornerRadius: KitRadius.small, style: .continuous)
                 .stroke(
                     isFocused ? ThemePalette.accentMarkColor : themeManager.currentTheme.borderEmphasisColor,
                     lineWidth: isFocused ? 1 : 0.5

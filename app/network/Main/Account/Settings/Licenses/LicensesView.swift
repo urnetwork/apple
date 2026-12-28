@@ -127,7 +127,7 @@ struct LicensesView: View {
 
     private func row(_ entry: LicenseEntry) -> some View {
         HStack(alignment: .center) {
-            VStack(alignment: .leading, spacing: 4) {
+            VStack(alignment: .leading, spacing: KitSpace.xs) {
                 Text(entry.name)
                     .font(themeManager.currentTheme.bodyFont)
                     .foregroundColor(themeManager.currentTheme.textColor)
@@ -151,7 +151,7 @@ struct LicensesView: View {
             Image(systemName: "chevron.right")
                 .foregroundColor(themeManager.currentTheme.textMutedColor)
         }
-        .padding(.vertical, 4)
+        .padding(.vertical, KitSpace.xs)
         .contentShape(Rectangle())
         .onTapGesture {
             navigate(.licenseDetail(entry))
@@ -167,9 +167,9 @@ struct LicenseDetailView: View {
 
     var body: some View {
         ScrollView {
-            VStack(alignment: .leading, spacing: 16) {
+            VStack(alignment: .leading, spacing: KitSpace.l) {
 
-                VStack(alignment: .leading, spacing: 4) {
+                VStack(alignment: .leading, spacing: KitSpace.xs) {
                     Text(entry.name)
                         .font(themeManager.currentTheme.secondaryTitleFont)
                         .foregroundColor(themeManager.currentTheme.textColor)
@@ -183,15 +183,14 @@ struct LicenseDetailView: View {
 
                 if !entry.notice.isEmpty {
                     Text(verbatim: entry.notice)
-                        .font(themeManager.currentTheme.bodyFont)
-                        .fontWeight(.semibold)
+                        .font(themeManager.currentTheme.bodyBoldFont)
                         .foregroundColor(themeManager.currentTheme.textColor)
                         .textSelection(.enabled)
                         .fixedSize(horizontal: false, vertical: true)
-                        .padding()
+                        .padding(KitSpace.l)
                         .frame(maxWidth: .infinity, alignment: .leading)
                         .background(themeManager.currentTheme.tintedBackgroundBase)
-                        .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
+                        .clipShape(RoundedRectangle(cornerRadius: KitRadius.group, style: .continuous))
                 }
 
                 if !entry.copyright.isEmpty {
@@ -204,7 +203,7 @@ struct LicenseDetailView: View {
 
                 if let url = URL(string: entry.url), !entry.url.isEmpty {
                     Link(destination: url) {
-                        HStack(spacing: 4) {
+                        HStack(spacing: KitSpace.xs) {
                             Text("Project page")
                             Image(systemName: "arrow.up.right.square")
                         }
@@ -223,7 +222,7 @@ struct LicenseDetailView: View {
                         .frame(maxWidth: .infinity, alignment: .leading)
                 }
             }
-            .padding()
+            .padding(KitSpace.l)
             #if os(macOS)
             .frame(maxWidth: 700)
             .frame(maxWidth: .infinity)

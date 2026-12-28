@@ -35,7 +35,7 @@ struct ConnectionRemindersToggle: View {
     }
 
     private var label: some View {
-        VStack(alignment: .leading, spacing: 2) {
+        VStack(alignment: .leading, spacing: KitSpace.xs) {
             Text("Connection reminders")
                 .font(themeManager.currentTheme.bodyFont)
                 .foregroundColor(themeManager.currentTheme.textColor)

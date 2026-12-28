@@ -28,7 +28,7 @@ struct EmailChangeSheet: View {
     var body: some View {
         NavigationStack {
             ScrollView {
-                VStack(alignment: .leading, spacing: 16) {
+                VStack(alignment: .leading, spacing: KitSpace.l) {
 
                     Text("Change your email")
                         .font(themeManager.currentTheme.secondaryTitleFont)
@@ -50,7 +50,7 @@ struct EmailChangeSheet: View {
                             .fixedSize(horizontal: false, vertical: true)
                     }
                 }
-                .padding()
+                .padding(KitSpace.l)
             }
             .background(themeManager.currentTheme.backgroundColor.ignoresSafeArea())
             .toolbar {
@@ -146,7 +146,7 @@ struct EmailChangeSheet: View {
     /// checked) once the server accepted it.
     @ViewBuilder
     private func codeField(text: Binding<String>, sentTo: String, confirmed: Bool) -> some View {
-        HStack(alignment: .bottom, spacing: 8) {
+        HStack(alignment: .bottom, spacing: KitSpace.s) {
             #if os(iOS)
             UrTextField(
                 text: text,
@@ -172,7 +172,7 @@ struct EmailChangeSheet: View {
                 Image(systemName: "checkmark.circle.fill")
                     .foregroundColor(.urGreen)
                     .accessibilityHidden(true)
-                    .padding(.bottom, 8)
+                    .padding(.bottom, KitSpace.s)
             }
         }
     }

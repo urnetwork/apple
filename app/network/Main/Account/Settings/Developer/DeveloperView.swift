@@ -107,7 +107,7 @@ struct DeveloperView: View {
 
     private var introSection: some View {
         Section {
-            VStack(alignment: .leading, spacing: 8) {
+            VStack(alignment: .leading, spacing: KitSpace.s) {
                 Text("Tools for diagnosing connection freezes.")
                     .font(themeManager.currentTheme.secondaryBodyFont)
                     .foregroundColor(themeManager.currentTheme.textMutedColor)
@@ -122,7 +122,7 @@ struct DeveloperView: View {
                         .foregroundColor(themeManager.currentTheme.textColor)
                 }
             }
-            .padding(.vertical, 2)
+            .padding(.vertical, KitSpace.xs)
         }
     }
 
@@ -262,7 +262,7 @@ struct DeveloperView: View {
      * "0 · Default" would be the guess the read-back exists to avoid.
      */
     private var verbosityRow: some View {
-        VStack(alignment: .leading, spacing: 4) {
+        VStack(alignment: .leading, spacing: KitSpace.xs) {
             Stepper(
                 value: Binding(
                     // clamped for the control only -- an out-of-range level
@@ -303,7 +303,7 @@ struct DeveloperView: View {
                 .foregroundColor(themeManager.currentTheme.textMutedColor)
                 .fixedSize(horizontal: false, vertical: true)
         }
-        .padding(.vertical, 2)
+        .padding(.vertical, KitSpace.xs)
     }
 
     /**
@@ -329,7 +329,7 @@ struct DeveloperView: View {
         // in-flight guard. Muted the same way `actionRow` mutes a disabled
         // action -- one demoted-to-textMutedColor idiom for the whole screen.
         let isEnabled = !ipFamilyState.isApplying
-        return VStack(alignment: .leading, spacing: 4) {
+        return VStack(alignment: .leading, spacing: KitSpace.xs) {
             Button(action: cycleIpFamily) {
                 HStack {
                     // same words as android's dev_ip_family, the way "Log
@@ -359,7 +359,7 @@ struct DeveloperView: View {
                 .foregroundColor(themeManager.currentTheme.textMutedColor)
                 .fixedSize(horizontal: false, vertical: true)
         }
-        .padding(.vertical, 2)
+        .padding(.vertical, KitSpace.xs)
     }
 
     /**
@@ -385,7 +385,7 @@ struct DeveloperView: View {
      * has been mailed to support.
      */
     private var destinationWarning: some View {
-        HStack(alignment: .top, spacing: 8) {
+        HStack(alignment: .top, spacing: KitSpace.s) {
             Image(systemName: "exclamationmark.triangle.fill")
                 .foregroundColor(themeManager.currentTheme.dangerColor)
             Text(LogVerbosity.destinationWarning)
@@ -394,14 +394,14 @@ struct DeveloperView: View {
                 .fixedSize(horizontal: false, vertical: true)
             Spacer(minLength: 0)
         }
-        .padding(10)
+        .padding(KitSpace.s)
         .frame(maxWidth: .infinity, alignment: .leading)
         .background(
-            RoundedRectangle(cornerRadius: 8)
+            RoundedRectangle(cornerRadius: KitRadius.small)
                 .fill(themeManager.currentTheme.dangerColor.opacity(0.15))
         )
         .overlay(
-            RoundedRectangle(cornerRadius: 8)
+            RoundedRectangle(cornerRadius: KitRadius.small)
                 .stroke(themeManager.currentTheme.dangerColor, lineWidth: 1)
         )
     }
@@ -585,7 +585,7 @@ struct DeveloperView: View {
     // MARK: - Rows
 
     private func rowLabel(_ title: LocalizedStringKey, _ detail: LocalizedStringKey) -> some View {
-        VStack(alignment: .leading, spacing: 2) {
+        VStack(alignment: .leading, spacing: KitSpace.xs) {
             Text(title)
                 .font(themeManager.currentTheme.bodyFont)
                 .foregroundColor(themeManager.currentTheme.textColor)
@@ -647,10 +647,10 @@ struct DeveloperView: View {
     }
 
     private func exitRow(_ exit: ReliabilityExit) -> some View {
-        VStack(alignment: .leading, spacing: 4) {
+        VStack(alignment: .leading, spacing: KitSpace.xs) {
             HStack {
                 Text(exit.label)
-                    .font(.system(size: 14).monospaced())
+                    .font(themeManager.currentTheme.kitCodeFont)
                     .foregroundColor(themeManager.currentTheme.textColor)
                 Spacer()
                 Text("\(exit.flowCount) flows")
@@ -680,7 +680,7 @@ struct DeveloperView: View {
                     .foregroundColor(themeManager.currentTheme.textMutedColor)
             }
         }
-        .padding(.vertical, 2)
+        .padding(.vertical, KitSpace.xs)
     }
 }
 

@@ -54,15 +54,15 @@ struct LogViewerView: View {
                             .font(themeManager.currentTheme.secondaryBodyFont)
                             .foregroundColor(themeManager.currentTheme.textMutedColor)
                             .padding(.top, section.id == 0 ? 0 : 16)
-                            .padding(.bottom, 4)
+                            .padding(.bottom, KitSpace.xs)
                         if section.truncated {
                             Text(verbatim: "…")
-                                .font(.system(size: 11).monospaced())
+                                .font(themeManager.currentTheme.kitCodeFont)
                                 .foregroundColor(themeManager.currentTheme.textMutedColor)
                         }
                         ForEach(Array(section.lines.enumerated()), id: \.offset) { _, line in
                             Text(verbatim: line)
-                                .font(.system(size: 11).monospaced())
+                                .font(themeManager.currentTheme.kitCodeFont)
                                 .foregroundColor(themeManager.currentTheme.textColor)
                                 .frame(maxWidth: .infinity, alignment: .leading)
                         }
@@ -71,8 +71,8 @@ struct LogViewerView: View {
                         .frame(height: 1)
                         .id(bottomId)
                 }
-                .padding(.horizontal, 16)
-                .padding(.vertical, 8)
+                .padding(.horizontal, KitSpace.l)
+                .padding(.vertical, KitSpace.s)
                 .textSelection(.enabled)
             }
             .onAppear {

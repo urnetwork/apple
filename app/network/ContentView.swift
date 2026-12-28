@@ -71,7 +71,7 @@ struct ContentView: View {
             if deviceManager.storedAuthenticationStartupState == .retryableFailure {
                 VStack(spacing: KitSpace.l) {
                     Text("Couldn't restore your session")
-                        .font(.headline)
+                        .font(Theme.standard.bodyBoldFont)
                     Text("Try again to continue.")
                         .multilineTextAlignment(.center)
                     Button("Try again") {

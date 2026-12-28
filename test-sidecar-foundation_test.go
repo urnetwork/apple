@@ -791,6 +791,117 @@ func TestSidecarScreensTakeTheirStyleFromTheKit(t *testing.T) {
 	}
 }
 
+// What a screen from before the sidecar may not write. It draws with the
+// theme's faces and keeps the system's default stacks, so these are narrower
+// than a sidecar screen's: a face of its own, a number for a space, a radius,
+// a weight or a color.
+var olderStyleStrays = []struct {
+	kind    string
+	pattern *regexp.Regexp
+}{
+	// a symbol of 18 and more is a mark, sized like a picture
+	{"font", regexp.MustCompile(
+		`\.font\(\.(largeTitle|title[23]?|headline|subheadline|body|callout|footnote|caption2?)\b` +
+			`|Font\.(custom|largeTitle|title[23]?|headline|subheadline|body|callout|footnote|caption2?)\b` +
+			`|\.system\(size: *([0-9]|1[0-7])\b|\.system\(size: *[^0-9 ]|\.system\(\.|\.custom\(|(UI|NS)Font(\(|\.(system|monospaced|preferred))|[^.]\.preferredFont\(`)},
+	{"weight", regexp.MustCompile(`\.fontWeight\([^)]*\.(bold|medium|heavy|semibold|light|black)\b|\.bold\(\)`)},
+	{"space", regexp.MustCompile(`\.padding\([^()-]*\b[1-9]\d*\b|(spacing|Spacing|minLength): *[1-9]`)},
+	{"radius", regexp.MustCompile(`cornerRadius(: *|\()[1-9]`)},
+	{"color", regexp.MustCompile(
+		`Color\.(red|green|gray|blue|white|black|orange|yellow|pink|purple)\b` +
+			`|(foregroundColor|foregroundStyle|fill|background|tint|stroke)\(\.(red|green|gray|blue|white|black|orange|yellow|pink|purple)\b` +
+			`|\bColor\((hex|red|white|\.)|\bColor\("`)},
+}
+
+// What may stand in them, by file under app/network and a part of its line
+// ("" for all of the file's lines of that kind), and why.
+var olderStyleExceptions = []struct {
+	file   string
+	kind   string
+	line   string
+	reason string
+}{
+	{"Authenticate/AccountSignIn.swift", "space", ".padding(.bottom, 50)", "room above the snackbar"},
+	{"ContentView.swift", "space", ".padding(.bottom, 50)", "room above the snackbar"},
+	{"iOS/Navigation/MainTabView.swift", "space", ".padding(.bottom, 50)", "room above the tab bar"},
+	{"ContentView.swift", "font", ".system(size: 1)", "a hidden value for tests"},
+	{"Authenticate/LoginInitial/LoginInitialView.swift", "font", "LoginStackMetrics.tileIcon", "a tile's mark"},
+	{"Authenticate/LoginInitial/LoginInitialView.swift", "color", ".background(.white)", "wallet and provider tiles are white"},
+	{"Authenticate/SsoSignInButton.swift", "color", "", "the providers' marks"},
+	{"BittensorKey/BittensorKeyScreen.swift", "font", "monospacedSystemFont", "the system text view's own code face"},
+	{"Main/Account/ImportExtendersView.swift", "color", "", "over the camera's picture"},
+	{"Main/Account/Sessions/SessionsView.swift", "color", "", "the sdk's country color, white on it"},
+	{"Main/Account/Settings/AddAuthSheet.swift", "color", "#ab9ff2", "the wallet's brand"},
+	{"Shared/Views/SolanaSignMessageSheet.swift", "color", "#ab9ff2", "the wallet's brand"},
+	{"Main/Account/ShareExtendersView.swift", "color", "", "a QR code is black on white"},
+	{"Shared/Views/CryptoPay/CryptoInvoiceView.swift", "color", "Color.white", "a QR code is black on white"},
+	{"ConnectCanvasConnectingStateViewModel.swift", "color", "NSColor.black", "a fallback of a color conversion, never drawn"},
+	{"Main/Connect/ConnectStatsSections.swift", "font", "preferredFont", "measures a line, draws nothing"},
+	{"Main/Connect/ConnectStatsSections.swift", "color", "SdkGetColorHex", "the sdk's country color"},
+	{"Main/Connect/ConnectStatsSections.swift", "radius", "Skeleton(width: 6", "a dot's skeleton, round"},
+	{"Shared/Views/Stats/TransportDistributionBar.swift", "radius", "Skeleton(width: 6", "a dot's skeleton, round"},
+	{"Shared/Views/Stats/TransportDistributionBar.swift", "font", "systemFont(ofSize", "measures a line, draws nothing"},
+	{"Main/Connect/NetworkPeersSection.swift", "color", "SdkGetColorHex", "the sdk's country color"},
+	{"Main/Connect/ConnectView-iOS.swift", "radius", "cornerRadius: 2", "the drawer's handle, round"},
+	{"Main/Connect/ConnectView-iOS.swift", "color", "floatingShadow", "the drawer's shadow"},
+	{"NetworkApp.swift", "font", "UIFont(name:", "the bars' titles, in the guide's faces"},
+	{"NetworkApp.swift", "font", ".font(.headline)", "the system's own menu"},
+	{"Shared/Extensions/Color.swift", "color", "", "the colors are defined here"},
+	{"Shared/Views/AccountMenu.swift", "color", "proGold", "the Pro plan's own gold"},
+	{"Shared/Views/Connect/ConnectPillStack.swift", "font", "size * 0.85", "an icon sized with its pill"},
+	{"Shared/Views/Connect/ProviderGlobeView.swift", "color", "", "the globe's grid and the sdk's dots"},
+	{"Shared/Views/Connect/ProviderLocationsView.swift", "color", "colorHex", "the sdk's ring color"},
+	{"Shared/Views/ExtenderRings.swift", "color", "colorHex", "the sdk's ring color"},
+	{"Shared/Views/Stats/ExtenderPanel.swift", "color", "colorHex", "the sdk's ring color"},
+	{"Shared/Views/Stats/DnsSettingsView.swift", "color", "SdkGetColorHex", "the sdk's country color"},
+	{"Shared/Views/CryptoPay/PaymentMethodRowView.swift", "color", "colorScheme == .dark", "a payment brand's mark"},
+	{"Shared/Views/Introduction/GoldPlanDress.swift", "color", "", "the gold plan's own dress"},
+	{"Shared/Views/Introduction/IntroTraveller.swift", "color", "layerAlpha", "an illustration"},
+	{"Shared/Views/Introduction/ReferralGoldPanel.swift", "color", "", "the referral panel's own golds and green"},
+	{"Shared/Views/ReferralRoyalty/ReferralRoyalty.swift", "color", "", "the referral panel's own golds"},
+	{"Shared/Views/ProCelebration/ProSpriteFlight.swift", "color", "", "the celebration's own colors"},
+	{"Shared/Views/Widgets/QuickConnectAndWidgetsView.swift", "color", "Color(red:", "a picture of the system's widget tile"},
+}
+
+// The screens from before the sidecar take their faces, spaces, radii and
+// colors from the theme and the kit. The widgets are targets of their own, with
+// their own theme.
+func TestOlderScreensTakeTheirStyleFromTheTheme(t *testing.T) {
+	preview := regexp.MustCompile(`(?s)#if DEBUG\n#Preview.*?#endif|\n#Preview.*`)
+	used := make([]bool, len(olderStyleExceptions))
+	sources := sidecarFoundationSources(t)
+	for _, path := range slices.Sorted(maps.Keys(sources)) {
+		name := strings.TrimPrefix(path, "app/network/")
+		if slices.ContainsFunc([]string{"Main/Sidecar/", "Shared/Theme/", "Shared/Widgets/", "Shared/TransportDelay/", "Preview Content/"}, func(under string) bool {
+			return strings.HasPrefix(name, under)
+		}) {
+			continue
+		}
+		for _, line := range strings.Split(preview.ReplaceAllString(sources[path], ""), "\n") {
+			line, _, _ = strings.Cut(line, " // ")
+			for _, stray := range olderStyleStrays {
+				if !stray.pattern.MatchString(line) {
+					continue
+				}
+				allowed := false
+				for i, exception := range olderStyleExceptions {
+					if strings.HasSuffix(name, exception.file) && stray.kind == exception.kind && strings.Contains(line, exception.line) {
+						allowed, used[i] = true, true
+					}
+				}
+				if !allowed {
+					t.Errorf("%s: a %s that is not the theme's: %s", name, stray.kind, strings.TrimSpace(line))
+				}
+			}
+		}
+	}
+	for i, exception := range olderStyleExceptions {
+		if !used[i] {
+			t.Errorf("the exception %q %q (%s) names nothing now", exception.file, exception.line, exception.reason)
+		}
+	}
+}
+
 // The palettes of mmm/DESIGNSTYLE.md "Colour palettes": the five ramps, the two
 // grey ladders and the mixed roles.
 var sidecarGuideColors = strings.Fields(`
@@ -816,10 +927,7 @@ var sidecarOtherColors = map[string]string{
 	"0136CE": "the owner's dark hover of the filled #0039DE", "0234C5": "and its press",
 	// older screens: plan/finish/style-apple.md has each with the role it should be
 	"F8F8F8": "UrWhite's dark value and a wallet logo's tile",
-	"5B6400": "UrLightYellow's light value", "626200": "UrYellow's light value",
-	"D3D3D3": "typed text", "B4280F": "a text field's warning mark",
 	"FFE38A": "referral gold", "241A05": "referral gold's ink",
-	"C8604F": "muted coral", "A04030": "muted coral",
 }
 
 // Every color of the theme, of the Color extension and of the asset catalog is

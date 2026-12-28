@@ -61,6 +61,16 @@ enum KitSpace {
     static let codeLeading: CGFloat = 6
     #endif
 
+    /// a dialog of the app's own: how wide, without and with a form or a
+    /// list, and from its edge to its content
+    static let dialog: CGFloat = 440
+    static let dialogWide: CGFloat = 560
+    #if os(macOS)
+    static let dialogEdge = xl
+    #else
+    static let dialogEdge = l
+    #endif
+
     static func gap(_ gap: KitGap) -> CGFloat {
         switch gap {
         case .none:
@@ -154,6 +164,22 @@ private struct KitTypeModifier: ViewModifier {
     }
 }
 
+extension View {
+    /// A dialog of the app's own, over its scrim: the sheet's fill, a hairline
+    /// and a shadow, 12 round, 16 from the window's sides and 32 from its top
+    /// and bottom.
+    func kitDialog(width: CGFloat) -> some View {
+        let shape = RoundedRectangle(cornerRadius: KitRadius.group)
+        return padding(KitSpace.dialogEdge)
+            .background(ThemePalette.sheetColor, in: shape)
+            .overlay(shape.strokeBorder(ThemePalette.borderBaseColor, lineWidth: KitSpace.hairline))
+            .shadow(color: ThemePalette.floatingShadowColor, radius: KitSpace.s, y: KitSpace.xs)
+            .padding(.horizontal, KitSpace.edge)
+            .padding(.vertical, KitSpace.xxl)
+            .frame(maxWidth: width + 2 * KitSpace.edge)
+    }
+}
+
 /// The motion: only to explain a change of place, never on a refresh of data,
 /// and none under Reduce Motion.
 enum KitMotion {
@@ -219,14 +245,15 @@ enum KitColor {
     static let good = ThemePalette.connectAddedColor
     static let goodText = Color("UrGreen")
     static let caution = ThemePalette.connectingStatusColor
-    static let failed = ThemePalette.warningIconColor
+    static let failed = ThemePalette.connectFailedColor
     /// a selected row's fill, a step up from its card
     static let selected = ThemePalette.connectShapeHoverColor
-    /// how much of the page's color lies over what waits behind a question
-    static let veilOpacity = 0.75
     /// what can't be used now
     static let disabledOpacity = 0.38
+    /// a filled danger button under the pointer and pressed: the ink over it
+    static let hoverWash = 0.08
+    static let pressedWash = 0.12
     /// over a card: a message the person wrote, and one their agent did
-    static let mine = Color("UrPink").opacity(0.12)
-    static let agent = ThemePalette.accentMarkColor.opacity(0.10)
+    static let mine = Color("UrPink").opacity(0.14)
+    static let agent = ThemePalette.accentMarkColor.opacity(0.14)
 }

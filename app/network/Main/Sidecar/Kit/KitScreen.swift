@@ -247,12 +247,14 @@ struct KitSheet<Content: View, Foot: View>: View {
                     .padding(KitSpace.edge)
             }
         }
-        .frame(maxWidth: TabletLayout.contentWidth)
+        // a dialog's edge is wider than a page's
+        .padding(.horizontal, KitSpace.dialogEdge - KitSpace.edge)
+        .frame(maxWidth: KitSpace.dialogWide)
         .frame(maxWidth: .infinity)
         .kitType()
         .background(themeManager.currentTheme.backgroundColor.ignoresSafeArea())
         #if os(macOS)
-        .frame(minWidth: 400, idealWidth: TabletLayout.contentWidth, minHeight: 320)
+        .frame(minWidth: KitSpace.dialog, idealWidth: KitSpace.dialogWide, minHeight: 320)
         #endif
     }
 }

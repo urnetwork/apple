@@ -42,15 +42,15 @@ struct BurnerField: View {
                 .accessibilityHidden(true)
             field
                 .font(themeManager.currentTheme.kitBodyFont)
-                .foregroundColor(isEnabled ? ThemePalette.typedTextColor : themeManager.currentTheme.textMutedColor)
+                .foregroundColor(isEnabled ? ThemePalette.textColor : themeManager.currentTheme.textMutedColor)
                 .disabled(!isEnabled)
                 .accessibilityLabel(Text(verbatim: label))
                 .background(
                     themeManager.currentTheme.tintedBackgroundBase,
-                    in: RoundedRectangle(cornerRadius: KitRadius.group)
+                    in: RoundedRectangle(cornerRadius: KitRadius.small)
                 )
                 .overlay(
-                    RoundedRectangle(cornerRadius: KitRadius.group)
+                    RoundedRectangle(cornerRadius: KitRadius.small)
                         .strokeBorder(themeManager.currentTheme.borderEmphasisColor, lineWidth: KitSpace.hairline)
                 )
         }

@@ -3,6 +3,7 @@ package main
 import (
 	"bytes"
 	"encoding/json"
+	"fmt"
 	"io/fs"
 	"maps"
 	"os"
@@ -10,6 +11,7 @@ import (
 	"regexp"
 	"runtime"
 	"slices"
+	"strconv"
 	"strings"
 	"testing"
 )
@@ -600,6 +602,8 @@ func TestSidecarKitValuesAreTheTables(t *testing.T) {
 		"target: CGFloat = 44\n", "button: CGFloat = 48\n", "row: CGFloat = 56\n",
 		"icon: CGFloat = 24\n", "avatar: CGFloat = 40\n", "dot: CGFloat = 8\n", "track: CGFloat = 6\n",
 		"segment: CGFloat = 2\n", "group: CGFloat = 12\n", "small: CGFloat = 8\n",
+		"dialog: CGFloat = 440\n", "dialogWide: CGFloat = 560\n", "disabledOpacity = 0.38\n",
+		"hoverWash = 0.08\n", "pressedWash = 0.12\n",
 		"leading: CGFloat = 3\n", "codeLeading: CGFloat = 4\n", "codeLeading: CGFloat = 6\n",
 		"Font.custom(\"ABCGravity-Extended\", size: 20, relativeTo: .body)",
 		"Font.custom(\"PPNeueMontreal-Regular\", size: 11, relativeTo: .caption)",
@@ -666,6 +670,8 @@ var sidecarStyleStrays = []struct {
 	{"size", regexp.MustCompile(
 		`\b(width|height|minWidth|minHeight|idealWidth|idealHeight|maxWidth|maxHeight|lineWidth): *([2-9]|[1-9]\d)` +
 			`|(CGFloat|Double) = ([2-9]|[1-9]\d)`)},
+	// an action has one of the kit's three weights
+	{"button", regexp.MustCompile(`\bUrButton\(|\.buttonStyle\(\.(bordered|borderedProminent|borderless)\)`)},
 	{"radius", regexp.MustCompile(`(cornerRadius|radius)(: *|\()[1-9]`)},
 	{"color", regexp.MustCompile(
 		`Color\.(red|green|gray|blue|white|black|orange|yellow|pink|purple|primary|secondary|accentColor)\b` +
@@ -735,6 +741,7 @@ var sidecarStyleExceptions = []struct {
 	{"Shell/MainNavigationTabLabel.swift", "width: Double = 32", "the tab bar's image, as the shipped tabs draw theirs"},
 	{"Shell/SidecarAccountRows.swift", "width: 88", "a skeleton's bar where an amount will be"},
 	{"Team/TeamAddSheet.swift", "size: CGFloat = 240", "a QR code's size"},
+	{"Kit/KitControls.swift", "UrButton(", "the kit's button is drawn here"},
 	// windows and sheets on a Mac open at a size of their own
 	{"", ".frame(minWidth:", "a window's or a sheet's least size"},
 }
@@ -772,6 +779,102 @@ func TestSidecarScreensTakeTheirStyleFromTheKit(t *testing.T) {
 	for i, exception := range sidecarStyleExceptions {
 		if !used[i] {
 			t.Errorf("the exception %q %q (%s) names nothing now", exception.file, exception.line, exception.reason)
+		}
+	}
+}
+
+// The palettes of mmm/DESIGNSTYLE.md "Colour palettes": the five ramps, the two
+// grey ladders and the mixed roles.
+var sidecarGuideColors = strings.Fields(`
+	E5F2FD D6E6F4 A4C4F4 638BFC 2A60FF 0039DE 1000CD 1B119A 1A1460
+	FAE7FF F5CEFF ED8FFF E974FE DC40F5 C320D9 A417B4 721778 4B0151
+	FFE5E1 FFCEC7 FFABA0 FF6C58 F8523B E5351D C12914 7B2215 421006
+	F9FFCF EFF7BB E9F37D E6EA23 D7DC00 BFC300 9B9E00 797C00 444600
+	D6FFC8 B0FF97 87FB67 53F12A 31D70B 21AC04 1B8308 185710 063102
+	101010 151515 1C1C1C 242424 2A2A2A 2B2B2B FFFFFF 989898 5A5A5A
+	DCDFE4 E4E7EB E9EBEF F1F3F7 C9CCD1 A9AEB6 4A4D52 5C6066
+	A0221A 245785 F5C242 734A00 FFC400 6A5100 4F5C00 9C7000
+	FFE082 F5B93C FFD76A`)
+
+// The colors the app defines that the guide's tables don't have. Every one is
+// drawn only by screens from before the sidecar, or is a fill or a state the
+// guide names elsewhere.
+var sidecarOtherColors = map[string]string{
+	// the guide's role table and "Dark and light themes"
+	"C8C8C8": "the drawer's handle", "6B7280": "a provider not added",
+	"000000": "the notice pill and the scrim",
+	"2152E6": "a filled button's hover", "1A47CC": "a filled button's press",
+	"0136CE": "the owner's dark hover of the filled #0039DE", "0234C5": "and its press",
+	// older screens: plan/finish/style-apple.md has each with the role it should be
+	"F8F8F8": "UrWhite's dark value and a wallet logo's tile",
+	"5B6400": "UrLightYellow's light value", "626200": "UrYellow's light value",
+	"D3D3D3": "typed text", "B4280F": "a text field's warning mark",
+	"FFE38A": "referral gold", "241A05": "referral gold's ink",
+	"C8604F": "muted coral", "A04030": "muted coral",
+}
+
+// Every color of the theme, of the Color extension and of the asset catalog is
+// one of the guide's, so a new shade fails here until it stands there.
+func TestSidecarPaletteIsTheGuides(t *testing.T) {
+	found := map[string]string{}
+	literal := regexp.MustCompile(`Color\(hex: (?:0x|"#?)([0-9A-Fa-f]{6})\b`)
+	for _, path := range []string{"app/network/Shared/Theme/ThemeManager.swift", "app/network/Shared/Extensions/Color.swift"} {
+		for _, match := range literal.FindAllStringSubmatch(sidecarFoundationRead(t, path), -1) {
+			found[strings.ToUpper(match[1])] = path
+		}
+	}
+	sets, err := filepath.Glob(filepath.Join(sidecarFoundationRoot(t), "app/network/*/*.xcassets/*.colorset/Contents.json"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	more, err := filepath.Glob(filepath.Join(sidecarFoundationRoot(t), "app/network/*.xcassets/*.colorset/Contents.json"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	component := regexp.MustCompile(`"(red|green|blue)"\s*:\s*"(0x[0-9A-Fa-f]{2}|[0-9.]+)"`)
+	for _, path := range append(sets, more...) {
+		data, err := os.ReadFile(path)
+		if err != nil {
+			t.Fatal(err)
+		}
+		values := map[string]int{}
+		order := 0
+		for _, match := range component.FindAllStringSubmatch(string(data), -1) {
+			var value float64
+			if digits, ok := strings.CutPrefix(match[2], "0x"); ok {
+				parsed, _ := strconv.ParseInt(digits, 16, 32)
+				value = float64(parsed)
+			} else {
+				value, _ = strconv.ParseFloat(match[2], 64)
+				if strings.Contains(match[2], ".") {
+					value *= 255
+				}
+			}
+			values[match[1]] = int(value + 0.5)
+			if order++; order%3 == 0 {
+				found[fmt.Sprintf("%02X%02X%02X", values["red"], values["green"], values["blue"])] = path
+			}
+		}
+	}
+	if len(found) < 20 {
+		t.Fatalf("only %d colors were read", len(found))
+	}
+	for _, value := range slices.Sorted(maps.Keys(found)) {
+		if _, other := sidecarOtherColors[value]; !other && !slices.Contains(sidecarGuideColors, value) {
+			t.Errorf("#%s is not of the guide's palettes: %s", value, found[value])
+		}
+	}
+	// the roles the sidecar's surfaces and marks take
+	theme := strings.Join(strings.Fields(sidecarFoundationRead(t, "app/network/Shared/Theme/ThemeManager.swift")), " ")
+	for name, values := range map[string][2]string{
+		"sheetColor": {"151515", "E9EBEF"}, "panelColor": {"2A2A2A", "DCDFE4"},
+		"sheetPanelColor": {"2A2A2A", "E9EBEF"}, "pressedSurfaceColor": {"2A2A2A", "F1F3F7"},
+		"connectShapeHoverColor": {"242424", "F1F3F7"}, "connectFailedColor": {"FF6C58", "E5351D"},
+		"textMutedColor": {"989898", "4A4D52"}, "faintDecorationColor": {"5A5A5A", "5C6066"},
+	} {
+		want := fmt.Sprintf("static let %s = Color( dark: Color(hex: 0x%s), light: Color(hex: 0x%s) )", name, values[0], values[1])
+		if !strings.Contains(theme, want) {
+			t.Errorf("ThemePalette.%s is not #%s and #%s", name, values[0], values[1])
 		}
 	}
 }

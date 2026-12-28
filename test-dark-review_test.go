@@ -21,7 +21,7 @@ import (
 // and P2P series #2A60FF; the drawer and sheets #151515; the drawer's handle
 // #C8C8C8 and its rule the hairline; inactive tabs #989898; disabled 38%; one
 // danger color, icons included; faint text the secondary #989898 with
-// decoration kept at #595959; control outlines white at 35%; one snackbar;
+// decoration kept at #5A5A5A; control outlines white at 35%; one snackbar;
 // location colors lightened for the dark cards; providers not added gray.
 // Both palettes are pinned here with their floors: 4.5:1 for text and 3:1 for
 // marks, on #DCDFE4 and #E9EBEF in light and on #101010, #151515, #1C1C1C and
@@ -174,7 +174,7 @@ func TestDarkReviewBothPalettes(t *testing.T) {
 		"textColor":              {"FFFFFF", "101010"},
 		"textMutedColor":         {"989898", "4A4D52"},
 		"textFaintColor":         {"989898", "5C6066"},
-		"faintDecorationColor":   {"595959", "5C6066"},
+		"faintDecorationColor":   {"5A5A5A", "5C6066"},
 		"dangerColor":            {"FF6C58", "A0221A"},
 		"warningIconColor":       {"FF6C58", "B4280F"},
 		"accentTextColor":        {"638BFC", "0039DE"},
@@ -404,7 +404,7 @@ func TestDarkReviewSurfacesAndStates(t *testing.T) {
 	}
 
 	button := darkReviewCode(darkReviewRead(t, "app/network/Shared/Views/Components/UrButton.swift"))
-	for _, want := range []string{"darkens: style == .primary ))", "if enabled || isProcessing { 1 } else { 0.38 }"} {
+	for _, want := range []string{"darkens: style == .primary, radius: look?.radius ?? 8,", "if enabled || isProcessing { 1 } else { 0.38 }"} {
 		if !strings.Contains(button, want) {
 			t.Errorf("UrButton is not %s", want)
 		}
@@ -430,7 +430,7 @@ func TestDarkReviewSurfacesAndStates(t *testing.T) {
 		".foregroundColor(ThemePalette.snackbarTextColor)",
 		".stroke(themeManager.currentTheme.borderBaseColor, lineWidth: 1)")
 
-	// decoration keeps #595959, text and meaningful icons take #989898
+	// decoration keeps #5A5A5A, text and meaningful icons take #989898
 	decoration := 0
 	for _, rel := range []string{
 		"app/network/Shared/Views/Components/Skeleton.swift",
@@ -530,7 +530,7 @@ func TestDarkReviewSurfacesAndStates(t *testing.T) {
 
 // Row arrows read (owner, 2026-12-08: "Readable gray on all"): every chevron
 // takes a readable role, the faint text or the secondary (#989898 under the
-// dark appearance), never the decorative #595959 role.
+// dark appearance), never the decorative #5A5A5A role.
 func TestDarkReviewChevronsReadable(t *testing.T) {
 	root := darkReviewRoot(t)
 	chevron := regexp.MustCompile(`Image\(systemName: "chevron[^"]*"\)`)

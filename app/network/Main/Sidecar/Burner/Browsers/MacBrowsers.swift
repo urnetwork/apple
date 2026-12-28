@@ -193,17 +193,12 @@ struct BrowserQuestionPage: View {
                         accept: KitAction(label: sidecarText("browsers_allow"), isEnabled: isEnabled, run: onAllow)
                     )
                 }
-                .padding(KitSpace.l)
-                .background(ThemePalette.sheetColor, in: RoundedRectangle(cornerRadius: KitRadius.group))
-                .padding(KitSpace.edge)
-                .frame(maxWidth: TabletLayout.contentWidth)
+                .kitDialog(width: KitSpace.dialog)
                 .frame(maxWidth: .infinity, minHeight: geometry.size.height)
             }
         }
         .kitType()
-        .background(
-            ThemeManager.shared.currentTheme.backgroundColor.opacity(KitColor.veilOpacity).ignoresSafeArea()
-        )
+        .background(ThemePalette.scrimColor.ignoresSafeArea())
     }
 }
 #endif

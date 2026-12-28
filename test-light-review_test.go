@@ -516,7 +516,7 @@ func TestLightReviewSheets(t *testing.T) {
 		}
 	}
 	reviewInOrder(t, "Theme.sheet", manager,
-		"static let sheet: Theme = { var theme = Theme.standard theme.backgroundColor = ThemePalette.sheetColor theme.tintedBackgroundBase = ThemePalette.sheetCardColor return theme }()")
+		"static let sheet: Theme = { var theme = Theme.standard theme.backgroundColor = ThemePalette.sheetColor theme.tintedBackgroundBase = ThemePalette.sheetCardColor theme.panelColor = ThemePalette.sheetPanelColor return theme }()")
 
 	fold := reviewCode(reviewRead(t, "app/network/Shared/Extensions/FoldPresentation.swift"))
 	if n := strings.Count(fold, ".modifier(SheetOffTheFold()) .sheetSurface()"); n != 2 {
@@ -595,7 +595,7 @@ func TestLightReviewSheets(t *testing.T) {
 func TestLightReviewControlsAndFloatingSurfaces(t *testing.T) {
 	button := reviewCode(reviewRead(t, "app/network/Shared/Views/Components/UrButton.swift"))
 	reviewInOrder(t, "UrButton", button,
-		".buttonStyle(UrButtonFillStyle( fill: backgroundColor, hoverFill: ThemePalette.primaryHoverColor, pressedFill: ThemePalette.primaryPressedColor, darkens: style == .primary ))",
+		".buttonStyle(UrButtonFillStyle( fill: backgroundColor, hoverFill: ThemePalette.primaryHoverColor, pressedFill: ThemePalette.primaryPressedColor, darkens: style == .primary, radius: look?.radius ?? 8, washes: look?.washes ?? false, surface: look?.surface ?? false ))",
 		"case .secondary: return ThemePalette.secondaryButtonColor",
 		"if enabled || isProcessing { 1 } else { 0.38 }",
 		"} else if style == .secondary { ThemePalette.secondaryButtonBorderColor")
@@ -605,8 +605,8 @@ func TestLightReviewControlsAndFloatingSurfaces(t *testing.T) {
 	reviewInOrder(t, "UrButtonFillBody", button,
 		"@Environment(\\.isFocused) private var isFocused",
 		"if configuration.isPressed { return pressedFill } return isHovered ? hoverFill : fill",
-		"RoundedRectangle(cornerRadius: 12) .stroke(ThemePalette.focusRingColor, lineWidth: 2) .padding(-3) .opacity(isFocused ? 1 : 0)",
-		".background(RoundedRectangle(cornerRadius: 8).fill(currentFill))",
+		"RoundedRectangle(cornerRadius: radius + 4) .stroke(ThemePalette.focusRingColor, lineWidth: 2) .padding(-3) .opacity(isFocused ? 1 : 0)",
+		".background( RoundedRectangle(cornerRadius: radius) .fill(currentFill) .overlay(RoundedRectangle(cornerRadius: radius).fill(ThemePalette.inkColor).opacity(wash)) )",
 		"if #available(iOS 17.0, macOS 14.0, *) { label .focusEffectDisabled() .overlay(ring) }")
 
 	manager := reviewCode(reviewRead(t, "app/network/Shared/Theme/ThemeManager.swift"))

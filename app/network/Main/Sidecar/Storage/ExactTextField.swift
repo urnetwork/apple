@@ -43,7 +43,7 @@ private struct ExactTextInput: UIViewRepresentable {
         field.returnKeyType = .done
         field.font = KitTextFace.body.font(at: context.environment.dynamicTypeSize)
         field.adjustsFontForContentSizeCategory = true
-        field.textColor = UIColor(ThemePalette.typedTextColor)
+        field.textColor = UIColor(ThemePalette.textColor)
         field.setContentHuggingPriority(.defaultLow, for: .horizontal)
         field.setContentCompressionResistancePriority(.defaultLow, for: .horizontal)
         field.delegate = context.coordinator
@@ -93,7 +93,7 @@ private struct ExactTextInput: NSViewRepresentable {
         field.focusRingType = .none
         field.isAutomaticTextCompletionEnabled = false
         field.font = KitTextFace.body.font(at: context.environment.dynamicTypeSize)
-        field.textColor = NSColor(ThemePalette.typedTextColor)
+        field.textColor = NSColor(ThemePalette.textColor)
         field.usesSingleLineMode = true
         field.cell?.isScrollable = true
         field.setContentHuggingPriority(.defaultLow, for: .horizontal)

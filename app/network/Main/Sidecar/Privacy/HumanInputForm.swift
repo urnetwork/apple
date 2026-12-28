@@ -284,7 +284,7 @@ private struct HumanInputField: UIViewRepresentable {
         field.returnKeyType = .done
         field.font = KitTextFace.body.font(at: context.environment.dynamicTypeSize)
         field.adjustsFontForContentSizeCategory = true
-        field.textColor = UIColor(ThemePalette.typedTextColor)
+        field.textColor = UIColor(ThemePalette.textColor)
         field.setContentHuggingPriority(.defaultLow, for: .horizontal)
         field.setContentCompressionResistancePriority(.defaultLow, for: .horizontal)
         field.delegate = context.coordinator
@@ -325,7 +325,7 @@ private struct HumanInputField: NSViewRepresentable {
         field.focusRingType = .none
         field.contentType = .password
         field.font = KitTextFace.body.font(at: context.environment.dynamicTypeSize)
-        field.textColor = NSColor(ThemePalette.typedTextColor)
+        field.textColor = NSColor(ThemePalette.textColor)
         field.setContentHuggingPriority(.defaultLow, for: .horizontal)
         field.setContentCompressionResistancePriority(.defaultLow, for: .horizontal)
         slot.field = field

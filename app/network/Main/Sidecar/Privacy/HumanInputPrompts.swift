@@ -114,19 +114,12 @@ private struct HumanInputPage: View {
                         ended
                     }
                 }
-                .padding(KitSpace.l)
-                .background(
-                    ThemePalette.sheetColor, in: RoundedRectangle(cornerRadius: KitRadius.group)
-                )
-                .padding(KitSpace.edge)
-                .frame(maxWidth: TabletLayout.contentWidth)
+                .kitDialog(width: KitSpace.dialogWide)
                 .frame(maxWidth: .infinity, minHeight: geometry.size.height)
             }
         }
         .kitType()
-        .background(
-            ThemeManager.shared.currentTheme.backgroundColor.opacity(KitColor.veilOpacity).ignoresSafeArea()
-        )
+        .background(ThemePalette.scrimColor.ignoresSafeArea())
     }
 
     /// A request that ended without the person's word: nothing was sent, and

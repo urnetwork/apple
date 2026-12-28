@@ -17,6 +17,17 @@ enum UrButtonStyle {
     case outlineDanger
 }
 
+/// What a button of the sidecar's kit has of its own.
+struct UrButtonLook {
+    let font: Font
+    let words: Color
+    var edge: Color = .clear
+    var radius: CGFloat
+    var sides: CGFloat
+    var washes = false
+    var surface = false
+}
+
 struct UrButton: View {
     
     @EnvironmentObject var themeManager: ThemeManager
@@ -35,10 +46,9 @@ struct UrButton: View {
     // of `text`
     var words: String? = nil
     var height: CGFloat = 48
-    // the sidecar's kit has its own corners, and lets a button grow with its
-    // words; the screens from before it keep theirs
-    var radius: CGFloat = 8
-    var growsWithText = false
+    // the sidecar's kit draws its own weights (mmm/DESIGNSTYLE.md "Buttons");
+    // the screens from before it have nil, and keep theirs
+    var look: UrButtonLook? = nil
     
     var body: some View {
         
@@ -68,8 +78,8 @@ struct UrButton: View {
                 }
             }
             .frame(maxWidth: isFullWidth ? .infinity : nil)
-            .frame(minHeight: height, maxHeight: growsWithText ? nil : height)
-            .padding(.horizontal, 32)
+            .frame(minHeight: height, maxHeight: look == nil ? height : nil)
+            .padding(.horizontal, look?.sides ?? 32)
             .contentShape(Rectangle())
         }
         // a filled button's fill darkens under the pointer and while pressed,
@@ -79,11 +89,13 @@ struct UrButton: View {
             hoverFill: ThemePalette.primaryHoverColor,
             pressedFill: ThemePalette.primaryPressedColor,
             darkens: style == .primary,
-            radius: radius
+            radius: look?.radius ?? 8,
+            washes: look?.washes ?? false,
+            surface: look?.surface ?? false
         ))
         .overlay(
-            RoundedRectangle(cornerRadius: radius)
-                .stroke(borderColor, lineWidth: borderWidth)
+            RoundedRectangle(cornerRadius: look?.radius ?? 8)
+                .stroke(look.map { $0.edge } ?? borderColor, lineWidth: borderWidth)
         )
         .opacity(opacity)
         .disabled(!enabled || isProcessing)
@@ -94,15 +106,13 @@ struct UrButton: View {
         HStack(spacing: 8) {
             if let leadingSystemImage {
                 Image(systemName: leadingSystemImage)
-                    .font(themeManager.currentTheme.toolbarTitleFont.bold())
-                    .foregroundColor(foregroundColor)
+                    .font(labelFont)
+                    .foregroundColor(wordColor)
             }
 
             (words.map { Text(verbatim: $0) } ?? Text(text))
-                .foregroundColor(foregroundColor)
-                .font(
-                    themeManager.currentTheme.toolbarTitleFont.bold()
-                )
+                .foregroundColor(wordColor)
+                .font(labelFont)
             
             if let trailingIcon {
                 Image(trailingIcon)
@@ -110,9 +120,17 @@ struct UrButton: View {
         }
     }
     
+    private var labelFont: Font {
+        look?.font ?? themeManager.currentTheme.toolbarTitleFont.bold()
+    }
+    
+    private var wordColor: Color {
+        look?.words ?? foregroundColor
+    }
+    
     private var processingIndicator: some View {
         ProgressView()
-            .tint(foregroundColor)
+            .tint(wordColor)
             .controlSize(.small)
             .frame(width: 18, height: 18)
     }
@@ -195,6 +213,10 @@ private struct UrButtonFillStyle: ButtonStyle {
     // a filled button: its fill darkens under the pointer and while pressed
     let darkens: Bool
     let radius: CGFloat
+    // a filled danger button: the ink is laid over its fill
+    let washes: Bool
+    // an outlined button, which has no fill until it is under the pointer
+    let surface: Bool
 
     func makeBody(configuration: Configuration) -> some View {
         UrButtonFillBody(
@@ -203,7 +225,9 @@ private struct UrButtonFillStyle: ButtonStyle {
             hoverFill: hoverFill,
             pressedFill: pressedFill,
             darkens: darkens,
-            radius: radius
+            radius: radius,
+            washes: washes,
+            surface: surface
         )
     }
 }
@@ -219,8 +243,26 @@ private struct UrButtonFillBody: View {
     let pressedFill: Color
     let darkens: Bool
     let radius: CGFloat
+    let washes: Bool
+    let surface: Bool
+
+    private var wash: Double {
+        guard washes else {
+            return 0
+        }
+        if configuration.isPressed {
+            return KitColor.pressedWash
+        }
+        return isHovered ? KitColor.hoverWash : 0
+    }
 
     private var currentFill: Color {
+        if surface {
+            if configuration.isPressed {
+                return ThemePalette.pressedSurfaceColor
+            }
+            return isHovered ? ThemePalette.connectShapeHoverColor : fill
+        }
         guard darkens else {
             return fill
         }
@@ -240,8 +282,12 @@ private struct UrButtonFillBody: View {
         let label = configuration.label
             // a fill that does not darken still answers a press, as the
             // plain style did
-            .opacity(configuration.isPressed && !darkens ? 0.7 : 1)
-            .background(RoundedRectangle(cornerRadius: radius).fill(currentFill))
+            .opacity(configuration.isPressed && !darkens && !washes && !surface ? 0.7 : 1)
+            .background(
+                RoundedRectangle(cornerRadius: radius)
+                    .fill(currentFill)
+                    .overlay(RoundedRectangle(cornerRadius: radius).fill(ThemePalette.inkColor).opacity(wash))
+            )
             .onHover { hovering in
                 isHovered = hovering
             }

@@ -427,6 +427,7 @@ extension Theme {
         var theme = Theme.standard
         theme.backgroundColor = ThemePalette.sheetColor
         theme.tintedBackgroundBase = ThemePalette.sheetCardColor
+        theme.panelColor = ThemePalette.sheetPanelColor
         return theme
     }()
 }
@@ -636,6 +637,26 @@ enum ThemePalette {
         light: Color(hex: 0xE9EBEF)
     )
     /// White, light #101010 (14.2:1 on the page).
+    /// A panel in a card: code, a quote, a result. On the page's card, and on
+    /// a sheet's.
+    static let panelColor = Color(
+        dark: Color(hex: 0x2A2A2A),
+        light: Color(hex: 0xDCDFE4)
+    )
+    static let sheetPanelColor = Color(
+        dark: Color(hex: 0x2A2A2A),
+        light: Color(hex: 0xE9EBEF)
+    )
+    /// A surface that is pressed: two steps up its ladder.
+    static let pressedSurfaceColor = Color(
+        dark: Color(hex: 0x2A2A2A),
+        light: Color(hex: 0xF1F3F7)
+    )
+    /// What lies behind a sheet or a dialog of the app's own.
+    static let scrimColor = Color(
+        dark: Color.black.opacity(0.6),
+        light: Color(hex: 0x101010, opacity: 0.32)
+    )
     static let textColor = Color(
         dark: Color.white,
         light: Color(hex: 0x101010)
@@ -657,7 +678,7 @@ enum ThemePalette {
     /// appearance: disabled content, tracks and dividers, the skeleton's
     /// shimmer, inactive page dots; light #5C6066 as before.
     static let faintDecorationColor = Color(
-        dark: Color(hex: 0x595959),
+        dark: Color(hex: 0x5A5A5A),
         light: Color(hex: 0x5C6066)
     )
     /// Blue text and links: #638BFC under the dark appearance (6.0:1 on the

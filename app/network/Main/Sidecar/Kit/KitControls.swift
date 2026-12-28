@@ -79,8 +79,7 @@ struct KitButton: View {
                 isProcessing: isBusy,
                 words: action.label,
                 height: KitSpace.button,
-                radius: KitRadius.group,
-                growsWithText: true
+                look: look(words: action.isDanger ? ThemePalette.onAccentTextColor : ThemePalette.onBlueFillTextColor, washes: action.isDanger)
             )
         case .secondary:
             UrButton(
@@ -92,8 +91,11 @@ struct KitButton: View {
                 isProcessing: isBusy,
                 words: action.label,
                 height: KitSpace.button,
-                radius: KitRadius.group,
-                growsWithText: true
+                look: look(
+                    words: action.isDanger ? themeManager.currentTheme.dangerColor : themeManager.currentTheme.textColor,
+                    edge: themeManager.currentTheme.borderEmphasisColor,
+                    surface: true
+                )
             )
         case .text:
             Button(role: action.isDanger ? .destructive : nil, action: action.run) {
@@ -115,9 +117,21 @@ struct KitButton: View {
                 .frame(minWidth: KitSpace.target, minHeight: KitSpace.target)
                 .contentShape(Rectangle())
             }
-            .buttonStyle(.plain)
+            .buttonStyle(KitMinimalStyle())
             .disabled(!isEnabled || isBusy)
         }
+    }
+
+    private func look(words: Color, edge: Color = .clear, washes: Bool = false, surface: Bool = false) -> UrButtonLook {
+        UrButtonLook(
+            font: themeManager.currentTheme.kitBodyFont.weight(KitType.strong),
+            words: words,
+            edge: edge,
+            radius: KitRadius.group,
+            sides: KitSpace.l,
+            washes: washes,
+            surface: surface
+        )
     }
 
     private var textColor: Color {
@@ -125,6 +139,32 @@ struct KitButton: View {
             return themeManager.currentTheme.textMutedColor
         }
         return action.isDanger ? themeManager.currentTheme.dangerColor : themeManager.currentTheme.accentTextColor
+    }
+}
+
+/// The minimal button: no fill and no edge until it is under the pointer or
+/// pressed.
+private struct KitMinimalStyle: ButtonStyle {
+    func makeBody(configuration: Configuration) -> some View {
+        KitMinimalPress(isPressed: configuration.isPressed) {
+            configuration.label
+        }
+    }
+}
+
+private struct KitMinimalPress<Label: View>: View {
+    @State private var isHovered = false
+
+    let isPressed: Bool
+    @ViewBuilder let label: Label
+
+    var body: some View {
+        label
+            .background(
+                isPressed ? ThemePalette.pressedSurfaceColor : isHovered ? KitColor.selected : .clear,
+                in: RoundedRectangle(cornerRadius: KitRadius.group)
+            )
+            .onHover { isHovered = $0 }
     }
 }
 
@@ -361,7 +401,7 @@ struct KitSearch: View {
             )
             .textFieldStyle(.plain)
             .font(themeManager.currentTheme.kitBodyFont)
-            .foregroundColor(ThemePalette.typedTextColor)
+            .foregroundColor(ThemePalette.textColor)
             .autocorrectionDisabled()
             #if os(iOS)
             .textInputAutocapitalization(.never)
@@ -385,7 +425,7 @@ struct KitSearch: View {
         .padding(.trailing, text.isEmpty ? KitSpace.m : 0)
         .frame(minHeight: KitSpace.target)
         .background(themeManager.currentTheme.tintedBackgroundBase, in: Capsule())
-        .overlay(Capsule().strokeBorder(themeManager.currentTheme.borderBaseColor, lineWidth: KitSpace.hairline))
+        .overlay(Capsule().strokeBorder(themeManager.currentTheme.borderEmphasisColor, lineWidth: KitSpace.hairline))
     }
 }
 

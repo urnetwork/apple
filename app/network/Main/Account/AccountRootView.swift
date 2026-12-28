@@ -333,7 +333,7 @@ struct AccountRootView: View {
                         cryptoPlanLines
                         #endif
 
-                        Spacer().frame(height: 8)
+                        Spacer().frame(height: KitSpace.s)
                      
                         UsageBar(
                             availableByteCount: subscriptionBalanceViewModel.availableByteCount,
@@ -380,17 +380,17 @@ struct AccountRootView: View {
                                 Spacer()
 
                                 Image(systemName: "chevron.right")
-                                    .font(.system(size: 12, weight: .semibold))
+                                    .font(themeManager.currentTheme.kitCaptionFont)
                                     .foregroundColor(themeManager.currentTheme.textMutedColor)
                             }
                             .contentShape(Rectangle())
-                            .padding(.vertical, 12)
+                            .padding(.vertical, KitSpace.m)
                         }
                         .buttonStyle(.plain)
                         
                         Divider()
                             .background(themeManager.currentTheme.borderBaseColor)
-                            .padding(.vertical, 16)
+                            .padding(.vertical, KitSpace.l)
                         
                         HStack {
                             Text("Points earned")
@@ -415,9 +415,9 @@ struct AccountRootView: View {
                                 ProgressView()
                                 Spacer()
                             }
-                            .padding(.vertical, 8)
+                            .padding(.vertical, KitSpace.s)
                         case .failed:
-                            Spacer().frame(height: 4)
+                            Spacer().frame(height: KitSpace.xs)
                             SectionLoadFailedView(retry: {
                                 Task {
                                     await accountPointsStore.fetchAccountPoints()
@@ -426,11 +426,11 @@ struct AccountRootView: View {
                         }
                         
                     }
-                    .padding()
+                    .padding(KitSpace.l)
                     .frame(maxWidth: .infinity)
                     .background(themeManager.currentTheme.tintedBackgroundBase)
-                    .cornerRadius(12)
-                    .padding()
+                    .cornerRadius(KitRadius.group)
+                    .padding(KitSpace.l)
 
                     /**
                      * Navigation items
@@ -590,7 +590,7 @@ struct AccountRootView: View {
                                             .foregroundColor(themeManager.currentTheme.textMutedColor)
                                             .frame(width: 24)
                                         
-                                        Spacer().frame(width: 16)
+                                        Spacer().frame(width: KitSpace.l)
                                         
                                         Text("Review URnetwork")
                                             .font(themeManager.currentTheme.bodyFont)
@@ -599,8 +599,8 @@ struct AccountRootView: View {
                                         Spacer()
                                         
                                     }
-                                    .padding(.vertical, 8)
-                                    .padding(.horizontal)
+                                    .padding(.vertical, KitSpace.s)
+                                    .padding(.horizontal, KitSpace.l)
                                     
                                     Divider()
                                         .background(themeManager.currentTheme.borderBaseColor)
@@ -635,7 +635,7 @@ struct AccountRootView: View {
                                             .foregroundColor(themeManager.currentTheme.textMutedColor)
                                             .frame(width: 24)
                                         
-                                        Spacer().frame(width: 16)
+                                        Spacer().frame(width: KitSpace.l)
                                         
                                         Text("Check my IP")
                                             .font(themeManager.currentTheme.bodyFont)
@@ -644,8 +644,8 @@ struct AccountRootView: View {
                                         Spacer()
                                         
                                     }
-                                    .padding(.vertical, 8)
-                                    .padding(.horizontal)
+                                    .padding(.vertical, KitSpace.s)
+                                    .padding(.horizontal, KitSpace.l)
                                     
                                     Divider()
                                         .background(themeManager.currentTheme.borderBaseColor)
@@ -657,7 +657,7 @@ struct AccountRootView: View {
                             .buttonStyle(.plain)
                         }
 
-                        Spacer().frame(height: 16)
+                        Spacer().frame(height: KitSpace.l)
                     }
 
                     /**
@@ -666,11 +666,11 @@ struct AccountRootView: View {
                     PostQuantumIdentityPanel(
                         navigate: navigate
                     )
-                    .padding()
+                    .padding(KitSpace.l)
                     .frame(maxWidth: .infinity)
                     .background(themeManager.currentTheme.tintedBackgroundBase)
-                    .cornerRadius(12)
-                    .padding([.horizontal, .bottom])
+                    .cornerRadius(KitRadius.group)
+                    .padding([.horizontal, .bottom], KitSpace.l)
                     
                     Spacer()
                     
@@ -694,7 +694,7 @@ struct AccountRootView: View {
         .refreshable {
             await subscriptionBalanceViewModel.fetchSubscriptionBalance()
         }
-//        .padding()
+//        .padding(KitSpace.l)
 //        .frame(maxWidth: 600)
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .onAppear {
@@ -1059,7 +1059,7 @@ struct AccountNavLink<End: View>: View {
                         .foregroundColor(themeManager.currentTheme.textMutedColor)
                         .frame(width: iconWidth)
                     
-                    Spacer().frame(width: 16)
+                    Spacer().frame(width: KitSpace.l)
                     
                     name
                         .font(themeManager.currentTheme.bodyFont)
@@ -1078,14 +1078,14 @@ struct AccountNavLink<End: View>: View {
                         .foregroundColor(themeManager.currentTheme.textMutedColor)
                     
                 }
-                .padding(.vertical, 8)
-                .padding(.horizontal)
+                .padding(.vertical, KitSpace.s)
+                .padding(.horizontal, KitSpace.l)
                 .frame(minHeight: minHeight)
                 .background(
-                    RoundedRectangle(cornerRadius: 10)
+                    RoundedRectangle(cornerRadius: KitRadius.group)
                         .fill(isSelected ? themeManager.currentTheme.tintedBackgroundBase : Color.clear)
                         .overlay(
-                            RoundedRectangle(cornerRadius: 10)
+                            RoundedRectangle(cornerRadius: KitRadius.group)
                                 .stroke(isSelected ? Color.urPink : Color.clear)
                         )
                 )

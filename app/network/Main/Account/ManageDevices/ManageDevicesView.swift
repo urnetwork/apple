@@ -98,7 +98,7 @@ struct ManageDevicesView: View {
         let state = store.state
         return List {
             Section {
-                VStack(alignment: .leading, spacing: 8) {
+                VStack(alignment: .leading, spacing: KitSpace.s) {
                     if let message {
                         Text(verbatim: message)
                             .font(themeManager.currentTheme.bodyFont)
@@ -131,7 +131,7 @@ struct ManageDevicesView: View {
 
             if store.connecting {
                 Section {
-                    HStack(spacing: 8) {
+                    HStack(spacing: KitSpace.s) {
                         ProgressView()
                             .controlSize(.small)
                         Text("Connecting this device…")
@@ -145,7 +145,7 @@ struct ManageDevicesView: View {
             if state.signInRequired {
                 // only a new sign-in, through the app's own flow, helps
                 stateRow {
-                    VStack(spacing: 12) {
+                    VStack(spacing: KitSpace.m) {
                         Text("Sign in again to manage devices.")
                             .font(themeManager.currentTheme.bodyFont)
                             .foregroundColor(themeManager.currentTheme.textMutedColor)
@@ -222,7 +222,7 @@ struct ManageDevicesView: View {
                             Spacer(minLength: 0)
                         }
                     } else if state.loadMoreFailed {
-                        VStack(spacing: 12) {
+                        VStack(spacing: KitSpace.m) {
                             Text("Couldn't load more devices.")
                                 .font(themeManager.currentTheme.secondaryBodyFont)
                                 .foregroundColor(themeManager.currentTheme.textMutedColor)
@@ -264,7 +264,7 @@ struct ManageDevicesView: View {
     /// The main screen's Pro features words, with its Get Pro where the app
     /// can sell Pro, and no close: the list says it while it holds.
     private func proFeaturesNotice(_ prompt: ProFeaturesPrompt) -> some View {
-        VStack(alignment: .leading, spacing: 8) {
+        VStack(alignment: .leading, spacing: KitSpace.s) {
             Text(prompt.title)
                 .font(themeManager.currentTheme.bodyFont)
                 .foregroundColor(themeManager.currentTheme.textColor)
@@ -284,13 +284,13 @@ struct ManageDevicesView: View {
             }
         }
         .fixedSize(horizontal: false, vertical: true)
-        .padding(.vertical, 4)
+        .padding(.vertical, KitSpace.xs)
     }
 
     /// The SMTP warning's words, with no action: the user stops the app or
     /// tool that sent the email.
     private func smtpWarningNotice(_ warning: HostedSmtpWarningNotice) -> some View {
-        VStack(alignment: .leading, spacing: 8) {
+        VStack(alignment: .leading, spacing: KitSpace.s) {
             Label {
                 Text(warning.title)
                     .font(themeManager.currentTheme.bodyFont)
@@ -310,11 +310,11 @@ struct ManageDevicesView: View {
                 .accessibilityIdentifier("acceptance.manageDevices.smtpWarning.repeat")
         }
         .fixedSize(horizontal: false, vertical: true)
-        .padding(.vertical, 4)
+        .padding(.vertical, KitSpace.xs)
     }
 
     private func loadFailed() -> some View {
-        VStack(spacing: 12) {
+        VStack(spacing: KitSpace.m) {
             Text("Couldn't load your devices.")
                 .font(themeManager.currentTheme.bodyFont)
                 .foregroundColor(themeManager.currentTheme.textMutedColor)
@@ -336,18 +336,18 @@ struct ManageDevicesView: View {
             content()
             Spacer(minLength: 0)
         }
-        .padding(.vertical, 24)
+        .padding(.vertical, KitSpace.xl)
         .listRowBackground(Color.clear)
     }
 
     private func deviceRow(_ device: ManagedDeviceItem, removing: String?, now: Date) -> some View {
-        HStack(alignment: .center, spacing: 12) {
+        HStack(alignment: .center, spacing: KitSpace.m) {
             Image(systemName: device.proxy ? "network" : "laptopcomputer.and.iphone")
                 .foregroundColor(themeManager.currentTheme.textMutedColor)
                 .frame(width: 24)
                 .accessibilityHidden(true)
 
-            VStack(alignment: .leading, spacing: 2) {
+            VStack(alignment: .leading, spacing: KitSpace.xs) {
                 Text(verbatim: ManageDevicesLabels.title(device))
                     .font(themeManager.currentTheme.bodyFont)
                     .foregroundColor(themeManager.currentTheme.textColor)
@@ -381,7 +381,7 @@ struct ManageDevicesView: View {
                 }
             }
         }
-        .padding(.vertical, 4)
+        .padding(.vertical, KitSpace.xs)
     }
 }
 

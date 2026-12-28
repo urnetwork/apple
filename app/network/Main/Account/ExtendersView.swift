@@ -42,9 +42,9 @@ struct ExtendersView: View {
 
         ScrollView {
 
-            VStack(alignment: .leading, spacing: 24) {
+            VStack(alignment: .leading, spacing: KitSpace.xl) {
 
-                VStack(alignment: .leading, spacing: 16) {
+                VStack(alignment: .leading, spacing: KitSpace.l) {
 
                     UrLabel(text: "Extender settings")
 
@@ -66,7 +66,7 @@ struct ExtendersView: View {
                         disableCapitalization: true
                     )
 
-                    VStack(alignment: .leading, spacing: 8) {
+                    VStack(alignment: .leading, spacing: KitSpace.s) {
                         UrLabel(text: "Extender hosts")
                         UrTextEditor(text: $store.fields.hostsText, enabled: store.changing == nil)
                         Text("One hostname or IP address per line. These are added to the discovered extenders.")
@@ -110,7 +110,7 @@ struct ExtendersView: View {
                 Divider()
                     .background(themeManager.currentTheme.borderBaseColor)
 
-                VStack(alignment: .leading, spacing: 12) {
+                VStack(alignment: .leading, spacing: KitSpace.m) {
 
                     UrButton(
                         text: "Share extenders",
@@ -152,9 +152,9 @@ struct ExtendersView: View {
                  */
                 DisclosureGroup(isExpanded: $advancedExpanded) {
 
-                    VStack(alignment: .leading, spacing: 16) {
+                    VStack(alignment: .leading, spacing: KitSpace.l) {
 
-                        Spacer().frame(height: 4)
+                        Spacer().frame(height: KitSpace.xs)
 
                         UrLabel(text: "Private extender")
 
@@ -191,7 +191,7 @@ struct ExtendersView: View {
                 .tint(themeManager.currentTheme.textMutedColor)
 
             }
-            .padding()
+            .padding(KitSpace.l)
             .tabletReadableColumn()
 
         }

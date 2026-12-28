@@ -62,7 +62,7 @@ struct ImportExtendersView: View {
 
             ScrollView {
 
-                VStack(alignment: .leading, spacing: 16) {
+                VStack(alignment: .leading, spacing: KitSpace.l) {
 
                     sources
 
@@ -78,7 +78,7 @@ struct ImportExtendersView: View {
                     }
 
                 }
-                .padding()
+                .padding(KitSpace.l)
                 .tabletReadableColumn()
 
             }
@@ -157,12 +157,12 @@ struct ImportExtendersView: View {
 
         // a photo out of the library, on every platform
         PhotosPicker(selection: $photoItem, matching: .images) {
-            HStack(spacing: 8) {
+            HStack(spacing: KitSpace.s) {
                 Image(systemName: "photo")
                 Text("Choose photo")
             }
             .frame(maxWidth: .infinity)
-            .padding(.vertical, 10)
+            .padding(.vertical, KitSpace.s)
         }
         .buttonStyle(.bordered)
         .disabled(store.changing != nil)
@@ -472,18 +472,18 @@ struct ExtenderCodeScannerView: View {
                 Color.black.ignoresSafeArea()
                 Text("Camera access is needed to scan a code.")
                     .foregroundColor(.white)
-                    .padding()
+                    .padding(KitSpace.l)
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
             }
 
             Button(action: onCancel) {
                 Text("Cancel")
-                    .padding(.horizontal, 16)
-                    .padding(.vertical, 8)
+                    .padding(.horizontal, KitSpace.l)
+                    .padding(.vertical, KitSpace.s)
                     .background(Capsule().fill(Color.black.opacity(0.6)))
                     .foregroundColor(.white)
             }
-            .padding()
+            .padding(KitSpace.l)
         }
     }
 }

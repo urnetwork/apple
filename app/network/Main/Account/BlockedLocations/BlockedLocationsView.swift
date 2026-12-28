@@ -41,7 +41,7 @@ struct BlockedLocationsView: View {
             } else {
                 
                 if viewModel.blockedLocations.isEmpty && viewModel.loadFailed {
-                    VStack(spacing: 12) {
+                    VStack(spacing: KitSpace.m) {
                         Text("Blocked locations could not be loaded.")
                             .font(themeManager.currentTheme.bodyFont)
                             .foregroundStyle(themeManager.currentTheme.textMutedColor)
@@ -74,7 +74,7 @@ struct BlockedLocationsView: View {
                                     ),
                                 )
                                 
-                                Spacer().frame(width: 16)
+                                Spacer().frame(width: KitSpace.l)
                                 
                                 Text("\(location.locationName)")
                                 Spacer()
@@ -110,11 +110,11 @@ struct BlockedLocationsView: View {
                     .font(themeManager.currentTheme.bodyFont)
                     .foregroundColor(themeManager.currentTheme.textColor)
                     .multilineTextAlignment(.center)
-                    .padding(12)
+                    .padding(KitSpace.m)
                     .frame(maxWidth: .infinity)
                     .background(themeManager.currentTheme.tintedBackgroundBase)
-                    .cornerRadius(8)
-                    .padding()
+                    .cornerRadius(KitRadius.small)
+                    .padding(KitSpace.l)
             }
         }
         .toolbar {
@@ -138,7 +138,7 @@ struct BlockedLocationsView: View {
                 Spacer()
                 
                 Text("Select country to block")
-                    .font(themeManager.currentTheme.toolbarTitleFont).fontWeight(.bold)
+                    .font(themeManager.currentTheme.toolbarTitleFont)
                 
                 Spacer()
                 Button(action: {
@@ -149,21 +149,21 @@ struct BlockedLocationsView: View {
                 }
                 .buttonStyle(.plain)
             }
-            .padding()
+            .padding(KitSpace.l)
 
             // country search (parity with the iOS .searchable field)
-            HStack(spacing: 8) {
+            HStack(spacing: KitSpace.s) {
                 Image(systemName: "magnifyingglass")
                     .foregroundColor(themeManager.currentTheme.textMutedColor)
                 TextField("Search countries", text: $viewModel.searchCountry)
                     .textFieldStyle(.plain)
             }
-            .padding(8)
+            .padding(KitSpace.s)
             .background(themeManager.currentTheme.tintedBackgroundBase)
-            .cornerRadius(8)
-            .padding(.horizontal)
+            .cornerRadius(KitRadius.small)
+            .padding(.horizontal, KitSpace.l)
 
-            Spacer().frame(height: 8)
+            Spacer().frame(height: KitSpace.s)
 
             AddBlockedLocationSheet(
                 providerCountries: viewModel.availableCountries,
@@ -200,7 +200,7 @@ struct BlockedLocationsView: View {
                     
                     ToolbarItem(placement: .principal) {
                         Text("Select country to block")
-                            .font(themeManager.currentTheme.toolbarTitleFont).fontWeight(.bold)
+                            .font(themeManager.currentTheme.toolbarTitleFont)
                     }
                     
                     ToolbarItem(placement: .cancellationAction) {

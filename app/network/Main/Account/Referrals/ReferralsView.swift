@@ -37,7 +37,7 @@ struct ReferralsView: View {
 
     var body: some View {
         ScrollView {
-            VStack(spacing: 16) {
+            VStack(spacing: KitSpace.l) {
 
                 referralCard
 
@@ -45,8 +45,8 @@ struct ReferralsView: View {
 
                 referralNetworkCard
             }
-            .padding(.horizontal)
-            .padding(.vertical, 16)
+            .padding(.horizontal, KitSpace.l)
+            .padding(.vertical, KitSpace.l)
             .tabletReadableColumn()
         }
         .refreshable {
@@ -127,7 +127,7 @@ struct ReferralsView: View {
                 }
             }
 
-            Spacer().frame(height: 4)
+            Spacer().frame(height: KitSpace.xs)
 
             switch referralLinkViewModel.load {
             case .loaded:
@@ -147,14 +147,14 @@ struct ReferralsView: View {
 
             Divider()
                 .background(themeManager.currentTheme.borderBaseColor)
-                .padding(.vertical, 16)
+                .padding(.vertical, KitSpace.l)
 
             HStack {
                 UrLabel(text: "Points earned")
                 Spacer()
             }
 
-            Spacer().frame(height: 4)
+            Spacer().frame(height: KitSpace.xs)
 
             switch accountPointsStore.load {
             case .loaded:
@@ -180,10 +180,10 @@ struct ReferralsView: View {
                 })
             }
         }
-        .padding()
+        .padding(KitSpace.l)
         .frame(maxWidth: .infinity)
         .background(themeManager.currentTheme.tintedBackgroundBase)
-        .cornerRadius(12)
+        .cornerRadius(KitRadius.group)
     }
 
     /**
@@ -201,7 +201,7 @@ struct ReferralsView: View {
                 Spacer()
             }
 
-            Spacer().frame(height: 8)
+            Spacer().frame(height: KitSpace.s)
 
             switch referralLinkViewModel.referralNetwork {
             case .notLinked:
@@ -237,10 +237,10 @@ struct ReferralsView: View {
                 })
             }
         }
-        .padding()
+        .padding(KitSpace.l)
         .frame(maxWidth: .infinity)
         .background(themeManager.currentTheme.tintedBackgroundBase)
-        .cornerRadius(12)
+        .cornerRadius(KitRadius.group)
     }
 
     /// Reads the code, its counts and the referral network again (the sdk's

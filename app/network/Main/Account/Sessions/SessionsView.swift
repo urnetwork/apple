@@ -57,7 +57,7 @@ struct SessionsView: View {
         #if os(macOS)
         .toolbar {
             ToolbarItem(placement: .automatic) {
-                HStack(spacing: 8) {
+                HStack(spacing: KitSpace.s) {
                     if store.snapshot.refreshing {
                         ProgressView()
                             .controlSize(.small)
@@ -138,7 +138,7 @@ struct SessionsView: View {
                 }
             case .loadFailed:
                 stateRow {
-                    VStack(spacing: 12) {
+                    VStack(spacing: KitSpace.m) {
                         Text("Couldn't load sessions.")
                             .font(themeManager.currentTheme.bodyFont)
                             .foregroundColor(themeManager.currentTheme.textMutedColor)
@@ -154,7 +154,7 @@ struct SessionsView: View {
                 // no Try again: only a new sign-in, through the app's own
                 // sign-in flow, helps
                 stateRow {
-                    VStack(spacing: 12) {
+                    VStack(spacing: KitSpace.m) {
                         Text(verbatim: snapshot.signInRequiredMessage)
                             .font(themeManager.currentTheme.bodyFont)
                             .foregroundColor(themeManager.currentTheme.textMutedColor)
@@ -226,7 +226,7 @@ struct SessionsView: View {
             content()
             Spacer(minLength: 0)
         }
-        .padding(.vertical, 24)
+        .padding(.vertical, KitSpace.xl)
         .listRowBackground(Color.clear)
     }
 
@@ -248,7 +248,7 @@ struct SessionsView: View {
 
     private func notes(_ snapshot: SessionsSnapshot) -> some View {
         Section {
-            VStack(alignment: .leading, spacing: 8) {
+            VStack(alignment: .leading, spacing: KitSpace.s) {
                 Text("Last used is the most recent sign-in activity the server saw. It can lag a few minutes, and the location is approximate.")
                 if snapshot.legacyCoveragePartial {
                     Text("Sign-ins from older app versions appear here once they renew. To end every sign-in, change your sign-in details.")
@@ -263,11 +263,11 @@ struct SessionsView: View {
     /// The bulk sign-out, with the failure under it after one; the button
     /// stays enabled, so another try asks again and goes to the controller.
     private func signOutOthersButton(signingOut: Bool, failedMessage: String?) -> some View {
-        VStack(alignment: .leading, spacing: 4) {
+        VStack(alignment: .leading, spacing: KitSpace.xs) {
             Button(action: {
                 store.requestSignOutOthers()
             }) {
-                HStack(spacing: 8) {
+                HStack(spacing: KitSpace.s) {
                     if signingOut {
                         ProgressView()
                             .controlSize(.small)
@@ -417,12 +417,12 @@ private struct SessionRowView: View {
     let copySessionId: () -> Void
 
     var body: some View {
-        HStack(alignment: .center, spacing: 16) {
-            HStack(alignment: .center, spacing: 16) {
+        HStack(alignment: .center, spacing: KitSpace.l) {
+            HStack(alignment: .center, spacing: KitSpace.l) {
                 SessionDeviceCircle(colorHex: row.colorHex, icon: row.icon)
 
-                VStack(alignment: .leading, spacing: 4) {
-                    HStack(alignment: .firstTextBaseline, spacing: 8) {
+                VStack(alignment: .leading, spacing: KitSpace.xs) {
+                    HStack(alignment: .firstTextBaseline, spacing: KitSpace.s) {
                         Text(verbatim: row.title)
                             .font(themeManager.currentTheme.bodyFont)
                             .foregroundColor(themeManager.currentTheme.textColor)
@@ -430,8 +430,8 @@ private struct SessionRowView: View {
                             Text("This session")
                                 .font(themeManager.currentTheme.secondaryBodyFont)
                                 .foregroundColor(themeManager.currentTheme.textColor)
-                                .padding(.horizontal, 8)
-                                .padding(.vertical, 2)
+                                .padding(.horizontal, KitSpace.s)
+                                .padding(.vertical, KitSpace.xs)
                                 .overlay(
                                     Capsule()
                                         .stroke(themeManager.currentTheme.borderEmphasisColor, lineWidth: 1)
@@ -451,7 +451,7 @@ private struct SessionRowView: View {
                         .accessibilityLabel(Text(verbatim: row.signInAccessibilityLabel))
 
                     if row.signingOut {
-                        HStack(spacing: 8) {
+                        HStack(spacing: KitSpace.s) {
                             ProgressView()
                                 .controlSize(.small)
                             Text("Signing out…")
@@ -486,7 +486,7 @@ private struct SessionRowView: View {
             .accessibilityLabel(Text(verbatim: row.signOutActionName))
             #endif
         }
-        .padding(.vertical, 8)
+        .padding(.vertical, KitSpace.s)
     }
 }
 

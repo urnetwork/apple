@@ -43,37 +43,37 @@ struct PostQuantumIdentityShareSheet: View {
 
         VStack(spacing: 0) {
 
-            Spacer().frame(height: 32)
+            Spacer().frame(height: KitSpace.xxl)
 
             Text("Identity key")
                 .font(themeManager.currentTheme.secondaryBodyFont)
                 .foregroundColor(themeManager.currentTheme.textMutedColor)
 
-            Spacer().frame(height: 24)
+            Spacer().frame(height: KitSpace.xl)
 
             IdenticonView(
                 image: shareIdenticon,
                 size: PostQuantumIdentityStore.shareIdenticonSize
             )
 
-            Spacer().frame(height: 24)
+            Spacer().frame(height: KitSpace.xl)
 
             // the full grouped hash: the share view is for reading and
             // screenshots, so nothing is truncated
             Text(row.groupedHash)
-                .font(.system(size: 15, weight: .medium).monospaced())
+                .font(themeManager.currentTheme.kitCodeFont)
                 .foregroundColor(themeManager.currentTheme.textColor)
                 .multilineTextAlignment(.center)
                 .fixedSize(horizontal: false, vertical: true)
 
-            Spacer().frame(height: 8)
+            Spacer().frame(height: KitSpace.s)
 
             Text(row.clientId)
-                .font(.system(size: 12).monospaced())
+                .font(themeManager.currentTheme.kitCodeFont)
                 .foregroundColor(themeManager.currentTheme.textMutedColor)
                 .multilineTextAlignment(.center)
 
-            Spacer().frame(height: 32)
+            Spacer().frame(height: KitSpace.xxl)
 
             if let sharePng {
                 ShareLink(
@@ -93,10 +93,10 @@ struct PostQuantumIdentityShareSheet: View {
                 .disabled(true)
             }
 
-            Spacer().frame(height: 32)
+            Spacer().frame(height: KitSpace.xxl)
 
         }
-        .padding(.horizontal, 24)
+        .padding(.horizontal, KitSpace.xl)
         #if os(macOS)
         .frame(minWidth: 420, minHeight: 560)
         #endif
@@ -104,7 +104,7 @@ struct PostQuantumIdentityShareSheet: View {
     }
 
     private var shareLabel: some View {
-        HStack(spacing: 8) {
+        HStack(spacing: KitSpace.s) {
             Image(systemName: "square.and.arrow.up")
             Text("Share")
         }

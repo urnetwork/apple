@@ -61,7 +61,7 @@ struct ProfileView: View {
             .buttonStyle(.plain)
             .accessibilityIdentifier("acceptance.profile.networkName")
             
-            Spacer().frame(height: 32)
+            Spacer().frame(height: KitSpace.xxl)
             
             HStack {
              
@@ -85,7 +85,7 @@ struct ProfileView: View {
             
             // a link that was not sent, with the minutes left after a rate limit
             if viewModel.passwordResetCooldown != nil {
-                Spacer().frame(height: 8)
+                Spacer().frame(height: KitSpace.s)
                 
                 UrInlineErrorText(message: viewModel.sendPasswordResetLinkError)
             }
@@ -95,7 +95,7 @@ struct ProfileView: View {
         .onReceive(cooldownTimer) { _ in
             viewModel.tick()
         }
-        .padding()
+        .padding(KitSpace.l)
         .tabletReadableColumn()
         .frame(maxWidth: .infinity, maxHeight: .infinity)
     }

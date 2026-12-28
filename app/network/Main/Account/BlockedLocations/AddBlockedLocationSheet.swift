@@ -34,7 +34,7 @@ struct AddBlockedLocationSheet: View {
         } else if candidatesNotice == SdkLocationsFeedNoticeFailed {
             VStack {
                 SectionLoadFailedView(retry: retry)
-                    .padding()
+                    .padding(KitSpace.l)
                 Spacer()
             }
             .background(themeManager.currentTheme.backgroundColor)
@@ -45,7 +45,7 @@ struct AddBlockedLocationSheet: View {
                     .font(themeManager.currentTheme.secondaryBodyFont)
                     .foregroundColor(themeManager.currentTheme.textMutedColor)
                     .frame(maxWidth: .infinity, alignment: .leading)
-                    .padding()
+                    .padding(KitSpace.l)
                 Spacer()
             }
             .background(themeManager.currentTheme.backgroundColor)
@@ -65,7 +65,7 @@ struct AddBlockedLocationSheet: View {
                             ),
                         )
                         
-                        Spacer().frame(width: 16)
+                        Spacer().frame(width: KitSpace.l)
                         
                         Text(provider.name)
                         

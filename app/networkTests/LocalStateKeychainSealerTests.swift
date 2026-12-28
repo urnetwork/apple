@@ -131,7 +131,7 @@ struct LocalStateKeychainSealerTests {
 
         // a new Mac has the folder and not the key: the person signs in
         keychain.items = [:]
-        try opened(sealer()) { #expect(StoredAuthenticationRead.read($0) == .empty) }
+        try opened(sealer()) { #expect(StoredAuthenticationRead.read($0) == .signIn) }
     }
 
     /// Only a build that names no Keychain group keeps the file as it was.

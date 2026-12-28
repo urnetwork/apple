@@ -295,7 +295,7 @@ private struct UrTextFieldPreview: View {
             )
 
             Spacer()
-                .frame(height: 32)
+                .frame(height: KitSpace.xxl)
 
             // populated
             UrTextField(
@@ -305,7 +305,7 @@ private struct UrTextFieldPreview: View {
             )
 
             Spacer()
-                .frame(height: 32)
+                .frame(height: KitSpace.xxl)
 
             // populated with supporting text
             UrTextField(
@@ -316,7 +316,7 @@ private struct UrTextFieldPreview: View {
             )
 
             Spacer()
-                .frame(height: 32)
+                .frame(height: KitSpace.xxl)
 
             // error exists
             UrTextField(
@@ -328,7 +328,7 @@ private struct UrTextFieldPreview: View {
             )
 
             Spacer()
-                .frame(height: 32)
+                .frame(height: KitSpace.xxl)
 
             // disabled input
             UrTextField(
@@ -341,7 +341,7 @@ private struct UrTextFieldPreview: View {
         }
         .environmentObject(themeManager)
         .frame(maxWidth: .infinity, maxHeight: .infinity)
-        .padding()
+        .padding(KitSpace.l)
         .background(themeManager.currentTheme.backgroundColor)
     }
 }

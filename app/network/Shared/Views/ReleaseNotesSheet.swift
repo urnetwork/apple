@@ -21,9 +21,9 @@ struct ReleaseNotesSheet: View {
     var body: some View {
         StatsSheetContainer(title: "Release notes") {
             ScrollView {
-                VStack(alignment: .leading, spacing: 16) {
+                VStack(alignment: .leading, spacing: KitSpace.l) {
 
-                    VStack(alignment: .leading, spacing: 4) {
+                    VStack(alignment: .leading, spacing: KitSpace.xs) {
                         Text(verbatim: presentation.note.title)
                             .font(themeManager.currentTheme.secondaryTitleFont)
                             .foregroundStyle(themeManager.currentTheme.textColor)
@@ -56,17 +56,17 @@ struct ReleaseNotesSheet: View {
                 // English fallback runs left to right in an Arabic or Hebrew
                 // app, its punctuation included
                 .environment(\.layoutDirection, presentation.isRightToLeft ? .rightToLeft : .leftToRight)
-                .padding(.horizontal)
+                .padding(.horizontal, KitSpace.l)
                 // a wide window keeps the note in the readable column
                 .tabletReadableColumn()
-                .padding(.bottom)
+                .padding(.bottom, KitSpace.l)
             }
         }
     }
 
     /// A section: its heading in the app's label style, then its bullets.
     private func sectionView(_ section: ReleaseNotes.Section) -> some View {
-        VStack(alignment: .leading, spacing: 8) {
+        VStack(alignment: .leading, spacing: KitSpace.s) {
             if let heading = section.heading {
                 Text(verbatim: heading)
                     .font(themeManager.currentTheme.secondaryBodyFont)
@@ -76,7 +76,7 @@ struct ReleaseNotesSheet: View {
             }
 
             ForEach(Array(section.items.enumerated()), id: \.offset) { _, item in
-                HStack(alignment: .firstTextBaseline, spacing: 8) {
+                HStack(alignment: .firstTextBaseline, spacing: KitSpace.s) {
                     Text(verbatim: "•")
                         .foregroundStyle(themeManager.currentTheme.textMutedColor)
                         .accessibilityHidden(true)

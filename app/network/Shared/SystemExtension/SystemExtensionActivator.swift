@@ -205,7 +205,7 @@ struct SystemExtensionApprovalView: View {
     var body: some View {
         let state = activator.state
         let appName = activator.appName
-        VStack(alignment: .leading, spacing: 16) {
+        VStack(alignment: .leading, spacing: KitSpace.l) {
             Text(SystemExtensionActivationCopy.title(for: state, appName: appName) ?? "")
                 .font(themeManager.currentTheme.secondaryTitleFont)
             Text(SystemExtensionActivationCopy.message(for: state, appName: appName) ?? "")
@@ -229,7 +229,7 @@ struct SystemExtensionApprovalView: View {
                 }
             }
         }
-        .padding(24)
+        .padding(KitSpace.xl)
         .frame(width: 440)
         .background(themeManager.currentTheme.backgroundColor)
     }

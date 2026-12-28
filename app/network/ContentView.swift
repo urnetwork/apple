@@ -69,7 +69,7 @@ struct ContentView: View {
         ZStack {
             
             if deviceManager.storedAuthenticationStartupState == .retryableFailure {
-                VStack(spacing: 16) {
+                VStack(spacing: KitSpace.l) {
                     Text("Couldn't restore your session")
                         .font(.headline)
                     Text("Try again to continue.")
@@ -78,7 +78,7 @@ struct ContentView: View {
                         deviceManager.retryStoredAuthenticationStartup()
                     }
                 }
-                .padding()
+                .padding(KitSpace.l)
             } else if deviceManager.storedAuthenticationStartupState == .loading {
                 ProgressView("Loading...")
             } else if let api = deviceManager.api {

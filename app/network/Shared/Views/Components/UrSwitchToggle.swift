@@ -17,12 +17,12 @@ struct UrSwitchToggleStyle: ToggleStyle {
             Spacer()
             ZStack {
                 // track
-                RoundedRectangle(cornerRadius: 16)
+                RoundedRectangle(cornerRadius: KitRadius.group)
                     .fill(configuration.isOn ? ThemePalette.accentMarkColor : Color.clear)
                     .frame(width: 40, height: 22)
                     .overlay(
                         // track border
-                        RoundedRectangle(cornerRadius: 16)
+                        RoundedRectangle(cornerRadius: KitRadius.group)
                             .stroke(ThemePalette.accentMarkColor, lineWidth: 3)
                     )
                     .animation(.easeInOut(duration: 0.2), value: configuration.isOn)
@@ -77,7 +77,7 @@ struct KillSwitchLabel: View {
     @State private var isPresentingException = false
 
     var body: some View {
-        HStack(spacing: 6) {
+        HStack(spacing: KitSpace.s) {
             Text("Kill switch")
                 .font(themeManager.currentTheme.bodyFont)
                 .foregroundColor(themeManager.currentTheme.textColor)

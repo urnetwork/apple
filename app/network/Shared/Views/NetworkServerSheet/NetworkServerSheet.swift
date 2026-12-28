@@ -72,7 +72,7 @@ struct NetworkServerSheet: View {
     private var content: some View {
         VStack(alignment: .leading) {
 
-            Spacer().frame(height: 24)
+            Spacer().frame(height: KitSpace.xl)
 
             HStack {
                 Text("Change Network API")
@@ -88,13 +88,13 @@ struct NetworkServerSheet: View {
                 #endif
             }
 
-            Spacer().frame(height: 8)
+            Spacer().frame(height: KitSpace.s)
 
             Text("Choose the network domain used by the app. Leave the API and connect URLs blank to derive them from the domain.")
                 .font(themeManager.currentTheme.bodyFont)
                 .foregroundColor(themeManager.currentTheme.textMutedColor)
 
-            Spacer().frame(height: 16)
+            Spacer().frame(height: KitSpace.l)
 
             Text("Current API: \(currentApiUrl)")
                 .font(themeManager.currentTheme.secondaryBodyFont)
@@ -104,7 +104,7 @@ struct NetworkServerSheet: View {
                 .font(themeManager.currentTheme.secondaryBodyFont)
                 .foregroundColor(themeManager.currentTheme.textMutedColor)
 
-            Spacer().frame(height: 20)
+            Spacer().frame(height: KitSpace.xl)
 
             UrTextField(
                 text: $viewModel.hostName,
@@ -115,7 +115,7 @@ struct NetworkServerSheet: View {
             )
             .keepsSheetDraft($viewModel.hostName, as: SheetDraftName.networkServerHost)
 
-            Spacer().frame(height: 16)
+            Spacer().frame(height: KitSpace.l)
 
             UrTextField(
                 text: $viewModel.apiUrl,
@@ -126,7 +126,7 @@ struct NetworkServerSheet: View {
             )
             .keepsSheetDraft($viewModel.apiUrl, as: SheetDraftName.networkServerApi)
 
-            Spacer().frame(height: 16)
+            Spacer().frame(height: KitSpace.l)
 
             UrTextField(
                 text: $viewModel.connectUrl,
@@ -138,13 +138,13 @@ struct NetworkServerSheet: View {
             .keepsSheetDraft($viewModel.connectUrl, as: SheetDraftName.networkServerConnect)
 
             if viewModel.showInsecureEndpointWarning {
-                Spacer().frame(height: 12)
+                Spacer().frame(height: KitSpace.m)
                 Text("Warning: one or more custom endpoints are not using HTTPS/WSS. Traffic may be unencrypted.")
                     .font(themeManager.currentTheme.secondaryBodyFont)
                     .foregroundColor(themeManager.currentTheme.dangerColor)
             }
 
-            Spacer().frame(height: 20)
+            Spacer().frame(height: KitSpace.xl)
 
             UrButton(
                 text: "Use default network",
@@ -156,7 +156,7 @@ struct NetworkServerSheet: View {
                 enabled: managerAvailable
             )
 
-            Spacer().frame(height: 12)
+            Spacer().frame(height: KitSpace.m)
 
             UrButton(
                 text: "Apply Network API",
@@ -167,22 +167,22 @@ struct NetworkServerSheet: View {
             )
 
             if !managerAvailable {
-                Spacer().frame(height: 12)
+                Spacer().frame(height: KitSpace.m)
                 UrInlineErrorText(message: "Network manager unavailable")
             }
 
             if let statusMessage = viewModel.statusMessage {
-                Spacer().frame(height: 12)
+                Spacer().frame(height: KitSpace.m)
                 Text(statusMessage)
                     .font(themeManager.currentTheme.secondaryBodyFont)
                     .foregroundColor(themeManager.currentTheme.textMutedColor)
             }
 
-            Spacer().frame(height: 20)
+            Spacer().frame(height: KitSpace.xl)
 
             Divider()
 
-            Spacer().frame(height: 12)
+            Spacer().frame(height: KitSpace.m)
 
             /**
              * The VLESS settings save on their own, to the space that is
@@ -204,7 +204,7 @@ struct NetworkServerSheet: View {
             .buttonStyle(.plain)
             .disabled(!managerAvailable)
 
-            Spacer().frame(height: 12)
+            Spacer().frame(height: KitSpace.m)
 
             /**
              * The bootstrap DoH servers save on their own too, to the space
@@ -228,8 +228,8 @@ struct NetworkServerSheet: View {
 
             Spacer()
         }
-        .padding(.horizontal, 12)
-        .padding(.vertical, 24)
+        .padding(.horizontal, KitSpace.m)
+        .padding(.vertical, KitSpace.xl)
         #if os(macOS)
         // not in apply: Use default network changes the fields too, and that
         // change is kept as a draft after apply returns

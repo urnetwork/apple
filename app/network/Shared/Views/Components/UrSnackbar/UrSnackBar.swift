@@ -25,14 +25,14 @@ struct UrSnackBar: View {
             // appearance; #101010 with #E9EBEF text under the light one, a
             // floating surface with the hairline and the floating shadow
             Text(message)
-                .padding()
+                .padding(KitSpace.l)
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .background(ThemePalette.snackbarColor)
                 .font(themeManager.currentTheme.bodyFont)
                 .foregroundColor(ThemePalette.snackbarTextColor)
-                .cornerRadius(8)
+                .cornerRadius(KitRadius.small)
                 .overlay(
-                    RoundedRectangle(cornerRadius: 8)
+                    RoundedRectangle(cornerRadius: KitRadius.small)
                         .stroke(themeManager.currentTheme.borderBaseColor, lineWidth: 1)
                 )
                 .floatingShadow(dark: .black.opacity(0.3), radius: 10, y: 5)
@@ -43,7 +43,7 @@ struct UrSnackBar: View {
                 .animation(.easeInOut(duration: 0.3), value: isVisible)
                 .zIndex(10)
         }
-        .padding()
+        .padding(KitSpace.l)
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottom)
         .edgesIgnoringSafeArea(.bottom)
 

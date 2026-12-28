@@ -351,7 +351,7 @@ private struct FileDrawingSheet: View {
                     .accessibilityLabel(Text(verbatim: sidecarText("file_doc_sign")))
                     // a drawing needs the finger itself
                     .accessibilityAddTraits(.allowsDirectInteraction)
-                HStack {
+                HStack(spacing: KitSpace.s) {
                     FileInkColors(colors: colors, chosen: color, onChoose: onColor)
                     Spacer()
                     KitButton(

@@ -234,7 +234,7 @@ private struct MessagePage: View {
             VStack(alignment: .leading, spacing: 0) {
                 Text(verbatim: MailWords.sender(name: message.senderName, address: message.senderAddress))
                     .font(themeManager.currentTheme.kitBodyFont)
-                    .fontWeight(.bold)
+                    .fontWeight(KitType.strong)
                     .foregroundColor(themeManager.currentTheme.textColor)
                     .textSelection(.enabled)
                     .burnerDirection(of: message.senderName)

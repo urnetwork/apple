@@ -39,7 +39,7 @@ struct KitPillMark: View {
             .lineLimit(1)
             .fixedSize()
             .padding(.horizontal, KitSpace.s)
-            .padding(.vertical, KitSpace.xs / 2)
+            .padding(.vertical, KitSpace.xs)
             .overlay(Capsule().strokeBorder(outlineColor, lineWidth: KitSpace.hairline))
     }
 

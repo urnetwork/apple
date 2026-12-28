@@ -586,3 +586,192 @@ func TestMacSignsInWithoutUr(t *testing.T) {
 		t.Errorf("read %d configurations of the Mac apps, want 4", apps)
 	}
 }
+
+// The kit's values are the tables of mmm/DESIGNSTYLE.md "Type, spacing and
+// shape": the finger's set on iPhone and iPad, the pointer's on a Mac.
+func TestSidecarKitValuesAreTheTables(t *testing.T) {
+	tokens := sidecarFoundationRead(t, "app/network/Main/Sidecar/Kit/KitTokens.swift")
+	theme := sidecarFoundationRead(t, "app/network/Shared/Theme/ThemeManager.swift")
+	text := sidecarFoundationRead(t, "app/network/Main/Sidecar/Kit/KitCodeText.swift")
+	for _, want := range []string{
+		"hairline: CGFloat = 1\n", "xs: CGFloat = 4\n", " s: CGFloat = 8\n", " m: CGFloat = 12\n",
+		" l: CGFloat = 16\n", "xl: CGFloat = 24\n", "xxl: CGFloat = 32\n", "edge = l\n",
+		"target: CGFloat = 32\n", "button: CGFloat = 36\n", "row: CGFloat = 48\n",
+		"target: CGFloat = 44\n", "button: CGFloat = 48\n", "row: CGFloat = 56\n",
+		"icon: CGFloat = 24\n", "avatar: CGFloat = 40\n", "dot: CGFloat = 8\n", "track: CGFloat = 6\n",
+		"segment: CGFloat = 2\n", "group: CGFloat = 12\n", "small: CGFloat = 8\n",
+		"leading: CGFloat = 3\n", "codeLeading: CGFloat = 4\n", "codeLeading: CGFloat = 6\n",
+		"Font.custom(\"ABCGravity-Extended\", size: 20, relativeTo: .body)",
+		"Font.custom(\"PPNeueMontreal-Regular\", size: 11, relativeTo: .caption)",
+		"Font.custom(\"PPNeueMontreal-Regular\", size: 12, relativeTo: .caption)",
+		// 13 on a Mac and 15 on a phone, both growing with the text size
+		".system(.body, design: .monospaced)", ".system(.subheadline, design: .monospaced)",
+	} {
+		if !strings.Contains(tokens, want) {
+			t.Errorf("KitTokens.swift lacks %q", want)
+		}
+	}
+	// the theme's two sets: heading, figure, body, detail and the bar's title
+	for _, size := range []struct {
+		name   string
+		values []string
+	}{
+		{"titleCondensedFont", []string{"32", "32"}},
+		{"secondaryTitleFont", []string{"24", "24"}},
+		{"bodyFont", []string{"16", "14"}},
+		{"secondaryBodyFont", []string{"14", "12"}},
+		{"toolbarTitleFont", []string{"24", "24"}},
+	} {
+		found := regexp.MustCompile(`(?m)^\s*`+size.name+`: Font\.custom\("[^"]+", size: (\d+)\)`).FindAllStringSubmatch(theme, -1)
+		values := []string{}
+		for _, match := range found {
+			values = append(values, match[1])
+		}
+		if !slices.Equal(values, size.values) {
+			t.Errorf("Theme.%s is %v, the table has %v", size.name, values, size.values)
+		}
+	}
+	// the system's text views draw the same faces and sizes
+	for _, want := range []string{
+		"case .body: return face(16)", "case .detail: return face(14)",
+		"case .body: return face(14)", "case .detail: return face(12)",
+		"forTextStyle: .subheadline", "NSFont.preferredFont(forTextStyle: .body)",
+	} {
+		if !strings.Contains(text, want) {
+			t.Errorf("KitCodeText.swift lacks %q", want)
+		}
+	}
+	// what names no type of its own on a page or a sheet has the body face
+	screen := sidecarFoundationRead(t, "app/network/Main/Sidecar/Kit/KitScreen.swift")
+	if strings.Count(screen, ".kitType()") != 2 {
+		t.Error("a kit page and a kit sheet each set the kit's type")
+	}
+}
+
+// A size, a face, a radius or a color of a sidecar screen's own. The groups
+// are what a screen may not write.
+var sidecarStyleStrays = []struct {
+	kind    string
+	pattern *regexp.Regexp
+}{
+	{"font", regexp.MustCompile(
+		`\.font\(\.|Font\.(system|custom|largeTitle|title[23]?|headline|subheadline|body|callout|footnote|caption2?)\b` +
+			`|\.system\(size|\.custom\(|(UI|NS)Font(\(|\.(system|monospaced|preferred))|[^.]\.preferredFont\(` +
+			`|[tT]heme\.(bodyFont\w*|secondaryBodyFont|title\w*Font|secondaryTitleFont|toolbarTitleFont)\b`)},
+	{"weight", regexp.MustCompile(`\.fontWeight\([^)]*\.(bold|medium|heavy|semibold|light|black)\b|\.weight\(\.|\.bold\(\)`)},
+	{"space", regexp.MustCompile(
+		`\.padding\(\)|\.padding\(\.[a-zA-Z]+\)|\.padding\([^()]*\b[1-9]\d*\b` +
+			`|(spacing|Spacing|minLength): *-?[1-9]` +
+			`|(HStack|VStack|LazyVStack|LazyHStack)(\(alignment: *\.\w+\))? *\{`)},
+	{"size", regexp.MustCompile(
+		`\b(width|height|minWidth|minHeight|idealWidth|idealHeight|maxWidth|maxHeight|lineWidth): *([2-9]|[1-9]\d)` +
+			`|(CGFloat|Double) = ([2-9]|[1-9]\d)`)},
+	{"radius", regexp.MustCompile(`(cornerRadius|radius)(: *|\()[1-9]`)},
+	{"color", regexp.MustCompile(
+		`Color\.(red|green|gray|blue|white|black|orange|yellow|pink|purple|primary|secondary|accentColor)\b` +
+			`|(foregroundColor|foregroundStyle|fill|background|tint|stroke)\(\.(red|green|gray|blue|white|black|orange|yellow|pink|purple|primary|secondary)\b` +
+			`|\bColor\((hex|red|white|\.)|\bColor\("|(UI|NS)Color\.|\.opacity\(0?\.\d`)},
+}
+
+// What may stand, by file under Main/Sidecar and a part of its line, and why.
+var sidecarStyleExceptions = []struct {
+	file   string
+	line   string
+	reason string
+}{
+	// what a person made keeps its own look: documents, grids, pictures
+	{"Files/Document/", "UIFont", "a document's own type"},
+	{"Files/Document/", "NSFont", "a document's own type"},
+	{"Files/Document/FileGridView.swift", "words.bold()", "the cell is bold in the file"},
+	{"Files/Document/FileGridView.swift", "rowHeight: CGFloat", "a sheet's own row, which grows with the text"},
+	{"Files/Document/FileGridView.swift", "letter: CGFloat", "a sheet's own letter width, to size its columns"},
+	{"Files/Document/FileGridView.swift", "56", "the column of a sheet's row numbers"},
+	{"Files/Document/FileGridView.swift", "lineWidth: 2", "the mark around the cell in hand"},
+	{"Files/Document/FileGridView.swift", "opacity(0.12)", "the selection's wash over the cells"},
+	{"Files/Document/FilePageSelection.swift", "opacity(0.28)", "the selection's wash over the words"},
+	{"Files/Document/FilePageView.swift", "maxWidth: 760", "the paper's readable width"},
+	{"Files/Document/FilePageView.swift", "width: 3", "a quotation's bar in the document"},
+	{"Files/Document/FilePageView.swift", "step: CGFloat", "a list level's step in the document"},
+	{"Files/Document/FilePageView.swift", "columnWidth: CGFloat", "a table's column in the document"},
+	{"Files/Document/FilePageOver.swift", "width: 2", "the caret"},
+	{"Files/Document/FilePageOver.swift", "round: CGFloat", "a selection's handle"},
+	{"Files/Document/FilePdfView.swift", "width: 280", "a field over a PDF's own page"},
+	{"Files/Document/FilePdfView.swift", "height: 180", "the box a signature is drawn in"},
+	{"Files/Document/FilePdfView.swift", "size: CGFloat = 160", "a signature's width on the page"},
+	{"Files/Document/FilePictureView.swift", "width: 16", "the pen widths, drawn as they draw"},
+	{"Files/Document/FilePictureView.swift", "width: 20", "a pen's color"},
+	{"Files/Document/FilePictureView.swift", "lineWidth: 2 /", "a frame drawn on the picture"},
+	{"Burner/Mail/MailBlockView.swift", ".bold()", "the message's own bold and headings"},
+	// the system's own control, and marks
+	{"Kit/KitControls.swift", ".font(.subheadline)", "measures the system's segmented control, in its own type"},
+	{"Kit/KitCodeText.swift", "UIFont", "the one place that makes the kit's faces for the system's text views"},
+	{"Kit/KitCodeText.swift", "NSFont", "the one place that makes the kit's faces for the system's text views"},
+	{"Kit/KitCodeText.swift", "side: CGFloat", "the arrow that says a line goes on"},
+	{"Kit/KitCodeText.swift", "gap: CGFloat", "the arrow that says a line goes on"},
+	// shapes that stand for what isn't there yet, and a field's own room
+	{"Kit/KitStates.swift", "Height: CGFloat", "a skeleton's bar, as high as a line's words"},
+	{"Shell/SidecarAccountRows.swift", "height: CGFloat = 12", "a skeleton's bar, as high as a line's words"},
+	{"Burner/BurnerField.swift", "linesHeight: CGFloat", "a field of several lines, which scrolls"},
+	// shapes with a reason of their own
+	{"Bot/Agents/BotFeedView.swift", "mentionCount", "how many rows stand before the list scrolls, a count"},
+	{"Bot/Programs/BotProgramGraph.swift", "leastCell", "a graph's cell, wide enough for its words, more with larger text"},
+	{"Bot/Run/BotField.swift", "lineHeight", "the line of the field, to stop its growing at six"},
+	{"Burner/Compose/ComposeFields.swift", "labelWidth", "the column of From, To and Cc, wider with larger text"},
+	{"Burner/Compose/ComposeFields.swift", "minHeight: CGFloat", "the room a message is written in"},
+	{"Burner/Compose/ComposeView.swift", "maxHeight: 120", "the addresses' share, so there is room to write"},
+	{"Burner/QuickLogin/QuickLoginWindow.swift", "NSSize(width", "a window's size"},
+	{"Burner/Senders/CleanupView.swift", "distance: CGFloat", "how far a swipe goes before it counts"},
+	{"Burner/Senders/CleanupView.swift", "edge: CGFloat", "the system's own swipe back"},
+	{"ComputeBalance/ComputeSpendView.swift", "height: CGFloat", "a chart's height"},
+	{"ComputeBalance/ComputeSpendView.swift", "least: CGFloat", "a chart's least bar, so a day of nothing shows"},
+	{"Kit/KitScrollPart.swift", "step: CGFloat", "two lines of what is read, growing with the text"},
+	{"Kit/KitScrollPart.swift", "twoLines: CGFloat", "two lines of what is read, growing with the text"},
+	{"Files/Document/FileGridView.swift", "width: 4", "the mark of a cell whose value is old"},
+	{"Files/Document/FileGridView.swift", "width: 2)", "the field over the cell in hand"},
+	{"Files/Document/FilePageKeys.swift", "NSTextContainer", "a text system that only moves a caret, never drawn"},
+	{"Files/Document/FilePdfView.swift", "width: 3", "the pen's width on the page"},
+	{"Kit/KitRow.swift", "fontPercent", "a percent of text size, not a size"},
+	{"Shell/IconPathDrawing.swift", "CGRect", "a unit circle, scaled where it is drawn"},
+	{"Shell/MainNavigationTabLabel.swift", "width: Double = 32", "the tab bar's image, as the shipped tabs draw theirs"},
+	{"Shell/SidecarAccountRows.swift", "width: 88", "a skeleton's bar where an amount will be"},
+	{"Team/TeamAddSheet.swift", "size: CGFloat = 240", "a QR code's size"},
+	// windows and sheets on a Mac open at a size of their own
+	{"", ".frame(minWidth:", "a window's or a sheet's least size"},
+}
+
+// A sidecar screen takes its sizes, faces, radii and colors from the kit.
+// Previews are not screens.
+func TestSidecarScreensTakeTheirStyleFromTheKit(t *testing.T) {
+	const under = "app/network/Main/Sidecar/"
+	preview := regexp.MustCompile(`(?s)#if DEBUG\n#Preview.*?#endif`)
+	used := make([]bool, len(sidecarStyleExceptions))
+	sources := sidecarFoundationSources(t)
+	for _, path := range slices.Sorted(maps.Keys(sources)) {
+		name, ok := strings.CutPrefix(path, under)
+		if !ok || name == "Kit/KitTokens.swift" {
+			continue
+		}
+		for _, line := range strings.Split(preview.ReplaceAllString(sources[path], ""), "\n") {
+			line, _, _ = strings.Cut(line, " // ")
+			for _, stray := range sidecarStyleStrays {
+				if !stray.pattern.MatchString(line) {
+					continue
+				}
+				allowed := false
+				for i, exception := range sidecarStyleExceptions {
+					if strings.HasPrefix(name, exception.file) && strings.Contains(line, exception.line) {
+						allowed, used[i] = true, true
+					}
+				}
+				if !allowed {
+					t.Errorf("%s: a %s that is not the kit's: %s", name, stray.kind, strings.TrimSpace(line))
+				}
+			}
+		}
+	}
+	for i, exception := range sidecarStyleExceptions {
+		if !used[i] {
+			t.Errorf("the exception %q %q (%s) names nothing now", exception.file, exception.line, exception.reason)
+		}
+	}
+}

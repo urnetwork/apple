@@ -21,7 +21,7 @@ struct BurnerLinkSheet: View {
                 if !link.host.isEmpty {
                     Text(verbatim: burnerAddress(link.host))
                         .font(themeManager.currentTheme.kitBodyFont)
-                        .fontWeight(.bold)
+                        .fontWeight(KitType.strong)
                         .foregroundColor(themeManager.currentTheme.textColor)
                         .padding(.bottom, KitSpace.s)
                 }

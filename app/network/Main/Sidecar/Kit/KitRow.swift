@@ -265,7 +265,7 @@ struct KitRow<Leading: View>: View {
         switch end {
         case .go, .goStatus:
             Image(systemName: "chevron.forward")
-                .font(.footnote.weight(.semibold))
+                .font(themeManager.currentTheme.kitChevronFont)
                 .foregroundColor(themeManager.currentTheme.textFaintColor)
                 .padding(.leading, KitSpace.s)
                 .accessibilityHidden(true)

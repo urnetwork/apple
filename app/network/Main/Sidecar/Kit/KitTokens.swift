@@ -50,6 +50,17 @@ enum KitSpace {
     /// the least width of a pane that opens every group of a list
     static let widePane: CGFloat = 600
 
+    /// what SwiftUI adds between the lines of running text, so that the
+    /// brand face's own line height (1.2 of the size) comes to within 2 of
+    /// the type table's (mmm/DESIGNSTYLE.md)
+    static let leading: CGFloat = 3
+    /// the same between lines of code, whose face is about 1.19 of its size
+    #if os(macOS)
+    static let codeLeading: CGFloat = 4
+    #else
+    static let codeLeading: CGFloat = 6
+    #endif
+
     static func gap(_ gap: KitGap) -> CGFloat {
         switch gap {
         case .none:
@@ -69,13 +80,22 @@ enum KitRadius {
     static let group: CGFloat = 12
     /// what sits on a card: chips, a code block
     static let small: CGFloat = 8
+    /// the Mac's cards on the shipped Settings page, as round as the shipped
+    /// cards above and below them
+    static let shippedCard: CGFloat = 16
 }
 
 /// The type, by its use. The faces and sizes are the shipped app's; each grows
 /// with the person's text size.
 extension Theme {
     /// a tab's first page, a sheet or a dialog
-    var kitHeadingFont: Font { secondaryTitleFont }
+    var kitHeadingFont: Font {
+        #if os(macOS)
+        Font.custom("ABCGravity-Extended", size: 20, relativeTo: .body)
+        #else
+        secondaryTitleFont
+        #endif
+    }
     /// the one number a page is about, such as a balance
     var kitFigureFont: Font { titleCondensedFont }
     /// what a person reads and taps: a row's title, a message, an action
@@ -91,7 +111,47 @@ extension Theme {
         #endif
     }
     /// commands, paths and keys, to type or to copy
-    var kitCodeFont: Font { .callout.monospaced() }
+    /// The platform's monospace face at 15 on a phone and tablet and 13 on a
+    /// Mac: the text styles of those sizes. KitTextFace.code is the same.
+    var kitCodeFont: Font {
+        #if os(macOS)
+        .system(.body, design: .monospaced)
+        #else
+        .system(.subheadline, design: .monospaced)
+        #endif
+    }
+    /// the chevron at a row's or a title's end, a mark and not text
+    var kitChevronFont: Font { .footnote.weight(.semibold) }
+}
+
+/// The one step up from the regular weight.
+enum KitType {
+    static let strong = Font.Weight.semibold
+    /// as far as a one-line label of the detail size shrinks before it is cut:
+    /// to the caption's size, and no smaller
+    #if os(macOS)
+    static let detailLeastScale: CGFloat = 11.0 / 12.0
+    #else
+    static let detailLeastScale: CGFloat = 12.0 / 14.0
+    #endif
+}
+
+extension View {
+    /// The type of a page or a sheet for what names none of its own: the body
+    /// face, and the lines' room.
+    func kitType() -> some View {
+        modifier(KitTypeModifier())
+    }
+}
+
+private struct KitTypeModifier: ViewModifier {
+    @EnvironmentObject private var themeManager: ThemeManager
+
+    func body(content: Content) -> some View {
+        content
+            .font(themeManager.currentTheme.kitBodyFont)
+            .lineSpacing(KitSpace.leading)
+    }
 }
 
 /// The motion: only to explain a change of place, never on a refresh of data,
@@ -162,6 +222,10 @@ enum KitColor {
     static let failed = ThemePalette.warningIconColor
     /// a selected row's fill, a step up from its card
     static let selected = ThemePalette.connectShapeHoverColor
+    /// how much of the page's color lies over what waits behind a question
+    static let veilOpacity = 0.75
+    /// what can't be used now
+    static let disabledOpacity = 0.38
     /// over a card: a message the person wrote, and one their agent did
     static let mine = Color("UrPink").opacity(0.12)
     static let agent = ThemePalette.accentMarkColor.opacity(0.10)

@@ -74,6 +74,7 @@ private struct KitPage: ViewModifier {
 
     private func page(_ content: Content) -> some View {
         content
+            .kitType()
             .safeAreaInset(edge: .bottom, spacing: 0) {
                 if let primary {
                     KitButton(action: primary, weight: .primary, isFullWidth: true, isBusy: isBusy)
@@ -248,6 +249,7 @@ struct KitSheet<Content: View, Foot: View>: View {
         }
         .frame(maxWidth: TabletLayout.contentWidth)
         .frame(maxWidth: .infinity)
+        .kitType()
         .background(themeManager.currentTheme.backgroundColor.ignoresSafeArea())
         #if os(macOS)
         .frame(minWidth: 400, idealWidth: TabletLayout.contentWidth, minHeight: 320)

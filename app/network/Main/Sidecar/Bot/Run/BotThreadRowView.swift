@@ -164,7 +164,7 @@ struct BotThreadRowView: View, Equatable {
         }
         HStack(alignment: .firstTextBaseline, spacing: KitSpace.s) {
             Text(verbatim: "›")
-                .fontWeight(.bold)
+                .fontWeight(KitType.strong)
                 .foregroundColor(themeManager.currentTheme.accentTextColor)
                 .opacity(row.continues ? 0 : 1)
                 .accessibilityHidden(true)

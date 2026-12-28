@@ -109,11 +109,11 @@ struct MailRowView: View {
         }
     }
 
-    // an unread one is bold, and its snippet stays quiet
+    // an unread one is semibold, and its snippet stays quiet
     private func line(_ text: String, font: Font, isStrong: Bool) -> some View {
         Text(verbatim: text)
             .font(font)
-            .fontWeight(isStrong && row.isUnread ? .bold : nil)
+            .fontWeight(isStrong && row.isUnread ? KitType.strong : nil)
             .foregroundColor(isStrong ? themeManager.currentTheme.textColor : themeManager.currentTheme.textMutedColor)
             .lineLimit(1)
             .burnerDirection(of: text)

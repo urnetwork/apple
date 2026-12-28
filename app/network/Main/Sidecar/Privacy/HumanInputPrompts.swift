@@ -123,7 +123,10 @@ private struct HumanInputPage: View {
                 .frame(maxWidth: .infinity, minHeight: geometry.size.height)
             }
         }
-        .background(ThemeManager.shared.currentTheme.backgroundColor.opacity(0.75).ignoresSafeArea())
+        .kitType()
+        .background(
+            ThemeManager.shared.currentTheme.backgroundColor.opacity(KitColor.veilOpacity).ignoresSafeArea()
+        )
     }
 
     /// A request that ended without the person's word: nothing was sent, and

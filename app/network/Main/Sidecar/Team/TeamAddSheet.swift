@@ -277,7 +277,7 @@ private struct TeamCode: View {
     var body: some View {
         KitSection {
             if isDrawn {
-                VStack {
+                VStack(spacing: KitSpace.s) {
                     ExtenderShareCode(text: secret.text, size: Self.size)
                 }
                 .frame(maxWidth: .infinity)

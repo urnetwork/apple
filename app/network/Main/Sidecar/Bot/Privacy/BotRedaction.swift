@@ -70,7 +70,7 @@ struct BotRunText: View {
             BotRedactableText(text: text, style: style, color: color, redaction: redaction, erase: nil)
         } else {
             Text(verbatim: text)
-                .fontWeight(isStrong ? .medium : nil)
+                .fontWeight(isStrong ? KitType.strong : nil)
                 .font(font)
                 .foregroundColor(color)
                 .textSelection(.enabled)

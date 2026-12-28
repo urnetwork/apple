@@ -35,6 +35,10 @@ struct UrButton: View {
     // of `text`
     var words: String? = nil
     var height: CGFloat = 48
+    // the sidecar's kit has its own corners, and lets a button grow with its
+    // words; the screens from before it keep theirs
+    var radius: CGFloat = 8
+    var growsWithText = false
     
     var body: some View {
         
@@ -64,7 +68,7 @@ struct UrButton: View {
                 }
             }
             .frame(maxWidth: isFullWidth ? .infinity : nil)
-            .frame(height: height)
+            .frame(minHeight: height, maxHeight: growsWithText ? nil : height)
             .padding(.horizontal, 32)
             .contentShape(Rectangle())
         }
@@ -74,10 +78,11 @@ struct UrButton: View {
             fill: backgroundColor,
             hoverFill: ThemePalette.primaryHoverColor,
             pressedFill: ThemePalette.primaryPressedColor,
-            darkens: style == .primary
+            darkens: style == .primary,
+            radius: radius
         ))
         .overlay(
-            RoundedRectangle(cornerRadius: 8)
+            RoundedRectangle(cornerRadius: radius)
                 .stroke(borderColor, lineWidth: borderWidth)
         )
         .opacity(opacity)
@@ -189,6 +194,7 @@ private struct UrButtonFillStyle: ButtonStyle {
     let pressedFill: Color
     // a filled button: its fill darkens under the pointer and while pressed
     let darkens: Bool
+    let radius: CGFloat
 
     func makeBody(configuration: Configuration) -> some View {
         UrButtonFillBody(
@@ -196,7 +202,8 @@ private struct UrButtonFillStyle: ButtonStyle {
             fill: fill,
             hoverFill: hoverFill,
             pressedFill: pressedFill,
-            darkens: darkens
+            darkens: darkens,
+            radius: radius
         )
     }
 }
@@ -211,6 +218,7 @@ private struct UrButtonFillBody: View {
     let hoverFill: Color
     let pressedFill: Color
     let darkens: Bool
+    let radius: CGFloat
 
     private var currentFill: Color {
         guard darkens else {
@@ -224,7 +232,8 @@ private struct UrButtonFillBody: View {
 
     var body: some View {
         // 2 pt, 2 pt outside the button's edge
-        let ring = RoundedRectangle(cornerRadius: 12)
+        // the ring is 4 rounder than the button
+        let ring = RoundedRectangle(cornerRadius: radius + 4)
             .stroke(ThemePalette.focusRingColor, lineWidth: 2)
             .padding(-3)
             .opacity(isFocused ? 1 : 0)
@@ -232,7 +241,7 @@ private struct UrButtonFillBody: View {
             // a fill that does not darken still answers a press, as the
             // plain style did
             .opacity(configuration.isPressed && !darkens ? 0.7 : 1)
-            .background(RoundedRectangle(cornerRadius: 8).fill(currentFill))
+            .background(RoundedRectangle(cornerRadius: radius).fill(currentFill))
             .onHover { hovering in
                 isHovered = hovering
             }

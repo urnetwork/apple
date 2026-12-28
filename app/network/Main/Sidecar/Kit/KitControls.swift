@@ -78,7 +78,9 @@ struct KitButton: View {
                 isFullWidth: isFullWidth,
                 isProcessing: isBusy,
                 words: action.label,
-                height: KitSpace.button
+                height: KitSpace.button,
+                radius: KitRadius.group,
+                growsWithText: true
             )
         case .secondary:
             UrButton(
@@ -89,7 +91,9 @@ struct KitButton: View {
                 isFullWidth: isFullWidth,
                 isProcessing: isBusy,
                 words: action.label,
-                height: KitSpace.button
+                height: KitSpace.button,
+                radius: KitRadius.group,
+                growsWithText: true
             )
         case .text:
             Button(role: action.isDanger ? .destructive : nil, action: action.run) {
@@ -496,7 +500,7 @@ struct KitFilters<ID: Hashable>: View {
                     .font(themeManager.currentTheme.kitDetailFont)
                     .foregroundColor(isOn ? KitTone.info.textColor : themeManager.currentTheme.textMutedColor)
                     .padding(.horizontal, KitSpace.m)
-                    .padding(.vertical, KitSpace.xs + KitSpace.xs / 2)
+                    .padding(.vertical, KitSpace.s)
                     .background(isOn ? KitTone.info.tint : .clear, in: RoundedRectangle(cornerRadius: KitRadius.small))
                     .overlay(
                         RoundedRectangle(cornerRadius: KitRadius.small)

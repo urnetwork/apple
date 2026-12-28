@@ -18,7 +18,7 @@ struct AccountPlanName: View {
 
     var body: some View {
         Text("Account: \(name)")
-            .font(themeManager.currentTheme.secondaryBodyFont)
+            .font(themeManager.currentTheme.kitDetailFont)
             .foregroundColor(themeManager.currentTheme.textMutedColor)
     }
 }

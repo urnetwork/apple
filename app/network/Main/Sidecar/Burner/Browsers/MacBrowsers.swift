@@ -200,7 +200,10 @@ struct BrowserQuestionPage: View {
                 .frame(maxWidth: .infinity, minHeight: geometry.size.height)
             }
         }
-        .background(ThemeManager.shared.currentTheme.backgroundColor.opacity(0.75).ignoresSafeArea())
+        .kitType()
+        .background(
+            ThemeManager.shared.currentTheme.backgroundColor.opacity(KitColor.veilOpacity).ignoresSafeArea()
+        )
     }
 }
 #endif

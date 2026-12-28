@@ -242,9 +242,9 @@ struct SidecarSettingsRows: View {
             #else
             toConfirm(toConfirmCount)
                 .padding(.vertical, KitSpace.l)
-                .padding(.horizontal)
+                .padding(.horizontal, KitSpace.edge)
                 .background(themeManager.currentTheme.tintedBackgroundBase)
-                .clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
+                .clipShape(RoundedRectangle(cornerRadius: KitRadius.shippedCard, style: .continuous))
 
             Spacer().frame(height: KitSpace.xxl)
             #endif
@@ -264,7 +264,7 @@ struct SidecarSettingsRows: View {
             #else
             if let title {
                 Text(verbatim: title)
-                    .font(themeManager.currentTheme.secondaryBodyFont)
+                    .font(themeManager.currentTheme.kitDetailFont)
                     .foregroundColor(themeManager.currentTheme.textMutedColor)
                     .frame(maxWidth: .infinity, alignment: .leading)
             }
@@ -277,9 +277,9 @@ struct SidecarSettingsRows: View {
                         .padding(.vertical, KitSpace.l)
                 }
             }
-            .padding(.horizontal)
+            .padding(.horizontal, KitSpace.edge)
             .background(themeManager.currentTheme.tintedBackgroundBase)
-            .clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
+            .clipShape(RoundedRectangle(cornerRadius: KitRadius.shippedCard, style: .continuous))
 
             Spacer().frame(height: KitSpace.xxl)
             #endif
@@ -292,9 +292,9 @@ struct SidecarSettingsRows: View {
             Button {
                 SidecarSettingsOpen(navigate: navigate, openURL: openURL, enter: enter)(known)
             } label: {
-                HStack {
+                HStack(spacing: KitSpace.s) {
                     Text(verbatim: known.title)
-                        .font(themeManager.currentTheme.bodyFont)
+                        .font(themeManager.currentTheme.kitBodyFont)
                         .foregroundColor(
                             row.isEnabled ? themeManager.currentTheme.textColor : themeManager.currentTheme.textMutedColor
                         )
@@ -316,14 +316,14 @@ struct SidecarSettingsRows: View {
         Button {
             navigate(.sidecar(.settingsToConfirm))
         } label: {
-            HStack {
+            HStack(spacing: KitSpace.s) {
                 Text(verbatim: sidecarText("settings_confirm_title"))
-                    .font(themeManager.currentTheme.bodyFont)
+                    .font(themeManager.currentTheme.kitBodyFont)
                     .foregroundColor(themeManager.currentTheme.textColor)
                 Spacer()
                 if 0 < count {
                     Text(verbatim: count.formatted())
-                        .font(themeManager.currentTheme.bodyFont)
+                        .font(themeManager.currentTheme.kitBodyFont)
                         .foregroundColor(themeManager.currentTheme.textMutedColor)
                 }
                 chevron

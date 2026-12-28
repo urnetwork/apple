@@ -52,6 +52,8 @@ struct FileDocumentPage: View {
                 .frame(maxHeight: .infinity, alignment: .top)
         } else if let page = read.page {
             FilePageView(desk: desk, page: page, found: read.found, isEditable: isEditable)
+                // a document keeps its own lines
+                .lineSpacing(0)
         } else if let grid = read.grid {
             FileGridView(desk: desk, grid: grid, found: read.found, isEditable: isEditable)
         } else if let picture = read.picture {

@@ -174,12 +174,12 @@ struct IntroductionOfferView: View {
                         )
                     }
 
-                    Spacer().frame(height: 16)
+                    Spacer().frame(height: KitSpace.l)
 
                     if outOfDataHeader {
                         OutOfDataFreeHeader()
 
-                        Spacer().frame(height: 24)
+                        Spacer().frame(height: KitSpace.xl)
                     }
 
                     if let offer = presentation.offer {
@@ -189,7 +189,7 @@ struct IntroductionOfferView: View {
                             .textCase(.uppercase)
                             .tracking(1.2)
 
-                        Spacer().frame(height: 8)
+                        Spacer().frame(height: KitSpace.s)
 
                         // the headline is the offer itself, so no sub-line repeats it
                         Text(PlanPresentation.percentOffHeadline(offer.percentOff))
@@ -206,13 +206,13 @@ struct IntroductionOfferView: View {
                     // what Pro adds, as on every Get Pro sheet; the
                     // out-of-data header above already says it
                     if !outOfDataHeader {
-                        Spacer().frame(height: 8)
+                        Spacer().frame(height: KitSpace.s)
 
                         ProBenefitsText()
                     }
 
                     // room for the card's halo
-                    Spacer().frame(height: 40)
+                    Spacer().frame(height: KitSpace.xxl)
 
                     ProductOptionCard(
                         title: presentation.yearlyTitle,
@@ -224,17 +224,17 @@ struct IntroductionOfferView: View {
                         deadline: presentation.availableUntilLine()
                     )
 
-                    Spacer().frame(height: 24)
+                    Spacer().frame(height: KitSpace.xl)
 
                     // the trial timeline: when the charge happens, and that it can be stopped before
-                    VStack(alignment: .leading, spacing: 12) {
+                    VStack(alignment: .leading, spacing: KitSpace.m) {
                         ForEach(Array(timeline.enumerated()), id: \.offset) { index, row in
-                            HStack(alignment: .top, spacing: 12) {
+                            HStack(alignment: .top, spacing: KitSpace.m) {
                                 Circle()
                                     .fill(index == 0 ? introProGold : ThemePalette.faintDecorationColor)
                                     .frame(width: 10, height: 10)
-                                    .padding(.top, 5)
-                                VStack(alignment: .leading, spacing: 2) {
+                                    .padding(.top, KitSpace.xs)
+                                VStack(alignment: .leading, spacing: KitSpace.xs) {
                                     Text(row.label)
                                         .font(themeManager.currentTheme.secondaryBodyFont)
                                         .foregroundColor(themeManager.currentTheme.textMutedColor)
@@ -247,13 +247,13 @@ struct IntroductionOfferView: View {
                     }
 
                     if let purchaseError {
-                        Spacer().frame(height: 16)
+                        Spacer().frame(height: KitSpace.l)
                         Text(purchaseError)
                             .font(themeManager.currentTheme.secondaryBodyFont)
                             .foregroundColor(themeManager.currentTheme.dangerColor)
 
                         if retryOffered {
-                            Spacer().frame(height: 8)
+                            Spacer().frame(height: KitSpace.s)
                             Button(action: retryTrialByCard) {
                                 Text("Try again")
                                     .font(themeManager.currentTheme.secondaryBodyFont)
@@ -265,13 +265,13 @@ struct IntroductionOfferView: View {
                         }
                     }
 
-                    Spacer(minLength: 24)
+                    Spacer(minLength: KitSpace.xl)
 
                     #if DIRECT_DOWNLOAD
                     if methodRow.isShown {
                         PaymentMethodRowView(row: methodRow, choose: chooseMethod)
 
-                        Spacer().frame(height: 12)
+                        Spacer().frame(height: KitSpace.m)
                     }
                     #endif
 
@@ -298,7 +298,7 @@ struct IntroductionOfferView: View {
                     )
 
                     if let terms = termsLine {
-                        Spacer().frame(height: 10)
+                        Spacer().frame(height: KitSpace.s)
                         Text(terms)
                             .font(themeManager.currentTheme.secondaryBodyFont)
                             .foregroundColor(themeManager.currentTheme.textMutedColor)
@@ -306,12 +306,12 @@ struct IntroductionOfferView: View {
 
                     // the terms of use and the privacy policy, linked on every
                     // surface that sells the subscription (as on the upgrade sheet)
-                    Spacer().frame(height: 10)
+                    Spacer().frame(height: KitSpace.s)
                     Text("By subscribing, you agree to URnetwork's [Terms and Services](https://ur.io/terms) and [Privacy Policy](https://ur.io/privacy)")
                         .font(themeManager.currentTheme.secondaryBodyFont)
                         .foregroundColor(themeManager.currentTheme.textMutedColor)
 
-                    Spacer().frame(height: 8)
+                    Spacer().frame(height: KitSpace.s)
 
                     // always visible: the free plan, one tap, no second offer
                     Button(action: { decline(SdkOfferDeclineControlFreePlanLink, then: continueFree) }) {
@@ -324,7 +324,7 @@ struct IntroductionOfferView: View {
                     .buttonStyle(.plain)
                     .accessibilityIdentifier("acceptance.introduction.offer.free")
                 }
-                .padding()
+                .padding(KitSpace.l)
                 .tabletReadableColumn()
                 .frame(minHeight: proxy.size.height)
             }

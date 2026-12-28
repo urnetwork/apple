@@ -39,7 +39,7 @@ struct LoginAuthCodeView: View {
                     .foregroundColor(.urWhite)
                     .font(themeManager.currentTheme.secondaryTitleFont)
 
-                Spacer().frame(height: 48)
+                Spacer().frame(height: KitSpace.xxl)
 
                 UrTextField(
                     text: $viewModel.authCode,
@@ -55,7 +55,7 @@ struct LoginAuthCodeView: View {
                     isSecure: true
                 )
 
-                Spacer().frame(height: 32)
+                Spacer().frame(height: KitSpace.xxl)
 
                 UrButton(
                     text: "Launch",
@@ -67,7 +67,7 @@ struct LoginAuthCodeView: View {
                 )
 
             }
-            .padding()
+            .padding(KitSpace.l)
             .frame(maxWidth: .infinity)
             .frame(maxWidth: 400)
         }

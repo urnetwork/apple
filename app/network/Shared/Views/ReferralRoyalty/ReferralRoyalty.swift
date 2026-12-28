@@ -109,7 +109,7 @@ struct ReferralGoldCodePill: View {
         }) {
             HStack {
                 Text(code)
-                    .font(.system(size: 20, weight: .bold, design: .monospaced))
+                    .font(Theme.standard.kitCodeFont)
                     .foregroundColor(.urReferralGoldLight)
                     .lineLimit(1)
                     .truncationMode(.middle)
@@ -118,15 +118,15 @@ struct ReferralGoldCodePill: View {
 
                 if copied {
                     Text("Copied!")
-                        .font(.system(size: 13, weight: .semibold))
+                        .font(Theme.standard.kitDetailFont)
                         .foregroundColor(.urReferralGoldLight)
                 } else {
                     Image(systemName: "document.on.document")
                         .foregroundColor(.urReferralGoldLight)
                 }
             }
-            .padding(.horizontal, 18)
-            .padding(.vertical, 12)
+            .padding(.horizontal, KitSpace.l)
+            .padding(.vertical, KitSpace.m)
             .background(Color.black.opacity(0.35))
             .clipShape(Capsule())
             .overlay(
@@ -152,16 +152,16 @@ struct GoldShareLabel: View {
             Spacer()
 
             Text("Share")
-                .font(.system(size: 16, weight: .bold))
+                .font(Theme.standard.kitBodyFont)
                 .foregroundColor(.urReferralGoldInk)
 
             Image(systemName: "square.and.arrow.up")
-                .font(.system(size: 14, weight: .bold))
+                .font(Theme.standard.kitDetailFont)
                 .foregroundColor(.urReferralGoldInk)
 
             Spacer()
         }
-        .padding(.vertical, 13)
+        .padding(.vertical, KitSpace.m)
         .background(
             LinearGradient(
                 colors: [.urReferralGoldPale, .urReferralGold],
@@ -194,14 +194,14 @@ struct RoyalWelcomeContent: View {
                 ReferralFrogView(size: 108)
             }
 
-            Spacer().frame(height: 8)
+            Spacer().frame(height: KitSpace.s)
 
             Text("A royal welcome!")
                 .font(themeManager.currentTheme.titleCondensedFont)
                 .foregroundColor(ThemePalette.referralGoldTextColor)
                 .multilineTextAlignment(.center)
 
-            Spacer().frame(height: 8)
+            Spacer().frame(height: KitSpace.s)
 
             Text("Referral confirmed — you get +\(referredBonusGiBPerDay) GiB/day and your friend gets +\(bonusGiBPerDay) GiB/day of free data, for life.")
                 .font(themeManager.currentTheme.bodyFont)
@@ -224,14 +224,14 @@ struct ReferralAppliedChip: View {
         HStack {
             ReferralFrogView(size: 24, bob: false)
 
-            Spacer().frame(width: 8)
+            Spacer().frame(width: KitSpace.s)
 
             Text("Referral Bonus applied")
                 .font(themeManager.currentTheme.secondaryBodyFont)
                 .foregroundColor(ThemePalette.referralGoldTextColor)
         }
-        .padding(.horizontal, 12)
-        .padding(.vertical, 6)
+        .padding(.horizontal, KitSpace.m)
+        .padding(.vertical, KitSpace.s)
         .background(Color.urReferralGold.opacity(0.12))
         .clipShape(Capsule())
         .overlay(
@@ -270,20 +270,20 @@ struct ReferralCelebrationOverlay: View {
             ScrollView {
                 VStack(alignment: .center) {
 
-                    Spacer().frame(height: 48)
+                    Spacer().frame(height: KitSpace.xxl)
 
                     GoldAura(size: 240, pulseSeconds: 3.4) {
                         ReferralFrogView(size: 144)
                     }
 
-                    Spacer().frame(height: 16)
+                    Spacer().frame(height: KitSpace.l)
 
                     Text("You're referral royalty!")
                         .font(themeManager.currentTheme.titleCondensedFont)
                         .foregroundColor(.urReferralGoldLight)
                         .multilineTextAlignment(.center)
 
-                    Spacer().frame(height: 16)
+                    Spacer().frame(height: KitSpace.l)
 
                     Text(
                         String.localizedStringWithFormat(
@@ -296,20 +296,20 @@ struct ReferralCelebrationOverlay: View {
                     .foregroundColor(.white)
                     .multilineTextAlignment(.center)
 
-                    Spacer().frame(height: 32)
+                    Spacer().frame(height: KitSpace.xxl)
 
                     if let referralCode = referralCode, !referralCode.isEmpty {
 
                         ReferralGoldCodePill(code: referralCode)
 
-                        Spacer().frame(height: 16)
+                        Spacer().frame(height: KitSpace.l)
 
                         ReferralShareLink(referralLinkViewModel: referralLinkViewModel) {
                             GoldShareLabel()
                         }
                     }
                 }
-                .padding(24)
+                .padding(KitSpace.xl)
                 .frame(maxWidth: 400)
                 #if os(macOS)
                 // a click on the column stays in it
@@ -340,7 +340,7 @@ struct ReferralCelebrationOverlay: View {
                     #if os(macOS)
                     .keyboardShortcut(.cancelAction)
                     #endif
-                    .padding()
+                    .padding(KitSpace.l)
                 }
                 Spacer()
             }

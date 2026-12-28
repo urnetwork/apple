@@ -40,7 +40,7 @@ struct LoginPasswordView: View {
                         .foregroundColor(.urWhite)
                         .font(themeManager.currentTheme.secondaryTitleFont)
                     
-                    Spacer().frame(height: 64)
+                    Spacer().frame(height: KitSpace.xxl)
                     
                     UrTextField(
                         text: .constant(userAuth),
@@ -49,7 +49,7 @@ struct LoginPasswordView: View {
                         isEnabled: false
                     )
                     
-                    Spacer().frame(height: 16)
+                    Spacer().frame(height: KitSpace.l)
                     
                     UrTextField(
                         text: $viewModel.password,
@@ -66,7 +66,7 @@ struct LoginPasswordView: View {
                         accessibilityIdentifier: "acceptance.password.input"
                     )
                     
-                    Spacer().frame(height: 32)
+                    Spacer().frame(height: KitSpace.xxl)
                     
                     UrButton(
                         text: "Continue",
@@ -85,13 +85,13 @@ struct LoginPasswordView: View {
                         accessibilityIdentifier: "acceptance.password.submit"
                     )
                     
-                    Spacer().frame(height: 8)
+                    Spacer().frame(height: KitSpace.s)
                     
                     UrInlineErrorText(message: viewModel.errorMessage)
 
                     TeamSignInPart(address: userAuth, isEnabled: !isLoginInProgress)
                     
-                    Spacer().frame(height: 32)
+                    Spacer().frame(height: KitSpace.xxl)
                     
                     HStack {
                         Text("Forgot your password?")
@@ -109,7 +109,7 @@ struct LoginPasswordView: View {
                         .disabled(isLoginInProgress)
                     }
                 }
-                .padding()
+                .padding(KitSpace.l)
                 .frame(minHeight: geometry.size.height)
                 .frame(maxWidth: 400)
                 .frame(maxWidth: .infinity)

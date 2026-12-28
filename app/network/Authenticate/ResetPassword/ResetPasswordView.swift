@@ -40,7 +40,7 @@ struct ResetPasswordView: View {
                         .foregroundColor(.urWhite)
                         .font(themeManager.currentTheme.secondaryTitleFont)
                     
-                    Spacer().frame(height: 64)
+                    Spacer().frame(height: KitSpace.xxl)
                     
                     UrTextField(
                         text: .constant(userAuth),
@@ -49,7 +49,7 @@ struct ResetPasswordView: View {
                         isEnabled: false
                     )
                     
-                    Spacer().frame(height: 8)
+                    Spacer().frame(height: KitSpace.s)
                     
                     HStack {
                         Text("You may need to your check spam folder or unblock no-reply@ur.io")
@@ -58,7 +58,7 @@ struct ResetPasswordView: View {
                         Spacer()
                     }
                     
-                    Spacer().frame(height: 24)
+                    Spacer().frame(height: KitSpace.xl)
                     
                     UrButton(
                         text: "Send reset link",
@@ -71,14 +71,14 @@ struct ResetPasswordView: View {
                         isProcessing: viewModel.sendInProgress
                     )
                     
-                    Spacer().frame(height: 8)
+                    Spacer().frame(height: KitSpace.s)
                     
                     UrInlineErrorText(message: viewModel.errorMessage)
                 }
                 .onReceive(cooldownTimer) { _ in
                     viewModel.tick()
                 }
-                .padding()
+                .padding(KitSpace.l)
                 .frame(minHeight: geometry.size.height)
                 .frame(maxWidth: 400)
                 .frame(maxWidth: .infinity)

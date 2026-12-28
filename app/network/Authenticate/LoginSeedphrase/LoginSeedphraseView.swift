@@ -34,14 +34,14 @@ struct LoginSeedphraseView: View {
                     .foregroundColor(.urWhite)
                     .font(themeManager.currentTheme.secondaryTitleFont)
 
-                Spacer().frame(height: 48)
+                Spacer().frame(height: KitSpace.xxl)
 
                 TextEditor(text: $viewModel.seedphrase)
                     .font(.system(.body, design: .monospaced))
                     .frame(minHeight: 160)
-                    .padding(12)
+                    .padding(KitSpace.m)
                     .overlay(
-                        RoundedRectangle(cornerRadius: 8)
+                        RoundedRectangle(cornerRadius: KitRadius.small)
                             .stroke(themeManager.currentTheme.textMutedColor.opacity(0.3), lineWidth: 1)
                     )
                     .overlay(alignment: .topLeading) {
@@ -49,16 +49,16 @@ struct LoginSeedphraseView: View {
                             Text("Paste your 24-word seedphrase here")
                                 .foregroundColor(themeManager.currentTheme.textMutedColor)
                                 .font(themeManager.currentTheme.bodyFont)
-                                .padding(.horizontal, 16)
-                                .padding(.vertical, 20)
+                                .padding(.horizontal, KitSpace.l)
+                                .padding(.vertical, KitSpace.xl)
                                 .allowsHitTesting(false)
                                 .accessibilityHidden(true)
                         }
                     }
-                    .cornerRadius(8)
+                    .cornerRadius(KitRadius.small)
                     .accessibilityIdentifier("acceptance.secret.input")
 
-                Spacer().frame(height: 32)
+                Spacer().frame(height: KitSpace.xxl)
 
                 UrButton(
                     text: "Sign In",
@@ -76,22 +76,22 @@ struct LoginSeedphraseView: View {
                     accessibilityIdentifier: "acceptance.secret.submit"
                 )
 
-                Spacer().frame(height: 8)
+                Spacer().frame(height: KitSpace.s)
 
                 if let wordCountWarning = viewModel.wordCountWarning {
                     Text(wordCountWarning)
                         .foregroundColor(.urYellow)
                         .font(themeManager.currentTheme.secondaryBodyFont)
                         .multilineTextAlignment(.center)
-                        .padding(.horizontal)
+                        .padding(.horizontal, KitSpace.l)
 
-                    Spacer().frame(height: 8)
+                    Spacer().frame(height: KitSpace.s)
                 }
 
                 UrInlineErrorText(message: viewModel.errorMessage)
 
             }
-            .padding()
+            .padding(KitSpace.l)
             .frame(maxWidth: .infinity)
             .frame(maxWidth: 400)
         }

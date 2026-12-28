@@ -66,7 +66,7 @@ struct LoginPillShape: ViewModifier {
         #if os(iOS)
         content.clipShape(Capsule())
         #else
-        content.cornerRadius(6)
+        content.cornerRadius(KitRadius.small)
         #endif
     }
 }

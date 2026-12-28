@@ -122,11 +122,11 @@ struct IntroTraveller: View {
 
     private func routeStop(_ label: LocalizedStringKey, color: Color, leading: Bool) -> some View {
         Text(label)
-            .font(.system(size: 13, design: .monospaced))
+            .font(themeManager.currentTheme.kitCodeFont)
             .foregroundColor(color.opacity(0.9))
             .padding(.leading, leading ? 0 : 8)
             .padding(.trailing, leading ? 8 : 0)
-            .padding(.vertical, 2)
+            .padding(.vertical, KitSpace.xs)
             .background(Color.urBlack)
     }
 
@@ -143,7 +143,7 @@ struct IntroTraveller: View {
 
 #Preview {
     IntroTraveller()
-        .padding()
+        .padding(KitSpace.l)
         .background(Color.urBlack)
         .environmentObject(ThemeManager.shared)
         .environmentObject(IntroConnectorState())

@@ -115,7 +115,7 @@ struct LoginInitialView: View {
                         } else if !besideCarousel {
                             LoginCarousel()
 
-                            Spacer().frame(height: 64)
+                            Spacer().frame(height: KitSpace.xxl)
                         }
 
                         LoginInitialFormView(
@@ -231,7 +231,7 @@ struct LoginInitialView: View {
                         cancelBittensorSignIn()
                     }
                 )
-                .padding()
+                .padding(KitSpace.l)
                 .background(themeManager.currentTheme.backgroundColor)
                 .environmentObject(ThemeManager.sheet)
             }
@@ -266,7 +266,7 @@ struct LoginInitialView: View {
                     
                     ToolbarItem(placement: .principal) {
                         Text(signsInAgain ? "Sign in" : "Create Account")
-                            .font(themeManager.currentTheme.toolbarTitleFont).fontWeight(.bold)
+                            .font(themeManager.currentTheme.toolbarTitleFont)
                     }
                 }
             }
@@ -924,18 +924,18 @@ private struct LoginInitialFormView: View {
             )
             
             Spacer()
-                .frame(height: 8)
+                .frame(height: KitSpace.s)
             
             UrInlineErrorText(message: loginErrorMessage)
             
             Spacer()
-                .frame(height: 16)
+                .frame(height: KitSpace.l)
             
             Text("or", comment: "Referring to the two options 'Get started' *or* 'Login with Apple'")
                 .foregroundColor(themeManager.currentTheme.textMutedColor)
             
             Spacer()
-                .frame(height: 16)
+                .frame(height: KitSpace.l)
          
             #if os(iOS)
             UrTextField(
@@ -987,7 +987,7 @@ private struct LoginInitialFormView: View {
             #endif
             
             Spacer()
-                .frame(height: 16)
+                .frame(height: KitSpace.l)
             
             UrButton(
                 text: "Get started",
@@ -1004,7 +1004,7 @@ private struct LoginInitialFormView: View {
             TeamSignInPart(address: userAuth, isEnabled: !isLoginActionInFlight)
             
             Spacer()
-                .frame(height: 8)
+                .frame(height: KitSpace.s)
 
             HStack {
                 if let presentNetworkServer {
@@ -1021,7 +1021,7 @@ private struct LoginInitialFormView: View {
             }
             
             Spacer()
-                .frame(height: 8)
+                .frame(height: KitSpace.s)
 
             // optional: where the user connects from (ingress DNS), and the
             // can't-reach prompt
@@ -1077,7 +1077,7 @@ private struct LoginFullButtons: View {
                             .resizable()
                             .scaledToFit()
                             .frame(width: LoginStackMetrics.pillIcon)
-                        Spacer().frame(width: 8)
+                        Spacer().frame(width: KitSpace.s)
                         Text("Create Instant Account")
                             .foregroundColor(themeManager.currentTheme.inverseTextColor)
                             .font(
@@ -1281,7 +1281,7 @@ private struct LoginTileButton: View {
     
     var body: some View {
         Button(action: spec.action) {
-            VStack(spacing: 6) {
+            VStack(spacing: KitSpace.s) {
                 ZStack {
                     if isActive {
                         ProgressView()

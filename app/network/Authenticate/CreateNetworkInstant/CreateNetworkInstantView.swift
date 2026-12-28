@@ -46,14 +46,14 @@ struct CreateNetworkInstantView: View {
                     .foregroundColor(.urWhite)
                     .font(themeManager.currentTheme.secondaryTitleFont)
 
-                Spacer().frame(height: 16)
+                Spacer().frame(height: KitSpace.l)
 
                 Text("No email, phone, or password needed. Your account is secured by a seedphrase.")
                     .foregroundColor(themeManager.currentTheme.textMutedColor)
                     .font(themeManager.currentTheme.bodyFont)
                     .multilineTextAlignment(.center)
 
-                Spacer().frame(height: 48)
+                Spacer().frame(height: KitSpace.xxl)
 
                 UrSwitchToggle(isOn: $viewModel.termsAgreed, isEnabled: !viewModel.isCreatingAccount) {
                     Text("I agree to URnetwork's [Terms and Services](https://ur.io/terms) and [Privacy Policy](https://ur.io/privacy)")
@@ -62,7 +62,7 @@ struct CreateNetworkInstantView: View {
                 }
                 .accessibilityIdentifier("acceptance.instant.terms")
 
-                Spacer().frame(height: 16)
+                Spacer().frame(height: KitSpace.l)
 
                 // the marketing opt-out shown at collection: on by default, one tap off
                 UrSwitchToggle(isOn: $viewModel.productUpdates, isEnabled: !viewModel.isCreatingAccount) {
@@ -72,7 +72,7 @@ struct CreateNetworkInstantView: View {
                 }
                 .accessibilityIdentifier("acceptance.instant.productUpdates")
 
-                Spacer().frame(height: 24)
+                Spacer().frame(height: KitSpace.xl)
 
                 // the optional referral code, always visible above Create
                 // Account (the Windows sign-up's bonus code field)
@@ -82,7 +82,7 @@ struct CreateNetworkInstantView: View {
                     accessibilityIdentifier: "acceptance.instant.referral"
                 )
 
-                Spacer().frame(height: 24)
+                Spacer().frame(height: KitSpace.xl)
 
                 UrButton(
                     text: "Create Account",
@@ -102,12 +102,12 @@ struct CreateNetworkInstantView: View {
                     accessibilityIdentifier: "acceptance.instant.create"
                 )
 
-                Spacer().frame(height: 8)
+                Spacer().frame(height: KitSpace.s)
 
                 UrInlineErrorText(message: viewModel.errorMessage)
 
             }
-            .padding()
+            .padding(KitSpace.l)
         }
         .background(themeManager.currentTheme.backgroundColor.ignoresSafeArea())
         .toolbar {

@@ -31,17 +31,17 @@ struct IntroductionUsageBar: View {
 
                     IntroductionTopBar(step: 2, onSkip: close, onBack: back)
 
-                    Spacer().frame(height: 16)
+                    Spacer().frame(height: KitSpace.l)
                     
                     Text("Your bandwidth")
                         .font(themeManager.currentTheme.secondaryTitleFont)
 
-                    Spacer().frame(height: 16)
+                    Spacer().frame(height: KitSpace.l)
 
                     Text("You get free data every day.")
                         .font(themeManager.currentTheme.toolbarTitleFont)
                     
-                    Spacer().frame(height: 32)
+                    Spacer().frame(height: KitSpace.xxl)
                     
                     UsageBar(
                         availableByteCount: subscriptionBalanceViewModel.availableByteCount,
@@ -56,7 +56,7 @@ struct IntroductionUsageBar: View {
 
                     if subscriptionBalanceViewModel.startBalanceByteCount > 0 {
 
-                        Spacer().frame(height: 32)
+                        Spacer().frame(height: KitSpace.xxl)
 
                         // the free allowance the server grants (pro.yml free.data per
                         // data_period), never a number typed into the app
@@ -64,7 +64,7 @@ struct IntroductionUsageBar: View {
                             .font(themeManager.currentTheme.bodyFont)
                     }
                     
-                    Spacer(minLength: 24)
+                    Spacer(minLength: KitSpace.xl)
                     
                     VStack {
                      
@@ -73,9 +73,9 @@ struct IntroductionUsageBar: View {
                                 .font(themeManager.currentTheme.toolbarTitleFont)
                                 .foregroundColor(.white)
                                 .frame(maxWidth: .infinity)
-                                .padding()
+                                .padding(KitSpace.l)
                                 .background(.urElectricBlue)
-                                .cornerRadius(8)
+                                .cornerRadius(KitRadius.small)
                                 .contentShape(Rectangle())
                         }
                         .buttonStyle(.plain)
@@ -84,7 +84,7 @@ struct IntroductionUsageBar: View {
                     }
                     
                 }
-                .padding()
+                .padding(KitSpace.l)
                 .tabletReadableColumn()
                 .frame(minHeight: proxy.size.height)
             }

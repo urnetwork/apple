@@ -46,15 +46,15 @@ struct ReferralGoldPanel: View {
 
             ReferralFrogView(size: 108)
 
-            Spacer().frame(height: 18)
+            Spacer().frame(height: KitSpace.l)
 
             Text("Referrals")
                 .textCase(.uppercase)
-                .font(.system(size: 11, weight: .bold))
+                .font(Theme.standard.kitCaptionFont)
                 .kerning(1.5)
                 .foregroundColor(.urReferralGold)
 
-            Spacer().frame(height: 6)
+            Spacer().frame(height: KitSpace.s)
 
             Group {
                 if crowned {
@@ -63,33 +63,33 @@ struct ReferralGoldPanel: View {
                     Text("Refer a friend and you both get free data")
                 }
             }
-            .font(Font.custom("PP NeueBit", size: 24).weight(.bold))
+            .font(themeManager.currentTheme.toolbarTitleFont)
             .foregroundColor(.white)
             .multilineTextAlignment(.center)
 
-            Spacer().frame(height: 6)
+            Spacer().frame(height: KitSpace.s)
 
             Text("Every verified referral gives each of you \(terms.bonusGiBPerDay) GiB/day for free, for life.")
                 .font(themeManager.currentTheme.secondaryBodyFont)
                 .foregroundColor(ThemePalette.lightBlueOnDarkColor.opacity(0.85))
                 .multilineTextAlignment(.center)
 
-            Spacer().frame(height: 18)
+            Spacer().frame(height: KitSpace.l)
 
             switch load {
             case .loaded:
 
                 Text("Your referral code")
                     .textCase(.uppercase)
-                    .font(.system(size: 11, weight: .semibold))
+                    .font(Theme.standard.kitCaptionFont)
                     .kerning(1)
                     .foregroundColor(ThemePalette.lightBlueOnDarkColor.opacity(0.6))
 
-                Spacer().frame(height: 8)
+                Spacer().frame(height: KitSpace.s)
 
                 ReferralGoldCodeCopyPill(code: referralCode)
 
-                Spacer().frame(height: 12)
+                Spacer().frame(height: KitSpace.m)
 
                 ShareLink(
                     item: ReferralShare.text(code: referralCode, networkSpace: deviceManager.networkSpace),
@@ -108,24 +108,24 @@ struct ReferralGoldPanel: View {
                     .multilineTextAlignment(.center)
 
                 if let onRetry {
-                    Spacer().frame(height: 8)
+                    Spacer().frame(height: KitSpace.s)
 
                     Button("Retry", action: onRetry)
                         .buttonStyle(.plain)
-                        .font(.system(size: 14, weight: .semibold))
+                        .font(Theme.standard.kitDetailFont)
                         .foregroundColor(.urReferralGoldLight)
                 }
             }
 
             if load == .loaded {
-                Spacer().frame(height: 16)
+                Spacer().frame(height: KitSpace.l)
 
                 ReferralProgressBar(count: totalReferrals, maxReferrals: terms.maxReferrals)
 
-                Spacer().frame(height: 12)
+                Spacer().frame(height: KitSpace.m)
 
                 if crowned {
-                    HStack(spacing: 8) {
+                    HStack(spacing: KitSpace.s) {
                         Text("👑")
                             .font(.system(size: 18))
                         Text(
@@ -135,20 +135,20 @@ struct ReferralGoldPanel: View {
                                 earnedGiBPerDay
                             )
                         )
-                        .font(.system(size: 14, weight: .semibold))
+                        .font(Theme.standard.kitDetailFont)
                         .foregroundColor(.urReferralGoldLight)
                     }
                     .multilineTextAlignment(.center)
                 } else {
                     Text("No friends yet. Share your code and watch the crown appear. 👑")
-                        .font(.system(size: 13))
+                        .font(Theme.standard.kitDetailFont)
                         .foregroundColor(ThemePalette.lightBlueOnDarkColor.opacity(0.7))
                         .multilineTextAlignment(.center)
                 }
             }
         }
-        .padding(.horizontal, 22)
-        .padding(.vertical, 28)
+        .padding(.horizontal, KitSpace.xl)
+        .padding(.vertical, KitSpace.xl)
         .frame(maxWidth: .infinity)
         .background(ReferralGoldPanelBackground(crowned: crowned))
     }
@@ -162,7 +162,7 @@ private struct ReferralGoldPanelBackground: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
-        let shape = RoundedRectangle(cornerRadius: 20)
+        let shape = RoundedRectangle(cornerRadius: KitRadius.group)
         ZStack {
             shape.fill(ThemePalette.inkColor)
             shape.fill(Color.urReferralGold.opacity(0.04))
@@ -210,28 +210,28 @@ struct ReferralGoldCodeCopyPill: View {
 
     var body: some View {
         Button(action: copy) {
-            HStack(spacing: 10) {
+            HStack(spacing: KitSpace.s) {
                 Text(code)
-                    .font(.system(size: 16, weight: .bold, design: .monospaced))
+                    .font(Theme.standard.kitCodeFont)
                     .foregroundColor(.urReferralGoldLight)
                     .lineLimit(1)
                     .truncationMode(.middle)
 
                 Spacer(minLength: 0)
 
-                HStack(spacing: 7) {
+                HStack(spacing: KitSpace.s) {
                     Image(systemName: copied ? "checkmark" : "document.on.document")
-                        .font(.system(size: 12, weight: .bold))
+                        .font(Theme.standard.kitCaptionFont)
                     if copied {
                         Text("Copied!")
                     } else {
                         Text("Copy")
                     }
                 }
-                .font(.system(size: 13, weight: .bold))
+                .font(Theme.standard.kitDetailFont)
                 .foregroundColor(copied ? Color(red: 0.03, green: 0.14, blue: 0.06) : .urReferralGoldInk)
-                .padding(.horizontal, 16)
-                .padding(.vertical, 9)
+                .padding(.horizontal, KitSpace.l)
+                .padding(.vertical, KitSpace.s)
                 .background(
                     LinearGradient(
                         colors: copied
@@ -243,9 +243,9 @@ struct ReferralGoldCodeCopyPill: View {
                     in: Capsule()
                 )
             }
-            .padding(.leading, 18)
-            .padding(.trailing, 8)
-            .padding(.vertical, 8)
+            .padding(.leading, KitSpace.l)
+            .padding(.trailing, KitSpace.s)
+            .padding(.vertical, KitSpace.s)
             .background(Color.black.opacity(0.35), in: Capsule())
             .overlay(
                 Capsule().strokeBorder(
@@ -292,7 +292,7 @@ struct ReferralProgressBar: View {
     private var fraction: CGFloat { CGFloat(joined) / CGFloat(cap) }
 
     var body: some View {
-        VStack(spacing: 6) {
+        VStack(spacing: KitSpace.s) {
             GeometryReader { proxy in
                 ZStack(alignment: .leading) {
                     Capsule()
@@ -322,7 +322,7 @@ struct ReferralProgressBar: View {
                         .foregroundColor(ThemePalette.lightBlueOnDarkColor.opacity(0.7))
                 }
             }
-            .font(.system(size: 12))
+            .font(Theme.standard.kitCaptionFont)
             .multilineTextAlignment(.center)
         }
         .frame(maxWidth: .infinity)
@@ -332,11 +332,11 @@ struct ReferralProgressBar: View {
 #Preview {
     let previewTerms = ReferralTerms(maxReferrals: 20, bonusGiBPerDay: 3, referredBonusGiBPerDay: 3)
     ScrollView {
-        VStack(spacing: 24) {
+        VStack(spacing: KitSpace.xl) {
             ReferralGoldPanel(referralCode: "TZ1TJX", totalReferrals: 0, earnedGiBPerDay: 0, terms: previewTerms, load: .loaded)
             ReferralGoldPanel(referralCode: "TZ1TJX", totalReferrals: 4, earnedGiBPerDay: 12, terms: previewTerms, load: .loaded)
         }
-        .padding()
+        .padding(KitSpace.l)
     }
     .background(Color.urBlack)
     .environmentObject(ThemeManager.shared)

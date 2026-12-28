@@ -44,6 +44,25 @@ struct StorageLineTests {
         }
     }
 
+    /// The day by which the storage has to be out of an enclave is in the
+    /// question and in what it means (1633).
+    @Test func theLastDayInAnEnclaveIsAskedWithItsDate() {
+        let day = StorageWords.day(Date(timeIntervalSince1970: 1_766_600_000))
+        #expect(text("storage_device_offer_enclave_ends_title").contains(day))
+        #expect(text("storage_device_offer_enclave_ends").contains(day))
+        #expect(text("storage_device_offer_enclave_ends").contains(phone))
+    }
+
+    /// Our servers go by our name among the places to choose from.
+    @Test func aPlaceToChooseHasItsOwnName() {
+        let hosted = StorageMoveScreen.Place(id: "h", storeId: SdkSidecarStorageStoreHosted, name: "")
+        #expect(StorageMoveWords.choice(of: hosted) == "URnetwork")
+        let enclave = StorageMoveScreen.Place(
+            id: "e", storeId: SdkSidecarStorageStoreNetwork, name: "Vault", isEnclave: true
+        )
+        #expect(StorageMoveWords.choice(of: enclave).contains("Vault"))
+    }
+
     /// What the removal of a lost device does to its app is in the question.
     @Test func theQuestionOfALostDeviceSaysWhatItsAppLoses() {
         for id in ["other_device_signs_out", "other_device_signs_out_unless"] {
@@ -136,7 +155,8 @@ struct StorageLineTests {
 
     @Test func everyButtonHasWordsAndAnAct() {
         let words = [
-            "done", "not_now", "retry", "try_again", "account_compute_balance", "storage_end_renew", "storage_home_row",
+            "done", "not_now", "retry", "try_again", "account_compute_balance", "enclave_reopen_unlock",
+            "storage_copy_title", "storage_device_offer_enclave_add_device", "storage_end_renew", "storage_home_row",
             "storage_home_second_export", "storage_move_ask_action", "storage_move_cancel", "storage_move_lost_go_on",
             "storage_move_lost_wait", "storage_move_offer_action", "storage_move_pause", "storage_move_pause_session",
             "storage_move_removed_keep", "storage_move_removed_remove", "storage_move_support", "storage_move_title",
@@ -156,9 +176,10 @@ struct StorageLineTests {
         let opened = [
             SdkSidecarStorageActionOpenPlan, SdkSidecarStorageActionOpenPayment, SdkSidecarStorageActionOpenCredit,
             SdkSidecarStorageActionOpenHome, SdkSidecarStorageActionOpenTakeout, SdkSidecarStorageActionOpenExport,
-            SdkSidecarStorageActionOpenSupport, SdkSidecarStorageActionLeave,
+            SdkSidecarStorageActionOpenSupport, SdkSidecarStorageActionLeave, SdkSidecarStorageActionUnlockEnclave,
+            SdkSidecarStorageActionOpenDevices, SdkSidecarStorageActionOpenCopies,
         ].compactMap { StorageAct($0) }
-        #expect(opened == [.plan, .payment, .credit, .home, .takeout, .export, .support, .leave])
+        #expect(opened == [.plan, .payment, .credit, .home, .takeout, .export, .support, .leave, .unlockEnclave, .devices, .copies])
         #expect(StorageButton(actionId: "new", wordId: "done").act == nil)
     }
 }

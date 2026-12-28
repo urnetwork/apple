@@ -86,7 +86,7 @@ struct BotRunView: View {
             BotStorageEnclave(
                 enclave: pages.storageEnclave,
                 onMachine: { open(.account(.cloud(.machines(machineId: $0)))) },
-                onMove: { open(.account(.storage(.move))) }
+                onMove: { open(.account(.storage(.moveTo(.device)))) }
             )
             SettingsToConfirmNotice(settings: pages.settingsToConfirm) { open(.account(.settingsToConfirm)) }
             BotLeftOpenNoticeRow(notices: pages.leftOpenNotice) { open(.everythingLeftOpen) }

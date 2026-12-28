@@ -27,6 +27,11 @@ enum StorageMoveWords {
         }
     }
 
+    /// The same among the places to choose from, where our servers go by our name.
+    static func choice(of place: StorageMoveScreen.Place) -> String {
+        place.storeId == SdkSidecarStorageStoreHosted ? "URnetwork" : self.place(place)
+    }
+
     /// This device without a name of its own. A sentence says it in words of
     /// its own, since "This device" has a capital that belongs to a row.
     private static func isHere(_ place: StorageMoveScreen.Place) -> Bool {

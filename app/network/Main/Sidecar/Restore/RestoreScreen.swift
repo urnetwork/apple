@@ -201,6 +201,10 @@ extension RestoreScreen {
             return sidecarText("storage_restore_members_app")
         case SdkSidecarStorageRestoreErrorIndexer:
             return sidecarText("storage_restore_indexer_app")
+        case SdkSidecarStorageRestoreErrorElsewhere:
+            return sidecarText("storage_restore_elsewhere_app")
+        case SdkSidecarStorageRestoreErrorSignedIn:
+            return sidecarText("storage_restore_signed_in_app")
         case SdkSidecarStorageRestoreErrorKnown:
             return sidecarText("storage_restore_known_app")
         case SdkSidecarStorageRestoreErrorInUse:

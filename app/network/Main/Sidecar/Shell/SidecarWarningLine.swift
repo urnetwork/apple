@@ -3,9 +3,10 @@
 //  URnetwork
 //
 //  On top of Burner and Storage, what is lost with this device alone. Where a
-//  recovery code would help, the line leads to the page that makes one. It
-//  can't be dismissed, and goes once something else could bring the person
-//  back; the sdk's shell controller says when.
+//  recovery code would help, the line leads to the page that makes one, and
+//  where only a second device does, to the devices. It can't be dismissed, and
+//  goes once something else could bring the person back; the sdk's shell
+//  controller says when.
 //
 
 import SwiftUI
@@ -18,6 +19,7 @@ struct SidecarWarningLine: View {
     }
 
     @EnvironmentObject private var sidecarShell: SidecarShell
+    @EnvironmentObject private var deepLinkRouter: DeepLinkRouter
     @Environment(\.sidecarEnter) private var enter
 
     let place: Place
@@ -31,6 +33,10 @@ struct SidecarWarningLine: View {
                 end: isOpenable ? .go() : .none,
                 action: isOpenable ? { enter?(.setUp) } : nil
             )
+        case .onlyEnclave:
+            line(sidecarText("only_device_enclave"), end: .go()) {
+                deepLinkRouter.open(.place(.account([.sidecar(.otherDevices(.home))])))
+            }
         case .onlyStore where place == .storage:
             line(SetUpScreen.onlyDeviceStore)
         case .onlyStore, nil:

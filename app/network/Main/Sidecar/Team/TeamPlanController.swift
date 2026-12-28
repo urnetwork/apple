@@ -55,11 +55,21 @@ struct TeamPlanScreen: SidecarScreenValue {
     }
 
     struct Seats: Equatable {
+        /// Joined while every seat was taken, and has no access until one is free.
+        struct Waiting: Identifiable, Equatable {
+            let id: String
+            /// "" for a person the service has no address of
+            let email: String
+            let since: Date?
+        }
+
         var paid: Int64 = 0
         var used: Int64 = 0
         /// those of the next period
         var next: Int64 = 0
         var waitingCount: Int64 = 0
+        /// the longest first
+        var waiting: [Waiting] = []
         /// with so many, everybody who waits has one
         var neededSeats: Int64 = 0
         /// why none can be added or removed, "" where one can
@@ -292,11 +302,14 @@ private extension TeamPlanScreen {
                 isRenewing: $0.renews, endMillis: $0.endMillis
             )
         }
-        seats = snapshot.seats.map {
+        seats = snapshot.seats.map { seats in
             Seats(
-                paid: $0.paid, used: $0.used, next: $0.next, waitingCount: $0.waitingCount, neededSeats: $0.neededSeats,
-                addReasonId: $0.addReasonId, removeReasonId: $0.removeReasonId, least: $0.least, most: $0.most,
-                storageByteCount: $0.storageByteCount
+                paid: seats.paid, used: seats.used, next: seats.next, waitingCount: seats.waitingCount,
+                waiting: sidecarValues(seats.waiting?.len(), { seats.waiting?.get($0) }) {
+                    Seats.Waiting(id: $0.memberId, email: $0.email, since: sidecarDate(millis: $0.waitMillis))
+                },
+                neededSeats: seats.neededSeats, addReasonId: seats.addReasonId, removeReasonId: seats.removeReasonId,
+                least: seats.least, most: seats.most, storageByteCount: seats.storageByteCount
             )
         }
         terms = sidecarValues(snapshot.terms?.len(), { snapshot.terms?.get($0) }) {

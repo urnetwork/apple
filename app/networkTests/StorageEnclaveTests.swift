@@ -16,6 +16,7 @@ struct StorageEnclaveTests {
     private static let states = [
         SdkSidecarStorageEnclaveLocked, SdkSidecarStorageEnclaveOpening, SdkSidecarStorageEnclaveReady,
         SdkSidecarStorageEnclaveSilent, SdkSidecarStorageEnclaveEnding, SdkSidecarStorageEnclaveMoveOut,
+        SdkSidecarStorageEnclaveEnded,
     ]
 
     private func line(_ stateId: String, cloudId: String = SdkSidecarCloudAmazon) -> StorageEnclaveLine {
@@ -57,6 +58,22 @@ struct StorageEnclaveTests {
         #expect(line(SdkSidecarStorageEnclaveMoveOut).act == .move)
         #expect(line(SdkSidecarStorageEnclaveOpening).act == nil)
         #expect(StorageEnclaveLine().act == nil)
+    }
+
+    /// Whoever misses the last day loses the storage: it stands beside every
+    /// state, and once.
+    @Test func theLastDayStandsBesideEveryState() {
+        for state in Self.states {
+            var line = line(state)
+            #expect(StorageEnclaveWords.lastDay(line) == nil)
+            line.alsoMovesOut = true
+            #expect(
+                StorageEnclaveWords.lastDay(line)
+                    == (state == SdkSidecarStorageEnclaveMoveOut
+                        ? nil : StorageEnclaveWords.line(self.line(SdkSidecarStorageEnclaveMoveOut)))
+            )
+        }
+        #expect(line(SdkSidecarStorageEnclaveEnded).act == nil)
     }
 
     @Test func aRefusalHasTheAppsOwnWords() {

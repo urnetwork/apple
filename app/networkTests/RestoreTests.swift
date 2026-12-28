@@ -114,7 +114,8 @@ struct RestoreTests {
         let ids = [
             SdkSidecarStorageRestoreErrorWordsOther, SdkSidecarStorageRestoreErrorWordsReplaced,
             SdkSidecarStorageRestoreErrorNoWords, SdkSidecarStorageRestoreErrorMembers,
-            SdkSidecarStorageRestoreErrorIndexer, SdkSidecarStorageRestoreErrorKnown,
+            SdkSidecarStorageRestoreErrorIndexer, SdkSidecarStorageRestoreErrorElsewhere,
+            SdkSidecarStorageRestoreErrorSignedIn, SdkSidecarStorageRestoreErrorKnown,
             SdkSidecarStorageRestoreErrorInUse, SdkSidecarStorageRestoreErrorOtherExport,
             SdkSidecarStorageRestoreErrorFiles, SdkSidecarStorageRestoreErrorFolder,
             SdkSidecarStorageRestoreErrorNoRoom, SdkSidecarStorageRestoreErrorRetry,

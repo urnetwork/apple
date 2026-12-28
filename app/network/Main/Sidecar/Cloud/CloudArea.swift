@@ -28,7 +28,7 @@ struct CloudArea: View {
                 links: CloudSetupLinks(
                     approvals: { open(.approvals(.pending)) },
                     machines: { open(.cloud(.machines(machineId: $0))) },
-                    moveStorage: { open(.storage(.move)) },
+                    moveStorage: { open(.storage(.moveTo(.device))) },
                     back: open.back
                 )
             )
@@ -39,7 +39,7 @@ struct CloudArea: View {
                     setup: { machineId, kindId in
                         open(.cloud(.setup(purposeId: CloudWords.purpose(ofKind: kindId), machineId: machineId)))
                     },
-                    moveStorage: { open(.storage(.move)) }
+                    moveStorage: { open(.storage(.moveTo(.device))) }
                 )
             )
         }

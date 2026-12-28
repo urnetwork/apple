@@ -176,7 +176,7 @@ extension SidecarAccountOpen {
         case .plan: router.open(.place(.account([])))
         case .home: self(.storage(.moveTo(.home)))
         case .takeout: self(.storage(.takeout))
-        case .press, .payment, .credit, .export, .support, .leave: break
+        case .press, .payment, .credit, .export, .support, .leave, .unlockEnclave, .devices, .copies: break
         }
     }
 }

@@ -12,12 +12,22 @@ import URnetworkSdk
 enum AssistantsWords {
     typealias Approval = AssistantsScreen.Approval
 
+    /// A Mac's app serves them by itself (owner decision 1648): what is said of
+    /// this computer is the app's, and an `ur` on the same Mac is in the list of
+    /// the others. A phone serves none.
+    #if os(macOS)
+    static let isInApp = true
+    #else
+    static let isInApp = false
+    #endif
+
     /// How it stands on this computer, "" for a state that this version
     /// doesn't know.
-    static func here(_ here: AssistantsScreen.Here) -> String {
+    static func here(_ here: AssistantsScreen.Here, isInApp: Bool = false) -> String {
         switch here.stateId {
         case SdkSidecarAssistantsCantServe: return refusal(here.refusalId)
-        case SdkSidecarAssistantsOff: return sidecarText("assistants_off")
+        case SdkSidecarAssistantsOff:
+            return isInApp ? sidecarText("assistants_off_app") : sidecarText("assistants_off")
         case SdkSidecarAssistantsConnecting: return sidecarText("assistants_connecting")
         case SdkSidecarAssistantsOn: return sidecarText("assistants_on")
         case SdkSidecarAssistantsTaking:
@@ -42,6 +52,12 @@ enum AssistantsWords {
         case SdkSidecarAssistantsRefusedUnreachable: return sidecarText("assistants_refused_unreachable")
         default: return sidecarText("assistants_refused_device")
         }
+    }
+
+    /// When an address is reached: a Mac's app serves by itself, and only while
+    /// it runs.
+    static func awake(isInApp: Bool) -> String {
+        isInApp ? sidecarText("assistants_awake_app") : sidecarText("assistants_awake")
     }
 
     static func computer(_ name: String) -> String {
@@ -109,7 +125,8 @@ enum AssistantsWords {
             return (
                 sidecarText("assistants_turn_off_ask"),
                 review.assistantCount == 0
-                    ? sidecarText("assistants_turn_off_none")
+                    ? review.cloud == nil && isInApp
+                        ? sidecarText("assistants_turn_off_none_app") : sidecarText("assistants_turn_off_none")
                     : sidecarText("assistants_turn_off_body", Int(review.assistantCount)),
                 sidecarText("assistants_turn_off")
             )

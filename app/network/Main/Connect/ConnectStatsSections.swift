@@ -40,17 +40,17 @@ struct ConnectStatsSections: View {
     var body: some View {
 
         if 2 <= columns {
-            HStack(alignment: .top, spacing: 16) {
+            HStack(alignment: .top, spacing: KitSpace.l) {
                 clientStatisticsCard
 
-                VStack(spacing: 16) {
+                VStack(spacing: KitSpace.l) {
                     localStatisticsCard
                     customDnsCard
                     blockerCard
                 }
             }
         } else {
-            VStack(spacing: 16) {
+            VStack(spacing: KitSpace.l) {
                 clientStatisticsCard
                 localStatisticsCard
                 customDnsCard
@@ -75,7 +75,7 @@ struct ConnectStatsSections: View {
                 window: throughputStore.windowDuration
             )
 
-            Spacer().frame(height: 12)
+            Spacer().frame(height: KitSpace.m)
 
             /**
              * The remote traffic of the window by transport, full width
@@ -87,7 +87,7 @@ struct ConnectStatsSections: View {
                 open: { openSheet(.transportSettings) }
             )
 
-            Spacer().frame(height: 12)
+            Spacer().frame(height: KitSpace.m)
 
             /**
              * The address families of the window's providers: Dualstack,
@@ -99,7 +99,7 @@ struct ConnectStatsSections: View {
             IpFamilyStatusRow()
                 .blocksCardTap()
 
-            Spacer().frame(height: 12)
+            Spacer().frame(height: KitSpace.m)
 
             /**
              * The extender network: the active extenders' rings, the
@@ -111,7 +111,7 @@ struct ConnectStatsSections: View {
             ExtenderPanel()
                 .blocksCardTap()
 
-            Spacer().frame(height: 12)
+            Spacer().frame(height: KitSpace.m)
 
             TransferChart(
                 points: throughputStore.clientPoints,
@@ -148,7 +148,7 @@ struct ConnectStatsSections: View {
                 window: throughputStore.windowDuration
             )
 
-            Spacer().frame(height: 12)
+            Spacer().frame(height: KitSpace.m)
 
             SplitRuleCountLabel()
 
@@ -175,7 +175,7 @@ struct ConnectStatsSections: View {
             DnsRecommendationPill()
 
             if let settings = dnsSettingsStore.settings {
-                VStack(spacing: 8) {
+                VStack(spacing: KitSpace.s) {
                     // what the settings select: "DNS: AdGuard DNS · Ad blocking"
                     DnsSelectionLine()
                         .frame(minHeight: dnsStatusRowHeight)
@@ -190,7 +190,7 @@ struct ConnectStatsSections: View {
                 // the four rows at their final height so the drawer's content
                 // does not grow when they land (mmm/DESIGNSTYLE.md
                 // "Placeholders, not pop-in")
-                VStack(spacing: 8) {
+                VStack(spacing: KitSpace.s) {
                     ForEach(0..<5, id: \.self) { _ in
                         dnsStatusRowSkeleton()
                     }
@@ -208,7 +208,7 @@ struct ConnectStatsSections: View {
      * them (connect ADBLOCK3RD F1 item 6): both can be on.
      */
     private var blockerCard: some View {
-        VStack(alignment: .leading, spacing: 6) {
+        VStack(alignment: .leading, spacing: KitSpace.s) {
             UrSwitchToggle(isOn: $deviceManager.blockerEnabled) {
                 Text("URnetwork ad blocker")
                     .font(themeManager.currentTheme.bodyFont)
@@ -219,10 +219,10 @@ struct ConnectStatsSections: View {
                 .foregroundColor(themeManager.currentTheme.textMutedColor)
                 .fixedSize(horizontal: false, vertical: true)
         }
-        .padding()
+        .padding(KitSpace.l)
         .frame(maxWidth: .infinity, alignment: .leading)
         .background(ThemePalette.raisedCardColor)
-        .cornerRadius(12)
+        .cornerRadius(KitRadius.group)
     }
 
     private func cardHeader(_ title: LocalizedStringKey) -> some View {
@@ -230,10 +230,10 @@ struct ConnectStatsSections: View {
             UrLabel(text: title)
             Spacer()
             Image(systemName: "chevron.right")
-                .font(.system(size: 12, weight: .medium))
+                .font(themeManager.currentTheme.kitCaptionFont)
                 .foregroundColor(themeManager.currentTheme.textFaintColor)
         }
-        .padding(.bottom, 8)
+        .padding(.bottom, KitSpace.s)
     }
 
     /// The same box as `dnsStatusRow`: the 6pt dot, the title's line, the
@@ -241,7 +241,7 @@ struct ConnectStatsSections: View {
     /// which the skeleton takes from a hidden text of the same font so it
     /// tracks Dynamic Type exactly.
     private func dnsStatusRowSkeleton() -> some View {
-        HStack(spacing: 8) {
+        HStack(spacing: KitSpace.s) {
             Skeleton(width: 6, height: 6, cornerRadius: 3)
             Skeleton(width: 132, height: 12)
             Spacer()
@@ -260,7 +260,7 @@ struct ConnectStatsSections: View {
     }
 
     private func dnsStatusRow(_ title: LocalizedStringKey, enabled: Bool) -> some View {
-        HStack(spacing: 8) {
+        HStack(spacing: KitSpace.s) {
 
             Circle()
                 .fill(enabled ? Color.urGreen : ThemePalette.faintDecorationColor.opacity(0.4))
@@ -288,10 +288,10 @@ struct ConnectStatsSections: View {
         VStack(alignment: .leading, spacing: 0) {
             content()
         }
-        .padding()
+        .padding(KitSpace.l)
         .frame(maxWidth: .infinity, alignment: .leading)
         .background(ThemePalette.raisedCardColor)
-        .cornerRadius(12)
+        .cornerRadius(KitRadius.group)
         .contentShape(Rectangle())
         .onTapGesture {
             action()
@@ -362,30 +362,30 @@ private struct DnsRecommendationPill: View {
     var body: some View {
         let pills = self.pills
         if !pills.isEmpty {
-            VStack(alignment: .leading, spacing: 6) {
+            VStack(alignment: .leading, spacing: KitSpace.s) {
                 ForEach(pills.indices, id: \.self) { i in
                     pill(pills[i].message, countryCode: pills[i].countryCode)
                 }
             }
             .frame(maxWidth: .infinity, alignment: .leading)
-            .padding(.bottom, 8)
+            .padding(.bottom, KitSpace.s)
         }
     }
 
     private func pill(_ message: Text, countryCode: String?) -> some View {
-        HStack(spacing: 6) {
+        HStack(spacing: KitSpace.s) {
             if let countryCode {
                 Circle()
                     .fill(Color(hex: SdkGetColorHex(countryCode)))
                     .frame(width: 8, height: 8)
             }
             message
-                .font(.system(size: 11, weight: .medium))
+                .font(themeManager.currentTheme.kitCaptionFont)
                 .foregroundColor(themeManager.currentTheme.textColor)
                 .fixedSize(horizontal: false, vertical: true)
         }
-        .padding(.horizontal, 10)
-        .padding(.vertical, 5)
+        .padding(.horizontal, KitSpace.s)
+        .padding(.vertical, KitSpace.xs)
         .background(Capsule().fill(Color.urCoral.opacity(0.15)))
     }
 }
@@ -404,7 +404,7 @@ private struct DnsSelectionLine: View {
 
     var body: some View {
         let summary = dnsSettingsStore.selectionSummary(exitCountryCode: connectViewModel.selectedProvider?.countryCode)
-        HStack(spacing: 8) {
+        HStack(spacing: KitSpace.s) {
             if let summary, let text = dnsSummaryText(summary.summaryKey, provider: dnsPresetName(summary.nameKey, provider: summary.nameProvider)) {
                 Text(text)
                     .font(themeManager.currentTheme.bodyFont)
@@ -596,7 +596,7 @@ struct StatsSheetContainer<Content: View>: View {
                 }
                 .buttonStyle(.plain)
             }
-            .padding()
+            .padding(KitSpace.l)
 
             content
 

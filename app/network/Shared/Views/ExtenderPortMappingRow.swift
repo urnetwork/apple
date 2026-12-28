@@ -29,7 +29,7 @@ struct ExtenderPortMappingRow: View {
 
     var body: some View {
         if deviceManager.extenderProvideDisplay.visible {
-            VStack(alignment: .leading, spacing: 4) {
+            VStack(alignment: .leading, spacing: KitSpace.xs) {
                 Toggle(isOn: $deviceManager.extenderPortMapping) {
                     HStack {
                         Text("Open a port on my router")

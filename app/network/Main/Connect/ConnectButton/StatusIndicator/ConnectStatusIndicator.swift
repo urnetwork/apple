@@ -173,7 +173,7 @@ struct ConnectStatusIndicator: View {
                 .background(statusMsgIconColor)
             }
             
-            Spacer().frame(width: 8)
+            Spacer().frame(width: KitSpace.s)
             
             Text(statusMsg)
                 .font(themeManager.currentTheme.bodyFont)
@@ -185,7 +185,7 @@ struct ConnectStatusIndicator: View {
 
             if canShowProviderLocations {
                 Image(systemName: "chevron.right")
-                    .font(.system(size: 10, weight: .semibold))
+                    .font(themeManager.currentTheme.kitCaptionFont)
                     .foregroundColor(themeManager.currentTheme.textMutedColor)
             }
         }

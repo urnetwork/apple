@@ -27,7 +27,7 @@ struct ControlDohSettingsSection: View {
 
     var body: some View {
 
-        VStack(alignment: .leading, spacing: 16) {
+        VStack(alignment: .leading, spacing: KitSpace.l) {
 
             if showsTitle {
                 UrLabel(text: "Bootstrap DNS-over-HTTPS servers")
@@ -38,7 +38,7 @@ struct ControlDohSettingsSection: View {
                 .foregroundColor(themeManager.currentTheme.textMutedColor)
                 .fixedSize(horizontal: false, vertical: true)
 
-            VStack(alignment: .leading, spacing: 8) {
+            VStack(alignment: .leading, spacing: KitSpace.s) {
 
                 UrTextEditor(text: $store.text, enabled: enabled)
                     .autocorrectionDisabled()
@@ -71,7 +71,7 @@ struct ControlDohSettingsSection: View {
 
             }
 
-            VStack(alignment: .leading, spacing: 8) {
+            VStack(alignment: .leading, spacing: KitSpace.s) {
 
                 UrButton(
                     text: "Use China resolvers",
@@ -146,7 +146,7 @@ struct ControlDohSettingsView: View {
                 enabled: store.loaded,
                 showsTitle: false
             )
-            .padding()
+            .padding(KitSpace.l)
             .tabletReadableColumn()
 
         }

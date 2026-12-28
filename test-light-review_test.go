@@ -614,7 +614,7 @@ func TestLightReviewControlsAndFloatingSurfaces(t *testing.T) {
 	drawer := reviewCode(reviewRead(t, "app/network/Main/Connect/ConnectView-iOS.swift"))
 	reviewInOrder(t, "the iOS drawer", drawer,
 		".floatingShadow(dark: Color.black.opacity(0.2), radius: 8, y: -2)",
-		"RoundedRectangle(cornerRadius: 16).stroke(themeManager.currentTheme.borderBaseColor)")
+		"RoundedRectangle(cornerRadius: KitRadius.group).stroke(themeManager.currentTheme.borderBaseColor)")
 }
 
 // A slow provider's row says "Slow" in both appearances, and a row waiting

@@ -23,18 +23,18 @@ struct LocationsFeedNoticeView: View {
         if feedNotice == SdkLocationsFeedNoticeLoading {
             ProgressView()
                 .frame(maxWidth: .infinity, alignment: .center)
-                .padding(.vertical, 8)
+                .padding(.vertical, KitSpace.s)
                 .listRowSeparator(.hidden)
         } else if feedNotice == SdkLocationsFeedNoticeFailed {
             SectionLoadFailedView(retry: retry)
-                .padding(.vertical, 8)
+                .padding(.vertical, KitSpace.s)
                 .listRowSeparator(.hidden)
         } else if feedNotice == SdkLocationsFeedNoticeNoResults {
             Text("No providers")
                 .font(themeManager.currentTheme.secondaryBodyFont)
                 .foregroundColor(themeManager.currentTheme.textMutedColor)
                 .frame(maxWidth: .infinity, alignment: .leading)
-                .padding(.vertical, 8)
+                .padding(.vertical, KitSpace.s)
                 .listRowSeparator(.hidden)
         }
     }

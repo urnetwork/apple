@@ -322,7 +322,7 @@ func TestDarkReviewBlueIsAFillOnly(t *testing.T) {
 	}
 	// a label on the blue fill is white; text on a blue tint the info blue
 	for _, rel := range []string{"app/network/Shared/Views/Stats/DnsLookupsSection.swift", "app/network/Shared/Views/Stats/SplitRulesView.swift", "app/network/Shared/Views/Stats/ContractDetailsView.swift"} {
-		if !strings.Contains(darkReviewCode(darkReviewRead(t, rel)), ".foregroundColor(ThemePalette.onBlueFillTextColor) .padding(.horizontal, 10) .padding(.vertical, 6) .background(themeManager.currentTheme.accentColor)") {
+		if !strings.Contains(darkReviewCode(darkReviewRead(t, rel)), ".foregroundColor(ThemePalette.onBlueFillTextColor) .padding(.horizontal, KitSpace.s) .padding(.vertical, KitSpace.s) .background(themeManager.currentTheme.accentColor)") {
 			t.Errorf("%s: the chip's label on the blue fill is not white", rel)
 		}
 	}

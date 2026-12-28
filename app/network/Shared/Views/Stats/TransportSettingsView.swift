@@ -102,7 +102,7 @@ struct TransportSettingsView: View {
                 }
                 .buttonStyle(.plain)
             }
-            .padding()
+            .padding(KitSpace.l)
 
             Form {
 
@@ -188,7 +188,7 @@ struct TransportSettingsView: View {
                             },
                             style: .secondary
                         )
-                        .padding(.vertical, 4)
+                        .padding(.vertical, KitSpace.xs)
                     }
                 }
 
@@ -215,7 +215,7 @@ struct TransportSettingsView: View {
                     enabled: editable && isDirty
                 )
             }
-            .padding()
+            .padding(KitSpace.l)
 
         }
         .background(themeManager.currentTheme.backgroundColor)
@@ -235,11 +235,11 @@ struct TransportSettingsView: View {
             sdkDraft.mode = transport?.rawValue ?? SdkTransportModeAuto
             draft = TransportSettings(sdkDraft)
         }) {
-            HStack(spacing: 10) {
+            HStack(spacing: KitSpace.s) {
                 if let transport {
                     transportLabel(transport, showsDetail: true)
                 } else {
-                    VStack(alignment: .leading, spacing: 2) {
+                    VStack(alignment: .leading, spacing: KitSpace.xs) {
                         Text("Auto")
                             .font(themeManager.currentTheme.bodyFont)
                             .foregroundColor(themeManager.currentTheme.textColor)
@@ -252,7 +252,7 @@ struct TransportSettingsView: View {
                 Spacer()
 
                 Image(systemName: "checkmark")
-                    .font(.system(size: 13, weight: .semibold))
+                    .font(themeManager.currentTheme.kitDetailFont)
                     .foregroundColor(.urGreen)
                     .opacity(selected ? 1 : 0)
             }
@@ -262,12 +262,12 @@ struct TransportSettingsView: View {
     }
 
     private func transportLabel(_ transport: TransportType, showsDetail: Bool) -> some View {
-        HStack(alignment: .top, spacing: 10) {
+        HStack(alignment: .top, spacing: KitSpace.s) {
             Circle()
                 .fill(transport.color(themeManager.currentTheme))
                 .frame(width: 10, height: 10)
-                .padding(.top, 5)
-            VStack(alignment: .leading, spacing: 2) {
+                .padding(.top, KitSpace.xs)
+            VStack(alignment: .leading, spacing: KitSpace.xs) {
                 transport.label
                     .font(themeManager.currentTheme.bodyFont)
                     .foregroundColor(themeManager.currentTheme.textColor)

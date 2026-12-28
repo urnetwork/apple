@@ -238,7 +238,7 @@ func TestAdvancedRowUnderTheProviderOptions(t *testing.T) {
 	advancedInOrder(t, "AdvancedSettingsRow", row,
 		`Text("Advanced")`,
 		"let chips = advancedSettingsStore.panel?.chips ?? []",
-		"AdvancedChipFlow(spacing: 6) {",
+		"AdvancedChipFlow(spacing: KitSpace.s) {",
 		"AdvancedSummaryChipView(chip: chip)",
 		`Image(systemName: "chevron.right")`)
 	advancedInOrder(t, "AdvancedSummaryChipView", row,
@@ -337,7 +337,7 @@ func TestAdvancedEditorAsDrawn(t *testing.T) {
 		".disabled(!panel.carrierEnabled)",
 		".opacity(panel.carrierEnabled ? 1 : 0.5)",
 		"if let reason = reasonText(panel.carrierReason) { note(reason) }")
-	if !strings.Contains(editor, `Text("Pro") .font(.system(size: 11, weight: .semibold)) .foregroundColor(.urReferralGoldInk)`) {
+	if !strings.Contains(editor, `Text("Pro") .font(themeManager.currentTheme.kitCaptionFont) .foregroundColor(.urReferralGoldInk)`) {
 		t.Error("the Exit type section has no Pro badge")
 	}
 	if strings.Contains(editor, ".disabled(true)") {
@@ -709,7 +709,7 @@ func TestSpeedCheckRowLayout(t *testing.T) {
 	// the layout: the place and the metrics line, then the indicator's box
 	advancedInOrder(t, "the row's layout", row,
 		"static let indicatorBox: CGFloat = 20",
-		"HStack(spacing: 12) { VStack(alignment: .leading, spacing: 2) {",
+		"HStack(spacing: KitSpace.m) { VStack(alignment: .leading, spacing: KitSpace.xs) {",
 		`.font(themeManager.currentTheme.bodyFont) .foregroundColor(themeManager.currentTheme.textColor) .lineLimit(1) .truncationMode(.tail)`,
 		"Text(verbatim: lineText) .font(themeManager.currentTheme.secondaryBodyFont) .monospacedDigit() .foregroundColor(toneColor) .lineLimit(1) .truncationMode(.tail)",
 		".frame(maxWidth: .infinity, alignment: .leading)",
@@ -758,7 +758,7 @@ func TestSpeedCheckRowLayout(t *testing.T) {
 
 	// the Mac's remove: after the indicator, trailing-most
 	advancedInOrder(t, "the Mac's remove", editor,
-		"HStack(spacing: 8) { AdvancedSpeedCheckRowView(row: row)",
+		"HStack(spacing: KitSpace.s) { AdvancedSpeedCheckRowView(row: row)",
 		`Button(action: { advancedSettingsStore.removeProvider(row) }) { Image(systemName: "trash")`)
 }
 

@@ -42,7 +42,7 @@ struct ContractDetailsView: View {
         Group {
             if store.rows.isEmpty {
 
-                VStack(spacing: 8) {
+                VStack(spacing: KitSpace.s) {
                     Spacer()
                     Text("No open contracts")
                         .font(themeManager.currentTheme.bodyFont)
@@ -86,7 +86,7 @@ struct ContractDetailsView: View {
                                 .transition(.opacity)
                             }
                         }
-                        .padding(.horizontal)
+                        .padding(.horizontal, KitSpace.l)
                         .tabletReadableColumn()
                     }
                     .coordinateSpace(name: "contractList")
@@ -113,21 +113,21 @@ struct ContractDetailsView: View {
                                     scrollProxy.scrollTo(Self.topMarkerId, anchor: .top)
                                 }
                             }) {
-                                HStack(spacing: 4) {
+                                HStack(spacing: KitSpace.xs) {
                                     Image(systemName: "arrow.up")
-                                        .font(.system(size: 10, weight: .semibold))
+                                        .font(themeManager.currentTheme.kitCaptionFont)
                                     // real plural rules live in Localizable.xcstrings ("%lld new")
                                     Text("\(store.pendingCount) new")
-                                        .font(.system(size: 12, weight: .medium).monospacedDigit())
+                                        .font(themeManager.currentTheme.kitCaptionFont.monospacedDigit())
                                 }
                                 .foregroundColor(ThemePalette.onBlueFillTextColor)
-                                .padding(.horizontal, 10)
-                                .padding(.vertical, 6)
+                                .padding(.horizontal, KitSpace.s)
+                                .padding(.vertical, KitSpace.s)
                                 .background(themeManager.currentTheme.accentColor)
                                 .clipShape(Capsule())
                             }
                             .buttonStyle(.plain)
-                            .padding(.top, 8)
+                            .padding(.top, KitSpace.s)
                         }
                     }
                 }
@@ -184,11 +184,11 @@ struct ContractPeerRowView: View {
     let row: ContractPeerRow
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 16) {
+        VStack(alignment: .leading, spacing: KitSpace.l) {
 
             // the full client id, tappable to copy
             Text(row.clientId)
-                .font(.system(size: 13, weight: .medium).monospaced())
+                .font(themeManager.currentTheme.kitCodeFont)
                 .foregroundColor(themeManager.currentTheme.textColor)
                 .fixedSize(horizontal: false, vertical: true)
                 .frame(maxWidth: .infinity, alignment: .leading)
@@ -201,7 +201,7 @@ struct ContractPeerRowView: View {
             // the row and the piles grow downward, so the tops always touch the
             // top of the row. four columns, mirrored around the center: send
             // stats | send circles | receive circles | receive stats
-            HStack(alignment: .top, spacing: 20) {
+            HStack(alignment: .top, spacing: KitSpace.xl) {
                 ContractStackView(
                     entries: row.send,
                     byteCount: row.sendByteCount,
@@ -226,7 +226,7 @@ struct ContractPeerRowView: View {
             }
 
         }
-        .padding(.vertical, 16)
+        .padding(.vertical, KitSpace.l)
         .contextMenu {
             Button {
                 copyClientId()
@@ -325,14 +325,14 @@ private struct ContractStackView: View {
     var body: some View {
         // header and max label align to the circle column (the row-center edge
         // of a mirrored stack); blocks span the full width
-        VStack(alignment: mirrored ? .trailing : .leading, spacing: 12) {
+        VStack(alignment: mirrored ? .trailing : .leading, spacing: KitSpace.m) {
 
             // direction header: the cumulative run total (bytes moved since the
             // peer last went idle) sits against the row center, above the circle
             // column it measures. The mirrored (send) side reads
             // title-arrow-total; the receive side reads total-arrow-title, so each
             // side's number lands over its own circles.
-            HStack(spacing: 5) {
+            HStack(spacing: KitSpace.xs) {
                 if mirrored {
                     headerTitle
                     headerArrow
@@ -345,7 +345,7 @@ private struct ContractStackView: View {
             }
 
             // the pile, newest first
-            VStack(spacing: 4) {
+            VStack(spacing: KitSpace.xs) {
                 ForEach(displayed) { d in
                     ContractBlock(
                         entry: d.entry,
@@ -367,7 +367,7 @@ private struct ContractStackView: View {
 
             // the scale anchor: all circles are sized relative to this
             Text("max \(formatByteCountCompact(stackMax))")
-                .font(.system(size: 11).monospacedDigit())
+                .font(themeManager.currentTheme.kitCaptionFont.monospacedDigit())
                 .foregroundColor(themeManager.currentTheme.textFaintColor)
                 .opacity(displayed.isEmpty ? 0 : 1)
 
@@ -382,19 +382,19 @@ private struct ContractStackView: View {
     // center (over the circle column): see the header HStack above
     private var headerTitle: some View {
         Text(title)
-            .font(.system(size: 11, weight: .medium))
+            .font(themeManager.currentTheme.kitCaptionFont)
             .foregroundColor(themeManager.currentTheme.textMutedColor)
     }
 
     private var headerArrow: some View {
         Image(systemName: pointsRight ? "arrow.right" : "arrow.left")
-            .font(.system(size: 8, weight: .semibold))
+            .font(themeManager.currentTheme.kitCaptionFont)
             .foregroundColor(color)
     }
 
     private var headerTotal: some View {
         Text(0 < byteCount ? formatByteCountCompact(byteCount) : " ")
-            .font(.system(size: 11, weight: .medium).monospacedDigit())
+            .font(themeManager.currentTheme.kitCaptionFont.monospacedDigit())
             .foregroundColor(color)
             .opacity(0 < byteCount ? 1 : 0)
     }
@@ -507,7 +507,7 @@ private struct ContractBlock: View {
         let innerSize = 0 < fraction ? max(4, diameter * sqrt(fraction)) : 0
         let active = entry.isActive
 
-        HStack(spacing: 10) {
+        HStack(spacing: KitSpace.s) {
 
             if mirrored {
                 Spacer(minLength: 0)
@@ -559,12 +559,12 @@ private struct ContractBlock: View {
     }
 
     private var stats: some View {
-        VStack(alignment: mirrored ? .trailing : .leading, spacing: 2) {
+        VStack(alignment: mirrored ? .trailing : .leading, spacing: KitSpace.xs) {
             Text(formatByteCountCompact(entry.usedByteCount))
-                .font(.system(size: 11, weight: .medium).monospacedDigit())
+                .font(themeManager.currentTheme.kitCaptionFont.monospacedDigit())
                 .foregroundColor(themeManager.currentTheme.textColor)
             Text("of \(formatByteCountCompact(entry.totalByteCount))")
-                .font(.system(size: 11).monospacedDigit())
+                .font(themeManager.currentTheme.kitCaptionFont.monospacedDigit())
                 .foregroundColor(themeManager.currentTheme.textMutedColor)
         }
     }
@@ -596,7 +596,7 @@ private struct ContractBlock: View {
             Divider()
             ContractPeerRowView(row: rowB)
         }
-        .padding(.horizontal)
+        .padding(.horizontal, KitSpace.l)
     }
     .environmentObject(ThemeManager.shared)
     .background(ThemeManager.shared.currentTheme.backgroundColor)

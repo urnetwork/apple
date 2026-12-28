@@ -86,18 +86,13 @@ struct SlowInternetPill: View {
     let level: Int
     let content: SlowInternetPillContent
 
-    // the design's 14, 13 and 10 pt, scaled with Dynamic Type
-    @ScaledMetric(relativeTo: .subheadline) private var labelSize: CGFloat = 14
-    @ScaledMetric(relativeTo: .footnote) private var numberSize: CGFloat = 13
-    @ScaledMetric(relativeTo: .caption2) private var arrowSize: CGFloat = 10
-
     var body: some View {
-        HStack(spacing: 8) {
+        HStack(spacing: KitSpace.s) {
             ZStack {
                 AnimatedTunnelIndicator(depth: TunnelGeometry.depth(level: level), size: 18)
                 // square, like the tunnel
                 Image(systemName: "checkmark")
-                    .font(.system(size: 10, weight: .heavy))
+                    .font(themeManager.currentTheme.kitCaptionFont)
                     .foregroundColor(ThemePalette.onAccentTextColor)
                     .frame(width: 16, height: 16)
                     .background(Color.urGreen)
@@ -107,7 +102,7 @@ struct SlowInternetPill: View {
             ZStack(alignment: .leading) {
                 if content.recovered {
                     Text("Internet back to normal")
-                        .font(.system(size: numberSize, weight: .semibold))
+                        .font(Theme.standard.kitDetailBoldFont)
                         .foregroundColor(themeManager.currentTheme.textColor)
                         .transition(.opacity)
                 } else {
@@ -121,12 +116,13 @@ struct SlowInternetPill: View {
             }
             .lineLimit(1)
         }
-        .padding(.leading, 6)
-        .padding(.trailing, 10)
-        .padding(.vertical, 4)
-        .frame(minHeight: 30)
+        .padding(.leading, KitSpace.s)
+        .padding(.trailing, KitSpace.s)
+        .padding(.vertical, KitSpace.xs)
+        .frame(minHeight: KitSpace.xxl)
         .background(ThemePalette.noticeBoxColor)
-        .overlay(Rectangle().strokeBorder(Color.urAmber.opacity(0.35), lineWidth: 1))
+        .overlay(RoundedRectangle(cornerRadius: KitRadius.group).strokeBorder(Color.urAmber.opacity(0.35), lineWidth: KitSpace.hairline))
+        .clipShape(RoundedRectangle(cornerRadius: KitRadius.group))
         // the copy fading out as the width eases stays inside
         .clipped()
         .accessibilityElement(children: .ignore)
@@ -136,9 +132,9 @@ struct SlowInternetPill: View {
 
     /// The slow copy: the label, then the numbers that show.
     private func line(_ content: SlowInternetPillContent) -> some View {
-        HStack(alignment: .firstTextBaseline, spacing: 8) {
+        HStack(alignment: .firstTextBaseline, spacing: KitSpace.s) {
             Self.label(content.label)
-                .font(.system(size: labelSize, weight: .semibold))
+                .font(Theme.standard.kitDetailBoldFont)
                 .foregroundColor(.urAmber)
             if let up = content.up {
                 number(arrow: "↑", up, worse: content.worse == .up)
@@ -151,13 +147,13 @@ struct SlowInternetPill: View {
 
     /// One direction: its muted arrow, then its number.
     private func number(arrow: String, _ text: String, worse: Bool) -> some View {
-        HStack(alignment: .firstTextBaseline, spacing: 2) {
+        HStack(alignment: .firstTextBaseline, spacing: KitSpace.xs) {
             Text(verbatim: arrow)
-                .font(.system(size: arrowSize, weight: .bold))
-                .foregroundColor(worse ? Color.urAmber.opacity(0.75) : ThemePalette.textColor.opacity(0.55))
+                .font(Theme.standard.kitCaptionFont)
+                .foregroundColor(worse ? Color.urAmber : ThemePalette.textMutedColor)
                 .offset(y: -1)
             Text(verbatim: text)
-                .font(.system(size: numberSize, weight: .semibold).monospacedDigit())
+                .font(Theme.standard.kitDetailBoldFont.monospacedDigit())
                 .foregroundColor(worse ? Color.urAmber : themeManager.currentTheme.textColor)
                 // with Reduce Motion the digits cross-fade instead of rolling
                 .contentTransition(reduceMotion ? .opacity : .numericText())

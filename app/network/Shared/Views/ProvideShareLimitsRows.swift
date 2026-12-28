@@ -110,7 +110,7 @@ struct ProvideShareLimitsRows: View {
                     .foregroundColor(themeManager.currentTheme.textColor)
                     .fixedSize(horizontal: false, vertical: true)
 
-                Spacer().frame(height: 4)
+                Spacer().frame(height: KitSpace.xs)
             }
 
             Text("A limit lowers how much this device shares, which can lower its reliability ranking and its earnings.")
@@ -144,11 +144,11 @@ struct ProvideShareLimitsRows: View {
     @ViewBuilder
     private var rowSeparator: some View {
         #if os(macOS)
-        Spacer().frame(height: 16)
+        Spacer().frame(height: KitSpace.l)
         Divider()
-        Spacer().frame(height: 16)
+        Spacer().frame(height: KitSpace.l)
         #else
-        Spacer().frame(height: 12)
+        Spacer().frame(height: KitSpace.m)
         #endif
     }
 

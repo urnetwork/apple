@@ -280,18 +280,18 @@ func TestKillSwitchNoticeStacksUnderTheSlowInternetPill(t *testing.T) {
 		"SlowInternetPillOverlay(spacingBelow: 6)",
 		"ConnectPillStackOverlay( stack: connectViewModel.connectPillStack,",
 		"}",
-		".padding(.top, 8)",
-		".padding(.trailing, 16)")
+		".padding(.top, KitSpace.s)",
+		".padding(.trailing, KitSpace.l)")
 
 	mac := killSwitchNoticeRead(t, "app/network/Main/Connect/ConnectView-macOS.swift")
 	killSwitchNoticeInOrder(t, "ConnectView-macOS", mac,
 		"SlowInternetToolbarPill()")
 	killSwitchNoticeInOrder(t, "ConnectView-macOS", mac,
-		"Spacer().frame(height: 32) } .frame(maxWidth: .infinity)",
+		"Spacer().frame(height: KitSpace.xxl) } .frame(maxWidth: .infinity)",
 		".overlay(alignment: .topTrailing) {",
 		"ConnectPillStackView( stack: connectViewModel.connectPillStack,",
-		".padding(.top, 8)",
-		".padding(.trailing, 16)",
+		".padding(.top, KitSpace.s)",
+		".padding(.trailing, KitSpace.l)",
 		"}",
 		"Divider()")
 
@@ -319,31 +319,29 @@ func TestKillSwitchNoticeStacksUnderTheSlowInternetPill(t *testing.T) {
 		"ConnectPillStackView( stack: stack, hidden: cantReachPrompt.visible || deviceClock.state.style == .prominent, toggleMode: toggleMode )")
 }
 
-// The notice is the pill's container: a black rectangle with square corners
+// The notice is the pill's container: a black rectangle 12 round
 // in the 35% amber outline (under the light appearance the raised #E9EBEF,
-// its amber the light amber: ThemePalette.noticeBoxColor), at least 30 pt
+// its amber the light amber: ThemePalette.noticeBoxColor), at least 32 pt
 // tall, its words in amber on one line. It is a readout like the pill, not a
 // button, one element, and it fades over the pill's durations.
-func TestKillSwitchNoticeIsASquareReadout(t *testing.T) {
+func TestKillSwitchNoticeIsARoundedReadout(t *testing.T) {
 	stack := killSwitchNoticeRead(t, "app/network/Shared/Views/Connect/ConnectPillStack.swift")
 	notice := killSwitchNoticeSection(t, "ConnectPillStack", stack,
 		"struct ConnectPillNotice: View {", "struct ConnectPillIcon: View {")
 	killSwitchNoticeInOrder(t, "ConnectPillNotice", notice,
 		"Text(label)",
-		".font(.system(size: labelSize, weight: .semibold))",
+		".font(Theme.standard.kitDetailBoldFont)",
 		".foregroundColor(.urAmber)",
 		".lineLimit(1)",
-		".frame(minHeight: 30)",
+		".frame(minHeight: KitSpace.xxl)",
 		".background(ThemePalette.noticeBoxColor)",
-		".overlay(Rectangle().strokeBorder(Color.urAmber.opacity(0.35), lineWidth: 1))",
+		".clipShape(RoundedRectangle(cornerRadius: KitRadius.group))",
+		".overlay(RoundedRectangle(cornerRadius: KitRadius.group).strokeBorder(Color.urAmber.opacity(0.35), lineWidth: KitSpace.hairline))",
 		".accessibilityElement(children: .ignore)",
 		".accessibilityLabel(Text(accessibilityLabel))")
-	if !strings.Contains(notice, "@ScaledMetric(relativeTo: .subheadline) private var labelSize: CGFloat = 14") {
-		t.Error("ConnectPillNotice's label is not the pill's 14 pt, scaled")
-	}
-	for _, rounded := range []string{"cornerRadius", "RoundedRectangle", "Capsule", "clipShape", "Circle"} {
-		if strings.Contains(notice, rounded) {
-			t.Errorf("ConnectPillNotice has %q: the notice is square", rounded)
+	for _, corner := range []string{"Capsule", "Circle"} {
+		if strings.Contains(notice, corner) {
+			t.Errorf("ConnectPillNotice has %q: the notice is 12 round", corner)
 		}
 	}
 	for _, control := range []string{"Button", "onTapGesture", "Link(", "NavigationLink"} {

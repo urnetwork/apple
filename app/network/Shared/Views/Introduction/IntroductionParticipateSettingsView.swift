@@ -60,16 +60,8 @@ struct IntroductionParticipateSettingsView: View {
                     }
                     .padding(.horizontal, KitSpace.l)
                     .padding(.vertical, KitSpace.s)
-                    .background(
-                        Rectangle()
-                            .fill(themeManager.currentTheme.tintedBackgroundBase)
-                            .overlay(
-                                Rectangle()
-                                    .fill(Color.white.opacity(0.1)) // lighten
-                                    .blendMode(.screen)
-                            )
-                    )
-                    .cornerRadius(KitRadius.small)
+                    .background(themeManager.currentTheme.tintedBackgroundBase)
+                    .cornerRadius(KitRadius.group)
                     
                     #if os(iOS)
                     Spacer().frame(height: KitSpace.l)
@@ -84,32 +76,17 @@ struct IntroductionParticipateSettingsView: View {
                     }
                     .padding(.horizontal, KitSpace.l)
                     .padding(.vertical, KitSpace.s)
-                    .background(
-                        Rectangle()
-                            .fill(themeManager.currentTheme.tintedBackgroundBase)
-                            .overlay(
-                                Rectangle()
-                                    .fill(Color.white.opacity(0.1)) // lighten
-                                    .blendMode(.screen)
-                            )
-                    )
-                    .cornerRadius(KitRadius.small)
+                    .background(themeManager.currentTheme.tintedBackgroundBase)
+                    .cornerRadius(KitRadius.group)
                     #endif
                     
                     Spacer(minLength: KitSpace.xl)
                     
-                    Button(action: continueAction) {
-                        Text("Next")
-                            .font(themeManager.currentTheme.toolbarTitleFont)
-                            .foregroundColor(.white)
-                            .frame(maxWidth: .infinity)
-                            .padding(KitSpace.l)
-                            .background(.urElectricBlue)
-                            .cornerRadius(KitRadius.small)
-                            .contentShape(Rectangle())
-                    }
-                    .buttonStyle(.plain)
-                    .accessibilityIdentifier("acceptance.introduction.provide.continue")
+                    UrButton(
+                        text: "Next",
+                        action: continueAction,
+                        accessibilityIdentifier: "acceptance.introduction.provide.continue"
+                    )
                     
                 }
                 .padding(KitSpace.l)
@@ -135,7 +112,7 @@ struct ProvideModeIndicator: View {
         let dot: Color = {
             switch deviceManager.currentProvideMode {
             case SdkProvideModePublic:
-                return deviceManager.providePaused ? .urYellow : .urGreen
+                return deviceManager.providePaused ? ThemePalette.connectingStatusColor : .urGreen
             case SdkProvideModeNetwork, SdkProvideModeFriendsAndFamily:
                 return .urGreen
             default:
@@ -145,7 +122,7 @@ struct ProvideModeIndicator: View {
         ZStack {
             if deviceManager.currentProvideMode == SdkProvideModePublic {
                 Circle()
-                    .strokeBorder(deviceManager.providePaused ? Color.urYellow : Color.urGreen, lineWidth: 1.5)
+                    .strokeBorder(deviceManager.providePaused ? ThemePalette.connectingStatusColor : Color.urGreen, lineWidth: 1.5)
                     .frame(width: 14, height: 14)
             }
             Circle()

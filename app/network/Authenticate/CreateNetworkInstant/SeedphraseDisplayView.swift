@@ -118,11 +118,11 @@ struct SeedphraseDisplayView: View {
         HStack(spacing: KitSpace.xs) {
             Text(String(index + 1) + ".")
                 .foregroundColor(themeManager.currentTheme.textMutedColor)
-                .font(.system(.caption, design: .monospaced))
+                .font(themeManager.currentTheme.kitCodeFont)
                 .frame(width: 24, alignment: .trailing)
             Text(word)
                 .foregroundColor(.urWhite)
-                .font(.system(.body, design: .monospaced))
+                .font(themeManager.currentTheme.kitCodeFont)
                 .lineLimit(1)
             Spacer()
         }

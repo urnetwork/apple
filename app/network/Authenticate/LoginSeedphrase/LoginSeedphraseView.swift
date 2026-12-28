@@ -37,7 +37,7 @@ struct LoginSeedphraseView: View {
                 Spacer().frame(height: KitSpace.xxl)
 
                 TextEditor(text: $viewModel.seedphrase)
-                    .font(.system(.body, design: .monospaced))
+                    .font(themeManager.currentTheme.kitCodeFont)
                     .frame(minHeight: 160)
                     .padding(KitSpace.m)
                     .overlay(

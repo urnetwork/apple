@@ -124,8 +124,8 @@ struct IntroTraveller: View {
         Text(label)
             .font(themeManager.currentTheme.kitCodeFont)
             .foregroundColor(color.opacity(0.9))
-            .padding(.leading, leading ? 0 : 8)
-            .padding(.trailing, leading ? 8 : 0)
+            .padding(.leading, leading ? 0 : KitSpace.s)
+            .padding(.trailing, leading ? KitSpace.s : 0)
             .padding(.vertical, KitSpace.xs)
             .background(Color.urBlack)
     }

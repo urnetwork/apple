@@ -68,18 +68,11 @@ struct IntroductionUsageBar: View {
                     
                     VStack {
                      
-                        Button(action: continueAction) {
-                            Text("Next")
-                                .font(themeManager.currentTheme.toolbarTitleFont)
-                                .foregroundColor(.white)
-                                .frame(maxWidth: .infinity)
-                                .padding(KitSpace.l)
-                                .background(.urElectricBlue)
-                                .cornerRadius(KitRadius.small)
-                                .contentShape(Rectangle())
-                        }
-                        .buttonStyle(.plain)
-                        .accessibilityIdentifier("acceptance.introduction.usage.continue")
+                        UrButton(
+                            text: "Next",
+                            action: continueAction,
+                            accessibilityIdentifier: "acceptance.introduction.usage.continue"
+                        )
                         
                     }
                     

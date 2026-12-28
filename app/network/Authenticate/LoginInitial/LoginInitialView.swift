@@ -303,7 +303,7 @@ struct LoginInitialView: View {
             // the sheet's VLESS row edits the active network space
             .environmentObject(deviceManager)
             #if os(macOS)
-            .frame(minWidth: 420, minHeight: 480)
+            .frame(minWidth: KitSpace.dialogWide, minHeight: 480)
             #endif
         }
         #if os(iOS)
@@ -1071,29 +1071,14 @@ private struct LoginFullButtons: View {
             
             // Instant create account button
             if let presentCreateInstant {
-                Button(action: presentCreateInstant) {
-                    HStack {
-                        Image(systemName: "bolt.fill")
-                            .resizable()
-                            .scaledToFit()
-                            .frame(width: LoginStackMetrics.pillIcon)
-                        Spacer().frame(width: KitSpace.s)
-                        Text("Create Instant Account")
-                            .foregroundColor(themeManager.currentTheme.inverseTextColor)
-                            .font(
-                                Font.system(size: LoginStackMetrics.pillFont, weight: .medium)
-                            )
-                    }
-                    .frame(maxWidth: .infinity)
-                }
-                .frame(height: LoginStackMetrics.pillHeight)
-                .frame(maxWidth: .infinity)
-                .background(ThemePalette.loginPillColor)
-                .loginPill()
-                .buttonStyle(.plain)
-                .opacity(isLoginActionInFlight ? 0.3 : 1)
-                .disabled(isLoginActionInFlight)
-                .accessibilityIdentifier("acceptance.login.instant")
+                UrButton(
+                    text: "Create Instant Account",
+                    action: presentCreateInstant,
+                    style: .secondary,
+                    enabled: !isLoginActionInFlight,
+                    leadingSystemImage: "bolt.fill",
+                    accessibilityIdentifier: "acceptance.login.instant"
+                )
             }
             
         }
@@ -1251,9 +1236,9 @@ private struct LoginTiles: View {
     }
     
     var body: some View {
-        VStack(spacing: LoginStackMetrics.tileGap) {
+        VStack(spacing: KitSpace.s) {
             ForEach(Array(rows.enumerated()), id: \.offset) { _, row in
-                HStack(spacing: LoginStackMetrics.tileGap) {
+                HStack(spacing: KitSpace.s) {
                     ForEach(row) { tile in
                         LoginTileButton(
                             spec: tile,
@@ -1295,7 +1280,7 @@ private struct LoginTileButton: View {
                 
                 Text(spec.caption)
                     .foregroundColor(themeManager.currentTheme.inverseTextColor)
-                    .font(Font.system(size: LoginStackMetrics.tileCaption, weight: .medium))
+                    .font(themeManager.currentTheme.kitCaptionFont)
                     .lineLimit(1)
                     .minimumScaleFactor(0.8)
             }
@@ -1303,9 +1288,9 @@ private struct LoginTileButton: View {
             .frame(height: LoginStackMetrics.tileHeight)
         }
         .background(.white)
-        .clipShape(RoundedRectangle(cornerRadius: LoginStackMetrics.tileRadius, style: .continuous))
+        .clipShape(RoundedRectangle(cornerRadius: KitRadius.group, style: .continuous))
         .buttonStyle(.plain)
-        .opacity(isLoginActionInFlight && !isActive ? 0.3 : 1)
+        .opacity(isLoginActionInFlight && !isActive ? KitColor.disabledOpacity : 1)
         .disabled(isLoginActionInFlight)
         .accessibilityIdentifier(spec.accessibilityIdentifier)
     }

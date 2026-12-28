@@ -512,6 +512,10 @@ struct LoginInitialView: View {
         }
         
         do {
+            // Google signs the nonce into the token: the server then takes the token
+            // once, and only with the secret that the sdk made the nonce from and
+            // sends along
+            let nonce = SdkNewGoogleSignInNonce()
             #if os(iOS)
             
             guard let rootViewController = hostingWindow.presenter else {
@@ -520,7 +524,9 @@ struct LoginInitialView: View {
                 return
             }
             
-            let signInResult = try await GIDSignIn.sharedInstance.signIn(withPresenting: rootViewController)
+            let signInResult = try await GIDSignIn.sharedInstance.signIn(
+                withPresenting: rootViewController, hint: nil, additionalScopes: nil, nonce: nonce
+            )
             #elseif os(macOS)
             
             guard let presentingWindow = NSApplication.shared.windows.first else {
@@ -529,7 +535,9 @@ struct LoginInitialView: View {
               return
             }
             
-            let signInResult = try await GIDSignIn.sharedInstance.signIn(withPresenting: presentingWindow)
+            let signInResult = try await GIDSignIn.sharedInstance.signIn(
+                withPresenting: presentingWindow, hint: nil, additionalScopes: nil, nonce: nonce
+            )
             #endif
             
             guard request.isCurrent else { return }

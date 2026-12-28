@@ -3,7 +3,9 @@
 //  URnetwork
 //
 //  That the network's storage is closed in its enclave, or soon will be, with
-//  the one button that helps: over Bot's sessions and on top of the storage.
+//  the one button that helps: over Bot's sessions, on top of the storage, and
+//  under what a move says that waits for it. That the storage has to be out by a
+//  day stands beside it until it is out: nothing puts it away.
 //
 
 import SwiftUI
@@ -16,7 +18,18 @@ struct StorageEnclaveNotice: View {
     let controller: StorageEnclaveController?
     /// the computer's page among the person's cloud machines, by its key
     let onMachine: (String) -> Void
-    let onMove: () -> Void
+    /// nil on the page of a move itself
+    let onMove: (() -> Void)?
+    /// the page has the button that unlocks it at its foot
+    var isUnlockedBelow = false
+
+    private var act: StorageEnclaveLine.Act? {
+        switch line.act {
+        case .unlock, .update: return isUnlockedBelow ? nil : line.act
+        case .move: return onMove == nil ? nil : .move
+        case .signIn, .cancelSignIn, nil: return line.act
+        }
+    }
 
     var body: some View {
         if let title = StorageEnclaveWords.line(line) {
@@ -35,17 +48,25 @@ struct StorageEnclaveNotice: View {
                             .accessibilityHidden(true)
                     }
                 } acts: {
-                    if line.act != nil || !line.machineKey.isEmpty {
+                    if act != nil || !line.machineKey.isEmpty {
                         acts
                     }
                 }
+            }
+        }
+        if let lastDay = StorageEnclaveWords.lastDay(line) {
+            KitSection {
+                KitAttention(
+                    title: lastDay,
+                    actions: onMove.map { [KitAction(label: StorageEnclaveWords.act(.move, line), run: $0)] } ?? []
+                )
             }
         }
     }
 
     private var acts: some View {
         KitFlow(gap: KitSpace.s) {
-            if let act = line.act {
+            if let act {
                 KitButton(
                     action: KitAction(label: StorageEnclaveWords.act(act, line), isEnabled: controller != nil) {
                         press(act)
@@ -67,7 +88,7 @@ struct StorageEnclaveNotice: View {
         case .unlock, .update: controller?.unlock()
         case .signIn: controller?.signIn()
         case .cancelSignIn: controller?.cancelSignIn()
-        case .move: onMove()
+        case .move: onMove?()
         }
     }
 }
@@ -88,9 +109,22 @@ enum StorageEnclaveWords {
         case SdkSidecarStorageEnclaveSilent: return sidecarText("enclave_reopen_silent", cloud)
         case SdkSidecarStorageEnclaveEnding:
             return line.endsAt.map { sidecarText("enclave_reopen_ending", cloud, StorageWords.day($0)) }
-        case SdkSidecarStorageEnclaveMoveOut:
-            return line.endsAt.map { sidecarText("enclave_reopen_move_out", cloud, StorageWords.day($0)) }
+        case SdkSidecarStorageEnclaveMoveOut: return moveOut(line)
+        case SdkSidecarStorageEnclaveEnded:
+            return line.endsAt.map { sidecarText("enclave_reopen_ended", cloud, StorageWords.day($0)) }
         default: return nil
+        }
+    }
+
+    /// Beside what `line` says, nil where that says it, or nothing has to.
+    static func lastDay(_ line: StorageEnclaveLine) -> String? {
+        line.alsoMovesOut && line.stateId != SdkSidecarStorageEnclaveMoveOut && !line.cloudId.isEmpty
+            ? moveOut(line) : nil
+    }
+
+    private static func moveOut(_ line: StorageEnclaveLine) -> String? {
+        line.endsAt.map {
+            sidecarText("enclave_reopen_move_out", CloudWords.name(line.cloudId), StorageWords.day($0))
         }
     }
 

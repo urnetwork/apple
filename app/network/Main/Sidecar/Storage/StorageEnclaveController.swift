@@ -39,6 +39,9 @@ struct StorageEnclaveLine: SidecarScreenValue, Hashable {
     /// an SdkSidecarSignInPage*: whether the person's own browser has the page
     var signInPageId = SdkSidecarSignInPageNone
     var endsAt: Date?
+    /// beside any other state: the storage has to be out by `endsAt`, or it is
+    /// lost for good
+    var alsoMovesOut = false
     /// why the last try didn't open it
     var errorId = ""
 
@@ -84,6 +87,7 @@ final class StorageEnclaveController: SidecarScreenController {
                 needsSignIn: $0.needsSignIn,
                 signInPageId: $0.signInPageId,
                 endsAt: sidecarDate(millis: $0.endsAtMillis),
+                alsoMovesOut: $0.alsoMoveOut,
                 errorId: $0.errorId
             )
         }

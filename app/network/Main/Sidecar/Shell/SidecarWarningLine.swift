@@ -24,10 +24,11 @@ struct SidecarWarningLine: View {
 
     var body: some View {
         switch sidecarShell.screen.warning {
-        case .onlyDevice:
+        case .onlyDevice, .onlyEnclave:
+            let isEnclave = sidecarShell.screen.warning == .onlyEnclave
             let isOpenable = SidecarSettingsRow.recoveryCode.isOpenable && enter != nil
             line(
-                sidecarText("only_device_hosted"),
+                isEnclave ? sidecarText("only_device_enclave") : sidecarText("only_device_hosted"),
                 end: isOpenable ? .go() : .none,
                 action: isOpenable ? { enter?(.setUp) } : nil
             )

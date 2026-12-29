@@ -16,6 +16,7 @@ struct StorageEnclaveTests {
     private static let states = [
         SdkSidecarStorageEnclaveLocked, SdkSidecarStorageEnclaveOpening, SdkSidecarStorageEnclaveReady,
         SdkSidecarStorageEnclaveSilent, SdkSidecarStorageEnclaveEnding, SdkSidecarStorageEnclaveMoveOut,
+        SdkSidecarStorageEnclaveEnded,
     ]
 
     private func line(_ stateId: String, cloudId: String = SdkSidecarCloudAmazon) -> StorageEnclaveLine {
@@ -56,7 +57,21 @@ struct StorageEnclaveTests {
         #expect(ending.act == .update)
         #expect(line(SdkSidecarStorageEnclaveMoveOut).act == .move)
         #expect(line(SdkSidecarStorageEnclaveOpening).act == nil)
+        #expect(line(SdkSidecarStorageEnclaveEnded).act == nil)
         #expect(StorageEnclaveLine().act == nil)
+    }
+
+    /// A storage that is locked and has to go: both are said, and it is opened
+    /// first.
+    @Test func aStorageThatHasToMoveOutSaysSoUnderItsState() throws {
+        var locked = line(SdkSidecarStorageEnclaveLocked)
+        #expect(StorageEnclaveWords.details(locked).isEmpty)
+        locked.alsoMoveOut = true
+        let moveOut = try #require(StorageEnclaveWords.line(line(SdkSidecarStorageEnclaveMoveOut)))
+        #expect(StorageEnclaveWords.details(locked) == [moveOut])
+        #expect(locked.act == .move)
+        locked.canUnlock = true
+        #expect(locked.act == .unlock)
     }
 
     @Test func aRefusalHasTheAppsOwnWords() {

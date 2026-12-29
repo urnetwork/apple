@@ -518,6 +518,47 @@ func TestSidecarStorageLinesAreTheSdks(t *testing.T) {
 	}
 }
 
+// A button that the app doesn't know isn't drawn, and a storage in an enclave that waits for its person, in a state or for
+// a reason without words, says nothing.
+func TestSidecarStorageButtonsAndEnclaveAreTheSdks(t *testing.T) {
+	names := func(rel, pattern string) []string {
+		names := []string{}
+		for _, match := range regexp.MustCompile(pattern).FindAllStringSubmatch(sidecarFoundationBeside(t, rel), -1) {
+			names = append(names, match[1])
+		}
+		if len(names) == 0 {
+			t.Errorf("%s has no %s; update this test", rel, pattern)
+		}
+		return names
+	}
+	lines := sidecarFoundationRead(t, "app/network/Main/Sidecar/Storage/StorageLines.swift")
+	_, acts, _ := strings.Cut(lines, "init?(_ actionId: String) {")
+	acts, _, _ = strings.Cut(acts, "\n    }")
+	for _, name := range names("sdk/sidecar_storage_home.go", `(?m)^\s*(SidecarStorageAction\w+)\s*=\s*"\w+"`) {
+		if !regexp.MustCompile(`\bSdk` + name + `\b`).MatchString(acts) {
+			t.Errorf("a button of the storage's pages can be %s, and StorageAct doesn't know it", name)
+		}
+	}
+	_, buttons, _ := strings.Cut(lines, "static func button(_ wordId: String) -> String? {")
+	buttons, _, _ = strings.Cut(buttons, "\n    }")
+	for _, word := range names("sdk/sidecar_storage_move_words.go", `\.button\(\w+, "(\w+)"`) {
+		if !strings.Contains(buttons, `"`+word+`"`) {
+			t.Errorf("a button of the storage's pages says %s, which StorageLineWords.button has no words for", word)
+		}
+	}
+	notice := sidecarFoundationRead(t, "app/network/Main/Sidecar/Storage/StorageEnclaveNotice.swift")
+	for _, name := range names("sdk/sidecar_storage_enclave_view_controller.go", `(?m)^\s*(SidecarStorageEnclave\w+)\s*=\s*"\w+"`) {
+		if !regexp.MustCompile(`case [^:]*\bSdk` + name + `\b[^:]*:\s+return |stateId == Sdk` + name + ` \{\s+return `).MatchString(notice) {
+			t.Errorf("a storage in an enclave can be %s, and StorageEnclaveWords has no sentence for it", name)
+		}
+	}
+	for _, rel := range []string{"Storage/StorageView.swift", "Storage/StorageMoveView.swift", "Bot/Run/BotRunView.swift"} {
+		if !strings.Contains(sidecarFoundationRead(t, "app/network/Main/Sidecar/"+rel), "StorageEnclaveNotice(") {
+			t.Errorf("%s doesn't say that the storage's enclave waits", rel)
+		}
+	}
+}
+
 func TestSidecarKitVectorsAreAndroids(t *testing.T) {
 	want := sidecarFoundationBeside(t, "android/app/app/src/test/resources/kit/kit-vectors.json")
 	got := sidecarFoundationRead(t, "app/networkTests/Fixtures/kit-vectors.json")

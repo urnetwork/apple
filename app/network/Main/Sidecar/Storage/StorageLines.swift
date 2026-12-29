@@ -54,12 +54,18 @@ struct StorageButton: Hashable, Identifiable {
 /// What a button does: the sdk does it, or a page opens.
 enum StorageAct: Equatable {
     case press
+    /// the storage's enclave: its own controller's press
+    case unlock
     case plan
     case payment
     case credit
     case home
     case takeout
     case export
+    /// the person's devices, where a second one is added
+    case devices
+    /// the devices that keep a full copy
+    case copies
     case support
     case leave
 
@@ -70,12 +76,15 @@ enum StorageAct: Equatable {
              SdkSidecarStorageActionPauseSession, SdkSidecarStorageActionRemoveDevice,
              SdkSidecarStorageActionKeepDevice, SdkSidecarStorageActionGoOnWithout:
             self = .press
+        case SdkSidecarStorageActionUnlockEnclave: self = .unlock
         case SdkSidecarStorageActionOpenPlan: self = .plan
         case SdkSidecarStorageActionOpenPayment: self = .payment
         case SdkSidecarStorageActionOpenCredit: self = .credit
         case SdkSidecarStorageActionOpenHome: self = .home
         case SdkSidecarStorageActionOpenTakeout: self = .takeout
         case SdkSidecarStorageActionOpenExport: self = .export
+        case SdkSidecarStorageActionOpenDevices: self = .devices
+        case SdkSidecarStorageActionOpenCopies: self = .copies
         case SdkSidecarStorageActionOpenSupport: self = .support
         case SdkSidecarStorageActionLeave: self = .leave
         default: return nil
@@ -210,6 +219,7 @@ enum StorageLineWords {
         case "retry": return String(localized: "Retry")
         case "try_again": return String(localized: "Try again")
         case "account_compute_balance": return sidecarText("account_compute_balance")
+        case "enclave_reopen_unlock": return sidecarText("enclave_reopen_unlock")
         case "storage_copy_title": return sidecarText("storage_copy_title")
         case "storage_device_offer_enclave_add_device":
             return sidecarText("storage_device_offer_enclave_add_device")

@@ -3,7 +3,8 @@
 //  URnetwork
 //
 //  That the network's storage is closed in its enclave, or soon will be, with
-//  the one button that helps: over Bot's sessions and on top of the storage.
+//  the one button that helps: over Bot's sessions, on top of the storage and
+//  under what the page of a move says.
 //
 
 import SwiftUI
@@ -14,9 +15,21 @@ struct StorageEnclaveNotice: View {
 
     let line: StorageEnclaveLine
     let controller: StorageEnclaveController?
+    /// false on a page that has the button already
+    var offersUnlock = true
     /// the computer's page among the person's cloud machines, by its key
     let onMachine: (String) -> Void
-    let onMove: () -> Void
+    /// nil on the page of the move itself
+    var onMove: (() -> Void)?
+
+    /// The one button that this page draws.
+    private var act: StorageEnclaveLine.Act? {
+        switch line.act {
+        case .unlock where !offersUnlock: return nil
+        case .move where onMove == nil: return nil
+        default: return line.act
+        }
+    }
 
     var body: some View {
         if let title = StorageEnclaveWords.line(line) {
@@ -35,7 +48,7 @@ struct StorageEnclaveNotice: View {
                             .accessibilityHidden(true)
                     }
                 } acts: {
-                    if line.act != nil || !line.machineKey.isEmpty {
+                    if act != nil || !line.machineKey.isEmpty {
                         acts
                     }
                 }
@@ -45,7 +58,7 @@ struct StorageEnclaveNotice: View {
 
     private var acts: some View {
         KitFlow(gap: KitSpace.s) {
-            if let act = line.act {
+            if let act {
                 KitButton(
                     action: KitAction(label: StorageEnclaveWords.act(act, line), isEnabled: controller != nil) {
                         press(act)
@@ -67,7 +80,7 @@ struct StorageEnclaveNotice: View {
         case .unlock, .update: controller?.unlock()
         case .signIn: controller?.signIn()
         case .cancelSignIn: controller?.cancelSignIn()
-        case .move: onMove()
+        case .move: onMove?()
         }
     }
 }
@@ -75,13 +88,15 @@ struct StorageEnclaveNotice: View {
 enum StorageEnclaveWords {
     /// Nil where nothing is to be said, for a state that this build doesn't
     /// know, and where the sentence names a cloud that this device doesn't.
-    static func line(_ line: StorageEnclaveLine) -> String? {
-        if line.stateId == SdkSidecarStorageEnclaveLockedElsewhere {
+    static func line(_ line: StorageEnclaveLine) -> String? { sentence(line.stateId, line) }
+
+    private static func sentence(_ stateId: String, _ line: StorageEnclaveLine) -> String? {
+        if stateId == SdkSidecarStorageEnclaveLockedElsewhere {
             return sidecarText("enclave_reopen_locked_elsewhere")
         }
         guard !line.cloudId.isEmpty else { return nil }
         let cloud = CloudWords.name(line.cloudId)
-        switch line.stateId {
+        switch stateId {
         case SdkSidecarStorageEnclaveLocked: return sidecarText("enclave_reopen_locked", cloud)
         case SdkSidecarStorageEnclaveOpening: return sidecarText("enclave_reopen_opening", cloud)
         case SdkSidecarStorageEnclaveReady: return sidecarText("enclave_reopen_ready", cloud)
@@ -90,14 +105,17 @@ enum StorageEnclaveWords {
             return line.endsAt.map { sidecarText("enclave_reopen_ending", cloud, StorageWords.day($0)) }
         case SdkSidecarStorageEnclaveMoveOut:
             return line.endsAt.map { sidecarText("enclave_reopen_move_out", cloud, StorageWords.day($0)) }
+        case SdkSidecarStorageEnclaveEnded:
+            return line.endsAt.map { sidecarText("enclave_reopen_ended", cloud, StorageWords.day($0)) }
         default: return nil
         }
     }
 
-    /// Why the last try didn't open it, and that a sign-in waits in the
-    /// browser.
+    /// That it has to be moved out too, why the last try didn't open it, and
+    /// that a sign-in waits in the browser.
     static func details(_ line: StorageEnclaveLine) -> [String] {
         [
+            line.alsoMoveOut ? sentence(SdkSidecarStorageEnclaveMoveOut, line) : nil,
             line.errorId.isEmpty ? nil : error(line.errorId, cloudId: line.cloudId),
             line.isSigningIn ? sidecarText("sign_in_finish_in_browser") : nil,
         ].compactMap { $0 }

@@ -136,7 +136,8 @@ struct StorageLineTests {
 
     @Test func everyButtonHasWordsAndAnAct() {
         let words = [
-            "done", "not_now", "retry", "try_again", "account_compute_balance", "storage_end_renew", "storage_home_row",
+            "done", "not_now", "retry", "try_again", "account_compute_balance", "enclave_reopen_unlock", "storage_copy_title",
+            "storage_device_offer_enclave_add_device", "storage_end_renew", "storage_home_row",
             "storage_home_second_export", "storage_move_ask_action", "storage_move_cancel", "storage_move_lost_go_on",
             "storage_move_lost_wait", "storage_move_offer_action", "storage_move_pause", "storage_move_pause_session",
             "storage_move_removed_keep", "storage_move_removed_remove", "storage_move_support", "storage_move_title",
@@ -156,9 +157,11 @@ struct StorageLineTests {
         let opened = [
             SdkSidecarStorageActionOpenPlan, SdkSidecarStorageActionOpenPayment, SdkSidecarStorageActionOpenCredit,
             SdkSidecarStorageActionOpenHome, SdkSidecarStorageActionOpenTakeout, SdkSidecarStorageActionOpenExport,
-            SdkSidecarStorageActionOpenSupport, SdkSidecarStorageActionLeave,
+            SdkSidecarStorageActionOpenDevices, SdkSidecarStorageActionOpenCopies, SdkSidecarStorageActionOpenSupport,
+            SdkSidecarStorageActionLeave,
         ].compactMap { StorageAct($0) }
-        #expect(opened == [.plan, .payment, .credit, .home, .takeout, .export, .support, .leave])
+        #expect(opened == [.plan, .payment, .credit, .home, .takeout, .export, .devices, .copies, .support, .leave])
+        #expect(StorageAct(SdkSidecarStorageActionUnlockEnclave) == .unlock)
         #expect(StorageButton(actionId: "new", wordId: "done").act == nil)
     }
 }

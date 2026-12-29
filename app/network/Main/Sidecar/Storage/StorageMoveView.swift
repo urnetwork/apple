@@ -22,17 +22,23 @@ struct StorageMoveView: View {
     var body: some View {
         SidecarScreen(open: { StorageMoveController($0, lookingFor: look) }) { screen, controller in
             let screen = screen ?? StorageMoveScreen()
-            StorageMovePage(screen: screen, controller: controller) { act, move in go(act, for: move) }
-                // what the person typed and opened is of one controller
-                .id(controller.map { ObjectIdentifier($0) })
-                .keepsAwake(.move, screen.move?.needsScreen == true)
+            // the enclave that it moves into or out of is another controller's
+            SidecarScreen(isPart: true, open: StorageEnclaveController.init) { enclave, enclaveController in
+                StorageMovePage(
+                    screen: screen, controller: controller, enclave: enclave, enclaveController: enclaveController,
+                    onMachine: { open(.cloud(.machines(machineId: $0))) }
+                ) { act, move in go(act, for: move) }
+                    // what the person typed and opened is of one controller
+                    .id(controller.map { ObjectIdentifier($0) })
+                    .keepsAwake(.move, screen.move?.needsScreen == true)
+            }
         }
     }
 
     /// The page that a button opens.
     private func go(_ act: StorageAct, for move: StorageMoveScreen.Move) {
         switch act {
-        case .press: break
+        case .press, .unlock: break
         // Account's first page has the plan and its purchase
         case .plan: deepLinkRouter.open(.place(.account([])))
         case .payment:
@@ -47,6 +53,8 @@ struct StorageMoveView: View {
         case .home: open(.storage(.moveTo(.home)))
         case .takeout: open(.storage(.takeout))
         case .export: open(.storage(.export))
+        case .devices: open(.otherDevices(.home))
+        case .copies: open(.storage(.copies))
         case .support:
             // Support opens with the message in its field, for the person to read
             // and send
@@ -63,6 +71,11 @@ struct StorageMovePage: View {
 
     let screen: StorageMoveScreen
     let controller: StorageMoveController?
+    /// what is said of the storage's enclave, nil until it is known
+    var enclave: StorageEnclaveLine?
+    var enclaveController: StorageEnclaveController?
+    /// a computer's page among the person's cloud machines, by its key
+    var onMachine: (String) -> Void = { _ in }
     /// a page that a button opens
     let onOpen: (StorageAct, StorageMoveScreen.Move) -> Void
 
@@ -216,6 +229,12 @@ struct StorageMovePage: View {
                 lines: move.lines, from: move.from, to: move.to, barWordId: "storage_move_title",
                 startsSection: 1 < screen.moves.count
             )
+            if let enclave {
+                StorageEnclaveNotice(
+                    line: enclave, controller: enclaveController,
+                    offersUnlock: !shown(move).contains { $0.act == .unlock }, onMachine: onMachine
+                )
+            }
             if move.isReviewed {
                 KitGroup { KitFacts(facts: StorageMoveWords.facts(move)) }
                     .padding(.top, move.lines.isEmpty ? 0 : KitSpace.gap(.block))
@@ -375,13 +394,25 @@ struct StorageMovePage: View {
         }
     }
 
-    private func isBusy(_ button: StorageButton) -> Bool { !screen.actId.isEmpty && button.id == pressedId }
+    private func isBusy(_ button: StorageButton) -> Bool {
+        if button.act == .unlock { return enclave?.isUnlocking == true }
+        return !screen.actId.isEmpty && button.id == pressedId
+    }
+
+    /// The enclave alone knows when it can be unlocked.
+    private func isEnabled(_ button: StorageButton) -> Bool {
+        switch button.act {
+        case .unlock: return button.isEnabled && enclave?.canUnlock == true && enclaveController != nil
+        case .press: return button.isEnabled && isIdle
+        default: return button.isEnabled
+        }
+    }
 
     private func action(_ button: StorageButton, _ move: StorageMoveScreen.Move) -> KitAction {
         let isPress = button.act == .press
         return KitAction(
             label: StorageLineWords.button(button.wordId) ?? "", isDanger: button.isDanger,
-            isEnabled: button.isEnabled && (isIdle || !isPress), needsAll: isPress && button.isPrimary && move.isAsked
+            isEnabled: isEnabled(button), needsAll: isPress && button.isPrimary && move.isAsked
         ) {
             if button.question.isEmpty {
                 act(button, move)
@@ -395,6 +426,10 @@ struct StorageMovePage: View {
     /// own lock comes first where the button says so.
     private func act(_ button: StorageButton, _ move: StorageMoveScreen.Move) {
         guard let act = button.act else { return }
+        if act == .unlock {
+            enclaveController?.unlock()
+            return
+        }
         guard act == .press else {
             onOpen(act, move)
             return

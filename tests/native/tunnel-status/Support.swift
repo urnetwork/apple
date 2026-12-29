@@ -24,6 +24,12 @@ enum AppClientInfo {
     static let buildDistribution = "fixture"
 }
 
+/// What the sidecar in the app's process may use beside the provider
+/// (Shared/Sidecar/Core/SidecarAppConnection.swift).
+enum SidecarAppConnection {
+    static let memoryByteCount: Int64 = 128 * 1024 * 1024
+}
+
 struct RpcSession {
     let serverPem: String
     let clientCertPem: String

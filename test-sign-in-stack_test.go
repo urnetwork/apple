@@ -4,6 +4,7 @@ import (
 	"io/fs"
 	"os"
 	"path/filepath"
+	"regexp"
 	"runtime"
 	"strings"
 	"testing"
@@ -98,6 +99,9 @@ func signInStackSources(t *testing.T) map[string]string {
 
 const signInStackModel = "app/network/Shared/ViewModels/SsoSignInMethodsModel.swift"
 
+// Swift's name of the sdk's openSignInMethodsViewController.
+var signInStackOpen = regexp.MustCompile(`\bopenSign\(\s*inMethodsViewController\b`)
+
 // The controller is the only way to the server's list, one file opens it, and
 // only the login screen shows that model.
 func TestOnlyTheLoginScreenAsksForTheMethods(t *testing.T) {
@@ -108,8 +112,9 @@ func TestOnlyTheLoginScreenAsksForTheMethods(t *testing.T) {
 				t.Errorf("%s asks the api for the sign-in methods itself (%s)", rel, request)
 			}
 		}
-		if rel != signInStackModel && strings.Contains(code, "openSign(") {
-			t.Errorf("%s opens the sdk's sign-in methods controller itself", rel)
+		// another controller's own openSign is no opening of this one
+		if opens := signInStackOpen.MatchString(code); opens != (rel == signInStackModel) {
+			t.Errorf("%s: the sdk's sign-in methods controller is opened there: %t, want %t", rel, opens, !opens)
 		}
 		if strings.HasPrefix(rel, "app/networkTests/") || rel == signInStackModel {
 			continue

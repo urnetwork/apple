@@ -130,8 +130,8 @@ enum StripeBillingError: LocalizedError, Equatable {
         if code == SdkPurchaseErrorCodeGuestSignInRequired {
             return .guestSignInRequired
         }
-        if let start, start.line == SdkStripeRefusedStartLineTrial, let retryAt = start.retryAt {
-            return .trialLimit(retryAt: Date(timeIntervalSince1970: TimeInterval(retryAt.unixMilli()) / 1000))
+        if let start, start.line == SdkStripeRefusedStartLineTrial {
+            return .trialLimit(retryAt: Date(timeIntervalSince1970: TimeInterval(start.retryTimeUnixMillis) / 1000))
         }
         return .refusal(code: code, message: message)
     }
@@ -220,7 +220,7 @@ final class SdkStripeBillingClient: StripeBillingClient {
         return PayNowQuestion(
             shown: shown,
             firstYear: question.firstYear,
-            retryAt: question.retryAt.map { Date(timeIntervalSince1970: TimeInterval($0.unixMilli()) / 1000) }
+            retryAt: question.retryTimeUnixMillis == 0 ? nil : Date(timeIntervalSince1970: TimeInterval(question.retryTimeUnixMillis) / 1000)
         )
     }
 

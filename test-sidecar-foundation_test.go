@@ -606,6 +606,9 @@ func TestSidecarPageStatesAreTheSdks(t *testing.T) {
 		// a removal's two; the list's own are the page's, and a list in pages is never too long
 		{"Main/Account/ManageDevices/ManageDevicesView.swift", "static func removal(_ state: ManageDevicesState) -> String? {", "\n    }",
 			"manage_devices_view_controller.go", "ManageDevicesErrorRemove", nil},
+		// "refused" and "unavailable" are what the default says
+		{"Main/Sidecar/Cloud/CloudWords.swift", "static func error(_ errorId: String, text: String, cloudId: String) -> String {", "\n    }",
+			"sidecar_cloud_view_rules.go", "SidecarCloudError", []string{"SidecarCloudErrorRefused", "SidecarCloudErrorUnavailable"}},
 		{"Authenticate/LoginInitial/LeftData.swift", "import URnetworkSdk", "/// The button, with its question.",
 			"sidecar_left_data_view_controller.go", "SidecarLeftData", []string{"SidecarLeftDataAsked"}},
 	} {

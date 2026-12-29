@@ -820,6 +820,7 @@ struct AddAuthSheet: View {
                 placeholder: "your@email.com",
                 disableCapitalization: true
             )
+            .keepsSheetDraft($email, as: SheetDraftName.addSignInEmail)
             
             UrTextField(
                 text: $password,
@@ -935,6 +936,9 @@ struct AddAuthSheet: View {
             }
             
             let _ = try await api.addAuth(args)
+            #if os(macOS)
+            SheetDrafts.shared.clear(SheetDraftName.addSignInEmail)
+            #endif
             isAdding = false
             // the method now shows on the account, unverified
             _ = await networkUserViewModel?.refreshNetworkUser()

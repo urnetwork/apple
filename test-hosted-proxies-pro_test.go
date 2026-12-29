@@ -190,7 +190,7 @@ func TestTheHostedProxiesRowFollowsTheServer(t *testing.T) {
 		"default:", "self = .unchanged",
 		`String(localized: "Opens ur.io in your browser. WireGuard, OpenVPN and SOCKS need Pro; HTTPS doesn't.")`,
 		`String(localized: "Opens ur.io in your browser.")`,
-		`String(localized: "Hosted proxies are part of Pro.")`)
+		`String(localized: "Get hosted proxies with UR Pro.")`)
 }
 
 // The notice's words are the sdk's prompt, with the date the server sent, on the
@@ -202,8 +202,8 @@ func TestTheHostedProxiesNoticeFollowsTheServer(t *testing.T) {
 		"case SdkProFeaturesPromptHostedProxiesGrace:", "self = .hostedProxiesGrace(endTime: endTime)",
 		"case SdkProFeaturesPromptHostedProxiesProRequired:", "self = .hostedProxiesProRequired",
 		`Upgrade to keep using all of them. WireGuard can take up to 30 minutes to reconnect, and OpenVPN devices need to connect again.")`,
-		`String(localized: "Hosted proxies are moving to Pro. Yours works until \(date).")`,
-		`String(localized: "Hosted proxies are part of Pro. Upgrade to use them again.")`)
+		`String(localized: "Your hosted proxies work until \(date). Keep them with UR Pro.")`,
+		`String(localized: "Use hosted proxies again with UR Pro: HTTPS, SOCKS, WireGuard and OpenVPN.")`)
 	hostedProxiesInOrder(t, "ProFeaturesNoticeStore", notice,
 		"let hostedProxies = snapshot?.status?.hostedProxies",
 		`ProFeaturesPrompt(snapshot?.mainPrompt ?? "", endTime: hostedProxies?.endTime ?? 0)`,
@@ -235,24 +235,31 @@ func TestTheStoreBuildsMarkTheProxiesLink(t *testing.T) {
 	}
 }
 
-// The App Store restricts pointing at a way to pay outside it, so the Embed plan
-// is named only inside the direct download's condition.
-func TestOnlyTheDirectDownloadNamesTheEmbedPlan(t *testing.T) {
-	const line = `String(localized: "Running many proxies? Ask about the Embed plan: \(address)")`
+// The App Store restricts pointing at a way to pay outside it, so the line for
+// special proxy needs stands only inside the direct download's condition. It
+// opens a mail to the support address, and no text of the app names the Embed
+// plan.
+func TestOnlyTheDirectDownloadAsksAboutProxyNeeds(t *testing.T) {
+	const line = `(String(localized: "Special proxy needs? Tell us about your use case: \(SupportContact.email)"), SupportContact.emailUrl)`
 	found := 0
 	for rel, code := range hostedProxiesAllSwift(t) {
-		found += strings.Count(code, "Embed plan")
-		if strings.Contains(code, "Embed plan") && rel != "Shared/ViewModels/ProFeaturesNotice.swift" {
-			t.Errorf("%s names the Embed plan", rel)
+		found += strings.Count(code, "Special proxy needs?")
+		if strings.Contains(code, "Special proxy needs?") && rel != "Shared/ViewModels/ProFeaturesNotice.swift" {
+			t.Errorf("%s asks about special proxy needs", rel)
+		}
+		for _, old := range []string{"Embed plan", "ur.io/embed", "HostedProxiesEmbedAddress"} {
+			if strings.Contains(code, old) {
+				t.Errorf("%s names %s", rel, old)
+			}
 		}
 	}
 	if found != 1 {
-		t.Errorf("the Embed plan is named %d times, want 1", found)
+		t.Errorf("the line for special proxy needs stands %d times, want 1", found)
 	}
 	notice := hostedProxiesSwift(t, "Shared/ViewModels/ProFeaturesNotice.swift")
-	embed := hostedProxiesBlock(t, "ProFeaturesPrompt.embedPlan", notice, "var embedPlan: (line: String, url: URL)? {")
-	hostedProxiesInOrder(t, "ProFeaturesPrompt.embedPlan", embed,
-		"#if os(macOS) && DIRECT_DOWNLOAD", "SdkHostedProxiesEmbedAddress", line, "#else", "return nil", "#endif")
+	needs := hostedProxiesBlock(t, "ProFeaturesPrompt.proxyNeeds", notice, "var proxyNeeds: (line: String, url: URL)? {")
+	hostedProxiesInOrder(t, "ProFeaturesPrompt.proxyNeeds", needs,
+		"#if os(macOS) && DIRECT_DOWNLOAD", line, "#else", "return nil", "#endif")
 }
 
 // Every word the change shows is a key of the generated catalog, translated.
@@ -267,12 +274,12 @@ func TestTheHostedProxiesWordsAreInTheCatalog(t *testing.T) {
 	}
 	for _, key := range []string{
 		"Hosted proxies",
-		"Hosted proxies are part of Pro.",
-		"Hosted proxies are part of Pro. Upgrade to use them again.",
-		"Hosted proxies are moving to Pro. Yours works until %@.",
+		"Get hosted proxies with UR Pro.",
+		"Use hosted proxies again with UR Pro: HTTPS, SOCKS, WireGuard and OpenVPN.",
+		"Your hosted proxies work until %@. Keep them with UR Pro.",
 		"SOCKS, WireGuard and OpenVPN are part of Pro, so they no longer work on your proxies. HTTP and HTTPS are moving to Pro too: they work until %@. Upgrade to keep using all of them. WireGuard can take up to 30 minutes to reconnect, and OpenVPN devices need to connect again.",
 		"Opens ur.io in your browser.",
-		"Running many proxies? Ask about the Embed plan: %@",
+		"Special proxy needs? Tell us about your use case: %@",
 		hostedProxiesBenefits,
 	} {
 		entry, ok := catalog.Strings[key]

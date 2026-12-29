@@ -497,7 +497,7 @@ enum ReengageReminderNotice {
         case SdkReengageHighlightConnectionRegion:
             return String(localized: "Trouble connecting before? Try the new Connection region setting in Custom DNS.")
         case SdkReengageHighlightPostQuantum:
-            return String(localized: "Post Quantum Encryption is ready to use. Turn it on in the connection options on the Connect screen.")
+            return String(localized: "Post Quantum Encryption is on by default. Find it under Advanced in the connection options on the Connect screen.")
         default:
             return String(localized: "URnetwork is ready when you need it. One tap connects you.")
         }

@@ -29,6 +29,7 @@ struct Top200TilePresentationTests {
         claimPrompt: Bool? = nil,
         bindingOpen: Bool = false,
         fleets: [SnTopFleetInfo] = [],
+        start: SnTopSpotStartInfo? = nil,
         tile: SnTopTileInfo = SnTopTileInfo()
     ) -> SnTopMeResultInfo {
         SnTopMeResultInfo(
@@ -40,7 +41,8 @@ struct Top200TilePresentationTests {
                 measurable: measurable,
                 claimPrompt: claimPrompt ?? (measurable && 1 <= position && position <= 200 && fleets.isEmpty),
                 isMe: true,
-                fleets: fleets
+                fleets: fleets,
+                start: start
             )),
             tile: tile
         )
@@ -102,6 +104,29 @@ struct Top200TilePresentationTests {
         // a claimed network keeps its tile outside the line, where it earns nothing
         let below = Top200TilePresentation.of(Self.top(position: 260, margin: -0.3, label: .unlikely, bindingOpen: true, fleets: [Self.fleet], tile: SnTopTileInfo(kind: .claimed, action: .sign)))
         #expect(below?.action == .claimed(signs: true))
+    }
+
+    /// The server ends the claim prompt once a binding is on record, so the
+    /// tile was gone, and with it the claim it shows, from then until the
+    /// spot's first epoch.
+    @Test func aSpotThatHasNotStartedSaysWhenRankedOrNot() {
+        let start = SnTopSpotStartInfo(epoch: 13, date: Date(timeIntervalSince1970: 1_798_828_800))
+        let ranked = Top200TilePresentation.of(Self.top(position: 173, claimPrompt: false, bindingOpen: true, start: start, tile: SnTopTileInfo(kind: .starts, action: .sign)))
+        #expect(ranked?.action == .starts(start, signs: true))
+        #expect(ranked?.position == 173)
+        #expect(ranked?.label == .estimate)
+        let unranked = Top200TilePresentation.of(Self.top(position: 0, label: .notMeasurable, measurable: false, start: start, tile: SnTopTileInfo(kind: .starts, action: .none)))
+        #expect(unranked?.action == .starts(start, signs: false))
+        #expect(unranked?.position == nil)
+        #expect(unranked?.label == nil)
+    }
+
+    @Test func theStartOfASpotReadsItsEpochAndDate() {
+        let utc = TimeZone(identifier: "UTC")!
+        #expect(ProtocolText.spotStart(SnTopSpotStartInfo(epoch: 13, date: Date(timeIntervalSince1970: 1_798_828_800)), locale: Self.enUS, timeZone: utc)
+            == "Your spot starts with epoch 13, around Jan 1, 2027.")
+        #expect(ProtocolText.spotStart(SnTopSpotStartInfo(epoch: 13), locale: Self.enUS, timeZone: utc)
+            == "Your spot starts with epoch 13.")
     }
 
     @Test func closeToTheLineIsTheSdks() {

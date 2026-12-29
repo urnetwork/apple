@@ -143,3 +143,38 @@ func TestTop200ClaimedWarningIsTheSdks(t *testing.T) {
 		t.Error("SnTopSdkClient.swift does not carry the sdk's demotion warning")
 	}
 }
+
+// A claimed spot that hasn't started (SnTopTileKindStarts) has its tile on the
+// Earnings page and its line on the Protocol tab's own card, ranked or not. The
+// server ends the claim prompt once a binding is on record, so without them the
+// app showed nothing of the spot until its first epoch.
+func TestTop200SpotStartIsShown(t *testing.T) {
+	for _, c := range []struct {
+		file string
+		want []string
+	}{
+		{"Leaderboard/Protocol/SnTopSdkClient.swift", []string{
+			"case SdkSnTopTileKindStarts: kind = .starts",
+			"start: Self.start(row)",
+			"case SdkSnTopStartsTextDated: return SnTopSpotStartInfo(epoch: row.boundFromEpoch, date: date(row.boundFromTime))",
+		}},
+		{"Account/Earnings/Top200TilePresentation.swift", []string{
+			"case .starts: guard let row = top.me.row, let start = row.start else {",
+			"action: .starts(start, signs: tile.action == .sign),",
+		}},
+		{"Account/Earnings/EarningsTiles.swift", []string{
+			"if case .starts(let start, _) = tile.action { ProtocolSpotStartLine(start: start)",
+			"case .starts(_, let signs), .claimed(let signs):",
+		}},
+		{"Leaderboard/Protocol/ProtocolStatusColumn.swift", []string{
+			"if let start = me.row?.start { ProtocolSpotStartLine(start: start) }",
+		}},
+	} {
+		code := top200Read(t, c.file)
+		for _, want := range c.want {
+			if !strings.Contains(code, want) {
+				t.Errorf("%s does not show the start of a claimed spot: %s", c.file, want)
+			}
+		}
+	}
+}

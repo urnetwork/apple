@@ -407,17 +407,15 @@ func TestStoredAuthenticationStartupReadsOffTheMainActor(t *testing.T) {
 		!strings.Contains(landed[guards:], "!self.isLoggingOut") {
 		t.Fatal("the startup decides on its read without checking it still owns the sign-in in its space")
 	}
-	// each outcome decides as the main actor decided when it read the
-	// snapshot itself: an unreadable store or a sign-in without its client
-	// credential is retried with the session kept, an empty store signs in,
-	// and a client credential brings its device up
-	// (test-stored-sign-in-read_test.go pins the outcomes)
+	// an unreadable store is retried with the session kept, a store without
+	// a client credential signs in, and a client credential brings its device
+	// up (test-stored-sign-in-read_test.go pins the outcomes)
 	for _, outcome := range []struct {
 		match     string
 		decisions []string
 	}{
-		{"case .unavailable, .incomplete:", []string{"self.failStoredAuthenticationStartup()"}},
-		{"case .empty:", []string{"self.retireStoredAuthenticationStartup()", "self.markInitializedWithoutDevice()"}},
+		{"case .unavailable:", []string{"self.failStoredAuthenticationStartup()"}},
+		{"case .signIn:", []string{"self.retireStoredAuthenticationStartup()", "self.markInitializedWithoutDevice()"}},
 		{"case .client(let clientJwt):", []string{"self.initDeviceFromStoredAuthentication(", "clientJwt: clientJwt,", "owner: owner,"}},
 	} {
 		at := strings.Index(landed, outcome.match)

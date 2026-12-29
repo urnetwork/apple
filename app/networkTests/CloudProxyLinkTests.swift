@@ -73,7 +73,7 @@ struct CloudProxyLinkTests {
 
     @Test func theRowOpensGetProWhereAProxyNeedsPro() {
         let entry = HostedProxiesEntry(SdkHostedProxiesEntryUpgrade)
-        #expect(entry.note == String(localized: "Hosted proxies are part of Pro."))
+        #expect(entry.note == String(localized: "Get hosted proxies with UR Pro."))
         #expect(entry.symbolName == "chevron.right")
         #expect(entry.opensUpgrade)
     }
@@ -85,7 +85,7 @@ struct CloudProxyLinkTests {
         let date = Date(timeIntervalSince1970: 1_896_091_200).formatted(date: .abbreviated, time: .omitted)
         let grace = try #require(ProFeaturesPrompt(SdkProFeaturesPromptHostedProxiesGrace, endTime: Self.endTime))
         #expect(grace.title == String(localized: "Hosted proxies"))
-        #expect(grace.body == String(localized: "Hosted proxies are moving to Pro. Yours works until \(date)."))
+        #expect(grace.body == String(localized: "Your hosted proxies work until \(date). Keep them with UR Pro."))
         let stopped = try #require(ProFeaturesPrompt(SdkProFeaturesPromptStoppedGrace, endTime: Self.endTime))
         #expect(stopped.title == String(localized: "SOCKS, WireGuard and OpenVPN stopped working"))
         #expect(stopped.body == String(localized: "SOCKS, WireGuard and OpenVPN are part of Pro, so they no longer work on your proxies. HTTP and HTTPS are moving to Pro too: they work until \(date). Upgrade to keep using all of them. WireGuard can take up to 30 minutes to reconnect, and OpenVPN devices need to connect again."))
@@ -95,7 +95,7 @@ struct CloudProxyLinkTests {
     @Test func theNoticeSaysHostedProxiesArePartOfPro() throws {
         let prompt = try #require(ProFeaturesPrompt(SdkProFeaturesPromptHostedProxiesProRequired, endTime: 0))
         #expect(prompt.title == String(localized: "Hosted proxies"))
-        #expect(prompt.body == String(localized: "Hosted proxies are part of Pro. Upgrade to use them again."))
+        #expect(prompt.body == String(localized: "Use hosted proxies again with UR Pro: HTTPS, SOCKS, WireGuard and OpenVPN."))
     }
 
     @Test func theNoticeReadsAsBeforeForTheOldPrompts() throws {
@@ -104,20 +104,20 @@ struct CloudProxyLinkTests {
         let stopped = try #require(ProFeaturesPrompt(SdkProFeaturesPromptStopped, endTime: 0))
         #expect(stopped == .stopped)
         #expect(stopped.body.contains("HTTP"))
-        #expect(stopped.embedPlan == nil)
+        #expect(stopped.proxyNeeds == nil)
     }
 
     // the App Store restricts pointing at a way to pay outside it: only the
-    // direct download names the Embed plan
-    @Test func onlyTheDirectDownloadNamesTheEmbedPlan() {
+    // direct download asks about special proxy needs
+    @Test func onlyTheDirectDownloadAsksAboutProxyNeeds() {
         for prompt: ProFeaturesPrompt in [
             .stoppedGrace(endTime: Self.endTime), .hostedProxiesGrace(endTime: Self.endTime), .hostedProxiesProRequired,
         ] {
             #if os(macOS) && DIRECT_DOWNLOAD
-            #expect(prompt.embedPlan?.url.absoluteString == "https://ur.io/embed")
-            #expect(prompt.embedPlan?.line.contains("ur.io/embed") == true)
+            #expect(prompt.proxyNeeds?.url == SupportContact.emailUrl)
+            #expect(prompt.proxyNeeds?.line.contains(SupportContact.email) == true)
             #else
-            #expect(prompt.embedPlan == nil)
+            #expect(prompt.proxyNeeds == nil)
             #endif
         }
     }
@@ -131,9 +131,9 @@ struct CloudProxyLinkTests {
             "Opens ur.io in your browser. WireGuard, OpenVPN and SOCKS need Pro; HTTPS doesn't.",
             "Opens ur.io in your browser.",
             "Hosted proxies",
-            "Hosted proxies are part of Pro.",
-            "Hosted proxies are part of Pro. Upgrade to use them again.",
-            "Hosted proxies are moving to Pro. Yours works until %@.",
+            "Get hosted proxies with UR Pro.",
+            "Use hosted proxies again with UR Pro: HTTPS, SOCKS, WireGuard and OpenVPN.",
+            "Your hosted proxies work until %@. Keep them with UR Pro.",
         ] {
             let entry = try #require(strings[key] as? [String: Any], "\(key) is not in the catalog")
             let localizations = try #require(entry["localizations"] as? [String: Any])

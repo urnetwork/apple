@@ -135,7 +135,7 @@ struct WelcomeBackSheet: View {
         case SdkReengageHighlightConnectionRegion:
             return "A Connection region setting for people in mainland China. Choose China, and the app finds our servers through local resolvers when the usual ones are blocked."
         case SdkReengageHighlightPostQuantum:
-            return "Post Quantum Encryption is in the app. Turn it on in the connection options on the Connect screen to seal your session between your device and the provider."
+            return "Post Quantum Encryption is on by default in the app. It seals your session between your device and the provider."
         default:
             return nil
         }

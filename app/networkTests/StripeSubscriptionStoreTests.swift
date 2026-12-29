@@ -114,6 +114,31 @@ struct StripeSubscriptionStoreTests {
         #expect(store.presentation(tier: .standard, offer: nil, storefrontCountryName: nil)?.yearlyTitle == "$40.00/year")
     }
 
+    // a click beside the sheet while the server prepares the page: the browser
+    // opened after the sheet was gone
+    @Test @MainActor func aSheetClosedWhileItsCheckoutStartsOpensNothing() async {
+        let client = FakeClient()
+        client.hosted = .success(StripeCheckoutSessionResponse(checkoutUrl: "https://checkout.stripe.com/c/pay/cs_1"))
+        var opened: [URL] = []
+        let store = Self.store(client, opened: { url in
+            opened.append(url)
+            return true
+        })
+        let buying = Task { await store.purchase(plan: .yearly, onSuccess: {}) }
+        for _ in 0..<20 where !store.isPurchasing {
+            await Task.yield()
+        }
+        // asked for, not there yet
+        #expect(store.isPurchasing)
+        #expect(store.checkout == nil)
+        store.resetPurchaseState()
+        await buying.value
+        #expect(opened.isEmpty)
+        #expect(store.checkout == nil)
+        #expect(!store.isPurchasing)
+        #expect(!store.purchaseSuccess)
+    }
+
     @Test @MainActor func thePaySheetOpensFirstWithTheSetupIntent() async {
         let client = FakeClient()
         client.paymentSheet = .success(StripePaymentSheetResponse(setupIntentClientSecret: "seti_secret", paymentIntentClientSecret: "pi_secret", publishableKey: "pk_1"))
@@ -757,6 +782,31 @@ struct StripeSubscriptionStoreTests {
         #expect(client.reports == [.session("cs_test_1"), .session("cs_test_1"), .session("cs_test_2")])
     }
 
+    // "Finish in your browser" closed before the payment: its return found
+    // nothing open, and the credit waited for Stripe's webhook
+    @Test @MainActor func aReturnAfterTheSheetClosedReportsAgainToo() async {
+        let client = FakeClient()
+        client.hosted = .success(StripeCheckoutSessionResponse(checkoutUrl: "https://checkout.example/c/pay/cs_test_1", sessionId: "cs_test_1"))
+        let store = Self.store(client)
+        var polls = 0
+        await store.purchase(plan: .yearly, onSuccess: { polls += 1 })
+        let pollsBefore = polls
+        client.reportDones[0](StripePurchaseReport(status: SdkPurchaseReportStatusPending))
+        await Self.settle()
+        store.resetPurchaseState()
+
+        #expect(store.handle(.checkoutComplete(sessionId: "cs_test_1")))
+        #expect(client.reports == [.session("cs_test_1"), .session("cs_test_1")])
+        #expect(polls == pollsBefore + 1)
+        // the next sheet doesn't open on its success screen
+        #expect(!store.purchaseSuccess)
+
+        // still on its way: not a third time, nor for a session never started
+        store.handle(.checkoutComplete(sessionId: "cs_test_1"))
+        store.handle(.checkoutComplete(sessionId: "cs_other"))
+        #expect(client.reports.count == 2)
+    }
+
     /// A return with no purchase open (a link from anywhere) reports nothing.
     @Test @MainActor func aReturnWithNothingOpenReportsNothing() async {
         let client = FakeClient()
@@ -941,6 +991,46 @@ struct StripeSubscriptionStoreTests {
         store.resetPurchaseState()
         #expect(store.purchaseError == nil)
         #expect(store.purchaseRetryPlan == nil)
+    }
+
+    // the pay sheet went on in the browser and was closed before the return: the
+    // refusal was dropped, and the poll waited for a plan that wasn't coming
+    @Test @MainActor func aRefusalOfAPaySheetClosedBeforeItsReturnShowsTheNextTime() async throws {
+        let client = FakeClient()
+        client.paymentSheet = .success(StripePaymentSheetResponse(setupIntentClientSecret: "seti_1", publishableKey: "pk", subscriptionId: "sub_test_1"))
+        let store = Self.store(client)
+        await store.purchase(plan: .yearly, onSuccess: {})
+        store.resetPurchaseState()
+
+        #expect(store.handle(.payDone))
+        #expect(client.reports == [.subscription("sub_test_1")])
+        let answer = try #require(client.reportDones.first)
+        answer(Self.cvcRefusal)
+        await Self.settle()
+        #expect(store.purchaseRefusal?.message == Self.cvcLine)
+        #expect(store.purchaseError == Self.cvcLine)
+        #expect(store.purchaseRetryPlan == .yearly)
+        #expect(!store.purchaseSuccess)
+    }
+
+    // the same payment credited, beside a plan: the close had ended its attempt
+    @Test @MainActor func aCreditOfAPaySheetClosedBeforeItsReturnCounts() async throws {
+        let client = FakeClient()
+        client.paymentSheet = .success(StripePaymentSheetResponse(setupIntentClientSecret: "seti_1", publishableKey: "pk", subscriptionId: "sub_test_1"))
+        let store = Self.store(client)
+        store.accountIsPro = { true }
+        var credits = 0
+        store.onPurchaseCredited = { credits += 1 }
+        await store.purchase(plan: .yearly, onSuccess: {})
+        store.resetPurchaseState()
+
+        #expect(store.handle(.payDone))
+        let answer = try #require(client.reportDones.first)
+        answer(StripePurchaseReport(status: SdkPurchaseReportStatusCredited))
+        await Self.settle()
+        #expect(credits == 1)
+        #expect(!store.purchaseAwaitsCredit)
+        #expect(!store.purchaseSuccess)
     }
 
     /// A purchase started since (a new pay sheet open) is not about the

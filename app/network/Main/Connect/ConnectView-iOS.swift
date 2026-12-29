@@ -76,9 +76,7 @@ struct ConnectView_iOS: View {
             presentedStatsSheet = .providerLocations
         case .contracts:
             presentedStatsSheet = .clientContracts
-        case .connect, .slowInternet:
-            // the slow internet Live Activity lands here too: the pill is
-            // the whole story
+        case .connect:
             break
         }
     }
@@ -99,9 +97,10 @@ struct ConnectView_iOS: View {
 
     private let sheetMinHeightFallback: CGFloat = 280   // pre-measurement collapsed peek
 
-    // the canvas sizes itself to the room its status line leaves, and the
-    // location picker's popover points at the location row
-    @State private var statusLineHeight: CGFloat = 20
+    // the canvas sizes itself to the room its status leaves (the status line
+    // and the Optimize line's place), and the location picker's popover
+    // points at the location row
+    @State private var statusLineHeight: CGFloat = 20 + OptimizeLineView.height
     @State private var locationRowFrame: CGRect = .zero
 
     // the standard visible padding between the bottom of the connect button
@@ -709,7 +708,7 @@ struct ConnectView_iOS: View {
             selectedWindowType: $deviceManager.selectedWindowType,
             fixedIpSize: $deviceManager.fixedIpSize,
             allowDirect: $deviceManager.allowDirect,
-            postQuantumEncryption: $deviceManager.postQuantumEncryption,
+            turnOffPostQuantum: { deviceManager.turnOffPostQuantum() },
             dailyBalanceByteCount: subscriptionBalanceViewModel.startBalanceByteCount,
             balanceFiguresLoad: subscriptionBalanceViewModel.balanceFiguresLoad,
             openStatsSheet: { sheet in

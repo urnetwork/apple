@@ -65,6 +65,8 @@ enum SnTopAnswers {
         switch tile.kind {
         case SdkSnTopTileKindClaim:
             kind = .claim
+        case SdkSnTopTileKindStarts:
+            kind = .starts
         case SdkSnTopTileKindClaimed:
             kind = .claimed
         default:
@@ -135,8 +137,22 @@ enum SnTopAnswers {
             claimPrompt: row.claimPrompt,
             closeToLine: row.closeToLine,
             isMe: row.isMe,
-            fleets: fleets
+            fleets: fleets,
+            start: Self.start(row)
         )
+    }
+
+    /// The claimed spot that hasn't started, which the sdk names a text for:
+    /// with its date, or the epoch alone.
+    static func start(_ row: SdkSnTopRow) -> SnTopSpotStartInfo? {
+        switch row.startsText {
+        case "":
+            return nil
+        case SdkSnTopStartsTextDated:
+            return SnTopSpotStartInfo(epoch: row.boundFromEpoch, date: date(row.boundFromTime))
+        default:
+            return SnTopSpotStartInfo(epoch: row.boundFromEpoch)
+        }
     }
 
     static func fleet(_ fleet: SdkSnTopFleet) -> SnTopFleetInfo {

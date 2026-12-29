@@ -83,28 +83,24 @@ enum ProFeaturesPrompt: Equatable {
             return String(localized: "SOCKS, WireGuard and OpenVPN are part of Pro, so they no longer work on your proxies. HTTP and HTTPS are moving to Pro too: they work until \(date). Upgrade to keep using all of them. WireGuard can take up to 30 minutes to reconnect, and OpenVPN devices need to connect again.")
         case .hostedProxiesGrace(let endTime):
             let date = Self.formatted(endTime)
-            return String(localized: "Hosted proxies are moving to Pro. Yours works until \(date).")
+            return String(localized: "Your hosted proxies work until \(date). Keep them with UR Pro.")
         case .hostedProxiesProRequired:
-            return String(localized: "Hosted proxies are part of Pro. Upgrade to use them again.")
+            return String(localized: "Use hosted proxies again with UR Pro: HTTPS, SOCKS, WireGuard and OpenVPN.")
         }
     }
 
-    /// The line that points someone running many proxies to the Embed plan, and
-    /// the page it names; nil where the notice says nothing about hosted proxies
-    /// as a whole. Only in the direct download: the App Store restricts pointing
-    /// at a way to pay outside it, so the iPhone and Mac App Store apps never
-    /// show it.
-    var embedPlan: (line: String, url: URL)? {
+    /// The line that asks someone whose needs go beyond the plans to write to us,
+    /// and the mail link it opens; nil where the notice says nothing about hosted
+    /// proxies as a whole. Only in the direct download: the App Store restricts
+    /// pointing at a way to pay outside it, so the iPhone and Mac App Store apps
+    /// never show it.
+    var proxyNeeds: (line: String, url: URL)? {
         #if os(macOS) && DIRECT_DOWNLOAD
         switch self {
         case .upgrade, .stopped:
             return nil
         case .stoppedGrace, .hostedProxiesGrace, .hostedProxiesProRequired:
-            let address = SdkHostedProxiesEmbedAddress
-            guard let url = URL(string: "https://\(address)") else {
-                return nil
-            }
-            return (String(localized: "Running many proxies? Ask about the Embed plan: \(address)"), url)
+            return (String(localized: "Special proxy needs? Tell us about your use case: \(SupportContact.email)"), SupportContact.emailUrl)
         }
         #else
         return nil
@@ -117,23 +113,23 @@ enum ProFeaturesPrompt: Equatable {
     }
 }
 
-/// The notice's Embed plan line, a link to the page it names; nothing where
-/// ProFeaturesPrompt.embedPlan has none.
-struct ProFeaturesEmbedPlanLink: View {
+/// The notice's line for special proxy needs, a mail link; nothing where
+/// ProFeaturesPrompt.proxyNeeds has none.
+struct ProFeaturesProxyNeedsLink: View {
 
     @EnvironmentObject var themeManager: ThemeManager
 
     let prompt: ProFeaturesPrompt
 
     var body: some View {
-        if let embedPlan = prompt.embedPlan {
-            Link(destination: embedPlan.url) {
-                Text(embedPlan.line)
+        if let proxyNeeds = prompt.proxyNeeds {
+            Link(destination: proxyNeeds.url) {
+                Text(proxyNeeds.line)
                     .font(themeManager.currentTheme.secondaryBodyFont)
                     .multilineTextAlignment(.leading)
                     .fixedSize(horizontal: false, vertical: true)
             }
-            .accessibilityIdentifier("acceptance.proFeatures.embedPlan")
+            .accessibilityIdentifier("acceptance.proFeatures.proxyNeeds")
         }
     }
 }

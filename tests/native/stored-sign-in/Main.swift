@@ -1,8 +1,6 @@
 // The stored sign-in readers (StoredSignInRead.swift) against the synthetic
 // sdk: what the startup finds in each stored state, and the jwt the manager
-// shows. The startup decided this on the main actor before its read moved to
-// the device work queue; it must decide the same now. One scenario per
-// process, named by the argument.
+// shows. One scenario per process, named by the argument.
 
 import Foundation
 import URnetworkSdk
@@ -37,8 +35,8 @@ enum StoredSignInReads {
         switch scenario {
         case "startup":
             // nothing stored: the sign-in screen
-            check(StoredAuthenticationRead.read(localState()) == .empty,
-                  "an empty store did not read as empty")
+            check(StoredAuthenticationRead.read(localState()) == .signIn,
+                  "an empty store did not read as sign in")
             // a saved session: its client credential, which the device comes up with
             check(StoredAuthenticationRead.read(localState(byJwt: admin, byClientJwt: client, instanceId: instance)) == .client(client),
                   "a saved session did not read its client credential")
@@ -50,14 +48,14 @@ enum StoredSignInReads {
                   "an unreadable store did not read as unavailable")
             check(StoredAuthenticationRead.read(localState(unavailable: true)) == .unavailable,
                   "an unreadable empty store read as something other than unavailable: it would show the sign-in screen")
-            // a sign-in without its client credential is kept and retried, never
-            // read as empty
-            check(StoredAuthenticationRead.read(localState(byJwt: admin)) == .incomplete,
-                  "an admin credential without its client did not read as incomplete")
-            check(StoredAuthenticationRead.read(localState(instanceId: instance)) == .incomplete,
-                  "an instance alone did not read as incomplete")
-            check(StoredAuthenticationRead.read(localState(byJwt: admin, instanceId: instance)) == .incomplete,
-                  "an admin credential and an instance without the client did not read as incomplete")
+            // a sign-in without its client credential: no retry finds one, so
+            // the sign-in screen
+            check(StoredAuthenticationRead.read(localState(byJwt: admin)) == .signIn,
+                  "an admin credential without its client did not read as sign in")
+            check(StoredAuthenticationRead.read(localState(instanceId: instance)) == .signIn,
+                  "an instance alone did not read as sign in")
+            check(StoredAuthenticationRead.read(localState(byJwt: admin, instanceId: instance)) == .signIn,
+                  "an admin credential and an instance without the client did not read as sign in")
         case "jwt":
             // a stored jwt that parses is shown, with its claims
             let stored = StoredJwtRead.read(localState(byJwt: admin, byClientJwt: client))

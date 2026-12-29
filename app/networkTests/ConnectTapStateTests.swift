@@ -1504,10 +1504,13 @@ struct ConnectTapStateTests {
 
     /// A presented controller with no sdk behind it: no grid, its listeners
     /// are its own (closing them waits on nothing), and it counts its closes.
+    /// It reports a selected location when a test does.
     /// Safe for concurrent use.
     final class FakeConnectViewController: SdkConnectViewController, @unchecked Sendable {
         private let stateLock = NSLock()
         private var closeCountValue = 0
+        private var selectedLocation: SdkConnectLocation?
+        private var selectedLocationListener: SdkSelectedLocationListenerProtocol?
 
         override init() {
             super.init(ref: NSObject())
@@ -1526,7 +1529,24 @@ struct ConnectTapStateTests {
         }
 
         override func add(_ listener: SdkSelectedLocationListenerProtocol?) -> SdkSubProtocol? {
-            FakeSub {}
+            stateLock.withLock { selectedLocationListener = listener }
+            return FakeSub {}
+        }
+
+        override func getSelectedLocation() -> SdkConnectLocation? {
+            stateLock.withLock { selectedLocation }
+        }
+
+        /// The selected location is `location`, and the reports of its last
+        /// changes arrive in the order of `reports`.
+        func selectLocation(_ location: SdkConnectLocation, reports: [SdkConnectLocation]) {
+            let listener = stateLock.withLock {
+                selectedLocation = location
+                return selectedLocationListener
+            }
+            for report in reports {
+                listener?.selectedLocationChanged(report)
+            }
         }
 
         // no post-quantum notice
@@ -1718,6 +1738,37 @@ struct ConnectTapStateTests {
         model.readConnectionStatus = { commands.status }
         model.setup(api: nil, device: device, connectViewController: nil)
         #expect(model.connectionStatus == .connected)
+    }
+
+    // MARK: the selected location
+
+    /// The sdk reports a selected location from the thread that changed it,
+    /// so of two changes close together the older one's report can come last.
+    /// The screen shows the location the controller has, not that report's.
+    @Test func selectedLocationReportsInTheOtherOrderShowTheNewestLocation() async {
+        let model = Self.model(HeldCommands())
+        let viewController = FakeConnectViewController()
+        model.setup(api: nil, device: FakeDevice(location: nil), connectViewController: viewController)
+        let older = Self.location(bestAvailable: false)
+        let newer = Self.location(bestAvailable: true)
+
+        viewController.selectLocation(newer, reports: [newer, older])
+        await Self.mainQueueDrained()
+        #expect(model.selectedProvider === newer)
+    }
+
+    /// A report still on its way when the window hides, or another device's
+    /// controller takes over, is not about the location shown then.
+    @Test func aSelectedLocationReportOfARetiredControllerChangesNothing() async {
+        let model = Self.model(HeldCommands())
+        let retired = FakeConnectViewController()
+        model.setup(api: nil, device: FakeDevice(location: nil), connectViewController: retired)
+        let shown = Self.location(bestAvailable: true)
+        retired.selectLocation(Self.location(bestAvailable: false), reports: [Self.location(bestAvailable: false)])
+        model.setup(api: nil, device: FakeDevice(location: shown), connectViewController: FakeConnectViewController())
+
+        await Self.mainQueueDrained()
+        #expect(model.selectedProvider === shown)
     }
 
     // MARK: suspend while a command is held

@@ -72,13 +72,12 @@ extension SlowInternetPillContent {
 }
 
 /// The pill (apple/DELAY.md §5.2): a black rectangle with square corners,
-/// like the tunnel's, in the 35% amber outline the island draws around a
-/// Live Activity. The 18 pt tunnel, the label in amber, then the upload and
-/// download numbers in tabular digits, the worse one amber. With too little
-/// room (large text, a long translation) it drops the better direction, then
-/// the numbers. Recovered, a green check takes the tunnel's place and
-/// "Internet back to normal" the copy's. One accessibility element: the
-/// label, with the numbers as its value.
+/// like the tunnel's, in a 35% amber outline. The 18 pt tunnel, the label in
+/// amber, then the upload and download numbers in tabular digits, the worse
+/// one amber. With too little room (large text, a long translation) it drops
+/// the better direction, then the numbers. Recovered, a green check takes the
+/// tunnel's place and "Internet back to normal" the copy's. One accessibility
+/// element: the label, with the numbers as its value.
 struct SlowInternetPill: View {
     @EnvironmentObject var themeManager: ThemeManager
     @Environment(\.accessibilityReduceMotion) private var reduceMotion

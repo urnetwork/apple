@@ -283,6 +283,8 @@ struct ApiKeysPresentationTests {
         #expect(sessions.upperBound < apiKeys.lowerBound)
         #expect(apiKeys.upperBound < settings.lowerBound)
         #expect(root.contains("iconPath: \"ur.symbols.api.key\""))
+        // the open row's edge shows: pink at 35% was 1.8 to 2.1:1 on the page
+        #expect(root.contains(".stroke(isSelected ? Color.urPink : Color.clear)"))
 
         let stack = try Self.source("network/Main/Account/AccountNavStackView.swift")
         #expect(stack.contains("case .apiKeys:"))

@@ -104,8 +104,7 @@ struct StripeSubscriptionStoreTests {
     private static let shown = PlanPresentation.resolve(tier: .standard, offer: nil, storeMonthly: nil, storeYearly: nil, trialDays: 14, equivalent: nil)
 
     /// After a free trial that the server refused, "Skip the trial and pay now" asks
-    /// first, with the price on the page (owner 2026-12-29). Before, it charged the year
-    /// at once, right beside the refusal.
+    /// first, with the price on the page (owner 2026-12-29).
     @Test @MainActor func afterARefusedTrialPayingWithoutItAsksFirst() async {
         let client = FakeClient()
         client.refusedTrialRetryAt = Date(timeIntervalSince1970: 1_798_639_860)

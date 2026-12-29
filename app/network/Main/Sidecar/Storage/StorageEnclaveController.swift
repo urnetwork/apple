@@ -92,6 +92,8 @@ final class StorageEnclaveController: SidecarScreenController {
         }
     }
 
+    /// Reads it again now, which the sdk does by itself once a minute.
+    func refresh() { enclave.refresh() }
     /// The person's yes, from their press alone.
     func unlock() { enclave.unlock() }
     func signIn() { enclave.signIn() }

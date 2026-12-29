@@ -114,6 +114,13 @@ struct StorageMovePage: View {
                 askedId = nil
             }
         }
+        .kitOnChange(of: offersUnlock) { offersUnlock in
+            // its last reading can be a minute old, from before it started
+            // again, and Unlock would stay off until the next one
+            if offersUnlock {
+                enclaveController?.refresh()
+            }
+        }
         .kitOnChange(of: move.flatMap(StorageMoveWords.news)) { news in
             if let news {
                 KitAnnouncement.say(news)
@@ -124,6 +131,11 @@ struct StorageMovePage: View {
                 KitAnnouncement.say(stop)
             }
         }
+    }
+
+    /// Whether the move waits for its enclave, with the button that opens it.
+    private var offersUnlock: Bool {
+        move.map { shown($0).contains { $0.act == .unlock } } ?? false
     }
 
     /// Gone with its button.
@@ -232,7 +244,7 @@ struct StorageMovePage: View {
             if let enclave {
                 StorageEnclaveNotice(
                     line: enclave, controller: enclaveController,
-                    offersUnlock: !shown(move).contains { $0.act == .unlock }, onMachine: onMachine
+                    offersUnlock: !offersUnlock, onMachine: onMachine
                 )
             }
             if move.isReviewed {

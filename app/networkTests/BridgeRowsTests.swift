@@ -121,4 +121,29 @@ struct BridgeRowsTests {
         #expect(BridgeWords.harness(SdkSidecarHarnessWorking)?.dot == .working)
         #expect(BridgeWords.harness("new_state") == nil)
     }
+
+    // MARK: asking for access
+
+    @Test func whoDecidesIsNamedWithWhyAndHowManyMore() {
+        var access = BridgeScreen.Access(shown: KitShown(body: .content))
+        access.deciders = [.init(id: "m1", name: "ana@example.com", isMe: false, forId: SdkSidecarBridgeAccessForOwner)]
+        access.deciderCount = 3
+        access.roleIds = [SdkSidecarTeamRoleAdmin]
+        let rows = BridgeAccessWords.deciders(access)
+        #expect(rows.count == 3)
+        #expect(rows.first?.supporting == sidecarText("bridge_access_owner"))
+        #expect(rows.last?.title == sidecarText("bridge_access_more", "2"))
+        #expect(BridgeAccessWords.notes(access).isEmpty)
+    }
+
+    @Test func eachStateOfARequestHasItsWords() {
+        var access = BridgeScreen.Access(shown: KitShown(body: .content))
+        #expect(BridgeAccessWords.state(access) == nil)
+        access.stateId = SdkSidecarBridgeAccessRefused
+        #expect(BridgeAccessWords.state(access) == sidecarText("bridge_access_refused_plain"))
+        access.stateId = SdkSidecarBridgeAccessNoRule
+        #expect(BridgeAccessWords.state(access) == sidecarText("bridge_access_no_rule"))
+        access.stepId = SdkSidecarBridgeAccessChanged
+        #expect(BridgeAccessWords.step(access) == sidecarText("bridge_access_changed"))
+    }
 }

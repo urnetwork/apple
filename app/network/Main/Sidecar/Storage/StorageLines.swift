@@ -187,6 +187,7 @@ enum StorageLineWords {
             return sidecarText("storage_move_offer_nothing_yet", button(line.buttonWordId) ?? "")
         case "storage_move_offer_paired": return sidecarText("storage_move_offer_paired", StorageWords.day(at))
         case "storage_move_wait_credit": return sidecarText("storage_move_wait_credit", money)
+        case "storage_ready": return sidecarText("storage_ready", size, device)
         case "storage_stays_devices_device":
             return sidecarText("storage_stays_devices_device", device, StorageMoveWords.list(line.names))
         case "storage_stays_lost_device":

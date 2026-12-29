@@ -1067280,6 +1067280,185 @@
         }
       }
     },
+    "storage_ready" : {
+      "comment" : "The migration bar (ST13 in DESIGN-UI.md), once the network’s plan keeps storage with our servers and one of the person’s devices still holds what is stored: {size} is how much that is, {device} the device that holds it. Nothing has moved yet. Beside it stands the button Move (migration_bar_move), on that device alone.",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "مساحة تخزينك المستضافة جاهزة. انقل %1$@ من %2$@."
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vaše hostované úložiště je připravené. Přesuňte %1$@ ze zařízení %2$@."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dein gehosteter Speicher ist bereit. Verschiebe %1$@ von %2$@."
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ο φιλοξενούμενος χώρος αποθήκευσής σας είναι έτοιμος. Μετακινήστε %1$@ από τη συσκευή %2$@."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your hosted storage is ready. Move %1$@ from %2$@."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu almacenamiento alojado está listo. Mueve %1$@ desde %2$@."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu almacenamiento alojado está listo. Mueve %1$@ desde %2$@."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu almacenamiento alojado está listo. Mueve %1$@ desde %2$@."
+          }
+        },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "فضای ذخیره‌سازی میزبانی‌شدهٔ شما آماده است. %1$@ را از %2$@ منتقل کنید."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Votre stockage hébergé est prêt. Déplacez %1$@ depuis %2$@."
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "האחסון המתארח שלכם מוכן. העבירו %1$@ מהמכשיר %2$@."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "आपका होस्टेड स्टोरेज तैयार है। %2$@ से %1$@ ले जाएँ।"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Penyimpanan terkelola Anda sudah siap. Pindahkan %1$@ dari %2$@."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Il tuo spazio di archiviazione ospitato è pronto. Sposta %1$@ da %2$@."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ホスト型ストレージの準備ができました。%2$@ から %1$@ を移動してください。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "호스팅 저장 공간이 준비되었습니다. %2$@에서 %1$@을(를) 옮기세요."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Je gehoste opslag is klaar. Verplaats %1$@ vanaf %2$@."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Twoja hostowana pamięć jest gotowa. Przenieś %1$@ z urządzenia %2$@."
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O seu armazenamento alojado está pronto. Mova %1$@ de %2$@."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Seu armazenamento hospedado está pronto. Mova %1$@ de %2$@."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O seu armazenamento alojado está pronto. Mova %1$@ de %2$@."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ваше размещённое хранилище готово. Перенесите %1$@ с устройства %2$@."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Din hanterade lagring är redo. Flytta %1$@ från %2$@."
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ที่เก็บข้อมูลแบบโฮสต์ของคุณพร้อมแล้ว ย้าย %1$@ จาก %2$@"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Barındırılan depolamanız hazır. %2$@ cihazından %1$@ taşıyın."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ваше розміщене сховище готове. Перенесіть %1$@ з пристрою %2$@."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bộ nhớ được lưu trữ hộ của bạn đã sẵn sàng. Hãy chuyển %1$@ từ %2$@."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你的托管存储已就绪。请从 %2$@ 移动 %1$@。"
+          }
+        },
+        "zh-HK" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你的代管儲存空間已就緒。請從 %2$@ 移動 %1$@。"
+          }
+        }
+      }
+    },
     "storage_repo_checked" : {
       "comment" : "Moving storage: this item is at its destination, and its old copy is being removed",
       "localizations" : {

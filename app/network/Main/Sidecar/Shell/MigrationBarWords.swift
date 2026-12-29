@@ -9,13 +9,18 @@ extension SidecarMigrationBar {
 
     /// What it says, a line each.
     var words: [String] {
-        kind == .planEnd ? lines.compactMap { StorageLineWords.text($0) } : [line]
+        switch kind {
+        case .planEnd, .offer:
+            return lines.compactMap { StorageLineWords.text($0) }
+        case .outside, .waiting, .moving, .skipped, .countdown, .ends:
+            return [line]
+        }
     }
 
     /// "3 repos, 1.2 GB on sam-phone aren't on nas yet"
     private var line: String {
         switch kind {
-        case .planEnd:
+        case .planEnd, .offer:
             return ""
         case .outside:
             return sidecarText("migration_bar_outside", Self.size(byteCount))

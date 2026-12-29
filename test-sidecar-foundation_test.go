@@ -54,10 +54,14 @@ func sidecarFoundationRead(t *testing.T, rel string) string {
 	return string(data)
 }
 
-// A file of a repository beside this one. Without it nothing is tested, and the test says so.
+// A file of a repository beside this one, the sdk's from URNETWORK_SDK_SOURCE where that names it. Without it nothing is tested, and the test says so.
 func sidecarFoundationBeside(t *testing.T, rel string) string {
 	t.Helper()
-	data, err := os.ReadFile(filepath.Join(sidecarFoundationRoot(t), "..", rel))
+	path := filepath.Join(sidecarFoundationRoot(t), "..", rel)
+	if name, isSdk := strings.CutPrefix(rel, "sdk/"); isSdk && os.Getenv("URNETWORK_SDK_SOURCE") != "" {
+		path = filepath.Join(os.Getenv("URNETWORK_SDK_SOURCE"), name)
+	}
+	data, err := os.ReadFile(path)
 	if os.IsNotExist(err) {
 		t.Skipf("NOT TESTED: %s is not beside this repository", rel)
 	}
@@ -448,8 +452,44 @@ func TestSidecarRefusalCodesAreTheSdks(t *testing.T) {
 	}
 }
 
-// A line of the sdk that the app has no words for is left out, and with it what a yes does. The ids without a text here
-// are ur.io's.
+// The storage bar's kinds and buttons are the sdk's, which has no list of them that the app is compiled against: a kind
+// that isn't known here shows no bar. An older sdk beside this repository may have fewer.
+func TestSidecarStorageBarNamesAreTheSdks(t *testing.T) {
+	rules := sidecarFoundationBeside(t, "sdk/sidecar_shell_rules.go")
+	// none is no bar, and provider is where one comes from; a kind whose names aren't known is said as another
+	kinds := sidecarFoundationGoValues(sidecarFoundationBeside(t, "sdk/sidecar_storage_bar.go"), "sidecarStorageBar")
+	kinds = slices.DeleteFunc(kinds, func(kind string) bool { return kind == "none" || kind == "provider" })
+	_, said, _ := strings.Cut(rules, "saidKindId() string {")
+	said, _, _ = strings.Cut(said, "\n}")
+	for _, match := range regexp.MustCompile(`return "(\w+)"`).FindAllStringSubmatch(said, -1) {
+		kinds = append(kinds, match[1])
+	}
+	_, bar, _ := strings.Cut(sidecarFoundationRead(t, "app/network/Shared/Sidecar/Shell/SidecarShellScreen.swift"), "struct SidecarMigrationBar: Equatable {")
+	bar, _, _ = strings.Cut(bar, "\n}")
+	bar = strings.ReplaceAll(bar, "\n    ", "\n")
+	for name, want := range map[string][]string{"Kind": kinds, "Action": sidecarFoundationGoValues(rules, "SidecarShellBarAction")} {
+		got := sidecarFoundationSwiftCases(t, bar, name)
+		if len(want) == 0 {
+			t.Errorf("the sdk's source has no %s of the bar; update this test", name)
+		}
+		for _, id := range want {
+			if !slices.Contains(got, id) {
+				t.Errorf("the sdk's bar has the %s %q, and SidecarMigrationBar.%s doesn't", name, id, name)
+			}
+		}
+	}
+	// what a plan offers is in no list of moves: the page has to look for it, as it does from Storage
+	for path, code := range map[string]string{
+		"app/network/Main/Sidecar/Shell/MigrationBar.swift":        "guard let page = bar.page else { return }",
+		"app/network/Main/Sidecar/Shell/SidecarAccountRoute.swift": "kind == .offer ? .sidecar(.storage(.moveTo(.pro))) : AccountNavigationPath(screenId: screenId)",
+	} {
+		if !strings.Contains(sidecarFoundationRead(t, path), code) {
+			t.Errorf("%s: the button of an offer opens the move's page without what it is to look for: no %s", path, code)
+		}
+	}
+}
+
+// A line of the sdk that the app has no words for is left out, and with it what a yes does.
 func TestSidecarStorageLinesAreTheSdks(t *testing.T) {
 	words := sidecarFoundationWords(t)
 	swift := ""
@@ -458,14 +498,20 @@ func TestSidecarStorageLinesAreTheSdks(t *testing.T) {
 			swift += source
 		}
 	}
+	// what only a page in a browser gets, ur.io's
+	browser := []string{"storage_home_offer_browser", "storage_move_blocked_reload", "storage_move_blocked_session", "storage_move_load", "storage_move_load_failed"}
 	id := regexp.MustCompile(`"((?:account|compute|other_device|storage|takeout)_[a-z_]+)"`)
-	for _, rel := range []string{"sdk/sidecar_storage_home.go", "sdk/sidecar_storage_move_words.go"} {
+	for _, rel := range []string{"sdk/sidecar_storage_home.go", "sdk/sidecar_storage_move_words.go", "sdk/sidecar_storage_stays.go"} {
 		found := id.FindAllStringSubmatch(sidecarFoundationBeside(t, rel), -1)
 		if len(found) == 0 {
 			t.Errorf("%s names no line", rel)
 		}
 		for _, match := range found {
-			if _, ok := words[match[1]]; ok && !strings.Contains(swift, `"`+match[1]+`"`) {
+			_, ok := words[match[1]]
+			if !ok && !slices.Contains(browser, match[1]) {
+				t.Errorf("%s has the line %s, and Sidecar.xcstrings has no words for it", rel, match[1])
+			}
+			if ok && !strings.Contains(swift, `"`+match[1]+`"`) {
 				t.Errorf("%s has the line %s, and no Swift file of Storage draws it", rel, match[1])
 			}
 		}

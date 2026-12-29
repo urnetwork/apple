@@ -56,7 +56,7 @@ struct StorageLineTests {
         #expect(StorageLineWords.ofNames.allSatisfy { text($0).contains("Notes") && text($0).contains("Photos") })
         #expect(StorageLineWords.ofSize.allSatisfy { text($0).contains(sidecarSize(3_000_000)) })
         #expect(StorageLineWords.ofTime.allSatisfy { text($0).contains("20") })
-        for id in ["storage_device_offer_size"] {
+        for id in ["storage_device_offer_size", "storage_ready"] {
             #expect(text(id).contains(phone) && text(id).contains(sidecarSize(3_000_000)))
         }
         for id in ["storage_move_device_progress", "storage_move_offer_here_pro"] {
@@ -76,7 +76,7 @@ struct StorageLineTests {
         for id in ["storage_stays_devices_device", "storage_stays_lost_device", "storage_stays_people_device"] {
             #expect(text(id).contains(phone) && text(id).contains("Notes") && text(id).contains("Photos"))
         }
-        for id in ["storage_end_kept", "storage_move_offer_paired", "storage_move_lost_changes", "storage_stays_until"] {
+        for id in ["storage_device_offer_enclave_ends", "storage_device_offer_enclave_ends_title", "storage_end_kept", "storage_move_offer_paired", "storage_move_lost_changes", "storage_stays_until"] {
             #expect(text(id).contains("2025"))
         }
     }

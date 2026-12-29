@@ -146,3 +146,11 @@ extension AccountNavigationPath {
         }
     }
 }
+
+extension SidecarMigrationBar {
+    /// The page of Account that its button opens, nil for none. An offer is no
+    /// move yet: its page looks for it, as from Storage.
+    var page: AccountNavigationPath? {
+        kind == .offer ? .sidecar(.storage(.moveTo(.pro))) : AccountNavigationPath(screenId: screenId)
+    }
+}

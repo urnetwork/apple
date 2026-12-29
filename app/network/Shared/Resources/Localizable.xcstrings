@@ -3778,6 +3778,7 @@
     },
     "%@ for your first year, then %@/year. Cancel anytime." : {
       "comment" : "Plan picker terms line for the yearly plan with a first-year offer and no free trial (on Windows and Linux, the welcome offer's terms line when the plan has no trial). {first_year_price} and {yearly_price} are formatted prices, for example $39.99.",
+      "extractionState" : "stale",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -144150,6 +144151,185 @@
         }
       }
     },
+    "Finish this payment in the browser, then come back here." : {
+      "comment" : "Shown while a payment waits for the customer on a page in the browser, after Pay on the screen Change to yearly and after a yes to subscribing without the free trial: the bank's confirmation (3-D Secure), or paying with Klarna, Cash App Pay, Amazon Pay or Link. The page opens in the browser at the same moment. Here = this app, or this page.",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "أكمل هذه الدفعة في المتصفح، ثم عد إلى هنا."
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dokončete tuto platbu v prohlížeči a pak se vraťte sem."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Schließe diese Zahlung im Browser ab und komm dann hierher zurück."
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ολοκληρώστε αυτή την πληρωμή στο πρόγραμμα περιήγησης και μετά επιστρέψτε εδώ."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Finish this payment in the browser, then come back here."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Termina este pago en el navegador y vuelve aquí."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Termina este pago en el navegador y vuelve aquí."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Termina este pago en el navegador y vuelve aquí."
+          }
+        },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "این پرداخت را در مرورگر کامل کنید و سپس به اینجا برگردید."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Terminez ce paiement dans le navigateur, puis revenez ici."
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "השלימו את התשלום הזה בדפדפן, ואז חזרו לכאן."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "इस भुगतान को ब्राउज़र में पूरा करें, फिर यहाँ वापस आएँ।"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Selesaikan pembayaran ini di browser, lalu kembali ke sini."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Completa questo pagamento nel browser, poi torna qui."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ブラウザーでこのお支払いを完了してから、ここに戻ってください。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "브라우저에서 이 결제를 완료한 후 여기로 돌아오세요."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rond deze betaling af in de browser en kom daarna hier terug."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dokończ tę płatność w przeglądarce, a potem wróć tutaj."
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Conclua este pagamento no navegador e depois volte aqui."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Conclua este pagamento no navegador e depois volte aqui."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Conclua este pagamento no navegador e depois volte aqui."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Завершите этот платёж в браузере и вернитесь сюда."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Slutför den här betalningen i webbläsaren och kom sedan tillbaka hit."
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ชำระเงินรายการนี้ให้เสร็จในเบราว์เซอร์ แล้วกลับมาที่นี่"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bu ödemeyi tarayıcıda tamamlayın, ardından buraya dönün."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Завершіть цей платіж у браузері, а потім поверніться сюди."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hãy hoàn tất khoản thanh toán này trong trình duyệt, rồi quay lại đây."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "请在浏览器中完成这笔付款，然后返回此处。"
+          }
+        },
+        "zh-HK" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "請在瀏覽器完成這筆付款，然後返回此處。"
+          }
+        }
+      }
+    },
     "Fixed IP" : {
       "comment" : "A toggle that allows users to enable or disable a fixed IP for their connection.",
       "isCommentAutoGenerated" : true,
@@ -158113,6 +158293,185 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "如果你在儲存復原短語之前遺失這部裝置，你的 SN25α 將無法存取。"
+          }
+        }
+      }
+    },
+    "If you pay now, %@ is charged today, then every year." : {
+      "comment" : "Second line under trial_refused_pay_title: the yearly plan without the free trial. {price} is the same price as in the title.",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "إذا دفعت الآن، فسيُخصم %@ اليوم، ثم كل عام."
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pokud zaplatíte teď, %@ se vám naúčtuje dnes a pak každý rok."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wenn du jetzt bezahlst, werden %@ heute abgebucht, danach jedes Jahr."
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Αν πληρώσετε τώρα, θα χρεωθείτε %@ σήμερα και μετά κάθε χρόνο."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "If you pay now, %@ is charged today, then every year."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Si pagas ahora, se te cobrarán %@ hoy y después cada año."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Si pagas ahora, se te cobrarán %@ hoy y después cada año."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Si pagas ahora, se te cobrarán %@ hoy y después cada año."
+          }
+        },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "اگر اکنون پرداخت کنید، %@ امروز و سپس هر سال از شما دریافت می‌شود."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Si vous payez maintenant, %@ seront débités aujourd’hui, puis chaque année."
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "אם תשלמו עכשיו, תחויבו ב-%@ היום, ואחר כך מדי שנה."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "अगर आप अभी भुगतान करते हैं, तो आज %@ का शुल्क लिया जाएगा और फिर हर साल।"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jika Anda membayar sekarang, %@ ditagih hari ini, lalu setiap tahun."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Se paghi ora, ti vengono addebitati %@ oggi e poi ogni anno."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "今すぐ支払うと、本日 %@ が請求され、以降は毎年請求されます。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "지금 결제하면 오늘 %@가 청구되고, 이후 매년 청구됩니다."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Als je nu betaalt, wordt %@ vandaag in rekening gebracht en daarna elk jaar."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jeśli zapłacisz teraz, %@ zostanie pobrane dziś, a potem co roku."
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Se pagar agora, são cobrados %@ hoje e depois todos os anos."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Se você pagar agora, serão cobrados %@ hoje e depois todo ano."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Se pagar agora, são cobrados %@ hoje e depois todos os anos."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Если оплатить сейчас, %@ спишется сегодня, затем каждый год."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Om du betalar nu debiteras %@ i dag och sedan varje år."
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "หากคุณชำระเงินตอนนี้ ระบบจะเรียกเก็บ %@ วันนี้ จากนั้นทุกปี"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Şimdi öderseniz %@ bugün, ardından her yıl tahsil edilir."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Якщо сплатити зараз, %@ буде списано сьогодні, а потім щороку."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nếu bạn thanh toán bây giờ, %@ sẽ được tính hôm nay, sau đó hằng năm."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "如果现在支付，今天收取 %@，之后每年收取。"
+          }
+        },
+        "zh-HK" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "如果現在支付，今天收取 %@，之後每年收取。"
           }
         }
       }
@@ -213722,6 +214081,364 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "支付 %@"
+          }
+        }
+      }
+    },
+    "Pay %@ now" : {
+      "comment" : "Button of trial_refused_pay_title that opens the payment. {price} is the same price as in the title.",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ادفع %@ الآن"
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zaplatit %@ hned"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ jetzt bezahlen"
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Πληρωμή %@ τώρα"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pay %@ now"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pagar %@ ahora"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pagar %@ ahora"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pagar %@ ahora"
+          }
+        },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "پرداخت %@ همین حالا"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Payer %@ maintenant"
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "תשלום של %@ עכשיו"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "अभी %@ का भुगतान करें"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bayar %@ sekarang"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Paga %@ ora"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "今すぐ %@ を支払う"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "지금 %@ 결제"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nu %@ betalen"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zapłać %@ teraz"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pagar %@ agora"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pagar %@ agora"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pagar %@ agora"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Оплатить %@ сейчас"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Betala %@ nu"
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ชำระ %@ ตอนนี้"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Şimdi %@ öde"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Сплатити %@ зараз"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Thanh toán %@ ngay"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "立即支付 %@"
+          }
+        },
+        "zh-HK" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "立即支付 %@"
+          }
+        }
+      }
+    },
+    "Pay %@ today, without the free trial?" : {
+      "comment" : "Title of the question that plan_skip_trial_pay_now asks after the server refused to start the free trial, before the payment opens. {price} is what is charged today, a formatted price, for example $40.",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "هل تريد دفع %@ اليوم بدون التجربة المجانية؟"
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zaplatit dnes %@ bez zkušebního období zdarma?"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Heute %@ bezahlen, ohne die kostenlose Testphase?"
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Πληρωμή %@ σήμερα, χωρίς τη δωρεάν δοκιμή;"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pay %@ today, without the free trial?"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "¿Pagar %@ hoy, sin la prueba gratuita?"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "¿Pagar %@ hoy, sin la prueba gratuita?"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "¿Pagar %@ hoy, sin la prueba gratuita?"
+          }
+        },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "امروز %@ بدون دورهٔ آزمایشی رایگان پرداخت شود؟"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Payer %@ aujourd’hui, sans l’essai gratuit ?"
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "לשלם %@ היום, בלי תקופת הניסיון בחינם?"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "मुफ़्त ट्रायल के बिना आज %@ का भुगतान करें?"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bayar %@ hari ini, tanpa uji coba gratis?"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pagare %@ oggi, senza la prova gratuita?"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "無料トライアルなしで本日 %@ を支払いますか？"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "무료 체험 없이 오늘 %@를 결제할까요?"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vandaag %@ betalen, zonder de gratis proefperiode?"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zapłacić dziś %@, bez bezpłatnego okresu próbnego?"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pagar %@ hoje, sem o teste grátis?"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pagar %@ hoje, sem o teste grátis?"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pagar %@ hoje, sem o teste grátis?"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Оплатить %@ сегодня, без бесплатного пробного периода?"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Betala %@ i dag, utan den gratis provperioden?"
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ชำระ %@ วันนี้โดยไม่ใช้การทดลองใช้ฟรีใช่ไหม"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ücretsiz deneme olmadan bugün %@ ödensin mi?"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Сплатити %@ сьогодні, без безкоштовного пробного періоду?"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Thanh toán %@ hôm nay mà không dùng thử miễn phí?"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "今天支付 %@，不使用免费试用？"
+          }
+        },
+        "zh-HK" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "今天支付 %@，不使用免費試用？"
           }
         }
       }
@@ -295473,6 +296190,185 @@
         }
       }
     },
+    "The free trial was started too many times in the last 24 hours. You can start it again after %@. Nothing was charged, and you still have your free trial." : {
+      "comment" : "On a plan screen, in place of the usual error line: the server refused to start the free trial because it was started too often, and nothing else happened. {time} is a date and time in the reader's own time zone, for example Dec 30, 2026, 8:11 AM; from then on it can be started.",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "بدأت التجربة المجانية مرات كثيرة جدًا خلال آخر 24 ساعة. يمكنك بدؤها مرة أخرى بعد %@. لم يُخصم أي مبلغ، وما زالت تجربتك المجانية متاحة لك."
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zkušební období zdarma bylo za posledních 24 hodin zahájeno příliš mnohokrát. Znovu ho můžete zahájit po %@. Nic vám nebylo účtováno a zkušební období zdarma vám zůstává."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die kostenlose Testphase wurde in den letzten 24 Stunden zu oft gestartet. Du kannst sie ab %@ wieder starten. Es wurde nichts berechnet, und du hast deine kostenlose Testphase noch."
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Η δωρεάν δοκιμή ξεκίνησε πάρα πολλές φορές τις τελευταίες 24 ώρες. Μπορείτε να την ξεκινήσετε ξανά μετά τις %@. Δεν χρεωθήκατε τίποτα και έχετε ακόμη τη δωρεάν δοκιμή σας."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The free trial was started too many times in the last 24 hours. You can start it again after %@. Nothing was charged, and you still have your free trial."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La prueba gratuita se ha iniciado demasiadas veces en las últimas 24 horas. Puedes volver a iniciarla después del %@. No se te ha cobrado nada y sigues teniendo tu prueba gratuita."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La prueba gratuita se inició demasiadas veces en las últimas 24 horas. Puedes volver a iniciarla después del %@. No se te cobró nada y todavía tienes tu prueba gratuita."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La prueba gratuita se inició demasiadas veces en las últimas 24 horas. Puedes volver a iniciarla después del %@. No se te cobró nada y todavía tienes tu prueba gratuita."
+          }
+        },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "دورهٔ آزمایشی رایگان در 24 ساعت گذشته بیش از حد شروع شده است. پس از %@ می‌توانید دوباره آن را شروع کنید. هیچ مبلغی از شما دریافت نشد و دورهٔ آزمایشی رایگان شما همچنان باقی است."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "L’essai gratuit a été lancé trop de fois au cours des dernières 24 heures. Vous pourrez le relancer après le %@. Rien n’a été débité et vous avez toujours votre essai gratuit."
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "תקופת הניסיון בחינם הופעלה יותר מדי פעמים ב-24 השעות האחרונות. אפשר להתחיל אותה שוב אחרי %@. לא חויבתם בדבר, ותקופת הניסיון בחינם עדיין שמורה לכם."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "पिछले 24 घंटों में मुफ़्त ट्रायल बहुत ज़्यादा बार शुरू किया गया। आप इसे %@ के बाद फिर से शुरू कर सकते हैं। कोई शुल्क नहीं लिया गया, और आपका मुफ़्त ट्रायल अब भी बाकी है।"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Uji coba gratis terlalu sering dimulai dalam 24 jam terakhir. Anda dapat memulainya lagi setelah %@. Anda tidak ditagih apa pun, dan uji coba gratis Anda masih tersedia."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La prova gratuita è stata avviata troppe volte nelle ultime 24 ore. Puoi avviarla di nuovo dopo il %@. Non ti è stato addebitato nulla e hai ancora la tua prova gratuita."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "過去24時間に無料トライアルを開始した回数が多すぎます。%@以降にもう一度開始できます。料金は請求されておらず、無料トライアルは引き続きご利用いただけます。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "지난 24시간 동안 무료 체험을 너무 여러 번 시작했습니다. %@ 이후에 다시 시작할 수 있습니다. 청구된 금액은 없으며, 무료 체험은 그대로 남아 있습니다."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "De gratis proefperiode is in de afgelopen 24 uur te vaak gestart. Je kunt hem na %@ opnieuw starten. Er is niets in rekening gebracht en je hebt je gratis proefperiode nog."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bezpłatny okres próbny rozpoczęto zbyt wiele razy w ciągu ostatnich 24 godzin. Możesz go rozpocząć ponownie po %@. Nic nie zostało pobrane, a bezpłatny okres próbny nadal na Ciebie czeka."
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O teste grátis foi iniciado demasiadas vezes nas últimas 24 horas. Pode iniciá-lo novamente depois de %@. Nada foi cobrado e continua a ter o seu teste grátis."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O teste grátis foi iniciado vezes demais nas últimas 24 horas. Você pode iniciá-lo de novo depois de %@. Nada foi cobrado, e você ainda tem seu teste grátis."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O teste grátis foi iniciado demasiadas vezes nas últimas 24 horas. Pode iniciá-lo novamente depois de %@. Nada foi cobrado e continua a ter o seu teste grátis."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Бесплатный пробный период запускали слишком много раз за последние 24 часа. Его можно будет начать снова после %@. Ничего не списано, и бесплатный пробный период остаётся за вами."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Den gratis provperioden har startats för många gånger de senaste 24 timmarna. Du kan starta den igen efter %@. Inget har debiterats och du har kvar din gratis provperiod."
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "มีการเริ่มทดลองใช้ฟรีหลายครั้งเกินไปในช่วง 24 ชั่วโมงที่ผ่านมา คุณเริ่มใหม่ได้อีกครั้งหลัง %@ ไม่มีการเรียกเก็บเงิน และคุณยังมีสิทธิ์ทดลองใช้ฟรีอยู่"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ücretsiz deneme son 24 saat içinde çok fazla kez başlatıldı. %@ tarihinden sonra yeniden başlatabilirsiniz. Sizden ücret alınmadı ve ücretsiz deneme hakkınız duruyor."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Безкоштовний пробний період запускали забагато разів за останні 24 години. Почати його знову можна буде після %@. Нічого не списано, і безкоштовний пробний період залишається за вами."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bản dùng thử miễn phí đã được bắt đầu quá nhiều lần trong 24 giờ qua. Bạn có thể bắt đầu lại sau %@. Bạn chưa bị tính phí và vẫn còn lượt dùng thử miễn phí."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "过去 24 小时内启动免费试用的次数过多。%@ 之后可以再次启动。未产生任何扣款，您的免费试用仍然保留。"
+          }
+        },
+        "zh-HK" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "過去 24 小時內啟動免費試用的次數過多。%@ 之後可以再次啟動。沒有扣款，你的免費試用仍然保留。"
+          }
+        }
+      }
+    },
     "The internet can't reach this device on TCP port 443. Allow or forward TCP 443 (and UDP 443 and 4053), or turn Extender off: %@" : {
       "comment" : "Extender status when the operator's required test could not reach this device from the internet on TCP port 443, usually because a firewall rejects it or a router doesn't forward the port, and no family is active. The extender is an optional extra on top of providing, so this tells the user what it needs and that they can turn it off. 'Extender' names the Extender switch; use its label. The argument is the operator's technical reason.",
       "localizations" : {
@@ -354227,6 +355123,185 @@
         }
       }
     },
+    "Wait for the free trial" : {
+      "comment" : "Button of trial_refused_pay_title that closes the question: nothing is paid, and the free trial can be started later.",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "انتظار التجربة المجانية"
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Počkat na zkušební období zdarma"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Auf die kostenlose Testphase warten"
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Αναμονή για τη δωρεάν δοκιμή"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wait for the free trial"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esperar a la prueba gratuita"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esperar la prueba gratuita"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esperar la prueba gratuita"
+          }
+        },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "صبر برای دورهٔ آزمایشی رایگان"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Attendre l’essai gratuit"
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "המתנה לתקופת הניסיון בחינם"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "मुफ़्त ट्रायल का इंतज़ार करें"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tunggu uji coba gratis"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aspetta la prova gratuita"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "無料トライアルを待つ"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "무료 체험 기다리기"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wachten op de gratis proefperiode"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Poczekaj na bezpłatny okres próbny"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esperar pelo teste grátis"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esperar pelo teste grátis"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esperar pelo teste grátis"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Подождать бесплатный пробный период"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vänta på den gratis provperioden"
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "รอทดลองใช้ฟรี"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ücretsiz denemeyi bekle"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Почекати на безкоштовний пробний період"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chờ dùng thử miễn phí"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "等待免费试用"
+          }
+        },
+        "zh-HK" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "等待免費試用"
+          }
+        }
+      }
+    },
     "Waiting" : {
       "comment" : "Desktop menu bar and tray menu: a device's badge in the Listeners submenu. It lists nothing to the network yet, because its person hasn't reviewed what it shares, or hasn't confirmed that computer's first list.",
       "localizations" : {
@@ -371632,6 +372707,185 @@
         }
       }
     },
+    "You can start the free trial again after %@." : {
+      "comment" : "First line under trial_refused_pay_title. {time} is a date and time in the reader's own time zone, for example Dec 30, 2026, 8:11 AM; from then on the free trial can be started.",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "يمكنك بدء التجربة المجانية مرة أخرى بعد %@."
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zkušební období zdarma můžete znovu zahájit po %@."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Du kannst die kostenlose Testphase ab %@ wieder starten."
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Μπορείτε να ξεκινήσετε ξανά τη δωρεάν δοκιμή μετά τις %@."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "You can start the free trial again after %@."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Puedes volver a iniciar la prueba gratuita después del %@."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Puedes volver a iniciar la prueba gratuita después del %@."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Puedes volver a iniciar la prueba gratuita después del %@."
+          }
+        },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "پس از %@ می‌توانید دوباره دورهٔ آزمایشی رایگان را شروع کنید."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vous pourrez relancer l’essai gratuit après le %@."
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "אפשר להתחיל שוב את תקופת הניסיון בחינם אחרי %@."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "आप %@ के बाद मुफ़्त ट्रायल फिर से शुरू कर सकते हैं।"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Anda dapat memulai uji coba gratis lagi setelah %@."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Puoi avviare di nuovo la prova gratuita dopo il %@."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "無料トライアルは%@以降にもう一度開始できます。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ 이후에 무료 체험을 다시 시작할 수 있습니다."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Je kunt de gratis proefperiode na %@ opnieuw starten."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bezpłatny okres próbny możesz rozpocząć ponownie po %@."
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pode iniciar novamente o teste grátis depois de %@."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Você pode iniciar o teste grátis de novo depois de %@."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pode iniciar novamente o teste grátis depois de %@."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Бесплатный пробный период можно будет начать снова после %@."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Du kan starta den gratis provperioden igen efter %@."
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "คุณเริ่มทดลองใช้ฟรีได้อีกครั้งหลัง %@"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ücretsiz denemeyi %@ tarihinden sonra yeniden başlatabilirsiniz."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Почати безкоштовний пробний період знову можна буде після %@."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bạn có thể bắt đầu lại bản dùng thử miễn phí sau %@."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ 之后可以再次启动免费试用。"
+          }
+        },
+        "zh-HK" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ 之後可以再次啟動免費試用。"
+          }
+        }
+      }
+    },
     "You can't sign back in to this network yet, so you would lose what you paid for. Add a sign-in method first." : {
       "comment" : "Under guest_paid_sign_out_title. This network = the reader's own account. Method = email, Google, Apple or a wallet.",
       "localizations" : {
@@ -381329,185 +382583,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "你的頻寬"
-          }
-        }
-      }
-    },
-    "Your bank wants to confirm this payment. Finish it in the browser, then come back here." : {
-      "comment" : "Shown on the screen Change to yearly after Pay, when the buyer's bank asks for a confirmation (3-D Secure). The bank's page opens in the browser at the same moment. Here = this app, or this page.",
-      "localizations" : {
-        "ar" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "يريد البنك الذي تتعامل معه تأكيد هذه الدفعة. أكمل التأكيد في المتصفح، ثم عد إلى هنا."
-          }
-        },
-        "cs" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Vaše banka chce tuto platbu potvrdit. Dokončete to v prohlížeči a pak se vraťte sem."
-          }
-        },
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Deine Bank möchte diese Zahlung bestätigen. Schließe das im Browser ab und komm dann hierher zurück."
-          }
-        },
-        "el" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Η τράπεζά σας θέλει να επιβεβαιώσει αυτή την πληρωμή. Ολοκληρώστε την επιβεβαίωση στο πρόγραμμα περιήγησης και μετά επιστρέψτε εδώ."
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Your bank wants to confirm this payment. Finish it in the browser, then come back here."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tu banco quiere confirmar este pago. Termínalo en el navegador y vuelve aquí."
-          }
-        },
-        "es-419" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tu banco quiere confirmar este pago. Termínalo en el navegador y vuelve aquí."
-          }
-        },
-        "es-MX" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tu banco quiere confirmar este pago. Termínalo en el navegador y vuelve aquí."
-          }
-        },
-        "fa" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "بانک شما می‌خواهد این پرداخت را تأیید کند. آن را در مرورگر کامل کنید و سپس به اینجا برگردید."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Votre banque souhaite confirmer ce paiement. Terminez dans le navigateur, puis revenez ici."
-          }
-        },
-        "he" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "הבנק שלכם רוצה לאשר את התשלום הזה. השלימו את האישור בדפדפן, ואז חזרו לכאן."
-          }
-        },
-        "hi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "आपका बैंक इस भुगतान की पुष्टि करना चाहता है। इसे ब्राउज़र में पूरा करें, फिर यहाँ वापस आएँ।"
-          }
-        },
-        "id" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Bank Anda ingin mengonfirmasi pembayaran ini. Selesaikan di browser, lalu kembali ke sini."
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "La tua banca vuole confermare questo pagamento. Completa la conferma nel browser, poi torna qui."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "ご利用の銀行がこのお支払いの確認を求めています。ブラウザーで手続きを完了してから、ここに戻ってください。"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "은행에서 이 결제를 확인하려고 합니다. 브라우저에서 완료한 후 여기로 돌아오세요."
-          }
-        },
-        "nl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Je bank wil deze betaling bevestigen. Rond het af in de browser en kom daarna hier terug."
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Twój bank chce potwierdzić tę płatność. Dokończ to w przeglądarce, a potem wróć tutaj."
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "O seu banco quer confirmar este pagamento. Conclua no navegador e depois volte aqui."
-          }
-        },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Seu banco quer confirmar este pagamento. Conclua no navegador e depois volte aqui."
-          }
-        },
-        "pt-PT" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "O seu banco quer confirmar este pagamento. Conclua no navegador e depois volte aqui."
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ваш банк хочет подтвердить этот платёж. Завершите подтверждение в браузере и вернитесь сюда."
-          }
-        },
-        "sv" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Din bank vill bekräfta den här betalningen. Slutför det i webbläsaren och kom sedan tillbaka hit."
-          }
-        },
-        "th" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "ธนาคารของคุณต้องการยืนยันการชำระเงินนี้ ทำให้เสร็จในเบราว์เซอร์ แล้วกลับมาที่นี่"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Bankanız bu ödemeyi onaylamak istiyor. İşlemi tarayıcıda tamamlayın, ardından buraya dönün."
-          }
-        },
-        "uk" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ваш банк хоче підтвердити цей платіж. Завершіть підтвердження в браузері, а потім поверніться сюди."
-          }
-        },
-        "vi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ngân hàng của bạn muốn xác nhận khoản thanh toán này. Hãy hoàn tất trong trình duyệt, rồi quay lại đây."
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "您的银行需要确认这笔付款。请在浏览器中完成确认，然后返回此处。"
-          }
-        },
-        "zh-HK" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "你的銀行需要確認這筆付款。請在瀏覽器完成確認，然後返回此處。"
           }
         }
       }

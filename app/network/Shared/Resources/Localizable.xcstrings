@@ -373813,6 +373813,185 @@
         }
       }
     },
+    "You have too many devices and providers to list them all. These are your newest devices; providers aren't shown." : {
+      "comment" : "Device list: the line above the list of a network with more devices and providers than an app can list. The list then holds only its newest devices, without its providers.",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "عدد أجهزتك ومزوديك أكبر من أن يُعرض كاملًا. هذه أحدث أجهزتك، ولا يظهر المزودون هنا."
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Máte příliš mnoho zařízení a poskytovatelů na to, aby se zobrazili všichni. Toto jsou vaše nejnovější zařízení; poskytovatelé se nezobrazují."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Du hast zu viele Geräte und Anbieter, um alle aufzulisten. Dies sind deine neuesten Geräte; Anbieter werden nicht angezeigt."
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Έχετε πάρα πολλές συσκευές και παρόχους για να εμφανιστούν όλοι. Αυτές είναι οι νεότερες συσκευές σας· οι πάροχοι δεν εμφανίζονται."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "You have too many devices and providers to list them all. These are your newest devices; providers aren't shown."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tienes demasiados dispositivos y proveedores para mostrarlos todos. Estos son tus dispositivos más nuevos; los proveedores no se muestran."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tienes demasiados dispositivos y proveedores para mostrarlos todos. Estos son tus dispositivos más nuevos; los proveedores no se muestran."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tienes demasiados dispositivos y proveedores para mostrarlos todos. Estos son tus dispositivos más nuevos; los proveedores no se muestran."
+          }
+        },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تعداد دستگاه‌ها و ارائه‌دهندگان شما بیشتر از آن است که همه نمایش داده شوند. این‌ها جدیدترین دستگاه‌های شما هستند؛ ارائه‌دهندگان نمایش داده نمی‌شوند."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vous avez trop d’appareils et de fournisseurs pour les afficher tous. Voici vos appareils les plus récents ; les fournisseurs ne sont pas affichés."
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "יש לך יותר מדי מכשירים וספקים מכדי להציג את כולם. אלה המכשירים החדשים ביותר שלך; הספקים אינם מוצגים."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "आपके डिवाइस और प्रदाता इतने ज़्यादा हैं कि सभी को सूची में नहीं दिखाया जा सकता। ये आपके सबसे नए डिवाइस हैं; प्रदाता नहीं दिखाए गए हैं।"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Perangkat dan penyedia Anda terlalu banyak untuk ditampilkan semuanya. Ini adalah perangkat terbaru Anda; penyedia tidak ditampilkan."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hai troppi dispositivi e provider per elencarli tutti. Questi sono i tuoi dispositivi più recenti; i provider non sono mostrati."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "デバイスとプロバイダーが多すぎるため、すべてを表示することはできません。表示しているのは最も新しいデバイスで、プロバイダーは表示されません。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "기기와 제공업체가 너무 많아 모두 표시할 수 없습니다. 여기에는 가장 새로운 기기가 표시되며, 제공업체는 표시되지 않습니다."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Je hebt te veel apparaten en providers om ze allemaal te tonen. Dit zijn je nieuwste apparaten; providers worden niet getoond."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Masz zbyt wiele urządzeń i dostawców, aby wyświetlić wszystko. To Twoje najnowsze urządzenia; dostawcy nie są wyświetlani."
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Você tem dispositivos e fornecedores demais para listar todos. Estes são seus dispositivos mais novos; os fornecedores não são mostrados."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Você tem dispositivos e provedores demais para listar todos. Estes são seus dispositivos mais novos; os provedores não são mostrados."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tem demasiados dispositivos e fornecedores para os listar a todos. Estes são os seus dispositivos mais recentes; os fornecedores não são apresentados."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "У вас слишком много устройств и провайдеров, чтобы показать их все. Это ваши самые новые устройства; провайдеры не показаны."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Du har för många enheter och leverantörer för att alla ska kunna visas. Det här är dina nyaste enheter; leverantörer visas inte."
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "คุณมีอุปกรณ์และผู้ให้บริการมากเกินกว่าจะแสดงได้ทั้งหมด รายการนี้คืออุปกรณ์ใหม่ล่าสุดของคุณ โดยไม่แสดงผู้ให้บริการ"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tümünü listelemek için çok fazla cihazınız ve sağlayıcınız var. Bunlar en yeni cihazlarınız; sağlayıcılar gösterilmiyor."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "У вас забагато пристроїв і провайдерів, щоб показати їх усі. Це ваші найновіші пристрої; провайдери не показані."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bạn có quá nhiều thiết bị và nhà cung cấp nên không thể liệt kê hết. Đây là các thiết bị mới nhất của bạn; nhà cung cấp không được hiển thị."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "您的设备和提供商过多，无法全部列出。以下是您最新的设备，提供商不会显示。"
+          }
+        },
+        "zh-HK" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你的裝置和供應商過多，無法全部列出。以下是你最新的裝置，供應商不會顯示。"
+          }
+        }
+      }
+    },
     "You have two active payments for Pro. Your card payment arrived, but your App Store plan still renews. Cancel it so you aren't charged again." : {
       "comment" : "Banner in the plan card after a payment by card was credited, for someone who already paid for Pro another way. The other plan was bought in the App Store and still renews; the button below is other_plan_cancel. 'It' is the other plan. Keep App Store and Pro as they are.",
       "localizations" : {

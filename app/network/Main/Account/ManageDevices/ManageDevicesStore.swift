@@ -42,6 +42,9 @@ struct ManagedDeviceItem: Equatable, Identifiable {
 struct ManageDevicesState: Equatable {
     /// this device first, then the connected ones, then the latest seen
     var devices: [ManagedDeviceItem] = []
+    /// the network has too many clients to list them all: these devices are
+    /// its newest ones, without its providers
+    var newestDevicesOnly: Bool = false
     var loaded: Bool = false
     var loading: Bool = false
     /// the client a removal is in flight for
@@ -269,6 +272,7 @@ extension ManageDevicesState {
                 ))
             }
         }
+        newestDevicesOnly = snapshot.newestDevicesOnly
         loaded = snapshot.loaded
         loading = snapshot.loading
         removingClientId = snapshot.removingClientId?.idStr

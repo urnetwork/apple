@@ -23,12 +23,15 @@ struct BotSessionsView: View {
     let onCompact: () -> Void
     /// what the record holds of a session, by its run
     let onErase: (_ runId: String) -> Void
+    /// what removed devices erased of the conversations
+    let onHiddenTexts: () -> Void
 
     var body: some View {
         SidecarScreen(open: BotSessionsController.init) { screen, controller in
             BotSessionsPage(
                 screen: screen, controller: controller, words: words, currentAgentId: currentAgentId,
-                onFile: onFile, onNew: onNew, onCompact: onCompact, onErase: onErase
+                onFile: onFile, onNew: onNew, onCompact: onCompact, onErase: onErase,
+                onHiddenTexts: onHiddenTexts
             )
             .modifier(BotSessionOpening(screen: screen, controller: controller, onOpen: onOpen))
         }
@@ -49,6 +52,7 @@ private struct BotSessionsPage: View {
     let onNew: () -> Void
     let onCompact: () -> Void
     let onErase: (_ runId: String) -> Void
+    let onHiddenTexts: () -> Void
 
     @State private var query: String
     /// the clock the rows' times and headings are drawn against
@@ -62,7 +66,8 @@ private struct BotSessionsPage: View {
         onFile: @escaping (_ path: String, _ agentId: String) -> Void,
         onNew: @escaping () -> Void,
         onCompact: @escaping () -> Void,
-        onErase: @escaping (_ runId: String) -> Void
+        onErase: @escaping (_ runId: String) -> Void,
+        onHiddenTexts: @escaping () -> Void
     ) {
         self.screen = screen
         self.controller = controller
@@ -71,6 +76,7 @@ private struct BotSessionsPage: View {
         self.onNew = onNew
         self.onCompact = onCompact
         self.onErase = onErase
+        self.onHiddenTexts = onHiddenTexts
         _query = State(initialValue: words)
     }
 
@@ -116,6 +122,7 @@ private struct BotSessionsPage: View {
             )
         } head: {
             VStack(alignment: .leading, spacing: KitSpace.s) {
+                HiddenTextsRow(onOpen: onHiddenTexts)
                 if let screen, shown.body == .content {
                     narrow(screen)
                 }

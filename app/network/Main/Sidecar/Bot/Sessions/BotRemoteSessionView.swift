@@ -48,6 +48,8 @@ private struct BotRemoteSessionPage: View {
     @State private var typed: [String: String] = [:]
     /// the person read back, so they know what the session is
     @State private var hasReadBack = false
+    /// the hidden message being reviewed, by its entries, "" for none
+    @State private var reviewed = ""
 
     let session: BotRemoteSession
     let screen: BotThreadScreen?
@@ -96,6 +98,7 @@ private struct BotRemoteSessionPage: View {
                 foot(screen)
             }
         }
+        .modifier(HiddenTextOpening(entryIds: $reviewed))
         .sidecarSheet(screen?.output, id: \.key, onClose: { controller?.closeOutput() }) { output in
             BotOutputSheet(output: output) { controller?.readOutput(output.key, from: $0) }
         }
@@ -120,6 +123,7 @@ private struct BotRemoteSessionPage: View {
             output: { controller?.readOutput($0) },
             stopJob: { controller?.stopJob($0) },
             erase: onErase,
+            review: { reviewed = $0 },
             disclosure: { requests.controller?.readDisclosure($0) }
         )
     }

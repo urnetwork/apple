@@ -106,4 +106,30 @@ struct RemovedDeletionsTests {
         }
         #expect(refused("") == sidecarText("connections_refused"))
     }
+
+    // MARK: erased conversations
+
+    @Test func eachStateOfTheErasedConversations() {
+        var screen = HiddenTextsScreen()
+        #expect(HiddenTextsWords.notice(screen) == nil)
+        #expect(!HiddenTextsWords.closesSheet(screen))
+        screen.shown = KitShown(body: .empty)
+        #expect(HiddenTextsWords.closesSheet(screen))
+        screen.noticeId = SdkSidecarHiddenTextsNoticeShownLater
+        #expect(HiddenTextsWords.notice(screen) == sidecarText("hidden_texts_shown_later"))
+        #expect(!HiddenTextsWords.closesSheet(screen))
+        screen.noticeId = SdkSidecarHiddenTextsNoticeErased
+        #expect(HiddenTextsWords.closesSheet(screen))
+        screen.noticeId = SdkSidecarHiddenTextsNoticeRefused
+        screen.noticeErrorId = SdkSidecarHiddenTextsErrorDevice
+        #expect(HiddenTextsWords.notice(screen) == sidecarText("hidden_texts_other_device"))
+
+        let device = HiddenTextsScreen.Device(id: "0190a1", review: "r1", shortId: "0190")
+        #expect(HiddenTextsWords.hidden(device) == sidecarText("hidden_texts_notes"))
+        screen.actId = SdkSidecarHiddenTextsActShow
+        screen.actKey = device.id
+        #expect(!screen.canAnswer)
+        #expect(screen.isBusy(device, with: SdkSidecarHiddenTextsActShow))
+        #expect(!screen.isBusy(device, with: SdkSidecarHiddenTextsActErase))
+    }
 }

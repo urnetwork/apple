@@ -24,6 +24,8 @@ struct BotThreadLinks {
     var file: (_ path: String, _ agentId: String) -> Void = { _, _ in }
     /// what the record holds of a message
     var erase: (_ runId: String, _ entryIds: String) -> Void = { _, _ in }
+    /// the question about a message that a removed device erased
+    var review: ((_ entryIds: String) -> Void)?
     // nil where the session is another harness's, which has them
     /// something the run left open (T35)
     var leftOpen: ((String) -> Void)?
@@ -171,9 +173,23 @@ struct BotThreadRowView: View, Equatable {
             .fixedSize(horizontal: false, vertical: true)
     }
 
-    /// Its text is kept, so the thread's own Erase works on it too.
+    /// Its text is kept, so the thread's own Erase works on it too, and its
+    /// Review asks whether to show it again.
     @ViewBuilder
     private var hidden: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            hiddenWords
+            if let review = links.review, !row.entryIds.isEmpty {
+                KitButton(
+                    action: KitAction(label: sidecarText("thread_gone_hidden_review")) { review(row.entryIds) },
+                    weight: .text
+                )
+            }
+        }
+    }
+
+    @ViewBuilder
+    private var hiddenWords: some View {
         let words = detail(BotRunWords.hidden(by: row.goneDeviceName))
         if let erase {
             words

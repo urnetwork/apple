@@ -23,6 +23,8 @@ struct BotRunView: View {
     @State private var opened: BotRunOpened?
     /// something waits for the person's word
     @State private var isWaiting = false
+    /// the hidden message being reviewed, by its entries, "" for none
+    @State private var reviewed = ""
 
     var body: some View {
         BotConversation { room in
@@ -68,6 +70,7 @@ struct BotRunView: View {
         ))
         .modifier(BotRunOpens(run: pages.run, agentId: pages.agentId, open: open))
         .modifier(BotRunFollowing(pages: pages))
+        .modifier(HiddenTextOpening(entryIds: $reviewed))
         .navigationTitle(Text(verbatim: sidecarText("tab_bot")))
         #if os(iOS)
         // its own head stands there, with the session's name
@@ -133,6 +136,7 @@ struct BotRunView: View {
             stopJob: { pages.run.controller?.stopJob($0) },
             file: { open(.file(FileEditorTarget(words: $0, agentId: $1))) },
             erase: { open(.account(.privacy(.erase(.message(runId: $0, entryIds: $1))))) },
+            review: { reviewed = $0 },
             leftOpen: { open(.leftOpen(agentId: pages.agentId, runId: pages.runId, itemId: $0)) },
             plan: openPlan,
             models: { open(.models) },

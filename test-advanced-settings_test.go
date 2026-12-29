@@ -201,6 +201,7 @@ func TestAdvancedStoreReadsAndWritesTheSdkOffTheMainActor(t *testing.T) {
 		"func setCarriersWanted(_ wanted: Bool) { carriersWanted = wanted controller?.setCarriersWanted(wanted) }",
 		"func reloadCarriers() { controller?.reloadCarriers() }",
 		"func setFixedIpBackup(_ location: SdkConnectLocation?) { controller?.setFixedIpBackup(location) }",
+		"func setUseNearbyLocations(_ useNearbyLocations: Bool) { controller?.setUseNearbyLocations(useNearbyLocations) }",
 		"func setPostQuantumEncryption(_ postQuantumEncryption: Bool) { controller?.setPostQuantumEncryption(postQuantumEncryption) }",
 		"func resetToDefaults() { controller?.resetToDefaults() }",
 		"func testConnectedProviders() { controller?.testConnectedProviders() }",
@@ -284,7 +285,7 @@ func TestAdvancedEditorAsDrawn(t *testing.T) {
 		"exitTypeSection(panel)",
 		"speedCheckSection(panel)",
 		"carrierSection(panel)",
-		"excludedLocationsSection(panel) fixedIpBackupSection(panel)",
+		"excludedLocationsSection(panel) fixedIpBackupSection(panel) nearbyLocationsSection(panel)",
 		"if panel.postQuantumEncryptionAvailable { postQuantumSection(panel) }",
 		`.navigationTitle("Advanced")`,
 		"ToolbarItem(placement: .cancellationAction) {",
@@ -387,6 +388,29 @@ func TestAdvancedEditorAsDrawn(t *testing.T) {
 		"advancedSettingsStore.setFixedIpBackup(location)")
 	if !strings.Contains(editor, "private var backup: SdkConnectLocation? { advancedSettingsStore.panel?.fixedIpBackup }") {
 		t.Error("the backup picker does not read the panel's backup")
+	}
+}
+
+// Nearby locations is the Advanced editor's switch, in every mode, with the
+// words the owner approved (2026-12-29). Its value, on by default, and its
+// action are the sdk's: the app keeps neither a value nor a default of its own.
+func TestAdvancedNearbyLocationsSwitchIsTheSdks(t *testing.T) {
+	advancedInOrder(t, "nearbyLocationsSection", advancedRead(t, advancedEditor),
+		"private func nearbyLocationsSection(_ panel: AdvancedPanel) -> some View { section(nil) { switchRow(",
+		`Text("Use nearby locations"),`,
+		`note: Text("If no provider is available in the place you chose, connect through one in the same region or country."),`,
+		"isOn: panel.useNearbyLocations,",
+		"set: { advancedSettingsStore.setUseNearbyLocations($0) }")
+	advancedInOrder(t, "AdvancedSettingsStore.panel", advancedRead(t, advancedStore),
+		"useNearbyLocations: snapshot.useNearbyLocations,")
+	catalog := advancedRead(t, "app/network/Shared/Resources/Localizable.xcstrings")
+	for _, text := range []string{
+		"Use nearby locations",
+		"If no provider is available in the place you chose, connect through one in the same region or country.",
+	} {
+		if !strings.Contains(catalog, `"`+text+`" : {`) {
+			t.Errorf("the catalog has no %q", text)
+		}
 	}
 }
 
@@ -916,7 +940,7 @@ func TestAdvancedEditorReadsOnlyTheController(t *testing.T) {
 		switch use[1] {
 		case "panel", "stepMinProviders", "stepMaxProviders", "setResidentialOnly",
 			"setUniqueIp", "requestNewAddress", "setCarrier", "setCarriersWanted", "reloadCarriers", "setFixedIpBackup",
-			"setPostQuantumEncryption", "resetToDefaults",
+			"setUseNearbyLocations", "setPostQuantumEncryption", "resetToDefaults",
 			"testConnectedProviders", "stopTest", "removeProvider", "removeSlowProviders":
 		default:
 			t.Errorf("the editor reads advancedSettingsStore.%s, not the panel", use[1])

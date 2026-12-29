@@ -29,6 +29,7 @@
 //  - Fixed IP backup, in every mode (owner, 2026-12-08): the exit or place
 //    Fixed IP falls back to, picked from a search of the location list; its
 //    row picks as the sdk says (Fixed IP on, a unique IP off).
+//  - Nearby locations, on by default, in every mode (owner, 2026-12-29).
 //  - Post Quantum Encryption, on by default, where the sdk says its row shows.
 //  - Reset to defaults, and Done.
 //
@@ -76,6 +77,7 @@ struct AdvancedSettingsEditor: View {
                         carrierSection(panel)
                         excludedLocationsSection(panel)
                         fixedIpBackupSection(panel)
+                        nearbyLocationsSection(panel)
                         if panel.postQuantumEncryptionAvailable {
                             postQuantumSection(panel)
                         }
@@ -475,6 +477,17 @@ struct AdvancedSettingsEditor: View {
     }
 
     /// One switch, which is its own title.
+    private func nearbyLocationsSection(_ panel: AdvancedPanel) -> some View {
+        section(nil) {
+            switchRow(
+                Text("Use nearby locations"),
+                note: Text("If no provider is available in the place you chose, connect through one in the same region or country."),
+                isOn: panel.useNearbyLocations,
+                set: { advancedSettingsStore.setUseNearbyLocations($0) }
+            )
+        }
+    }
+
     private func postQuantumSection(_ panel: AdvancedPanel) -> some View {
         section(nil) {
             switchRow(

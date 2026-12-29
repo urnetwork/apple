@@ -157401,6 +157401,185 @@
         }
       }
     },
+    "If no provider is available in the place you chose, connect through one in the same region or country." : {
+      "comment" : "The note under the use_nearby_locations switch: what the connection does while the switch is on. Region and country are the location list's own words (the regions and countries keys).",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "إذا لم يتوفر أي مزود في المكان الذي اخترته، يتم الاتصال عبر مزود في المنطقة نفسها أو الدولة نفسها."
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pokud na zvoleném místě není dostupný žádný poskytovatel, připojit se přes jiného ve stejném regionu nebo zemi."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wenn an dem Ort, den du gewählt hast, kein Anbieter verfügbar ist, über einen in derselben Region oder demselben Land verbinden."
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Αν δεν υπάρχει διαθέσιμος πάροχος στο μέρος που επιλέξατε, η σύνδεση γίνεται μέσω ενός στην ίδια περιοχή ή χώρα."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "If no provider is available in the place you chose, connect through one in the same region or country."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Si no hay ningún proveedor disponible en el lugar que has elegido, conectar a través de uno de la misma región o del mismo país."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Si no hay ningún proveedor disponible en el lugar que elegiste, conectar a través de uno de la misma región o del mismo país."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Si no hay ningún proveedor disponible en el lugar que elegiste, conectar a través de uno de la misma región o del mismo país."
+          }
+        },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "اگر در مکانی که انتخاب کرده‌اید هیچ ارائه‌دهنده‌ای در دسترس نباشد، اتصال از طریق ارائه‌دهنده‌ای در همان منطقه یا کشور برقرار می‌شود."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Si aucun fournisseur n’est disponible à l’endroit que vous avez choisi, la connexion passe par un fournisseur de la même région ou du même pays."
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "אם אין ספק זמין במקום שנבחר, החיבור יתבצע דרך ספק באותו אזור או באותה מדינה."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "अगर आपकी चुनी हुई जगह पर कोई प्रदाता उपलब्ध नहीं है, तो उसी क्षेत्र या देश के किसी प्रदाता के ज़रिए कनेक्ट करें।"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jika tidak ada penyedia yang tersedia di tempat yang Anda pilih, sambungkan melalui penyedia di wilayah atau negara yang sama."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Se nel luogo che hai scelto non è disponibile alcun provider, la connessione passa da uno nella stessa regione o nello stesso Paese."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "選択した場所に利用できるプロバイダーがない場合は、同じ地域または同じ国のプロバイダーを経由して接続します。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "선택한 곳에 사용할 수 있는 제공자가 없으면 같은 지역이나 같은 국가의 제공자를 통해 연결합니다."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Als er geen provider beschikbaar is op de plek die je hebt gekozen, verbinden via een provider in dezelfde regio of hetzelfde land."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jeśli w wybranym miejscu nie ma dostępnego dostawcy, połącz przez dostawcę z tego samego regionu lub kraju."
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Se não houver nenhum fornecedor disponível no local que você escolheu, conectar por um da mesma região ou do mesmo país."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Se não houver nenhum provedor disponível no local que você escolheu, conectar por um da mesma região ou do mesmo país."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Se não houver nenhum fornecedor disponível no local que escolheu, ligar através de um da mesma região ou do mesmo país."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Если в выбранном вами месте нет доступных провайдеров, подключаться через провайдера в том же регионе или в той же стране."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Om ingen leverantör är tillgänglig på platsen du valde sker anslutningen via en i samma region eller land."
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "หากไม่มีผู้ให้บริการที่พร้อมใช้งานในสถานที่ที่คุณเลือก ให้เชื่อมต่อผ่านผู้ให้บริการในภูมิภาคหรือประเทศเดียวกัน"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Seçtiğiniz yerde kullanılabilir sağlayıcı yoksa aynı bölgedeki veya aynı ülkedeki bir sağlayıcı üzerinden bağlanılır."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Якщо у вибраному вами місці немає доступних провайдерів, підключатися через провайдера в тому самому регіоні або в тій самій країні."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nếu không có nhà cung cấp nào khả dụng ở nơi bạn chọn, kết nối qua nhà cung cấp trong cùng khu vực hoặc quốc gia."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "如果您选择的位置没有可用的提供商，则通过同一地区或国家的提供商连接。"
+          }
+        },
+        "zh-HK" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "如果你選擇的位置沒有可用的供應商，便會透過同一地區或國家的供應商連線。"
+          }
+        }
+      }
+    },
     "If that screenshot shows your recovery phrase, delete it. Anyone with this phrase controls your SN25α." : {
       "comment" : "Key screen: the screen that shows the Bittensor recovery phrase, a 12 word secret for a key this app made on the device. Shown after the user took a screenshot of the screen.",
       "localizations" : {
@@ -346694,6 +346873,185 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "使用我的帳戶"
+          }
+        }
+      }
+    },
+    "Use nearby locations" : {
+      "comment" : "The label of a switch, on by default, in the Advanced provider settings (a screen opened from the connect drawer), in ur.io's connect options, and in ur.io's form that creates a hosted proxy. While it is on and the city or region the user chose has no provider available, the connection uses one in the same region, then the same country. use_nearby_locations_note stands under it.",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "استخدام مواقع قريبة"
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Používat místa v okolí"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Standorte in der Nähe verwenden"
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Χρήση κοντινών τοποθεσιών"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Use nearby locations"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Usar ubicaciones cercanas"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Usar ubicaciones cercanas"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Usar ubicaciones cercanas"
+          }
+        },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "استفاده از مکان‌های نزدیک"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Utiliser des emplacements proches"
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "שימוש במיקומים קרובים"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "आस-पास के स्थान इस्तेमाल करें"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gunakan lokasi terdekat"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Usa località vicine"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "近くの場所を使用"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "가까운 위치 사용"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Locaties in de buurt gebruiken"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Używaj pobliskich lokalizacji"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Usar locais próximos"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Usar locais próximos"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Utilizar locais próximos"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Использовать места поблизости"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Använd platser i närheten"
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ใช้ตำแหน่งใกล้เคียง"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Yakındaki konumları kullan"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Використовувати місця поблизу"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dùng vị trí lân cận"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "使用附近的位置"
+          }
+        },
+        "zh-HK" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "使用附近的位置"
           }
         }
       }

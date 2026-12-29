@@ -170,6 +170,8 @@ enum BotDeadlineWords {
         case SdkSidecarRunDueProposal: from = sidecarText("plan_agent_proposal")
         case SdkSidecarRunDueDefault: from = sidecarText("bot_deadline_default")
         case SdkSidecarRunDueProgram: from = sidecarText("bot_agent_program")
+        case SdkSidecarRunDueParent: from = sidecarText("bot_deadline_parent")
+        case SdkSidecarRunDueSpec: from = sidecarText("bot_deadline_spec")
         default: from = nil
         }
         return KitRules.facts([sidecarText("bot_deadline_due", BotRunWords.clock(dueAt)), from]) ?? ""

@@ -130,6 +130,8 @@ struct BotTemplatesScreen: SidecarScreenValue {
         let asksOverNanoUsd: Int64
         /// the folder for tasks of the person's own
         let ownTasksPath: String
+        /// files of it that can't be read as a task, so no count holds them
+        var unreadTasks: [String] = []
     }
 
     /// All of what an approval will allow.
@@ -364,7 +366,8 @@ private extension BotTemplatesScreen.Teach {
             minedCount: teach.minedCount, ownCount: teach.ownCount, draftedFromCount: teach.draftedFromCount,
             measuredOnCount: teach.measuredOnCount, neededCount: teach.neededCount, runCount: teach.runCount,
             costNanoUsd: teach.costNanoUsd, asksOverNanoUsd: teach.asksOverNanoUsd,
-            ownTasksPath: teach.ownTasksPath
+            ownTasksPath: teach.ownTasksPath,
+            unreadTasks: teach.unreadTasks.map(sidecarStrings) ?? []
         )
     }
 }

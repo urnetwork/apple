@@ -519,6 +519,14 @@ struct BotProgramsTests {
 
     // MARK: templates (T51 to T53)
 
+    @Test func taskFilesThatCannotBeReadAreNamed() {
+        #expect(BotTemplateWords.unread([]).isEmpty)
+        let lines = BotTemplateWords.unread(["a.yaml", "b.yaml"])
+        #expect(lines.count == 4)
+        #expect(lines.first == sidecarText("templates_teach_unread"))
+        #expect(lines.last == sidecarText("templates_teach_unread_how"))
+    }
+
     @Test func whyATemplateCannotBeInstalledIsSaid() {
         func plan(
             _ blockedId: String, missingPins: [String] = [], teach: BotTemplatesScreen.Teach? = nil

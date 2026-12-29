@@ -573,10 +573,11 @@ private struct BotTemplatePlan: View {
             KitGroup {
                 KitRow(
                     title: sidecarAddress(teach.library),
-                    supporting: [
-                        sidecarText("templates_teach_tasks", teach.minedCount, teach.ownCount),
-                        sidecarText("templates_teach_split", teach.draftedFromCount, teach.measuredOnCount),
-                    ].joined(separator: "\n"),
+                    supporting: (
+                        [sidecarText("templates_teach_tasks", teach.minedCount, teach.ownCount)]
+                            + BotTemplateWords.unread(teach.unreadTasks)
+                            + [sidecarText("templates_teach_split", teach.draftedFromCount, teach.measuredOnCount)]
+                    ).joined(separator: "\n"),
                     isWhole: true
                 )
                 if teach.runCount > 0 {
@@ -845,6 +846,14 @@ enum BotTemplateWords {
         case SdkSidecarTemplateTeachHasSkill: return sidecarText("templates_teach_has_skill")
         default: return sidecarText("templates_unavailable")
         }
+    }
+
+    /// Under the count of the tasks: the files that it leaves out, each on a
+    /// line of its own, and what a task is. Nothing where there are none.
+    static func unread(_ names: [String]) -> [String] {
+        guard !names.isEmpty else { return [] }
+        return [sidecarText("templates_teach_unread")] + names.map(sidecarAddress)
+            + [sidecarText("templates_teach_unread_how")]
     }
 
     /// What would let it be installed after all; nil where nothing here does.

@@ -12,6 +12,29 @@ import URnetworkSdk
 /// to the app (DESIGN-UI TM6 and TM7).
 struct TeamRuleEditorTests {
 
+    // MARK: rules taken over after a long time offline
+
+    private func taken(
+        before: Date? = nil, isCompared: Bool = true, gains: [TeamRulesScreen.Effect] = [], stepId: String = ""
+    ) -> TeamRulesScreen.Taken {
+        .init(
+            key: "7", moreCount: 0, beforeAt: before, takenAt: nil, signer: nil, isCompared: isCompared,
+            gains: gains, moreGainCount: 0, stepId: stepId
+        )
+    }
+
+    @Test func theCardSaysWhatItCanTellOfTheRulesItTookOver() {
+        let unknown = TeamRulesTakenWords.lines(taken(isCompared: false))
+        #expect(unknown.first == sidecarText("team_rules_taken_body_unknown"))
+        #expect(unknown.last == sidecarText("team_rules_taken_unknown"))
+        #expect(TeamRulesTakenWords.lines(taken()).last == sidecarText("team_rules_taken_same"))
+        let at = Date(timeIntervalSince1970: 1_000_000)
+        #expect(TeamRulesTakenWords.lines(taken(before: at)).first != unknown.first)
+        #expect(TeamRulesTakenWords.failed(taken()) == nil)
+        #expect(TeamRulesTakenWords.failed(taken(stepId: SdkSidecarTeamRulesTakenFailed))
+            == sidecarText("team_rules_taken_failed"))
+    }
+
     // MARK: the fields
 
     @Test func eachKindOfRuleHasItsOwnFields() {

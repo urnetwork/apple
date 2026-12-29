@@ -145,7 +145,7 @@ enum PlanChangeText {
     /// nothing to say.
     static func message(_ state: PlanChangeState) -> String? {
         if state.phase == SdkPlanChangePhaseConfirm {
-            return String(localized: "Your bank wants to confirm this payment. Finish it in the browser, then come back here.")
+            return String(localized: "Finish this payment in the browser, then come back here.")
         }
         switch state.messageKey {
         case SdkPaymentFailedMessageNotCharged:

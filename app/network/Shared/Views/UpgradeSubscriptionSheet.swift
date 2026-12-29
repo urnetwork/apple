@@ -33,6 +33,9 @@ struct UpgradeSubscriptionSheet: View {
     /// Buys the selected plan through a SubscriptionStore; when set, `purchase`
     /// and `purchaseUnavailable` are not used.
     var purchasePlan: ((PaymentOption) -> Void)? = nil
+    /// Buys the yearly plan at once through the SubscriptionStore, without its
+    /// free trial.
+    var purchaseWithoutTrial: () -> Void = {}
     /// A checkout page in progress (the direct-download build's Stripe pay
     /// sheet): shown over the plans while it is open.
     var checkout: AnyView? = nil
@@ -66,6 +69,8 @@ struct UpgradeSubscriptionSheet: View {
      * Restore purchases beside the error.
      */
     var purchaseRetryPlan: PaymentOption? = nil
+    /// That purchase was one without its free trial, and so is Try again's.
+    var purchaseRetrySkipsTrial: Bool = false
     /**
      * The product fetch failed and there is nothing to sell; shows a retry
      * instead of the old eternal spinner.
@@ -371,7 +376,11 @@ struct UpgradeSubscriptionSheet: View {
                                             // the remedy is a new payment form
                                             Button(action: {
                                                 selectedPaymentOption = purchaseRetryPlan
-                                                buyByCard(purchaseRetryPlan)
+                                                if purchaseRetrySkipsTrial {
+                                                    payNow()
+                                                } else {
+                                                    buyByCard(purchaseRetryPlan)
+                                                }
                                             }) {
                                                 Text("Try again")
                                                     .font(themeManager.currentTheme.secondaryBodyFont)
@@ -446,6 +455,7 @@ struct UpgradeSubscriptionSheet: View {
                                         #endif
                                         buyByCard(selectedPaymentOption)
                                     },
+                                    payNow: payNow,
                                     onCardTapped: { option in
                                         if presentation.hasOffer {
                                             ClientEvents.shared.offerCardTapped(
@@ -537,6 +547,13 @@ struct UpgradeSubscriptionSheet: View {
         }
         #endif
 
+    }
+
+    private func payNow() {
+        if outOfDataUpsell {
+            ClientEvents.shared.outOfDataUpsellTapped(.trial)
+        }
+        purchaseWithoutTrial()
     }
 
     /// Buys `option` through the store (the card, on the direct download):

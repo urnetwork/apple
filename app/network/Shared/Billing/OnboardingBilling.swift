@@ -22,6 +22,8 @@ enum OnboardingPurchase: Equatable {
     case redeemOffer(PlanOffer)
     /// A plain purchase of the plan.
     case purchase(PaymentOption)
+    /// The yearly plan charged now, without its free trial (SkipTrialButton).
+    case withoutTrial
 
     /// The active welcome offer applies to the yearly plan only; the rest is a
     /// plain purchase.

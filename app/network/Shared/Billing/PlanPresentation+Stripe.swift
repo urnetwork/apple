@@ -26,14 +26,21 @@ struct StripePlanPrices: Equatable {
     /// The free trial the yearly plan starts with, in days, as the sdk reads
     /// the prices (SdkStripeYearlyTrialDays); 0 promises no trial.
     var yearlyTrialDays: Int = 0
+    /// The line about the free trial under the yearly terms, as the sdk reads
+    /// the prices (SdkStripeTrialNoteKey); "" for no line.
+    var trialNoteKey: String = ""
+    /// The button that pays the yearly plan at once, as the sdk reads the prices.
+    var skipTrialButton = SkipTrialButton()
 
-    init(yearlyUsd: Double, monthlyUsd: Double, currency: String, offerEligible: Bool, publishableKey: String = "", yearlyTrialDays: Int = 0) {
+    init(yearlyUsd: Double, monthlyUsd: Double, currency: String, offerEligible: Bool, publishableKey: String = "", yearlyTrialDays: Int = 0, trialNoteKey: String = "", skipTrialButton: SkipTrialButton = SkipTrialButton()) {
         self.yearlyUsd = yearlyUsd
         self.monthlyUsd = monthlyUsd
         self.currency = currency
         self.offerEligible = offerEligible
         self.publishableKey = publishableKey
         self.yearlyTrialDays = yearlyTrialDays
+        self.trialNoteKey = trialNoteKey
+        self.skipTrialButton = skipTrialButton
     }
 
     init(_ result: SdkStripePricesResult) {
@@ -43,8 +50,36 @@ struct StripePlanPrices: Equatable {
             currency: result.currency,
             offerEligible: result.offerEligible,
             publishableKey: result.publishableKey,
-            yearlyTrialDays: SdkStripeYearlyTrialDays(result)
+            yearlyTrialDays: SdkStripeYearlyTrialDays(result),
+            trialNoteKey: SdkStripeTrialNoteKey(result),
+            skipTrialButton: SkipTrialButton(result)
         )
+    }
+}
+
+extension SkipTrialButton {
+
+    /// The sdk's rule (SdkStripeSkipTrialButton) for these prices, for each choice
+    /// a page has; nil while they are on their way.
+    init(_ prices: SdkStripePricesResult?) {
+        self.init(
+            yearlyByCard: Presence(SdkStripeSkipTrialButton(prices, SdkPlanYearly, true)),
+            monthlyByCard: Presence(SdkStripeSkipTrialButton(prices, SdkPlanMonthly, true)),
+            withCoin: Presence(SdkStripeSkipTrialButton(prices, SdkPlanYearly, false))
+        )
+    }
+}
+
+private extension SkipTrialButton.Presence {
+    init(_ answer: String) {
+        switch answer {
+        case SdkStripeSkipTrialButtonShown:
+            self = .shown
+        case SdkStripeSkipTrialButtonRoom:
+            self = .room
+        default:
+            self = .none
+        }
     }
 }
 
@@ -87,7 +122,7 @@ extension PlanPresentation {
                 savingPercent: computed.savingPercent
             )
         }
-        return resolve(
+        var presentation = resolve(
             tier: tier,
             offer: prices.offerEligible ? offer : nil,
             storeMonthly: monthly,
@@ -97,6 +132,9 @@ extension PlanPresentation {
             equivalent: equivalent,
             storefrontCountryName: storefrontCountryName
         )
+        presentation.trialNoteKey = prices.trialNoteKey
+        presentation.skipTrialButton = prices.skipTrialButton
+        return presentation
     }
 
     init(

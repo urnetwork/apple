@@ -238,8 +238,22 @@ struct IntroductionView: View {
                 await subscriptionStore.purchase(plan: plan, onSuccess: {
                     subscriptionBalanceViewModel.startPolling()
                 })
+            case .withoutTrial:
+                await subscriptionStore.purchaseWithoutTrial(onSuccess: {
+                    subscriptionBalanceViewModel.startPolling()
+                })
             }
         }
+    }
+
+    /// The plan step's yearly plan by card at once, without its free trial.
+    private func payNow() {
+        #if DIRECT_DOWNLOAD
+        if presentation.hasOffer {
+            ClientEvents.shared.offerCtaTapped(plan: SdkPlanYearly, store: PaymentMethod.card.eventStore)
+        }
+        #endif
+        start(.withoutTrial)
     }
 
     /// The plan step's purchase through the store (the card, on the direct
@@ -534,9 +548,11 @@ struct IntroductionView: View {
                                     // plain yearly purchase (the trial on the App Store)
                                     start(.forSelection(.yearly, offer: presentation.offer))
                                 },
+                                payNow: { start(.withoutTrial) },
                                 isPurchasing: subscriptionStore.isPurchasing,
                                 purchaseError: failureMessage,
                                 retryOffered: subscriptionStore.purchaseRetryPlan != nil,
+                                retrySkipsTrial: subscriptionStore.purchaseRetrySkipsTrial,
                                 experimentId: subscriptionBalanceViewModel.offerExperimentId,
                                 experimentVariant: subscriptionBalanceViewModel.offerExperimentVariant,
                                 methodRow: methodRow,
@@ -731,6 +747,7 @@ struct IntroductionView: View {
                                 startByCard(selectedPaymentOption)
 
                             },
+                            payNow: payNow,
                             onCardTapped: { option in
                                 if presentation.hasOffer {
                                     ClientEvents.shared.offerCardTapped(
@@ -773,7 +790,11 @@ struct IntroductionView: View {
                                     // the remedy is a new payment form
                                     Button(action: {
                                         selectedPaymentOption = retryPlan
-                                        startByCard(retryPlan)
+                                        if subscriptionStore.purchaseRetrySkipsTrial {
+                                            payNow()
+                                        } else {
+                                            startByCard(retryPlan)
+                                        }
                                     }) {
                                         Text("Try again")
                                             .font(themeManager.currentTheme.secondaryBodyFont)

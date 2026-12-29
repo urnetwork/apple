@@ -504,6 +504,13 @@ import URnetworkSdk
                             }
 
                         },
+                        purchaseWithoutTrial: {
+                            Task {
+                                await subscriptionStore.purchaseWithoutTrial(onSuccess: {
+                                    subscriptionBalanceViewModel.startPolling()
+                                })
+                            }
+                        },
                         checkout: subscriptionStore.checkoutView,
                         isPurchasing: subscriptionStore.isPurchasing,
                         purchaseSuccess: subscriptionStore.purchaseSuccess,
@@ -512,6 +519,7 @@ import URnetworkSdk
                         purchaseConfirmationTimedOut: subscriptionBalanceViewModel.purchaseConfirmationTimedOut,
                         purchaseError: subscriptionStore.purchaseError,
                         purchaseRetryPlan: subscriptionStore.purchaseRetryPlan,
+                        purchaseRetrySkipsTrial: subscriptionStore.purchaseRetrySkipsTrial,
                         productsLoadFailed: subscriptionStore.plansLoadFailed,
                         retryFetchProducts: {
                             subscriptionStore.retryLoadPlansIfNeeded(storefrontCountry: subscriptionBalanceViewModel.storefrontCountry)

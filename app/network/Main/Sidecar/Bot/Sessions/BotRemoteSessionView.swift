@@ -168,6 +168,9 @@ private struct BotRemoteSessionPage: View {
                 onRetry: { controller?.refresh() }
             ) {}
         }
+        ForEach(screen?.notChecked ?? []) {
+            KitPageNote(BotRunWords.notChecked(deviceName: $0.deviceName))
+        }
         if screen?.isOlderUnavailable == true {
             KitPageNote(sidecarText("bot_run_trimmed"))
         } else if screen?.isIncomplete == true {

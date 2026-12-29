@@ -258,6 +258,8 @@ enum BotSessionWords {
             session.isCurrent ? sidecarText("bot_sessions_current") : nil,
             session.actionId == SdkSidecarSessionActionUnavailable && !isJoinDenied
                 ? sidecarText("remote_harnesses_state_unknown") : nil,
+            // a fact among the others, not an error
+            session.isNotChecked ? sidecarText("sessions_not_checked") : nil,
             place(session),
             // how full it is shows only once that is a reason to compact it
             session.isContextNearFull
@@ -323,6 +325,7 @@ enum BotSessionWords {
         case SdkSidecarSessionErrorContext: return sidecarText("bot_sessions_switch_context")
         case SdkSidecarSessionErrorNotFound: return sidecarText("bot_sessions_switch_not_found")
         case SdkSidecarSessionErrorHeld: return sidecarText("bot_sessions_switch_held")
+        case SdkSidecarSessionErrorNotChecked: return sidecarText("sessions_not_checked_title")
         default: return nil
         }
     }

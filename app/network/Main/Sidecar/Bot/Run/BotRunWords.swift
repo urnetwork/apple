@@ -219,6 +219,16 @@ enum BotRunWords {
         name.isEmpty ? sidecarText("agent_access_from_teammate") : sidecarText("agent_access_from", sidecarAddress(name))
     }
 
+    /// Over the thread, one line for each removed device.
+    static func notChecked(deviceName: String) -> String {
+        sidecarText("thread_not_checked", sidecarName(deviceName))
+    }
+
+    /// In the place of a text that a removed device erased, unchecked.
+    static func hidden(by deviceName: String) -> String {
+        sidecarText("thread_gone_hidden", sidecarName(deviceName))
+    }
+
     static func gone(_ goneId: String) -> String {
         switch goneId {
         case SdkSidecarThreadGoneErased: return sidecarText("bot_run_gone_erased")

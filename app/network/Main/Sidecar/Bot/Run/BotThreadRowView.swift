@@ -47,6 +47,22 @@ struct BotThreadLinks {
     }
 }
 
+/// Names a part that nobody checked to a screen reader. It marks nothing on
+/// the screen.
+private struct BotNotCheckedPart: ViewModifier {
+    let isNotChecked: Bool
+
+    func body(content: Content) -> some View {
+        if isNotChecked {
+            content
+                .accessibilityElement(children: .contain)
+                .accessibilityLabel(Text(verbatim: sidecarText("thread_not_checked_part")))
+        } else {
+            content
+        }
+    }
+}
+
 /// Drawn again only for its own version and its own text: a word that comes
 /// in one row leaves the others alone.
 struct BotThreadRowView: View, Equatable {
@@ -89,6 +105,7 @@ struct BotThreadRowView: View, Equatable {
             .frame(maxWidth: .infinity, alignment: .leading)
             .padding(.top, Self.gap(over: row))
             .environment(\.botErase, erase)
+            .modifier(BotNotCheckedPart(isNotChecked: row.isNotChecked))
     }
 
     /// Nil while the record holds nothing of it.
@@ -98,7 +115,9 @@ struct BotThreadRowView: View, Equatable {
 
     @ViewBuilder
     private var content: some View {
-        if !row.goneId.isEmpty {
+        if row.goneId == SdkSidecarThreadGoneHidden {
+            hidden
+        } else if !row.goneId.isEmpty {
             detail(BotRunWords.gone(row.goneId))
         } else {
             switch row.part {
@@ -150,6 +169,23 @@ struct BotThreadRowView: View, Equatable {
             .font(themeManager.currentTheme.kitDetailFont)
             .foregroundColor(color ?? themeManager.currentTheme.textMutedColor)
             .fixedSize(horizontal: false, vertical: true)
+    }
+
+    /// Its text is kept, so the thread's own Erase works on it too.
+    @ViewBuilder
+    private var hidden: some View {
+        let words = detail(BotRunWords.hidden(by: row.goneDeviceName))
+        if let erase {
+            words
+                .contextMenu {
+                    Button(role: .destructive, action: erase) {
+                        Text(verbatim: sidecarText("record_erase_menu"))
+                    }
+                }
+                .accessibilityAction(named: Text(verbatim: sidecarText("record_erase_menu")), erase)
+        } else {
+            words
+        }
     }
 
     // MARK: what was said

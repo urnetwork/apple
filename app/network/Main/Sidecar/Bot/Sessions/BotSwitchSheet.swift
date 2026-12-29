@@ -59,6 +59,8 @@ struct BotSwitchSheet: View {
                 case SdkSidecarSessionSwitchFinding,
                      SdkSidecarSessionSwitchPlanning where !switching.hasPlan:
                     KitSkeleton(count: 3)
+                case SdkSidecarSessionSwitchRefused where BotSwitchWords.isNotChecked(switching):
+                    notChecked
                 case SdkSidecarSessionSwitchRefused:
                     KitMessage(
                         text: BotSwitchWords.refusal(switching) ?? sidecarText("bot_sessions_switch_failed"),
@@ -72,7 +74,10 @@ struct BotSwitchSheet: View {
             let cancel = KitAction(label: String(localized: "Cancel"), isEnabled: !isSending) {
                 controller?.dismissSwitch()
             }
-            if switching.stateId == SdkSidecarSessionSwitchRefused {
+            if let proceed = continueFromLastChecked {
+                // the person's own press, never made for them
+                KitButtonPair(secondary: cancel, primary: proceed)
+            } else if switching.stateId == SdkSidecarSessionSwitchRefused {
                 KitButton(action: cancel, isFullWidth: true)
             } else {
                 KitButtonPair(secondary: cancel, primary: agree, isBusy: isSending)
@@ -95,6 +100,23 @@ struct BotSwitchSheet: View {
         ) { controller?.confirmSwitch(switching.plan) }
     }
 
+    /// Nil but where it was refused and a part of it was checked.
+    var continueFromLastChecked: KitAction? {
+        guard switching.stateId == SdkSidecarSessionSwitchRefused, BotSwitchWords.isNotChecked(switching),
+              !switching.isFromLastChecked, let at = switching.lastCheckedAt else { return nil }
+        return KitAction(label: sidecarText("sessions_not_checked_start", BotSwitchWords.time(at))) {
+            controller?.planFromLastChecked()
+        }
+    }
+
+    private var notChecked: some View {
+        VStack(alignment: .leading, spacing: KitSpace.s) {
+            KitPlainText(text: sidecarText("sessions_not_checked_title"))
+            ForEach(BotSwitchWords.notChecked(switching), id: \.self) { KitPlainNote(text: $0) }
+        }
+        .onAppear { KitAnnouncement.say(sidecarText("sessions_not_checked_title")) }
+    }
+
     private var plan: some View {
         VStack(alignment: .leading, spacing: KitSpace.s) {
             if switching.stateId == SdkSidecarSessionSwitchFailed {
@@ -102,6 +124,9 @@ struct BotSwitchSheet: View {
                     text: BotSessionWords.refusal(switching.errorId) ?? sidecarText("bot_run_start_failed"),
                     isInCard: true
                 )
+            }
+            if let from = BotSwitchWords.fromLastChecked(switching) {
+                KitPlainNote(text: from)
             }
             KitGroup {
                 KitFacts(facts: [
@@ -135,11 +160,37 @@ enum BotSwitchWords {
         return BotSessionWords.refusal(switching.errorId)
     }
 
+    static func isNotChecked(_ switching: BotSessionsScreen.Switching) -> Bool {
+        switching.errorId == SdkSidecarSessionErrorNotChecked
+    }
+
+    static func time(_ at: Date) -> String {
+        at.formatted(date: .abbreviated, time: .shortened)
+    }
+
+    /// Why it can't go on from here, and from where a new session could.
+    static func notChecked(_ switching: BotSessionsScreen.Switching) -> [String] {
+        [
+            sidecarText("sessions_not_checked_body", sidecarName(switching.notCheckedDeviceName)),
+            switching.lastCheckedAt.map { sidecarText("sessions_not_checked_last", time($0)) }
+                ?? sidecarText("sessions_not_checked_none"),
+        ]
+    }
+
+    /// Over a plan that starts at the last checked part.
+    static func fromLastChecked(_ switching: BotSessionsScreen.Switching) -> String? {
+        guard switching.isFromLastChecked, let at = switching.lastCheckedAt else { return nil }
+        return sidecarText("sessions_not_checked_last", time(at))
+    }
+
     /// What Switch agrees to, nil while there is nothing to agree to. The model
     /// isn't among it: another one starts nothing again.
     static func asked(_ switching: BotSessionsScreen.Switching) -> AnyHashable? {
         guard switching.hasPlan, switching.stateId != SdkSidecarSessionSwitchRefused else { return nil }
-        return AnyHashable([switching.key, switching.isHere ? "" : switching.deviceName] + lines(switching))
+        return AnyHashable(
+            [switching.key, switching.isHere ? "" : switching.deviceName, fromLastChecked(switching) ?? ""]
+                + lines(switching)
+        )
     }
 
     /// What going on with it here means, and what comes over with it.

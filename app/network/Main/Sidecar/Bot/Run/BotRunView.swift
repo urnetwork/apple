@@ -214,6 +214,11 @@ private struct BotRunTranscript: View {
                 onRetry: { thread.controller?.refresh() }
             ) {}
         }
+        if !agentId.isEmpty {
+            ForEach(thread.screen?.notChecked ?? []) {
+                KitPageNote(BotRunWords.notChecked(deviceName: $0.deviceName))
+            }
+        }
         if thread.screen?.isOlderUnavailable == true {
             KitPageNote(sidecarText("bot_run_trimmed"))
         }

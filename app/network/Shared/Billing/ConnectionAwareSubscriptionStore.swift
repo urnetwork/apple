@@ -45,10 +45,10 @@ final class ConnectionAwareSubscriptionStore: SubscriptionStore {
         }
     }
 
-    func purchaseWithoutTrial(onSuccess: @escaping () -> Void) async {
+    func purchaseWithoutTrial(shown: PlanPresentation, onSuccess: @escaping () -> Void) async {
         let store = self.store
         await connection.purchaseAroundConnection {
-            await store.purchaseWithoutTrial(onSuccess: onSuccess)
+            await store.purchaseWithoutTrial(shown: shown, onSuccess: onSuccess)
         }
     }
 

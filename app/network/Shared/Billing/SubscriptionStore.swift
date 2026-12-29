@@ -39,8 +39,10 @@ protocol SubscriptionStore: AnyObject {
     /// sheet, or the Stripe purchase the server applies the coupon to.
     func redeemOffer(_ offer: PlanOffer, onSuccess: @escaping () -> Void) async
     /// Buys the yearly plan by card, charged now, without its free trial (the
-    /// welcome offer applied while there is one).
-    func purchaseWithoutTrial(onSuccess: @escaping () -> Void) async
+    /// welcome offer applied while there is one). `shown` is what the page shows: after a
+    /// free trial that the server refused, the store asks first, with its price
+    /// (PayNowQuestion).
+    func purchaseWithoutTrial(shown: PlanPresentation, onSuccess: @escaping () -> Void) async
     var isPurchasing: Bool { get }
     var purchaseSuccess: Bool { get }
     /// The account already was Pro when the purchase started (a plan beside

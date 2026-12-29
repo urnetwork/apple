@@ -105,6 +105,10 @@ final class StripeSubscriptionStore: ObservableObject, SubscriptionStore {
     /// shows where the checkout page was (checkoutView).
     @Published private(set) var trialQuestion: TrialQuestionState?
     private var trialQuestionAsked: TrialQuestionAsking?
+    /// The question before a year paid without its refused free trial, while it is
+    /// open, in the same place, and what runs after the purchase of a yes.
+    @Published private(set) var payNowQuestion: PayNowQuestion?
+    private var payNowOnSuccess: (() -> Void)?
     /// The last hosted checkout URL handed to the browser (for the "opened in browser" state).
     private(set) var openedInBrowser: URL?
     /// Bumped when the server refused a purchase because the network is a
@@ -249,8 +253,36 @@ final class StripeSubscriptionStore: ObservableObject, SubscriptionStore {
         await purchase(plan: plan, skipTrial: false, onSuccess: onSuccess)
     }
 
-    func purchaseWithoutTrial(onSuccess: @escaping () -> Void) async {
+    func purchaseWithoutTrial(shown: PlanPresentation, onSuccess: @escaping () -> Void) async {
+        guard !isPurchasing else {
+            return
+        }
+        if let question = client.payNowQuestion(shown: shown) {
+            payNowOnSuccess = onSuccess
+            payNowQuestion = question
+            return
+        }
         await purchase(plan: .yearly, skipTrial: true, onSuccess: onSuccess)
+    }
+
+    /// The question's buttons: only `pay` buys, and either closes it.
+    func answerPayNowQuestion(pay: Bool) {
+        guard payNowQuestion != nil else {
+            return
+        }
+        let onSuccess = payNowOnSuccess ?? {}
+        endPayNowQuestion()
+        guard pay else {
+            return
+        }
+        Task {
+            await purchase(plan: .yearly, skipTrial: true, onSuccess: onSuccess)
+        }
+    }
+
+    private func endPayNowQuestion() {
+        payNowOnSuccess = nil
+        if payNowQuestion != nil { payNowQuestion = nil }
     }
 
     private func purchase(plan: PaymentOption, skipTrial: Bool, onSuccess: @escaping () -> Void) async {
@@ -258,6 +290,7 @@ final class StripeSubscriptionStore: ObservableObject, SubscriptionStore {
             return
         }
         endTrialQuestion()
+        endPayNowQuestion()
         attempt += 1
         let attempt = self.attempt
         self.plan = plan
@@ -301,6 +334,11 @@ final class StripeSubscriptionStore: ObservableObject, SubscriptionStore {
             guard attempt == self.attempt else { return }
             refuse(code: code, message: message)
             return
+        } catch let error as StripeBillingError where error.isTrialLimit {
+            // the trial can't start now: every later stage is refused as well
+            guard attempt == self.attempt else { return }
+            fail(message: error.errorDescription, errorClass: "transport")
+            return
         } catch {
             guard attempt == self.attempt else { return }
             print("[StripeSubscriptionStore] payment sheet failed: \(error)")
@@ -336,6 +374,10 @@ final class StripeSubscriptionStore: ObservableObject, SubscriptionStore {
             // the card itself was refused: the hosted page would not take it either
             guard attempt == self.attempt else { return }
             refuse(code: code, message: message)
+            return
+        } catch let error as StripeBillingError where error.isTrialLimit {
+            guard attempt == self.attempt else { return }
+            fail(message: error.errorDescription, errorClass: "transport")
             return
         } catch {
             guard attempt == self.attempt else { return }
@@ -375,6 +417,9 @@ final class StripeSubscriptionStore: ObservableObject, SubscriptionStore {
         } catch StripeBillingError.refusal(let code, let message) {
             guard attempt == self.attempt else { return }
             refuse(code: code, message: message)
+        } catch let error as StripeBillingError where error.isTrialLimit {
+            guard attempt == self.attempt else { return }
+            fail(message: error.errorDescription, errorClass: "transport")
         } catch {
             // no answer from the server: busy, or sign in again for a session
             // refused before it was sent, by the sdk's kind; else that nothing
@@ -721,6 +766,7 @@ final class StripeSubscriptionStore: ObservableObject, SubscriptionStore {
         if checkout != nil || isPurchasing {
             cancelCheckout()
         }
+        endPayNowQuestion()
         // a closed sheet is no yes. A yes that is on its way, or waits for the
         // bank, goes on, and the sheet shows it the next time
         if let trialQuestion {
@@ -756,6 +802,9 @@ final class StripeSubscriptionStore: ObservableObject, SubscriptionStore {
         #if os(macOS)
         if let trialQuestion {
             return AnyView(TrialQuestionView(state: trialQuestion, store: self))
+        }
+        if let payNowQuestion {
+            return AnyView(PayNowQuestionView(question: payNowQuestion, store: self))
         }
         guard let checkout else {
             return nil

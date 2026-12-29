@@ -72,7 +72,7 @@ final class StoreKitSubscriptionStore: SubscriptionStore {
 
     /// The App Store applies its trial by itself: its pages have no button for this
     /// (SkipTrialButton).
-    func purchaseWithoutTrial(onSuccess: @escaping () -> Void) async {}
+    func purchaseWithoutTrial(shown: PlanPresentation, onSuccess: @escaping () -> Void) async {}
 
     var isPurchasing: Bool { manager.isPurchasing }
     var purchaseSuccess: Bool { manager.purchaseSuccess }

@@ -34,8 +34,8 @@ struct UpgradeSubscriptionSheet: View {
     /// and `purchaseUnavailable` are not used.
     var purchasePlan: ((PaymentOption) -> Void)? = nil
     /// Buys the yearly plan at once through the SubscriptionStore, without its
-    /// free trial.
-    var purchaseWithoutTrial: () -> Void = {}
+    /// free trial, at the prices the sheet shows.
+    var purchaseWithoutTrial: (PlanPresentation) -> Void = { _ in }
     /// A checkout page in progress (the direct-download build's Stripe pay
     /// sheet): shown over the plans while it is open.
     var checkout: AnyView? = nil
@@ -553,7 +553,7 @@ struct UpgradeSubscriptionSheet: View {
         if outOfDataUpsell {
             ClientEvents.shared.outOfDataUpsellTapped(.trial)
         }
-        purchaseWithoutTrial()
+        purchaseWithoutTrial(presentation)
     }
 
     /// Buys `option` through the store (the card, on the direct download):

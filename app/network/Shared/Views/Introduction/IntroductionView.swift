@@ -239,7 +239,7 @@ struct IntroductionView: View {
                     subscriptionBalanceViewModel.startPolling()
                 })
             case .withoutTrial:
-                await subscriptionStore.purchaseWithoutTrial(onSuccess: {
+                await subscriptionStore.purchaseWithoutTrial(shown: presentation, onSuccess: {
                     subscriptionBalanceViewModel.startPolling()
                 })
             }

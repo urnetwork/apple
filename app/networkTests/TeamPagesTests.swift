@@ -128,4 +128,21 @@ struct TeamPagesTests {
         )
         #expect(unlocked?.words == sidecarText("approval_key_refused"))
     }
+
+    // MARK: what a shortened log decided
+
+    @Test func aDecidedChangeSaysWhatItWasAndWhetherItTookEffect() {
+        var row = TeamAuditScreen.Decided(id: "a", kindId: SdkSidecarTeamDecidedRemoveDevice)
+        row.deviceName = "Old laptop"
+        #expect(TeamAuditDecidedWords.title(row).contains("Old laptop"))
+        #expect(TeamAuditDecidedWords.lines(row).hasPrefix(sidecarText("team_audit_decided_not")))
+        #expect(TeamAuditDecidedWords.lines(row).contains(sidecarText("team_audit_decided_recovery")))
+        row.isTaken = true
+        row.signerPersonId = "p1"
+        row.signerPersonName = "ana@example.com"
+        #expect(TeamAuditDecidedWords.lines(row).hasPrefix(sidecarText("team_audit_decided_took")))
+        #expect(TeamAuditDecidedWords.lines(row).contains("ana@example.com"))
+        row.kindId = "of a newer sdk"
+        #expect(TeamAuditDecidedWords.title(row) == sidecarText("team_audit_decided_other"))
+    }
 }

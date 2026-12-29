@@ -70,6 +70,15 @@ struct BotAgentScreen: SidecarScreenValue {
         let isOpen: Bool
     }
 
+    /// Whether its session may use the skill library, from its next search on.
+    struct SkillLibrary: Equatable {
+        var isOn = false
+        /// why the last change of it wasn't saved, "" for none, with the core's
+        /// words
+        var errorId = ""
+        var errorText = ""
+    }
+
     /// The thread that is open, nil until it is read.
     struct Open {
         let key: String
@@ -92,6 +101,9 @@ struct BotAgentScreen: SidecarScreenValue {
     var runCount = 0
     var canMessage = false
     var end = End()
+    /// nil where it has no such switch: it leads no session of this device, or
+    /// the device keeps no library
+    var skillLibrary: SkillLibrary?
     var open: Open?
 }
 
@@ -124,6 +136,7 @@ final class BotAgentController: SidecarScreenController {
     func closeThread() { agent.closeThread() }
     /// For good, once the person said yes to it.
     func end() { agent.end() }
+    func setSkillLibraryOn(_ isOn: Bool) { agent.setSkillLibraryOn(isOn) }
 }
 
 /// The controller's listener, on an sdk thread.
@@ -141,7 +154,7 @@ private final class BotAgentChanges: NSObject, SdkSidecarAgentListenerProtocol {
 
 // MARK: from the sdk's values
 
-private extension BotAgentScreen {
+extension BotAgentScreen {
     init(_ snapshot: SdkSidecarAgentSnapshot) {
         version = snapshot.version
         shown = KitShown(snapshot.read)
@@ -171,6 +184,12 @@ private extension BotAgentScreen {
             isOffered: snapshot.canEnd, isRunning: snapshot.ending, outcomeId: snapshot.endOutcome,
             hasLeft: snapshot.endRetired
         )
+        if snapshot.canSetSkillLibrary {
+            skillLibrary = SkillLibrary(
+                isOn: snapshot.skillLibraryOn, errorId: snapshot.skillLibraryErrorId,
+                errorText: snapshot.skillLibraryErrorText
+            )
+        }
         if !snapshot.openThreadKey.isEmpty {
             open = Open(
                 key: snapshot.openThreadKey, shown: KitShown(snapshot.threadRead),

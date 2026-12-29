@@ -47,6 +47,7 @@ enum AdvancedSummaryChip: Hashable {
     case carrier(name: String)
     case excludedLocations(count: Int)
     case fixedIpBackup
+    case nearbyLocationsOff
     case postQuantumOff
 }
 
@@ -434,6 +435,8 @@ final class AdvancedSettingsStore: ObservableObject {
                 chips.append(.excludedLocations(count: item.count))
             case SdkAdvancedSummaryKindFixedIpBackup:
                 chips.append(.fixedIpBackup)
+            case SdkAdvancedSummaryKindNearbyLocationsOff:
+                chips.append(.nearbyLocationsOff)
             case SdkAdvancedSummaryKindPostQuantumOff:
                 chips.append(.postQuantumOff)
             default:

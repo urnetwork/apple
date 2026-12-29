@@ -485,6 +485,10 @@ struct AdvancedSettingsEditor: View {
                 isOn: panel.useNearbyLocations,
                 set: { advancedSettingsStore.setUseNearbyLocations($0) }
             )
+            if panel.exitFilterStatus == SdkExitFilterStatusNoLocationSupply {
+                // off, and the chosen place has no provider
+                status(Text("No provider is available here right now."))
+            }
         }
     }
 

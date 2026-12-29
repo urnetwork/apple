@@ -185,6 +185,7 @@ func TestAdvancedStoreReadsAndWritesTheSdkOffTheMainActor(t *testing.T) {
 		"case SdkAdvancedSummaryKindCarrier: chips.append(.carrier(name: item.carrierName))",
 		"case SdkAdvancedSummaryKindExcludedLocations: chips.append(.excludedLocations(count: item.count))",
 		"case SdkAdvancedSummaryKindFixedIpBackup: chips.append(.fixedIpBackup)",
+		"case SdkAdvancedSummaryKindNearbyLocationsOff: chips.append(.nearbyLocationsOff)",
 		"case SdkAdvancedSummaryKindPostQuantumOff: chips.append(.postQuantumOff)",
 		"default: break")
 	if !strings.Contains(store, "chips: chips(snapshot.chips),") {
@@ -241,6 +242,8 @@ func TestAdvancedRowUnderTheProviderOptions(t *testing.T) {
 		"let chips = advancedSettingsStore.panel?.chips ?? []",
 		"AdvancedChipFlow(spacing: 6) {",
 		"AdvancedSummaryChipView(chip: chip)",
+		"if advancedSettingsStore.panel?.exitFilterStatus == SdkExitFilterStatusNoLocationSupply {",
+		`Text("No provider is available here right now.")`,
 		`Image(systemName: "chevron.right")`)
 	advancedInOrder(t, "AdvancedSummaryChipView", row,
 		"case .providers(let min, let max):",
@@ -251,6 +254,7 @@ func TestAdvancedRowUnderTheProviderOptions(t *testing.T) {
 		`case .carrier(let name): return Text("Carrier: \(name)")`,
 		`case .excludedLocations(let count): return Text("\(count) regions excluded")`,
 		`case .fixedIpBackup: return Text("Fixed IP backup")`,
+		`case .nearbyLocationsOff: return Text("Nearby locations off")`,
 		`case .postQuantumOff: return Text("Post-quantum off")`)
 
 	// both connect views present the editor, and open the upgrade once it
@@ -400,12 +404,14 @@ func TestAdvancedNearbyLocationsSwitchIsTheSdks(t *testing.T) {
 		`Text("Use nearby locations"),`,
 		`note: Text("If no provider is available in the place you chose, connect through one in the same region or country."),`,
 		"isOn: panel.useNearbyLocations,",
-		"set: { advancedSettingsStore.setUseNearbyLocations($0) }")
+		"set: { advancedSettingsStore.setUseNearbyLocations($0) }",
+		"if panel.exitFilterStatus == SdkExitFilterStatusNoLocationSupply {",
+		`status(Text("No provider is available here right now."))`)
 	advancedInOrder(t, "AdvancedSettingsStore.panel", advancedRead(t, advancedStore),
 		"useNearbyLocations: snapshot.useNearbyLocations,")
 	catalog := advancedRead(t, "app/network/Shared/Resources/Localizable.xcstrings")
 	for _, text := range []string{
-		"Use nearby locations",
+		"Use nearby locations", "Nearby locations off", "No provider is available here right now.",
 		"If no provider is available in the place you chose, connect through one in the same region or country.",
 	} {
 		if !strings.Contains(catalog, `"`+text+`" : {`) {

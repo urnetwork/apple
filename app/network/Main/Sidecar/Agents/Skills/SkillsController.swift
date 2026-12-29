@@ -33,6 +33,12 @@ struct SkillsScreen: SidecarScreenValue {
         /// where it is held up
         var canDownloadNow = false
         var isDownloadingNow = false
+
+        /// The last try to get it failed, and the person's own next one isn't on
+        /// its way.
+        var hasFailed: Bool {
+            stateId == SdkSidecarSkillLibraryComing && !problemText.isEmpty && !isDownloadingNow
+        }
     }
 
     /// One of the person's own, whose name is its author's.

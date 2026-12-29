@@ -15,8 +15,8 @@ enum SkillsWords {
 
     // MARK: the library
 
-    /// What it is, under its switch, with how many guides it has once that is
-    /// known.
+    /// What its switch lets new sessions do, with how many guides there are once
+    /// that is known.
     static func line(_ library: SkillsScreen.Library) -> String {
         0 < library.skillCount
             ? sidecarText("skill_library_line", library.skillCount) : sidecarText("skill_library_line_unknown")
@@ -27,18 +27,20 @@ enum SkillsWords {
     static func place(_ library: SkillsScreen.Library) -> String? {
         switch library.stateId {
         case SdkSidecarSkillLibraryHere: return sidecarText("storage_on_this_device")
-        case SdkSidecarSkillLibraryComing: return sidecarText("skill_library_coming")
+        case SdkSidecarSkillLibraryComing:
+            return library.hasFailed
+                ? sidecarText("skill_library_failed_download") : sidecarText("skill_library_coming")
         case SdkSidecarSkillLibraryWaiting: return sidecarText("skill_library_waiting")
         case SdkSidecarSkillLibraryDeleted: return sidecarText("skill_library_not_here")
         default: return nil
         }
     }
 
-    /// When the one that is here was made and its size, or what holds up the
-    /// one that isn't.
+    /// When the one that is here was made and its size, or why the download of
+    /// one failed.
     static func about(_ library: SkillsScreen.Library) -> String? {
         guard library.stateId == SdkSidecarSkillLibraryHere else {
-            return library.problemText.isEmpty ? nil : library.problemText
+            return library.hasFailed ? library.problemText : nil
         }
         return KitRules.facts([
             library.madeAt.map { sidecarText("team_key_made", day($0)) },

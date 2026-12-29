@@ -45,9 +45,18 @@ struct SkillsTests {
         #expect(about.contains(at.formatted(date: .abbreviated, time: .omitted)), "\(about)")
         #expect(about.contains(sidecarSize(17_000_000)), "\(about)")
         #expect(SkillsWords.about(Library(stateId: SdkSidecarSkillLibraryDeleted)) == nil)
-        // one that is held up says why, in the core's words
-        #expect(SkillsWords.about(Library(stateId: SdkSidecarSkillLibraryComing, problemText: "no answer")) == "no answer")
         #expect(SkillsWords.about(Library(stateId: SdkSidecarSkillLibraryComing)) == nil)
+    }
+
+    @Test func aDownloadThatFailedSaysSoAndWhy() {
+        var library = Library(stateId: SdkSidecarSkillLibraryComing, problemText: "no answer", canDownloadNow: true)
+        #expect(SkillsWords.place(library) == sidecarText("skill_library_failed_download"))
+        #expect(SkillsWords.about(library) == "no answer")
+        // the person's own next try is on its way, and what was before is over
+        library.canDownloadNow = false
+        library.isDownloadingNow = true
+        #expect(SkillsWords.place(library) == sidecarText("skill_library_coming"))
+        #expect(SkillsWords.about(library) == nil)
     }
 
     @Test func aDeviceThatKeepsNoneHasNoCardOfIt() {

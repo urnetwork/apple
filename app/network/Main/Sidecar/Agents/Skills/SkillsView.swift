@@ -217,7 +217,7 @@ private struct SkillsLibraryCard: View {
             return act(sidecarText("auto_approvals_check_get")) { controller?.downloadNow() }
         }
         // it comes by itself
-        return library.stateId == SdkSidecarSkillLibraryComing ? .busy : .none
+        return library.stateId == SdkSidecarSkillLibraryComing && !library.hasFailed ? .busy : .none
     }
 
     private func act(_ label: String, run: @escaping () -> Void) -> KitEnd {

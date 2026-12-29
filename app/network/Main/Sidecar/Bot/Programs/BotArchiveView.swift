@@ -46,7 +46,7 @@ private struct BotArchivePage: View {
     /// it is where the person said
     @State private var isPlaced = false
     @State private var hasFileFailed = false
-    /// why it isn't there, in the system's words
+    /// that it isn't there
     @State private var placeProblem: String?
 
     private var title: String { isSharing ? String(localized: "Share") : sidecarText("programs_export") }
@@ -93,7 +93,7 @@ private struct BotArchivePage: View {
                 held.file = nil
             case .failure(let error):
                 if (error as? CocoaError)?.code != .userCancelled {
-                    placeProblem = error.localizedDescription
+                    placeProblem = sidecarText("file_not_saved_there")
                 }
             }
         }

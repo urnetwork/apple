@@ -21,8 +21,9 @@ final class WalletDisconnectModel: ObservableObject {
     enum Step: Equatable {
         /// what disconnecting means, before a code is sent
         case confirm
-        /// the code went to these masked addresses, joined with ", "
-        case enterCode(sentTo: String)
+        /// the code went to these masked addresses, joined with ", "; nil
+        /// where the answer was lost, so it may be on its way
+        case enterCode(sentTo: String?)
     }
 
     /// An answer that ends the sheet: the card reads the wallet again.
@@ -41,6 +42,10 @@ final class WalletDisconnectModel: ObservableObject {
     }
     @Published private(set) var isBusy = false
     @Published private(set) var errorMessage: String?
+    /// A new code stops the one that may be on its way, so it waits a minute.
+    @Published private(set) var canSendAgain = false
+
+    private static let sendAgainWaitNanoseconds: UInt64 = 60_000_000_000
 
     private let client: EarningsClient
 
@@ -61,9 +66,17 @@ final class WalletDisconnectModel: ObservableObject {
         errorMessage = nil
         let (result, err) = await client.walletDisconnectCode()
         isBusy = false
-        if let err {
-            print("[WalletDisconnect] code request error: \(err.localizedDescription)")
-            errorMessage = Self.genericText
+        if let failure = ApiFailure.of(err) {
+            if failure.outcomeUnknown {
+                step = .enterCode(sentTo: nil)
+                canSendAgain = false
+                Task { [weak self] in
+                    try? await Task.sleep(nanoseconds: Self.sendAgainWaitNanoseconds)
+                    self?.canSendAgain = true
+                }
+            } else {
+                errorMessage = failure.text(failed: Self.genericText)
+            }
             return nil
         }
         guard let result else {
@@ -91,9 +104,11 @@ final class WalletDisconnectModel: ObservableObject {
         errorMessage = nil
         let (result, err) = await client.walletDisconnect(code: code)
         isBusy = false
-        if let err {
-            print("[WalletDisconnect] disconnect request error: \(err.localizedDescription)")
-            errorMessage = Self.genericText
+        if let failure = ApiFailure.of(err) {
+            errorMessage = failure.text(
+                failed: Self.genericText,
+                outcomeUnknown: String(localized: "We couldn't confirm the wallet was disconnected. Try again: the code still works if it wasn't used.")
+            )
             return nil
         }
         guard let result else {
@@ -203,7 +218,7 @@ struct WalletDisconnectSheet: View {
                         accessibilityIdentifier: "earnings.wallet.disconnect.sendCode"
                     )
                 case .enterCode(let sentTo):
-                    Text("We sent a code to \(sentTo). Enter it to disconnect the wallet.")
+                    sentLine(sentTo)
                         .font(themeManager.currentTheme.secondaryBodyFont)
                         .foregroundColor(themeManager.currentTheme.textColor)
                         .fixedSize(horizontal: false, vertical: true)
@@ -241,6 +256,21 @@ struct WalletDisconnectSheet: View {
                             }
                         }
                     )
+                    if sentTo == nil {
+                        UrButton(
+                            text: "Send a new code",
+                            action: {
+                                Task {
+                                    if let ending = await model.sendCode() {
+                                        ended(ending)
+                                    }
+                                }
+                            },
+                            style: .outlineSecondary,
+                            enabled: model.canSendAgain && !model.isBusy,
+                            accessibilityIdentifier: "earnings.wallet.disconnect.sendAgain"
+                        )
+                    }
                 }
 
                 Button(action: dismiss) {
@@ -256,6 +286,13 @@ struct WalletDisconnectSheet: View {
             .frame(maxWidth: .infinity, alignment: .leading)
         }
         .background(themeManager.currentTheme.backgroundColor)
+    }
+
+    private func sentLine(_ sentTo: String?) -> Text {
+        guard let sentTo else {
+            return Text("We couldn't confirm a code was sent. If one arrives, enter it. Otherwise, ask for a new one in a minute.")
+        }
+        return Text("We sent a code to \(sentTo). Enter it to disconnect the wallet.")
     }
 
     @ViewBuilder

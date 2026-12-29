@@ -219,7 +219,7 @@ func TestCryptoStartCallFailureIsWordedByItsKind(t *testing.T) {
 	refusal := checkoutSignInAgainFunc(t, checkoutSignInAgainCrypto, crypto, `static func refusal(_ refusal: CryptoPurchaseRefusal) -> String {`)
 	checkoutSignInAgainRequire(t, checkoutSignInAgainCrypto, refusal,
 		`if refusal.code.isEmpty { return startUnknownLine }`,
-		`if ApiFailure.isKind(refusal.code) { return ApiFailure(kind: refusal.code).text(failed: startUnknownLine) }`,
+		`if ApiFailure.isKind(refusal.code) { return ApiFailure(kind: refusal.code).text( failed: startUnknownLine, outcomeUnknown: String(localized: "We couldn't confirm the invoice opened. Start again: if it opened, you'll see it.") ) }`,
 		`return message( code: refusal.code, words: refusal.message, screenLine: notChargedLine )`,
 	)
 	kindAt := strings.Index(refusal, "ApiFailure.isKind(refusal.code)")

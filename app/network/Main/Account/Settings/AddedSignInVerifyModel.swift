@@ -141,7 +141,8 @@ final class AddedSignInVerifyModel: ObservableObject {
         }
         let transportError = err != nil || result == nil
         let sendError = transportError ? nil : result?.error
-        let notice = VerifySendNotice.decide(transportError: transportError, sendError: sendError)
+        let notice = err.map(VerifySendNotice.callFailed)
+            ?? VerifySendNotice.decide(transportError: transportError, sendError: sendError)
 
         isSending = false
         guard self.userAuth == userAuth else {

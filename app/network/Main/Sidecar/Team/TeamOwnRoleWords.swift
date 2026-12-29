@@ -142,10 +142,13 @@ enum TeamOwnRoleWords {
 
     /// How many devices pause beside those that are listed, nil for none.
     static func more(_ turnOn: TeamOwnRoleScreen.TurnOn) -> String? {
-        let count = max(turnOn.hasMoreDevices ? 1 : 0, turnOn.deviceCount - Int64(turnOn.devices.count))
+        // the server's own list was cut: nobody knows how many more there are
+        if turnOn.hasMoreDevices {
+            return sidecarText("team_own_roles_turn_on_more")
+        }
+        let count = turnOn.deviceCount - Int64(turnOn.devices.count)
         guard 0 < count else { return nil }
-        // as many at least
-        return sidecarText("team_rules_effects_more", count.formatted() + (turnOn.hasMoreDevices ? "+" : ""))
+        return sidecarText("team_rules_effects_more", count.formatted())
     }
 
     // MARK: the role

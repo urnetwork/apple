@@ -22,6 +22,16 @@ struct NamePageTests {
         #expect(NameWords.claim(.init(id: "c", name: "ravenwood", stateId: "a newer state")) == nil)
     }
 
+    /// Who claimed the name is said with how.
+    @Test func aNameClaimedWithXSaysWhose() {
+        var screen = NamePageScreen()
+        #expect(NameWords.binding(screen) == nil)
+        screen.bindingId = SdkSidecarNameBindingX
+        #expect(NameWords.binding(screen) == sidecarText("name_claimed_with_x"))
+        screen.handle = "@ravenwood"
+        #expect(NameWords.binding(screen) == sidecarText("name_claimed_with_x_handle", sidecarAddress("@ravenwood")))
+    }
+
     /// The day a name moves is in the words before the claim, and what is given up
     /// for it.
     @Test func anOfferSaysWhatItDoes() {

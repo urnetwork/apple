@@ -467,11 +467,7 @@ struct ContentView: View {
                     offersUpgrade: clientLimit.offersUpgrade
                 )
             } else {
-                // the account's cap of active sessions says how to free one
-                snackbarManager.showSnackbar(message: SessionLimitReachedError.message(for: error)
-                    ?? (isSwitchingNetwork
-                        ? String(localized: "There was an error logging in")
-                        : String(localized: "There was an error creating your network. Please try again later.")))
+                snackbarManager.showSnackbar(message: deviceSignInFailureText(error, newNetwork: login.newNetwork))
             }
         }
     }
@@ -509,8 +505,7 @@ struct ContentView: View {
                 if let clientLimit = error as? NetworkClientLimitError {
                     signInRetryMessage = ClientLimitNotice.body(offersUpgrade: clientLimit.offersUpgrade)
                 } else {
-                    signInRetryMessage = SessionLimitReachedError.message(for: error)
-                        ?? String(localized: "There was an error creating your network. Please try again later.")
+                    signInRetryMessage = deviceSignInFailureText(error, newNetwork: limit.login.newNetwork, triesAgain: true)
                 }
             }
         }

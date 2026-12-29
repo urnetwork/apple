@@ -187,7 +187,7 @@ struct FileLinkOpenSheet: View {
     @State private var isPlacing = false
     /// it is where the person said
     @State private var isPlaced = false
-    /// why it isn't there, in the system's words
+    /// that it isn't there
     @State private var placeProblem: String?
     /// there is no room for it on this device, or no place
     @State private var hasNoPlace = false
@@ -244,7 +244,7 @@ struct FileLinkOpenSheet: View {
                 KitAnnouncement.say(sidecarText("filelink_got"))
             case .failure(let error):
                 if (error as? CocoaError)?.code != .userCancelled {
-                    placeProblem = error.localizedDescription
+                    placeProblem = sidecarText("file_not_saved_there")
                 }
             }
         }

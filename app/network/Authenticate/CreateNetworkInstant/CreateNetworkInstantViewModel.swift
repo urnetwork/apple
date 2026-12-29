@@ -83,7 +83,13 @@ extension CreateNetworkInstantView {
                 // the account's cap of active sessions says how to free one,
                 // and a refusal says why in the server's words
                 // (signInFailureText, the sdk's SignInErrorText)
-                errorMessage = signInFailureText(error, generic: "There was an error creating your account. Please try again.")
+                if ApiFailure.of(error)?.outcomeUnknown == true {
+                    // the next try is answered as the first one, with its
+                    // recovery phrase (the sdk's api_sign_up_resume.go)
+                    errorMessage = String(localized: "We couldn't confirm your account was created. Try again now without changing anything: if it was created, its recovery phrase will be shown.")
+                } else {
+                    errorMessage = signInFailureText(error, generic: "There was an error creating your account. Please try again.")
+                }
                 return nil
             }
 

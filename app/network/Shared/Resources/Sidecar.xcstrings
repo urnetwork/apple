@@ -118565,6 +118565,7 @@
     },
     "approval_unlock_no_agent" : {
       "comment" : "Pending approvals and the card of a request in a run, on Windows, Linux and the Mac, where the person approves what an agent on this computer asks with the computer's own unlock (Windows Hello, Touch ID, or the account's password). A line under the request after the person pressed Approve and no unlock came, so nothing was approved and the request still waits. Linux: the desktop has no program that can show the system's password prompt (UNLOCK_NO_AGENT). Another device: a phone or computer that is signed in to the same network.",
+      "extractionState" : "stale",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -225927,6 +225928,7 @@
     },
     "bot_sessions_last_active" : {
       "comment" : "Android Bot Sessions (T9 in DESIGN-UI.md). Last activity detail for a session result. {time} is a localized date and time.",
+      "extractionState" : "stale",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -447975,6 +447977,7 @@
     },
     "coming_bot_line" : {
       "comment" : "The Bot tab (T1) before it is built: one line, under Coming soon, on what Bot will be. Bot is called private, never fully private (Q-OB-17). An agent is an AI agent; a secure enclave is a sealed machine in the cloud.",
+      "extractionState" : "stale",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -448154,6 +448157,7 @@
     },
     "coming_compute_balance_line" : {
       "comment" : "Account > Compute balance (T7) before it is built: one line, under Coming soon, on what it will show. All time as in since the network's first charge.",
+      "extractionState" : "stale",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -508828,6 +508832,7 @@
     },
     "delete_account_connections_checking" : {
       "comment" : "The delete-account dialog: shown while the dialog reads the person's sign-ins at other companies. The delete button waits.",
+      "extractionState" : "stale",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -526824,6 +526829,7 @@
     },
     "extension_setting_not_saved" : {
       "comment" : "Browser extension popup, under the Kill switch or the location sync toggle when saving a change failed: the toggle went back to its previous state.",
+      "extractionState" : "stale",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -545619,6 +545625,7 @@
     },
     "filelink_choose" : {
       "comment" : "File links. The button that picks the file to share by link.",
+      "extractionState" : "stale",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -550094,6 +550101,7 @@
     },
     "filelink_keep_file" : {
       "comment" : "File links, in the sheet of a new link on a computer: the shared file is the person's own, not a copy.",
+      "extractionState" : "stale",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -666367,6 +666375,7 @@
     },
     "name_changed_hands" : {
       "comment" : "Shown for 90 days where somebody buys for a network by its name, opens an invitation or a share, or signs in to a site with URnetwork: another network had this name before. Say no more than that.",
+      "extractionState" : "stale",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -950081,6 +950090,7 @@
     },
     "sidecar_notice_finish_channel" : {
       "comment" : "The name of the notification channel for sessions and programs that ended, in Android's own settings.",
+      "extractionState" : "stale",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -953220,6 +953230,7 @@
     },
     "sidecar_notice_security_channel" : {
       "comment" : "The name of the notification channel for security notices in Android's own settings, beside Approvals and Mail.",
+      "extractionState" : "stale",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -1039147,6 +1039158,7 @@
     },
     "storage_move_left_prompt" : {
       "comment" : "DESIGN-UI.md ST7 to ST16, moving storage to our servers. The title of the phone's own question for the fingerprint, face or PIN, after the person said yes to storage_move_left_ask: how many folders that can't be kept they give up.",
+      "extractionState" : "stale",
       "localizations" : {
         "ar" : {
           "variations" : {
@@ -1051172,6 +1051184,7 @@
     },
     "storage_move_turn_on_body" : {
       "comment" : "DESIGN-UI.md ST7 to ST16, moving storage to our servers. Under storage_move_turn_on_title and over the list of devices. Nobody could say yet whether one of them has the key of a folder that the lost device brought. {device} is the name of the lost device.",
+      "extractionState" : "stale",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -1051709,6 +1051722,7 @@
     },
     "storage_move_turn_on_title" : {
       "comment" : "DESIGN-UI.md ST7 to ST16, moving storage to our servers. After “Continue without it” (storage_move_lost_go_on), which did nothing yet: the title over a list of the person’s other devices, computers and phones, that have to be on first.",
+      "extractionState" : "stale",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -1307359,7 +1307373,7 @@
       }
     },
     "unsaved_queue_full" : {
-      "comment" : "A file was saved while the storage was away or full, and this device can't keep any more changes until it is back. What was to be saved is not kept, so the person must not close it.",
+      "comment" : "Changes that aren’t in your storage (unsent_title, Account > Storage): what the person chose for a file had to wait on this device, as the device that holds the storage can’t be reached, and this device keeps as many changes as it may. Nothing changed, and the file stays in the list.",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -1318733,6 +1318747,7 @@
     },
     "ur_busy_other" : {
       "comment" : "The app's connection to ur, the program of URnetwork that runs in the background on a computer (`ur daemon`), on the desktop apps. In the place of the Burner, Bot, Support and Account screens while the app has no connection to it. Another person who was signed in to the app before pressed something that still runs, for example a setup. Says neither what runs nor for whom.",
+      "extractionState" : "stale",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -1327705,6 +1327720,7 @@
     },
     "work_notice_channel" : {
       "comment" : "The name of the notification channel for sessions that go on with the screen off, in Android's own settings.",
+      "extractionState" : "stale",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -1329706,6 +1329722,7 @@
     },
     "work_notice_stop" : {
       "comment" : "A phone's notification about sessions that go on after the person left the app. It shows on a locked phone too. The button that pauses them until the app is open again.",
+      "extractionState" : "stale",
       "localizations" : {
         "ar" : {
           "stringUnit" : {

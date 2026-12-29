@@ -120,15 +120,19 @@ enum CheckoutRefusal {
     /// carries the sdk's kind of the call's error as its code
     /// (CryptoInvoiceState.errorCode) and the call's own text as its message,
     /// which is never shown (owner decision 5): busy, or sign in again for a
-    /// start refused before it was sent, else that checkout may not have
-    /// started and nothing was charged, as on Android and Windows. No code is
-    /// an answer that could not be read: the same line.
+    /// start refused before it was sent, that the invoice may be open where
+    /// nobody can tell, else that checkout may not have started and nothing
+    /// was charged, as on Windows. No code is an answer that could not be
+    /// read: that line too.
     static func refusal(_ refusal: CryptoPurchaseRefusal) -> String {
         if refusal.code.isEmpty {
             return startUnknownLine
         }
         if ApiFailure.isKind(refusal.code) {
-            return ApiFailure(kind: refusal.code).text(failed: startUnknownLine)
+            return ApiFailure(kind: refusal.code).text(
+                failed: startUnknownLine,
+                outcomeUnknown: String(localized: "We couldn't confirm the invoice opened. Start again: if it opened, you'll see it.")
+            )
         }
         return message(
             code: refusal.code,

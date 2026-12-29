@@ -144,12 +144,36 @@ struct ExtenderShareCode: View {
 
     // the code is generated once per payload, not on every body evaluation
     @State private var image: CGImage? = nil
+    // the payload is more than a code holds
+    @State private var isTooLarge = false
 
     /// the mark's share of the code's width; level H recovers about 30% of the
     /// modules, and a fifth of the width is well inside that
     private var markSize: CGFloat { size * 0.2 }
 
     var body: some View {
+        Group {
+            if isTooLarge {
+                Text("The share code is too large for a QR code. Copy the share text instead.")
+                    .fixedSize(horizontal: false, vertical: true)
+            } else {
+                code
+            }
+        }
+        .onAppear {
+            draw(text)
+        }
+        .onChange(of: text) { text in
+            draw(text)
+        }
+    }
+
+    private func draw(_ text: String) {
+        image = extenderShareQrImage(text)
+        isTooLarge = image == nil && !text.isEmpty
+    }
+
+    private var code: some View {
         ZStack {
             if let image {
                 Image(decorative: image, scale: 1)
@@ -177,12 +201,6 @@ struct ExtenderShareCode: View {
         .frame(width: size, height: size)
         .background(Color.white)
         .accessibilityHidden(true)
-        .onAppear {
-            image = extenderShareQrImage(text)
-        }
-        .onChange(of: text) { text in
-            image = extenderShareQrImage(text)
-        }
     }
 }
 

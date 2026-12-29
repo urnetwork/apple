@@ -53,6 +53,10 @@ func createNetworkFailureMessage(_ error: Error, bittensorWalletId: String? = ni
     if case NetworkCreateError.refused(let message) = error, let reason = signInRefusalText(message) {
         return reason
     }
+    if ApiFailure.of(error)?.outcomeUnknown == true {
+        // the sdk sends the same sign-up again as the first one (api_sign_up_resume.go)
+        return String(localized: "We couldn't confirm your account was created. Try again without changing anything: if it was created, you'll be signed in to it.")
+    }
     return "There was an error creating your network. Please try again."
 }
 

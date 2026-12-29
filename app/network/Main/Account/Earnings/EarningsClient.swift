@@ -577,7 +577,7 @@ final class EarningsSdkClient: EarningsClient {
 
     func claimNow(coldkeySs58: String) async -> SnClaimNowOutcome {
         guard let device else {
-            return .failed("local_state_unavailable")
+            return .failed(SnClaimText.claimNowFailed(code: ""))
         }
         let result: SdkSnClaimNowResult? = await withCheckedContinuation { continuation in
             device.snClaimNow(coldkeySs58, callback: SnClaimNowCallback { result, _ in
@@ -585,10 +585,10 @@ final class EarningsSdkClient: EarningsClient {
             })
         }
         guard let result else {
-            return .failed("empty_result")
+            return .failed(SnClaimText.claimNowFailed(code: ""))
         }
-        if let error = Self.error(result.error) {
-            return .failed(error.localizedDescription)
+        if let error = result.error {
+            return .failed(SnClaimText.claimNowFailed(code: error.code))
         }
         if result.requested {
             return .requested

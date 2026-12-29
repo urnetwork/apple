@@ -120,7 +120,8 @@ extension CreateNetworkVerifyView {
                     
                     let transportError = err != nil || result == nil
                     continuation.resume(returning: (
-                        VerifySendNotice.decide(transportError: transportError, sendError: result?.error),
+                        err.map(VerifySendNotice.callFailed)
+                            ?? VerifySendNotice.decide(transportError: transportError, sendError: result?.error),
                         transportError ? 0 : (result?.error?.retryAfterSeconds ?? 0)
                     ))
                     

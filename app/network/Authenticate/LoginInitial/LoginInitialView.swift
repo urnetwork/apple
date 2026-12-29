@@ -433,7 +433,7 @@ struct LoginInitialView: View {
         case .success(let args):
 
             let result = await viewModel.authLogin(args: args, request: request)
-            await self.handleAuthLoginResult(result, request: request)
+            await self.handleAuthLoginResult(result, request: request, failureMessage: walletSignInUnconfirmedText(result))
             guard request.isCurrent else { return }
             viewModel.presentSigninWithSolanaSheet = false
             viewModel.setIsSigningMessage(false)

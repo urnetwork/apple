@@ -84,6 +84,21 @@ enum SnClaimText {
     static func claimableEpochs(_ count: Int, bundle: Bundle? = nil) -> String {
         String(localized: "Claimable epochs: \(count)", bundle: bundle)
     }
+
+    /// Why Claim now wasn't taken, by the sdk's code of its failure (SnError),
+    /// whose text is never shown. The status is read again after it.
+    static func claimNowFailed(code: String) -> String {
+        switch code {
+        case SdkSnErrorCodeOutcomeUnknown, SdkSnErrorCodeInProgress:
+            return String(localized: "We couldn't confirm the claim. Checking its status.")
+        case SdkSnErrorCodeNotSent:
+            return String(localized: "Sign in again, then try once more.")
+        case SdkSnErrorCodeRetryShortly:
+            return String(localized: "The service is busy right now. Try again in a moment.")
+        default:
+            return String(localized: "The claim couldn't be asked for. Try again later.")
+        }
+    }
 }
 
 /// One finalized epoch's entitlement in the settlement vault.

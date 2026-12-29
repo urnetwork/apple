@@ -117,20 +117,22 @@ class MockUrApiService: UrApiServiceProtocol {
         return SdkAuthVerifyResult()
     }
 
-    func authEmailChange(newEmail: String) async -> (result: SdkAuthEmailChangeResult?, err: Error?) {
-        return (SdkAuthEmailChangeResult(), nil)
+    func authEmailChange(newEmail: String) async -> SdkAuthEmailChangeRecheck? {
+        let change = SdkAuthEmailChangeRecheck()
+        change.outcome = SdkRecheckOutcomeDone
+        change.result = SdkAuthEmailChangeResult()
+        return change
     }
 
-    func authEmailChangeConfirm(currentCode: String, newCode: String) async -> (result: SdkAuthEmailChangeConfirmResult?, err: Error?) {
-        return (SdkAuthEmailChangeConfirmResult(), nil)
+    func authEmailChangeConfirm(currentCode: String, newCode: String, newEmail: String) async -> SdkAuthEmailChangeConfirmRecheck? {
+        let change = SdkAuthEmailChangeConfirmRecheck()
+        change.outcome = SdkRecheckOutcomeDone
+        change.result = SdkAuthEmailChangeConfirmResult()
+        return change
     }
 
     func authEmailChangeCancel() async -> (result: SdkAuthEmailChangeCancelResult?, err: Error?) {
         return (SdkAuthEmailChangeCancelResult(), nil)
-    }
-
-    func hasNetworkCredential() -> Bool {
-        return true
     }
 
     func removeAuth(authType: String) async throws -> SdkRemoveAuthResult {

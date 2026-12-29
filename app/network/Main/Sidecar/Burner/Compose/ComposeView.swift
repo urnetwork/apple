@@ -289,6 +289,15 @@ private struct ComposeFoot: View {
                 isBusy: screen.isSending
             )
             .keyboardShortcut(.return, modifiers: .command)
+            if screen.isRefused, screen.sentBeforeAt != nil {
+                KitButton(
+                    action: KitAction(
+                        label: sidecarText("mail_send_again_anyway"),
+                        isEnabled: !screen.isSending && controller != nil
+                    ) { controller?.sendAnyway() },
+                    isFullWidth: true
+                )
+            }
             if screen.canEdit {
                 KitButton(
                     action: KitAction(label: sidecarText("burner_edit_message")) { controller?.edit() },
@@ -318,6 +327,9 @@ private struct ComposeFoot: View {
         // nothing is wrong with the message, and it stays in the outbox
         if screen.isRefused, screen.errorId == "MAIL_BUSY" {
             return (sidecarText("burner_send_busy"), .caution, nil)
+        }
+        if screen.isRefused, let sentBefore = ComposeWords.sentBefore(screen.sentBeforeAt) {
+            return (sentBefore, .caution, nil)
         }
         if screen.isRefused {
             return (sidecarText("burner_not_sent"), .danger, ComposeWords.refusal(screen.errorId))

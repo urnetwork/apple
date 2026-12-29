@@ -159,6 +159,10 @@ enum StorageLineWords {
         case "storage_device_offer_size": return sidecarText("storage_device_offer_size", device, size)
         case "storage_end_days": return sidecarText("storage_end_days", line.count)
         case "storage_end_kept": return sidecarText("storage_end_kept", StorageWords.day(at))
+        case "storage_device_offer_enclave_ends":
+            return sidecarText("storage_device_offer_enclave_ends", device, StorageWords.day(at))
+        case "storage_device_offer_enclave_ends_title":
+            return sidecarText("storage_device_offer_enclave_ends_title", StorageWords.day(at))
         case "storage_move_blocked_device_pro":
             return sidecarText("storage_move_blocked_device_pro", device, button(line.buttonWordId) ?? "")
         case "storage_move_closed": return sidecarText("storage_move_closed", sidecarName(line.name))
@@ -205,6 +209,9 @@ enum StorageLineWords {
         case "retry": return String(localized: "Retry")
         case "try_again": return String(localized: "Try again")
         case "account_compute_balance": return sidecarText("account_compute_balance")
+        case "storage_copy_title": return sidecarText("storage_copy_title")
+        case "storage_device_offer_enclave_add_device":
+            return sidecarText("storage_device_offer_enclave_add_device")
         case "storage_end_renew": return sidecarText("storage_end_renew")
         case "storage_home_row": return sidecarText("storage_home_row")
         case "storage_home_second_export": return sidecarText("storage_home_second_export")
@@ -235,7 +242,9 @@ enum StorageLineWords {
     /// Nothing to fill in.
     static let plain: Set<String> = [
         "other_device_signs_out", "other_device_signs_out_unless",
-        "storage_device_blocked_none", "storage_device_choose", "storage_device_row", "storage_end_deleted",
+        "storage_device_blocked_none", "storage_device_choose", "storage_device_offer_enclave_keep_on",
+        "storage_device_offer_enclave_two_devices", "storage_device_offer_servers",
+        "storage_device_row", "storage_end_deleted",
         "storage_end_held", "storage_end_moving", "storage_end_read_only", "storage_end_title", "storage_end_today",
         "storage_end_what",
         "storage_export_open_app", "storage_home_blocked_device", "storage_home_blocked_plan", "storage_home_done",
@@ -245,12 +254,14 @@ enum StorageLineWords {
         "storage_move_account", "storage_move_ask_title", "storage_move_blocked_busy", "storage_move_blocked_owner",
         "storage_move_blocked_refused", "storage_move_cancel_body", "storage_move_cancel_title",
         "storage_move_changing_over", "storage_move_checking", "storage_move_clearing", "storage_move_copying",
+        "storage_move_enclave_back",
         "storage_move_kept_until", "storage_move_left_ask", "storage_move_listed_first", "storage_move_no_room",
         "storage_move_offer_files", "storage_move_offer_files_pro", "storage_move_offer_keep_on",
         "storage_move_offer_keep_open", "storage_move_offer_plan_end", "storage_move_offer_second",
         "storage_move_offer_settings", "storage_move_offer_title", "storage_move_offer_title_pro",
         "storage_move_offer_way_back", "storage_move_paused", "storage_move_readmit", "storage_move_still_works",
-        "storage_move_stopped", "storage_move_switch", "storage_move_title", "storage_move_together",
+        "storage_move_stopped", "storage_move_switch", "storage_move_then_servers", "storage_move_title",
+        "storage_move_together",
         "storage_move_unpaid", "storage_move_wait_approval", "storage_move_wait_connection", "storage_move_wait_first",
         "storage_move_wait_payment", "storage_move_wait_room", "storage_move_wait_server",
         "storage_part_done_urnetwork", "storage_part_moving_urnetwork", "storage_stays_devices_unnamed",
@@ -260,15 +271,17 @@ enum StorageLineWords {
     /// With a device alone.
     static let ofDevice: Set<String> = [
         "storage_device_offer_admin",
-        "storage_device_blocked_away", "storage_device_offer_enclave", "storage_device_offer_one_copy",
+        "storage_device_blocked_away", "storage_device_offer_enclave", "storage_device_offer_enclave_locks",
+        "storage_device_offer_enclave_restart", "storage_device_offer_one_copy",
         "storage_device_offer_reach", "storage_device_offer_reach_phone", "storage_device_wait",
         "storage_home_done_there", "storage_move_blocked_device", "storage_move_blocked_let_in",
         "storage_move_blocked_update", "storage_move_done_by",
-        "storage_move_done_by_phone", "storage_move_left_body", "storage_move_lost_gone", "storage_move_lost_title",
+        "storage_move_done_by_phone", "storage_move_enclave_gone", "storage_move_enclave_unconfirmed",
+        "storage_move_left_body", "storage_move_lost_gone", "storage_move_lost_title",
         "storage_move_offer_follows", "storage_move_offer_let_in", "storage_move_offer_there",
-        "storage_move_open_there", "storage_move_removed_body", "storage_move_removed_title",
+        "storage_move_open_there", "storage_move_place_lost", "storage_move_removed_body", "storage_move_removed_title",
         "storage_move_still_works_there", "storage_move_stopped_there", "storage_move_unpaid_there",
-        "storage_move_wait_room_there", "storage_part_done", "storage_part_moving",
+        "storage_move_wait_enclave", "storage_move_wait_room_there", "storage_part_done", "storage_part_moving",
         "storage_stays_devices_unnamed_device", "storage_stays_keep_on", "storage_stays_lost_unnamed_device",
         "storage_stays_people_unnamed_device",
     ]

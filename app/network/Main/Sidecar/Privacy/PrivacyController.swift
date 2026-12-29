@@ -322,3 +322,92 @@ private extension PrivacyScreen.Copy {
         }
     }
 }
+
+// MARK: saving a private value
+
+/// What the sheet that saves a secret draws. The value is never in it.
+struct SecretSaveScreen: SidecarScreenValue {
+    struct Place: Identifiable {
+        let id: String
+        /// the connected account's name, a person's words
+        let label: String
+        let address: String
+        /// an SdkSidecarHumanInputAddress* reason to read it twice, "" for none
+        let flagId: String
+        let isChosen: Bool
+    }
+
+    var version: Int64 = 0
+    var shown = KitShown.loading
+    /// empty: no connected service can have a secret saved for it
+    var places: [Place] = []
+    var name = ""
+    /// an SdkSidecarSecretSaveName*, "" for none
+    var nameErrorId = ""
+    var nameCharacterCount = 0
+    var canSave = false
+    var isSaving = false
+    var isSaved = false
+    /// an SdkSidecarSecretSaveError*, "" for none
+    var errorId = ""
+}
+
+/// One controller for one secret, closed with its sheet.
+final class SecretSaveController: SidecarScreenController {
+    private let saver: SdkSidecarSecretSaveViewController
+
+    init?(_ source: SidecarSource) {
+        guard let saver = source.sidecar.openSecretSaveViewController(source.api) else { return nil }
+        self.saver = saver
+    }
+
+    func listen(_ changed: @escaping () -> Void) -> () -> Void {
+        let sub = saver.add(SecretSaveChanges(changed))
+        return { sub?.close() }
+    }
+
+    func start() { saver.start() }
+    func stop() { saver.stop() }
+    func close() { saver.close() }
+
+    func read(after held: SecretSaveScreen?) -> SecretSaveScreen? {
+        guard let snapshot = saver.getSnapshot() else { return nil }
+        return SecretSaveScreen(
+            version: snapshot.version,
+            shown: KitShown(snapshot.read),
+            places: sidecarValues(snapshot.places?.len(), { snapshot.places?.get($0) }) {
+                .init(id: $0.key, label: $0.label, address: $0.address, flagId: $0.addressFlag, isChosen: $0.chosen)
+            },
+            name: snapshot.name,
+            nameErrorId: snapshot.nameErrorId,
+            nameCharacterCount: snapshot.nameCharacterCount,
+            canSave: snapshot.canSave,
+            isSaving: snapshot.saving,
+            isSaved: snapshot.saved,
+            errorId: snapshot.errorId
+        )
+    }
+
+    func refresh() { saver.refresh() }
+    func choose(_ place: SecretSaveScreen.Place) { saver.choose(place.id) }
+    func setName(_ name: String) { saver.setName(name) }
+
+    /// `secret` ends with this call.
+    func save(_ secret: PrivateBytes) {
+        defer { secret.clear() }
+        saver.save(secret.data)
+    }
+}
+
+/// The controller's listener, on an sdk thread.
+private final class SecretSaveChanges: NSObject, SdkSidecarSecretSaveListenerProtocol {
+    private let changed: () -> Void
+
+    init(_ changed: @escaping () -> Void) {
+        self.changed = changed
+    }
+
+    func secretSaveChanged() {
+        changed()
+    }
+}

@@ -15,7 +15,10 @@ struct PrivacyView: View {
 
     var body: some View {
         PrivacyPages(onErase: { open(.privacy(.erase($0))) }) { screen, controller, onOpen in
-            PrivacyList(screen: screen, controller: controller, onList: { open(.privacy($0)) }, onOpen: onOpen)
+            PrivacyList(
+                screen: screen, controller: controller, onList: { open(.privacy($0)) }, onOpen: onOpen,
+                onConnect: { open(.connectedServices(.home)) }
+            )
         }
     }
 }
@@ -27,7 +30,10 @@ struct PrivacyListView: View {
 
     var body: some View {
         PrivacyPages(onErase: { open(.privacy(.erase($0))) }) { screen, controller, onOpen in
-            PrivacyLongList(isSaved: isSaved, screen: screen, controller: controller, onOpen: onOpen)
+            PrivacyLongList(
+                isSaved: isSaved, screen: screen, controller: controller, onOpen: onOpen,
+                onConnect: { open(.connectedServices(.home)) }
+            )
         }
     }
 }
@@ -66,6 +72,10 @@ private struct PrivacyList: View {
     /// opens the page of one of the two lists, or the one that erases
     let onList: (PrivacyRoute) -> Void
     let onOpen: (String) -> Void
+    /// the page of the connected services
+    let onConnect: () -> Void
+
+    @State private var isSaving = false
 
     var body: some View {
         KitScreen(title: sidecarText("private_title")) {
@@ -99,6 +109,13 @@ private struct PrivacyList: View {
             }
             PrivacyTeamFlagSection(screen: screen, onOpen: onOpen)
         }
+        .modifier(SecretSaveOpening(
+            isOpen: $isSaving, onChanged: { controller?.refresh() }, onConnect: onConnect
+        ))
+    }
+
+    private var saveRow: some View {
+        KitRow(title: sidecarText("private_save_title"), end: .go(), action: { isSaving = true })
     }
 
     /// A list that couldn't be read says so in its row's place.
@@ -124,6 +141,7 @@ private struct PrivacyList: View {
                         end: .go(screen.savedCount.formatted()),
                         action: { onList(.saved) }
                     )
+                    saveRow
                 }
             }
         }
@@ -153,6 +171,10 @@ private struct PrivacyList: View {
             } else {
                 KitRows(rows: screen.saved) { SavedSecretRow(secret: $0, onOpen: onOpen) }
             }
+            if !screen.isSavedUnavailable {
+                KitGroup { saveRow }
+                    .padding(.top, KitSpace.gap(.tight))
+            }
         }
     }
 }
@@ -166,7 +188,9 @@ private struct PrivacyLongList: View {
     let screen: PrivacyScreen
     let controller: PrivacyController?
     let onOpen: (String) -> Void
+    let onConnect: () -> Void
 
+    @State private var isSaving = false
     @State private var query = ""
     /// the kind that the person chose to see alone, "" for none
     @State private var chosenId = ""
@@ -193,6 +217,13 @@ private struct PrivacyLongList: View {
                     KitSearch(text: $query, label: sidecarText("burner_search_title"))
                 }
             }
+            if isSaved && !screen.isLoading && !screen.isSavedUnavailable {
+                KitSection {
+                    KitGroup {
+                        KitRow(title: sidecarText("private_save_title"), end: .go(), action: { isSaving = true })
+                    }
+                }
+            }
             if screen.isLoading {
                 KitSection { KitSkeleton(count: 4) }
             } else if isSaved ? screen.isSavedUnavailable : screen.areEntriesUnavailable {
@@ -216,6 +247,9 @@ private struct PrivacyLongList: View {
         .kitOnChange(of: Narrowed(
             text: query, sectionId: sectionId, controller: controller.map { ObjectIdentifier($0) }
         )) { controller?.narrow(text: $0.text, sectionId: $0.sectionId) }
+        .modifier(SecretSaveOpening(
+            isOpen: $isSaving, onChanged: { controller?.refresh() }, onConnect: onConnect
+        ))
     }
 }
 
@@ -412,7 +446,154 @@ private struct SavedSecretPage: View {
     }
 }
 
+// MARK: saving a secret
+
+/// The sheet over one of the two pages that saves a secret.
+private struct SecretSaveOpening: ViewModifier {
+    @Binding var isOpen: Bool
+    /// the list under it reads again
+    let onChanged: () -> Void
+    let onConnect: () -> Void
+
+    func body(content: Content) -> some View {
+        content.signedInSheet(isPresented: $isOpen) {
+            SidecarScreen(open: SecretSaveController.init) { screen, controller in
+                SecretSaveSheet(
+                    screen: screen ?? SecretSaveScreen(), controller: controller, onChanged: onChanged,
+                    onConnect: {
+                        isOpen = false
+                        onConnect()
+                    },
+                    onClose: { isOpen = false }
+                )
+            }
+        }
+    }
+}
+
+/// One secret for one address of a connected service (T41).
+private struct SecretSaveSheet: View {
+    @Environment(\.presentationActive) private var presentationActive
+    /// in no saved state, and gone with the sheet
+    @StateObject private var entry = SecretEntry()
+
+    let screen: SecretSaveScreen
+    let controller: SecretSaveController?
+    let onChanged: () -> Void
+    let onConnect: () -> Void
+    let onClose: () -> Void
+
+    var body: some View {
+        KitSheet(heading: sidecarText("private_save_title")) {
+            KitPageNote(sidecarText("private_save_intro"))
+            places
+            BotFormField(
+                label: String(localized: "Name"), value: screen.name, kind: .name,
+                note: PrivacyWords.name(error: screen.nameErrorId, count: screen.nameCharacterCount) == nil
+                    ? sidecarText("private_save_name_line") : nil,
+                isEnabled: !screen.isSaving
+            ) { controller?.setName($0) }
+                .padding(.top, KitSpace.gap(.block))
+            if let wrong = PrivacyWords.name(error: screen.nameErrorId, count: screen.nameCharacterCount) {
+                KitNote(text: wrong, tone: .danger)
+                    .onAppear { KitAnnouncement.say(wrong) }
+            }
+            SecretField(
+                label: sidecarText("private_secret"), entry: entry,
+                note: sidecarText("private_save_value_line"), isEnabled: !screen.isSaving
+            )
+            .padding(.top, KitSpace.gap(.block))
+            KitPageNote(sidecarText("private_save_redacted"))
+            KitOutcome(PrivacyWords.saveFailed(screen.errorId))
+        } foot: {
+            KitButtonPair(
+                secondary: KitAction(label: String(localized: "Cancel"), isEnabled: !screen.isSaving, run: onClose),
+                primary: KitAction(
+                    label: String(localized: "Save"),
+                    isEnabled: screen.canSave && !entry.isEmpty && controller != nil
+                ) { controller?.save(entry.take()) },
+                isBusy: screen.isSaving
+            )
+        }
+        .secretForm()
+        .sheetWaits(screen.isSaving)
+        // left for another app, or closed: the value goes
+        .onChange(of: presentationActive) { isActive in
+            if !isActive {
+                entry.clear()
+            }
+        }
+        .onDisappear { entry.clear() }
+        .onChange(of: screen.isSaved) { isSaved in
+            guard isSaved else { return }
+            onChanged()
+            onClose()
+        }
+        // it may be in the list under this sheet
+        .onChange(of: screen.errorId) { errorId in
+            if errorId == SdkSidecarSecretSaveErrorUnsure {
+                onChanged()
+            }
+        }
+    }
+
+    private var places: some View {
+        KitSection(title: sidecarText("private_save_place")) {
+            KitRead(
+                shown: screen.shown,
+                words: .page(
+                    empty: sidecarText("private_save_no_place"), failed: sidecarText("sidecar_state_unavailable"),
+                    emptyAction: KitAction(label: sidecarText("settings_connected_services"), run: onConnect)
+                ),
+                skeletonCount: 1,
+                isInCard: true,
+                onRetry: { controller?.refresh() }
+            ) {
+                KitGroup {
+                    ForEach(screen.places) { place in
+                        KitRow(
+                            title: sidecarName(place.label),
+                            supporting: PrivacyWords.address(place),
+                            end: .choice(isChosen: place.isChosen),
+                            isEnabled: !screen.isSaving,
+                            isWhole: true,
+                            action: { controller?.choose(place) }
+                        )
+                    }
+                }
+            }
+        }
+    }
+}
+
 enum PrivacyWords {
+    /// The address, and under it why to read it twice.
+    static func address(_ place: SecretSaveScreen.Place) -> String {
+        [sidecarAddress(place.address), HumanInputForm.address(flagId: place.flagId)]
+            .compactMap { $0 }.joined(separator: "\n")
+    }
+
+    /// What is wrong with the name, nil for nothing.
+    static func name(error: String, count: Int) -> String? {
+        switch error {
+        case SdkSidecarSecretSaveNameCharacters:
+            return sidecarText("private_save_name_characters", count.formatted())
+        case SdkSidecarSecretSaveNameTaken: return sidecarText("private_save_name_taken")
+        default: return nil
+        }
+    }
+
+    /// Why the last press saved nothing, nil for none.
+    static func saveFailed(_ errorId: String) -> String? {
+        switch errorId {
+        case "": return nil
+        case SdkSidecarSecretSaveErrorValue: return sidecarText("private_save_value_wrong")
+        case SdkSidecarSecretSaveErrorPlace: return sidecarText("private_save_place_gone")
+        case SdkSidecarSecretSaveErrorUnsure: return sidecarText("private_save_unsure")
+        default: return sidecarText("private_save_failed")
+        }
+    }
+
     /// What the redaction just made didn't reach: what left the history before
     /// it, the exports, and who was sent the value.
     static func reach(_ reach: PrivacyScreen.Reach) -> [String] {

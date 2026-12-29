@@ -141,6 +141,7 @@ struct CalendarAddSheet: View {
                 hasEye: true
             )
             .padding(.top, KitSpace.gap(.block))
+            connection
             checking
         } foot: {
             KitButtonPair(
@@ -153,6 +154,31 @@ struct CalendarAddSheet: View {
                 isBusy: add.isChecking
             )
         }
+    }
+
+    /// Through the network unless the person says otherwise: it is never
+    /// chosen for them.
+    @ViewBuilder
+    private var connection: some View {
+        if add.canChooseConnection {
+            KitSection(title: sidecarText("calendar_add_over_title")) {
+                KitGroup {
+                    way("calendar_add_over_network", isOwn: false)
+                    way("calendar_add_over_device", isOwn: true)
+                }
+            }
+        }
+    }
+
+    private func way(_ key: String, isOwn: Bool) -> some View {
+        KitRow(
+            title: sidecarText(key),
+            supporting: sidecarText(key + "_note"),
+            end: .choice(isChosen: add.isOwnConnection == isOwn),
+            isEnabled: !add.isChecking,
+            isWhole: true,
+            action: { controller?.setOwnConnection(isOwn) }
+        )
     }
 
     @ViewBuilder
@@ -275,6 +301,9 @@ struct CalendarAddSheet: View {
                 }
             }
             KitPageNote(CalendarsWords.reach(add.reachId))
+            if let over = CalendarsWords.over(add.overId, isOwn: add.isOwnConnection) {
+                KitPageNote(over)
+            }
             if !add.hosts.isEmpty {
                 KitPageNote(sidecarText(
                     "calendar_add_hosts", add.hosts.map(sidecarName).formatted(.list(type: .and))

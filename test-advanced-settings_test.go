@@ -1153,7 +1153,8 @@ func advancedBody(t *testing.T, source string, head string) string {
 
 // A Swift file that names something of the sdk imports it: without the import
 // it reads fine and does not compile. A name of the app's own that starts with
-// Sdk needs none.
+// Sdk needs none, and neither does a test of the app, which gets the names
+// through the app it tests.
 func TestSwiftFilesThatNameTheSdkImportIt(t *testing.T) {
 	_, source, _, ok := runtime.Caller(0)
 	if !ok {
@@ -1167,8 +1168,17 @@ func TestSwiftFilesThatNameTheSdkImportIt(t *testing.T) {
 	own := map[string]bool{}
 	names := map[string][]string{}
 	err := filepath.WalkDir(filepath.Join(root, "app"), func(path string, entry os.DirEntry, err error) error {
-		if err != nil || entry.IsDir() || filepath.Ext(path) != ".swift" {
+		if err != nil {
 			return err
+		}
+		if entry.IsDir() {
+			if name := entry.Name(); name == "networkTests" || name == "networkUITests" {
+				return filepath.SkipDir
+			}
+			return nil
+		}
+		if filepath.Ext(path) != ".swift" {
+			return nil
 		}
 		rel, err := filepath.Rel(root, path)
 		if err != nil {

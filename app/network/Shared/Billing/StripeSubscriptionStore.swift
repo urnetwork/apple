@@ -334,8 +334,8 @@ final class StripeSubscriptionStore: ObservableObject, SubscriptionStore {
             guard attempt == self.attempt else { return }
             refuse(code: code, message: message)
             return
-        } catch let error as StripeBillingError where error.isTrialLimit {
-            // the trial can't start now: every later stage is refused as well
+        } catch let error as StripeBillingError where error.isStartLimit {
+            // no purchase like this one can start now: every later stage is refused as well
             guard attempt == self.attempt else { return }
             fail(message: error.errorDescription, errorClass: "transport")
             return
@@ -375,7 +375,7 @@ final class StripeSubscriptionStore: ObservableObject, SubscriptionStore {
             guard attempt == self.attempt else { return }
             refuse(code: code, message: message)
             return
-        } catch let error as StripeBillingError where error.isTrialLimit {
+        } catch let error as StripeBillingError where error.isStartLimit {
             guard attempt == self.attempt else { return }
             fail(message: error.errorDescription, errorClass: "transport")
             return
@@ -417,7 +417,7 @@ final class StripeSubscriptionStore: ObservableObject, SubscriptionStore {
         } catch StripeBillingError.refusal(let code, let message) {
             guard attempt == self.attempt else { return }
             refuse(code: code, message: message)
-        } catch let error as StripeBillingError where error.isTrialLimit {
+        } catch let error as StripeBillingError where error.isStartLimit {
             guard attempt == self.attempt else { return }
             fail(message: error.errorDescription, errorClass: "transport")
         } catch {

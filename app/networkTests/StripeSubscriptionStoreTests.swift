@@ -162,6 +162,26 @@ struct StripeSubscriptionStoreTests {
         }
     }
 
+    /// So does a limit on every card purchase, with a line of its own.
+    @Test @MainActor func tooManyPurchasesSayWhenToTryAgain() async {
+        let retryAt = Date(timeIntervalSince1970: 1_798_639_860)
+        let client = FakeClient()
+        client.paymentSheet = .failure(StripeBillingError.purchaseLimit(retryAt: retryAt))
+        let store = Self.store(client)
+        await store.purchase(plan: .monthly, onSuccess: {})
+        #expect(store.purchaseError == "Too many attempts. You can try again after \(CheckoutRefusal.retryTime(retryAt)). Nothing was charged.")
+        #expect(client.calls.count == 1)
+        #expect(!store.isPurchasing)
+    }
+
+    /// With the welcome offer the question names today's price and every later year's.
+    @Test func theQuestionNamesBothPricesOfTheWelcomeOffer() {
+        let shown = Self.shown
+        let question = PayNowQuestion(shown: shown, firstYear: true, retryAt: nil)
+        #expect(question.chargeLine == "If you pay now, \(question.price) is charged today for the first year, then \(shown.yearly.display) every year.")
+        #expect(question.retryLine == nil)
+    }
+
     @Test @MainActor func theStoreIsStripe() {
         let store = Self.store(FakeClient())
         #expect(store.storeName == "stripe")

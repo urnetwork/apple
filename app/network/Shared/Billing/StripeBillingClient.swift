@@ -96,6 +96,9 @@ enum StripeBillingError: LocalizedError, Equatable {
     /// The free trial was started too often (SdkStripeRefusedStartLineTrial): when it
     /// can be started again.
     case trialLimit(retryAt: Date)
+    /// Too many card purchases were started, with a free trial or without one
+    /// (SdkStripeRefusedStartLineGeneral): when to try again.
+    case purchaseLimit(retryAt: Date)
     /// The server refused the purchase because the network is a legacy guest
     /// with no sign-in method (`guest_sign_in_required`): it adds one first
     /// (GuestPurchaseGate), and no other checkout can sell it a plan.
@@ -116,6 +119,8 @@ enum StripeBillingError: LocalizedError, Equatable {
             return message
         case .trialLimit(let retryAt):
             return CheckoutRefusal.trialLimitLine(retryAt: retryAt)
+        case .purchaseLimit(let retryAt):
+            return CheckoutRefusal.purchaseLimitLine(retryAt: retryAt)
         case .guestSignInRequired, .unavailable:
             return String(localized: "Something went wrong. Please try again later.")
         case .noAnswer(let failure):
@@ -124,21 +129,30 @@ enum StripeBillingError: LocalizedError, Equatable {
     }
 
     /// The error a refused payment sheet or checkout session throws: the
-    /// guest refusal the app acts on, a trial that was started too often by the sdk's
+    /// guest refusal the app acts on, a limit by the sdk's
     /// reading of the refusal (`start`), else the server's code and message.
     static func refused(code: String, message: String, start: SdkStripeRefusedStart? = nil) -> StripeBillingError {
         if code == SdkPurchaseErrorCodeGuestSignInRequired {
             return .guestSignInRequired
         }
-        if let start, start.line == SdkStripeRefusedStartLineTrial {
-            return .trialLimit(retryAt: Date(timeIntervalSince1970: TimeInterval(start.retryTimeUnixMillis) / 1000))
+        if let start {
+            let retryAt = Date(timeIntervalSince1970: TimeInterval(start.retryTimeUnixMillis) / 1000)
+            if start.line == SdkStripeRefusedStartLineTrial {
+                return .trialLimit(retryAt: retryAt)
+            }
+            if start.line == SdkStripeRefusedStartLineGeneral {
+                return .purchaseLimit(retryAt: retryAt)
+            }
         }
         return .refusal(code: code, message: message)
     }
 
-    var isTrialLimit: Bool {
-        if case .trialLimit = self { return true }
-        return false
+    /// A limit that names when to try again: it ends the purchase at any stage.
+    var isStartLimit: Bool {
+        switch self {
+        case .trialLimit, .purchaseLimit: return true
+        default: return false
+        }
     }
 
     /// The error a call that ended without a result throws: the sdk's kind

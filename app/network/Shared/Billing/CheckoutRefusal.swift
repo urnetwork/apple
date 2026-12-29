@@ -29,7 +29,8 @@
 //  (StripeBillingError.guestSignInRequired). A failure with no answer from
 //  the server is not a refusal, and reads startUnknownLine.
 //  A free trial that was started too often is refused at every stage, so the first
-//  one says when it can start again (trialLimitLine), whatever its code.
+//  one says when it can start again (trialLimitLine), whatever its code. So does a
+//  limit on every card purchase (purchaseLimitLine).
 //  Each of these lines says whether money moved (owner 2026-12-22):
 //  notChargedLine is the screen's own line for a start, reportMessage's is
 //  outcomeUnknownLine.
@@ -82,6 +83,15 @@ enum CheckoutRefusal {
     static func trialLimitLine(retryAt: Date) -> String {
         String(
             format: String(localized: "The free trial was started too many times in the last 24 hours. You can start it again after %@. Nothing was charged, and you still have your free trial."),
+            retryTime(retryAt)
+        )
+    }
+
+    /// Too many card purchases were started, with a free trial or without one: when to
+    /// try again. Nothing was charged.
+    static func purchaseLimitLine(retryAt: Date) -> String {
+        String(
+            format: String(localized: "Too many attempts. You can try again after %@. Nothing was charged."),
             retryTime(retryAt)
         )
     }

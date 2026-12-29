@@ -28,7 +28,10 @@ struct PayNowQuestion: Equatable {
         let price = (shown.firstYearPrice ?? shown.yearly).display
         self.price = price
         self.chargeLine = firstYear
-            ? shown.billedTodayLine
+            ? String(
+                format: String(localized: "If you pay now, %@ is charged today for the first year, then %@ every year."),
+                price, shown.yearly.display
+            )
             : String(format: String(localized: "If you pay now, %@ is charged today, then every year."), price)
         self.retryAt = retryAt
     }

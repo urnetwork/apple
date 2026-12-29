@@ -427,7 +427,18 @@ private struct FileChoicePage: View {
                 }
             }
             // where was not looked, before what was found elsewhere
-            ForEach(screen.coverage, id: \.self) { KitPageNote($0) }
+            ForEach(screen.coverage.filter { $0 != screen.awayLine }, id: \.self) { KitPageNote($0) }
+            // the repositories whose names this device had no room for: they are
+            // fetched when the person asks
+            if 0 < screen.awayCount {
+                KitMessage(
+                    text: sidecarText("bot_file_repos_away_device", screen.awayCount),
+                    action: KitAction(label: sidecarText("bot_file_search_more"), isEnabled: screen.canSearchMore) {
+                        controller?.searchMore()
+                    },
+                    isInCard: true
+                )
+            }
             if (screen.cards ?? []).isEmpty, screen.isBusy || screen.isReading || controller == nil {
                 KitSkeleton(count: 3)
             } else if let cards = screen.cards {

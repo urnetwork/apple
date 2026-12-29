@@ -133,6 +133,10 @@ struct FileEditorScreen: SidecarScreenValue {
     var deletedCount = 0
     /// where was looked, or could not be
     var coverage: [String] = []
+    /// how many repositories were not looked in because this device put their
+    /// names away, and the line of `coverage` that says so
+    var awayCount = 0
+    var awayLine = ""
     var file: File?
     /// nil for a file that is text and nothing more
     var document: FileDocument?
@@ -158,6 +162,8 @@ struct FileEditorScreen: SidecarScreenValue {
     /// it is source of a Go app, which can be built from this app
     var canBuildGoApp = false
     var canSearch = false
+    /// those of `awayCount` too
+    var canSearchMore = false
     var canAdvance = false
 }
 
@@ -239,6 +245,8 @@ final class FileEditorController: SidecarScreenController {
         )
         next.deletedCount = Int(view.deletedCount)
         next.coverage = view.coverage.map(sidecarStrings) ?? []
+        next.awayCount = view.awayCount
+        next.awayLine = view.awayLine
         next.file = view.file.map(FileEditorScreen.File.init)
         next.document = view.document.map(FileDocument.init)
         next.conflict = view.conflict.map(FileEditorScreen.Conflict.init)
@@ -266,6 +274,7 @@ final class FileEditorController: SidecarScreenController {
         next.canExport = view.canExport
         next.canBuildGoApp = view.canBuildGoApp
         next.canSearch = view.canSearch
+        next.canSearchMore = view.canSearchMore
         next.canAdvance = view.canAdvance
         return next
     }
@@ -276,6 +285,8 @@ final class FileEditorController: SidecarScreenController {
     func type(_ words: String) { editor.type(words) }
     /// Looks again: with "" for what was looked for before.
     func search(_ words: String, isNamesOnly: Bool) { editor.search(words, namesOnly: isNamesOnly) }
+    /// Looks in the repositories too whose names this device put away.
+    func searchMore() { editor.searchMore() }
     /// Opens a file that is listed, or one of the person's drafts of it.
     func choose(_ card: FileEditorCard, draftId: String = "") { editor.choose(card.id, draftId: draftId) }
     func edit(_ edit: FileEditorEdit, revision: Int64, cursor: Int) {

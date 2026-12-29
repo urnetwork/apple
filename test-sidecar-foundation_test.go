@@ -489,6 +489,27 @@ func TestSidecarStorageBarNamesAreTheSdks(t *testing.T) {
 	}
 }
 
+// The names that the sdk puts together itself: for a person on Pro, for who has no name, and where the storage comes from or
+// goes to.
+func sidecarFoundationComposed(source string) []string {
+	names := []string{}
+	for _, put := range []struct {
+		call string
+		ends []string
+	}{
+		{`\bword\("(\w+)"\)`, []string{"_pro"}},
+		{`\bsay\("(\w+)", \w+, `, []string{"_unnamed", "_device", "_unnamed_device"}},
+		{`\bsay\("(\w+)", \w+\)`, []string{"_urnetwork"}},
+	} {
+		for _, match := range regexp.MustCompile(put.call).FindAllStringSubmatch(source, -1) {
+			for _, end := range put.ends {
+				names = append(names, match[1]+end)
+			}
+		}
+	}
+	return names
+}
+
 // A line of the sdk that the app has no words for is left out, and with it what a yes does.
 func TestSidecarStorageLinesAreTheSdks(t *testing.T) {
 	words := sidecarFoundationWords(t)
@@ -502,17 +523,22 @@ func TestSidecarStorageLinesAreTheSdks(t *testing.T) {
 	browser := []string{"storage_home_offer_browser", "storage_move_blocked_reload", "storage_move_blocked_session", "storage_move_load", "storage_move_load_failed"}
 	id := regexp.MustCompile(`"((?:account|compute|other_device|storage|takeout)_[a-z_]+)"`)
 	for _, rel := range []string{"sdk/sidecar_storage_home.go", "sdk/sidecar_storage_move_words.go", "sdk/sidecar_storage_stays.go"} {
-		found := id.FindAllStringSubmatch(sidecarFoundationBeside(t, rel), -1)
+		source := sidecarFoundationBeside(t, rel)
+		found := id.FindAllStringSubmatch(source, -1)
 		if len(found) == 0 {
 			t.Errorf("%s names no line", rel)
 		}
+		names := sidecarFoundationComposed(source)
 		for _, match := range found {
-			_, ok := words[match[1]]
-			if !ok && !slices.Contains(browser, match[1]) {
-				t.Errorf("%s has the line %s, and Sidecar.xcstrings has no words for it", rel, match[1])
+			names = append(names, match[1])
+		}
+		for _, name := range names {
+			_, ok := words[name]
+			if !ok && !slices.Contains(browser, name) {
+				t.Errorf("%s has the line %s, and Sidecar.xcstrings has no words for it", rel, name)
 			}
-			if ok && !strings.Contains(swift, `"`+match[1]+`"`) {
-				t.Errorf("%s has the line %s, and no Swift file of Storage draws it", rel, match[1])
+			if ok && !strings.Contains(swift, `"`+name+`"`) {
+				t.Errorf("%s has the line %s, and no Swift file of Storage draws it", rel, name)
 			}
 		}
 	}
@@ -556,6 +582,64 @@ func TestSidecarStorageButtonsAndEnclaveAreTheSdks(t *testing.T) {
 		if !strings.Contains(sidecarFoundationRead(t, "app/network/Main/Sidecar/"+rel), "StorageEnclaveNotice(") {
 			t.Errorf("%s doesn't say that the storage's enclave waits", rel)
 		}
+	}
+}
+
+// What the sdk says of the storage, its copies, a device that stays listed, a published name's sign-in and the data that
+// earlier sign-ins left: a state or a reason that the page doesn't know shows nothing, or another's sentence.
+func TestSidecarPageStatesAreTheSdks(t *testing.T) {
+	for _, page := range []struct {
+		swift string
+		begin string
+		end   string
+		sdk   string
+		names string
+		// which of them the page leaves to its default, by how they begin
+		others []string
+	}{
+		{"Main/Sidecar/Storage/StorageWords.swift", "static func moving(_ moving: StorageScreen.Moving) -> String {", "\n    }",
+			"sidecar_storage_rules.go", "SidecarStorageMoving", []string{"SidecarStorageMovingNow"}},
+		{"Main/Sidecar/Storage/StorageCopiesView.swift", "private static func state(_ row: StorageCopiesScreen.Row) -> String? {", "\n    }",
+			"sidecar_storage_copies_view_controller.go", "SidecarStorageCopy", []string{"SidecarStorageCopyAction", "SidecarStorageCopyGroup"}},
+		{"Main/Sidecar/Bridge/BridgeSignInView.swift", "static func rules(_ reasonId: String) -> String {", "\n    }",
+			"sidecar_bridge_sign_in_view_controller.go", "SidecarBridgeRules", []string{"SidecarBridgeRulesDevice"}},
+		// a removal's two; the list's own are the page's, and a list in pages is never too long
+		{"Main/Account/ManageDevices/ManageDevicesView.swift", "static func removal(_ state: ManageDevicesState) -> String? {", "\n    }",
+			"manage_devices_view_controller.go", "ManageDevicesErrorRemove", nil},
+		{"Authenticate/LoginInitial/LeftData.swift", "import URnetworkSdk", "/// The button, with its question.",
+			"sidecar_left_data_view_controller.go", "SidecarLeftData", []string{"SidecarLeftDataAsked"}},
+	} {
+		_, source, _ := strings.Cut(sidecarFoundationRead(t, "app/network/"+page.swift), page.begin)
+		source, _, ended := strings.Cut(source, page.end)
+		found := regexp.MustCompile(`(?m)^\s*(`+page.names+`\w+)\s*=\s*"\w+"`).FindAllStringSubmatch(sidecarFoundationBeside(t, "sdk/"+page.sdk), -1)
+		if !ended || len(found) == 0 {
+			t.Errorf("%s has no %q, or %s no %s*; update this test", page.swift, page.begin, page.sdk, page.names)
+		}
+		for _, match := range found {
+			isOther := func(other string) bool { return strings.HasPrefix(match[1], other) }
+			if !slices.ContainsFunc(page.others, isOther) && !regexp.MustCompile(`\bSdk`+match[1]+`\b`).MatchString(source) {
+				t.Errorf("the sdk can say %s, and %s has no words for it", match[1], page.swift)
+			}
+		}
+	}
+	for path, codes := range map[string][]string{
+		"Main/Sidecar/Storage/StorageCopiesView.swift":       {`if screen.isHolderLocked { lines.append(sidecarText("storage_copy_holder_locked", holder)) }`},
+		"Main/Sidecar/Bridge/BridgeSignInView.swift":         {"BridgeSignInWords.rules(screen.rulesReasonId)"},
+		"Main/Account/ManageDevices/ManageDevicesView.swift": {"ManageDevicesLabels.removal(state)"},
+		"Authenticate/LoginInitial/LeftData.swift":           {"if screen.isUrs { isNamingUr = true }", `sidecarText("sign_out_own_ur", sidecarAddress("ur logout"))`},
+		"Main/Sidecar/Storage/StorageCopiesController.swift": {"isHolderLocked: snapshot.holderLocked"},
+		"Main/Sidecar/Bridge/BridgeSignInController.swift":   {"next.rulesReasonId = snapshot.rulesReasonId"},
+	} {
+		source := sidecarFoundationRead(t, "app/network/"+path)
+		for _, code := range codes {
+			if !strings.Contains(source, code) {
+				t.Errorf("%s doesn't say it: no %s", path, code)
+			}
+		}
+	}
+	// a device with a storage of its own has a row that brings its files in, and no sentence that it can't
+	if strings.Contains(sidecarFoundationRead(t, "app/network/Main/Sidecar/Storage/StorageWords.swift"), "storage_apart_") {
+		t.Error("Storage says that this device's own files can't come in, which its row does (owner decision 1593)")
 	}
 }
 

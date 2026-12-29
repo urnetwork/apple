@@ -33,6 +33,16 @@ struct ManageDevicesListTests {
         }) == nil)
     }
 
+    /// A device that stays listed says why: another person's needs more than a
+    /// second try. Before, nothing was said of it.
+    @Test func aRemovalThatDidNothingSaysWhy() throws {
+        #expect(ManageDevicesLabels.removal(state { _ in }) == nil)
+        #expect(ManageDevicesLabels.removal(state { $0.errorId = SdkManageDevicesErrorLoadFailed }) == nil)
+        let failed = try #require(ManageDevicesLabels.removal(state { $0.errorId = SdkManageDevicesErrorRemoveFailed }))
+        let unsigned = try #require(ManageDevicesLabels.removal(state { $0.errorId = SdkManageDevicesErrorRemoveUnsigned }))
+        #expect(failed != unsigned)
+    }
+
     @Test func anEmptyListSaysWhy() throws {
         #expect(ManageDevicesLabels.empty(state { _ in }) == nil)
         let noMatch = try #require(ManageDevicesLabels.empty(state {

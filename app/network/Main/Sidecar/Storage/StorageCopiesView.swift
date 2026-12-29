@@ -211,6 +211,7 @@ enum StorageCopiesWords {
         } else if let awaySince = screen.awaySince {
             lines.append(sidecarText("storage_copy_away", holder, until(awaySince)))
         }
+        if screen.isHolderLocked { lines.append(sidecarText("storage_copy_holder_locked", holder)) }
         return lines
     }
 
@@ -245,6 +246,8 @@ enum StorageCopiesWords {
         case SdkSidecarStorageCopyDamaged: return sidecarText("storage_copy_damaged")
         case SdkSidecarStorageCopyAhead: return sidecarText("storage_copy_ahead")
         case SdkSidecarStorageCopyLeaving: return sidecarText("storage_copy_leaving")
+        // no copy: what the storage's old device still has
+        case SdkSidecarStorageCopyLeft: return sidecarText("storage_copy_left")
         default: return nil
         }
     }

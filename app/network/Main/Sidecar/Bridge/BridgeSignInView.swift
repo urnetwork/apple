@@ -58,7 +58,7 @@ private struct BridgeSignInPage: View {
                         invites
                     }
                 }
-                KitPageNote(screen.canEditRules ? nil : sidecarText("bridge_visitor_writer"))
+                KitPageNote(screen.canEditRules ? nil : BridgeSignInWords.rules(screen.rulesReasonId))
                 if screen.isSignInOn, let url = Self.claimsUrl {
                     KitSection {
                         KitGroup {
@@ -319,6 +319,14 @@ enum BridgeSignInWords {
         case SdkSidecarBridgeAudienceLink: return sidecarText("bridge_visitor_link")
         case SdkSidecarBridgeAudiencePublic: return sidecarText("bridge_visitor_public")
         default: return nil
+        }
+    }
+
+    /// Why the paths and the invites aren't this person's to change here.
+    static func rules(_ reasonId: String) -> String {
+        switch reasonId {
+        case SdkSidecarBridgeRulesRole: return sidecarText("team_reason_role")
+        default: return sidecarText("bridge_visitor_writer")
         }
     }
 

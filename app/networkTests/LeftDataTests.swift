@@ -36,6 +36,29 @@ struct LeftDataTests {
         #expect(LeftDataScreen(stateId: SdkSidecarLeftDataErased).isOpen)
     }
 
+    /// Where a Mac's own ur has the data, the button stays and names ur logout:
+    /// before, the page said nothing.
+    @Test func whatAMacsOwnUrHasIsNotHidden() {
+        let screen = LeftDataScreen(stateId: SdkSidecarLeftDataOffersUrLogout)
+        #expect(screen.hasButton && screen.isUrs && !screen.isOpen)
+        #expect(LeftDataScreen(stateId: SdkSidecarLeftDataOffer).hasButton)
+        #expect(!LeftDataScreen(stateId: SdkSidecarLeftDataOffer).isUrs)
+        #expect(!LeftDataScreen().hasButton)
+    }
+
+    #if os(macOS)
+    /// The erase signs the ur of the terminal out of a chosen network that this
+    /// Mac is still in.
+    @Test func theQuestionSaysThatUrIsSignedOutToo() {
+        var network = LeftDataScreen.Network(id: "x", name: "home", isEnrolled: true)
+        #expect(LeftDataScreen(stateId: SdkSidecarLeftDataAsked, networks: [network]).signsUrOut)
+        network.isChosen = false
+        #expect(!LeftDataScreen(stateId: SdkSidecarLeftDataAsked, networks: [network]).signsUrOut)
+        let left = LeftDataScreen.Network(id: "y", name: "work")
+        #expect(!LeftDataScreen(stateId: SdkSidecarLeftDataAsked, networks: [network, left]).signsUrOut)
+    }
+    #endif
+
     @Test func theDayAndTheSizeStandOnlyWhereTheyAreKnown() {
         func facts(_ byteCount: Int64, _ day: Date?) -> String? {
             LeftDataScreen.Network(id: "x", byteCount: byteCount, lastUsedAt: day).facts

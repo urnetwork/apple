@@ -23,6 +23,8 @@ struct LeftDataScreen: SidecarScreenValue, Equatable {
         /// both "" for data that can't be read
         var networkId = ""
         var name = ""
+        /// this device is still in it, as far as its data says
+        var isEnrolled = false
         var byteCount: Int64 = 0
         var lastUsedAt: Date?
         /// it goes with the red button
@@ -63,6 +65,19 @@ struct LeftDataScreen: SidecarScreenValue, Equatable {
     var isErasing: Bool { stateId == SdkSidecarLeftDataErasing }
     var isErased: Bool { stateId == SdkSidecarLeftDataErased }
     var hasFailed: Bool { stateId == SdkSidecarLeftDataFailed }
+    /// a Mac: an ur that the app didn't start has the data, so it isn't the
+    /// app's to erase, and ur logout is the way out
+    var isUrs: Bool { stateId == SdkSidecarLeftDataOffersUrLogout }
+    var hasButton: Bool { stateId == SdkSidecarLeftDataOffer || isUrs || isOpen }
+
+    /// On a Mac the erase signs the ur of the terminal out too.
+    var signsUrOut: Bool {
+        #if os(macOS)
+        return networks.contains { $0.isChosen && $0.isEnrolled }
+        #else
+        return false
+        #endif
+    }
 }
 
 /// Only the person's press on the red button erases: no link, notice or agent
@@ -90,8 +105,8 @@ final class LeftDataController: SidecarScreenController {
             stateId: snapshot.stateId,
             networks: sidecarValues(snapshot.rows?.len(), { snapshot.rows?.get($0) }) {
                 .init(
-                    id: $0.id_, networkId: $0.networkId, name: $0.networkName, byteCount: $0.byteCount,
-                    lastUsedAt: sidecarDate(millis: $0.lastUsedAtMillis), isChosen: $0.chosen
+                    id: $0.id_, networkId: $0.networkId, name: $0.networkName, isEnrolled: $0.enrolled,
+                    byteCount: $0.byteCount, lastUsedAt: sidecarDate(millis: $0.lastUsedAtMillis), isChosen: $0.chosen
                 )
             },
             canChoose: snapshot.canChoose,
@@ -127,14 +142,22 @@ struct LeftDataErase: View {
     @EnvironmentObject private var host: SidecarHost
     @EnvironmentObject private var deviceManager: DeviceManager
     @StateObject private var holder = SidecarScreenHolder<() -> LeftDataController?, LeftDataController> { $0() }
+    @State private var isNamingUr = false
 
     var body: some View {
         VStack(spacing: 0) {
-            if holder.screen?.stateId == SdkSidecarLeftDataOffer || holder.screen?.isOpen == true {
+            if let screen = holder.screen, screen.hasButton {
                 KitButton(
-                    action: KitAction(label: sidecarText("left_data_erase")) { holder.controller?.ask() }, weight: .text
+                    action: KitAction(label: sidecarText("left_data_erase")) {
+                        if screen.isUrs { isNamingUr = true } else { holder.controller?.ask() }
+                    },
+                    weight: .text
                 )
                 .padding(.top, KitSpace.xl)
+                .sheetOffTheFold(isPresented: $isNamingUr) {
+                    LeftDataOfUr { isNamingUr = false }
+                        .environmentObject(ThemeManager.sheet)
+                }
             }
         }
         .onAppear { follow(deviceManager.networkSpace) }
@@ -164,6 +187,23 @@ struct LeftDataErase: View {
             networkSpace.flatMap { host.openLeftData(of: $0) }, id: networkSpace.map { AnyHashable(ObjectIdentifier($0)) },
             isShown: true
         )
+    }
+}
+
+/// In the question's place on a Mac whose own ur has the data: nothing to erase
+/// here, and the command that does it.
+private struct LeftDataOfUr: View {
+    let onClose: () -> Void
+
+    var body: some View {
+        KitSheet(heading: sidecarText("left_data_title")) {
+            KitSection {
+                KitPlainText(text: sidecarText("sign_out_own_ur", sidecarAddress("ur logout")))
+            }
+        } foot: {
+            KitButton(action: KitAction(label: String(localized: "Close"), run: onClose), weight: .primary, isFullWidth: true)
+        }
+        .presentationDetents([.medium, .large])
     }
 }
 
@@ -217,6 +257,7 @@ private struct LeftDataQuestion: View {
                     }
                 }
             }
+            KitPageNote(screen.signsUrOut ? sidecarText("left_data_ur_too", sidecarAddress("ur")) : nil)
             if screen.hasFailed {
                 KitSection {
                     KitNote(text: sidecarText("storage_restore_retry"), tone: .danger)

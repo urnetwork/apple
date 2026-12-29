@@ -62,6 +62,9 @@ struct StorageCopiesScreen: SidecarScreenValue {
     /// nil while the holder is online
     var awaySince: Date?
     var isHolderRemoved = false
+    /// an enclave that may only be locked: no copy takes its place until the
+    /// person said that it is gone
+    var isHolderLocked = false
     var rows: [Row] = []
     /// an SdkSidecarStorageTakeOver*
     var takeOverId = ""
@@ -108,6 +111,7 @@ final class StorageCopiesController: SidecarScreenController {
                 holderName: snapshot.holderName,
                 awaySince: sidecarDate(millis: snapshot.awaySinceMillis),
                 isHolderRemoved: snapshot.holderRemoved,
+                isHolderLocked: snapshot.holderLocked,
                 rows: sidecarValues(snapshot.rows?.len(), { snapshot.rows?.get($0) }) {
                     StorageCopiesScreen.Row(
                         id: $0.key, groupId: $0.groupId, deviceName: $0.deviceName, isThisDevice: $0.thisDevice,

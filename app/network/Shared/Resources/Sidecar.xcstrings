@@ -1022108,6 +1022108,185 @@
         }
       }
     },
+    "storage_finishing_writes" : {
+      "comment" : "On the Storage page (ST3 in DESIGN-UI.md). This device is changing over from its own storage to the network's shared storage. Before that it waits, for a minute at most, until what it was already sending has arrived. Nothing is lost, and the move goes on by itself. Storage is where the person's data is kept; it doesn't mean free space on a disk.",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "يجري نقل مساحة التخزين الخاصة بك. يجري إكمال آخر عملية رفع."
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vaše úložiště se právě přesouvá. Dokončuje se poslední nahrávání."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dein Speicher wird gerade verschoben. Der letzte Upload wird noch abgeschlossen."
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ο χώρος αποθήκευσής σας μετακινείται. Ολοκληρώνεται η τελευταία μεταφόρτωση."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your storage is moving. The last upload is being finished."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu almacenamiento se está moviendo. Se está terminando la última subida."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu almacenamiento se está moviendo. Se está terminando la última subida."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu almacenamiento se está moviendo. Se está terminando la última subida."
+          }
+        },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "فضای ذخیره‌سازی شما در حال انتقال است. آخرین بارگذاری در حال تمام شدن است."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Votre stockage est en cours de déplacement. Le dernier envoi se termine."
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "האחסון שלכם נמצא בהעברה. ההעלאה האחרונה מסתיימת."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "आपका स्टोरेज अभी दूसरी जगह ले जाया जा रहा है। आखिरी अपलोड पूरा किया जा रहा है।"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Penyimpanan Anda sedang dipindahkan. Unggahan terakhir sedang diselesaikan."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Il tuo spazio di archiviazione è in fase di spostamento. L’ultimo caricamento si sta completando."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ストレージを移動しています。最後のアップロードを完了しています。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "저장 공간을 옮기는 중입니다. 마지막 업로드를 마무리하고 있습니다."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Je opslag wordt verplaatst. De laatste upload wordt afgerond."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Twoja pamięć jest właśnie przenoszona. Kończy się ostatnie przesyłanie."
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O seu armazenamento está a ser movido. O último carregamento está a terminar."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Seu armazenamento está sendo movido. O último envio está terminando."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O seu armazenamento está a ser movido. O último carregamento está a terminar."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ваше хранилище переносится. Завершается последняя загрузка."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Din lagring flyttas just nu. Den sista uppladdningen slutförs."
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "กำลังย้ายพื้นที่จัดเก็บของคุณ กำลังอัปโหลดรายการสุดท้ายให้เสร็จ"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Depolamanız taşınıyor. Son yükleme tamamlanıyor."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ваше сховище переноситься. Завершується останнє завантаження."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bộ nhớ của bạn đang được chuyển. Lần tải lên cuối cùng đang được hoàn tất."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你的存储正在移动。正在完成最后一次上传。"
+          }
+        },
+        "zh-HK" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你的儲存空間正在移動。正在完成最後一次上載。"
+          }
+        }
+      }
+    },
     "storage_full_body" : {
       "comment" : "Account > Storage, under \"Storage full on nas\": what still works",
       "localizations" : {

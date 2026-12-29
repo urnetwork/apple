@@ -89,10 +89,6 @@ struct ManageDevicesState: Equatable {
     var loadMoreFailed: Bool {
         errorId == SdkManageDevicesErrorLoadMoreFailed
     }
-
-    var removeFailed: Bool {
-        errorId == SdkManageDevicesErrorRemoveFailed
-    }
 }
 
 @MainActor

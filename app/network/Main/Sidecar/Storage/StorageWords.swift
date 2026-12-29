@@ -96,6 +96,7 @@ enum StorageWords {
 
     static func moving(_ moving: StorageScreen.Moving) -> String {
         switch moving.stateId {
+        case SdkSidecarStorageMovingFinishes: return sidecarText("storage_finishing_writes")
         case SdkSidecarStorageMovingWaits: return sidecarText("storage_moving_waits", sidecarName(moving.holderName))
         case SdkSidecarStorageMovingWaitsUnnamed: return sidecarText("storage_moving_waits_unnamed")
         default: return sidecarText("storage_moving")

@@ -44,6 +44,16 @@ struct StripeSubscriptionStoreTests {
             reportDones.append(done)
         }
 
+        /// When the refused free trial can start again; nil while none was refused.
+        var refusedTrialRetryAt: Date?
+        /// The price on the page of each pay-now tap.
+        var shownPrices: [String] = []
+
+        func payNowQuestion(shown: PlanPresentation) -> PayNowQuestion? {
+            shownPrices.append((shown.firstYearPrice ?? shown.yearly).display)
+            return refusedTrialRetryAt.map { PayNowQuestion(shown: shown, firstYear: shown.firstYearPrice != nil, retryAt: $0) }
+        }
+
         /// The question the store asks; nil for one this version can't ask.
         var question: FakeQuestion?
 
@@ -89,6 +99,67 @@ struct StripeSubscriptionStoreTests {
         // no language unless a test names one, so the pay page urls do not
         // depend on the test host's
         StripeSubscriptionStore(client: client, openExternal: opened, paySheetLanguage: paySheetLanguage)
+    }
+
+    private static let shown = PlanPresentation.resolve(tier: .standard, offer: nil, storeMonthly: nil, storeYearly: nil, trialDays: 14, equivalent: nil)
+
+    /// After a free trial that the server refused, "Skip the trial and pay now" asks
+    /// first, with the price on the page (owner 2026-12-29).
+    @Test @MainActor func afterARefusedTrialPayingWithoutItAsksFirst() async {
+        let client = FakeClient()
+        client.refusedTrialRetryAt = Date(timeIntervalSince1970: 1_798_639_860)
+        client.paymentSheet = .success(StripePaymentSheetResponse(paymentIntentClientSecret: "pi_1", publishableKey: "pk_1", subscriptionId: "sub_test_1"))
+        let store = Self.store(client)
+        let price = Self.shown.yearly.display
+
+        await store.purchaseWithoutTrial(shown: Self.shown, onSuccess: {})
+        #expect(client.shownPrices == [price])
+        #expect(client.calls.isEmpty, "nothing is asked of the server before the yes")
+        #expect(!store.isPurchasing)
+        #expect(store.payNowQuestion?.title == "Pay \(price) today, without the free trial?")
+        #expect(store.payNowQuestion?.chargeLine == "If you pay now, \(price) is charged today, then every year.")
+        #expect(store.payNowQuestion?.pay == "Pay \(price) now")
+        #expect(store.payNowQuestion?.retryLine?.contains(CheckoutRefusal.retryTime(Date(timeIntervalSince1970: 1_798_639_860))) == true)
+
+        // waiting for the trial buys nothing, and the next tap asks again
+        store.answerPayNowQuestion(pay: false)
+        await Self.settle()
+        #expect(store.payNowQuestion == nil)
+        #expect(client.calls.isEmpty)
+        await store.purchaseWithoutTrial(shown: Self.shown, onSuccess: {})
+        #expect(store.payNowQuestion != nil)
+        // so does closing the sheet
+        store.resetPurchaseState()
+        store.answerPayNowQuestion(pay: true)
+        await Self.settle()
+        #expect(client.calls.isEmpty)
+
+        await store.purchaseWithoutTrial(shown: Self.shown, onSuccess: {})
+        store.answerPayNowQuestion(pay: true)
+        await Self.settle()
+        #expect(store.payNowQuestion == nil)
+        #expect(client.calls == ["paymentSheet:yearly:skipTrial"])
+        #expect(store.checkout?.stage == .paySheet)
+    }
+
+    /// A trial that was started too often says when it can start again, at the first
+    /// stage: the later ones would be refused as well.
+    @Test @MainActor func aTrialStartedTooOftenSaysWhenItCanStartAgain() async {
+        let retryAt = Date(timeIntervalSince1970: 1_798_639_860)
+        for (sheet, embedded, calls) in [
+            (StripeBillingError.trialLimit(retryAt: retryAt), StripeBillingError.unavailable, 1),
+            (.unavailable, .trialLimit(retryAt: retryAt), 2),
+        ] {
+            let client = FakeClient()
+            client.paymentSheet = .failure(sheet)
+            client.embedded = .failure(embedded)
+            let store = Self.store(client)
+            await store.purchase(plan: .yearly, onSuccess: {})
+            #expect(store.purchaseError == "The free trial was started too many times in the last 24 hours. You can start it again after \(CheckoutRefusal.retryTime(retryAt)). Nothing was charged, and you still have your free trial.")
+            #expect(client.calls.count == calls)
+            #expect(!store.isPurchasing)
+            #expect(store.purchaseRetryPlan == nil)
+        }
     }
 
     @Test @MainActor func theStoreIsStripe() {
@@ -1059,7 +1130,7 @@ struct StripeSubscriptionStoreTests {
         client.hosted = .success(StripeCheckoutSessionResponse(checkoutUrl: "https://checkout.stripe.com/c/1", sessionId: "cs_test_1"))
         let store = Self.store(client)
         if skipTrial {
-            await store.purchaseWithoutTrial(onSuccess: {})
+            await store.purchaseWithoutTrial(shown: Self.shown, onSuccess: {})
         } else {
             await store.purchase(plan: .yearly, onSuccess: {})
         }
@@ -1078,7 +1149,7 @@ struct StripeSubscriptionStoreTests {
         let client = FakeClient()
         client.paymentSheet = .success(StripePaymentSheetResponse(paymentIntentClientSecret: "pi_1", publishableKey: "pk_1", subscriptionId: "sub_test_1"))
         let store = Self.store(client)
-        await store.purchaseWithoutTrial(onSuccess: {})
+        await store.purchaseWithoutTrial(shown: Self.shown, onSuccess: {})
         store.handlePayMessage(["type": "ur-pay", "status": "succeeded"])
         client.reportDones[0](Self.cvcRefusal)
         await Self.settle()
@@ -1089,7 +1160,7 @@ struct StripeSubscriptionStoreTests {
         await store.purchase(plan: .yearly, onSuccess: {})
         #expect(store.purchaseRetryPlan == .yearly)
         #expect(!store.purchaseRetrySkipsTrial)
-        await store.purchaseWithoutTrial(onSuccess: {})
+        await store.purchaseWithoutTrial(shown: Self.shown, onSuccess: {})
         #expect(store.purchaseRetrySkipsTrial)
         #expect(client.calls == ["paymentSheet:yearly:skipTrial", "paymentSheet:yearly", "paymentSheet:yearly:skipTrial"])
     }

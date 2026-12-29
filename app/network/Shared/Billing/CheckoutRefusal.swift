@@ -28,6 +28,8 @@
 //  guest_sign_in_required never gets here: it opens the add-sign-in sheet
 //  (StripeBillingError.guestSignInRequired). A failure with no answer from
 //  the server is not a refusal, and reads startUnknownLine.
+//  A free trial that was started too often is refused at every stage, so the first
+//  one says when it can start again (trialLimitLine), whatever its code.
 //  Each of these lines says whether money moved (owner 2026-12-22):
 //  notChargedLine is the screen's own line for a start, reportMessage's is
 //  outcomeUnknownLine.
@@ -73,6 +75,20 @@ enum CheckoutRefusal {
     /// pay, so nothing was charged, and a new start is safe.
     static var startUnknownLine: String {
         String(localized: "We couldn't confirm checkout started. Nothing was charged, so you can try again.")
+    }
+
+    /// A free trial that was started too often: when it can be started again.
+    /// Nothing was charged, and the account keeps its trial.
+    static func trialLimitLine(retryAt: Date) -> String {
+        String(
+            format: String(localized: "The free trial was started too many times in the last 24 hours. You can start it again after %@. Nothing was charged, and you still have your free trial."),
+            retryTime(retryAt)
+        )
+    }
+
+    /// A time to try again, in the reader's own zone and language.
+    static func retryTime(_ date: Date) -> String {
+        date.formatted(date: .abbreviated, time: .shortened)
     }
 
     /// Whether the server refused the card itself (incorrect_cvc,

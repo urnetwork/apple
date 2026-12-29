@@ -93,6 +93,9 @@ enum StripeBillingError: LocalizedError, Equatable {
     /// of the server's PurchaseErrorCode* values, empty from an older server)
     /// and its English message. The purchase words it with CheckoutRefusal.
     case refusal(code: String, message: String)
+    /// The free trial was started too often (SdkStripeRefusedStartLineTrial): when it
+    /// can be started again.
+    case trialLimit(retryAt: Date)
     /// The server refused the purchase because the network is a legacy guest
     /// with no sign-in method (`guest_sign_in_required`): it adds one first
     /// (GuestPurchaseGate), and no other checkout can sell it a plan.
@@ -111,6 +114,8 @@ enum StripeBillingError: LocalizedError, Equatable {
         switch self {
         case .server(let message), .refusal(_, let message):
             return message
+        case .trialLimit(let retryAt):
+            return CheckoutRefusal.trialLimitLine(retryAt: retryAt)
         case .guestSignInRequired, .unavailable:
             return String(localized: "Something went wrong. Please try again later.")
         case .noAnswer(let failure):
@@ -119,9 +124,21 @@ enum StripeBillingError: LocalizedError, Equatable {
     }
 
     /// The error a refused payment sheet or checkout session throws: the
-    /// guest refusal the app acts on, else the server's code and message.
-    static func refused(code: String, message: String) -> StripeBillingError {
-        code == SdkPurchaseErrorCodeGuestSignInRequired ? .guestSignInRequired : .refusal(code: code, message: message)
+    /// guest refusal the app acts on, a trial that was started too often by the sdk's
+    /// reading of the refusal (`start`), else the server's code and message.
+    static func refused(code: String, message: String, start: SdkStripeRefusedStart? = nil) -> StripeBillingError {
+        if code == SdkPurchaseErrorCodeGuestSignInRequired {
+            return .guestSignInRequired
+        }
+        if let start, start.line == SdkStripeRefusedStartLineTrial {
+            return .trialLimit(retryAt: Date(timeIntervalSince1970: TimeInterval(start.retryTimeUnixMillis) / 1000))
+        }
+        return .refusal(code: code, message: message)
+    }
+
+    var isTrialLimit: Bool {
+        if case .trialLimit = self { return true }
+        return false
     }
 
     /// The error a call that ended without a result throws: the sdk's kind
@@ -152,6 +169,9 @@ protocol StripeBillingClient {
     /// leave it unset.
     func checkoutSession(itemId: String, uiMode: String, redirectOnCompletion: String, skipTrial: Bool, storefrontCountry: String?) async throws -> StripeCheckoutSessionResponse
     func customerPortalURL() async throws -> URL
+    /// What to ask before the year is paid without the free trial, at the prices the
+    /// page shows, once the server refused to start that trial; nil to start at once.
+    func payNowQuestion(shown: PlanPresentation) -> PayNowQuestion?
     /// Tells the server a card payment finished, so it credits the plan
     /// without waiting for Stripe's webhook. Returns at once: the sdk asks
     /// again while the server answers pending (about 21 minutes), then calls
@@ -189,6 +209,21 @@ final class SdkStripeBillingClient: StripeBillingClient {
         return StripePlanPrices(result)
     }
 
+    func payNowQuestion(shown: PlanPresentation) -> PayNowQuestion? {
+        let price = (shown.firstYearPrice ?? shown.yearly).amount
+        guard let question = api?.stripePayNowQuestion(
+            NSDecimalNumber(decimal: price).doubleValue,
+            renewalUsd: NSDecimalNumber(decimal: shown.yearly.amount).doubleValue
+        ) else {
+            return nil
+        }
+        return PayNowQuestion(
+            shown: shown,
+            firstYear: question.firstYear,
+            retryAt: question.retryTimeUnixMillis == 0 ? nil : Date(timeIntervalSince1970: TimeInterval(question.retryTimeUnixMillis) / 1000)
+        )
+    }
+
     func paymentSheet(plan: String, skipTrial: Bool, storefrontCountry: String?) async throws -> StripePaymentSheetResponse {
         guard let api else { throw StripeBillingError.unavailable }
         let args = SdkStripePaymentSheetArgs()
@@ -205,7 +240,11 @@ final class SdkStripeBillingClient: StripeBillingClient {
             })
         }
         if let error = result.error {
-            throw StripeBillingError.refused(code: error.code, message: error.message)
+            throw StripeBillingError.refused(
+                code: error.code,
+                message: error.message,
+                start: SdkStripePaymentSheetRefusedStart(error, plan == SdkPlanYearly && !skipTrial)
+            )
         }
         return StripePaymentSheetResponse(
             setupIntentClientSecret: result.setupIntentClientSecret,
@@ -239,7 +278,11 @@ final class SdkStripeBillingClient: StripeBillingClient {
             })
         }
         if let error = result.error {
-            throw StripeBillingError.refused(code: error.code, message: error.message)
+            throw StripeBillingError.refused(
+                code: error.code,
+                message: error.message,
+                start: SdkStripeCheckoutRefusedStart(error, itemId == SdkStripeItemProYearly && !skipTrial)
+            )
         }
         return StripeCheckoutSessionResponse(clientSecret: result.clientSecret, checkoutUrl: result.checkoutUrl, sessionId: result.sessionId)
     }

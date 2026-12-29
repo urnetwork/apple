@@ -146,7 +146,7 @@ struct OnboardingOfferSheet: View {
             case .purchase(let plan):
                 await subscriptionStore.purchase(plan: plan, onSuccess: { subscriptionBalanceViewModel.startPolling() })
             case .withoutTrial:
-                await subscriptionStore.purchaseWithoutTrial(onSuccess: { subscriptionBalanceViewModel.startPolling() })
+                await subscriptionStore.purchaseWithoutTrial(shown: presentation, onSuccess: { subscriptionBalanceViewModel.startPolling() })
             }
         }
     }

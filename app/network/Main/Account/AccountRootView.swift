@@ -813,9 +813,9 @@ struct AccountRootView: View {
                         }
 
                     },
-                    purchaseWithoutTrial: {
+                    purchaseWithoutTrial: { shown in
                         Task {
-                            await subscriptionStore.purchaseWithoutTrial(onSuccess: {
+                            await subscriptionStore.purchaseWithoutTrial(shown: shown, onSuccess: {
                                 subscriptionBalanceViewModel.startPolling()
                             })
                         }

@@ -91,7 +91,7 @@ struct OnboardingOfferSheet: View {
     /// The failed attempt's words: the store's, else a refused crypto start's.
     private var failureMessage: String? {
         #if DIRECT_DOWNLOAD
-        return subscriptionStore.purchaseError ?? cryptoInvoiceStore.refusal.map(CryptoPayCopy.refusal)
+        return subscriptionStore.purchaseError ?? cryptoInvoiceStore.refusal.map(CheckoutRefusal.refusal)
         #else
         return subscriptionStore.purchaseError
         #endif
@@ -151,7 +151,7 @@ struct OnboardingOfferSheet: View {
         ZStack {
             if succeeded {
                 PurchaseSuccessView(
-                    phase: deviceManager.isPro
+                    phase: subscriptionStore.purchaseConfirmed(isPro: deviceManager.isPro)
                         ? .confirmed
                         : (subscriptionBalanceViewModel.purchaseConfirmationTimedOut ? .delayed : .confirming),
                     restore: {
@@ -224,6 +224,7 @@ struct OnboardingOfferSheet: View {
         .background(themeManager.currentTheme.backgroundColor)
         .environmentObject(IntroConnectorState())
         .animation(.easeIn(duration: 0.25), value: succeeded)
+        .onSheetClose(close)
         .onAppear {
             if outOfDataUpsell {
                 ClientEvents.shared.outOfDataUpsellShown(.welcome)
@@ -240,8 +241,10 @@ struct OnboardingOfferSheet: View {
         }
         #if DIRECT_DOWNLOAD
         .onDisappear {
-            // the success state describes one purchase
+            // the success state describes one purchase, and a checkout ends
+            // with the sheet
             cryptoInvoiceStore.resetPurchaseState()
+            subscriptionStore.resetPurchaseState()
         }
         #endif
     }

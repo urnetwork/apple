@@ -70,11 +70,6 @@ protocol TransportDelayDevice: AnyObject {
  * DeviceStores sets it up with the window and resets it when the
  * presentation suspends, after which the next setup reads again. The macOS
  * menu bar keeps one of its own for the device's life, window shown or not.
- *
- * While the Developer screen's scripted episode plays (TransportDelaySimulation),
- * its reading stands in for the device's, so a phone test shows the pill
- * through each level with no slow network. It still needs the link: an
- * unavailable state draws nothing either way.
  */
 @MainActor
 class TransportDelayStore: ObservableObject {
@@ -100,34 +95,9 @@ class TransportDelayStore: ObservableObject {
     private var readQueued = false
     private var pillVisible = false
     private var refreshTimer: Timer?
-    // the device's last reading: `state.reading` is it, or the episode's
-    // while one plays
-    private var deviceReading: TransportDelayReading = .normal
-    private var simulationStartedAt: Date?
-    // steps at each change of the episode's reading
-    private var simulationTimer: Timer?
-    private var simulationSub: AnyCancellable?
 
     init(deviceWorkQueue: DispatchQueue = newDeviceWorkQueue()) {
         self.deviceWorkQueue = deviceWorkQueue
-        // the Developer screen's Play and Stop (this process only: the
-        // episode is started from the app)
-        simulationSub = TransportDelayLiveActivityPreference.shared.$simulationStartedAt
-            .sink { [weak self] startedAt in
-                DispatchQueue.main.async {
-                    self?.setSimulation(startedAt)
-                }
-            }
-    }
-
-    /// The reading that shows: the scripted episode's while its slow part
-    /// plays, else the device's.
-    static func reading(device: TransportDelayReading, simulationStartedAt: Date?, now: Date) -> TransportDelayReading {
-        guard let simulationStartedAt,
-              let simulated = TransportDelaySimulation.reading(elapsed: now.timeIntervalSince(simulationStartedAt)) else {
-            return device
-        }
-        return simulated
     }
 
     func setup(_ device: TransportDelayDevice) {
@@ -194,7 +164,6 @@ class TransportDelayStore: ObservableObject {
         readQueued = false
         refreshTimer?.invalidate()
         refreshTimer = nil
-        deviceReading = .normal
         if state != TransportDelayState() {
             state = TransportDelayState()
         }
@@ -254,50 +223,10 @@ class TransportDelayStore: ObservableObject {
 
     /// Publishes only a change.
     private func publish(reading: TransportDelayReading) {
-        deviceReading = reading
-        applyReading()
-    }
-
-    private func applyReading() {
-        let reading = Self.reading(device: deviceReading, simulationStartedAt: simulationStartedAt, now: Date())
         guard reading != state.reading else {
             return
         }
         state.reading = reading
-    }
-
-    private func setSimulation(_ startedAt: Date?) {
-        simulationStartedAt = startedAt
-        if state.available {
-            applyReading()
-        }
-        scheduleSimulation()
-    }
-
-    /// While an episode is due or plays, steps at its next change, the end of
-    /// its slow part included: the device does not report it.
-    private func scheduleSimulation() {
-        simulationTimer?.invalidate()
-        simulationTimer = nil
-        guard let simulationStartedAt else {
-            return
-        }
-        let elapsed = Date().timeIntervalSince(simulationStartedAt)
-        guard let next = TransportDelaySimulation.nextChange(after: elapsed) else {
-            return
-        }
-        // a little past the change, so the read there lands on the new reading
-        simulationTimer = Timer.scheduledTimer(withTimeInterval: max(0, next - elapsed) + 0.05, repeats: false) { [weak self] _ in
-            DispatchQueue.main.async {
-                guard let self else {
-                    return
-                }
-                if self.state.available {
-                    self.applyReading()
-                }
-                self.scheduleSimulation()
-            }
-        }
     }
 
     /// Unlinked, the reading is dropped too: the device remote's value is
@@ -307,7 +236,6 @@ class TransportDelayStore: ObservableObject {
         var next = state
         next.available = available
         if !available {
-            deviceReading = .normal
             next.reading = .normal
         }
         guard next != state else {

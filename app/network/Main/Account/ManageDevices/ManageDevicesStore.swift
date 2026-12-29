@@ -274,7 +274,10 @@ extension ManageDevicesState {
         removingClientId = snapshot.removingClientId?.idStr
         errorId = snapshot.errorId
         connectingThisDevice = snapshot.connectingThisDevice
-        proFeaturesPrompt = ProFeaturesPrompt(snapshot.proFeatures?.prompt ?? "")
+        proFeaturesPrompt = ProFeaturesPrompt(
+            snapshot.proFeatures?.prompt ?? "",
+            endTime: snapshot.proFeatures?.hostedProxies?.endTime ?? 0
+        )
         smtpWarning = HostedSmtpWarningNotice(snapshot.smtpWarning)
     }
 }

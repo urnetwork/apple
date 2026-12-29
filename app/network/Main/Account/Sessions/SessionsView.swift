@@ -86,7 +86,7 @@ struct SessionsView: View {
             presenting: store.confirmation
         ) { confirmation in
             Button(role: .destructive) {
-                store.confirm(confirmation)
+                confirm(confirmation)
             } label: {
                 Text("Sign out")
             }
@@ -107,6 +107,18 @@ struct SessionsView: View {
             if confirmation != nil {
                 readKeyNeedsBackup()
             }
+        }
+    }
+
+    /// Signs out what was confirmed. This app's own session asks first while
+    /// that would lose what a guest paid for, in place of the closed dialog.
+    private func confirm(_ confirmation: SessionsConfirmation) {
+        if case .signOut(_, _, _, current: true, _) = confirmation {
+            GuestPaidSignOut.shared.request(networkId: deviceManager.parsedJwt?.networkId?.idStr) {
+                store.confirm(confirmation)
+            }
+        } else {
+            store.confirm(confirmation)
         }
     }
 

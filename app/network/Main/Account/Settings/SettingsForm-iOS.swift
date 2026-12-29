@@ -16,6 +16,8 @@ struct SettingsForm_iOS: View {
     @EnvironmentObject var deviceManager: DeviceManager
     @EnvironmentObject var subscriptionManager: AppStoreSubscriptionManager
     @EnvironmentObject var subscriptionBalanceViewModel: SubscriptionBalanceViewModel
+    // what the row that leads to hosted proxies says and opens
+    @EnvironmentObject var proFeaturesNoticeStore: ProFeaturesNoticeStore
 
     let urApiService: UrApiServiceProtocol
     let clientId: SdkId?;
@@ -32,6 +34,8 @@ struct SettingsForm_iOS: View {
     // confirmation (SettingsView.ViewModel): Delete account waits
     let isCheckingDeleteAccountSubscriptions: Bool
     let navigate: (AccountNavigationPath) -> Void
+    // Get Pro on the hosted proxies row: the connect screen's upgrade sheet
+    let openUpgradeSheet: () -> Void
     let provideEnabled: Bool
     let providePaused: Bool
     let deviceName: String
@@ -448,16 +452,20 @@ struct SettingsForm_iOS: View {
                         Text("Use on a TV, console or router")
                             .font(themeManager.currentTheme.bodyFont)
                             .foregroundColor(themeManager.currentTheme.textColor)
-                        Text("Opens ur.io in your browser. WireGuard, OpenVPN and SOCKS need Pro; HTTPS doesn't.")
+                        Text(proFeaturesNoticeStore.hostedProxiesEntry.note)
                             .font(themeManager.currentTheme.secondaryBodyFont)
                             .foregroundColor(themeManager.currentTheme.textMutedColor)
                     }
                     Spacer()
-                    Image(systemName: "arrow.up.right.square")
+                    Image(systemName: proFeaturesNoticeStore.hostedProxiesEntry.symbolName)
                         .foregroundColor(themeManager.currentTheme.textMutedColor)
                 }
                 .contentShape(Rectangle())
                 .onTapGesture {
+                    if proFeaturesNoticeStore.hostedProxiesEntry.opensUpgrade {
+                        openUpgradeSheet()
+                        return
+                    }
                     #if canImport(UIKit)
                     UIApplication.shared.open(CloudProxyLink.url, options: [:], completionHandler: nil)
                     #endif

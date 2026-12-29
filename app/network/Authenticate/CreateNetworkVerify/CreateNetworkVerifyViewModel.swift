@@ -267,12 +267,13 @@ struct VerifyRefusedError: Error {
     let kind: String
 }
 
-/// The verify step's line for a failed verify, by the sdk's kind
+/// The line for a failed verify, on the verify step and for a sign-in added to
+/// an account (AddedSignInVerifyModel), by the sdk's kind
 /// (SdkVerifyRefusalKindForError, owner 2026-12-08): the account's cap of
 /// active sessions, a refused code's translated line, and for a code that was
 /// not checked why (monitor alert 202, the lines ur.io's verify screen uses):
-/// too many tries (a 429), no answer, or a busy server (a 503); else this
-/// screen's line. Never the server's English, which every other sign-in step
+/// too many tries (a 429), no answer, or a busy server (a 503); else the
+/// generic line. Never the server's English, which every other sign-in step
 /// shows when it has words. `error` is the call's error as the sdk handed it
 /// over, which the sdk reads by its type.
 func verifyFailureText(_ error: Error) -> String {
@@ -291,6 +292,6 @@ func verifyFailureText(_ error: Error) -> String {
     case SdkVerifyRefusalKindBusy:
         return String(localized: "The service is busy right now. Try again in a moment.")
     default:
-        return "There was an error authenticating, please try again later."
+        return String(localized: "Something went wrong. Please try again later.")
     }
 }

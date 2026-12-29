@@ -79,6 +79,7 @@ struct PurchaseAroundConnectionTests {
         func retryLoadPlansIfNeeded(storefrontCountry: String?) { retriedCountry = storefrontCountry }
         var isPurchasing: Bool { true }
         var purchaseSuccess: Bool { true }
+        var purchaseAwaitsCredit: Bool { true }
         var purchasePending: Bool { true }
         var purchaseError: String? { "error" }
         var purchaseRetryPlan: PaymentOption? { .yearly }

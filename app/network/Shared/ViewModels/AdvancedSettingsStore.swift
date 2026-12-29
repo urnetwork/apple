@@ -47,6 +47,7 @@ enum AdvancedSummaryChip: Hashable {
     case carrier(name: String)
     case excludedLocations(count: Int)
     case fixedIpBackup
+    case postQuantumOff
 }
 
 /// One carrier of the panel's Carrier list (AdvancedCarrier).
@@ -70,6 +71,8 @@ struct AdvancedPanelSpeedRow: Identifiable, Equatable {
     let state: String
     let latencyMillis: Int?
     let speedMbps: Int?
+    // the test could measure no more: the provider may be faster
+    let speedAtLeast: Bool
     let slow: Bool
     // too old to answer the speed test: "Speed test not supported" in place
     // of its speed
@@ -93,6 +96,10 @@ struct AdvancedPanel {
     let maxProvidersUpperBound: Int
     let residentialOnly: Bool
     let uniqueIp: Bool
+    // Unique IP's New address: whether it can be pressed, and the note under
+    // it, an AdvancedNewAddressNote* value
+    let newAddressEnabled: Bool
+    let newAddressNote: String
     let chips: [AdvancedSummaryChip]
     // "" for any carrier
     let carrierId: String
@@ -108,6 +115,9 @@ struct AdvancedPanel {
     // whether the backup row picks, and why not: an AdvancedRowReason* value
     let fixedIpBackupEnabled: Bool
     let fixedIpBackupReason: String
+    // and whether its row shows
+    let postQuantumEncryption: Bool
+    let postQuantumEncryptionAvailable: Bool
     // an ExitFilterStatus* value
     let exitFilterStatus: String
     let speedConnected: Bool
@@ -259,6 +269,11 @@ final class AdvancedSettingsStore: ObservableObject {
         controller?.setUniqueIp(uniqueIp)
     }
 
+    /// Another exit for this device while Unique IP is on.
+    func requestNewAddress() {
+        controller?.requestNewAddress()
+    }
+
     /// "" with "" is any carrier.
     func setCarrier(id: String, name: String) {
         controller?.setCarrier(id, carrierName: name)
@@ -278,6 +293,10 @@ final class AdvancedSettingsStore: ObservableObject {
     /// nil for none.
     func setFixedIpBackup(_ location: SdkConnectLocation?) {
         controller?.setFixedIpBackup(location)
+    }
+
+    func setPostQuantumEncryption(_ postQuantumEncryption: Bool) {
+        controller?.setPostQuantumEncryption(postQuantumEncryption)
     }
 
     func resetToDefaults() {
@@ -340,6 +359,7 @@ final class AdvancedSettingsStore: ObservableObject {
                     state: row.state,
                     latencyMillis: row.hasLatency ? row.latencyMillis : nil,
                     speedMbps: row.hasSpeed ? row.speedMbps : nil,
+                    speedAtLeast: row.speedAtLeast,
                     slow: row.slow,
                     legacy: row.legacy,
                     removable: row.removable,
@@ -358,6 +378,8 @@ final class AdvancedSettingsStore: ObservableObject {
             maxProvidersUpperBound: snapshot.maxProvidersUpperBound,
             residentialOnly: snapshot.residentialOnly,
             uniqueIp: snapshot.uniqueIp,
+            newAddressEnabled: snapshot.newAddressEnabled,
+            newAddressNote: snapshot.newAddressNote,
             chips: chips(snapshot.chips),
             carrierId: snapshot.carrierId,
             carrierName: snapshot.carrierName,
@@ -369,6 +391,8 @@ final class AdvancedSettingsStore: ObservableObject {
             fixedIpBackup: snapshot.fixedIpBackup,
             fixedIpBackupEnabled: snapshot.fixedIpBackupEnabled,
             fixedIpBackupReason: snapshot.fixedIpBackupReason,
+            postQuantumEncryption: snapshot.postQuantumEncryption,
+            postQuantumEncryptionAvailable: snapshot.postQuantumEncryptionAvailable,
             exitFilterStatus: snapshot.exitFilterStatus,
             speedConnected: snapshot.speedConnected,
             speedRunning: snapshot.speedRunning,
@@ -402,6 +426,8 @@ final class AdvancedSettingsStore: ObservableObject {
                 chips.append(.excludedLocations(count: item.count))
             case SdkAdvancedSummaryKindFixedIpBackup:
                 chips.append(.fixedIpBackup)
+            case SdkAdvancedSummaryKindPostQuantumOff:
+                chips.append(.postQuantumOff)
             default:
                 break
             }

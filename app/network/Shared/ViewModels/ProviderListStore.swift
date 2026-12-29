@@ -30,6 +30,11 @@ public final class ProviderListStore: ObservableObject {
     @Published private(set) var providerRegions: [SdkConnectLocation] = []
     @Published private(set) var providerCities: [SdkConnectLocation] = []
     @Published private(set) var providerBestSearchMatches: [SdkConnectLocation] = []
+
+    // Each fetched location's provider count, by its id. Every field of an sdk
+    // location is a call into the sdk, so these are read once as the locations
+    // come, not each time a screen draws a count.
+    @Published private(set) var providerCounts: [String: Int] = [:]
     
     /**
      * Provider loading state
@@ -168,6 +173,14 @@ public final class ProviderListStore: ObservableObject {
         let cities = result.cities.flatMap { flattenConnectLocationList($0) } ?? []
         let bestMatches = result.bestMatches.flatMap { flattenConnectLocationList($0) } ?? []
         
+        var counts: [String: Int] = [:]
+        for location in [countries, regions, cities, devices, bestMatches].joined() {
+            if let id = location.connectLocationId?.string(), counts[id] == nil {
+                counts[id] = Int(location.providerCount)
+            }
+        }
+
+        self.providerCounts = counts
         self.providerCountries = countries
         self.providerDevices = devices
         self.providerRegions = regions
@@ -177,6 +190,7 @@ public final class ProviderListStore: ObservableObject {
     }
 
     private func clearLocations() {
+        providerCounts = [:]
         providerCountries = []
         providerDevices = []
         providerRegions = []

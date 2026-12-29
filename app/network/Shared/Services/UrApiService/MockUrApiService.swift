@@ -103,6 +103,10 @@ class MockUrApiService: UrApiServiceProtocol {
     
     var signedInNetworkId: String? = "00000000-0000-0000-0000-000000000001"
 
+    func networkUser() async throws -> SdkNetworkUser {
+        return SdkNetworkUser()
+    }
+
     func addAuth(_ args: SdkAddAuthArgs) async throws -> SdkAddAuthResult {
         return SdkAddAuthResult()
     }

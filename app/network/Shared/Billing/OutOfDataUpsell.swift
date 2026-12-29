@@ -59,11 +59,6 @@ enum OutOfDataUpsell {
     /// surface", which leaves the regular trial.
     static let offerSurface = "out_of_data"
 
-    /// How long the moment waits for the offer to be issued before it shows
-    /// the regular trial instead: the out-of-data moment and the low-data
-    /// banner's Get Pro alike (SPEC P1, P2).
-    static let offerIssueWait: TimeInterval = 4
-
     /// The longest Buy data waits for its disconnect to reach the sdk before
     /// it opens the page anyway (SPEC P3, the 10 s every app uses).
     static let buyDataDisconnectWait: TimeInterval = 10
@@ -77,8 +72,8 @@ enum OutOfDataUpsell {
         return welcomeOfferShows ? .welcome : .trial
     }
 
-    /// Whether the moment asks the server to issue the welcome offer first:
-    /// no Pro, none ever issued to the network (an expired, redeemed or
+    /// Whether the moment asks the server to issue the welcome offer, while
+    /// the plans open: no Pro, none ever issued to the network (an expired, redeemed or
     /// refused one is never issued again, and the trial shows), and the in-app
     /// offer test shows offers to this network (its holdout gets the trial).
     static func issuesOffer(isPro: Bool, offerEverIssued: Bool, offerScreenEnabled: Bool) -> Bool {

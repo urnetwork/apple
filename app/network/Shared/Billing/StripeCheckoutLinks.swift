@@ -63,16 +63,27 @@ enum BillingDeepLink: Equatable {
         }
     }
 
-    /// The failure's message, when the page gave one: for embedded checkout,
-    /// this app's words for a code it knows, else the page's own text.
+    /// What the sheet says about the failure: this app's words for a code of
+    /// the embedded checkout it knows, else whether money moved (owner
+    /// 2026-12-22) with the page's own text under it. The checkout page fails
+    /// only before its form is up: nothing was charged. The pay page's form
+    /// was up, and a return that names no failure could not be read: the app
+    /// cannot know.
     var errorMessage: String? {
         switch self {
         case .payDone, .checkoutComplete:
             return nil
         case .payError(let message):
-            return message
+            return CheckoutRefusal.lineWithWords(CheckoutRefusal.outcomeUnknownLine, message ?? "")
         case .checkoutFailed(let code, let message):
-            return StripeCheckoutLinks.checkoutErrorText(code: code) ?? message
+            if let line = StripeCheckoutLinks.checkoutErrorText(code: code) {
+                return line
+            }
+            let named = !(code ?? "").isEmpty || !(message ?? "").isEmpty
+            return CheckoutRefusal.lineWithWords(
+                named ? CheckoutRefusal.notChargedLine : CheckoutRefusal.outcomeUnknownLine,
+                message ?? ""
+            )
         }
     }
 }

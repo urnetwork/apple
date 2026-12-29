@@ -343,7 +343,8 @@ private struct ApiKeyRowView: View {
  * while the app is active on iOS, so the app switcher's snapshot never has
  * it; it is copied with SensitivePasteboard and never selectable, so every
  * copy is local-only and expires. While a create is in flight and while the
- * key shows, only the sheet's own buttons close it.
+ * key shows, only the sheet's own buttons close it; on the Mac, until the key
+ * was copied.
  */
 private struct ApiKeyCreateSheet: View {
 
@@ -400,9 +401,22 @@ private struct ApiKeyCreateSheet: View {
                 }
             }
         }
-        .interactiveDismissDisabled(!(store.createStep?.closesFreely ?? true))
+        .sheetHeld(held)
         #if os(macOS)
         .frame(minWidth: 440, idealWidth: 480, minHeight: 340)
+        #endif
+    }
+
+    /// Only the sheet's buttons close it: the answer on its way is the key, and
+    /// the key shows once. On the Mac a copied key is saved.
+    private var held: Bool {
+        guard let step = store.createStep, !step.closesFreely else {
+            return false
+        }
+        #if os(macOS)
+        return step == .creating || copyCount == 0
+        #else
+        return true
         #endif
     }
 

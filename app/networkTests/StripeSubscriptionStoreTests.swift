@@ -88,10 +88,55 @@ struct StripeSubscriptionStoreTests {
         await store.loadPrices(storefrontCountry: nil)
         #expect(!store.plansLoadFailed)
         #expect(client.calls == ["prices", "prices"])
-        // ...and a store with prices does not
+    }
+
+    /// The trial the prices state is over once there is paid time left, so
+    /// each time the plans open they are read again; a read that fails then
+    /// keeps the prices there are.
+    @Test @MainActor func theOpenedPlansReadThePricesAndTheirTrialAgain() async {
+        let client = FakeClient()
+        client.prices = .success(StripePlanPrices(yearlyUsd: 40, monthlyUsd: 5, currency: "usd", offerEligible: false, yearlyTrialDays: 14))
+        let store = Self.store(client)
+        await store.loadPrices(storefrontCountry: nil)
+        #expect(store.presentation(tier: .standard, offer: nil, storefrontCountryName: nil)?.trialDays == 14)
+
+        client.prices = .success(StripePlanPrices(yearlyUsd: 40, monthlyUsd: 5, currency: "usd", offerEligible: false, yearlyTrialDays: 0))
         store.retryLoadPlansIfNeeded(storefrontCountry: nil)
         await Self.settle()
         #expect(client.calls == ["prices", "prices"])
+        #expect(store.presentation(tier: .standard, offer: nil, storefrontCountryName: nil)?.trialDays == nil)
+
+        client.prices = .failure(StripeBillingError.unavailable)
+        store.retryLoadPlansIfNeeded(storefrontCountry: nil)
+        await Self.settle()
+        #expect(client.calls == ["prices", "prices", "prices"])
+        #expect(!store.plansLoadFailed)
+        #expect(store.presentation(tier: .standard, offer: nil, storefrontCountryName: nil)?.yearlyTitle == "$40.00/year")
+    }
+
+    // a click beside the sheet while the server prepares the page: the browser
+    // opened after the sheet was gone
+    @Test @MainActor func aSheetClosedWhileItsCheckoutStartsOpensNothing() async {
+        let client = FakeClient()
+        client.hosted = .success(StripeCheckoutSessionResponse(checkoutUrl: "https://checkout.stripe.com/c/pay/cs_1"))
+        var opened: [URL] = []
+        let store = Self.store(client, opened: { url in
+            opened.append(url)
+            return true
+        })
+        let buying = Task { await store.purchase(plan: .yearly, onSuccess: {}) }
+        for _ in 0..<20 where !store.isPurchasing {
+            await Task.yield()
+        }
+        // asked for, not there yet
+        #expect(store.isPurchasing)
+        #expect(store.checkout == nil)
+        store.resetPurchaseState()
+        await buying.value
+        #expect(opened.isEmpty)
+        #expect(store.checkout == nil)
+        #expect(!store.isPurchasing)
+        #expect(!store.purchaseSuccess)
     }
 
     @Test @MainActor func thePaySheetOpensFirstWithTheSetupIntent() async {
@@ -180,16 +225,18 @@ struct StripeSubscriptionStoreTests {
         let store = Self.store(client)
         await store.purchase(plan: .yearly, onSuccess: {})
         store.handlePayMessage(["type": "ur-pay", "status": "failed", "message": "Your card was declined."])
-        #expect(store.purchaseError == "Your card was declined.")
+        // the page's form was up: whether money moved, then the page's words
+        #expect(store.purchaseError == "\(CheckoutRefusal.outcomeUnknownLine)\nYour card was declined.")
         #expect(!store.isPurchasing)
         #expect(store.checkout == nil)
 
-        // and one without a message says something generic
+        // and one without a message says that nothing was charged: the checkout
+        // page fails only before its form is up
         client.paymentSheet = .success(StripePaymentSheetResponse(setupIntentClientSecret: "seti", publishableKey: "pk"))
         await store.purchase(plan: .yearly, onSuccess: {})
         #expect(store.purchaseError == nil, "a new attempt starts clean")
         store.handle(.checkoutFailed(code: "-1", message: nil))
-        #expect(store.purchaseError == "Something went wrong. Please try again later.")
+        #expect(store.purchaseError == CheckoutRefusal.notChargedLine)
     }
 
     // the embedded checkout page's failure, with its code, reaches the plans in
@@ -209,7 +256,7 @@ struct StripeSubscriptionStoreTests {
         await store.purchase(plan: .monthly, onSuccess: {})
         #expect(store.checkout?.stage == .embedded)
         store.handle(.checkoutFailed(code: SdkCheckoutBridgeErrorCheckout, message: "The checkout session is not valid."))
-        #expect(store.purchaseError == "The checkout session is not valid.")
+        #expect(store.purchaseError == "\(CheckoutRefusal.notChargedLine)\nThe checkout session is not valid.")
     }
 
     @Test @MainActor func noPaySheetFallsBackToTheEmbeddedCheckout() async {
@@ -266,14 +313,14 @@ struct StripeSubscriptionStoreTests {
         client.hosted = .failure(StripeBillingError.refused(code: "", message: "Billing is unavailable in your region."))
         let store = Self.store(client)
         await store.purchase(plan: .yearly, onSuccess: {})
-        #expect(store.purchaseError == "Something went wrong. Please try again later.\nBilling is unavailable in your region.")
+        #expect(store.purchaseError == "\(CheckoutRefusal.notChargedLine)\nBilling is unavailable in your region.")
         #expect(!store.isPurchasing)
         #expect(!store.purchaseSuccess)
 
-        // no answer at all: the sheet's line alone
+        // no answer at all: that nothing was charged
         client.hosted = .failure(StripeBillingError.unavailable)
         await store.purchase(plan: .yearly, onSuccess: {})
-        #expect(store.purchaseError == "Something went wrong. Please try again later.")
+        #expect(store.purchaseError == CheckoutRefusal.startUnknownLine)
     }
 
     // MARK: a refused checkout session
@@ -284,7 +331,7 @@ struct StripeSubscriptionStoreTests {
     /// with the server's words under it for any other code.
     @Test @MainActor func aHostedRefusalReadsInTheAppsWordsForItsCode() async {
         let words = "The server's own words."
-        let screenLine = String(localized: "Something went wrong. Please try again later.")
+        let screenLine = CheckoutRefusal.notChargedLine
         let cases = [
             ("already_subscribed", String(localized: "You already have Pro, so nothing was charged. Manage your subscription from your account.")),
             ("plan_unavailable", String(localized: "This plan is not available right now. Try again later.")),
@@ -464,7 +511,8 @@ struct StripeSubscriptionStoreTests {
         await store.purchase(plan: .yearly, onSuccess: {})
         store.handleProcessTerminated()
         #expect(store.checkout == nil)
-        #expect(store.purchaseError == "Something went wrong. Please try again later.")
+        // it may have sent the payment
+        #expect(store.purchaseError == CheckoutRefusal.outcomeUnknownLine)
     }
 
     @Test @MainActor func aConfirmedReturnWithNothingInFlightOnlyStartsThePoll() async {
@@ -501,6 +549,91 @@ struct StripeSubscriptionStoreTests {
         #expect(await store.restorePurchases() == .restored)
         #expect(store.restoreResultMessage == "Checking your plan again.")
         #expect(!store.isRestoringPurchases)
+    }
+
+    // MARK: a payment beside a plan
+
+    /// "You're premium." showed at once to an account that already was Pro,
+    /// for a payment nobody had confirmed. Its payment's credited report is
+    /// the confirmation; a free account's is Pro, as before.
+    @Test @MainActor func aPaymentBesideAPlanIsConfirmedByItsCredit() async {
+        let client = FakeClient()
+        client.paymentSheet = .success(StripePaymentSheetResponse(setupIntentClientSecret: "seti_secret", publishableKey: "pk_1", subscriptionId: "sub_test_1"))
+        let store = Self.store(client)
+        var credited = 0
+        var awaitedAtPoll: [Bool] = []
+        store.onPurchaseCredited = { credited += 1 }
+
+        // free before
+        await store.purchase(plan: .yearly, onSuccess: { awaitedAtPoll.append(store.purchaseAwaitsCredit) })
+        store.handlePayMessage(["type": "ur-pay", "status": "succeeded"])
+        #expect(!store.purchaseConfirmed(isPro: false))
+        #expect(store.purchaseConfirmed(isPro: true))
+        client.reportDones[0](StripePurchaseReport(status: SdkPurchaseReportStatusCredited))
+        await Self.settle()
+        #expect(credited == 0)
+
+        // Pro before
+        store.accountIsPro = { true }
+        client.paymentSheet = .success(StripePaymentSheetResponse(setupIntentClientSecret: "seti_2", publishableKey: "pk_1", subscriptionId: "sub_test_2"))
+        await store.purchase(plan: .yearly, onSuccess: { awaitedAtPoll.append(store.purchaseAwaitsCredit) })
+        store.handlePayMessage(["type": "ur-pay", "status": "succeeded"])
+        #expect(awaitedAtPoll == [false, true])
+        #expect(!store.purchaseConfirmed(isPro: true))
+
+        // the earlier payment's late answer confirms nothing
+        client.reportDones[0](StripePurchaseReport(status: SdkPurchaseReportStatusCredited))
+        // nor does a pending one of its own
+        client.reportDones[1](StripePurchaseReport(status: SdkPurchaseReportStatusPending))
+        await Self.settle()
+        #expect(!store.purchaseConfirmed(isPro: true))
+        #expect(credited == 0)
+
+        client.reportDones[1](StripePurchaseReport(status: SdkPurchaseReportStatusCredited))
+        await Self.settle()
+        #expect(store.purchaseConfirmed(isPro: true))
+        #expect(credited == 1)
+    }
+
+    /// The balance grew before the report answered: the poll's confirmation
+    /// is the credit. A crypto invoice, no purchase of the store, follows Pro.
+    @Test @MainActor func theBalanceConfirmsAPaymentBesideAPlanToo() async {
+        let client = FakeClient()
+        client.paymentSheet = .success(StripePaymentSheetResponse(setupIntentClientSecret: "seti_secret", publishableKey: "pk_1", subscriptionId: "sub_test_1"))
+        let store = Self.store(client)
+        store.accountIsPro = { true }
+        await store.purchase(plan: .yearly, onSuccess: {})
+        #expect(store.purchaseConfirmed(isPro: true), "not a success screen of the store's yet")
+        store.handlePayMessage(["type": "ur-pay", "status": "succeeded"])
+        #expect(!store.purchaseConfirmed(isPro: true))
+        store.purchaseCreditSeen()
+        #expect(store.purchaseConfirmed(isPro: true))
+        #expect(!store.purchaseConfirmed(isPro: false))
+    }
+
+    // MARK: a purchase before the account is read
+
+    /// A tap made before the jwt was read goes on by itself once it is; it
+    /// asked for a restart of the app. Nothing here waits on a clock.
+    @Test @MainActor func aPurchaseWaitsForTheAccountWithTheSameTap() async {
+        var paused: TimeInterval = 0
+        let pause: (TimeInterval) async -> Void = { paused += $0 }
+
+        #expect(await PurchaseAccount.ready(pause: pause, { "network" }) == "network")
+        #expect(paused == 0)
+
+        var reads = 0
+        let late = await PurchaseAccount.ready(pause: pause, { () -> String? in
+            reads += 1
+            return reads < 4 ? nil : "network"
+        })
+        #expect(late == "network")
+        #expect(reads == 4)
+        #expect(paused < 1)
+
+        paused = 0
+        #expect(await PurchaseAccount.ready(pause: pause, { () -> String? in nil }) == nil)
+        #expect(abs(paused - PurchaseAccount.readyWait) < 0.001)
     }
 
     // MARK: the welcome offer (the onboarding plan step, the offer page and sheet)
@@ -647,6 +780,31 @@ struct StripeSubscriptionStoreTests {
         await Self.settle()
         store.handle(.checkoutComplete(sessionId: "cs_test_2"))
         #expect(client.reports == [.session("cs_test_1"), .session("cs_test_1"), .session("cs_test_2")])
+    }
+
+    // "Finish in your browser" closed before the payment: its return found
+    // nothing open, and the credit waited for Stripe's webhook
+    @Test @MainActor func aReturnAfterTheSheetClosedReportsAgainToo() async {
+        let client = FakeClient()
+        client.hosted = .success(StripeCheckoutSessionResponse(checkoutUrl: "https://checkout.example/c/pay/cs_test_1", sessionId: "cs_test_1"))
+        let store = Self.store(client)
+        var polls = 0
+        await store.purchase(plan: .yearly, onSuccess: { polls += 1 })
+        let pollsBefore = polls
+        client.reportDones[0](StripePurchaseReport(status: SdkPurchaseReportStatusPending))
+        await Self.settle()
+        store.resetPurchaseState()
+
+        #expect(store.handle(.checkoutComplete(sessionId: "cs_test_1")))
+        #expect(client.reports == [.session("cs_test_1"), .session("cs_test_1")])
+        #expect(polls == pollsBefore + 1)
+        // the next sheet doesn't open on its success screen
+        #expect(!store.purchaseSuccess)
+
+        // still on its way: not a third time, nor for a session never started
+        store.handle(.checkoutComplete(sessionId: "cs_test_1"))
+        store.handle(.checkoutComplete(sessionId: "cs_other"))
+        #expect(client.reports.count == 2)
     }
 
     /// A return with no purchase open (a link from anywhere) reports nothing.
@@ -835,6 +993,46 @@ struct StripeSubscriptionStoreTests {
         #expect(store.purchaseRetryPlan == nil)
     }
 
+    // the pay sheet went on in the browser and was closed before the return: the
+    // refusal was dropped, and the poll waited for a plan that wasn't coming
+    @Test @MainActor func aRefusalOfAPaySheetClosedBeforeItsReturnShowsTheNextTime() async throws {
+        let client = FakeClient()
+        client.paymentSheet = .success(StripePaymentSheetResponse(setupIntentClientSecret: "seti_1", publishableKey: "pk", subscriptionId: "sub_test_1"))
+        let store = Self.store(client)
+        await store.purchase(plan: .yearly, onSuccess: {})
+        store.resetPurchaseState()
+
+        #expect(store.handle(.payDone))
+        #expect(client.reports == [.subscription("sub_test_1")])
+        let answer = try #require(client.reportDones.first)
+        answer(Self.cvcRefusal)
+        await Self.settle()
+        #expect(store.purchaseRefusal?.message == Self.cvcLine)
+        #expect(store.purchaseError == Self.cvcLine)
+        #expect(store.purchaseRetryPlan == .yearly)
+        #expect(!store.purchaseSuccess)
+    }
+
+    // the same payment credited, beside a plan: the close had ended its attempt
+    @Test @MainActor func aCreditOfAPaySheetClosedBeforeItsReturnCounts() async throws {
+        let client = FakeClient()
+        client.paymentSheet = .success(StripePaymentSheetResponse(setupIntentClientSecret: "seti_1", publishableKey: "pk", subscriptionId: "sub_test_1"))
+        let store = Self.store(client)
+        store.accountIsPro = { true }
+        var credits = 0
+        store.onPurchaseCredited = { credits += 1 }
+        await store.purchase(plan: .yearly, onSuccess: {})
+        store.resetPurchaseState()
+
+        #expect(store.handle(.payDone))
+        let answer = try #require(client.reportDones.first)
+        answer(StripePurchaseReport(status: SdkPurchaseReportStatusCredited))
+        await Self.settle()
+        #expect(credits == 1)
+        #expect(!store.purchaseAwaitsCredit)
+        #expect(!store.purchaseSuccess)
+    }
+
     /// A purchase started since (a new pay sheet open) is not about the
     /// refused one: the poll is still told to end, but the open purchase
     /// keeps its state and the overlay says nothing it could read as its own.
@@ -895,10 +1093,11 @@ struct StripeSubscriptionStoreTests {
         store.handlePayMessage(["type": "ur-pay", "status": "succeeded"])
         client.reportDones[0](StripePurchaseReport(
             status: SdkPurchaseReportStatusInvalid,
-            refusal: StripePurchaseRefusal(code: "card_declined", message: "Your card was declined.")
+            refusal: StripePurchaseRefusal(code: "processing_error", message: "The payment could not be read.")
         ))
         await Self.settle()
-        #expect(store.purchaseError == "Something went wrong. Please try again later.\nYour card was declined.")
+        // the person has paid: not "nothing was charged"
+        #expect(store.purchaseError == "\(CheckoutRefusal.outcomeUnknownLine)\nThe payment could not be read.")
         #expect(store.purchaseRetryPlan == .monthly)
         #expect(!store.purchaseSuccess)
 
@@ -907,7 +1106,7 @@ struct StripeSubscriptionStoreTests {
         store.handlePayMessage(["type": "ur-pay", "status": "succeeded"])
         client.reportDones[1](StripePurchaseReport(status: SdkPurchaseReportStatusInvalid, refusal: StripePurchaseRefusal(code: "", message: "")))
         await Self.settle()
-        #expect(store.purchaseError == "Something went wrong. Please try again later.")
+        #expect(store.purchaseError == CheckoutRefusal.outcomeUnknownLine)
         #expect(store.purchaseRefusal?.sequence == 2)
     }
 

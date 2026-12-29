@@ -102,24 +102,27 @@ struct ContentView: View {
                             earningsSession: earningsSession,
                             logout: {
                                 
-                                // warned first while the payout key isn't saved
-                                BittensorKeySignOut.shared.request(networkId: networkId?.idStr) {
-                                    Task {
-                                        // no connect from here; the disconnect
-                                        // reaches the sdk before the sign out,
-                                        // of this account only
-                                        await connectViewModel.signOut(
-                                            currentDevice: { deviceManager.device },
-                                            logout: {
-                                                // the session's pending product events go out before it ends
-                                                ClientEvents.shared.stop()
-                                                // and the re-engagement object goes with its
-                                                // queue; the logout clears its state
-                                                // (Reengagement.signedOut)
-                                                Reengagement.shared.stop()
-                                                deviceManager.logout()
-                                            }
-                                        )
+                                // asked first while it would lose what a guest paid for
+                                GuestPaidSignOut.shared.request(networkId: networkId?.idStr) {
+                                    // warned first while the payout key isn't saved
+                                    BittensorKeySignOut.shared.request(networkId: networkId?.idStr) {
+                                        Task {
+                                            // no connect from here; the disconnect
+                                            // reaches the sdk before the sign out,
+                                            // of this account only
+                                            await connectViewModel.signOut(
+                                                currentDevice: { deviceManager.device },
+                                                logout: {
+                                                    // the session's pending product events go out before it ends
+                                                    ClientEvents.shared.stop()
+                                                    // and the re-engagement object goes with its
+                                                    // queue; the logout clears its state
+                                                    // (Reengagement.signedOut)
+                                                    Reengagement.shared.stop()
+                                                    deviceManager.logout()
+                                                }
+                                            )
+                                        }
                                     }
                                 }
                                 

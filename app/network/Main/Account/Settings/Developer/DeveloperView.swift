@@ -9,20 +9,13 @@ import SwiftUI
 import URnetworkSdk
 
 /**
- * Developer tools for diagnosing connection problems.
+ * Developer tools for diagnosing connection problems: the logs, how much is
+ * written to them, the address family of the control connections, and a
+ * read-only view of what the live connection measured and which exits it holds.
  *
- * Its own screen rather than a section at the bottom of Settings: these
- * controls act on the live connection while something is going wrong, and the
- * set is expected to grow. Every control takes effect on the next packet, so
- * a fix can be switched off and back on *during* a freeze without
- * reconnecting and destroying the thing being observed.
- *
- * The timing controls are values rather than switches because the right value
- * is not knowable in advance -- how long to wait before giving up on an exit
- * trades recovery speed against dropping a slow-but-alive one, and that
- * balance differs per connection. Each edits as a number in the unit the
- * detail names (milliseconds or a count), with 0 restoring the behaviour that
- * shipped before the fix it controls so any of them can still be A/B'd.
+ * Nothing here changes how the connection picks or drops providers. Such
+ * values belong in the code with their tests, not on a screen where one left
+ * behind weakens somebody's connection.
  */
 struct DeveloperView: View {
 
@@ -30,16 +23,6 @@ struct DeveloperView: View {
     @EnvironmentObject var reliabilityStore: ReliabilityStore
     @EnvironmentObject var deviceManager: DeviceManager
     @Environment(\.presentationActive) private var presentationActive
-
-    /**
-     * non-optional convenience over the published snapshot. Only ever read
-     * inside the `reliabilityStore.connected` branch, where the snapshot is
-     * non-nil by definition -- the fallback is a compile-time convenience,
-     * never a set of defaults presented as if they were in force.
-     */
-    private var settings: ReliabilitySettings {
-        reliabilityStore.settings ?? ReliabilitySettings()
-    }
 
     // the export outlives this screen, so its in-flight guard and its result
     // are held outside the view -- see DiagnosticExportState
@@ -54,10 +37,6 @@ struct DeveloperView: View {
     @ObservedObject private var ipFamilyState = IpFamilyState.shared
     @State private var showLogPicker = false
     @State private var selectedLogNames: Set<String> = []
-    #if os(iOS)
-    // the slow internet notice's scripted episode
-    @ObservedObject private var slowInternetPreference = TransportDelayLiveActivityPreference.shared
-    #endif
 
     // read what was recorded at startup; do NOT call configure() here, which
     // would re-point glog every time this view is constructed
@@ -70,19 +49,10 @@ struct DeveloperView: View {
 
             introSection
             diagnosticsSection
-            #if os(iOS)
-            slowInternetSection
-            #endif
 
             if reliabilityStore.connected {
                 measurementsSection
-                detectionSection
-                placementSection
-                recoverySection
-                probingSection
-                observabilitySection
                 exitsSection
-                actionsSection
             }
 
         }
@@ -137,7 +107,7 @@ struct DeveloperView: View {
     private var introSection: some View {
         Section {
             VStack(alignment: .leading, spacing: 8) {
-                Text("Tools for diagnosing connection freezes. These act on the live connection.")
+                Text("Tools for diagnosing connection freezes.")
                     .font(themeManager.currentTheme.secondaryBodyFont)
                     .foregroundColor(themeManager.currentTheme.textMutedColor)
 
@@ -154,121 +124,6 @@ struct DeveloperView: View {
             .padding(.vertical, 2)
         }
     }
-
-    #if os(iOS)
-    /**
-     * The slow internet notice on a phone (apple/DELAY.md §5.5). The episode
-     * plays a scripted slow spell in the tunnel extension, so the test needs
-     * no slow network: the extension posts its notification as it would for
-     * a real one. The log shows its lines. English only, like the phone test
-     * it serves.
-     */
-    private var slowInternetSection: some View {
-        Section {
-            TimelineView(.periodic(from: .now, by: 1)) { context in
-                simulationRow(now: context.date)
-            }
-            TimelineView(.periodic(from: .now, by: 1)) { _ in
-                activityLogRow
-            }
-        } footer: {
-            Text(verbatim: "Connect and play the episode. The connect screen's pill follows it at once: level 2, then 4 at 40 s, 3 at 55 s, and back to normal at 75 s. Leave the app, with the screen on, to see the notification instead: time the phone sleeps does not count. The extension posts it at 30 s, it reads back to normal at about 90 s, and it goes away at about 93 s. Wait a minute before playing it again: until then it is the same slow episode, and the notification comes back without a banner. The notification needs notifications allowed and \"Notify me when my internet is slow\" on. The log shows each post and error.")
-                .font(themeManager.currentTheme.secondaryBodyFont)
-                .foregroundColor(themeManager.currentTheme.textMutedColor)
-        }
-    }
-
-    private static let activityLogTime: DateFormatter = {
-        let formatter = DateFormatter()
-        formatter.dateFormat = "HH:mm:ss"
-        return formatter
-    }()
-
-    /// The live-activity tag's lines of both processes since the last clear,
-    /// the newest 30.
-    private var activityLogRow: some View {
-        let entries = TransportDelayActivityLog.entries().suffix(30)
-        return VStack(alignment: .leading, spacing: 4) {
-            HStack {
-                VStack(alignment: .leading, spacing: 2) {
-                    Text(verbatim: "Slow internet log")
-                        .font(themeManager.currentTheme.bodyFont)
-                        .foregroundColor(themeManager.currentTheme.textColor)
-                }
-                Spacer()
-                Button {
-                    TransportDelayActivityLog.clear()
-                } label: {
-                    Text(verbatim: "Clear")
-                        .font(themeManager.currentTheme.bodyFont)
-                }
-                .buttonStyle(.borderless)
-            }
-            if entries.isEmpty {
-                Text(verbatim: "Nothing logged yet")
-                    .font(themeManager.currentTheme.secondaryBodyFont)
-                    .foregroundColor(themeManager.currentTheme.textMutedColor)
-            } else {
-                ForEach(Array(entries.enumerated()), id: \.offset) { _, entry in
-                    Text(verbatim: "\(Self.activityLogTime.string(from: entry.at)) \(entry.source) \(entry.line)")
-                        .font(.system(.caption2, design: .monospaced))
-                        .foregroundColor(themeManager.currentTheme.textMutedColor)
-                        .fixedSize(horizontal: false, vertical: true)
-                }
-            }
-        }
-        .textSelection(.enabled)
-    }
-
-    private func simulationRow(now: Date) -> some View {
-        let remaining = slowInternetPreference.simulationRemaining(now: now)
-        let status: String
-        if let startsIn = slowInternetPreference.simulationStartsIn(now: now) {
-            status = "Starts in \(Int(startsIn.rounded(.up))) s"
-        } else if let remaining {
-            status = "Playing, \(Int(remaining.rounded(.up))) s left"
-        } else {
-            status = "Plays in the tunnel extension for \(Int(TransportDelaySimulation.duration)) s"
-        }
-        return HStack {
-            VStack(alignment: .leading, spacing: 2) {
-                Text(verbatim: "Slow internet episode")
-                    .font(themeManager.currentTheme.bodyFont)
-                    .foregroundColor(themeManager.currentTheme.textColor)
-                Text(verbatim: status)
-                    .font(themeManager.currentTheme.secondaryBodyFont)
-                    .foregroundColor(themeManager.currentTheme.textMutedColor)
-            }
-            Spacer()
-            if remaining == nil {
-                // a delayed start, so the app can be suspended, closed or
-                // restarted away before the extension's start comes
-                Button {
-                    slowInternetPreference.playSimulation(after: 3 * 60)
-                } label: {
-                    Text(verbatim: "In 3 min")
-                        .font(themeManager.currentTheme.bodyFont)
-                }
-                .buttonStyle(.borderless)
-                Button {
-                    slowInternetPreference.playSimulation()
-                } label: {
-                    Text(verbatim: "Play")
-                        .font(themeManager.currentTheme.bodyFont)
-                }
-                .buttonStyle(.borderless)
-            } else {
-                Button {
-                    slowInternetPreference.stopSimulation()
-                } label: {
-                    Text(verbatim: "Stop")
-                        .font(themeManager.currentTheme.bodyFont)
-                }
-                .buttonStyle(.borderless)
-            }
-        }
-    }
-    #endif
 
     /** Diagnostics: everything the client knows, as one file the user can send. */
     private var diagnosticsSection: some View {
@@ -587,10 +442,8 @@ struct DeveloperView: View {
 
     /**
      * Measurements come first because they are what the rest of this screen
-     * is for. Reliability changes have been judged on how long a freeze felt,
-     * which is why fixes that were correct in isolation changed nothing in
-     * use. A candidate that does not move blast radius or recovery time did
-     * not work, however good the reasoning behind it was.
+     * is for: how long a freeze felt says little, how many connections a
+     * failure cost and how long they took to come back says it.
      */
     private var measurementsSection: some View {
         Section {
@@ -705,238 +558,6 @@ struct DeveloperView: View {
         }
     }
 
-    /** Detection: how an exit is judged to be failing, and how fast. */
-    private var detectionSection: some View {
-        Section {
-            millisRow(
-                "Drop stalled exits fast",
-                "How long an exit may stop delivering before it is dropped, in ms. Off waits 30s",
-                millis: settings.sendStallTimeoutMillis
-            ) { $0.sendStallTimeoutMillis = $1 }
-            toggleRow(
-                "Probe stalled exits before dropping",
-                "When an exit stalls, ping it once before convicting. A congested but alive exit answers and keeps its flows; a dead one is still dropped. Off convicts on the stall bar",
-                value: settings.busyProbe
-            ) { $0.busyProbe = $1 }
-            millisRow(
-                "Busy probe wait",
-                "How long the stall probe waits for an answer before convicting, in ms. Off derives half the stall bar",
-                millis: settings.busyProbeBudgetMillis
-            ) { $0.busyProbeBudgetMillis = $1 }
-            millisRow(
-                "Suspend detector",
-                "How much timer overshoot reads as the phone being suspended rather than an exit stalling, in ms, so a resumed phone does not convict every exit at once. Off disables it",
-                millis: settings.schedulerPauseToleranceMillis
-            ) { $0.schedulerPauseToleranceMillis = $1 }
-            millisRow(
-                "Suspend recovery window",
-                "How long verdicts stay held after a detected suspend, in ms, giving transports time to re-register. Off uses the built-in 5s",
-                millis: settings.schedulerPauseRecoveryTimeoutMillis
-            ) { $0.schedulerPauseRecoveryTimeoutMillis = $1 }
-            millisRow(
-                "Cut dead connects early",
-                "Drop an exit that has established nothing sooner when two sibling exits are receiving, in ms. Off waits the full 30s connect bar",
-                millis: settings.blackholeConnectComparativeTimeoutMillis
-            ) { $0.blackholeConnectComparativeTimeoutMillis = $1 }
-            millisRow(
-                "Keep quiet providers longer",
-                "How long a provider still acknowledging traffic may return nothing before it is dropped, in ms. Off keeps them until they stop acknowledging",
-                millis: settings.blackholeReceiveTimeoutMillis
-            ) { $0.blackholeReceiveTimeoutMillis = $1 }
-            toggleRow(
-                "Demote before removing",
-                "Ambiguous verdicts bench an exit instead of tearing down its flows; removal needs sustained evidence or an empty exit",
-                value: settings.softVerdictDemote
-            ) { $0.softVerdictDemote = $1 }
-        } header: {
-            sectionHeader("Detection")
-        }
-    }
-
-    /** Placement: which exit a flow lands on, and how the pool is shaped. */
-    private var placementSection: some View {
-        Section {
-            Group {
-                toggleRow(
-                    "Live tier demotion",
-                    "Failing dials and survived verdicts push a provider down the ranking within a second; promotion back needs clean minutes and a proven connect",
-                    value: settings.effectiveTierSelection
-                ) { $0.effectiveTierSelection = $1 }
-                countRow(
-                    "Max connections per exit",
-                    "Losing an exit kills every connection on it. Lower spreads the damage; a site may then use more than one exit IP",
-                    count: settings.maxFlowsPerExit,
-                    zeroLabel: "Unlimited"
-                ) { $0.maxFlowsPerExit = $1 }
-                toggleRow(
-                    "Sticky site affinity",
-                    "A site's new connections stay on the exit its earlier ones already use, even past the flow cap, so a busy site keeps one egress IP. The cap still limits which exits collect new sites. Off restores the strict cap",
-                    value: settings.affinityStickyPastCap
-                ) { $0.affinityStickyPastCap = $1 }
-                toggleRow(
-                    "Follow benched exits",
-                    "A quarantined exit keeps its own sites' new connections through the early bench, when the verdict is least proven, so a bench does not split the site's egress IP. New sites still avoid it. Off scatters them",
-                    value: settings.quarantineGroupFollow
-                ) { $0.quarantineGroupFollow = $1 }
-                millisRow(
-                    "Follow window",
-                    "How long into a bench a site's new connections keep following their exit, in ms — early benches are usually false alarms; one that lasts is trending toward removal and stops collecting flows. Off scatters immediately",
-                    millis: settings.groupFollowWindowMillis
-                ) { $0.groupFollowWindowMillis = $1 }
-                countRow(
-                    "Removal storm limit",
-                    "How many verdict removals are allowed per window before the rest are deferred; a burst is more likely one local cause than many failures. Off removes without limit",
-                    count: settings.removalBudgetCount,
-                    zeroLabel: "Off"
-                ) { $0.removalBudgetCount = $1 }
-                millisRow(
-                    "Removal storm window",
-                    "The window the removal limit is counted over, in ms. Off (like a limit of 0) turns the breaker off",
-                    millis: settings.removalBudgetWindowMillis
-                ) { $0.removalBudgetWindowMillis = $1 }
-            }
-            Group {
-                toggleRow(
-                    "Keep a spare exit warm",
-                    "Size each window one exit beyond its target so a replacement is already connected. Off waits until a loss to backfill",
-                    value: settings.standingReserve
-                ) { $0.standingReserve = $1 }
-                countRow(
-                    "Load corroboration",
-                    "Extra silent destinations required per this many flows before a busy exit can be benched on soft evidence: a 24-flow exit at 8 needs 3 silent sites, not 2. Off keeps the flat minimum",
-                    count: settings.blackholeLoadCorroboration,
-                    zeroLabel: "Off"
-                ) { $0.blackholeLoadCorroboration = $1 }
-                countRow(
-                    "Corroborate silent exits",
-                    "How many distinct destinations must be silent before an exit is convicted on no-receive, so one dead site cannot remove a working exit. Off lets a single destination convict",
-                    count: settings.minBlackholeDestinations,
-                    zeroLabel: "Off"
-                ) { $0.minBlackholeDestinations = $1 }
-                toggleRow(
-                    "Group IPs by site",
-                    "Keeps a site on one exit when its hostname is not visible",
-                    value: settings.clusterAffinityFallback
-                ) { $0.clusterAffinityFallback = $1 }
-                toggleRow(
-                    "Converge late-named flows",
-                    "Moves later connections onto the exit the first one already uses",
-                    value: settings.serverNameAffinityBridge
-                ) { $0.serverNameAffinityBridge = $1 }
-            }
-        } header: {
-            sectionHeader("Placement")
-        }
-    }
-
-    /**
-     * Recovery: getting a flow moving again after its exit fails or the
-     * phone's own network changes underneath it.
-     */
-    private var recoverySection: some View {
-        Section {
-            toggleRow(
-                "Rebind QUIC on exit loss",
-                "Re-pin established QUIC flows to a live exit inside the removal instead of tearing them down",
-                value: settings.quicRebindOnExitLoss
-            ) { $0.quicRebindOnExitLoss = $1 }
-            toggleRow(
-                "Retry refused connects elsewhere",
-                "When a provider can't reach a site, move the connection to another exit instead of letting it hang",
-                value: settings.dialFailureRerace
-            ) { $0.dialFailureRerace = $1 }
-            toggleRow(
-                "Signal UDP teardown",
-                "Tells DNS and QUIC the path is gone instead of going silent",
-                value: settings.udpTeardownSignal
-            ) { $0.udpTeardownSignal = $1 }
-            millisRow(
-                "Release stuck retransmits",
-                "How long retransmits are held before one is released, in ms. Off waits 30s",
-                millis: settings.tcpCollapseMaxHoldMillis
-            ) { $0.tcpCollapseMaxHoldMillis = $1 }
-            millisRow(
-                "Longer TCP idle timeout",
-                "How long a TCP connection may sit idle, in ms. Off uses the UDP bound",
-                millis: settings.tcpSequenceIdleTimeoutMillis
-            ) { $0.tcpSequenceIdleTimeoutMillis = $1 }
-            millisRow(
-                "UDP idle timeout",
-                "How long a non-TCP flow may sit idle before it is reaped, in ms",
-                millis: settings.sequenceIdleTimeoutMillis
-            ) { $0.sequenceIdleTimeoutMillis = $1 }
-            millisRow(
-                "Uplink silence gate",
-                "How long the whole tunnel may be silent before provider verdicts are held as inadmissible, in ms. 0 convicts as before",
-                millis: settings.uplinkStalenessGateMillis
-            ) { $0.uplinkStalenessGateMillis = $1 }
-            millisRow(
-                "Fast first-exit poll",
-                "How often a connecting flow re-checks an empty window, in ms, so the first request leaves right after the first exit lands. Off waits the 2s retry pace",
-                millis: settings.formationPollTimeoutMillis
-            ) { $0.formationPollTimeoutMillis = $1 }
-        } header: {
-            sectionHeader("Recovery")
-        }
-    }
-
-    /** Probing: proving an exit can actually reach real destinations. */
-    private var probingSection: some View {
-        Section {
-            toggleRow(
-                "Probe providers",
-                "Qualify exits by dialing real sites through them. An answer proves the exit; silence never counts against it",
-                value: settings.providerProbe
-            ) { $0.providerProbe = $1 }
-            millisRow(
-                "Probe wait",
-                "How long a qualification probe waits for an answer, in ms. Off uses the built-in 4s. It only bounds waiting for proof, it never convicts",
-                millis: settings.probeTimeoutMillis
-            ) { $0.probeTimeoutMillis = $1 }
-            countRow(
-                "Probe hosts per pass",
-                "How many health sites one qualification pass dials through an exit. 0 probes the entire embedded list; a smaller number rotates through it in blocks",
-                count: settings.probeSampleHostCount,
-                zeroLabel: "All"
-            ) { $0.probeSampleHostCount = $1 }
-            countRow(
-                "Probe silence streak",
-                "How many consecutive probe passes an exit may answer with total silence before it is warned out of new-flow placement — the compensation for providers that leave the network mid-session. Placement only: removal stays traffic-based, and any sign of life clears the streak",
-                count: settings.probeSilenceWarnStreak,
-                zeroLabel: "Off"
-            ) { $0.probeSilenceWarnStreak = $1 }
-            countRow(
-                "Candidates evaluated per slot",
-                "How many providers a window expansion pings and ranks per slot it needs, keeping the best. 1 evaluates exactly what it needs",
-                count: settings.evaluationPoolMultiple,
-                // 0 is not a behaviour: connect clamps this to max(1, …), so
-                // the row says what a 0 actually does rather than showing it
-                zeroLabel: "1 (min)"
-            ) { $0.evaluationPoolMultiple = $1 }
-            actionRow("Probe all exits now") {
-                reliabilityStore.probeAllExits()
-            }
-        } header: {
-            sectionHeader("Probing")
-        }
-    }
-
-    /** Observability: what the session writes to the log for later forensics. */
-    private var observabilitySection: some View {
-        Section {
-            millisRow(
-                "State heartbeat",
-                "How often one line summarizing live state is written to the log for later forensics, in ms. Off silences it; shorter spots a transition, longer keeps more buffer",
-                millis: settings.heartbeatIntervalMillis
-            ) { $0.heartbeatIntervalMillis = $1 }
-            actionRow("Reset to shipped defaults") {
-                reliabilityStore.resetSettings()
-            }
-        } header: {
-            sectionHeader("Observability")
-        }
-    }
-
     /**
      * Exit readout. A site split across exits shows up as flows spread over
      * several rows instead of collected on one.
@@ -952,32 +573,11 @@ struct DeveloperView: View {
                     exitRow(exit)
                 }
             }
-        } header: {
-            sectionHeader("Exits")
-        }
-    }
-
-    private var actionsSection: some View {
-        Section {
             actionRow("Refresh") {
                 reliabilityStore.refresh()
             }
-            // fires the same process-wide network-change path a real
-            // wifi-to-cellular migration triggers, so the uplink-gate storm
-            // drill is one tap instead of physically moving between networks
-            actionRow("Simulate network change") {
-                reliabilityStore.simulateNetworkChange()
-            }
-            if let lastAction = reliabilityStore.lastAction {
-                Text(lastAction)
-                    .font(themeManager.currentTheme.secondaryBodyFont)
-                    .foregroundColor(themeManager.currentTheme.textMutedColor)
-            }
-        } footer: {
-            // every action returns void over the bridge and no-ops when the
-            // extension has no multi client, so the log above records what was
-            // asked for. The counters and exit rows are where it is confirmed
-            footerText("Actions are requests: confirm them in the measurements and exit rows, which refresh underneath.")
+        } header: {
+            sectionHeader("Exits")
         }
     }
 
@@ -1045,73 +645,6 @@ struct DeveloperView: View {
         }
     }
 
-    /**
-     * A bool knob. The write goes through the store's read-modify-write of
-     * the full settings struct against a fresh device read -- the binding's
-     * displayed value is never what gets written back.
-     */
-    private func toggleRow(
-        _ title: LocalizedStringKey,
-        _ detail: LocalizedStringKey,
-        value: Bool,
-        set: @escaping (SdkReliabilitySettings, Bool) -> Void
-    ) -> some View {
-        UrSwitchToggle(
-            isOn: Binding(
-                get: { value },
-                set: { newValue in
-                    reliabilityStore.updateSettings { settings in
-                        set(settings, newValue)
-                    }
-                }
-            ),
-            isEnabled: reliabilityStore.connected
-        ) {
-            rowLabel(title, detail)
-        }
-    }
-
-    /** A duration knob, edited in whole milliseconds. */
-    private func millisRow(
-        _ title: LocalizedStringKey,
-        _ detail: LocalizedStringKey,
-        millis: Int64,
-        set: @escaping (SdkReliabilitySettings, Int64) -> Void
-    ) -> some View {
-        DeveloperNumberRow(
-            title: title,
-            detail: detail,
-            value: millis,
-            display: { formatDurationMillis($0) },
-            enabled: reliabilityStore.connected
-        ) { newValue in
-            reliabilityStore.updateSettings { settings in
-                set(settings, newValue)
-            }
-        }
-    }
-
-    /** A count knob. What 0 means differs per knob, so its label is caller-supplied. */
-    private func countRow(
-        _ title: LocalizedStringKey,
-        _ detail: LocalizedStringKey,
-        count: Int32,
-        zeroLabel: String,
-        set: @escaping (SdkReliabilitySettings, Int32) -> Void
-    ) -> some View {
-        DeveloperNumberRow(
-            title: title,
-            detail: detail,
-            value: Int64(count),
-            display: { $0 <= 0 ? zeroLabel : "\($0)" },
-            enabled: reliabilityStore.connected
-        ) { newValue in
-            reliabilityStore.updateSettings { settings in
-                set(settings, Int32(clamping: newValue))
-            }
-        }
-    }
-
     private func exitRow(_ exit: ReliabilityExit) -> some View {
         VStack(alignment: .leading, spacing: 4) {
             HStack {
@@ -1145,135 +678,13 @@ struct DeveloperView: View {
                     .font(themeManager.currentTheme.secondaryBodyFont)
                     .foregroundColor(themeManager.currentTheme.textMutedColor)
             }
-
-            // migrate is the only per-exit action: probing is a full sweep
-            // (see the Probing section), matching the android screen
-            Button("Migrate") {
-                reliabilityStore.migrateExit(exit)
-            }
-            // borderless so the button hit-tests on its own instead of the
-            // whole form row swallowing the tap
-            .buttonStyle(.borderless)
         }
         .padding(.vertical, 2)
     }
 }
 
-/**
- * A numeric setting edited as a text field, with the formatted effective
- * value beside it. The committed value goes through the store's
- * read-modify-write, and the field re-seeds from the device's effective value
- * on every refresh unless it is being edited.
- */
-private struct DeveloperNumberRow: View {
-
-    @EnvironmentObject var themeManager: ThemeManager
-
-    let title: LocalizedStringKey
-    let detail: LocalizedStringKey
-    let value: Int64
-    let display: (Int64) -> String
-    let enabled: Bool
-    let commit: (Int64) -> Void
-
-    @State private var text: String = ""
-    @FocusState private var focused: Bool
-
-    var body: some View {
-        VStack(alignment: .leading, spacing: 2) {
-            HStack {
-                Text(title)
-                    .font(themeManager.currentTheme.bodyFont)
-                    .foregroundColor(themeManager.currentTheme.textColor)
-
-                Spacer()
-
-                Text(display(value))
-                    .font(themeManager.currentTheme.secondaryBodyFont)
-                    .foregroundColor(themeManager.currentTheme.accentTextColor)
-
-                TextField("0", text: $text)
-                    .font(.system(size: 13).monospacedDigit())
-                    .multilineTextAlignment(.trailing)
-                    .frame(width: 72)
-                    .textFieldStyle(.plain)
-                    .autocorrectionDisabled()
-                    // numbersAndPunctuation, NOT numberPad: the number pad has
-                    // no return key, which leaves onSubmit dead and a tap on
-                    // some other field the only way to commit. Non-numeric
-                    // input is rejected by commitText
-                    #if os(iOS)
-                    .keyboardType(.numbersAndPunctuation)
-                    .submitLabel(.done)
-                    #endif
-                    .focused($focused)
-                    .onSubmit {
-                        endEditing()
-                    }
-                    .disabled(!enabled)
-
-                // the second commit affordance: a form row gives the keyboard
-                // nowhere to go, so editing must be endable from the row itself
-                if focused {
-                    Button("Set") {
-                        endEditing()
-                    }
-                    .font(themeManager.currentTheme.secondaryBodyFont)
-                    .buttonStyle(.borderless)
-                }
-            }
-
-            Text(detail)
-                .font(themeManager.currentTheme.secondaryBodyFont)
-                .foregroundColor(themeManager.currentTheme.textMutedColor)
-        }
-        .onAppear {
-            text = "\(value)"
-        }
-        .onChange(of: value) { newValue in
-            // never fight the typist: the effective value re-seeds the field
-            // only while it is not being edited, so a poll landing mid-edit
-            // cannot overwrite what is being typed
-            if !focused {
-                text = "\(newValue)"
-            }
-        }
-        .onChange(of: focused) { isFocused in
-            if !isFocused {
-                commitText()
-            }
-        }
-    }
-
-    /**
-     * Ends editing through the focus change, so `commitText` runs exactly
-     * once no matter which affordance was used.
-     */
-    private func endEditing() {
-        focused = false
-        #if canImport(UIKit)
-        hideKeyboard()
-        #endif
-    }
-
-    private func commitText() {
-        let trimmed = text.trimmingCharacters(in: .whitespaces)
-        guard let newValue = Int64(trimmed), 0 <= newValue else {
-            // not a value; restore the effective one
-            text = "\(value)"
-            return
-        }
-        if newValue != value {
-            commit(newValue)
-        }
-    }
-}
-
-/** 0 reads as "Off"; sub-second as ms; otherwise seconds or minutes. */
+/** Sub-second as ms; otherwise seconds or minutes. */
 private func formatDurationMillis(_ millis: Int64) -> String {
-    if millis <= 0 {
-        return "Off"
-    }
     if millis < 1000 {
         return "\(millis)ms"
     }

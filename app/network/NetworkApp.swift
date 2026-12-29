@@ -348,9 +348,14 @@ struct NetworkApp: App {
     // one session for every window (EarningsSessions), following the device
     // whatever window is up
     @StateObject var earningsSessions: EarningsSessions
+    // the signed-in device's one-tap Top 200 claim: one for the app, kept
+    // while it runs, whatever window is up (Top200ClaimStore)
+    @StateObject var top200ClaimStore: Top200ClaimStore
     // the connect drawer's advanced provider settings, from the local state
     // of the network space in use (AdvancedSettingsStore)
     @StateObject var advancedSettingsStore = AdvancedSettingsStore()
+    // the connect screen's Optimize line, set up and suspended with it
+    @StateObject var optimizeStore = OptimizeStore()
     // the dialog that asks whether to send the crash report, for the app's
     // run: the sdk's controller on the store opened below
     // (CrashReportPrompt)
@@ -439,14 +444,16 @@ struct NetworkApp: App {
                 device: device
             ))
         }
+        // and one Top 200 claim, on the same device
+        let top200ClaimStore = Top200ClaimStore()
+        _top200ClaimStore = StateObject(wrappedValue: top200ClaimStore)
+        top200ClaimStore.follow(deviceManager.$device)
         appDelegate.deviceManager = deviceManager
         // every logout, the server's included, stops the account connecting
-        deviceManager.logoutStarted = { [weak connectViewModel] device in
+        deviceManager.logoutStarted = { [weak connectViewModel, weak top200ClaimStore] device in
             connectViewModel?.signOutStarted(device: device)
-            #if os(iOS)
-            // and ends the slow internet Live Activity at once
-            TransportDelayActivityAppDriver.shared.signedOut()
-            #endif
+            // and ends its Top 200 claim here, with the claim's notification
+            top200ClaimStore?.signedOut()
             // and clears the re-engagement state the app and the tunnel
             // share, with its reminders
             Reengagement.shared.signedOut()
@@ -542,6 +549,7 @@ struct NetworkApp: App {
             resetDeviceStores()
             // signed out: the Advanced panel goes with the account
             advancedSettingsStore.reset()
+            optimizeStore.reset()
         case .suspend:
             windowSetup.cancel()
             connectViewModel.suspend(api: deviceManager.api, device: device)
@@ -579,6 +587,7 @@ struct NetworkApp: App {
 
     private func setupDeviceStores(_ device: SdkDeviceRemote) {
         deviceStores.setup(device, localState: deviceManager.asyncLocalState?.getLocalState())
+        optimizeStore.setup(device)
         // and the device's Advanced panel, for the drawer's Advanced row and
         // its editor
         advancedSettingsStore.setup(device)
@@ -588,6 +597,7 @@ struct NetworkApp: App {
     /// after the suspend, which makes none either.
     private func resetDeviceStores() {
         deviceStores.reset()
+        optimizeStore.suspend()
         // the Advanced panel's controller closes with them, while the window
         // is hidden or the app in the background; its panel stays drawn for
         // the next setup
@@ -626,7 +636,10 @@ struct NetworkApp: App {
             // in front again: the proxies may have changed meanwhile (ur.io,
             // another device), and the plan with them
             proFeaturesNoticeStore.refresh()
+            // and the claim looks where it stands
+            top200ClaimStore.setPresentationActive(true)
         case .suspend:
+            top200ClaimStore.setPresentationActive(false)
             deviceManager.applicationDidBecomeInactive()
             // inactive now: suspends, or resets with no device
             updateConnectViewModel(deviceManager.device)
@@ -700,8 +713,11 @@ struct NetworkApp: App {
                 .environmentObject(providePowerStore)
                 .environmentObject(deepLinkRouter)
                 .environmentObject(proFeaturesNoticeStore)
+                .environment(\.hostedProxiesPartOfPro, proFeaturesNoticeStore.hostedProxiesPartOfPro)
                 .environmentObject(earningsSessions)
+                .environmentObject(top200ClaimStore)
                 .environmentObject(advancedSettingsStore)
+                .environmentObject(optimizeStore)
                 .environment(\.presentationActive, presentationLifecycle.isActive)
                 // the payout key's reminder, tapped: the Key screen
                 .onReceive(BittensorKeyReminderTaps.shared.$pending) { pending in
@@ -777,9 +793,6 @@ struct NetworkApp: App {
                 }
                 .onChange(of: scenePhase) { phase in
                     setPresentationActive(phase == .active)
-                    // the slow internet Live Activity starts from the app
-                    // only in the foreground (TransportDelayActivityAppDriver)
-                    TransportDelayActivityAppDriver.shared.setForeground(phase == .active)
                     if phase == .background {
                         // pending product events go out before the system suspends the app
                         ClientEvents.shared.flush()
@@ -797,7 +810,6 @@ struct NetworkApp: App {
                 }
                 .onAppear {
                     setPresentationActive(scenePhase == .active)
-                    TransportDelayActivityAppDriver.shared.setForeground(scenePhase == .active)
                 }
                 #if DEBUG
                 .task {
@@ -831,8 +843,11 @@ struct NetworkApp: App {
                 .environmentObject(deepLinkRouter)
                 .environmentObject(splitTunnelProxyController)
                 .environmentObject(proFeaturesNoticeStore)
+                .environment(\.hostedProxiesPartOfPro, proFeaturesNoticeStore.hostedProxiesPartOfPro)
                 .environmentObject(earningsSessions)
+                .environmentObject(top200ClaimStore)
                 .environmentObject(advancedSettingsStore)
+                .environmentObject(optimizeStore)
                 .environment(\.presentationActive, presentationLifecycle.isActive)
                 // the payout key's reminder, tapped: the Key screen
                 .onReceive(BittensorKeyReminderTaps.shared.$pending) { pending in
@@ -1037,15 +1052,18 @@ struct NetworkApp: App {
                 CommandMenu("Account") {
                     Button("Sign out") {
                         
-                        // warned first while the payout key isn't saved
-                        BittensorKeySignOut.shared.request(networkId: deviceManager.parsedJwt?.networkId?.idStr) {
-                            Task {
-                                // no connect from here; the disconnect reaches
-                                // the sdk before the sign out, of this account only
-                                await connectViewModel.signOut(
-                                    currentDevice: { deviceManager.device },
-                                    logout: { deviceManager.logout() }
-                                )
+                        // asked first while it would lose what a guest paid for
+                        GuestPaidSignOut.shared.request(networkId: deviceManager.parsedJwt?.networkId?.idStr) {
+                            // warned first while the payout key isn't saved
+                            BittensorKeySignOut.shared.request(networkId: deviceManager.parsedJwt?.networkId?.idStr) {
+                                Task {
+                                    // no connect from here; the disconnect reaches
+                                    // the sdk before the sign out, of this account only
+                                    await connectViewModel.signOut(
+                                        currentDevice: { deviceManager.device },
+                                        logout: { deviceManager.logout() }
+                                    )
+                                }
                             }
                         }
                         

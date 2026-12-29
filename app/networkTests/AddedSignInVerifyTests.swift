@@ -17,8 +17,6 @@ final class AddedSignInVerifyTests: XCTestCase {
         init(_ now: Date) { self.now = now }
     }
 
-    private struct VerifyRefused: Error {}
-
     private final class FakeApi: MockUrApiService {
         var sendArgs: [SdkAuthVerifySendArgs] = []
         var verifyArgs: [SdkAuthVerifyArgs] = []
@@ -26,7 +24,7 @@ final class AddedSignInVerifyTests: XCTestCase {
         var sendAnswers: [(result: SdkAuthVerifySendResult?, err: Error?)] = []
         var verifyAccepts = true
         // the refusal authVerify throws when verifyAccepts is false
-        var verifyRefusal: Error = VerifyRefused()
+        var verifyRefusal: Error = VerifyRefusedError(kind: SdkVerifyRefusalKindCode)
 
         override func authVerifySend(_ args: SdkAuthVerifySendArgs) async -> (result: SdkAuthVerifySendResult?, err: Error?) {
             sendArgs.append(args)
@@ -121,6 +119,42 @@ final class AddedSignInVerifyTests: XCTestCase {
         XCTAssertEqual(api.verifyArgs.first?.verifyCode, "123456")
     }
 
+    /// An email or phone added before whose code was never entered: the step
+    /// starts on its code and sends a new one, once.
+    func testAnEarlierAddressStartsOnItsCode() async {
+        let api = FakeApi()
+        let clock = Clock(start)
+        let model = AddedSignInVerifyModel(api: api, codeUserAuth: " a@example.com ", now: { clock.now })
+        XCTAssertEqual(model.step, .enterCode(userAuth: "a@example.com"))
+        XCTAssertTrue(model.awaitingCode)
+        XCTAssertTrue(api.sendArgs.isEmpty)
+
+        await model.sendFirstCode()
+        await model.sendFirstCode()
+        XCTAssertEqual(api.sendArgs.map(\.userAuth), ["a@example.com"])
+        XCTAssertTrue(model.codeSent)
+
+        model.otp = "123456"
+        let verified = await model.submit()
+        XCTAssertTrue(verified)
+        XCTAssertEqual(model.step, .verified)
+        XCTAssertEqual(api.verifyArgs.first?.userAuth, "a@example.com")
+    }
+
+    /// With none, or once an address was just added, the first code isn't the
+    /// screen's to send.
+    func testNoEarlierAddressSendsNoFirstCode() async {
+        let api = FakeApi()
+        let model = model(api, Clock(start))
+        await model.sendFirstCode()
+        XCTAssertTrue(api.sendArgs.isEmpty)
+        XCTAssertFalse(model.awaitingCode)
+
+        _ = await model.methodAdded(.email, userAuth: "a@example.com")
+        await model.sendFirstCode()
+        XCTAssertEqual(api.sendArgs.count, 1)
+    }
+
     func testRefusedCodeKeepsTheSignInUnverified() async {
         let api = FakeApi()
         api.verifyAccepts = false
@@ -133,13 +167,37 @@ final class AddedSignInVerifyTests: XCTestCase {
         XCTAssertFalse(verified)
         XCTAssertEqual(model.step, .enterCode(userAuth: "a@example.com"))
         XCTAssertEqual(model.otp, "", "the code is cleared so it can be typed again")
-        XCTAssertEqual(model.otpErrorMessage, AddedSignInVerifyModel.verifyErrorMessage)
+        XCTAssertEqual(model.otpErrorMessage, String(localized: "There was a problem authenticating your verification code."))
 
         api.verifyAccepts = true
         model.otp = "123456"
         let retried = await model.submit()
         XCTAssertTrue(retried)
         XCTAssertEqual(model.step, .verified)
+    }
+
+    // A code that was not checked says why, as the sign-in's verify screen
+    // does, and the code can be entered again.
+    func testAnUncheckedCodeSaysWhy() async {
+        for (kind, line) in [
+            (SdkVerifyRefusalKindTooManyTries, String(localized: "Too many tries. Please try again later.")),
+            (SdkVerifyRefusalKindUnreachable, String(localized: "Could not connect. Check your internet connection and try again.")),
+            (SdkVerifyRefusalKindBusy, String(localized: "The service is busy right now. Try again in a moment.")),
+            (SdkVerifyRefusalKindFailed, String(localized: "Something went wrong. Please try again later.")),
+        ] {
+            let api = FakeApi()
+            api.verifyAccepts = false
+            api.verifyRefusal = VerifyRefusedError(kind: kind)
+            let model = model(api, Clock(start))
+            _ = await model.methodAdded(.email, userAuth: "a@example.com")
+
+            model.otp = "654321"
+            let verified = await model.submit()
+
+            XCTAssertFalse(verified, kind)
+            XCTAssertEqual(model.otpErrorMessage, line, kind)
+            XCTAssertEqual(model.step, .enterCode(userAuth: "a@example.com"), kind)
+        }
     }
 
     // The verification mints a session, so the account's session cap can

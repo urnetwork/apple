@@ -4,7 +4,7 @@
 //
 //  The slow internet indicator's data, shared by every process that shows it
 //  (apple/DELAY.md §5): the device's transport delay reading as a plain value,
-//  its level, and the Live Activity's attributes and content.
+//  its level, and the content of the notice.
 //
 //  Compiled into the app, the packet tunnel extension and the widget
 //  extension (listed explicitly in their sources phases, like
@@ -14,9 +14,6 @@
 //
 
 import Foundation
-#if os(iOS)
-import ActivityKit
-#endif
 
 /// The level of a quantized transport quality: 0 (normal) to 4 (worst), one
 /// step per TransportDelayQualityStep (0.25). The indicator follows the worse
@@ -101,9 +98,9 @@ enum TransportDelayDirection: Equatable {
     }
 }
 
-/// The slow internet Live Activity (apple/DELAY.md §5.4). The attributes
-/// carry nothing: one activity per device, everything it shows is content.
-struct TransportDelayAttributes: Codable, Hashable {
+/// The slow internet notice (apple/DELAY.md §5.5): what the notification and
+/// the dashboard widget's pill (§5.7) say.
+enum TransportDelayAttributes {
 
     struct ContentState: Codable, Hashable {
         /// 0 to 4. 0 only in the recovered state, just before the end
@@ -182,8 +179,3 @@ struct TransportDelayAttributes: Codable, Hashable {
         }
     }
 }
-
-#if os(iOS)
-@available(iOS 16.1, *)
-extension TransportDelayAttributes: ActivityAttributes {}
-#endif

@@ -6,6 +6,7 @@ import (
 	"os"
 	"os/exec"
 	"path/filepath"
+	"regexp"
 	"runtime"
 	"strings"
 	"syscall"
@@ -549,13 +550,17 @@ func TestHotspotProxyDevicesViewWiring(t *testing.T) {
 	sheet := hotspotProxyDevicesBetween(t, "HotspotProxyDeviceSheetView", view,
 		"struct HotspotProxyDeviceSheetView: View {", "\n}\n")
 	hotspotProxyDevicesInOrder(t, "HotspotProxyDeviceSheetView", sheet,
-		"TextField(text: $label", `Text("Rename")`, `text: "Rename"`, "store.renameDevice(label)",
+		"TextField(text: $label", `Text("Rename")`, ".onSubmit(rename)", `text: "Rename"`, "action: rename",
 		"Button(role: .destructive) {", "store.requestDisconnect()", `Text("Disconnect")`,
 		"store.dismissDevice()", `Text("Cancel")`,
 		`.confirmationDialog(`, `Text("Disconnect \(device.displayName)? It can't reconnect until you allow it.")`,
 		"get: { store.deviceSheet.confirming }", "store.cancelDisconnect()", "presenting: device",
 		"Button(role: .destructive) {", "store.confirmDisconnect(presented)", `Text("Disconnect")`,
 		"Button(role: .cancel) {", "store.cancelDisconnect()", `Text("Cancel")`)
+	// the return key and the button do the same: the name is saved, and the
+	// text kept for a closed sheet (SheetDrafts) is dropped
+	rename := hotspotProxyDevicesBetween(t, "HotspotProxyDeviceSheetView.rename", sheet, "private func rename() {", "\n    }\n")
+	hotspotProxyDevicesInOrder(t, "rename", rename, "SheetDrafts.shared.clear(draftName)", "store.renameDevice(label)")
 	if n := strings.Count(view, "confirmDisconnect("); n != 1 {
 		t.Errorf("the view confirms a disconnect in %d places, want 1: the confirmation's Disconnect", n)
 	}
@@ -721,10 +726,17 @@ func TestHotspotProxyJoinNotificationPosters(t *testing.T) {
 	hotspotProxyDevicesInOrder(t, "AppNotificationDelegate.willPresent", present,
 		"Self.hotspotProxyLink(notification) != nil", "[.banner, .list]")
 
-	// a post follows the event's Notify alone: no source decides from Rejoin
+	// a post follows the event's Notify alone: no source decides from Rejoin,
+	// which is a value to read. A call is another rejoin (the Top 200 claim's)
+	rejoin := regexp.MustCompile(`\.rejoin(?:[^\w(]|$)`)
+	for _, read := range []string{"if event.rejoin {", "rejoin: event.rejoin)", "event.rejoin"} {
+		if !rejoin.MatchString(read) {
+			t.Fatalf("%q isn't seen as a read of the event's Rejoin", read)
+		}
+	}
 	for _, dir := range []string{"app/network", "app/extension"} {
 		for rel, source := range hotspotProxyDevicesSwiftSources(t, dir) {
-			if strings.Contains(source, ".rejoin") {
+			if rejoin.MatchString(source) {
 				t.Errorf("%s reads the event's Rejoin: the sdk's Notify already answers it", rel)
 			}
 		}

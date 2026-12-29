@@ -130,12 +130,17 @@ struct ConnectActions: View {
     // PaymentPastDue), and the notice's "Update payment method" link
     let paymentPastDue: PaymentPastDue?
     let updatePaymentMethodURL: () async -> URL
+    // another plan beside a crypto payment, for the plan card's notice (see
+    // OtherPlan), and its close
+    let otherPlan: OtherPlan?
+    let closeOtherPlanNotice: () -> Void
     // the free trial's status line on the plan card, as on the Account screen
     let trialStatus: TrialStatus?
     @Binding var selectedWindowType: WindowType
     @Binding var fixedIpSize: Bool
     @Binding var allowDirect: Bool
-    @Binding var postQuantumEncryption: Bool
+    // the no post-quantum exits notice's Turn off post-quantum
+    let turnOffPostQuantum: () -> Void
     let dailyBalanceByteCount: Int
     // the usage bar's figures' state
     // (SubscriptionBalanceViewModel.balanceFiguresLoad): a spinner, or the
@@ -623,9 +628,9 @@ struct ConnectActions: View {
 
     /**
      * The no post-quantum exits notice: the line, Pick another location,
-     * which opens the location picker, and Turn off post-quantum, which turns
-     * the connect option off and saves it as the switch does. The buttons
-     * wrap when the row doesn't fit.
+     * which opens the location picker, and Turn off post-quantum, which
+     * changes what the Advanced editor's switch does. The buttons wrap when
+     * the row doesn't fit.
      */
     @ViewBuilder
     private func postQuantumUnavailableNotice(_ notice: PostQuantumUnavailableNotice) -> some View {
@@ -657,7 +662,7 @@ struct ConnectActions: View {
     private var postQuantumTurnOffButton: some View {
         UrButton(
             text: "Turn off post-quantum",
-            action: { postQuantumEncryption = false },
+            action: turnOffPostQuantum,
             style: .outlineSecondary,
             accessibilityIdentifier: "acceptance.postQuantumUnavailable.turnOff"
         )
@@ -740,7 +745,8 @@ struct ConnectActions: View {
      * The Pro features notice (ProFeaturesPrompt): the network's hosted
      * proxies hold SOCKS or WireGuard, which are part of Pro, and it has no
      * Pro. Before enforcement an upgrade keeps them working; after, they
-     * stopped, and an upgrade turns them back on. Get Pro opens the client
+     * stopped, and an upgrade turns them back on. Or hosted proxies as a whole
+     * are part of Pro, now or from a date. Get Pro opens the client
      * limit notice's upgrade sheet, which leaves the provide mode as it is,
      * and Manage devices the same device list, where a proxy can be removed.
      * The close withdraws the notice until its prompt changes (the sdk
@@ -774,6 +780,8 @@ struct ConnectActions: View {
             .foregroundColor(themeManager.currentTheme.textMutedColor)
             .fixedSize(horizontal: false, vertical: true)
             .accessibilityIdentifier("acceptance.proFeatures.notice")
+
+        ProFeaturesProxyNeedsLink(prompt: prompt)
 
         // one row when it fits; else one under the other
         ViewThatFits(in: .horizontal) {
@@ -879,25 +887,13 @@ struct ConnectActions: View {
 
         Spacer().frame(height: 12)
 
-        /**
-         * Post quantum encryption
-         * Opportunistic e2e: providers without support fall
-         * back to plaintext at this layer
-         */
-        Toggle(isOn: $postQuantumEncryption) {
-            Text("Post Quantum Encryption")
-                .font(themeManager.currentTheme.bodyFont)
-        }
-
-        Spacer().frame(height: 12)
-
         Divider()
 
         Spacer().frame(height: 4)
 
         /**
-         * Advanced: the advanced provider settings that differ from their
-         * defaults, as chips, and their editor
+         * Advanced: the advanced settings that differ from their defaults,
+         * as chips, and their editor
          */
         AdvancedSettingsRow(open: openAdvanced)
     }
@@ -967,6 +963,15 @@ struct ConnectActions: View {
                     pastDue: paymentPastDue,
                     updatePaymentMethodURL: updatePaymentMethodURL,
                     openUpgradeSheet: { openUpgradeSheet(.paymentFailed) }
+                )
+            }
+
+            // another plan beside a crypto payment, as on the account plan card
+            if let otherPlan {
+                OtherPlanNotice(
+                    otherPlan: otherPlan,
+                    updatePaymentMethodURL: updatePaymentMethodURL,
+                    close: closeOtherPlanNotice
                 )
             }
 

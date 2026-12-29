@@ -145,7 +145,9 @@ struct SplitLayoutTests {
 
     // MARK: the canvas
 
-    private static let statusHeight: CGFloat = 20
+    /// The status line, and the Optimize line's place under it, which is kept
+    /// in every state.
+    private static let statusHeight: CGFloat = 20 + 44
 
     /// The block's top and bottom edges in a stack of `height` whose flexible
     /// space splits evenly above and below the block and its spacer.
@@ -177,8 +179,10 @@ struct SplitLayoutTests {
         #expect(placement.canvasSide < 256)
         #expect(SplitLayout.drawerCanvasMinSide <= placement.canvasSide)
         let edges = Self.blockEdges(placement, height: 330)
-        #expect(SplitLayout.drawerCanvasMargin <= edges.top)
-        #expect(edges.bottom <= 140 - SplitLayout.drawerCanvasMargin)
+        // the block at its floor is taller than the room by its own blank
+        // padding: the canvas, the status and the Optimize line stay clear
+        #expect(SplitLayout.drawerCanvasMargin <= edges.top + SplitLayout.canvasBlockPadding)
+        #expect(edges.bottom - SplitLayout.canvasBlockPadding <= 140 - SplitLayout.drawerCanvasMargin)
     }
 
     @Test func theCanvasMovesSmoothlyAsTheWindowShortens() {

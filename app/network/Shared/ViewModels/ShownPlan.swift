@@ -7,6 +7,7 @@
 //
 
 import Foundation
+import URnetworkSdk
 
 /// As the sdk decides it (SubscriptionProTracker.GetShownPlan, which
 /// DeviceManager holds): Pro or Free as the server answered, Pro also by the
@@ -53,9 +54,24 @@ enum ShownPlan: Equatable {
         }
     }
 
-    /// Get Pro beside the label: only once the server said Free, never for a
-    /// plan that is not known yet.
+    /// Get Pro beside the label on the connect screen: only once the server said
+    /// Free, never for a plan that is not known yet, and never to someone with
+    /// Pro. The Account screen's button is the sdk's decision (BuyProOffer): it
+    /// never hides over a read.
     var offersUpgrade: Bool {
         self == .free
+    }
+
+    /// The sdk's SdkShownPlan* value of this plan: "pro", "free", or "unknown"
+    /// until the server answers.
+    var sdkPlan: String {
+        switch self {
+        case .pro:
+            return SdkShownPlanPro
+        case .free:
+            return SdkShownPlanFree
+        case .loading, .unreachable:
+            return SdkShownPlanUnknown
+        }
     }
 }

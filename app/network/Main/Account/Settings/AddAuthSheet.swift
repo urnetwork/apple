@@ -53,9 +53,12 @@ struct AddAuthSheet: View {
     // Keyboard state of the code field
     @FocusState private var isCodeFieldFocused: Bool
 
+    /// `codeUserAuth`: an email or phone added before whose code was never
+    /// entered; the sheet opens on its code and sends a new one. "" for none.
     init(
         api: UrApiServiceProtocol,
         networkUserViewModel: NetworkUserViewModel?,
+        codeUserAuth: String = "",
         onAdded: (() -> Void)? = nil,
         onClosedUnverified: (() -> Void)? = nil
     ) {
@@ -63,7 +66,7 @@ struct AddAuthSheet: View {
         self.networkUserViewModel = networkUserViewModel
         self.onAdded = onAdded
         self.onClosedUnverified = onClosedUnverified
-        _verifyModel = StateObject(wrappedValue: AddedSignInVerifyModel(api: api))
+        _verifyModel = StateObject(wrappedValue: AddedSignInVerifyModel(api: api, codeUserAuth: codeUserAuth))
         _bittensorFlow = StateObject(wrappedValue: AddAuthBittensorFlow(api: api))
     }
 
@@ -168,6 +171,9 @@ struct AddAuthSheet: View {
             #endif
             .onReceive(verifyTimer) { _ in
                 verifyModel.tick()
+            }
+            .task {
+                await verifyModel.sendFirstCode()
             }
             .toolbar {
                 ToolbarItem(placement: .confirmationAction) {
@@ -476,7 +482,7 @@ struct AddAuthSheet: View {
                 addError = addAuthFailureText(error, generic: String(localized: "There was an error logging in"))
             }
         case .failure(let failure):
-            print("browser sign-in: rejected \(ssoReturn.provider.rawValue) return: \(failure)")
+            print("browser sign-in: rejected \(ssoReturn.provider.rawValue) return: \(failure.logName)")
             // a stray or replayed return must not fail the attempt in flight
             if failure.isStray {
                 return
@@ -828,6 +834,7 @@ struct AddAuthSheet: View {
                 placeholder: "your@email.com",
                 disableCapitalization: true
             )
+            .keepsSheetDraft($email, as: SheetDraftName.addSignInEmail)
             
             UrTextField(
                 text: $password,
@@ -974,6 +981,9 @@ struct AddAuthSheet: View {
                 isAdding = false
                 return
             }
+            #if os(macOS)
+            SheetDrafts.shared.clear(SheetDraftName.addSignInEmail)
+            #endif
             isAdding = false
             // the method now shows on the account, unverified
             _ = await networkUserViewModel?.refreshNetworkUser()

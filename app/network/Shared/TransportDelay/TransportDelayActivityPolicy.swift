@@ -2,10 +2,11 @@
 //  TransportDelayActivityPolicy.swift
 //  URnetwork
 //
-//  When the slow internet Live Activity starts, updates and ends
-//  (apple/DELAY.md §5.5), as a pure value: whoever drives the activity feeds
-//  it the device's readings, the tunnel and the clock, and performs the
-//  action it returns. TransportDelayActivityPolicyTests pins it.
+//  When the slow internet notice starts, updates and ends (apple/DELAY.md
+//  §5.5), as a pure value: the packet tunnel extension feeds it the device's
+//  readings, the tunnel and the clock, and performs the action it returns.
+//  TransportDelayActivityPolicyTests pins it. An "activity" in its names is
+//  the notice while it is up.
 //
 //  A notification surface must not flap, so it dwells: it appears only once
 //  the level has been above 0 for 30 s of the last 60 s, then stays at
@@ -44,12 +45,11 @@ struct TransportDelayActivityPolicy {
     /// window without a slow reading.
     static let quietTime: TimeInterval = dwellWindow
     /// The numbers refresh at most this often, and at least this often while
-    /// the activity is up, which keeps it from going stale.
+    /// the activity is up, which keeps the snapshot of it fresh
+    /// (TransportDelaySnapshot.freshInterval).
     static let refreshInterval: TimeInterval = 30
-    /// Each start and update is stale this long after it, so a driver that
-    /// stops (the extension killed) leaves the numbers muted.
-    static let staleInterval: TimeInterval = 60
-    /// The system ends an activity after eight hours.
+    /// One activity is up for at most eight hours; it starts again if the
+    /// connection is still slow.
     static let maximumDuration: TimeInterval = 8 * 60 * 60
     /// The soonest a dwell is checked again.
     static let minimumRecheck: TimeInterval = 1
@@ -169,11 +169,6 @@ struct TransportDelayActivityPolicy {
         case .recovered(let since):
             return since.addingTimeInterval(Self.recoveredHold)
         }
-    }
-
-    /// The stale date for a start or update made at `now`.
-    static func staleDate(now: Date) -> Date {
-        now.addingTimeInterval(staleInterval)
     }
 
     /// How long the activity has been up, nil while hidden.

@@ -76,9 +76,7 @@ struct ConnectView_iOS: View {
             presentedStatsSheet = .providerLocations
         case .contracts:
             presentedStatsSheet = .clientContracts
-        case .connect, .slowInternet:
-            // the slow internet Live Activity lands here too: the pill is
-            // the whole story
+        case .connect:
             break
         }
     }
@@ -99,9 +97,10 @@ struct ConnectView_iOS: View {
 
     private let sheetMinHeightFallback: CGFloat = 280   // pre-measurement collapsed peek
 
-    // the canvas sizes itself to the room its status line leaves, and the
-    // location picker's popover points at the location row
-    @State private var statusLineHeight: CGFloat = 20
+    // the canvas sizes itself to the room its status leaves (the status line
+    // and the Optimize line's place), and the location picker's popover
+    // points at the location row
+    @State private var statusLineHeight: CGFloat = 20 + OptimizeLineView.height
     @State private var locationRowFrame: CGRect = .zero
 
     // the standard visible padding between the bottom of the connect button
@@ -146,20 +145,10 @@ struct ConnectView_iOS: View {
     /// copy taken when it was selected.
     private var liveSelectedProviderCount: Int {
         let selected = connectViewModel.selectedProvider
-        let fetched = [
-            providerListStore.providerCountries,
-            providerListStore.providerRegions,
-            providerListStore.providerCities,
-            providerListStore.providerDevices,
-            providerListStore.providerBestSearchMatches,
-        ].joined().compactMap { location -> (String, Int)? in
-            guard let id = location.connectLocationId?.string() else { return nil }
-            return (id, Int(location.providerCount))
-        }
         return selectedProviderCount(
             selectedId: selected?.connectLocationId?.string(),
             selectedCount: Int(selected?.providerCount ?? 0),
-            fetched: fetched
+            fetched: providerListStore.providerCounts
         )
     }
 
@@ -402,7 +391,11 @@ struct ConnectView_iOS: View {
                         },
                         isPurchasing: subscriptionManager.isPurchasing,
                         purchaseSuccess: subscriptionManager.purchaseSuccess,
-                        purchaseConfirmed: deviceManager.isPro,
+                        purchaseConfirmed: PurchaseCredit.confirmed(
+                            isPro: deviceManager.isPro,
+                            purchaseSuccess: subscriptionManager.purchaseSuccess,
+                            awaitsCredit: subscriptionManager.purchaseAwaitsCredit
+                        ),
                         purchasePending: subscriptionManager.purchasePending,
                         purchaseConfirmationTimedOut: subscriptionBalanceViewModel.purchaseConfirmationTimedOut,
                         purchaseError: subscriptionManager.purchaseError,
@@ -709,11 +702,13 @@ struct ConnectView_iOS: View {
             updatePaymentMethodURL: {
                 await subscriptionBalanceViewModel.updatePaymentMethodURL()
             },
+            otherPlan: subscriptionBalanceViewModel.otherPlan,
+            closeOtherPlanNotice: { subscriptionBalanceViewModel.closeOtherPlanNotice() },
             trialStatus: subscriptionBalanceViewModel.trialStatus,
             selectedWindowType: $deviceManager.selectedWindowType,
             fixedIpSize: $deviceManager.fixedIpSize,
             allowDirect: $deviceManager.allowDirect,
-            postQuantumEncryption: $deviceManager.postQuantumEncryption,
+            turnOffPostQuantum: { deviceManager.turnOffPostQuantum() },
             dailyBalanceByteCount: subscriptionBalanceViewModel.startBalanceByteCount,
             balanceFiguresLoad: subscriptionBalanceViewModel.balanceFiguresLoad,
             openStatsSheet: { sheet in

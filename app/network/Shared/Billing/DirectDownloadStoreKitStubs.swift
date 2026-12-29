@@ -33,6 +33,7 @@ class AppStoreSubscriptionManager: ObservableObject {
     @Published private(set) var hasAppStoreSubscription: Bool = false
     @Published var isPurchasing: Bool = false
     @Published private(set) var purchaseSuccess: Bool = false
+    let purchaseAwaitsCredit: Bool = false
     @Published private(set) var purchasePending: Bool = false
     @Published private(set) var purchaseError: String?
     @Published private(set) var fetchProductsError: Bool = false
@@ -41,6 +42,11 @@ class AppStoreSubscriptionManager: ObservableObject {
     @Published private(set) var transactionUpdateSequence: Int = 0
 
     var onPurchaseSuccess: (() -> Void)?
+    var signedInNetworkId: () -> SdkId? = { nil }
+    var accountIsPro: () -> Bool = { false }
+    var onPurchaseCredited: (() -> Void)?
+
+    func purchaseCreditSeen() {}
 
     init(networkId: SdkId?) {}
 

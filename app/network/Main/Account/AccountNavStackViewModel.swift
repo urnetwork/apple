@@ -30,6 +30,8 @@ enum AccountNavigationPath: Hashable {
     /// Settings › Manage devices: the network's devices, to free a slot
     case manageDevices
     case earnings
+    /// Earnings › Top 200: the one-tap claim of a spot (Top200ClaimView)
+    case top200Claim
     /// Earnings › Top 200 › Sign fleet binding, with the app link that opened it, if any
     case top200Sign(Top200SignDestination?)
     case referrals

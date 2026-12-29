@@ -24,6 +24,8 @@ struct LoginInitialView: View {
     #endif
     @Environment(\.isRegularWidth) private var isRegularWidth
     @StateObject private var viewModel: ViewModel
+    // the single sign-on buttons, which follow the server while the page shows
+    @StateObject private var ssoMethods = SsoSignInMethodsModel()
     // above the layout switch, so turning or resizing the window never
     // closes the sheet
     @State private var presentNetworkServerSheet = false
@@ -104,7 +106,10 @@ struct LoginInitialView: View {
                         LoginInitialFormView(
                             userAuth: $viewModel.userAuth,
                             handleUserAuth: handleUserAuth,
-                            ssoProviders: viewModel.ssoProviders,
+                            ssoRows: ssoMethods.rows,
+                            explainSsoOff: { provider in
+                                viewModel.setLoginErrorMessage(provider.signInOffText)
+                            },
                             beginAppleLogin: beginAppleLogin,
                             handleAppleLoginResult: completeAppleLogin,
                             handleGoogleSignInButton: handleGoogleSignInButton,
@@ -160,10 +165,7 @@ struct LoginInitialView: View {
                     signButtonText: "Sign in with Solana",
                     signButtonLabelText: "Sign in",
                     message: viewModel.solanaChallengeMessage ?? "",
-                    dismiss: {
-                        if let request = solanaRequest { viewModel.finishSolanaAttempt(request: request) }
-                        solanaAttempt = nil
-                    },
+                    dismiss: closeSolanaSignIn,
                     beginSigning: {
                         guard let request = solanaRequest, request.isCurrent,
                               let message = viewModel.solanaChallengeMessage else { return nil }
@@ -173,6 +175,7 @@ struct LoginInitialView: View {
                     },
                     onFailure: failSolanaSignIn
                 )
+                .onSheetClose(closeSolanaSignIn)
                 .environmentObject(ThemeManager.sheet)
                 .environmentObject(connectWalletProviderViewModel)
                 #if os(iOS)
@@ -241,6 +244,16 @@ struct LoginInitialView: View {
         // the page's shape for the layout, measured as if the keyboard were
         // hidden, so typing never changes the layout
         .readsLayoutSize($layoutSize)
+        .onAppear {
+            ssoMethods.show(networkSpace: deviceManager.networkSpace)
+        }
+        // Change Network API: the other server's buttons
+        .onReceive(deviceManager.$networkSpace) { networkSpace in
+            ssoMethods.show(networkSpace: networkSpace)
+        }
+        .onDisappear {
+            ssoMethods.close()
+        }
         .sheetOffTheFold(isPresented: $presentNetworkServerSheet) {
             NetworkServerSheet(
                 initialHostName: deviceManager.activeHostName,
@@ -569,7 +582,7 @@ struct LoginInitialView: View {
             await self.handleAuthLoginResult(result, request: request)
 
         case .failure(let failure):
-            print("browser sign-in: rejected return: \(failure)")
+            print("browser sign-in: rejected return: \(failure.logName)")
             // a stray or replayed return must not fail the attempt in flight
             if failure.isStray {
                 return
@@ -758,6 +771,16 @@ struct LoginInitialView: View {
         viewModel.bittensorConnector.presentChooser()
     }
 
+    /// Closes the Solana sheet and ends its wallet attempt.
+    private func closeSolanaSignIn() {
+        if let request = solanaRequest { viewModel.finishSolanaAttempt(request: request) }
+        solanaAttempt = nil
+        #if os(macOS)
+        // a request that ended meanwhile leaves the sheet open
+        viewModel.presentSigninWithSolanaSheet = false
+        #endif
+    }
+
     private func cancelBittensorSignIn() {
         viewModel.bittensorConnector.cancel()
         viewModel.isSigningForCreateNetwork = false
@@ -802,8 +825,10 @@ private struct LoginInitialFormView: View {
     
     @Binding var userAuth: String
     let handleUserAuth: () async -> Void
-    // the single sign-on stack, in order (SsoSignInStack)
-    let ssoProviders: [SsoProvider]
+    // the single sign-on stack, in order (SsoSignInMethodsModel)
+    let ssoRows: [SsoSignInRow]
+    // a tap on a service that is switched off
+    let explainSsoOff: (SsoProvider) -> Void
     let beginAppleLogin: () -> NetworkLoginRequest?
     let handleAppleLoginResult: @MainActor (Result<ASAuthorization, Error>, NetworkLoginRequest) async -> Void
     let handleGoogleSignInButton: () async -> Void
@@ -827,8 +852,8 @@ private struct LoginInitialFormView: View {
     let presentNetworkServer: () -> Void
     
     // The login stack rule shared by every app: the full-width single
-    // sign-on buttons (Google, Apple, Microsoft, X: the ones the api
-    // completes and this build runs) and Create Instant Account, then the
+    // sign-on buttons (Google, Apple, Microsoft, X: the ones the server
+    // has and this build runs) and Create Instant Account, then the
     // remaining methods as square icon tiles four per row with each row
     // filled (Secret key, Auth code, Bittensor, Solana), then the "or"
     // divider and the email / phone form.
@@ -837,7 +862,8 @@ private struct LoginInitialFormView: View {
         VStack {
             
             LoginFullButtons(
-                ssoProviders: ssoProviders,
+                ssoRows: ssoRows,
+                explainSsoOff: explainSsoOff,
                 beginAppleLogin: beginAppleLogin,
                 handleAppleLoginResult: handleAppleLoginResult,
                 handleGoogleSignInButton: handleGoogleSignInButton,
@@ -968,14 +994,15 @@ private struct LoginInitialFormView: View {
     }
 }
 
-// The full-width buttons: the single sign-on stack (SsoSignInStack: Google,
-// Apple, Microsoft and X, the ones the sdk's default list names and this
-// build runs) in one look (SsoSignInButton), then Create Instant Account.
+// The full-width buttons: the single sign-on stack (SsoSignInMethodsModel:
+// Google, Apple, Microsoft and X, the ones the server has and this build runs)
+// in one look (SsoSignInButton), then Create Instant Account.
 private struct LoginFullButtons: View {
     
     @EnvironmentObject var themeManager: ThemeManager
     
-    let ssoProviders: [SsoProvider]
+    let ssoRows: [SsoSignInRow]
+    let explainSsoOff: (SsoProvider) -> Void
     let beginAppleLogin: () -> NetworkLoginRequest?
     let handleAppleLoginResult: @MainActor (Result<ASAuthorization, Error>, NetworkLoginRequest) async -> Void
     let handleGoogleSignInButton: () async -> Void
@@ -989,8 +1016,16 @@ private struct LoginFullButtons: View {
         
         VStack(spacing: LoginStackMetrics.gap) {
 
-            ForEach(ssoProviders) { provider in
-                ssoButton(provider)
+            ForEach(ssoRows) { row in
+                if row.off {
+                    // in its place, greyed: the tap starts no sign-in and
+                    // says what to do
+                    SsoSignInButton(provider: row.provider, enabled: !isLoginActionInFlight, isOff: true) {
+                        explainSsoOff(row.provider)
+                    }
+                } else {
+                    ssoButton(row.provider)
+                }
             }
             
             // Instant create account button

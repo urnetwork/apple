@@ -51,29 +51,6 @@ enum CryptoPayCopy {
         String(localized: "We're confirming your purchase. Your plan will update automatically.")
     }
 
-    /// A start that did not go through, in the surface's own words: a
-    /// refusal by its code (CheckoutRefusal, as the card checkout's refusals
-    /// read). A start whose call failed carries the sdk's kind of the call's
-    /// error as its code (CryptoInvoiceState.errorCode) and the call's own
-    /// text as its message, which is never shown (owner decision 5): busy, or
-    /// sign in again for a start refused before it was sent, else the
-    /// screen's line alone, as on Android and Windows. No code is an answer
-    /// that could not be read: the screen's line alone too.
-    static func refusal(_ refusal: CryptoPurchaseRefusal) -> String {
-        let screenLine = String(localized: "Something went wrong. Please try again later.")
-        if refusal.code.isEmpty {
-            return screenLine
-        }
-        if ApiFailure.isKind(refusal.code) {
-            return ApiFailure(kind: refusal.code).text(failed: screenLine)
-        }
-        return CheckoutRefusal.message(
-            code: refusal.code,
-            words: refusal.message,
-            screenLine: screenLine
-        )
-    }
-
     /// A coin's or a tab's name by its string id in the localizations store
     /// (the SDK's LabelKey), or the SDK's English (`english`) for an id this
     /// app has no string for: a coin is never shown under another coin's
@@ -160,8 +137,10 @@ enum CryptoPayCopy {
 
 /// Card, then the SDK's coin tabs: USDC on Solana, Zcash, Monero and More
 /// coins, whose TAO, Bitcoin, ETH and SOL marks are four separate marks with
-/// space between them, never one badge. The tabs wrap where the surface is
-/// narrow. A tab of several coins (More coins) opens their list under the
+/// space between them, never one badge. They are plain tabs, as on ur.io: no
+/// box, a line under the row and a thicker one under the choice (owner,
+/// 2026-12-23). The tabs wrap where the surface is narrow, so no way to pay is
+/// out of sight. A tab of several coins (More coins) opens their list under the
 /// row, each coin with the network it is sent on. The selected method's tab
 /// is the SDK's CryptoPaymentTabId of it (`row.selectedTabId`, "" for Card),
 /// and a tap on a tab chooses the SDK's CryptoPaymentTabCoin
@@ -180,13 +159,13 @@ struct PaymentMethodRowView: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 6) {
-            FlowRow(horizontalSpacing: 8, verticalSpacing: 8) {
+            MethodTabRow {
                 MethodTabButton(
                     isSelected: row.selectedTabId.isEmpty,
                     isAvailable: true,
                     action: { choose(.card) }
                 ) {
-                    MethodTabName(name: PaymentMethod.card.title, isAvailable: true)
+                    MethodTabName(name: PaymentMethod.card.title, isSelected: row.selectedTabId.isEmpty, isAvailable: true)
                 }
 
                 ForEach(row.tabs, id: \.id) { tab in
@@ -233,7 +212,11 @@ struct PaymentMethodRowView: View {
                         }
                     }
                 }
-                MethodTabName(name: CryptoPayCopy.label(key: tab.labelKey, english: tab.label), isAvailable: tab.available)
+                MethodTabName(
+                    name: CryptoPayCopy.label(key: tab.labelKey, english: tab.label),
+                    isSelected: tab.id == row.selectedTabId,
+                    isAvailable: tab.available
+                )
             }
         }
     }
@@ -253,8 +236,66 @@ struct PaymentMethodRowView: View {
     }
 }
 
-/// One tab of the row: outlined, filled while selected. One that cannot be
-/// chosen is no button at all, and nothing in it is dimmer than its name.
+/// The tabs from the leading edge, on as few lines as their names need, the
+/// room left in a line shared by its tabs. Every tab draws its own piece of
+/// the line under it, so each line of tabs sits on a full one.
+private struct MethodTabRow: Layout {
+
+    /// The tabs of one line, by their index and the width each needs.
+    private struct Line {
+        var tabs: [(index: Int, width: CGFloat)] = []
+        var width: CGFloat = 0
+        // one height for the line, so its tabs' lines meet
+        var height: CGFloat = 0
+    }
+
+    private func wrap(_ subviews: Subviews, rowWidth: CGFloat) -> [Line] {
+        var lines: [Line] = []
+        for (index, subview) in subviews.enumerated() {
+            let size = subview.sizeThatFits(.unspecified)
+            let width = min(size.width, rowWidth)
+            var line = Line()
+            if let last = lines.last, last.width + width <= rowWidth {
+                line = lines.removeLast()
+            }
+            line.tabs.append((index: index, width: width))
+            line.width += width
+            line.height = max(line.height, size.height)
+            lines.append(line)
+        }
+        return lines
+    }
+
+    func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
+        let rowWidth = proposal.width ?? .infinity
+        let lines = wrap(subviews, rowWidth: rowWidth)
+        return CGSize(
+            width: rowWidth.isFinite ? rowWidth : lines.reduce(0) { max($0, $1.width) },
+            height: lines.reduce(0) { $0 + $1.height }
+        )
+    }
+
+    func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
+        var y = bounds.minY
+        for line in wrap(subviews, rowWidth: bounds.width) {
+            let share = max(0, bounds.width - line.width) / CGFloat(line.tabs.count)
+            var x = bounds.minX
+            for tab in line.tabs {
+                let width = tab.width + share
+                subviews[tab.index].place(
+                    at: CGPoint(x: x, y: y),
+                    proposal: ProposedViewSize(width: width, height: line.height)
+                )
+                x += width
+            }
+            y += line.height
+        }
+    }
+}
+
+/// One tab of the row: a hairline under it, a thicker line in the accent while
+/// selected. One that cannot be chosen is no button at all, and nothing in it
+/// is dimmer than its name.
 private struct MethodTabButton<Label: View>: View {
 
     @EnvironmentObject var themeManager: ThemeManager
@@ -273,16 +314,17 @@ private struct MethodTabButton<Label: View>: View {
 
     @ViewBuilder
     private var tab: some View {
-        let shape = RoundedRectangle(cornerRadius: 6)
         let content = label()
-            .padding(.horizontal, 12)
+            .padding(.horizontal, 8)
             .padding(.vertical, 6)
-            .frame(minHeight: 28)
-            .background(isSelected ? ThemePalette.accentMarkColor.opacity(0.2) : Color.clear, in: shape)
-            .overlay {
-                shape.stroke(isSelected ? ThemePalette.accentMarkColor : themeManager.currentTheme.borderEmphasisColor, lineWidth: 1)
+            // the tab fills its share of the line (MethodTabRow)
+            .frame(maxWidth: .infinity, minHeight: 32, maxHeight: .infinity)
+            .overlay(alignment: .bottom) {
+                Rectangle()
+                    .fill(isSelected ? ThemePalette.accentMarkColor : themeManager.currentTheme.borderBaseColor)
+                    .frame(height: isSelected ? 2 : 1)
             }
-            .contentShape(shape)
+            .contentShape(Rectangle())
         if isAvailable {
             Button(action: action) {
                 content
@@ -296,20 +338,28 @@ private struct MethodTabButton<Label: View>: View {
     }
 }
 
-/// A tab's name, greyed with "Temporarily unavailable" under it while none of
-/// its coins can be paid with.
+/// A tab's name, brighter while selected, greyed with "Temporarily
+/// unavailable" under it while none of its coins can be paid with.
 private struct MethodTabName: View {
 
     @EnvironmentObject var themeManager: ThemeManager
 
     let name: String
+    let isSelected: Bool
     let isAvailable: Bool
+
+    private var color: Color {
+        guard isAvailable else {
+            return ThemePalette.faintDecorationColor
+        }
+        return isSelected ? themeManager.currentTheme.textColor : themeManager.currentTheme.textMutedColor
+    }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 2) {
             Text(verbatim: name)
                 .font(themeManager.currentTheme.secondaryBodyFont)
-                .foregroundColor(isAvailable ? themeManager.currentTheme.textColor : ThemePalette.faintDecorationColor)
+                .foregroundColor(color)
                 .lineLimit(1)
 
             if !isAvailable {

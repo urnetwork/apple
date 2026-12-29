@@ -182,9 +182,8 @@ struct TunnelIndicatorTests {
         #expect(TunnelMotion.containerExitDelay(fromDepth: 0) == 0)
     }
 
-    // the longest sequence stays well inside a Live Activity's 2 s cap, the
-    // scale settling included
-    @Test func theLongestSequenceFitsTheLiveActivityCap() {
+    // the longest sequence is over within 2 s, the scale settling included
+    @Test func theLongestSequenceIsOverWithinTwoSeconds() {
         let lastStart = 0.11 * 5
         #expect(lastStart + TunnelMotion.settleInDuration < 2)
         #expect(0.09 * 5 + TunnelMotion.settleOutDuration < 2)

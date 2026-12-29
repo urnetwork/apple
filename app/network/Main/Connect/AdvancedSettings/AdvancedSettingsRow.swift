@@ -11,6 +11,7 @@
 //
 
 import SwiftUI
+import URnetworkSdk
 
 struct AdvancedSettingsRow: View {
 

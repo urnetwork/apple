@@ -1150,3 +1150,48 @@ func advancedBody(t *testing.T, source string, head string) string {
 	t.Fatalf("no end to %q", head)
 	return ""
 }
+
+// A Swift file that names something of the sdk imports it: without the import
+// it reads fine and does not compile. A name of the app's own that starts with
+// Sdk needs none.
+func TestSwiftFilesThatNameTheSdkImportIt(t *testing.T) {
+	_, source, _, ok := runtime.Caller(0)
+	if !ok {
+		t.Fatal("cannot locate the Apple source")
+	}
+	root := filepath.Dir(source)
+	named := regexp.MustCompile(`\bSdk[A-Z]\w*`)
+	declared := regexp.MustCompile(`\b(?:struct|class|enum|protocol|actor|typealias|func|var|let|case) (Sdk[A-Z]\w*)`)
+	imported := regexp.MustCompile(`\bimport URnetwork\w*Sdk\b`)
+	text := regexp.MustCompile(`"(?:\\.|[^"\\])*"`)
+	own := map[string]bool{}
+	names := map[string][]string{}
+	err := filepath.WalkDir(filepath.Join(root, "app"), func(path string, entry os.DirEntry, err error) error {
+		if err != nil || entry.IsDir() || filepath.Ext(path) != ".swift" {
+			return err
+		}
+		rel, err := filepath.Rel(root, path)
+		if err != nil {
+			return err
+		}
+		code := text.ReplaceAllString(advancedRead(t, rel), `""`)
+		for _, declaration := range declared.FindAllStringSubmatch(code, -1) {
+			own[declaration[1]] = true
+		}
+		if !imported.MatchString(code) {
+			names[rel] = named.FindAllString(code, -1)
+		}
+		return nil
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	for rel, used := range names {
+		for _, name := range used {
+			if !own[name] {
+				t.Errorf("%s names %s and does not import the sdk", rel, name)
+				break
+			}
+		}
+	}
+}

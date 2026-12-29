@@ -54,6 +54,8 @@ struct BotProgram: SidecarRow {
     /// an SdkSidecarProgramAct*: the one on its way, and the one that failed
     let makingId: String
     let failedId: String
+    /// off on every device until the person keeps one of its texts
+    var isNotChecked = false
 }
 
 struct BotProgramsScreen: SidecarScreenValue {
@@ -193,7 +195,8 @@ extension BotProgram {
             canSchedule: row.canSchedule,
             canStop: row.canStop,
             makingId: row.making,
-            failedId: row.failed
+            failedId: row.failed,
+            isNotChecked: row.notChecked
         )
     }
 }

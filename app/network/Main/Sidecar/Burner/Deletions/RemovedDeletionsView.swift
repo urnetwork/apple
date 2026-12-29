@@ -434,7 +434,7 @@ struct HiddenTextsRow: View {
         SidecarScreen(isPart: true, open: { HiddenTextsController($0, entryIds: "") }) { screen, controller in
             VStack(spacing: 0) {
                 switch screen?.shown.body {
-                case .content where screen?.rows.isEmpty == false:
+                case .content? where screen?.rows.isEmpty == false:
                     KitSection {
                         KitGroup {
                             KitRow(
@@ -445,7 +445,7 @@ struct HiddenTextsRow: View {
                             )
                         }
                     }
-                case .failed where tellsFailed:
+                case .failed? where tellsFailed:
                     KitSection {
                         KitMessage(
                             text: sidecarText("hidden_texts_failed"),

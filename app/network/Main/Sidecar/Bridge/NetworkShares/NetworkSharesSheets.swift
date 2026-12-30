@@ -109,7 +109,7 @@ private struct NetworkShareDraftSheet: View {
                     KitSkeleton(count: 3)
                 } else if draft.candidates.isEmpty {
                     KitMessage(
-                        text: sidecarText(draft.query.isEmpty ? "bridge_no_endpoints" : "bridge_no_matching"),
+                        text: sidecarText(draft.query.isEmpty ? "netshare_none" : "bridge_no_matching"),
                         isInCard: true
                     )
                 }

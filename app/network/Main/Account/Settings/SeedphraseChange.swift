@@ -73,7 +73,9 @@ final class SeedphraseChange: ObservableObject, Identifiable {
 /// networks. A sign-out ends its network's screens and not the request, whose
 /// answer may be the only way back in: the sign-in page shows a phrase that
 /// nobody has saved (UnsavedSeedphraseSheet), as on Windows and Linux, and so
-/// does Settings of the same network. Another network's never does.
+/// does Settings of the same network. Another network's never does, and once
+/// another one has signed in the sign-in page doesn't either: whoever signs
+/// out of that one may be another person.
 @MainActor
 final class SeedphraseChanges: ObservableObject {
     static let shared = SeedphraseChanges()
@@ -81,15 +83,24 @@ final class SeedphraseChanges: ObservableObject {
     /// whose new phrase nobody has saved yet, the oldest first
     @Published private(set) var unsaved: [SeedphraseChange] = []
 
+    /// The one that the sign-in page shows: of the network that was signed in
+    /// last.
+    var onSignInPage: SeedphraseChange? {
+        unsaved.first { $0 === last }
+    }
+
     private var networks: [String: SeedphraseChange] = [:]
+    private var last: SeedphraseChange?
 
     /// The network's own, at each of its sign-ins; without an id a new one,
     /// which no other sign-in gets.
     func change(networkId: String?) -> SeedphraseChange {
         if let networkId, let change = networks[networkId] {
+            last = change
             return change
         }
         let change = SeedphraseChange(changes: self)
+        last = change
         if let networkId {
             networks[networkId] = change
         }

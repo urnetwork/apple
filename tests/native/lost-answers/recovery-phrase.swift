@@ -174,6 +174,7 @@ struct RecoveryPhrase {
         await settings.regenerate(page, asked: 1)
         page.setOnScreen(false)
         let answers = settings.server.gate
+        let first = settings.user.seedphraseChange
         settings = Settings(networkId: "two")
         page = await settings.open()
         check(!page.isRegeneratingSeedphrase, "Settings of another network says that a phrase is being made")
@@ -182,6 +183,7 @@ struct RecoveryPhrase {
         await pause(20)
         check(left.unsaved.map(\.phrase) == ["phrase 1"], "the new phrase came after the sign-out, the old one is dead, and the sign-in page has \(left.unsaved.map(\.phrase))")
         check(!page.presentSeedphraseSheet, "Settings of another network shows the phrase as its own")
+        check(left.onSignInPage == nil, "another network has signed in since, and its person is shown the phrase after the sign-out")
         await settings.regenerate(page, asked: 1)
         await settings.answer(page) { page.presentSeedphraseSheet }
         page.dismissSeedphraseSheet()
@@ -192,6 +194,7 @@ struct RecoveryPhrase {
         settings = Settings(networkId: "one")
         page = await settings.open()
         check(page.presentSeedphraseSheet && page.generatedSeedphrase == "phrase 1", "Settings of the network that signed in again shows \"\(page.generatedSeedphrase)\"")
+        check(left.onSignInPage === first, "the network that signed in again leaves its phrase, and the sign-in page doesn't show it")
         page.dismissSeedphraseSheet()
         check(left.unsaved.isEmpty, "a phrase that is saved shows on the sign-in page")
 

@@ -178,7 +178,7 @@ func TestANewRecoveryPhraseOutlivesItsSettingsPage(t *testing.T) {
 func TestANewRecoveryPhraseOutlivesItsSignOut(t *testing.T) {
 	for name, want := range map[string]string{
 		"ContentView.swift": ".modifier(UnsavedSeedphraseSheet( isSignInPage: viewModel.contentViewPath == .authenticate && !isSwitchingNetwork ))",
-		"Main/Account/Settings/UnsavedSeedphraseSheet.swift": "get: { isSignInPage ? changes.unsaved.first : nil },",
+		"Main/Account/Settings/UnsavedSeedphraseSheet.swift": "get: { isSignInPage ? changes.onSignInPage : nil },",
 		"iOS/Navigation/MainTabView.swift":                   "NetworkUserViewModel(api: api, networkId: networkId?.idStr)",
 		"mac0S/Navigation/MainNavigationSplitView.swift":     "NetworkUserViewModel(api: api, networkId: networkId?.idStr)",
 	} {

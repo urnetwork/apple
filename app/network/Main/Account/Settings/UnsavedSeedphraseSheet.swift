@@ -23,7 +23,7 @@ struct UnsavedSeedphraseSheet: ViewModifier {
     func body(content: Content) -> some View {
         content
             .sheetOffTheFold(item: Binding(
-                get: { isSignInPage ? changes.unsaved.first : nil },
+                get: { isSignInPage ? changes.onSignInPage : nil },
                 // its own button ends it, which says that the phrase is saved
                 set: { _ in }
             )) { change in

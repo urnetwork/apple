@@ -45,6 +45,28 @@ struct TeamAuditScreen: SidecarScreenValue {
         let failingSince: Date?
     }
 
+    /// A signed change that a shortened log decided (owners alone).
+    struct Decided: Identifiable {
+        let id: String
+        /// an SdkSidecarTeamDecided*
+        var kindId = ""
+        var isTaken = false
+        var deviceId = ""
+        var deviceName = ""
+        var personId = ""
+        var personName = ""
+        /// both "" for a recovery key
+        var signerDeviceId = ""
+        var signerPersonId = ""
+        var signerDeviceName = ""
+        var signerPersonName = ""
+        var listDeviceId = ""
+        var listDeviceName = ""
+        var listPersonId = ""
+        var listPersonName = ""
+        var listedAt: Date?
+    }
+
     /// A webhook added or removed.
     struct Change: Identifiable {
         let id: Int64
@@ -73,6 +95,10 @@ struct TeamAuditScreen: SidecarScreenValue {
     var events = SidecarRows<Event>()
     /// the day of each event, an SdkSidecarDay* or a month as "2026-11"
     var days: [String: String] = [:]
+
+    /// nil while there is nothing that a shortened log decided
+    var decidedShown: KitShown?
+    var decided: [Decided] = []
 
     /// nil for a role that has no webhooks
     var webhooksShown: KitShown?
@@ -110,6 +136,8 @@ final class TeamAuditController: SidecarScreenController {
             next.version = snapshot.version
             next.shown = KitShown(snapshot.read)
             next.webhooksShown = snapshot.showWebhooks ? KitShown(snapshot.webhooksRead) : nil
+            next.decidedShown = snapshot.showDecided ? KitShown(snapshot.decidedRead) : nil
+            next.decided = sidecarValues(snapshot.decided?.len(), { snapshot.decided?.get($0) }, Self.decided)
             next.webhooks = sidecarValues(snapshot.webhooks?.len(), { snapshot.webhooks?.get($0) }) {
                 .init(id: $0.id_, url: $0.url, failingSince: sidecarDate(millis: $0.failMillis))
             }
@@ -158,6 +186,18 @@ final class TeamAuditController: SidecarScreenController {
             isTargetShown: row.targetShown,
             resultId: row.resultId,
             isResultTold: row.resultTold
+        )
+    }
+
+    private static func decided(_ row: SdkSidecarTeamAuditDecidedRow) -> TeamAuditScreen.Decided {
+        .init(
+            id: row.key, kindId: row.kindId, isTaken: row.took,
+            deviceId: row.deviceId, deviceName: row.deviceName, personId: row.personId, personName: row.personName,
+            signerDeviceId: row.signerDeviceId, signerPersonId: row.signerPersonId,
+            signerDeviceName: row.signerDeviceName, signerPersonName: row.signerPersonName,
+            listDeviceId: row.listDeviceId, listDeviceName: row.listDeviceName,
+            listPersonId: row.listPersonId, listPersonName: row.listPersonName,
+            listedAt: sidecarDate(millis: row.listMillis)
         )
     }
 

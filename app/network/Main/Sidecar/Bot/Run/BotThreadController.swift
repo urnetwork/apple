@@ -49,6 +49,11 @@ struct BotThreadScreen: SidecarScreenValue {
         var requestId = ""
     }
 
+    struct NotChecked: Equatable, Identifiable {
+        let id: String
+        let deviceName: String
+    }
+
     var version: Int64 = 0
     var shown = KitShown.loading
     /// its agent is followed as it works
@@ -62,6 +67,8 @@ struct BotThreadScreen: SidecarScreenValue {
     var told = Told()
     /// its files open on its own device alone
     var hasFilesElsewhere = false
+    /// removed devices whose entries nobody checked, one for each
+    var notChecked: [NotChecked] = []
     var rows = SidecarRows<BotThreadRow>()
     /// what waits on the person, whole
     var waiting: [BotThreadRow] = []
@@ -104,6 +111,10 @@ struct BotThreadRow: SidecarRow, Equatable {
     /// nothing to erase
     var runId = ""
     var entryIds = ""
+    /// for a screen reader alone: the line over the thread says it once
+    var isNotChecked = false
+    /// the device that erased a hidden one
+    var goneDeviceName = ""
 
     /// The sdk never gives other content under the same key and version.
     static func == (left: BotThreadRow, right: BotThreadRow) -> Bool {
@@ -377,6 +388,9 @@ final class BotThreadController: SidecarScreenController {
             next.can = snapshot.can.map(BotThreadScreen.Can.init) ?? .init()
             next.told = snapshot.told.map(BotThreadScreen.Told.init) ?? .init()
             next.hasFilesElsewhere = snapshot.filesElsewhere
+            next.notChecked = sidecarValues(snapshot.notChecked?.len(), { snapshot.notChecked?.get($0) }) {
+                .init(id: $0.deviceId, deviceName: $0.deviceName)
+            }
             // an approval's whole text crosses once, not again with each word
             // that is written beside it
             let waiting = next.waiting
@@ -517,6 +531,8 @@ extension BotThreadRow {
         part = BotThreadPart(row)
         runId = row.runId
         entryIds = row.entryIds
+        isNotChecked = row.notChecked
+        goneDeviceName = row.goneDevice
     }
 }
 

@@ -251,7 +251,7 @@ struct BotProgramRow: View {
                     ? .busy : .menu(actions, label: "\(sidecarText("burner_more")), \(program.name)"),
                 action: onOpen
             )
-            if program.status.isRun {
+            if program.status.isRun && !program.isNotChecked {
                 BotWorkButton(status: program.status, onOpen: onPlan)
             }
             if 0 < program.status.needsYouCount {

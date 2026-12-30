@@ -99,22 +99,33 @@ func signInStackSources(t *testing.T) map[string]string {
 
 const signInStackModel = "app/network/Shared/ViewModels/SsoSignInMethodsModel.swift"
 
-// Swift's name of the sdk's openSignInMethodsViewController.
-var signInStackOpen = regexp.MustCompile(`\bopenSign\(\s*inMethodsViewController\b`)
+// Opening the controller, by Swift's name for the call or by the binding's. A
+// team's openSign, which asks for a signature, is another call.
+var signInStackOpen = regexp.MustCompile(`openSign(\(\s*inMethodsViewController:|InMethodsViewController\()`)
 
 // The controller is the only way to the server's list, one file opens it, and
 // only the login screen shows that model.
 func TestOnlyTheLoginScreenAsksForTheMethods(t *testing.T) {
 	const loginScreen = "app/network/Authenticate/LoginInitial/LoginInitialView.swift"
+	for code, want := range map[string]bool{
+		"space?.openSign(inMethodsViewController: list)": true, "space?.openSignInMethodsViewController(list)": true,
+		"rules.openSign(change.id)": false,
+	} {
+		if signInStackOpen.MatchString(code) != want {
+			t.Fatalf("%q opens the controller: want %t", code, want)
+		}
+	}
+	if !signInStackOpen.MatchString(signInStackRead(t, signInStackModel)) {
+		t.Errorf("%s no longer opens the controller by a name this looks for", signInStackModel)
+	}
 	for rel, code := range signInStackSources(t) {
 		for _, request := range []string{"getSignInMethods", "GetSignInMethodsCallback", "sign-in-methods"} {
 			if strings.Contains(code, request) {
 				t.Errorf("%s asks the api for the sign-in methods itself (%s)", rel, request)
 			}
 		}
-		// another controller's own openSign is no opening of this one
-		if opens := signInStackOpen.MatchString(code); opens != (rel == signInStackModel) {
-			t.Errorf("%s: the sdk's sign-in methods controller is opened there: %t, want %t", rel, opens, !opens)
+		if rel != signInStackModel && signInStackOpen.MatchString(code) {
+			t.Errorf("%s opens the sdk's sign-in methods controller itself", rel)
 		}
 		if strings.HasPrefix(rel, "app/networkTests/") || rel == signInStackModel {
 			continue

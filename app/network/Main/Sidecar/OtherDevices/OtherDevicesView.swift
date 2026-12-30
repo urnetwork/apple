@@ -42,7 +42,8 @@ struct OtherDevicesView: View {
                     waiting: waiting ?? WaitingDevicesScreen(),
                     waitingController: waitingController,
                     onConnectedServices: { open(.connectedServices(.home)) },
-                    onDeletions: { open(.otherDevices(.removedDeletions)) }
+                    onDeletions: { open(.otherDevices(.removedDeletions)) },
+                    onHiddenTexts: { open(.otherDevices(.hiddenTexts)) }
                 )
                 .onAppear {
                     show(waiting, waitingController)
@@ -87,6 +88,8 @@ private struct OtherDevicesList: View {
     let onConnectedServices: () -> Void
     /// what they had deleted, for the person to say
     let onDeletions: () -> Void
+    /// what they had erased of the conversations
+    let onHiddenTexts: () -> Void
 
     var body: some View {
         let words = KitReadWords.page(
@@ -138,6 +141,7 @@ private struct OtherDevicesList: View {
                 }
             }
             RemovedDeletionsRow(tellsFailed: true, onOpen: onDeletions)
+            HiddenTextsRow(tellsFailed: true, onOpen: onHiddenTexts)
             if waiting.isShown {
                 waitingDevices
                 // the others have a name of their own only beside these

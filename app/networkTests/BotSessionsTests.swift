@@ -79,6 +79,43 @@ struct BotSessionsTests {
         #expect(BotSessionWords.when(at, periodId: SdkSidecarSessionPeriodToday, now: now) == sidecarWhen(at, now: now))
     }
 
+    // MARK: what a removed device left unchecked
+
+    @Test func aRowThatNobodyCheckedSaysSoAmongItsFacts() {
+        var row = session()
+        let line = sidecarText("sessions_not_checked")
+        #expect(BotSessionWords.facts(row, now: now)?.contains(line) == false)
+        row.isNotChecked = true
+        #expect(BotSessionWords.facts(row, now: now)?.contains(line) == true)
+    }
+
+    private func refused(lastCheckedAt: Date?) -> BotSessionsScreen.Switching {
+        .init(
+            key: "0123456789", label: "", stateId: SdkSidecarSessionSwitchRefused,
+            errorId: SdkSidecarSessionErrorNotChecked, plan: 0, canSwitch: false, deviceName: "", isHere: false,
+            model: "", oldModel: "", isOldModelHere: true, isTainted: false, isPrivate: false, isLimitedUse: false,
+            isCut: false, notCheckedDeviceName: "Old laptop", lastCheckedAt: lastCheckedAt
+        )
+    }
+
+    @Test func aRefusedSwitchOffersTheLastCheckedPartOnlyWhereThereIsOne() {
+        let at = Date(timeIntervalSince1970: 900_000)
+        let with = BotSwitchSheet(switching: refused(lastCheckedAt: at), controller: nil)
+        #expect(with.continueFromLastChecked?.label
+            == sidecarText("sessions_not_checked_start", BotSwitchWords.time(at)))
+        #expect(BotSwitchWords.notChecked(with.switching).last
+            == sidecarText("sessions_not_checked_last", BotSwitchWords.time(at)))
+        let without = BotSwitchSheet(switching: refused(lastCheckedAt: nil), controller: nil)
+        #expect(without.continueFromLastChecked == nil)
+        #expect(BotSwitchWords.notChecked(without.switching).last == sidecarText("sessions_not_checked_none"))
+        #expect(BotSwitchWords.fromLastChecked(without.switching) == nil)
+    }
+
+    @Test func aThreadNamesTheRemovedDevice() {
+        #expect(BotRunWords.notChecked(deviceName: "Old laptop").contains("Old laptop"))
+        #expect(BotRunWords.hidden(by: "Old laptop").contains("Old laptop"))
+    }
+
     // MARK: one that another harness has open
 
     @Test func aRemoteSessionIsNamedByItsRunOrItsAgent() {

@@ -35,6 +35,8 @@ enum BotRoute: SidecarRoute {
     case leftOpen(agentId: String, runId: String, itemId: String)
     /// the folders of sessions whose work is on this device alone (T85)
     case unsavedWork
+    /// what removed devices erased of the conversations, for the person to say
+    case hiddenTexts
 
     /// a page of Account that the Bot's pages lead to, over them: the models'
     /// settings, the plans and the compute balance

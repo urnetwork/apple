@@ -107,6 +107,12 @@ enum ComposeWords {
         }
     }
 
+    /// "Not sent now. This same message was sent on …", nil where that isn't
+    /// why.
+    static func sentBefore(_ at: Date?) -> String? {
+        at.map { sidecarText("mail_sent_before", $0.formatted(date: .abbreviated, time: .shortened)) }
+    }
+
     /// Why a message that waits couldn't be taken back.
     static func cancelRefusal(_ errorId: String) -> String {
         // a computer had it first

@@ -132,6 +132,24 @@ struct TeamRulesScreen: SidecarScreenValue {
         let ports: [String]
     }
 
+    /// Rules that this device took over after it was offline for long, without
+    /// having checked every change since (TM7).
+    struct Taken {
+        let key: String
+        let moreCount: Int64
+        /// nil for not known
+        let beforeAt: Date?
+        let takenAt: Date?
+        /// nil for not known
+        let signer: Subject?
+        /// false where it can't be told whether they allow more
+        let isCompared: Bool
+        let gains: [Effect]
+        let moreGainCount: Int64
+        /// an SdkSidecarTeamRulesTaken*, "" before anything
+        let stepId: String
+    }
+
     /// What to think of twice.
     struct Warning {
         /// an SdkSidecarTeamRulesWarn*
@@ -337,6 +355,8 @@ struct TeamRulesScreen: SidecarScreenValue {
     var signedAt: Date?
     /// somebody wrote the policy, else it is the one every Team starts with
     var hasPolicy = false
+    /// nil for none, and for a person who may not change the rules
+    var taken: Taken?
     var ownSessions: OwnSessions?
     var computerUnlock: ComputerUnlock?
     var change: Change?
@@ -426,6 +446,7 @@ final class TeamRulesController: SidecarScreenController, TeamRulesDrafting {
             next.shown = KitShown(snapshot.read)
             next.signedAt = sidecarDate(millis: snapshot.asOfMillis)
             next.hasPolicy = snapshot.hasPolicy
+            next.taken = snapshot.taken.map(Self.taken)
             next.ownSessions = snapshot.ownSessions.map { .init(stateId: $0.stateId, reasonId: $0.editReasonId) }
             next.computerUnlock = snapshot.computerUnlock.map {
                 .init(stateId: $0.stateId, reasonId: $0.editReasonId, ruleCount: $0.ruleCount)
@@ -508,6 +529,15 @@ final class TeamRulesController: SidecarScreenController, TeamRulesDrafting {
         sidecarValues(list?.len(), { list?.get($0) }) {
             .init(recordId: $0.recordId, signer: $0.signer.map(subject))
         }
+    }
+
+    private static func taken(_ taken: SdkSidecarTeamRulesTaken) -> TeamRulesScreen.Taken {
+        .init(
+            key: taken.key, moreCount: taken.moreCount, beforeAt: sidecarDate(millis: taken.beforeMillis),
+            takenAt: sidecarDate(millis: taken.takenMillis), signer: taken.signedBy.map(subject),
+            isCompared: taken.compared, gains: effects(taken.gains), moreGainCount: taken.moreGainCount,
+            stepId: taken.stepId
+        )
     }
 
     /// A group's page has the same.
@@ -648,6 +678,7 @@ final class TeamRulesController: SidecarScreenController, TeamRulesDrafting {
     // MARK: what the person does. Each returns at once
 
     func refresh() { rules.refresh() }
+    func seeRulesTaken(_ taken: TeamRulesScreen.Taken) { rules.seeRulesTaken(taken.key) }
     func loadOlder() { rules.loadOlder() }
     func search(_ query: String) { rules.setQuery(query) }
     /// nil for every role's

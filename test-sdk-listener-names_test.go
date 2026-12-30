@@ -38,6 +38,8 @@ func splitsInSwift(name string) bool {
 }
 
 var sdkListenerType = regexp.MustCompile(`\b(?:class|actor|struct|extension)\s+(\w+)[^{\n]*\bSdk\w+Protocol\b[^{]*\{`)
+
+// A static one, or a class's own, is Swift's own helper: an sdk protocol asks for none.
 var unlabeledMethod = regexp.MustCompile(`(\b(?:static|class)\s+)?\bfunc\s+(\w+)\(\s*_\s`)
 
 // The methods of a source's sdk listeners that don't have Swift's name, and
@@ -127,6 +129,10 @@ func TestSplitListenerNameIsFound(t *testing.T) {
 	}
 	if split, count := splitListenerMethods(strings.Replace(strings.Replace(listener, "func %", "static func %", 1), "%", "nameInCloud", 1)); len(split) != 0 || count != 0 {
 		t.Errorf("a type's own method is read as the listener's: %v in %d", split, count)
+	}
+	helper := "    static func nameInCloud(_ name: String) -> String {\n    }\n}\n"
+	if split, count := splitListenerMethods(strings.Replace(strings.Replace(listener, "%", "signInMethodsChanged", 1), "}\n}\n", "}\n"+helper, 1)); len(split) != 1 || count != 1 {
+		t.Errorf("beside a static helper: found %v in %d methods", split, count)
 	}
 	calls, count := splitControllerCalls("space?.openSignInMethodsViewController(list)\nspace?.openWalletViewController()\ncontroller.addSignInMethodsListener(it)\nspace?.openSign(inMethodsViewController: list)\n")
 	if strings.Join(calls, " ") != "openSignInMethodsViewController addSignInMethodsListener" || count != 3 {

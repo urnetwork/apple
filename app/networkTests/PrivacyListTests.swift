@@ -143,4 +143,15 @@ struct PrivacyListTests {
         screen.teamFlagMoreCount = 0
         #expect(PrivacyTeamFlagWords.more(screen) == nil)
     }
+
+    // MARK: saving a secret
+
+    @Test func eachRefusalOfASaveHasItsWords() {
+        #expect(PrivacyWords.saveFailed("") == nil)
+        #expect(PrivacyWords.saveFailed(SdkSidecarSecretSaveErrorUnsure) == sidecarText("private_save_unsure"))
+        #expect(PrivacyWords.saveFailed("of a newer sdk") == sidecarText("private_save_failed"))
+        #expect(PrivacyWords.name(error: "", count: 64) == nil)
+        #expect(PrivacyWords.name(error: SdkSidecarSecretSaveNameTaken, count: 64)
+            == sidecarText("private_save_name_taken"))
+    }
 }

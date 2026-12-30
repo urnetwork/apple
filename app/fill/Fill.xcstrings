@@ -186,7 +186,7 @@
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "إلغاء"
+            "value" : "ألغِ"
           }
         },
         "cs" : {
@@ -198,7 +198,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Abbrechen"
+            "value" : "Brich ab"
           }
         },
         "el" : {
@@ -216,7 +216,7 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Cancelar"
+            "value" : "Cancela"
           }
         },
         "es-419" : {
@@ -228,7 +228,7 @@
         "es-MX" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Cancelar"
+            "value" : "Cancela"
           }
         },
         "fa" : {
@@ -240,7 +240,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Annuler"
+            "value" : "Annule"
           }
         },
         "he" : {
@@ -294,7 +294,7 @@
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Cancelar"
+            "value" : "Cancele"
           }
         },
         "pt-BR" : {
@@ -544,7 +544,7 @@
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "بيانات تسجيل الدخول إلى %@"
+            "value" : "بيانات تسجيل الدخول لـ %@"
           }
         },
         "cs" : {
@@ -556,7 +556,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Anmeldedaten für %@"
+            "value" : "Anmeldungen für %@"
           }
         },
         "el" : {
@@ -604,7 +604,7 @@
         "he" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "פרטי כניסה אל %@"
+            "value" : "פרטי התחברות ל-%@"
           }
         },
         "hi" : {
@@ -616,7 +616,7 @@
         "id" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Info masuk untuk %@"
+            "value" : "Login untuk %@"
           }
         },
         "it" : {
@@ -640,7 +640,7 @@
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Inloggegevens voor %@"
+            "value" : "Logins voor %@"
           }
         },
         "pl" : {
@@ -652,7 +652,7 @@
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Inícios de sessão para %@"
+            "value" : "Dados de acesso para %@"
           }
         },
         "pt-BR" : {
@@ -664,7 +664,7 @@
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Inícios de sessão para %@"
+            "value" : "Dados de acesso para %@"
           }
         },
         "ru" : {
@@ -723,13 +723,13 @@
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "يصل الرمز التالي خلال بضع ثوانٍ."
+            "value" : "يأتي الرمز التالي خلال ثوانٍ."
           }
         },
         "cs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Další kód přijde za několik sekund."
+            "value" : "Další kód přijde za pár sekund."
           }
         },
         "de" : {
@@ -753,19 +753,19 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "El próximo código llega en unos segundos."
+            "value" : "El siguiente código llega en unos segundos."
           }
         },
         "es-419" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "El próximo código llega en unos segundos."
+            "value" : "El siguiente código llega en unos segundos."
           }
         },
         "es-MX" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "El próximo código llega en unos segundos."
+            "value" : "El siguiente código llega en unos segundos."
           }
         },
         "fa" : {
@@ -795,7 +795,7 @@
         "id" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Kode berikutnya muncul dalam beberapa detik."
+            "value" : "Kode berikutnya datang dalam beberapa detik."
           }
         },
         "it" : {
@@ -813,13 +813,13 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "다음 코드가 몇 초 후에 표시됩니다."
+            "value" : "다음 코드는 몇 초 후에 나옵니다."
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "De volgende code komt over een paar seconden."
+            "value" : "De volgende code komt over enkele seconden."
           }
         },
         "pl" : {
@@ -831,7 +831,7 @@
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "O próximo código chega dentro de alguns segundos."
+            "value" : "O próximo código chega dentro de segundos."
           }
         },
         "pt-BR" : {
@@ -843,7 +843,7 @@
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "O próximo código chega dentro de alguns segundos."
+            "value" : "O próximo código chega dentro de segundos."
           }
         },
         "ru" : {
@@ -861,7 +861,7 @@
         "th" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "รหัสถัดไปจะมาในไม่กี่วินาที"
+            "value" : "รหัสถัดไปจะมาในอีกไม่กี่วินาที"
           }
         },
         "tr" : {
@@ -879,19 +879,19 @@
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Mã tiếp theo sẽ đến sau vài giây."
+            "value" : "Mã tiếp theo đến sau vài giây."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "下一个代码将在几秒后出现。"
+            "value" : "下一个验证码几秒后出现。"
           }
         },
         "zh-HK" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "下一個代碼將在幾秒後出現。"
+            "value" : "下一個驗證碼會在數秒後出現。"
           }
         }
       }
@@ -914,13 +914,13 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Fertig"
+            "value" : "Erledigt"
           }
         },
         "el" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Τέλος"
+            "value" : "Ολοκληρώθηκε"
           }
         },
         "en" : {
@@ -938,19 +938,19 @@
         "es-419" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Listo"
+            "value" : "Hecho"
           }
         },
         "es-MX" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Listo"
+            "value" : "Hecho"
           }
         },
         "fa" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "تمام"
+            "value" : "انجام شد"
           }
         },
         "fr" : {
@@ -962,13 +962,13 @@
         "he" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "סיום"
+            "value" : "בוצע"
           }
         },
         "hi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "हो गया"
+            "value" : "पूरा"
           }
         },
         "id" : {
@@ -980,7 +980,7 @@
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Fine"
+            "value" : "Fatto"
           }
         },
         "ja" : {
@@ -998,7 +998,7 @@
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Gereed"
+            "value" : "Klaar"
           }
         },
         "pl" : {
@@ -1040,13 +1040,13 @@
         "th" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "เสร็จสิ้น"
+            "value" : "เสร็จแล้ว"
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Bitti"
+            "value" : "Tamamlandı"
           }
         },
         "uk" : {
@@ -1064,13 +1064,13 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "完成"
+            "value" : "已完成"
           }
         },
         "zh-HK" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "完成"
+            "value" : "已完成"
           }
         }
       }
@@ -1111,31 +1111,31 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Generar otra contraseña"
+            "value" : "Crear otra contraseña"
           }
         },
         "es-419" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Generar otra contraseña"
+            "value" : "Crear otra contraseña"
           }
         },
         "es-MX" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Generar otra contraseña"
+            "value" : "Crear otra contraseña"
           }
         },
         "fa" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "ساخت گذرواژه‌ای دیگر"
+            "value" : "ساخت رمز عبور دیگر"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Générer un autre mot de passe"
+            "value" : "Créer un autre mot de passe"
           }
         },
         "he" : {
@@ -1159,7 +1159,7 @@
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Genera un’altra password"
+            "value" : "Crea un’altra password"
           }
         },
         "ja" : {
@@ -1177,7 +1177,7 @@
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Een ander wachtwoord maken"
+            "value" : "Nog een wachtwoord maken"
           }
         },
         "pl" : {
@@ -1189,19 +1189,19 @@
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Gerar outra palavra-passe"
+            "value" : "Criar outra palavra-passe"
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Gerar outra senha"
+            "value" : "Criar outra senha"
           }
         },
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Gerar outra palavra-passe"
+            "value" : "Criar outra palavra-passe"
           }
         },
         "ru" : {
@@ -1225,7 +1225,7 @@
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Başka bir parola oluştur"
+            "value" : "Başka bir şifre oluştur"
           }
         },
         "uk" : {
@@ -1243,13 +1243,13 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "生成其他密码"
+            "value" : "另外生成一个密码"
           }
         },
         "zh-HK" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "生成其他密碼"
+            "value" : "另外產生一個密碼"
           }
         }
       }
@@ -1797,25 +1797,25 @@
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "ألغِ القفل لاستخدام بيانات تسجيل الدخول من Burner."
+            "value" : "افتح القفل لاستخدام بيانات الدخول في Burner."
           }
         },
         "cs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Odemkněte a použijte své přihlašovací údaje z Burner."
+            "value" : "Odemkněte, abyste mohli použít své přihlašovací údaje z Burner."
           }
         },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Entsperre, um deine Anmeldedaten aus Burner zu verwenden."
+            "value" : "Entsperre, um deine Burner-Anmeldungen zu verwenden."
           }
         },
         "el" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ξεκλειδώστε για να χρησιμοποιήσετε τα στοιχεία σύνδεσης του Burner."
+            "value" : "Ξεκλειδώστε για να χρησιμοποιήσετε τα στοιχεία σύνδεσης του Burner σας."
           }
         },
         "en" : {
@@ -1845,7 +1845,7 @@
         "fa" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "برای استفاده از اطلاعات ورود Burner، قفل را باز کنید."
+            "value" : "برای استفاده از اطلاعات ورود Burner قفل را باز کنید."
           }
         },
         "fr" : {
@@ -1857,7 +1857,7 @@
         "he" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "יש לבטל את הנעילה כדי להשתמש בפרטי הכניסה שלך מ-Burner."
+            "value" : "בטלו את הנעילה כדי להשתמש בפרטי ההתחברות שב-Burner."
           }
         },
         "hi" : {
@@ -1869,7 +1869,7 @@
         "id" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Buka kunci untuk memakai info masuk Burner Anda."
+            "value" : "Buka kunci untuk memakai login Burner Anda."
           }
         },
         "it" : {
@@ -1893,19 +1893,19 @@
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ontgrendel om je inloggegevens uit Burner te gebruiken."
+            "value" : "Ontgrendel om je Burner-logins te gebruiken."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Odblokuj, aby użyć swoich danych logowania z Burner."
+            "value" : "Odblokuj, aby użyć swoich danych logowania Burner."
           }
         },
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Desbloqueie para usar os seus inícios de sessão do Burner."
+            "value" : "Desbloqueie para usar os seus dados de acesso do Burner."
           }
         },
         "pt-BR" : {
@@ -1917,25 +1917,25 @@
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Desbloqueie para usar os seus inícios de sessão do Burner."
+            "value" : "Desbloqueie para usar os seus dados de acesso do Burner."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Разблокируйте, чтобы использовать данные для входа из Burner."
+            "value" : "Разблокируйте, чтобы использовать свои данные для входа из Burner."
           }
         },
         "sv" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Lås upp för att använda dina inloggningar från Burner."
+            "value" : "Lås upp för att använda dina Burner-inloggningar."
           }
         },
         "th" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "ปลดล็อกเพื่อใช้ข้อมูลเข้าสู่ระบบ Burner ของคุณ"
+            "value" : "ปลดล็อกเพื่อใช้ข้อมูลเข้าสู่ระบบใน Burner"
           }
         },
         "tr" : {
@@ -1947,13 +1947,13 @@
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Розблокуйте, щоб використати дані для входу з Burner."
+            "value" : "Розблокуйте, щоб використовувати свої дані для входу з Burner."
           }
         },
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Mở khóa để dùng thông tin đăng nhập Burner của bạn."
+            "value" : "Mở khóa để dùng thông tin đăng nhập trong Burner."
           }
         },
         "zh-Hans" : {
@@ -1982,19 +1982,19 @@
         "cs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Je jich víc. Najdete je vyhledáváním."
+            "value" : "Je jich víc. Najděte je hledáním."
           }
         },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Es gibt mehr. Suche, um sie zu finden."
+            "value" : "Es gibt noch mehr. Suche, um sie zu finden."
           }
         },
         "el" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Υπάρχουν κι άλλα. Κάντε αναζήτηση για να τα βρείτε."
+            "value" : "Υπάρχουν κι άλλα. Αναζητήστε για να τα βρείτε."
           }
         },
         "en" : {
@@ -2024,25 +2024,25 @@
         "fa" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "موارد بیشتری هست. برای یافتنشان جستجو کنید."
+            "value" : "موارد بیشتری هست. برای یافتن آن‌ها جستجو کنید."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Il y en a d’autres. Recherchez pour les trouver."
+            "value" : "Il y en a d’autres. Faites une recherche pour les trouver."
           }
         },
         "he" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "יש עוד. אפשר לחפש כדי למצוא אותם."
+            "value" : "יש עוד. חפשו כדי למצוא אותם."
           }
         },
         "hi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "और भी हैं। उन्हें ढूँढने के लिए खोजें।"
+            "value" : "और भी हैं। उन्हें पाने के लिए खोजें।"
           }
         },
         "id" : {
@@ -2066,7 +2066,7 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "더 있습니다. 검색하여 찾으세요."
+            "value" : "더 있습니다. 검색해서 찾으세요."
           }
         },
         "nl" : {
@@ -2102,7 +2102,7 @@
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Есть ещё. Найдите их поиском."
+            "value" : "Есть ещё. Воспользуйтесь поиском, чтобы их найти."
           }
         },
         "sv" : {
@@ -2126,25 +2126,25 @@
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Є ще. Знайдіть їх пошуком."
+            "value" : "Є ще. Скористайтеся пошуком, щоб їх знайти."
           }
         },
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Còn nữa. Hãy tìm kiếm để thấy chúng."
+            "value" : "Còn nữa. Tìm kiếm để thấy."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "还有更多。搜索即可找到。"
+            "value" : "还有更多。请搜索查找。"
           }
         },
         "zh-HK" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "還有更多。搜尋即可找到。"
+            "value" : "還有更多。請搜尋查找。"
           }
         }
       }
@@ -2155,13 +2155,13 @@
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "بيانات تسجيل دخول جديدة"
+            "value" : "بيانات دخول جديدة"
           }
         },
         "cs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Nové přihlášení"
+            "value" : "Nové přihlašovací údaje"
           }
         },
         "de" : {
@@ -2203,7 +2203,7 @@
         "fa" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "اطلاعات ورود جدید"
+            "value" : "ورود جدید"
           }
         },
         "fr" : {
@@ -2215,7 +2215,7 @@
         "he" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "פרטי כניסה חדשים"
+            "value" : "פרטי התחברות חדשים"
           }
         },
         "hi" : {
@@ -2227,7 +2227,7 @@
         "id" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Info masuk baru"
+            "value" : "Login baru"
           }
         },
         "it" : {
@@ -2257,13 +2257,13 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Nowy login"
+            "value" : "Nowe dane logowania"
           }
         },
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Novo início de sessão"
+            "value" : "Novo acesso"
           }
         },
         "pt-BR" : {
@@ -2275,13 +2275,13 @@
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Novo início de sessão"
+            "value" : "Novo acesso"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Новый логин"
+            "value" : "Новые данные для входа"
           }
         },
         "sv" : {
@@ -2305,7 +2305,7 @@
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Новий логін"
+            "value" : "Нові дані для входу"
           }
         },
         "vi" : {
@@ -2334,13 +2334,13 @@
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "بيانات تسجيل دخول جديدة إلى %@"
+            "value" : "بيانات دخول جديدة لـ %@"
           }
         },
         "cs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Nové přihlášení pro %@"
+            "value" : "Nové přihlašovací údaje pro %@"
           }
         },
         "de" : {
@@ -2382,7 +2382,7 @@
         "fa" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "اطلاعات ورود جدید برای %@"
+            "value" : "ورود جدید برای %@"
           }
         },
         "fr" : {
@@ -2394,7 +2394,7 @@
         "he" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "פרטי כניסה חדשים אל %@"
+            "value" : "פרטי התחברות חדשים ל-%@"
           }
         },
         "hi" : {
@@ -2406,7 +2406,7 @@
         "id" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Info masuk baru untuk %@"
+            "value" : "Login baru untuk %@"
           }
         },
         "it" : {
@@ -2436,13 +2436,13 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Nowy login do %@"
+            "value" : "Nowe dane logowania do %@"
           }
         },
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Novo início de sessão para %@"
+            "value" : "Novo acesso para %@"
           }
         },
         "pt-BR" : {
@@ -2454,13 +2454,13 @@
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Novo início de sessão para %@"
+            "value" : "Novo acesso para %@"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Новый логин для %@"
+            "value" : "Новые данные для входа на %@"
           }
         },
         "sv" : {
@@ -2484,7 +2484,7 @@
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Новий логін для %@"
+            "value" : "Нові дані для входу на %@"
           }
         },
         "vi" : {
@@ -2525,13 +2525,13 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Um weitere Adressen zu erstellen, öffne URnetwork einmal."
+            "value" : "Um weitere Adressen zu erstellen, öffne einmal URnetwork."
           }
         },
         "el" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Για να δημιουργήσετε κι άλλες διευθύνσεις, ανοίξτε το URnetwork μία φορά."
+            "value" : "Για να δημιουργήσετε περισσότερες διευθύνσεις, ανοίξτε μία φορά το URnetwork."
           }
         },
         "en" : {
@@ -2561,7 +2561,7 @@
         "fa" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "برای ساختن نشانی‌های بیشتر، یک بار URnetwork را باز کنید."
+            "value" : "برای ساخت نشانی‌های بیشتر، یک بار URnetwork را باز کنید."
           }
         },
         "fr" : {
@@ -2573,19 +2573,19 @@
         "he" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "כדי ליצור עוד כתובות, יש לפתוח את URnetwork פעם אחת."
+            "value" : "כדי ליצור עוד כתובות, פתחו את URnetwork פעם אחת."
           }
         },
         "hi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "और पते बनाने के लिए URnetwork को एक बार खोलें।"
+            "value" : "और पते बनाने के लिए, एक बार URnetwork खोलें।"
           }
         },
         "id" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Untuk membuat lebih banyak alamat, buka URnetwork sekali."
+            "value" : "Untuk membuat alamat lagi, buka URnetwork sekali."
           }
         },
         "it" : {
@@ -2621,25 +2621,25 @@
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Para criar mais endereços, abra o URnetwork uma vez."
+            "value" : "Para criar mais endereços, abra a URnetwork uma vez."
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Para criar mais endereços, abra o URnetwork uma vez."
+            "value" : "Para criar mais endereços, abra a URnetwork uma vez."
           }
         },
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Para criar mais endereços, abra o URnetwork uma vez."
+            "value" : "Para criar mais endereços, abra a URnetwork uma vez."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Чтобы создать ещё адреса, один раз откройте URnetwork."
+            "value" : "Чтобы создать больше адресов, один раз откройте URnetwork."
           }
         },
         "sv" : {
@@ -2657,13 +2657,13 @@
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Daha fazla adres oluşturmak için URnetwork’ü bir kez açın."
+            "value" : "Daha fazla adres oluşturmak için URnetwork'ü bir kez açın."
           }
         },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Щоб створити ще адреси, один раз відкрийте URnetwork."
+            "value" : "Щоб створити більше адрес, один раз відкрийте URnetwork."
           }
         },
         "vi" : {
@@ -2675,13 +2675,13 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "要创建更多地址，请打开一次 URnetwork。"
+            "value" : "若要创建更多地址，请打开一次 URnetwork。"
           }
         },
         "zh-HK" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "要建立更多地址，請開啟一次 URnetwork。"
+            "value" : "如要建立更多地址，請打開一次 URnetwork。"
           }
         }
       }
@@ -2692,7 +2692,7 @@
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "لا يذكر هذا التطبيق الموقع الذي ينتمي إليه، لذلك لا يستطيع Burner ملأه."
+            "value" : "لا يذكر هذا التطبيق إلى أي موقع ينتمي، لذا لا يستطيع Burner ملأه."
           }
         },
         "cs" : {
@@ -2704,7 +2704,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Diese App gibt nicht an, zu welcher Website sie gehört, deshalb kann Burner sie nicht ausfüllen."
+            "value" : "Diese App sagt nicht, zu welcher Website sie gehört, daher kann Burner sie nicht ausfüllen."
           }
         },
         "el" : {
@@ -2740,19 +2740,19 @@
         "fa" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "این برنامه نمی‌گوید به کدام سایت تعلق دارد، پس Burner نمی‌تواند آن را پر کند."
+            "value" : "این برنامه نمی‌گوید به کدام سایت تعلق دارد، پس Burner نمی‌تواند پرش کند."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Cette appli n’indique pas à quel site elle appartient, Burner ne peut donc pas la remplir."
+            "value" : "Cette application n’indique pas à quel site elle appartient, donc Burner ne peut pas la remplir."
           }
         },
         "he" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "האפליקציה הזו לא מציינת לאיזה אתר היא שייכת, ולכן Burner לא יכול למלא אותה."
+            "value" : "האפליקציה הזו לא אומרת לאיזה אתר היא שייכת, ולכן Burner לא יכול למלא אותה."
           }
         },
         "hi" : {
@@ -2764,7 +2764,7 @@
         "id" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Aplikasi ini tidak menyebutkan situs miliknya, jadi Burner tidak dapat mengisinya."
+            "value" : "Aplikasi ini tidak menyebut situs mana yang memilikinya, jadi Burner tidak dapat mengisinya."
           }
         },
         "it" : {
@@ -2782,13 +2782,13 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "이 앱이 어느 사이트에 속하는지 알려 주지 않아 Burner가 입력할 수 없습니다."
+            "value" : "이 앱이 어느 사이트의 앱인지 알려 주지 않아 Burner가 입력할 수 없습니다."
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Deze app zegt niet bij welke site die hoort, dus Burner kan die niet invullen."
+            "value" : "Deze app zegt niet bij welke site ze hoort, dus Burner kan haar niet invullen."
           }
         },
         "pl" : {
@@ -2806,7 +2806,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Este app não diz a qual site pertence, então o Burner não pode preenchê-lo."
+            "value" : "Este app não informa a qual site pertence, então o Burner não pode preenchê-lo."
           }
         },
         "pt-PT" : {
@@ -2818,49 +2818,49 @@
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Это приложение не сообщает, к какому сайту оно относится, поэтому Burner не может его заполнить."
+            "value" : "Это приложение не сообщает, какому сайту оно принадлежит, поэтому Burner не может его заполнить."
           }
         },
         "sv" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Den här appen säger inte vilken webbplats den tillhör, så Burner kan inte fylla i den."
+            "value" : "Den här appen anger inte vilken webbplats den tillhör, så Burner kan inte fylla i den."
           }
         },
         "th" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "แอปนี้ไม่ได้บอกว่าเป็นของไซต์ใด Burner จึงกรอกให้ไม่ได้"
+            "value" : "แอปนี้ไม่ได้บอกว่าเป็นของเว็บไซต์ใด Burner จึงกรอกให้ไม่ได้"
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Bu uygulama hangi siteye ait olduğunu belirtmiyor, bu yüzden Burner dolduramıyor."
+            "value" : "Bu uygulama hangi siteye ait olduğunu söylemiyor, bu yüzden Burner onu dolduramaz."
           }
         },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Цей застосунок не повідомляє, до якого сайту він належить, тому Burner не може його заповнити."
+            "value" : "Цей застосунок не повідомляє, якому сайту він належить, тому Burner не може його заповнити."
           }
         },
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ứng dụng này không cho biết thuộc trang nào nên Burner không thể điền."
+            "value" : "Ứng dụng này không cho biết nó thuộc trang nào, nên Burner không điền được."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "此应用未说明它属于哪个网站，因此 Burner 无法填写。"
+            "value" : "此应用未说明它属于哪个网站，因此 Burner 无法填充。"
           }
         },
         "zh-HK" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "此應用程式未說明它屬於哪個網站，因此 Burner 無法填寫。"
+            "value" : "此應用程式沒有說明它屬於哪個網站，因此 Burner 無法填入。"
           }
         }
       }
@@ -2871,7 +2871,7 @@
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "ليس لدى Burner أي عنوان هنا."
+            "value" : "ليس لدى Burner عنوان هنا."
           }
         },
         "cs" : {
@@ -2889,7 +2889,7 @@
         "el" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Το Burner δεν έχει καμία διεύθυνση εδώ."
+            "value" : "Το Burner δεν έχει διεύθυνση εδώ."
           }
         },
         "en" : {
@@ -2925,13 +2925,13 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Burner n’a aucune adresse ici."
+            "value" : "Burner n’a pas d’adresse ici."
           }
         },
         "he" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "ל-Burner אין כאן כתובת."
+            "value" : "ל-Burner אין כתובת כאן."
           }
         },
         "hi" : {
@@ -2943,25 +2943,25 @@
         "id" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Burner tidak memiliki alamat di sini."
+            "value" : "Burner tidak punya alamat di sini."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Burner non ha nessun indirizzo qui."
+            "value" : "Burner non ha alcun indirizzo qui."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Burner にはここで使えるアドレスがありません。"
+            "value" : "ここには Burner のアドレスがありません。"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "여기에서 쓸 수 있는 Burner 주소가 없습니다."
+            "value" : "여기에는 Burner 주소가 없습니다."
           }
         },
         "nl" : {
@@ -2997,7 +2997,7 @@
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "У Burner здесь нет адресов."
+            "value" : "Здесь у Burner нет адреса."
           }
         },
         "sv" : {
@@ -3015,13 +3015,13 @@
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Burner’ın burada adresi yok."
+            "value" : "Burner'ın burada adresi yok."
           }
         },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Burner не має тут адрес."
+            "value" : "Тут у Burner немає адреси."
           }
         },
         "vi" : {
@@ -3033,13 +3033,13 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Burner 在此处没有地址。"
+            "value" : "Burner 在这里没有地址。"
           }
         },
         "zh-HK" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Burner 在此處沒有地址。"
+            "value" : "Burner 在這裡沒有地址。"
           }
         }
       }
@@ -3050,13 +3050,13 @@
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "ليس لدى Burner أي شيء لـ %@."
+            "value" : "ليس لدى Burner شيء لـ %@."
           }
         },
         "cs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Burner nemá nic pro %@."
+            "value" : "Burner pro %@ nic nemá."
           }
         },
         "de" : {
@@ -3110,7 +3110,7 @@
         "he" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "ל-Burner אין שום דבר עבור %@."
+            "value" : "ל-Burner אין כלום עבור %@."
           }
         },
         "hi" : {
@@ -3122,7 +3122,7 @@
         "id" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Burner tidak memiliki apa pun untuk %@."
+            "value" : "Burner tidak punya apa pun untuk %@."
           }
         },
         "it" : {
@@ -3134,13 +3134,13 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Burner には %@ のログイン情報がありません。"
+            "value" : "Burner には %@ の情報がありません。"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Burner에 %@ 관련 정보가 없습니다."
+            "value" : "Burner에 %@에 대한 항목이 없습니다."
           }
         },
         "nl" : {
@@ -3176,7 +3176,7 @@
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "У Burner ничего нет для %@."
+            "value" : "В Burner ничего нет для %@."
           }
         },
         "sv" : {
@@ -3188,19 +3188,19 @@
         "th" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Burner ไม่มีข้อมูลสำหรับ %@"
+            "value" : "Burner ไม่มีอะไรสำหรับ %@"
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Burner’da %@ için bir şey yok."
+            "value" : "Burner'da %@ için hiçbir şey yok."
           }
         },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Burner нічого не має для %@."
+            "value" : "У Burner нічого немає для %@."
           }
         },
         "vi" : {
@@ -3212,13 +3212,13 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Burner 中没有 %@ 的内容。"
+            "value" : "Burner 中没有 %@ 的任何内容。"
           }
         },
         "zh-HK" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Burner 中沒有 %@ 的內容。"
+            "value" : "Burner 沒有 %@ 的任何項目。"
           }
         }
       }
@@ -3229,7 +3229,7 @@
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "بيانات تسجيل الدخول لديك ليست هنا. افتح URnetwork، ثم حاول مرة أخرى."
+            "value" : "بيانات دخولك ليست هنا. افتح URnetwork، ثم حاول مرة أخرى."
           }
         },
         "cs" : {
@@ -3241,7 +3241,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Deine Anmeldedaten sind nicht hier. Öffne URnetwork und versuche es dann erneut."
+            "value" : "Deine Anmeldungen sind nicht hier. Öffne URnetwork und versuche es dann erneut."
           }
         },
         "el" : {
@@ -3259,25 +3259,25 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tus inicios de sesión no están aquí. Abre URnetwork y vuelve a intentarlo."
+            "value" : "Tus inicios de sesión no están aquí. Abre URnetwork e inténtalo de nuevo."
           }
         },
         "es-419" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tus inicios de sesión no están aquí. Abre URnetwork y vuelve a intentarlo."
+            "value" : "Tus inicios de sesión no están aquí. Abre URnetwork e inténtalo de nuevo."
           }
         },
         "es-MX" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tus inicios de sesión no están aquí. Abre URnetwork y vuelve a intentarlo."
+            "value" : "Tus inicios de sesión no están aquí. Abre URnetwork e inténtalo de nuevo."
           }
         },
         "fa" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "اطلاعات ورود شما اینجا نیست. URnetwork را باز کنید و سپس دوباره تلاش کنید."
+            "value" : "اطلاعات ورود شما اینجا نیست. URnetwork را باز کنید، سپس دوباره تلاش کنید."
           }
         },
         "fr" : {
@@ -3289,19 +3289,19 @@
         "he" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "פרטי הכניסה שלך לא נמצאים כאן. יש לפתוח את URnetwork ואז לנסות שוב."
+            "value" : "פרטי ההתחברות שלכם לא נמצאים כאן. פתחו את URnetwork ונסו שוב."
           }
         },
         "hi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "आपके लॉगिन यहाँ नहीं हैं। URnetwork खोलें, फिर दोबारा कोशिश करें।"
+            "value" : "आपके लॉगिन यहाँ नहीं हैं। URnetwork खोलें, फिर पुनः प्रयास करें।"
           }
         },
         "id" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Info masuk Anda tidak ada di sini. Buka URnetwork, lalu coba lagi."
+            "value" : "Login Anda tidak ada di sini. Buka URnetwork, lalu coba lagi."
           }
         },
         "it" : {
@@ -3325,37 +3325,37 @@
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Je inloggegevens staan hier niet. Open URnetwork en probeer het opnieuw."
+            "value" : "Je logins staan niet hier. Open URnetwork en probeer het dan opnieuw."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Twoich danych logowania tu nie ma. Otwórz URnetwork i spróbuj ponownie."
+            "value" : "Nie ma tu Twoich danych logowania. Otwórz URnetwork i spróbuj ponownie."
           }
         },
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Os seus inícios de sessão não estão aqui. Abra o URnetwork e tente novamente."
+            "value" : "Os seus dados de acesso não estão aqui. Abra a URnetwork e tente novamente."
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Seus logins não estão aqui. Abra o URnetwork e tente de novo."
+            "value" : "Seus logins não estão aqui. Abra a URnetwork e tente de novo."
           }
         },
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Os seus inícios de sessão não estão aqui. Abra o URnetwork e tente novamente."
+            "value" : "Os seus dados de acesso não estão aqui. Abra a URnetwork e tente novamente."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ваших данных для входа здесь нет. Откройте URnetwork и повторите попытку."
+            "value" : "Ваших данных для входа здесь нет. Откройте URnetwork и попробуйте ещё раз."
           }
         },
         "sv" : {
@@ -3367,13 +3367,13 @@
         "th" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "ข้อมูลเข้าสู่ระบบของคุณไม่ได้อยู่ที่นี่ เปิด URnetwork แล้วลองอีกครั้ง"
+            "value" : "ข้อมูลเข้าสู่ระบบของคุณไม่อยู่ที่นี่ เปิด URnetwork แล้วลองอีกครั้ง"
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Giriş bilgileriniz burada değil. URnetwork’ü açın, sonra tekrar deneyin."
+            "value" : "Giriş bilgileriniz burada değil. URnetwork'ü açın, sonra tekrar deneyin."
           }
         },
         "uk" : {
@@ -3385,19 +3385,19 @@
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Thông tin đăng nhập của bạn không có ở đây. Hãy mở URnetwork rồi thử lại."
+            "value" : "Thông tin đăng nhập của bạn không có ở đây. Mở URnetwork rồi thử lại."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "你的登录信息不在这里。请打开 URnetwork，然后重试。"
+            "value" : "你的登录信息不在这里。请打开 URnetwork 后重试。"
           }
         },
         "zh-HK" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "你的登入資料不在這裡。請開啟 URnetwork，然後再試一次。"
+            "value" : "你的登入資料不在這裡。請打開 URnetwork，然後再試。"
           }
         }
       }
@@ -3408,25 +3408,25 @@
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "هذا مفتاح الموافقة لديك لـ %@. يبقى مع قفل هذا الجهاز نفسه، لذلك لا يحفظه Burner ولا يستخدمه. ارجع واختر خيارًا آخر."
+            "value" : "هذا مفتاح الموافقة الخاص بك لـ %@. يبقى مع فتح قفل هذا الجهاز نفسه، لذا لا يحفظه Burner ولا يستخدمه. ارجع واختر خيارًا آخر."
           }
         },
         "cs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Toto je váš schvalovací klíč pro %@. Zůstává u odemykání tohoto zařízení, takže ho Burner neukládá ani nepoužívá. Vraťte se a vyberte jinou možnost."
+            "value" : "Toto je váš schvalovací klíč pro %@. Zůstává pod vlastním zámkem tohoto zařízení, takže ho Burner neukládá ani nepoužívá. Vraťte se a vyberte jinou možnost."
           }
         },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Das ist dein Freigabeschlüssel für %@. Er bleibt bei der Entsperrung dieses Geräts, daher speichert oder verwendet Burner ihn nicht. Geh zurück und wähle eine andere Option."
+            "value" : "Das ist dein Genehmigungsschlüssel für %@. Er bleibt bei der eigenen Entsperrung dieses Geräts, daher speichert und verwendet Burner ihn nicht. Geh zurück und wähle eine andere Option."
           }
         },
         "el" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Αυτό είναι το κλειδί έγκρισής σας για %@. Μένει με το ξεκλείδωμα αυτής της συσκευής, γι’ αυτό το Burner δεν το αποθηκεύει ούτε το χρησιμοποιεί. Επιστρέψτε και επιλέξτε άλλη επιλογή."
+            "value" : "Αυτό είναι το κλειδί έγκρισής σας για %@. Μένει με το δικό του ξεκλείδωμα αυτής της συσκευής, οπότε το Burner δεν το αποθηκεύει ούτε το χρησιμοποιεί. Πηγαίνετε πίσω και διαλέξτε άλλη επιλογή."
           }
         },
         "en" : {
@@ -3438,109 +3438,109 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Esta es tu llave de aprobación para %@. Se queda con el desbloqueo propio de este dispositivo, así que Burner no la guarda ni la usa. Vuelve atrás y elige otra opción."
+            "value" : "Esta es tu clave de aprobación para %@. Se queda con el desbloqueo propio de este dispositivo, así que Burner no la guarda ni la usa. Vuelve atrás y elige otra opción."
           }
         },
         "es-419" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Esta es tu llave de aprobación para %@. Se queda con el desbloqueo propio de este dispositivo, así que Burner no la guarda ni la usa. Vuelve atrás y elige otra opción."
+            "value" : "Esta es tu clave de aprobación para %@. Se queda con el desbloqueo propio de este dispositivo, así que Burner no la guarda ni la usa. Vuelve atrás y elige otra opción."
           }
         },
         "es-MX" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Esta es tu llave de aprobación para %@. Se queda con el desbloqueo propio de este dispositivo, así que Burner no la guarda ni la usa. Vuelve atrás y elige otra opción."
+            "value" : "Esta es tu clave de aprobación para %@. Se queda con el desbloqueo propio de este dispositivo, así que Burner no la guarda ni la usa. Vuelve atrás y elige otra opción."
           }
         },
         "fa" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "این کلید تأیید شما برای %@ است. نزد قفل خود این دستگاه می‌ماند، پس Burner آن را ذخیره یا استفاده نمی‌کند. برگردید و گزینهٔ دیگری انتخاب کنید."
+            "value" : "این کلید تأیید شما برای %@ است. نزد قفل‌گشایی خود این دستگاه می‌ماند، پس Burner آن را ذخیره یا استفاده نمی‌کند. برگردید و گزینهٔ دیگری انتخاب کنید."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "C’est votre clé d’approbation pour %@. Elle reste avec le déverrouillage de cet appareil, Burner ne l’enregistre donc pas et ne l’utilise pas. Revenez en arrière et choisissez une autre option."
+            "value" : "Ceci est votre clé d’approbation pour %@. Elle reste avec le déverrouillage propre à cet appareil, donc Burner ne l’enregistre pas et ne l’utilise pas. Revenez en arrière et choisissez une autre option."
           }
         },
         "he" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "זה מפתח האישור שלך עבור %@. הוא נשאר עם הנעילה של המכשיר הזה, ולכן Burner לא שומר אותו ולא משתמש בו. יש לחזור ולבחור אפשרות אחרת."
+            "value" : "זה מפתח האישור שלכם ל-%@. הוא נשאר עם ביטול הנעילה של המכשיר הזה, ולכן Burner לא שומר אותו ולא משתמש בו. חזרו ובחרו אפשרות אחרת."
           }
         },
         "hi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "यह %@ के लिए आपकी मंज़ूरी की कुंजी है। यह इस डिवाइस के अपने अनलॉक के साथ रहती है, इसलिए Burner इसे सेव या इस्तेमाल नहीं करता। वापस जाएँ और दूसरा विकल्प चुनें।"
+            "value" : "यह %@ के लिए आपकी स्वीकृति कुंजी है। यह इस डिवाइस के अपने अनलॉक के साथ रहती है, इसलिए Burner इसे न सहेजता है, न इस्तेमाल करता है। वापस जाएँ और कोई दूसरा विकल्प चुनें।"
           }
         },
         "id" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ini kunci persetujuan Anda untuk %@. Kunci ini tetap bersama pembuka kunci perangkat ini, jadi Burner tidak menyimpan atau memakainya. Kembali dan pilih opsi lain."
+            "value" : "Ini kunci persetujuan Anda untuk %@. Kunci ini tetap bersama pembuka kunci perangkat ini sendiri, jadi Burner tidak menyimpan atau memakainya. Kembali dan pilih opsi lain."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Questa è la tua chiave di approvazione per %@. Resta con lo sblocco di questo dispositivo, quindi Burner non la salva e non la usa. Torna indietro e scegli un’altra opzione."
+            "value" : "Questa è la tua chiave di approvazione per %@. Resta legata allo sblocco di questo dispositivo, quindi Burner non la salva né la usa. Torna indietro e scegli un’altra opzione."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "これは %@ 用の承認キーです。このデバイス自体のロック解除とともに保管されるため、Burner は保存も使用もしません。戻って別の方法を選んでください。"
+            "value" : "これは %@ のあなたの承認キーです。このデバイス自体のロック解除と結び付いているため、Burner は保存も使用もしません。戻って別の方法を選んでください。"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "이것은 %@의 승인 키입니다. 이 기기 자체의 잠금 해제와 함께 보관되므로 Burner가 저장하거나 사용하지 않습니다. 뒤로 가서 다른 옵션을 선택하세요."
+            "value" : "%@에 대한 내 승인 키입니다. 이 기기 자체의 잠금 해제와 함께 있으므로 Burner는 저장하거나 사용하지 않습니다. 뒤로 가서 다른 방법을 선택하세요."
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Dit is je goedkeuringssleutel voor %@. Die blijft bij de ontgrendeling van dit apparaat, dus Burner bewaart of gebruikt hem niet. Ga terug en kies een andere optie."
+            "value" : "Dit is je goedkeuringssleutel voor %@. Hij blijft bij de eigen ontgrendeling van dit apparaat, dus Burner slaat hem niet op en gebruikt hem niet. Ga terug en kies een andere optie."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "To Twój klucz zatwierdzania do %@. Pozostaje przy blokadzie tego urządzenia, więc Burner go nie zapisuje ani nie używa. Wróć i wybierz inną opcję."
+            "value" : "To Twój klucz zatwierdzający dla %@. Pozostaje pod własną blokadą tego urządzenia, więc Burner go nie zapisuje ani nie używa. Wróć i wybierz inną opcję."
           }
         },
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Esta é a sua chave de aprovação para %@. Fica com o desbloqueio deste dispositivo, por isso o Burner não a guarda nem a usa. Volte atrás e escolha outra opção."
+            "value" : "Esta é a sua chave de aprovação para %@. Fica com o desbloqueio do próprio dispositivo, por isso o Burner não a guarda nem a usa. Volte atrás e escolha outra opção."
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Esta é sua chave de aprovação para %@. Ela fica com o desbloqueio deste dispositivo, então o Burner não a salva nem a usa. Volte e escolha outra opção."
+            "value" : "Esta é sua chave de aprovação para %@. Ela fica com o desbloqueio do próprio dispositivo, então o Burner não a salva nem a usa. Volte e escolha outra opção."
           }
         },
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Esta é a sua chave de aprovação para %@. Fica com o desbloqueio deste dispositivo, por isso o Burner não a guarda nem a usa. Volte atrás e escolha outra opção."
+            "value" : "Esta é a sua chave de aprovação para %@. Fica com o desbloqueio do próprio dispositivo, por isso o Burner não a guarda nem a usa. Volte atrás e escolha outra opção."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Это ваш ключ подтверждения для %@. Он остаётся при разблокировке этого устройства, поэтому Burner не сохраняет и не использует его. Вернитесь и выберите другой вариант."
+            "value" : "Это ваш ключ одобрения для %@. Он хранится под собственной разблокировкой этого устройства, поэтому Burner не сохраняет и не использует его. Вернитесь и выберите другой вариант."
           }
         },
         "sv" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Det här är din godkännandenyckel för %@. Den stannar hos enhetens egen upplåsning, så Burner sparar eller använder den inte. Gå tillbaka och välj ett annat alternativ."
+            "value" : "Det här är din godkännandenyckel för %@. Den hör ihop med den här enhetens egen upplåsning, så Burner sparar eller använder den inte. Gå tillbaka och välj ett annat alternativ."
           }
         },
         "th" : {
@@ -3552,31 +3552,31 @@
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Bu, %@ için onay anahtarınız. Bu cihazın kendi kilit açma yöntemiyle kalır, bu yüzden Burner onu kaydetmez veya kullanmaz. Geri dönüp başka bir seçenek belirleyin."
+            "value" : "Bu, %@ için onay anahtarınız. Bu cihazın kendi kilidiyle kalır, bu yüzden Burner onu kaydetmez veya kullanmaz. Geri dönüp başka bir seçenek seçin."
           }
         },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Це ваш ключ підтвердження для %@. Він залишається при розблокуванні цього пристрою, тому Burner не зберігає й не використовує його. Поверніться й виберіть інший варіант."
+            "value" : "Це ваш ключ схвалення для %@. Він зберігається під власним розблокуванням цього пристрою, тому Burner не зберігає й не використовує його. Поверніться й виберіть інший варіант."
           }
         },
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Đây là khóa phê duyệt của bạn cho %@. Khóa nằm cùng cơ chế mở khóa của thiết bị này nên Burner không lưu hoặc dùng khóa. Hãy quay lại và chọn tùy chọn khác."
+            "value" : "Đây là khóa phê duyệt của bạn cho %@. Nó gắn với việc mở khóa của chính thiết bị này, nên Burner không lưu hay dùng. Hãy quay lại và chọn tùy chọn khác."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "这是你用于 %@ 的批准密钥。它随此设备自身的解锁方式保存，因此 Burner 不会保存或使用它。请返回并选择其他选项。"
+            "value" : "这是你用于 %@ 的审批密钥。它只随此设备自己的解锁方式使用，因此 Burner 不会保存或使用它。请返回并选择其他选项。"
           }
         },
         "zh-HK" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "這是你用於 %@ 的批准金鑰。它隨此裝置自身的解鎖方式儲存，因此 Burner 不會儲存或使用它。請返回並選擇其他選項。"
+            "value" : "這是你用於 %@ 的審批金鑰。它只隨此裝置本身的解鎖方式使用，因此 Burner 不會儲存或使用它。請返回並選擇其他選項。"
           }
         }
       }
@@ -3587,19 +3587,19 @@
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "يسجّل دخولك إلى %@ بدون كلمة مرور."
+            "value" : "يسجّل دخولك إلى %@ دون كلمة مرور."
           }
         },
         "cs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Přihlásí vás k %@ bez hesla."
+            "value" : "Přihlásí vás na %@ bez hesla."
           }
         },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Er meldet dich ohne Passwort bei %@ an."
+            "value" : "Damit wirst du ohne Passwort bei %@ angemeldet."
           }
         },
         "el" : {
@@ -3635,7 +3635,7 @@
         "fa" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "شما را بدون گذرواژه وارد %@ می‌کند."
+            "value" : "شما را بدون رمز عبور وارد %@ می‌کند."
           }
         },
         "fr" : {
@@ -3647,19 +3647,19 @@
         "he" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "הוא מחבר אותך אל %@ בלי סיסמה."
+            "value" : "זה מחבר אתכם ל-%@ בלי סיסמה."
           }
         },
         "hi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "यह आपको बिना पासवर्ड के %@ में साइन इन करता है।"
+            "value" : "यह आपको बिना पासवर्ड के %@ में साइन इन करती है।"
           }
         },
         "id" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Kunci ini memasukkan Anda ke %@ tanpa kata sandi."
+            "value" : "Ini memasukkan Anda ke %@ tanpa kata sandi."
           }
         },
         "it" : {
@@ -3671,13 +3671,13 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "パスワードなしで %@ にサインインできます。"
+            "value" : "パスワードなしで %@ にサインインします。"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "비밀번호 없이 %@에 로그인됩니다."
+            "value" : "비밀번호 없이 %@에 로그인합니다."
           }
         },
         "nl" : {
@@ -3713,7 +3713,7 @@
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Он выполняет вход на %@ без пароля."
+            "value" : "С ним вы входите на %@ без пароля."
           }
         },
         "sv" : {
@@ -3731,31 +3731,31 @@
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ sitesine parolasız giriş yapmanızı sağlar."
+            "value" : "%@ sitesinde şifre olmadan giriş yapmanızı sağlar."
           }
         },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Він виконує вхід на %@ без пароля."
+            "value" : "З ним ви входите на %@ без пароля."
           }
         },
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Khóa này đăng nhập bạn vào %@ mà không cần mật khẩu."
+            "value" : "Đăng nhập bạn vào %@ mà không cần mật khẩu."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "它可让你无需密码即可登录 %@。"
+            "value" : "它让你无需密码即可登录 %@。"
           }
         },
         "zh-HK" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "它可讓你無需密碼即可登入 %@。"
+            "value" : "它讓你毋須密碼即可登入 %@。"
           }
         }
       }
@@ -3814,13 +3814,13 @@
         "fa" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "ساخت کلید عبور"
+            "value" : "ایجاد کلید عبور"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Créer la clé d’accès"
+            "value" : "Créer une clé d’accès"
           }
         },
         "he" : {
@@ -3862,7 +3862,7 @@
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Toegangssleutel maken"
+            "value" : "Passkey maken"
           }
         },
         "pl" : {
@@ -3957,13 +3957,13 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Aufbewahren in"
+            "value" : "Speichern in"
           }
         },
         "el" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Φύλαξη σε"
+            "value" : "Να φυλαχθεί σε"
           }
         },
         "en" : {
@@ -4005,13 +4005,13 @@
         "he" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "שמירה ב"
+            "value" : "לשמור אותו ב"
           }
         },
         "hi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "इसमें रखें"
+            "value" : "इसे यहाँ रखें"
           }
         },
         "id" : {
@@ -4035,7 +4035,7 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "저장 위치"
+            "value" : "보관 위치"
           }
         },
         "nl" : {
@@ -4071,7 +4071,7 @@
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Хранить в"
+            "value" : "Где хранить"
           }
         },
         "sv" : {
@@ -4089,13 +4089,13 @@
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Şurada sakla"
+            "value" : "Saklanacağı yer"
           }
         },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Зберігати в"
+            "value" : "Де зберігати"
           }
         },
         "vi" : {
@@ -4107,13 +4107,13 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "保存到"
+            "value" : "保留在"
           }
         },
         "zh-HK" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "儲存到"
+            "value" : "保留在"
           }
         }
       }
@@ -4124,19 +4124,19 @@
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "يستبدل هذا مفتاح المرور الموجود في بيانات تسجيل الدخول هذه."
+            "value" : "يستبدل هذا مفتاح المرور في بيانات الدخول هذه."
           }
         },
         "cs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tím se nahradí přístupový klíč v tomto přihlášení."
+            "value" : "Tím se nahradí přístupový klíč v těchto přihlašovacích údajích."
           }
         },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Das ersetzt den Passkey in dieser Anmeldung."
+            "value" : "Damit wird der Passkey in dieser Anmeldung ersetzt."
           }
         },
         "el" : {
@@ -4154,61 +4154,61 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Esto reemplaza la llave de acceso de este inicio de sesión."
+            "value" : "Esto sustituye la llave de acceso de este inicio de sesión."
           }
         },
         "es-419" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Esto reemplaza la llave de acceso de este inicio de sesión."
+            "value" : "Esto sustituye la llave de acceso de este inicio de sesión."
           }
         },
         "es-MX" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Esto reemplaza la llave de acceso de este inicio de sesión."
+            "value" : "Esto sustituye la llave de acceso de este inicio de sesión."
           }
         },
         "fa" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "این جایگزین کلید عبور در این اطلاعات ورود می‌شود."
+            "value" : "این کلید عبور این ورود را جایگزین می‌کند."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ceci remplace la clé d’accès de cet identifiant."
+            "value" : "Cela remplace la clé d’accès de cet identifiant."
           }
         },
         "he" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "זה מחליף את מפתח הגישה בפרטי הכניסה האלה."
+            "value" : "זה מחליף את מפתח הגישה בפרטי ההתחברות האלה."
           }
         },
         "hi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "यह इस लॉगिन की पासकी की जगह लेता है।"
+            "value" : "यह इस लॉगिन की पासकी को बदल देता है।"
           }
         },
         "id" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ini menggantikan kunci sandi dalam info masuk ini."
+            "value" : "Ini mengganti kunci sandi di login ini."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Questo sostituisce la passkey in questo accesso."
+            "value" : "Sostituisce la passkey in questo accesso."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "このログイン情報のパスキーが置き換えられます。"
+            "value" : "このログイン情報のパスキーを置き換えます。"
           }
         },
         "ko" : {
@@ -4220,37 +4220,37 @@
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Dit vervangt de toegangssleutel in deze login."
+            "value" : "Dit vervangt de passkey in deze login."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "To zastępuje klucz dostępu w tym loginie."
+            "value" : "To zastępuje klucz dostępu w tych danych logowania."
           }
         },
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Isto substitui a chave de acesso deste início de sessão."
+            "value" : "Isto substitui a chave de acesso neste acesso."
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Isto substitui a chave de acesso deste login."
+            "value" : "Isto substitui a chave de acesso neste login."
           }
         },
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Isto substitui a chave de acesso deste início de sessão."
+            "value" : "Isto substitui a chave de acesso neste acesso."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Это заменит ключ доступа в этом логине."
+            "value" : "Это заменит ключ доступа в этих данных для входа."
           }
         },
         "sv" : {
@@ -4262,7 +4262,7 @@
         "th" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "สิ่งนี้จะแทนที่พาสคีย์ในข้อมูลเข้าสู่ระบบนี้"
+            "value" : "การดำเนินการนี้จะแทนที่พาสคีย์ในข้อมูลเข้าสู่ระบบนี้"
           }
         },
         "tr" : {
@@ -4274,7 +4274,7 @@
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Це замінить ключ доступу в цьому логіні."
+            "value" : "Це замінить ключ доступу в цих даних для входу."
           }
         },
         "vi" : {
@@ -4292,7 +4292,7 @@
         "zh-HK" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "這會替換此登入資料中的通行密鑰。"
+            "value" : "這會取代此登入資料中的通行密鑰。"
           }
         }
       }
@@ -4488,13 +4488,13 @@
         "cs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Burner nedokáže vytvořit druh přístupového klíče, který tento web požaduje."
+            "value" : "Burner neumí vytvořit ten druh přístupového klíče, o který tento web žádá."
           }
         },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Burner kann die Art von Passkey, die diese Website verlangt, nicht erstellen."
+            "value" : "Burner kann die Art von Passkey nicht erstellen, die diese Website verlangt."
           }
         },
         "el" : {
@@ -4548,7 +4548,7 @@
         "hi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Burner उस तरह की पासकी नहीं बना सकता जो यह साइट माँगती है।"
+            "value" : "यह साइट जिस तरह की पासकी माँगती है, Burner वह नहीं बना सकता।"
           }
         },
         "id" : {
@@ -4560,31 +4560,31 @@
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Burner non può creare il tipo di passkey richiesto da questo sito."
+            "value" : "Burner non può creare il tipo di passkey che questo sito richiede."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "このサイトが求める種類のパスキーを Burner は作成できません。"
+            "value" : "Burner は、このサイトが求める種類のパスキーを作成できません。"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Burner는 이 사이트가 요구하는 종류의 패스키를 만들 수 없습니다."
+            "value" : "Burner는 이 사이트가 요청하는 종류의 패스키를 만들 수 없습니다."
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Burner kan het soort toegangssleutel waar deze site om vraagt niet maken."
+            "value" : "Burner kan niet het soort passkey maken dat deze site vraagt."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Burner nie potrafi utworzyć klucza dostępu takiego rodzaju, o jaki prosi ta witryna."
+            "value" : "Burner nie może utworzyć takiego rodzaju klucza dostępu, o jaki prosi ta witryna."
           }
         },
         "pt" : {
@@ -4608,19 +4608,19 @@
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Burner не может создать ключ доступа такого вида, какой просит этот сайт."
+            "value" : "Burner не может создать такой ключ доступа, какой запрашивает этот сайт."
           }
         },
         "sv" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Burner kan inte skapa den typ av nyckel för lösenordsfri inloggning som webbplatsen ber om."
+            "value" : "Burner kan inte skapa den sorts nyckel för lösenordsfri inloggning som den här webbplatsen begär."
           }
         },
         "th" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Burner สร้างพาสคีย์ชนิดที่ไซต์นี้ขอไม่ได้"
+            "value" : "Burner สร้างพาสคีย์ชนิดที่เว็บไซต์นี้ขอไม่ได้"
           }
         },
         "tr" : {
@@ -4632,13 +4632,13 @@
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Burner не може створити ключ доступу такого виду, якого просить цей сайт."
+            "value" : "Burner не може створити такий ключ доступу, який запитує цей сайт."
           }
         },
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Burner không thể tạo loại khóa truy cập mà trang này yêu cầu."
+            "value" : "Burner không tạo được loại khóa truy cập mà trang này yêu cầu."
           }
         },
         "zh-Hans" : {
@@ -4667,13 +4667,13 @@
         "cs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Burner nedokáže vytvořit druh přístupového klíče, který %@ požaduje."
+            "value" : "Burner neumí vytvořit ten druh přístupového klíče, o který žádá %@."
           }
         },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Burner kann die Art von Passkey, die %@ verlangt, nicht erstellen."
+            "value" : "Burner kann die Art von Passkey nicht erstellen, die %@ verlangt."
           }
         },
         "el" : {
@@ -4727,7 +4727,7 @@
         "hi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Burner उस तरह की पासकी नहीं बना सकता जो %@ माँगती है।"
+            "value" : "%@ जिस तरह की पासकी माँगती है, Burner वह नहीं बना सकता।"
           }
         },
         "id" : {
@@ -4739,31 +4739,31 @@
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Burner non può creare il tipo di passkey richiesto da %@."
+            "value" : "Burner non può creare il tipo di passkey che %@ richiede."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ が求める種類のパスキーを Burner は作成できません。"
+            "value" : "Burner は、%@ が求める種類のパスキーを作成できません。"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Burner는 %@에서 요구하는 종류의 패스키를 만들 수 없습니다."
+            "value" : "Burner는 %@에서 요청하는 종류의 패스키를 만들 수 없습니다."
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Burner kan het soort toegangssleutel waar %@ om vraagt niet maken."
+            "value" : "Burner kan niet het soort passkey maken dat %@ vraagt."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Burner nie potrafi utworzyć klucza dostępu takiego rodzaju, o jaki prosi %@."
+            "value" : "Burner nie może utworzyć takiego rodzaju klucza dostępu, o jaki prosi %@."
           }
         },
         "pt" : {
@@ -4787,13 +4787,13 @@
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Burner не может создать ключ доступа такого вида, какой просит %@."
+            "value" : "Burner не может создать такой ключ доступа, какой запрашивает %@."
           }
         },
         "sv" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Burner kan inte skapa den typ av nyckel för lösenordsfri inloggning som %@ ber om."
+            "value" : "Burner kan inte skapa den sorts nyckel för lösenordsfri inloggning som %@ begär."
           }
         },
         "th" : {
@@ -4805,19 +4805,19 @@
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Burner, %@ sitesinin istediği türde geçiş anahtarını oluşturamıyor."
+            "value" : "Burner %@ sitesinin istediği türde geçiş anahtarını oluşturamıyor."
           }
         },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Burner не може створити ключ доступу такого виду, якого просить %@."
+            "value" : "Burner не може створити такий ключ доступу, який запитує %@."
           }
         },
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Burner không thể tạo loại khóa truy cập mà %@ yêu cầu."
+            "value" : "Burner không tạo được loại khóa truy cập mà %@ yêu cầu."
           }
         },
         "zh-Hans" : {
@@ -5019,19 +5019,19 @@
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "لا يستطيع Burner حفظ المزيد حتى تفتح URnetwork."
+            "value" : "لا يستطيع Burner الاحتفاظ بالمزيد حتى تفتح URnetwork."
           }
         },
         "cs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Burner už nic dalšího neuloží, dokud neotevřete URnetwork."
+            "value" : "Burner nemůže uchovat další, dokud neotevřete URnetwork."
           }
         },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Burner kann nichts weiter aufbewahren, bis du URnetwork öffnest."
+            "value" : "Burner kann nicht mehr behalten, bis du URnetwork öffnest."
           }
         },
         "el" : {
@@ -5067,25 +5067,25 @@
         "fa" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "تا URnetwork را باز نکنید، Burner نمی‌تواند چیز بیشتری نگه دارد."
+            "value" : "Burner تا وقتی URnetwork را باز نکنید نمی‌تواند بیشتر نگه دارد."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Burner ne peut rien conserver de plus tant que vous n’ouvrez pas URnetwork."
+            "value" : "Burner ne peut pas en garder davantage tant que vous n’ouvrez pas URnetwork."
           }
         },
         "he" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Burner לא יכול לשמור עוד עד לפתיחת URnetwork."
+            "value" : "Burner לא יכול להחזיק יותר עד שתפתחו את URnetwork."
           }
         },
         "hi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "जब तक आप URnetwork नहीं खोलते, Burner और कुछ नहीं रख सकता।"
+            "value" : "जब तक आप URnetwork नहीं खोलते, Burner और नहीं रख सकता।"
           }
         },
         "id" : {
@@ -5097,7 +5097,7 @@
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Burner non può conservare altro finché non apri URnetwork."
+            "value" : "Burner non può conservarne altri finché non apri URnetwork."
           }
         },
         "ja" : {
@@ -5109,49 +5109,49 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "URnetwork를 열 때까지 Burner가 더 보관할 수 없습니다."
+            "value" : "URnetwork를 열기 전까지 Burner는 더 저장할 수 없습니다."
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Burner kan niet meer bewaren tot je URnetwork opent."
+            "value" : "Burner kan er niet meer bewaren tot je URnetwork opent."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Burner nie może zachować więcej, dopóki nie otworzysz URnetwork."
+            "value" : "Burner nie może przechować więcej, dopóki nie otworzysz URnetwork."
           }
         },
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "O Burner não consegue guardar mais até abrir o URnetwork."
+            "value" : "O Burner não pode guardar mais até abrir a URnetwork."
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "O Burner não consegue guardar mais até você abrir o URnetwork."
+            "value" : "O Burner não pode guardar mais até você abrir a URnetwork."
           }
         },
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "O Burner não consegue guardar mais até abrir o URnetwork."
+            "value" : "O Burner não pode guardar mais até abrir a URnetwork."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Burner больше ничего не сохранит, пока вы не откроете URnetwork."
+            "value" : "Burner не сможет сохранить больше, пока вы не откроете URnetwork."
           }
         },
         "sv" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Burner kan inte spara mer förrän du öppnar URnetwork."
+            "value" : "Burner kan inte spara fler förrän du öppnar URnetwork."
           }
         },
         "th" : {
@@ -5163,19 +5163,19 @@
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "URnetwork’ü açana kadar Burner daha fazlasını saklayamaz."
+            "value" : "URnetwork'ü açana kadar Burner daha fazlasını saklayamaz."
           }
         },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Burner більше нічого не збереже, доки ви не відкриєте URnetwork."
+            "value" : "Burner не зможе зберегти більше, доки ви не відкриєте URnetwork."
           }
         },
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Burner không thể giữ thêm cho đến khi bạn mở URnetwork."
+            "value" : "Burner không giữ thêm được cho đến khi bạn mở URnetwork."
           }
         },
         "zh-Hans" : {
@@ -5187,7 +5187,7 @@
         "zh-HK" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "在你開啟 URnetwork 之前，Burner 無法儲存更多內容。"
+            "value" : "在你打開 URnetwork 之前，Burner 無法保存更多。"
           }
         }
       }
@@ -5198,25 +5198,25 @@
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "محاولات كثيرة جدًا. اقفل هذا الجهاز، وافتح قفله برمزه أو كلمة مروره، ثم حاول مرة أخرى."
+            "value" : "محاولات كثيرة جدًا. اقفل هذا الجهاز، وافتح قفله برمز الدخول أو كلمة المرور، ثم حاول مرة أخرى."
           }
         },
         "cs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Příliš mnoho pokusů. Zamkněte toto zařízení, odemkněte ho jeho kódem nebo heslem a zkuste to znovu."
+            "value" : "Příliš mnoho pokusů. Zamkněte toto zařízení, odemkněte ho kódem nebo heslem a zkuste to znovu."
           }
         },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Zu viele Versuche. Sperre dieses Gerät, entsperre es mit seinem Code oder Passwort und versuche es dann erneut."
+            "value" : "Zu viele Versuche. Sperre dieses Gerät, entsperre es mit Code oder Passwort und versuche es dann erneut."
           }
         },
         "el" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Πάρα πολλές προσπάθειες. Κλειδώστε αυτή τη συσκευή, ξεκλειδώστε τη με τον κωδικό της και δοκιμάστε ξανά."
+            "value" : "Πάρα πολλές προσπάθειες. Κλειδώστε τη συσκευή, ξεκλειδώστε την με τον κωδικό της και δοκιμάστε ξανά."
           }
         },
         "en" : {
@@ -5246,25 +5246,25 @@
         "fa" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "تلاش‌ها بیش از حد بود. این دستگاه را قفل کنید، با رمز یا گذرواژه‌اش باز کنید و دوباره تلاش کنید."
+            "value" : "تلاش‌های بیش از حد. این دستگاه را قفل کنید، با گذرکد یا رمز عبور آن بازش کنید، سپس دوباره تلاش کنید."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Trop de tentatives. Verrouillez cet appareil, déverrouillez-le avec son code ou son mot de passe, puis réessayez."
+            "value" : "Trop d’essais. Verrouillez cet appareil, déverrouillez-le avec son code ou son mot de passe, puis réessayez."
           }
         },
         "he" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "יותר מדי ניסיונות. יש לנעול את המכשיר, לבטל את הנעילה עם קוד הגישה או הסיסמה ולנסות שוב."
+            "value" : "יותר מדי ניסיונות. נעלו את המכשיר, בטלו את הנעילה עם קוד הגישה או הסיסמה שלו ונסו שוב."
           }
         },
         "hi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "बहुत ज़्यादा कोशिशें हुईं। इस डिवाइस को लॉक करें, इसके पासकोड या पासवर्ड से अनलॉक करें, फिर दोबारा कोशिश करें।"
+            "value" : "बहुत ज़्यादा कोशिशें। इस डिवाइस को लॉक करें, इसके पासकोड या पासवर्ड से अनलॉक करें, फिर पुनः प्रयास करें।"
           }
         },
         "id" : {
@@ -5276,31 +5276,31 @@
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Troppi tentativi. Blocca questo dispositivo, sbloccalo con il suo codice o la sua password, poi riprova."
+            "value" : "Troppi tentativi. Blocca questo dispositivo, sbloccalo con il suo codice o la password, poi riprova."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "試行回数が多すぎます。このデバイスをロックし、パスコードまたはパスワードでロックを解除してから、もう一度お試しください。"
+            "value" : "試行回数が多すぎます。このデバイスをロックし、パスコードかパスワードで解除してから、もう一度お試しください。"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "시도 횟수가 너무 많습니다. 이 기기를 잠갔다가 암호나 비밀번호로 잠금을 해제한 후 다시 시도하세요."
+            "value" : "시도 횟수가 너무 많습니다. 이 기기를 잠그고 암호나 비밀번호로 잠금을 해제한 다음 다시 시도하세요."
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Te veel pogingen. Vergrendel dit apparaat, ontgrendel het met de toegangscode of het wachtwoord en probeer het opnieuw."
+            "value" : "Te veel pogingen. Vergrendel dit apparaat, ontgrendel het met de toegangscode of het wachtwoord en probeer het dan opnieuw."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Zbyt wiele prób. Zablokuj to urządzenie, odblokuj je kodem lub hasłem, a potem spróbuj ponownie."
+            "value" : "Zbyt wiele prób. Zablokuj to urządzenie, odblokuj je kodem lub hasłem i spróbuj ponownie."
           }
         },
         "pt" : {
@@ -5312,7 +5312,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Muitas tentativas. Bloqueie este dispositivo, desbloqueie com o código ou a senha e tente de novo."
+            "value" : "Tentativas demais. Bloqueie este dispositivo, desbloqueie com o código ou a senha dele e tente de novo."
           }
         },
         "pt-PT" : {
@@ -5324,49 +5324,49 @@
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Слишком много попыток. Заблокируйте это устройство, разблокируйте его кодом или паролем и попробуйте снова."
+            "value" : "Слишком много попыток. Заблокируйте это устройство, разблокируйте его кодом-паролем или паролем и попробуйте снова."
           }
         },
         "sv" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "För många försök. Lås enheten, lås upp den med dess kod eller lösenord och försök sedan igen."
+            "value" : "För många försök. Lås den här enheten, lås upp den med lösenkoden eller lösenordet och försök sedan igen."
           }
         },
         "th" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "ลองหลายครั้งเกินไป ล็อกอุปกรณ์นี้ ปลดล็อกด้วยรหัสหรือรหัสผ่านของเครื่อง แล้วลองอีกครั้ง"
+            "value" : "ลองหลายครั้งเกินไป ล็อกอุปกรณ์นี้ ปลดล็อกด้วยรหัสล็อกหรือรหัสผ่าน แล้วลองอีกครั้ง"
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Çok fazla deneme yapıldı. Bu cihazı kilitleyin, parolasıyla veya şifresiyle açın, sonra yeniden deneyin."
+            "value" : "Çok fazla deneme. Bu cihazı kilitleyin, parolası veya şifresiyle kilidini açın, sonra tekrar deneyin."
           }
         },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Забагато спроб. Заблокуйте цей пристрій, розблокуйте його кодом або паролем і спробуйте ще раз."
+            "value" : "Забагато спроб. Заблокуйте цей пристрій, розблокуйте його кодом допуску або паролем і спробуйте знову."
           }
         },
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Thử quá nhiều lần. Hãy khóa thiết bị này, mở khóa bằng mật mã hoặc mật khẩu của thiết bị, rồi thử lại."
+            "value" : "Thử quá nhiều lần. Khóa thiết bị này, mở khóa bằng mã khóa hoặc mật khẩu, rồi thử lại."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "尝试次数过多。请锁定此设备，用密码解锁，然后重试。"
+            "value" : "尝试次数过多。请锁定此设备，用锁屏密码或密码解锁后重试。"
           }
         },
         "zh-HK" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "嘗試次數過多。請鎖定此裝置，用密碼解鎖，然後再試一次。"
+            "value" : "嘗試次數過多。請鎖定此裝置，用密碼解鎖後再試。"
           }
         }
       }
@@ -5395,7 +5395,7 @@
         "el" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Αυτά τα στοιχεία σύνδεσης δεν βρίσκονται πια στο Burner."
+            "value" : "Αυτά τα στοιχεία σύνδεσης δεν είναι πια στο Burner."
           }
         },
         "en" : {
@@ -5425,7 +5425,7 @@
         "fa" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "این اطلاعات ورود دیگر در Burner نیست."
+            "value" : "این ورود دیگر در Burner نیست."
           }
         },
         "fr" : {
@@ -5437,7 +5437,7 @@
         "he" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "פרטי הכניסה האלה כבר לא נמצאים ב-Burner."
+            "value" : "פרטי ההתחברות האלה כבר לא ב-Burner."
           }
         },
         "hi" : {
@@ -5449,7 +5449,7 @@
         "id" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Info masuk ini tidak ada lagi di Burner."
+            "value" : "Login ini sudah tidak ada di Burner."
           }
         },
         "it" : {
@@ -5479,13 +5479,13 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tego loginu nie ma już w Burner."
+            "value" : "Tych danych logowania nie ma już w Burner."
           }
         },
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Este início de sessão já não está no Burner."
+            "value" : "Este acesso já não está no Burner."
           }
         },
         "pt-BR" : {
@@ -5497,13 +5497,13 @@
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Este início de sessão já não está no Burner."
+            "value" : "Este acesso já não está no Burner."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Этого логина больше нет в Burner."
+            "value" : "Этих данных для входа больше нет в Burner."
           }
         },
         "sv" : {
@@ -5521,13 +5521,13 @@
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Bu giriş bilgisi artık Burner’da değil."
+            "value" : "Bu giriş bilgisi artık Burner'da değil."
           }
         },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Цього логіна більше немає в Burner."
+            "value" : "Цих даних для входу більше немає в Burner."
           }
         },
         "vi" : {
@@ -5586,25 +5586,25 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Introduce una contraseña."
+            "value" : "Escribe una contraseña."
           }
         },
         "es-419" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ingresa una contraseña."
+            "value" : "Escribe una contraseña."
           }
         },
         "es-MX" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ingresa una contraseña."
+            "value" : "Escribe una contraseña."
           }
         },
         "fa" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "یک گذرواژه وارد کنید."
+            "value" : "رمز عبور وارد کنید."
           }
         },
         "fr" : {
@@ -5616,13 +5616,13 @@
         "he" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "יש להזין סיסמה."
+            "value" : "הזינו סיסמה."
           }
         },
         "hi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "पासवर्ड डालें।"
+            "value" : "एक पासवर्ड दर्ज करें।"
           }
         },
         "id" : {
@@ -5712,7 +5712,7 @@
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Hãy nhập mật khẩu."
+            "value" : "Nhập mật khẩu."
           }
         },
         "zh-Hans" : {
@@ -5753,7 +5753,7 @@
         "el" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Εισαγάγετε ένα email ή όνομα χρήστη."
+            "value" : "Εισαγάγετε email ή όνομα χρήστη."
           }
         },
         "en" : {
@@ -5765,25 +5765,25 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Introduce un correo o un nombre de usuario."
+            "value" : "Escribe un correo o un nombre de usuario."
           }
         },
         "es-419" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ingresa un correo o un nombre de usuario."
+            "value" : "Escribe un correo o un nombre de usuario."
           }
         },
         "es-MX" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ingresa un correo o un nombre de usuario."
+            "value" : "Escribe un correo o un nombre de usuario."
           }
         },
         "fa" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "یک ایمیل یا نام کاربری وارد کنید."
+            "value" : "ایمیل یا نام کاربری وارد کنید."
           }
         },
         "fr" : {
@@ -5795,13 +5795,13 @@
         "he" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "יש להזין אימייל או שם משתמש."
+            "value" : "הזינו אימייל או שם משתמש."
           }
         },
         "hi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "ईमेल या यूज़रनेम डालें।"
+            "value" : "ईमेल या उपयोगकर्ता नाम दर्ज करें।"
           }
         },
         "id" : {
@@ -5813,19 +5813,19 @@
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Inserisci un indirizzo email o un nome utente."
+            "value" : "Inserisci un’email o un nome utente."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "メールアドレスまたはユーザー名を入力してください。"
+            "value" : "メールアドレスかユーザー名を入力してください。"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "이메일이나 사용자 이름을 입력하세요."
+            "value" : "이메일 또는 사용자 이름을 입력하세요."
           }
         },
         "nl" : {
@@ -5861,7 +5861,7 @@
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Введите адрес электронной почты или имя пользователя."
+            "value" : "Введите email или имя пользователя."
           }
         },
         "sv" : {
@@ -5885,25 +5885,25 @@
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Введіть електронну адресу або ім’я користувача."
+            "value" : "Введіть ел. пошту або ім’я користувача."
           }
         },
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Hãy nhập email hoặc tên người dùng."
+            "value" : "Nhập email hoặc tên người dùng."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "请输入邮箱或用户名。"
+            "value" : "请输入电子邮箱或用户名。"
           }
         },
         "zh-HK" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "請輸入電郵或使用者名稱。"
+            "value" : "請輸入電郵或用戶名稱。"
           }
         }
       }
@@ -5920,7 +5920,7 @@
         "cs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Toto se neuložilo. Zkuste to znovu."
+            "value" : "Neuložilo se to. Zkuste to znovu."
           }
         },
         "de" : {
@@ -5932,7 +5932,7 @@
         "el" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Αυτό δεν αποθηκεύτηκε. Δοκιμάστε ξανά."
+            "value" : "Δεν αποθηκεύτηκε. Δοκιμάστε ξανά."
           }
         },
         "en" : {
@@ -5944,25 +5944,25 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "No se guardó. Inténtalo de nuevo."
+            "value" : "No se ha guardado. Inténtalo de nuevo."
           }
         },
         "es-419" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "No se guardó. Inténtalo de nuevo."
+            "value" : "No se ha guardado. Inténtalo de nuevo."
           }
         },
         "es-MX" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "No se guardó. Inténtalo de nuevo."
+            "value" : "No se ha guardado. Inténtalo de nuevo."
           }
         },
         "fa" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "این ذخیره نشد. دوباره تلاش کنید."
+            "value" : "ذخیره نشد. دوباره تلاش کنید."
           }
         },
         "fr" : {
@@ -5974,13 +5974,13 @@
         "he" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "זה לא נשמר. יש לנסות שוב."
+            "value" : "זה לא נשמר. נסו שוב."
           }
         },
         "hi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "यह सेव नहीं हुआ। फिर से कोशिश करें।"
+            "value" : "यह सहेजा नहीं गया। पुनः प्रयास करें।"
           }
         },
         "id" : {
@@ -5998,7 +5998,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "これは保存されませんでした。もう一度お試しください。"
+            "value" : "保存できませんでした。もう一度お試しください。"
           }
         },
         "ko" : {
@@ -6040,7 +6040,7 @@
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Это не сохранилось. Попробуйте снова."
+            "value" : "Это не сохранилось. Попробуйте ещё раз."
           }
         },
         "sv" : {
@@ -6052,37 +6052,37 @@
         "th" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "สิ่งนี้ไม่ได้บันทึก ลองอีกครั้ง"
+            "value" : "ไม่ได้บันทึก ลองอีกครั้ง"
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Bu kaydedilmedi. Yeniden deneyin."
+            "value" : "Bu kaydedilmedi. Tekrar deneyin."
           }
         },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Це не збережено. Спробуйте ще раз."
+            "value" : "Це не збереглося. Спробуйте ще раз."
           }
         },
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Nội dung này chưa được lưu. Hãy thử lại."
+            "value" : "Chưa lưu được. Hãy thử lại."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "此内容未保存。请重试。"
+            "value" : "未保存。请重试。"
           }
         },
         "zh-HK" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "此內容未儲存。請再試一次。"
+            "value" : "未能儲存。請再試一次。"
           }
         }
       }
@@ -6093,7 +6093,7 @@
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "لم يُفتح قفل بيانات تسجيل الدخول. حاول مرة أخرى."
+            "value" : "لم تُفتح بيانات دخولك. حاول مرة أخرى."
           }
         },
         "cs" : {
@@ -6105,7 +6105,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Deine Anmeldedaten wurden nicht entsperrt. Versuche es erneut."
+            "value" : "Deine Anmeldungen wurden nicht entsperrt. Versuche es erneut."
           }
         },
         "el" : {
@@ -6123,19 +6123,19 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tus inicios de sesión no se desbloquearon. Inténtalo de nuevo."
+            "value" : "Tus inicios de sesión no se han desbloqueado. Inténtalo de nuevo."
           }
         },
         "es-419" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tus inicios de sesión no se desbloquearon. Inténtalo de nuevo."
+            "value" : "Tus inicios de sesión no se han desbloqueado. Inténtalo de nuevo."
           }
         },
         "es-MX" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tus inicios de sesión no se desbloquearon. Inténtalo de nuevo."
+            "value" : "Tus inicios de sesión no se han desbloqueado. Inténtalo de nuevo."
           }
         },
         "fa" : {
@@ -6147,25 +6147,25 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Vos identifiants n’ont pas été déverrouillés. Réessayez."
+            "value" : "Vos identifiants ne se sont pas déverrouillés. Réessayez."
           }
         },
         "he" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "פרטי הכניסה שלך לא נפתחו. יש לנסות שוב."
+            "value" : "הנעילה של פרטי ההתחברות לא בוטלה. נסו שוב."
           }
         },
         "hi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "आपके लॉगिन अनलॉक नहीं हुए। फिर से कोशिश करें।"
+            "value" : "आपके लॉगिन अनलॉक नहीं हुए। पुनः प्रयास करें।"
           }
         },
         "id" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Info masuk Anda tidak terbuka. Coba lagi."
+            "value" : "Login Anda tidak terbuka kuncinya. Coba lagi."
           }
         },
         "it" : {
@@ -6195,13 +6195,13 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Twoje dane logowania nie odblokowały się. Spróbuj ponownie."
+            "value" : "Twoje dane logowania nie zostały odblokowane. Spróbuj ponownie."
           }
         },
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Os seus inícios de sessão não foram desbloqueados. Tente novamente."
+            "value" : "Os seus dados de acesso não foram desbloqueados. Tente novamente."
           }
         },
         "pt-BR" : {
@@ -6213,13 +6213,13 @@
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Os seus inícios de sessão não foram desbloqueados. Tente novamente."
+            "value" : "Os seus dados de acesso não foram desbloqueados. Tente novamente."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Логины не разблокировались. Попробуйте снова."
+            "value" : "Ваши данные для входа не разблокировались. Попробуйте ещё раз."
           }
         },
         "sv" : {
@@ -6231,13 +6231,13 @@
         "th" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "ข้อมูลเข้าสู่ระบบของคุณไม่ได้ปลดล็อก ลองอีกครั้ง"
+            "value" : "ปลดล็อกข้อมูลเข้าสู่ระบบของคุณไม่สำเร็จ ลองอีกครั้ง"
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Giriş bilgilerinizin kilidi açılmadı. Yeniden deneyin."
+            "value" : "Giriş bilgilerinizin kilidi açılmadı. Tekrar deneyin."
           }
         },
         "uk" : {
@@ -6249,19 +6249,19 @@
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Thông tin đăng nhập của bạn chưa mở khóa được. Hãy thử lại."
+            "value" : "Không mở khóa được thông tin đăng nhập của bạn. Hãy thử lại."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "你的登录信息未解锁。请重试。"
+            "value" : "你的登录信息未能解锁。请重试。"
           }
         },
         "zh-HK" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "你的登入資料未解鎖。請再試一次。"
+            "value" : "你的登入資料未能解鎖。請再試一次。"
           }
         }
       }
@@ -6272,25 +6272,25 @@
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "افتح URnetwork مرة واحدة. بعد ذلك تُعبَّأ بيانات تسجيل الدخول في تطبيقات أخرى وفي Safari."
+            "value" : "افتح URnetwork مرة واحدة. عندها تُملأ بيانات دخولك في التطبيقات الأخرى وفي Safari."
           }
         },
         "cs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Otevřete jednou URnetwork. Vaše přihlašovací údaje se pak budou vyplňovat v jiných aplikacích a v Safari."
+            "value" : "Jednou otevřete URnetwork. Potom se vaše přihlašovací údaje budou vyplňovat v jiných aplikacích a v Safari."
           }
         },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Öffne URnetwork einmal. Danach werden deine Anmeldedaten in anderen Apps und in Safari ausgefüllt."
+            "value" : "Öffne einmal URnetwork. Dann werden deine Anmeldungen in anderen Apps und in Safari ausgefüllt."
           }
         },
         "el" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ανοίξτε μία φορά το URnetwork. Έπειτα τα στοιχεία σύνδεσής σας θα συμπληρώνονται σε άλλες εφαρμογές και στο Safari."
+            "value" : "Ανοίξτε μία φορά το URnetwork. Τότε τα στοιχεία σύνδεσής σας θα συμπληρώνονται σε άλλες εφαρμογές και στο Safari."
           }
         },
         "en" : {
@@ -6302,19 +6302,19 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Abre URnetwork una vez. Después, tus inicios de sesión se rellenan en otras apps y en Safari."
+            "value" : "Abre URnetwork una vez. Después tus inicios de sesión se rellenarán en otras apps y en Safari."
           }
         },
         "es-419" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Abre URnetwork una vez. Después, tus inicios de sesión se rellenan en otras apps y en Safari."
+            "value" : "Abre URnetwork una vez. Después tus inicios de sesión se rellenarán en otras apps y en Safari."
           }
         },
         "es-MX" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Abre URnetwork una vez. Después, tus inicios de sesión se rellenan en otras apps y en Safari."
+            "value" : "Abre URnetwork una vez. Después tus inicios de sesión se rellenarán en otras apps y en Safari."
           }
         },
         "fa" : {
@@ -6326,97 +6326,97 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ouvrez URnetwork une fois. Vos identifiants seront ensuite remplis dans d’autres applis et dans Safari."
+            "value" : "Ouvrez URnetwork une fois. Vos identifiants se rempliront ensuite dans d’autres applications et dans Safari."
           }
         },
         "he" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "יש לפתוח את URnetwork פעם אחת. לאחר מכן פרטי הכניסה שלך ימולאו באפליקציות אחרות וב-Safari."
+            "value" : "פתחו את URnetwork פעם אחת. אז פרטי ההתחברות שלכם ימולאו באפליקציות אחרות וב-Safari."
           }
         },
         "hi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "URnetwork एक बार खोलें। इसके बाद आपके लॉगिन दूसरे ऐप और Safari में भर जाएँगे।"
+            "value" : "एक बार URnetwork खोलें। फिर आपके लॉगिन अन्य ऐप्स और Safari में भरेंगे।"
           }
         },
         "id" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Buka URnetwork sekali. Setelah itu, info masuk Anda terisi di aplikasi lain dan di Safari."
+            "value" : "Buka URnetwork sekali. Setelah itu login Anda mengisi di aplikasi lain dan di Safari."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Apri URnetwork una volta. Poi i tuoi accessi verranno inseriti nelle altre app e in Safari."
+            "value" : "Apri URnetwork una volta. Poi i tuoi accessi si compilano in altre app e in Safari."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "URnetwork を一度開いてください。その後、ログイン情報がほかのアプリと Safari で入力されます。"
+            "value" : "URnetwork を一度開いてください。その後、他のアプリと Safari でログイン情報が入力されます。"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "URnetwork를 한 번 여세요. 그러면 로그인 정보가 다른 앱과 Safari에서 입력됩니다."
+            "value" : "URnetwork를 한 번 여세요. 그러면 다른 앱과 Safari에서 로그인 정보가 입력됩니다."
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Open URnetwork één keer. Daarna worden je logins ingevuld in andere apps en in Safari."
+            "value" : "Open URnetwork een keer. Daarna worden je logins ingevuld in andere apps en in Safari."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Otwórz raz URnetwork. Potem Twoje dane logowania będą wypełniane w innych aplikacjach i w Safari."
+            "value" : "Otwórz raz URnetwork. Potem Twoje dane logowania będą wypełniać się w innych aplikacjach i w Safari."
           }
         },
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Abra o URnetwork uma vez. Depois, os seus inícios de sessão são preenchidos noutras apps e no Safari."
+            "value" : "Abra a URnetwork uma vez. Os seus dados de acesso passam então a ser preenchidos noutras apps e no Safari."
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Abra o URnetwork uma vez. Depois, seus logins serão preenchidos em outros apps e no Safari."
+            "value" : "Abra a URnetwork uma vez. Então seus logins são preenchidos em outros apps e no Safari."
           }
         },
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Abra o URnetwork uma vez. Depois, os seus inícios de sessão são preenchidos noutras apps e no Safari."
+            "value" : "Abra a URnetwork uma vez. Os seus dados de acesso passam então a ser preenchidos noutras apps e no Safari."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Откройте URnetwork один раз. После этого логины будут подставляться в других приложениях и в Safari."
+            "value" : "Откройте URnetwork один раз. После этого ваши данные для входа будут заполняться в других приложениях и в Safari."
           }
         },
         "sv" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Öppna URnetwork en gång. Därefter fylls dina inloggningar i i andra appar och i Safari."
+            "value" : "Öppna URnetwork en gång. Sedan fylls dina inloggningar i i andra appar och i Safari."
           }
         },
         "th" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "เปิด URnetwork หนึ่งครั้ง หลังจากนั้นข้อมูลเข้าสู่ระบบของคุณจะกรอกในแอปอื่นและใน Safari ได้"
+            "value" : "เปิด URnetwork หนึ่งครั้ง จากนั้นข้อมูลเข้าสู่ระบบของคุณจะกรอกในแอปอื่นและใน Safari ได้"
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "URnetwork’ü bir kez açın. Ardından giriş bilgileriniz diğer uygulamalarda ve Safari’de doldurulur."
+            "value" : "URnetwork'ü bir kez açın. Sonra giriş bilgileriniz diğer uygulamalarda ve Safari'de doldurulur."
           }
         },
         "uk" : {
@@ -6428,19 +6428,19 @@
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Hãy mở URnetwork một lần. Sau đó thông tin đăng nhập của bạn sẽ được điền trong ứng dụng khác và trong Safari."
+            "value" : "Mở URnetwork một lần. Sau đó thông tin đăng nhập của bạn điền được trong ứng dụng khác và trong Safari."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "打开一次 URnetwork。之后你的登录信息即可在其他应用和 Safari 中填写。"
+            "value" : "请打开一次 URnetwork。之后你的登录信息即可在其他应用和 Safari 中填充。"
           }
         },
         "zh-HK" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "開啟一次 URnetwork。之後你的登入資料即可在其他應用程式和 Safari 中填寫。"
+            "value" : "請打開一次 URnetwork。之後你的登入資料便可在其他應用程式和 Safari 中填入。"
           }
         }
       }
@@ -6451,7 +6451,7 @@
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Burner مُفعَّل"
+            "value" : "تم تشغيل Burner"
           }
         },
         "cs" : {
@@ -6469,7 +6469,7 @@
         "el" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Το Burner είναι ενεργό"
+            "value" : "Το Burner είναι ενεργοποιημένο"
           }
         },
         "en" : {
@@ -6529,7 +6529,7 @@
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Burner è attivo"
+            "value" : "Burner è attivato"
           }
         },
         "ja" : {
@@ -6583,13 +6583,13 @@
         "sv" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Burner är aktiverat"
+            "value" : "Burner är påslaget"
           }
         },
         "th" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "เปิดใช้ Burner แล้ว"
+            "value" : "เปิด Burner แล้ว"
           }
         },
         "tr" : {
@@ -6607,7 +6607,7 @@
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Burner đã bật"
+            "value" : "Đã bật Burner"
           }
         },
         "zh-Hans" : {
@@ -6809,7 +6809,7 @@
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "حفظ وتعبئة"
+            "value" : "حفظ وملء"
           }
         },
         "cs" : {
@@ -6875,7 +6875,7 @@
         "hi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "सेव करें और भरें"
+            "value" : "सहेजें और भरें"
           }
         },
         "id" : {
@@ -6887,7 +6887,7 @@
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Salva e inserisci"
+            "value" : "Salva e compila"
           }
         },
         "ja" : {
@@ -6935,7 +6935,7 @@
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Сохранить и подставить"
+            "value" : "Сохранить и заполнить"
           }
         },
         "sv" : {
@@ -6971,13 +6971,13 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "保存并填写"
+            "value" : "保存并填充"
           }
         },
         "zh-HK" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "儲存並填寫"
+            "value" : "儲存並填入"
           }
         }
       }
@@ -6988,7 +6988,7 @@
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "هل تريد حفظ بيانات الدخول هذه؟"
+            "value" : "حفظ بيانات الدخول هذه؟"
           }
         },
         "cs" : {
@@ -7006,7 +7006,7 @@
         "el" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Να αποθηκευτούν αυτά τα στοιχεία σύνδεσης;"
+            "value" : "Αποθήκευση στοιχείων σύνδεσης;"
           }
         },
         "en" : {
@@ -7036,7 +7036,7 @@
         "fa" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "این اطلاعات ورود ذخیره شود؟"
+            "value" : "این ورود ذخیره شود؟"
           }
         },
         "fr" : {
@@ -7048,19 +7048,19 @@
         "he" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "לשמור את פרטי הכניסה האלה?"
+            "value" : "לשמור את פרטי ההתחברות?"
           }
         },
         "hi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "यह लॉगिन सेव करें?"
+            "value" : "यह लॉगिन सहेजें?"
           }
         },
         "id" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Simpan info masuk ini?"
+            "value" : "Simpan login ini?"
           }
         },
         "it" : {
@@ -7090,13 +7090,13 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Zapisać ten login?"
+            "value" : "Zapisać te dane logowania?"
           }
         },
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Guardar este início de sessão?"
+            "value" : "Guardar este acesso?"
           }
         },
         "pt-BR" : {
@@ -7108,13 +7108,13 @@
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Guardar este início de sessão?"
+            "value" : "Guardar este acesso?"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Сохранить этот логин?"
+            "value" : "Сохранить эти данные для входа?"
           }
         },
         "sv" : {
@@ -7126,7 +7126,7 @@
         "th" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "บันทึกข้อมูลเข้าสู่ระบบนี้หรือไม่"
+            "value" : "บันทึกข้อมูลเข้าสู่ระบบนี้ไหม"
           }
         },
         "tr" : {
@@ -7138,7 +7138,7 @@
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Зберегти цей логін?"
+            "value" : "Зберегти ці дані для входу?"
           }
         },
         "vi" : {
@@ -7167,7 +7167,7 @@
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "هل تريد حفظ بيانات الدخول هذه لموقع %@؟"
+            "value" : "حفظ بيانات الدخول هذه لـ %@؟"
           }
         },
         "cs" : {
@@ -7185,7 +7185,7 @@
         "el" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Να αποθηκευτούν αυτά τα στοιχεία σύνδεσης για το %@;"
+            "value" : "Να αποθηκευτούν αυτά τα στοιχεία σύνδεσης για %@;"
           }
         },
         "en" : {
@@ -7215,7 +7215,7 @@
         "fa" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "این اطلاعات ورود برای %@ ذخیره شود؟"
+            "value" : "این ورود برای %@ ذخیره شود؟"
           }
         },
         "fr" : {
@@ -7227,19 +7227,19 @@
         "he" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "לשמור את פרטי הכניסה האלה עבור %@?"
+            "value" : "לשמור את פרטי ההתחברות ל-%@?"
           }
         },
         "hi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ के लिए यह लॉगिन सेव करें?"
+            "value" : "%@ के लिए यह लॉगिन सहेजें?"
           }
         },
         "id" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Simpan info masuk ini untuk %@?"
+            "value" : "Simpan login ini untuk %@?"
           }
         },
         "it" : {
@@ -7269,13 +7269,13 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Zapisać ten login do %@?"
+            "value" : "Zapisać te dane logowania do %@?"
           }
         },
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Guardar este início de sessão para %@?"
+            "value" : "Guardar este acesso para %@?"
           }
         },
         "pt-BR" : {
@@ -7287,13 +7287,13 @@
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Guardar este início de sessão para %@?"
+            "value" : "Guardar este acesso para %@?"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Сохранить этот логин для %@?"
+            "value" : "Сохранить эти данные для входа на %@?"
           }
         },
         "sv" : {
@@ -7305,7 +7305,7 @@
         "th" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "บันทึกข้อมูลเข้าสู่ระบบนี้สำหรับ %@ หรือไม่"
+            "value" : "บันทึกข้อมูลเข้าสู่ระบบสำหรับ %@ นี้ไหม"
           }
         },
         "tr" : {
@@ -7317,7 +7317,7 @@
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Зберегти цей логін для %@?"
+            "value" : "Зберегти ці дані для входу на %@?"
           }
         },
         "vi" : {
@@ -7329,13 +7329,13 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "保存 %@ 的此登录信息？"
+            "value" : "保存 %@ 的这条登录信息？"
           }
         },
         "zh-HK" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "儲存 %@ 的此登入資料？"
+            "value" : "儲存 %@ 的這項登入資料？"
           }
         }
       }
@@ -7346,25 +7346,25 @@
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "بحث"
+            "value" : "ابحث"
           }
         },
         "cs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Hledání"
+            "value" : "Hledat"
           }
         },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Suche"
+            "value" : "Suchen"
           }
         },
         "el" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Αναζήτηση"
+            "value" : "Αναζητήστε"
           }
         },
         "en" : {
@@ -7394,19 +7394,19 @@
         "fa" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "جستجو"
+            "value" : "جستجو کنید"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Recherche"
+            "value" : "Rechercher"
           }
         },
         "he" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "חיפוש"
+            "value" : "חפש"
           }
         },
         "hi" : {
@@ -7430,13 +7430,13 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "検索"
+            "value" : "検索する"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "검색"
+            "value" : "검색하기"
           }
         },
         "nl" : {
@@ -7460,7 +7460,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Buscar"
+            "value" : "Pesquisar"
           }
         },
         "pt-PT" : {
@@ -7472,7 +7472,7 @@
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Поиск"
+            "value" : "Найти"
           }
         },
         "sv" : {
@@ -7496,7 +7496,7 @@
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Пошук"
+            "value" : "Шукати"
           }
         },
         "vi" : {
@@ -7883,25 +7883,25 @@
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "فتح قفل بيانات دخول Burner الخاصة بك"
+            "value" : "فتح قفل بيانات الدخول في Burner"
           }
         },
         "cs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "odemknout vaše přihlašovací údaje Burner"
+            "value" : "odemknout vaše přihlašovací údaje v Burner"
           }
         },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "deine Burner-Anmeldedaten zu entsperren"
+            "value" : "deine Burner-Anmeldungen entsperren"
           }
         },
         "el" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "ξεκλειδώσει τα στοιχεία σύνδεσης Burner"
+            "value" : "ξεκλειδώστε τα στοιχεία σύνδεσης του Burner"
           }
         },
         "en" : {
@@ -7931,7 +7931,7 @@
         "fa" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "باز کردن قفل اطلاعات ورود Burner شما"
+            "value" : "باز کردن قفل اطلاعات ورود Burner"
           }
         },
         "fr" : {
@@ -7943,25 +7943,25 @@
         "he" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "לבטל את נעילת פרטי הכניסה שלך ב-Burner"
+            "value" : "לבטל את נעילת פרטי ההתחברות של Burner"
           }
         },
         "hi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "आपके Burner लॉगिन अनलॉक करना"
+            "value" : "अपने Burner लॉगिन अनलॉक करें"
           }
         },
         "id" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "membuka info masuk Burner Anda"
+            "value" : "membuka kunci login Burner Anda"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "sbloccare i tuoi accessi Burner"
+            "value" : "sbloccare i tuoi accessi di Burner"
           }
         },
         "ja" : {
@@ -7979,7 +7979,7 @@
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "je Burner-logins te ontgrendelen"
+            "value" : "je Burner-logins ontgrendelen"
           }
         },
         "pl" : {
@@ -7991,7 +7991,7 @@
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "desbloquear os seus inícios de sessão do Burner"
+            "value" : "desbloquear os seus dados de acesso do Burner"
           }
         },
         "pt-BR" : {
@@ -8003,13 +8003,13 @@
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "desbloquear os seus inícios de sessão do Burner"
+            "value" : "desbloquear os seus dados de acesso do Burner"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "разблокировать ваши логины Burner"
+            "value" : "разблокировать ваши данные для входа из Burner"
           }
         },
         "sv" : {
@@ -8021,25 +8021,25 @@
         "th" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "ปลดล็อกข้อมูลเข้าสู่ระบบ Burner ของคุณ"
+            "value" : "ปลดล็อกข้อมูลเข้าสู่ระบบใน Burner ของคุณ"
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Burner giriş bilgilerinizin kilidini açma"
+            "value" : "Burner giriş bilgilerinizin kilidini açın"
           }
         },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "розблокувати ваші дані для входу Burner"
+            "value" : "розблокувати ваші дані для входу з Burner"
           }
         },
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "mở khóa thông tin đăng nhập Burner của bạn"
+            "value" : "mở khóa thông tin đăng nhập trong Burner của bạn"
           }
         },
         "zh-Hans" : {
@@ -8062,25 +8062,25 @@
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "فتح قفل بيانات دخول Burner الخاصة بك لموقع %@"
+            "value" : "فتح قفل بيانات الدخول في Burner لـ %@"
           }
         },
         "cs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "odemknout vaše přihlašovací údaje Burner pro %@"
+            "value" : "odemknout vaše přihlašovací údaje v Burner pro %@"
           }
         },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "deine Burner-Anmeldedaten für %@ zu entsperren"
+            "value" : "deine Burner-Anmeldungen für %@ entsperren"
           }
         },
         "el" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "ξεκλειδώσει τα στοιχεία σύνδεσης Burner για το %@"
+            "value" : "ξεκλειδώστε τα στοιχεία σύνδεσης του Burner για %@"
           }
         },
         "en" : {
@@ -8110,7 +8110,7 @@
         "fa" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "باز کردن قفل اطلاعات ورود Burner شما برای %@"
+            "value" : "باز کردن قفل اطلاعات ورود Burner برای %@"
           }
         },
         "fr" : {
@@ -8122,43 +8122,43 @@
         "he" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "לבטל את נעילת פרטי הכניסה שלך ב-Burner עבור %@"
+            "value" : "לבטל את נעילת פרטי ההתחברות של Burner ל-%@"
           }
         },
         "hi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ के लिए आपके Burner लॉगिन अनलॉक करना"
+            "value" : "%@ के लिए अपने Burner लॉगिन अनलॉक करें"
           }
         },
         "id" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "membuka info masuk Burner Anda untuk %@"
+            "value" : "membuka kunci login Burner Anda untuk %@"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "sbloccare i tuoi accessi Burner per %@"
+            "value" : "sbloccare i tuoi accessi di Burner per %@"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ 用の Burner のログイン情報のロックを解除"
+            "value" : "%@ の Burner ログイン情報のロックを解除"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@용 Burner 로그인 정보 잠금 해제"
+            "value" : "%@에 대한 Burner 로그인 정보 잠금 해제"
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "je Burner-logins voor %@ te ontgrendelen"
+            "value" : "je Burner-logins voor %@ ontgrendelen"
           }
         },
         "pl" : {
@@ -8170,7 +8170,7 @@
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "desbloquear os seus inícios de sessão do Burner para %@"
+            "value" : "desbloquear os seus dados de acesso do Burner para %@"
           }
         },
         "pt-BR" : {
@@ -8182,13 +8182,13 @@
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "desbloquear os seus inícios de sessão do Burner para %@"
+            "value" : "desbloquear os seus dados de acesso do Burner para %@"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "разблокировать ваши логины Burner для %@"
+            "value" : "разблокировать ваши данные для входа из Burner для %@"
           }
         },
         "sv" : {
@@ -8200,25 +8200,25 @@
         "th" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "ปลดล็อกข้อมูลเข้าสู่ระบบ Burner ของคุณสำหรับ %@"
+            "value" : "ปลดล็อกข้อมูลเข้าสู่ระบบใน Burner ของคุณสำหรับ %@"
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ için Burner giriş bilgilerinizin kilidini açma"
+            "value" : "%@ için Burner giriş bilgilerinizin kilidini açın"
           }
         },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "розблокувати ваші дані для входу Burner для %@"
+            "value" : "розблокувати ваші дані для входу з Burner для %@"
           }
         },
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "mở khóa thông tin đăng nhập Burner của bạn cho %@"
+            "value" : "mở khóa thông tin đăng nhập trong Burner của bạn cho %@"
           }
         },
         "zh-Hans" : {
@@ -8295,7 +8295,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "E-mail ou nom d’utilisateur"
+            "value" : "Adresse e-mail ou nom d’utilisateur"
           }
         },
         "he" : {
@@ -8307,7 +8307,7 @@
         "hi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "ईमेल या यूज़रनेम"
+            "value" : "ईमेल या उपयोगकर्ता नाम"
           }
         },
         "id" : {
@@ -8343,7 +8343,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "E-mail lub nazwa użytkownika"
+            "value" : "Adres e-mail lub nazwa użytkownika"
           }
         },
         "pt" : {
@@ -8367,7 +8367,7 @@
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Почта или имя пользователя"
+            "value" : "Email или имя пользователя"
           }
         },
         "sv" : {
@@ -8391,7 +8391,7 @@
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Електронна пошта або ім’я користувача"
+            "value" : "Ел. пошта або ім’я користувача"
           }
         },
         "vi" : {
@@ -8403,13 +8403,13 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "邮箱或用户名"
+            "value" : "电子邮箱或用户名"
           }
         },
         "zh-HK" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "電郵或使用者名稱"
+            "value" : "電郵或用戶名稱"
           }
         }
       }

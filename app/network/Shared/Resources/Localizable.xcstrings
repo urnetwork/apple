@@ -17969,37 +17969,37 @@
             "zero" : {
               "stringUnit" : {
                 "state" : "translated",
-                "value" : "لا جهاز مطابق"
+                "value" : "يطابق %lld جهاز"
               }
             },
             "one" : {
               "stringUnit" : {
                 "state" : "translated",
-                "value" : "جهاز واحد مطابق"
+                "value" : "يطابق جهاز واحد"
               }
             },
             "two" : {
               "stringUnit" : {
                 "state" : "translated",
-                "value" : "جهازان مطابقان"
+                "value" : "يطابق جهازان"
               }
             },
             "few" : {
               "stringUnit" : {
                 "state" : "translated",
-                "value" : "%lld أجهزة مطابقة"
+                "value" : "تطابق %lld أجهزة"
               }
             },
             "many" : {
               "stringUnit" : {
                 "state" : "translated",
-                "value" : "%lld جهازًا مطابقًا"
+                "value" : "يطابق %lld جهازًا"
               }
             },
             "other" : {
               "stringUnit" : {
                 "state" : "translated",
-                "value" : "%lld جهاز مطابق"
+                "value" : "يطابق %lld جهاز"
               }
             }
             }
@@ -18059,13 +18059,13 @@
             "one" : {
               "stringUnit" : {
                 "state" : "translated",
-                "value" : "Ταιριάζει %lld συσκευή"
+                "value" : "%lld συσκευή ταιριάζει"
               }
             },
             "other" : {
               "stringUnit" : {
                 "state" : "translated",
-                "value" : "Ταιριάζουν %lld συσκευές"
+                "value" : "%lld συσκευές ταιριάζουν"
               }
             }
             }
@@ -18095,13 +18095,13 @@
             "one" : {
               "stringUnit" : {
                 "state" : "translated",
-                "value" : "%lld dispositivo coincide"
+                "value" : "Coincide %lld dispositivo"
               }
             },
             "other" : {
               "stringUnit" : {
                 "state" : "translated",
-                "value" : "%lld dispositivos coinciden"
+                "value" : "Coinciden %lld dispositivos"
               }
             }
             }
@@ -18113,13 +18113,13 @@
             "one" : {
               "stringUnit" : {
                 "state" : "translated",
-                "value" : "%lld dispositivo coincide"
+                "value" : "Coincide %lld dispositivo"
               }
             },
             "other" : {
               "stringUnit" : {
                 "state" : "translated",
-                "value" : "%lld dispositivos coinciden"
+                "value" : "Coinciden %lld dispositivos"
               }
             }
             }
@@ -18131,13 +18131,13 @@
             "one" : {
               "stringUnit" : {
                 "state" : "translated",
-                "value" : "%lld dispositivo coincide"
+                "value" : "Coincide %lld dispositivo"
               }
             },
             "other" : {
               "stringUnit" : {
                 "state" : "translated",
-                "value" : "%lld dispositivos coinciden"
+                "value" : "Coinciden %lld dispositivos"
               }
             }
             }
@@ -18191,7 +18191,7 @@
             "two" : {
               "stringUnit" : {
                 "state" : "translated",
-                "value" : "שני מכשירים מתאימים"
+                "value" : "%lld מכשירים מתאימים"
               }
             },
             "many" : {
@@ -18215,13 +18215,13 @@
             "one" : {
               "stringUnit" : {
                 "state" : "translated",
-                "value" : "%lld डिवाइस मेल खाता है"
+                "value" : "%lld डिवाइस मिलता है"
               }
             },
             "other" : {
               "stringUnit" : {
                 "state" : "translated",
-                "value" : "%lld डिवाइस मेल खाते हैं"
+                "value" : "%lld डिवाइस मिलते हैं"
               }
             }
             }
@@ -18275,7 +18275,7 @@
             "other" : {
               "stringUnit" : {
                 "state" : "translated",
-                "value" : "기기 %lld대 일치"
+                "value" : "일치하는 기기 %lld대"
               }
             }
             }
@@ -18305,25 +18305,25 @@
             "one" : {
               "stringUnit" : {
                 "state" : "translated",
-                "value" : "Pasuje %lld urządzenie"
+                "value" : "%lld urządzenie pasuje"
               }
             },
             "few" : {
               "stringUnit" : {
                 "state" : "translated",
-                "value" : "Pasują %lld urządzenia"
+                "value" : "%lld urządzenia pasują"
               }
             },
             "many" : {
               "stringUnit" : {
                 "state" : "translated",
-                "value" : "Pasuje %lld urządzeń"
+                "value" : "%lld urządzeń pasuje"
               }
             },
             "other" : {
               "stringUnit" : {
                 "state" : "translated",
-                "value" : "Pasuje %lld urządzenia"
+                "value" : "%lld urządzenia pasuje"
               }
             }
             }
@@ -18389,25 +18389,25 @@
             "one" : {
               "stringUnit" : {
                 "state" : "translated",
-                "value" : "Подходит %lld устройство"
+                "value" : "%lld устройство подходит"
               }
             },
             "few" : {
               "stringUnit" : {
                 "state" : "translated",
-                "value" : "Подходят %lld устройства"
+                "value" : "%lld устройства подходят"
               }
             },
             "many" : {
               "stringUnit" : {
                 "state" : "translated",
-                "value" : "Подходят %lld устройств"
+                "value" : "%lld устройств подходят"
               }
             },
             "other" : {
               "stringUnit" : {
                 "state" : "translated",
-                "value" : "Подходят %lld устройства"
+                "value" : "%lld устройства подходят"
               }
             }
             }
@@ -18467,25 +18467,25 @@
             "one" : {
               "stringUnit" : {
                 "state" : "translated",
-                "value" : "Підходить %lld пристрій"
+                "value" : "%lld пристрій відповідає"
               }
             },
             "few" : {
               "stringUnit" : {
                 "state" : "translated",
-                "value" : "Підходять %lld пристрої"
+                "value" : "%lld пристрої відповідають"
               }
             },
             "many" : {
               "stringUnit" : {
                 "state" : "translated",
-                "value" : "Підходять %lld пристроїв"
+                "value" : "%lld пристроїв відповідають"
               }
             },
             "other" : {
               "stringUnit" : {
                 "state" : "translated",
-                "value" : "Підходять %lld пристрою"
+                "value" : "%lld пристрою відповідають"
               }
             }
             }
@@ -18521,7 +18521,7 @@
             "other" : {
               "stringUnit" : {
                 "state" : "translated",
-                "value" : "%lld 部裝置匹配"
+                "value" : "%lld 部裝置相符"
               }
             }
             }
@@ -41535,7 +41535,7 @@
         "he" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "הכול (מעל %lld)"
+            "value" : "הכול (יותר מ-%lld)"
           }
         },
         "hi" : {
@@ -41553,19 +41553,19 @@
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tutti (oltre %lld)"
+            "value" : "Tutti (più di %lld)"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "すべて（%lld 台超）"
+            "value" : "すべて（%lld 超）"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "전체(%lld대 초과)"
+            "value" : "전체(%lld 초과)"
           }
         },
         "nl" : {
@@ -41601,7 +41601,7 @@
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Все (более %lld)"
+            "value" : "Все (больше %lld)"
           }
         },
         "sv" : {
@@ -64936,7 +64936,6 @@
     },
     "Burner and Bot are new and haven’t been audited yet. Cure53’s November 2026 audit covered URnetwork’s connect protocol, data plane, session encryption and peer identity, with 9 findings fixed and verified." : {
       "comment" : "The line at the foot of the Burner and Bot pages, until Burner and Bot are audited. Burner and Bot are product names, never translated. Cure53 is an audit firm; the line names its audit only by what it covered.",
-      "extractionState" : "stale",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -88178,7 +88177,7 @@
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ligados (%lld)"
+            "value" : "Conectados (%lld)"
           }
         },
         "pt-BR" : {
@@ -88190,7 +88189,7 @@
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ligados (%lld)"
+            "value" : "Conectados (%lld)"
           }
         },
         "ru" : {
@@ -88208,7 +88207,7 @@
         "th" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "เชื่อมต่ออยู่ (%lld)"
+            "value" : "เชื่อมต่อแล้ว (%lld)"
           }
         },
         "tr" : {
@@ -88226,7 +88225,7 @@
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Đang kết nối (%lld)"
+            "value" : "Đã kết nối (%lld)"
           }
         },
         "zh-Hans" : {
@@ -88309,7 +88308,7 @@
         "he" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "מחוברים (מעל %lld)"
+            "value" : "מחוברים (יותר מ-%lld)"
           }
         },
         "hi" : {
@@ -88327,19 +88326,19 @@
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Connessi (oltre %lld)"
+            "value" : "Connessi (più di %lld)"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "接続中（%lld 台超）"
+            "value" : "接続中（%lld 超）"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "연결됨(%lld대 초과)"
+            "value" : "연결됨(%lld 초과)"
           }
         },
         "nl" : {
@@ -88357,7 +88356,7 @@
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ligados (mais de %lld)"
+            "value" : "Conectados (mais de %lld)"
           }
         },
         "pt-BR" : {
@@ -88369,13 +88368,13 @@
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ligados (mais de %lld)"
+            "value" : "Conectados (mais de %lld)"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Подключённые (более %lld)"
+            "value" : "Подключённые (больше %lld)"
           }
         },
         "sv" : {
@@ -88387,7 +88386,7 @@
         "th" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "เชื่อมต่ออยู่ (มากกว่า %lld)"
+            "value" : "เชื่อมต่อแล้ว (มากกว่า %lld)"
           }
         },
         "tr" : {
@@ -88405,7 +88404,7 @@
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Đang kết nối (hơn %lld)"
+            "value" : "Đã kết nối (hơn %lld)"
           }
         },
         "zh-Hans" : {
@@ -102834,25 +102833,25 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "No se pudieron cargar más dispositivos."
+            "value" : "No se han podido cargar más dispositivos."
           }
         },
         "es-419" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "No se pudieron cargar más dispositivos."
+            "value" : "No se han podido cargar más dispositivos."
           }
         },
         "es-MX" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "No se pudieron cargar más dispositivos."
+            "value" : "No se han podido cargar más dispositivos."
           }
         },
         "fa" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "دستگاه‌های بیشتری بار نشد."
+            "value" : "دستگاه‌های بیشتری بارگیری نشد."
           }
         },
         "fr" : {
@@ -102888,13 +102887,13 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "これ以上デバイスを読み込めませんでした。"
+            "value" : "これ以上のデバイスを読み込めませんでした。"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "기기를 더 불러오지 못했습니다."
+            "value" : "기기를 더 불러올 수 없습니다."
           }
         },
         "nl" : {
@@ -102906,7 +102905,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Nie udało się wczytać kolejnych urządzeń."
+            "value" : "Nie udało się wczytać więcej urządzeń."
           }
         },
         "pt" : {
@@ -102930,7 +102929,7 @@
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Не удалось загрузить остальные устройства."
+            "value" : "Не удалось загрузить другие устройства."
           }
         },
         "sv" : {
@@ -102954,13 +102953,13 @@
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Не вдалося завантажити решту пристроїв."
+            "value" : "Не вдалося завантажити інші пристрої."
           }
         },
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Không thể tải thêm thiết bị."
+            "value" : "Không tải thêm được thiết bị."
           }
         },
         "zh-Hans" : {
@@ -147993,7 +147992,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Für einen einzelnen Befehl von ur"
+            "value" : "Für einen einzigen Befehl von ur"
           }
         },
         "el" : {
@@ -148011,31 +148010,31 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Para un solo comando de ur"
+            "value" : "Para un comando de ur"
           }
         },
         "es-419" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Para un solo comando de ur"
+            "value" : "Para un comando de ur"
           }
         },
         "es-MX" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Para un solo comando de ur"
+            "value" : "Para un comando de ur"
           }
         },
         "fa" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "برای یک دستور ur"
+            "value" : "برای یک فرمان ur"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Pour une seule commande de ur"
+            "value" : "Pour une commande d’ur"
           }
         },
         "he" : {
@@ -148047,7 +148046,7 @@
         "hi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "ur के एक कमांड के लिए"
+            "value" : "ur की एक कमांड के लिए"
           }
         },
         "id" : {
@@ -148059,19 +148058,19 @@
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Per un singolo comando di ur"
+            "value" : "Per un comando di ur"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "ur の1つのコマンド用"
+            "value" : "ur の 1 つのコマンド用"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "ur 명령 하나를 위한 세션"
+            "value" : "ur 명령 하나용"
           }
         },
         "nl" : {
@@ -148089,19 +148088,19 @@
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Para um único comando do ur"
+            "value" : "Para um comando do ur"
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Para um único comando do ur"
+            "value" : "Para um comando do ur"
           }
         },
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Para um único comando do ur"
+            "value" : "Para um comando do ur"
           }
         },
         "ru" : {
@@ -148113,13 +148112,13 @@
         "sv" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "För ett enda kommando med ur"
+            "value" : "För ett enda kommando i ur"
           }
         },
         "th" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "สำหรับคำสั่ง ur คำสั่งเดียว"
+            "value" : "สำหรับคำสั่งเดียวของ ur"
           }
         },
         "tr" : {
@@ -148137,19 +148136,19 @@
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Cho một lệnh ur"
+            "value" : "Cho một lệnh của ur"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "用于一条 ur 命令"
+            "value" : "用于 ur 的一条命令"
           }
         },
         "zh-HK" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "用於一條 ur 指令"
+            "value" : "用於 ur 的一個指令"
           }
         }
       }
@@ -160691,30 +160690,29 @@
     },
     "If you clear this browser’s data, all of it is gone. A phone or a computer keeps it safer." : {
       "comment" : "The move page, before the yes, in a browser: clearing the browser’s data deletes the storage.",
-      "extractionState" : "stale",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "إذا محوت بيانات هذا المتصفح، فسيضيع كل شيء. الهاتف أو الكمبيوتر أكثر أمانًا لحفظها."
+            "value" : "إذا مسحت بيانات هذا المتصفح، ذهب كل ذلك. الهاتف أو الكمبيوتر يحفظها بأمان أكبر."
           }
         },
         "cs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Pokud vymažete data tohoto prohlížeče, všechno je pryč. Na telefonu nebo počítači je to bezpečnější."
+            "value" : "Pokud vymažete data tohoto prohlížeče, vše bude pryč. Telefon nebo počítač to uchová bezpečněji."
           }
         },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Wenn du die Daten dieses Browsers löschst, ist alles weg. Auf einem Telefon oder Computer ist es sicherer."
+            "value" : "Wenn du die Daten dieses Browsers löschst, ist alles weg. Ein Telefon oder ein Computer bewahrt es sicherer auf."
           }
         },
         "el" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Αν διαγράψετε τα δεδομένα αυτού του προγράμματος περιήγησης, χάνονται όλα. Σε τηλέφωνο ή υπολογιστή είναι ασφαλέστερα."
+            "value" : "Αν διαγράψετε τα δεδομένα αυτού του προγράμματος περιήγησης, χάνονται όλα. Ένα τηλέφωνο ή ένας υπολογιστής τον κρατά πιο ασφαλή."
           }
         },
         "en" : {
@@ -160726,49 +160724,49 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Si borras los datos de este navegador, todo se pierde. En un teléfono o un ordenador está más seguro."
+            "value" : "Si borras los datos de este navegador, desaparece todo. Un teléfono o un ordenador lo guarda con más seguridad."
           }
         },
         "es-419" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Si borras los datos de este navegador, todo se pierde. En un teléfono o una computadora está más seguro."
+            "value" : "Si borras los datos de este navegador, desaparece todo. Un celular o una computadora lo guarda con más seguridad."
           }
         },
         "es-MX" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Si borras los datos de este navegador, todo se pierde. En un teléfono o una computadora está más seguro."
+            "value" : "Si borras los datos de este navegador, desaparece todo. Un celular o una computadora lo guarda con más seguridad."
           }
         },
         "fa" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "اگر داده‌های این مرورگر را پاک کنید، همه‌اش از دست می‌رود. گوشی یا رایانه آن را امن‌تر نگه می‌دارد."
+            "value" : "اگر داده‌های این مرورگر را پاک کنید، همه‌اش از بین می‌رود. تلفن یا رایانه آن را امن‌تر نگه می‌دارد."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Si vous effacez les données de ce navigateur, tout est perdu. Un téléphone ou un ordinateur le garde plus en sécurité."
+            "value" : "Si vous effacez les données de ce navigateur, tout est perdu. Un téléphone ou un ordinateur le garde plus sûrement."
           }
         },
         "he" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "אם נתוני הדפדפן הזה יימחקו, הכול יאבד. טלפון או מחשב שומרים על זה בצורה בטוחה יותר."
+            "value" : "אם תמחקו את הנתונים של הדפדפן הזה, הכול יאבד. טלפון או מחשב שומרים עליו בטוח יותר."
           }
         },
         "hi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "अगर आप इस ब्राउज़र का डेटा मिटाते हैं, तो सब कुछ चला जाएगा। फ़ोन या कंप्यूटर पर यह ज़्यादा सुरक्षित रहता है।"
+            "value" : "अगर आप इस ब्राउज़र का डेटा साफ़ करते हैं, तो यह सब चला जाता है। कोई फ़ोन या कंप्यूटर इसे ज़्यादा सुरक्षित रखता है।"
           }
         },
         "id" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Jika Anda menghapus data browser ini, semuanya hilang. Ponsel atau komputer menyimpannya dengan lebih aman."
+            "value" : "Jika Anda menghapus data browser ini, semuanya hilang. Ponsel atau komputer menyimpannya lebih aman."
           }
         },
         "it" : {
@@ -160780,7 +160778,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "このブラウザーのデータを消去すると、すべて失われます。スマートフォンやコンピューターのほうが安全に保管できます。"
+            "value" : "このブラウザのデータを消去すると、すべてなくなります。スマートフォンかコンピューターのほうが安全に保管できます。"
           }
         },
         "ko" : {
@@ -160792,79 +160790,79 @@
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Als je de gegevens van deze browser wist, is alles weg. Op een telefoon of computer is het veiliger."
+            "value" : "Als je de gegevens van deze browser wist, is alles weg. Een telefoon of computer bewaart het veiliger."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Jeśli wyczyścisz dane tej przeglądarki, wszystko przepadnie. Telefon lub komputer przechowa to bezpieczniej."
+            "value" : "Jeśli wyczyścisz dane tej przeglądarki, wszystko przepadnie. Telefon lub komputer przechowuje to bezpieczniej."
           }
         },
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Se limpar os dados deste navegador, perde-se tudo. Um telemóvel ou um computador guarda-o com mais segurança."
+            "value" : "Se apagar os dados deste navegador, perde-se tudo. Um telemóvel ou um computador guarda-o com mais segurança."
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Se você limpar os dados deste navegador, tudo se perde. Um celular ou um computador guarda com mais segurança."
+            "value" : "Se você limpar os dados deste navegador, tudo se perde. Um telefone ou um computador guarda com mais segurança."
           }
         },
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Se limpar os dados deste navegador, perde-se tudo. Um telemóvel ou um computador guarda-o com mais segurança."
+            "value" : "Se apagar os dados deste navegador, perde-se tudo. Um telemóvel ou um computador guarda-o com mais segurança."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Если вы очистите данные этого браузера, всё пропадёт. На телефоне или компьютере хранить надёжнее."
+            "value" : "Если вы очистите данные этого браузера, всё это пропадёт. На телефоне или компьютере это надёжнее."
           }
         },
         "sv" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Om du rensar den här webbläsarens data är allt borta. En telefon eller dator bevarar det säkrare."
+            "value" : "Om du rensar den här webbläsarens data försvinner allt. En telefon eller dator förvarar det säkrare."
           }
         },
         "th" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "หากคุณล้างข้อมูลของเบราว์เซอร์นี้ ทุกอย่างจะหายไป โทรศัพท์หรือคอมพิวเตอร์เก็บได้ปลอดภัยกว่า"
+            "value" : "หากคุณล้างข้อมูลของเบราว์เซอร์นี้ ทั้งหมดจะหายไป โทรศัพท์หรือคอมพิวเตอร์เก็บได้ปลอดภัยกว่า"
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Bu tarayıcının verilerini temizlerseniz hepsi kaybolur. Bir telefon veya bilgisayar daha güvenli saklar."
+            "value" : "Bu tarayıcının verilerini temizlerseniz tümü gider. Telefon veya bilgisayar onu daha güvenli tutar."
           }
         },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Якщо ви очистите дані цього браузера, усе зникне. На телефоні чи комп’ютері зберігати надійніше."
+            "value" : "Якщо ви очистите дані цього браузера, усе це зникне. На телефоні або комп’ютері це надійніше."
           }
         },
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Nếu bạn xóa dữ liệu của trình duyệt này, mọi thứ sẽ mất. Điện thoại hoặc máy tính giữ an toàn hơn."
+            "value" : "Nếu bạn xóa dữ liệu của trình duyệt này, tất cả sẽ mất. Điện thoại hoặc máy tính giữ an toàn hơn."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "如果你清除此浏览器的数据，所有内容都会消失。保存在手机或电脑上更安全。"
+            "value" : "如果你清除此浏览器的数据，其中的一切都会消失。手机或电脑能更安全地保存。"
           }
         },
         "zh-HK" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "如果你清除此瀏覽器的數據，所有內容都會消失。儲存在手機或電腦上更安全。"
+            "value" : "如果你清除此瀏覽器的資料，全部都會消失。手機或電腦可更安全地保存。"
           }
         }
       }
@@ -191392,7 +191390,7 @@
         "cs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Žádné zařízení není připojené."
+            "value" : "Není připojené žádné zařízení."
           }
         },
         "de" : {
@@ -191404,7 +191402,7 @@
         "el" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Καμία συσκευή δεν είναι συνδεδεμένη."
+            "value" : "Δεν υπάρχει συνδεδεμένη συσκευή."
           }
         },
         "en" : {
@@ -191452,7 +191450,7 @@
         "hi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "कोई डिवाइस कनेक्टेड नहीं है।"
+            "value" : "कोई डिवाइस कनेक्ट नहीं है।"
           }
         },
         "id" : {
@@ -191494,7 +191492,7 @@
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Nenhum dispositivo está ligado."
+            "value" : "Nenhum dispositivo está conectado."
           }
         },
         "pt-BR" : {
@@ -191506,7 +191504,7 @@
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Nenhum dispositivo está ligado."
+            "value" : "Nenhum dispositivo está conectado."
           }
         },
         "ru" : {
@@ -191524,7 +191522,7 @@
         "th" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "ไม่มีอุปกรณ์ที่เชื่อมต่ออยู่"
+            "value" : "ไม่มีอุปกรณ์เชื่อมต่ออยู่"
           }
         },
         "tr" : {
@@ -191536,13 +191534,13 @@
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Жоден пристрій не підключено."
+            "value" : "Жоден пристрій не підключений."
           }
         },
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Không có thiết bị nào đang kết nối."
+            "value" : "Không có thiết bị nào được kết nối."
           }
         },
         "zh-Hans" : {
@@ -191571,7 +191569,7 @@
         "cs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Žádné zařízení neodpovídá „%@“."
+            "value" : "„%@“ neodpovídá žádné zařízení."
           }
         },
         "de" : {
@@ -191625,13 +191623,13 @@
         "he" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "אין מכשיר שמתאים ל״%@״."
+            "value" : "אין מכשיר שמתאים ל-“%@”."
           }
         },
         "hi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "“%@” से कोई डिवाइस मेल नहीं खाता।"
+            "value" : "कोई डिवाइस “%@” से नहीं मिलता।"
           }
         },
         "id" : {
@@ -191655,13 +191653,13 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "‘%@’와(과) 일치하는 기기가 없습니다."
+            "value" : "‘%@’와 일치하는 기기가 없습니다."
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Geen apparaat komt overeen met “%@”."
+            "value" : "Geen apparaat komt overeen met ‘%@’."
           }
         },
         "pl" : {
@@ -191673,7 +191671,7 @@
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Nenhum dispositivo corresponde a “%@”."
+            "value" : "Nenhum dispositivo corresponde a «%@»."
           }
         },
         "pt-BR" : {
@@ -191685,13 +191683,13 @@
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Nenhum dispositivo corresponde a “%@”."
+            "value" : "Nenhum dispositivo corresponde a «%@»."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ни одно устройство не подходит под «%@»."
+            "value" : "Нет устройств, подходящих под «%@»."
           }
         },
         "sv" : {
@@ -191721,7 +191719,7 @@
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Không có thiết bị nào khớp với “%@”."
+            "value" : "Không thiết bị nào khớp “%@”."
           }
         },
         "zh-Hans" : {
@@ -191733,7 +191731,7 @@
         "zh-HK" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "沒有與「%@」匹配的裝置。"
+            "value" : "沒有與「%@」相符的裝置。"
           }
         }
       }
@@ -212162,37 +212160,37 @@
             "zero" : {
               "stringUnit" : {
                 "state" : "translated",
-                "value" : "لا جهاز مطابق"
+                "value" : "يطابق أكثر من %lld جهاز"
               }
             },
             "one" : {
               "stringUnit" : {
                 "state" : "translated",
-                "value" : "أكثر من جهاز واحد مطابق"
+                "value" : "يطابق أكثر من جهاز واحد"
               }
             },
             "two" : {
               "stringUnit" : {
                 "state" : "translated",
-                "value" : "أكثر من جهازين مطابقين"
+                "value" : "يطابق أكثر من جهازين"
               }
             },
             "few" : {
               "stringUnit" : {
                 "state" : "translated",
-                "value" : "أكثر من %lld أجهزة مطابقة"
+                "value" : "يطابق أكثر من %lld أجهزة"
               }
             },
             "many" : {
               "stringUnit" : {
                 "state" : "translated",
-                "value" : "أكثر من %lld جهازًا مطابقًا"
+                "value" : "يطابق أكثر من %lld جهازًا"
               }
             },
             "other" : {
               "stringUnit" : {
                 "state" : "translated",
-                "value" : "أكثر من %lld جهاز مطابق"
+                "value" : "يطابق أكثر من %lld جهاز"
               }
             }
             }
@@ -212252,13 +212250,13 @@
             "one" : {
               "stringUnit" : {
                 "state" : "translated",
-                "value" : "Ταιριάζει πάνω από %lld συσκευή"
+                "value" : "Πάνω από %lld συσκευή ταιριάζει"
               }
             },
             "other" : {
               "stringUnit" : {
                 "state" : "translated",
-                "value" : "Ταιριάζουν πάνω από %lld συσκευές"
+                "value" : "Πάνω από %lld συσκευές ταιριάζουν"
               }
             }
             }
@@ -212288,13 +212286,13 @@
             "one" : {
               "stringUnit" : {
                 "state" : "translated",
-                "value" : "Más de %lld dispositivo coincide"
+                "value" : "Coincide más de %lld dispositivo"
               }
             },
             "other" : {
               "stringUnit" : {
                 "state" : "translated",
-                "value" : "Más de %lld dispositivos coinciden"
+                "value" : "Coinciden más de %lld dispositivos"
               }
             }
             }
@@ -212306,13 +212304,13 @@
             "one" : {
               "stringUnit" : {
                 "state" : "translated",
-                "value" : "Más de %lld dispositivo coincide"
+                "value" : "Coincide más de %lld dispositivo"
               }
             },
             "other" : {
               "stringUnit" : {
                 "state" : "translated",
-                "value" : "Más de %lld dispositivos coinciden"
+                "value" : "Coinciden más de %lld dispositivos"
               }
             }
             }
@@ -212324,13 +212322,13 @@
             "one" : {
               "stringUnit" : {
                 "state" : "translated",
-                "value" : "Más de %lld dispositivo coincide"
+                "value" : "Coincide más de %lld dispositivo"
               }
             },
             "other" : {
               "stringUnit" : {
                 "state" : "translated",
-                "value" : "Más de %lld dispositivos coinciden"
+                "value" : "Coinciden más de %lld dispositivos"
               }
             }
             }
@@ -212384,7 +212382,7 @@
             "two" : {
               "stringUnit" : {
                 "state" : "translated",
-                "value" : "יותר משני מכשירים מתאימים"
+                "value" : "יותר מ-%lld מכשירים מתאימים"
               }
             },
             "many" : {
@@ -212408,13 +212406,13 @@
             "one" : {
               "stringUnit" : {
                 "state" : "translated",
-                "value" : "%lld से ज़्यादा डिवाइस मेल खाता है"
+                "value" : "%lld से ज़्यादा डिवाइस मिलता है"
               }
             },
             "other" : {
               "stringUnit" : {
                 "state" : "translated",
-                "value" : "%lld से ज़्यादा डिवाइस मेल खाते हैं"
+                "value" : "%lld से ज़्यादा डिवाइस मिलते हैं"
               }
             }
             }
@@ -212438,13 +212436,13 @@
             "one" : {
               "stringUnit" : {
                 "state" : "translated",
-                "value" : "Oltre %lld dispositivo corrisponde"
+                "value" : "Più di %lld dispositivo corrisponde"
               }
             },
             "other" : {
               "stringUnit" : {
                 "state" : "translated",
-                "value" : "Oltre %lld dispositivi corrispondono"
+                "value" : "Più di %lld dispositivi corrispondono"
               }
             }
             }
@@ -212468,7 +212466,7 @@
             "other" : {
               "stringUnit" : {
                 "state" : "translated",
-                "value" : "%lld대가 넘는 기기 일치"
+                "value" : "일치하는 기기 %lld대 초과"
               }
             }
             }
@@ -212498,25 +212496,25 @@
             "one" : {
               "stringUnit" : {
                 "state" : "translated",
-                "value" : "Pasuje ponad %lld urządzenie"
+                "value" : "Ponad %lld urządzenie pasuje"
               }
             },
             "few" : {
               "stringUnit" : {
                 "state" : "translated",
-                "value" : "Pasują ponad %lld urządzenia"
+                "value" : "Ponad %lld urządzenia pasują"
               }
             },
             "many" : {
               "stringUnit" : {
                 "state" : "translated",
-                "value" : "Pasuje ponad %lld urządzeń"
+                "value" : "Ponad %lld urządzeń pasuje"
               }
             },
             "other" : {
               "stringUnit" : {
                 "state" : "translated",
-                "value" : "Pasuje ponad %lld urządzenia"
+                "value" : "Ponad %lld urządzenia pasuje"
               }
             }
             }
@@ -212582,25 +212580,25 @@
             "one" : {
               "stringUnit" : {
                 "state" : "translated",
-                "value" : "Подходит более %lld устройства"
+                "value" : "Подходит больше %lld устройства"
               }
             },
             "few" : {
               "stringUnit" : {
                 "state" : "translated",
-                "value" : "Подходят более %lld устройств"
+                "value" : "Подходит больше %lld устройств"
               }
             },
             "many" : {
               "stringUnit" : {
                 "state" : "translated",
-                "value" : "Подходят более %lld устройств"
+                "value" : "Подходит больше %lld устройств"
               }
             },
             "other" : {
               "stringUnit" : {
                 "state" : "translated",
-                "value" : "Подходят более %lld устройства"
+                "value" : "Подходит больше %lld устройства"
               }
             }
             }
@@ -212660,25 +212658,25 @@
             "one" : {
               "stringUnit" : {
                 "state" : "translated",
-                "value" : "Підходить понад %lld пристрій"
+                "value" : "Відповідає понад %lld пристрій"
               }
             },
             "few" : {
               "stringUnit" : {
                 "state" : "translated",
-                "value" : "Підходять понад %lld пристрої"
+                "value" : "Відповідає понад %lld пристрої"
               }
             },
             "many" : {
               "stringUnit" : {
                 "state" : "translated",
-                "value" : "Підходять понад %lld пристроїв"
+                "value" : "Відповідає понад %lld пристроїв"
               }
             },
             "other" : {
               "stringUnit" : {
                 "state" : "translated",
-                "value" : "Підходять понад %lld пристрою"
+                "value" : "Відповідає понад %lld пристрою"
               }
             }
             }
@@ -212714,7 +212712,7 @@
             "other" : {
               "stringUnit" : {
                 "state" : "translated",
-                "value" : "超過 %lld 部裝置匹配"
+                "value" : "超過 %lld 部裝置相符"
               }
             }
             }
@@ -302228,6 +302226,185 @@
         }
       }
     },
+    "The password from the sign-up no longer works, because the code was entered on another network. Set a new one for your next sign-in." : {
+      "comment" : "Shown once after a sign-up by email or phone, when the person is signed in: the server ended the password that was chosen at the sign-up, because the verification code was entered on another network than the sign-up (Wi-Fi, then mobile data) and the app no longer had the password to send with it, or somebody else had signed up with this address. They set a new password in the account's settings or with Forgot your password.",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "كلمة المرور من التسجيل لم تعد تعمل، لأن الرمز أُدخل على شبكة أخرى. عيّن كلمة مرور جديدة لتسجيل دخولك القادم."
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Heslo z registrace už nefunguje, protože kód byl zadán v jiné síti. Nastavte si nové pro příští přihlášení."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Das Passwort aus der Registrierung funktioniert nicht mehr, weil der Code in einem anderen Netzwerk eingegeben wurde. Lege für deine nächste Anmeldung ein neues fest."
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ο κωδικός πρόσβασης από την εγγραφή δεν λειτουργεί πια, επειδή ο κωδικός εισήχθη σε άλλο δίκτυο. Ορίστε νέον για την επόμενη είσοδό σας."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The password from the sign-up no longer works, because the code was entered on another network. Set a new one for your next sign-in."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La contraseña del registro ya no funciona, porque el código se introdujo en otra red. Pon una nueva para tu próximo inicio de sesión."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La contraseña del registro ya no funciona, porque el código se introdujo en otra red. Pon una nueva para tu próximo inicio de sesión."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La contraseña del registro ya no funciona, porque el código se introdujo en otra red. Pon una nueva para tu próximo inicio de sesión."
+          }
+        },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "رمز عبور ثبت‌نام دیگر کار نمی‌کند، چون کد در شبکهٔ دیگری وارد شده است. برای ورود بعدی رمز تازه‌ای تعیین کنید."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le mot de passe de l’inscription ne fonctionne plus, car le code a été saisi sur un autre réseau. Définissez-en un nouveau pour votre prochaine connexion."
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "הסיסמה מההרשמה כבר לא עובדת, כי הקוד הוזן ברשת אחרת. הגדירו סיסמה חדשה להתחברות הבאה."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "साइन-अप वाला पासवर्ड अब काम नहीं करता, क्योंकि कोड किसी दूसरे नेटवर्क पर दर्ज किया गया था। अपने अगले साइन-इन के लिए नया सेट करें।"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kata sandi dari pendaftaran tidak berlaku lagi, karena kodenya dimasukkan di jaringan lain. Atur yang baru untuk proses masuk berikutnya."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La password della registrazione non funziona più, perché il codice è stato inserito su un’altra rete. Impostane una nuova per il prossimo accesso."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "コードが別のネットワークで入力されたため、登録時のパスワードは使えなくなりました。次回のサインイン用に新しいパスワードを設定してください。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "코드가 다른 네트워크에서 입력되었기 때문에 가입 때의 비밀번호는 더 이상 작동하지 않습니다. 다음 로그인을 위해 새 비밀번호를 설정하세요."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Het wachtwoord van de registratie werkt niet meer, omdat de code op een ander netwerk is ingevoerd. Stel een nieuw wachtwoord in voor je volgende aanmelding."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hasło z rejestracji już nie działa, ponieważ kod został wpisany w innej sieci. Ustaw nowe na następne logowanie."
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A palavra-passe do registo já não funciona, porque o código foi introduzido noutra rede. Defina uma nova para o próximo início de sessão."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A senha do cadastro não funciona mais, porque o código foi digitado em outra rede. Defina uma nova para seu próximo login."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A palavra-passe do registo já não funciona, porque o código foi introduzido noutra rede. Defina uma nova para o próximo início de sessão."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Пароль, заданный при регистрации, больше не действует, потому что код ввели в другой сети. Задайте новый для следующего входа."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lösenordet från registreringen fungerar inte längre, eftersom koden angavs på ett annat nätverk. Ange ett nytt för nästa inloggning."
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "รหัสผ่านจากการสมัครใช้ไม่ได้อีกแล้ว เพราะมีการป้อนรหัสบนเครือข่ายอื่น ตั้งรหัสใหม่สำหรับการลงชื่อเข้าใช้ครั้งถัดไป"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kod başka bir ağda girildiği için kayıt sırasındaki şifre artık çalışmıyor. Bir sonraki girişiniz için yeni bir şifre belirleyin."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Пароль, заданий під час реєстрації, більше не діє, тому що код ввели в іншій мережі. Задайте новий для наступного входу."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mật khẩu từ lúc đăng ký không còn dùng được, vì mã đã được nhập trên một mạng khác. Hãy đặt mật khẩu mới cho lần đăng nhập tiếp theo."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "注册时的密码已失效，因为验证码是在另一个网络上输入的。请为下次登录设置新密码。"
+          }
+        },
+        "zh-HK" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "註冊時的密碼已失效，因為驗證碼是在另一個網絡輸入的。請為下次登入設定新密碼。"
+          }
+        }
+      }
+    },
     "The payment form couldn't load. Check your internet connection, then try again." : {
       "comment" : "Checkout error in the desktop apps (the macOS direct download, Windows and Linux) when the ur.io checkout page hands back stripe_unavailable: Stripe's payment form could not be loaded in the checkout page (usually no internet connection, or a network that blocks it). Nothing was charged.",
       "localizations" : {
@@ -319648,7 +319825,7 @@
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "لا توجد أجهزة في هذه الشبكة."
+            "value" : "ليس في هذه الشبكة أجهزة."
           }
         },
         "cs" : {
@@ -319708,7 +319885,7 @@
         "he" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "אין מכשירים ברשת הזאת."
+            "value" : "ברשת הזו אין מכשירים."
           }
         },
         "hi" : {
@@ -319720,7 +319897,7 @@
         "id" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Jaringan ini tidak memiliki perangkat."
+            "value" : "Jaringan ini tidak punya perangkat."
           }
         },
         "it" : {
@@ -395139,19 +395316,19 @@
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "في شبكتك أجهزة كثيرة جدًا لعرضها هنا."
+            "value" : "في شبكتك أجهزة أكثر من أن تُعرض هنا."
           }
         },
         "cs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Vaše síť má příliš mnoho zařízení, než aby se zde dala zobrazit."
+            "value" : "Vaše síť má příliš mnoho zařízení, než aby se tu ukázala."
           }
         },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Dein Netzwerk hat zu viele Geräte, um sie hier zu zeigen."
+            "value" : "Dein Netzwerk hat zu viele Geräte, um sie hier anzuzeigen."
           }
         },
         "el" : {
@@ -395187,7 +395364,7 @@
         "fa" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "شبکهٔ شما دستگاه‌های بسیار زیادی دارد که اینجا نشان داده نمی‌شوند."
+            "value" : "شبکهٔ شما دستگاه‌های بیش از حدی برای نمایش در اینجا دارد."
           }
         },
         "fr" : {
@@ -395199,13 +395376,13 @@
         "he" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "יש ברשת שלך יותר מדי מכשירים מכדי להציג אותם כאן."
+            "value" : "ברשת שלכם יותר מדי מכשירים להצגה כאן."
           }
         },
         "hi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "आपके नेटवर्क में इतने ज़्यादा डिवाइस हैं कि यहाँ नहीं दिखाए जा सकते।"
+            "value" : "आपके नेटवर्क में इतने डिवाइस हैं कि यहाँ नहीं दिखाए जा सकते।"
           }
         },
         "id" : {
@@ -395217,19 +395394,19 @@
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "La tua rete ha troppi dispositivi da mostrare qui."
+            "value" : "La tua rete ha troppi dispositivi per mostrarli qui."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "ネットワークのデバイスが多すぎるため、ここには表示できません。"
+            "value" : "ネットワークのデバイスが多すぎてここに表示できません。"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "네트워크에 기기가 너무 많아 여기에 표시할 수 없습니다."
+            "value" : "네트워크의 기기가 너무 많아 여기에 표시할 수 없습니다."
           }
         },
         "nl" : {
@@ -395301,13 +395478,13 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "你的网络设备太多，无法在此显示。"
+            "value" : "你网络的设备太多，无法在此全部显示。"
           }
         },
         "zh-HK" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "你的網絡裝置太多，無法在此顯示。"
+            "value" : "你網絡的裝置太多，無法在此全部顯示。"
           }
         }
       }

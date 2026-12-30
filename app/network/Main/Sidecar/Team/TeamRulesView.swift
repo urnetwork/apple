@@ -254,6 +254,10 @@ private struct TeamRulesList: View {
         if !screen.hasPolicy {
             KitPageNote(sidecarText("team_roles_default_policy"))
         }
+        if let taken = screen.taken {
+            TeamRulesTakenCard(taken: taken, controller: controller)
+                .padding(.top, KitSpace.gap(.block))
+        }
         // nothing can be changed before the Team has a policy of its own
         if screen.editReasonId == SdkSidecarTeamRulesNoPolicy {
             KitSection {
@@ -553,5 +557,92 @@ private struct TeamWaitingChangePage: View {
         if canSign(change), sign?.isSending != true {
             controller?.askSign(change)
         }
+    }
+}
+
+/// Rules taken over after a long time offline, over the rules until the person
+/// says that they looked. It changes no rule.
+private struct TeamRulesTakenCard: View {
+    @EnvironmentObject private var themeManager: ThemeManager
+
+    let taken: TeamRulesScreen.Taken
+    let controller: TeamRulesController?
+
+    var body: some View {
+        let lines = TeamRulesTakenWords.lines(taken)
+        KitAttentionCard(title: sidecarText("team_rules_taken_title"), request: AnyHashable(taken.key)) {
+            VStack(alignment: .leading, spacing: KitSpace.s) {
+                ForEach(lines, id: \.self) { line($0) }
+                ForEach(Array(TeamRulesTakenWords.gains(taken).enumerated()), id: \.offset) { _, effect in
+                    VStack(alignment: .leading, spacing: 0) {
+                        line(TeamRulesReviewWords.names(effect.who, of: effect.whoCount))
+                        line(TeamRulesReviewWords.effect(effect), isMuted: true)
+                    }
+                }
+                if let more = TeamRulesTakenWords.more(taken) {
+                    line(more, isMuted: true)
+                }
+                KitOutcome(TeamRulesTakenWords.failed(taken))
+            }
+            .privacySensitive()
+        } acts: {
+            KitButton(
+                action: KitAction(label: sidecarText("team_rules_taken_seen"), isEnabled: controller != nil) {
+                    controller?.seeRulesTaken(taken)
+                },
+                isBusy: taken.stepId == SdkSidecarTeamRulesTakenWorking
+            )
+        }
+    }
+
+    private func line(_ text: String, isMuted: Bool = false) -> some View {
+        Text(verbatim: text)
+            .font(themeManager.currentTheme.kitDetailFont)
+            .foregroundColor(
+                isMuted ? themeManager.currentTheme.textMutedColor : themeManager.currentTheme.textColor
+            )
+            .fixedSize(horizontal: false, vertical: true)
+    }
+}
+
+/// What the card says.
+enum TeamRulesTakenWords {
+    /// Why it couldn't check, who signed, and whether they allow more.
+    static func lines(_ taken: TeamRulesScreen.Taken) -> [String] {
+        [
+            taken.beforeAt.map { sidecarText("team_rules_taken_body", day($0)) }
+                ?? sidecarText("team_rules_taken_body_unknown"),
+            signed(taken),
+            allows(taken),
+        ].compactMap { $0 }
+    }
+
+    private static func day(_ at: Date) -> String {
+        at.formatted(date: .abbreviated, time: .omitted)
+    }
+
+    private static func signed(_ taken: TeamRulesScreen.Taken) -> String? {
+        guard let signer = taken.signer, let at = taken.takenAt else { return nil }
+        let name = signer.isRecovery ? sidecarText("team_change_recovery") : TeamRulesWords.signer(signer).title
+        return sidecarText("team_rules_taken_signed", name, day(at))
+    }
+
+    private static func allows(_ taken: TeamRulesScreen.Taken) -> String {
+        guard taken.isCompared else { return sidecarText("team_rules_taken_unknown") }
+        return sidecarText(taken.gains.isEmpty ? "team_rules_taken_same" : "team_rules_taken_more")
+    }
+
+    /// Only a comparison has rows.
+    static func gains(_ taken: TeamRulesScreen.Taken) -> [TeamRulesScreen.Effect] {
+        taken.isCompared ? taken.gains : []
+    }
+
+    static func more(_ taken: TeamRulesScreen.Taken) -> String? {
+        guard taken.isCompared, 0 < taken.moreGainCount else { return nil }
+        return sidecarText("team_rules_effects_more", taken.moreGainCount.formatted())
+    }
+
+    static func failed(_ taken: TeamRulesScreen.Taken) -> String? {
+        taken.stepId == SdkSidecarTeamRulesTakenFailed ? sidecarText("team_rules_taken_failed") : nil
     }
 }

@@ -152,6 +152,7 @@ private struct ModelTuningPage: View {
                 act: SdkSidecarTuningActStop
             )
         case SdkSidecarTuningPaused:
+            KitPageNote(screen.isUpdated ? sidecarText("tuning_updated_app") : nil)
             goOn
         case SdkSidecarTuningReady:
             KitPageNote(sidecarText("tuning_line"))
@@ -165,6 +166,28 @@ private struct ModelTuningPage: View {
         }
         if screen.stateId != SdkSidecarTuningBetter {
             startButton
+        }
+        if let unfinished = screen.unfinished {
+            measured(unfinished)
+        }
+    }
+
+    /// What it measured until then, which can be sent as a result can.
+    @ViewBuilder
+    private func measured(_ unfinished: ModelTuningScreen.Unfinished) -> some View {
+        KitPageNote(sidecarText("tuning_unfinished"))
+        if unfinished.canSend {
+            KitButton(
+                action: KitAction(label: sidecarText("tuning_send_title")) {
+                    controller?.openSend(screen.tuningId)
+                },
+                weight: .text
+            )
+            .padding(.horizontal, KitSpace.s)
+            .padding(.top, KitSpace.s)
+        }
+        if !unfinished.sentDay.isEmpty {
+            KitPageNote(sidecarText("tuning_sent", TuningWords.day(unfinished.sentDay)))
         }
     }
 

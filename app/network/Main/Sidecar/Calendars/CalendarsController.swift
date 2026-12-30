@@ -22,6 +22,8 @@ struct CalendarsScreen: SidecarScreenValue {
         let isDefault: Bool
         /// an SdkSidecarCalendar* state, "" while it is reached
         let stateId: String
+        /// each device reaches it over its own connection
+        var isOwnConnection = false
     }
 
     /// An event. Its words are other people's: plain text, whatever is in it.
@@ -66,6 +68,12 @@ struct CalendarsScreen: SidecarScreenValue {
         var formIds: [String] = []
         var formId = ""
         var isSetAgain = false
+        /// whether the person can say how it is reached
+        var canChooseConnection = false
+        /// over this device's own connection, and not through the network
+        var isOwnConnection = false
+        /// an SdkSidecarCalendarOver* value: how the check reached the server
+        var overId = ""
         var address = ""
         var username = ""
         var hasSecret = false
@@ -146,7 +154,8 @@ final class CalendarsController: SidecarScreenController {
             snapshot.calendars?.get(index).map {
                 .init(
                     id: $0.key, label: $0.label, calendar: $0.calendar, host: $0.host, formId: $0.formId,
-                    isWritable: $0.writable, isDefault: $0.isDefault, stateId: $0.stateId
+                    isWritable: $0.writable, isDefault: $0.isDefault, stateId: $0.stateId,
+                    isOwnConnection: $0.ownConnection
                 )
             }
         }
@@ -184,6 +193,9 @@ final class CalendarsController: SidecarScreenController {
         next.formIds = burnerValues(add.formIds?.len()) { add.formIds?.get($0) }
         next.formId = add.formId
         next.isSetAgain = add.isSetAgain
+        next.canChooseConnection = add.canChooseConnection
+        next.isOwnConnection = add.ownConnection
+        next.overId = add.overId
         next.address = add.address
         next.username = add.username
         next.hasSecret = add.hasSecret
@@ -228,6 +240,8 @@ final class CalendarsController: SidecarScreenController {
     func back() { calendars.back() }
     func closeAdd() { calendars.closeAdd() }
     func chooseForm(_ id: String) { calendars.chooseForm(id) }
+    /// Lets go of what a check found, and keeps the password.
+    func setOwnConnection(_ isOwn: Bool) { calendars.setOwnConnection(isOwn) }
     func choose(_ account: CalendarsScreen.Account) { calendars.chooseAccount(account.id) }
 
     /// `secret` is nil for the one that is held. Its bytes are overwritten once

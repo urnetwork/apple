@@ -134,8 +134,59 @@ enum TeamAuditWords {
         SdkSidecarTeamAuditMailRecordsAsked: "team_audit_mail_records_asked",
         SdkSidecarTeamAuditProjectNotRestored: "team_audit_project_not_restored",
         SdkSidecarTeamAuditProjectPartlyRestored: "team_audit_project_partly_restored",
-        SdkSidecarTeamAuditIndexerRestarted: "team_audit_indexer_restarted",
         SdkSidecarTeamAuditRestrictionAdded: "team_audit_restriction_added",
         SdkSidecarTeamAuditRestrictionLifted: "team_audit_restriction_lifted",
+        SdkSidecarTeamAuditIndexerRestarted: "team_audit_indexer_restarted",
     ]
+}
+
+/// What a row says of a change that a shortened log decided.
+enum TeamAuditDecidedWords {
+    static func title(_ row: TeamAuditScreen.Decided) -> String {
+        let device = named(row.deviceName, row.deviceId)
+        switch row.kindId {
+        case SdkSidecarTeamDecidedAddDevice: return sidecarText("team_audit_decided_add_device", device)
+        case SdkSidecarTeamDecidedConfirmDevice: return sidecarText("team_audit_decided_confirm_device", device)
+        case SdkSidecarTeamDecidedRemoveDevice: return sidecarText("team_audit_decided_remove_device", device)
+        case SdkSidecarTeamDecidedRemovePerson:
+            return sidecarText("team_audit_decided_remove_person", named(row.personName, row.personId))
+        default: return sidecarText("team_audit_decided_other")
+        }
+    }
+
+    /// Whether it took effect, who signed it, and whose list says so.
+    static func lines(_ row: TeamAuditScreen.Decided) -> String {
+        [
+            sidecarText(row.isTaken ? "team_audit_decided_took" : "team_audit_decided_not"),
+            signed(row),
+            row.listedAt.map {
+                sidecarText(
+                    "team_audit_decided_list",
+                    named(
+                        row.listPersonName.isEmpty ? row.listDeviceName : row.listPersonName,
+                        row.listPersonId.isEmpty ? row.listDeviceId : row.listPersonId
+                    ),
+                    $0.formatted(date: .abbreviated, time: .omitted)
+                )
+            },
+        ].compactMap { $0 }.joined(separator: "\n")
+    }
+
+    private static func signed(_ row: TeamAuditScreen.Decided) -> String {
+        guard !row.signerDeviceId.isEmpty || !row.signerPersonId.isEmpty else {
+            return sidecarText("team_audit_decided_recovery")
+        }
+        return sidecarText(
+            "team_audit_decided_signed",
+            named(
+                row.signerPersonName.isEmpty ? row.signerDeviceName : row.signerPersonName,
+                row.signerPersonId.isEmpty ? row.signerDeviceId : row.signerPersonId
+            )
+        )
+    }
+
+    /// A name, else the start of the id, as the log's rows do.
+    private static func named(_ name: String, _ id: String) -> String {
+        name.isEmpty ? TeamWords.shortId(id) ?? "" : sidecarName(name)
+    }
 }

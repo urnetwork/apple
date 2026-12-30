@@ -169,6 +169,8 @@ struct KitColumn<Content: View>: View {
             .padding(.horizontal, KitSpace.edge)
             .padding(.bottom, KitSpace.xl)
             .tabletReadableColumn()
+            // where a new request is read from (kitFoot(request:))
+            .id(KitRequestEnd.Place.top)
         }
         .environment(\.kitIsWidePane, isWidePane)
         .background(

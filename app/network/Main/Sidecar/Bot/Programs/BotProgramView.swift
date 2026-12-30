@@ -81,7 +81,17 @@ private struct BotProgramBody: View {
             ) {
                 if let screen, let page = screen.page {
                     if !screen.failedId.isEmpty {
-                        KitOutcome(sidecarText("connected_apps_unconfirmed"))
+                        KitOutcome(sidecarText(
+                            screen.failedId == SdkSidecarProgramActKeep
+                                ? "programs_keep_failed" : "connected_apps_unconfirmed"
+                        ))
+                    }
+                    if let notChecked = page.notChecked {
+                        BotProgramOff(
+                            notChecked: notChecked,
+                            keepingId: screen.makingId == SdkSidecarProgramActKeep ? screen.makingKey : "",
+                            onKeep: askKeep
+                        )
                     }
                     if page.isPartial || screen.hasStatusFailed {
                         KitPageNote(sidecarText("programs_partial"))
@@ -206,6 +216,14 @@ private struct BotProgramBody: View {
         )
     }
 
+    private func askKeep(_ text: BotProgramScreen.NotChecked.Text) {
+        asked = KitConfirmation(
+            title: sidecarText("programs_keep_title"),
+            message: BotProgramWords.keepQuestion(text),
+            action: KitAction(label: sidecarText("programs_keep")) { controller?.keepText(text.id) }
+        )
+    }
+
     private func askRevoke(_ link: BotProgramScreen.Link) {
         asked = KitConfirmation(
             title: sidecarText("programs_revoke_title"),
@@ -230,6 +248,42 @@ private struct BotProgramBody: View {
                 controller?.setParallel(models, isParallel)
             }
         )
+    }
+}
+
+// MARK: off, after a device was removed
+
+/// Why the program is off, and the texts that it can go on with. Nothing is
+/// chosen for the person.
+private struct BotProgramOff: View {
+    let notChecked: BotProgramScreen.NotChecked
+    /// the version that is being kept, "" for none
+    let keepingId: String
+    let onKeep: (BotProgramScreen.NotChecked.Text) -> Void
+
+    var body: some View {
+        KitSection(title: sidecarText("programs_not_checked_title")) {
+            KitGroup {
+                KitCardText(
+                    text: sidecarText("programs_not_checked_body", BotProgramWords.removed(notChecked.deviceName))
+                )
+                if notChecked.texts.isEmpty {
+                    KitCardText(text: sidecarText("programs_not_checked_elsewhere"), isMuted: true)
+                }
+                ForEach(notChecked.texts) { text in
+                    KitRow(
+                        title: text.name,
+                        supporting: BotProgramWords.lines(of: text),
+                        end: keepingId == text.id
+                            ? .busy
+                            : .act(KitAction(label: sidecarText("programs_keep"), isEnabled: keepingId.isEmpty) {
+                                onKeep(text)
+                            }),
+                        isWhole: true
+                    )
+                }
+            }
+        }
     }
 }
 
@@ -676,7 +730,14 @@ private struct BotProgramAbout: View {
     /// Whom it is for, and the way to leave it to the network's own members.
     @ViewBuilder
     private func audience(_ link: BotProgramScreen.Link) -> some View {
-        if let words = BotArchiveWords.audience(link.audienceId, now: link.audienceNowId) {
+        // why it is shut says more than that it is
+        if !link.offDeviceId.isEmpty {
+            KitRow(
+                title: sidecarText("programs_audience"),
+                supporting: sidecarText("programs_share_off_removed", BotProgramWords.removed(link.offDeviceName)),
+                isWhole: true
+            )
+        } else if let words = BotArchiveWords.audience(link.audienceId, now: link.audienceNowId) {
             KitRow(
                 title: sidecarText("programs_audience"), supporting: words, end: narrow(link), isWhole: true
             )

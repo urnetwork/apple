@@ -177,4 +177,15 @@ struct CalendarsTests {
         #expect(CalendarsWords.title(event(title: "")) == sidecarText("calendar_events_untitled"))
         #expect(CalendarsWords.facts(shown).contains { $0.value == "Harbor" })
     }
+
+    @Test func howTheServerWasReachedIsSaidWhereItDiffersOrShows() {
+        #expect(CalendarsWords.over(SdkSidecarCalendarOverDevice, isOwn: true)
+            == sidecarText("calendar_add_over_is_device"))
+        #expect(CalendarsWords.over(SdkSidecarCalendarOverDevice, isOwn: false)
+            == sidecarText("calendar_add_over_rule_device"))
+        #expect(CalendarsWords.over(SdkSidecarCalendarOverNetwork, isOwn: false) == nil)
+        #expect(CalendarsWords.over(SdkSidecarCalendarOverNetwork, isOwn: true)
+            == sidecarText("calendar_add_over_rule_network"))
+        #expect(CalendarsWords.over("", isOwn: true) == nil)
+    }
 }

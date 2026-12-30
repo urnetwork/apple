@@ -102,6 +102,15 @@ struct ModelTuningScreen: SidecarScreenValue {
         var sentDay = ""
     }
 
+    /// What a tuning without a result measured, once a change ended it or an
+    /// update paused it.
+    struct Unfinished: Equatable {
+        let runs: Int
+        let canSend: Bool
+        /// "" while it wasn't sent
+        let sentDay: String
+    }
+
     /// The page that sends a result, with all that goes.
     struct Send {
         var shown = KitShown.loading
@@ -161,6 +170,9 @@ struct ModelTuningScreen: SidecarScreenValue {
     /// it pauses while the person is out of the app
     var pausesAway = false
     var result: Result?
+    /// the app was updated since it paused
+    var isUpdated = false
+    var unfinished: Unfinished?
     /// what the page's one button at its foot does, and one that may stand
     /// beside it, quieter: an SdkSidecarTuningAct*, "" for none
     var firstActId = ""
@@ -243,6 +255,12 @@ private final class ModelTuningChanges: NSObject, SdkSidecarModelTuningListenerP
 
 // MARK: from the sdk's values
 
+extension ModelTuningScreen.Unfinished {
+    init(_ unfinished: SdkSidecarTuningUnfinished) {
+        self.init(runs: unfinished.runs, canSend: unfinished.canSend, sentDay: unfinished.sentDay)
+    }
+}
+
 private extension ModelTuningScreen {
     init(_ snapshot: SdkSidecarModelTuningSnapshot) {
         version = snapshot.version
@@ -271,6 +289,8 @@ private extension ModelTuningScreen {
         goOnLimitText = snapshot.goOnLimitText
         pausesAway = snapshot.pausesAway
         result = snapshot.result.map(Result.init)
+        isUpdated = snapshot.updated
+        unfinished = snapshot.unfinished.map(Unfinished.init)
         firstActId = snapshot.firstActId
         secondActId = snapshot.secondActId
         start = snapshot.start.map {

@@ -85,7 +85,8 @@ struct BotArea: View {
                 onFile: { open(.file(FileEditorTarget(words: $0, agentId: $1))) },
                 onNew: { run(command: SdkSidecarBotCommandNew) },
                 onCompact: { run(command: SdkSidecarBotCommandCompact) },
-                onErase: { open(.account(.privacy(.erase(.session(runId: $0))))) }
+                onErase: { open(.account(.privacy(.erase(.session(runId: $0))))) },
+                onHiddenTexts: { open(.hiddenTexts) }
             )
         case .remoteSession(let session):
             BotRemoteSessionView(
@@ -112,6 +113,8 @@ struct BotArea: View {
             )
         case .unsavedWork:
             KeptView()
+        case .hiddenTexts:
+            HiddenTextsView(onLeave: open.close)
         case .attachedRuns(let runId):
             BotAttachedView(runId: runId)
         case .models:

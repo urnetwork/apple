@@ -319,6 +319,9 @@ private struct ComposeFoot: View {
         if screen.isRefused, screen.errorId == "MAIL_BUSY" {
             return (sidecarText("burner_send_busy"), .caution, nil)
         }
+        if screen.isRefused, let sentBefore = ComposeWords.sentBefore(screen.sentBeforeAt) {
+            return (sentBefore, .danger, nil)
+        }
         if screen.isRefused {
             return (sidecarText("burner_not_sent"), .danger, ComposeWords.refusal(screen.errorId))
         }
@@ -331,6 +334,16 @@ private struct ComposeFoot: View {
         VStack(alignment: .leading, spacing: 0) {
             if let standing {
                 line(standing.words, standing.tone, more: standing.more)
+            }
+            // under its line, at the line's start: Send stays where it was
+            if screen.isRefused, screen.sentBeforeAt != nil {
+                KitButton(
+                    action: KitAction(
+                        label: sidecarText("mail_send_again_anyway"),
+                        isEnabled: !screen.isSending && controller != nil
+                    ) { controller?.sendAnyway() },
+                    weight: .text
+                )
             }
             if screen.isAgain, !screen.isOnApproval, !screen.isWaiting {
                 line(sidecarText("burner_send_again_twice"), .caution)

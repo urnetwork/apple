@@ -288,6 +288,22 @@ func TestAnEmailChangeLooksUpALostAnswer(t *testing.T) {
 	)
 }
 
+// A request for codes or a confirmation without an answer may still run, and a new request for codes stops the first ones:
+// both buttons wait, as on the other apps.
+func TestAnEmailChangeWaitsAfterALostAnswer(t *testing.T) {
+	const model = "app/network/Main/Account/Settings/EmailChangeModel.swift"
+	code := apiOutcomesCode(t, model)
+	apiOutcomesRequire(t, model, code,
+		`var canSendCodes: Bool { !isBusy && !isHeld && `,
+		`var canConfirm: Bool { !isBusy && !isHeld && `,
+		`guard canSendCodes else { return }`,
+		`guard outcome == SdkRecheckOutcomeUnknown else { return } let millis = max(Self.holdMillis, retryAfterMillis ?? 0) isHeld = true`,
+	)
+	if got := strings.Count(code, "holdIfUnknown(change?.outcome, retryAfterMillis: change?.retryAfterMillis)"); got != 2 {
+		t.Errorf("%s waits after %d of its 2 requests", model, got)
+	}
+}
+
 // The wallet's code may have been sent and the wallet disconnected without an
 // answer, and Claim now never shows the sdk's own text.
 func TestEarningsSayAnUnknownOutcome(t *testing.T) {

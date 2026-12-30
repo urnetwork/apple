@@ -55,8 +55,14 @@ final class EmailChangeModel: ObservableObject {
     @Published private(set) var isBusy = false
     @Published private(set) var errorMessage: String?
 
+    /// The next request waits a few seconds after one without an answer: it may
+    /// still run, and a new request for codes stops the first ones.
+    @Published private(set) var isHeld = false
+
     /// a request for codes got no answer: a change may wait for them
     private var mayWait = false
+
+    private static let holdMillis: Int64 = 5_000
 
     private let api: UrApiServiceProtocol
 
@@ -72,12 +78,12 @@ final class EmailChangeModel: ObservableObject {
     }
 
     var canSendCodes: Bool {
-        !isBusy && !newEmail.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+        !isBusy && !isHeld && !newEmail.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
     }
 
     /// every code not yet accepted is entered
     var canConfirm: Bool {
-        !isBusy
+        !isBusy && !isHeld
             && (currentConfirmed || !currentCode.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
             && (newConfirmed || !newCode.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
     }
@@ -86,7 +92,7 @@ final class EmailChangeModel: ObservableObject {
     /// address. The address is checked here first (ValidateEmailChangeAddress).
     func sendCodes() async {
         let email = newEmail.trimmingCharacters(in: .whitespacesAndNewlines)
-        guard !isBusy, !email.isEmpty else {
+        guard canSendCodes else {
             return
         }
         if !SdkValidateEmailChangeAddress(email).isEmpty {
@@ -97,6 +103,7 @@ final class EmailChangeModel: ObservableObject {
         errorMessage = nil
         let change = await api.authEmailChange(newEmail: email)
         isBusy = false
+        holdIfUnknown(change?.outcome, retryAfterMillis: change?.retryAfterMillis)
         if change?.outcome == SdkRecheckOutcomeUnknown {
             mayWait = true
             errorMessage = String(localized: "We couldn't confirm the codes were sent. Check your inbox, and wait a moment before asking again: a new request makes the first codes stop working.")
@@ -132,6 +139,7 @@ final class EmailChangeModel: ObservableObject {
             newEmail: newEmail
         )
         isBusy = false
+        holdIfUnknown(change?.outcome, retryAfterMillis: change?.retryAfterMillis)
         // the sheet was cancelled while the codes were on their way
         guard case .enterCodes = step else {
             return false
@@ -169,6 +177,18 @@ final class EmailChangeModel: ObservableObject {
             errorMessage = String(localized: "Your email isn't changed yet. Try again: a code that wasn't used still works.")
         }
         return false
+    }
+
+    private func holdIfUnknown(_ outcome: String?, retryAfterMillis: Int64?) {
+        guard outcome == SdkRecheckOutcomeUnknown else {
+            return
+        }
+        let millis = max(Self.holdMillis, retryAfterMillis ?? 0)
+        isHeld = true
+        Task { [weak self] in
+            try? await Task.sleep(nanoseconds: UInt64(millis) * 1_000_000)
+            self?.isHeld = false
+        }
     }
 
     /// The sheet closed while the codes were waiting, or may have been: the

@@ -23,6 +23,7 @@ enum GitWords {
             guard !hostName.isEmpty else { return sidecarText("git_refused_host_unknown") }
             let changed = sidecarText("git_refused_host_changed", sidecarAddress(hostName))
             return shown.map { changed + "\n" + fingerprint($0) } ?? changed
+        case SdkSidecarGitRefusedHostKnown: return sidecarText("git_refused_host_known")
         case SdkSidecarGitRefusedHostUnknown: return sidecarText("git_refused_host_unknown")
         case SdkSidecarGitRefusedKeyNotPrivate: return sidecarText("git_refused_key_not_private")
         case SdkSidecarGitRefusedKeyPassphrase: return sidecarText("git_refused_key_passphrase")
@@ -38,6 +39,7 @@ enum GitWords {
         case SdkSidecarGitRefusedOff: return sidecarText("git_refused_off")
         case SdkSidecarGitRefusedOwnConnection: return sidecarText("git_refused_own_connection")
         case SdkSidecarGitRefusedOwnOff: return sidecarText("git_refused_own_off")
+        case SdkSidecarGitRefusedOwnUnneeded: return sidecarText("git_refused_own_unneeded")
         case SdkSidecarGitRefusedPolicyUnread: return sidecarText("git_refused_policy_unread")
         case SdkSidecarGitRefusedUnavailable: return sidecarText("git_refused_unavailable")
         case SdkSidecarGitRefusedUnreachable: return sidecarText("git_refused_unreachable")

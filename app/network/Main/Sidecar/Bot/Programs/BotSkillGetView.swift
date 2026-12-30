@@ -224,7 +224,8 @@ private struct BotSkillCard: View {
                     ]),
                     isWhole: true
                 )
-                if hasPrice {
+                // 0 is no price to tell, not one of nothing: a review tells it, or says what is wrong
+                if hasPrice && skill.pricePerHourNanoUsd != 0 {
                     KitRow(
                         title: BotSkillWords.perHour(skill.pricePerHourNanoUsd),
                         supporting: sidecarText("skills_hour"), isWhole: true

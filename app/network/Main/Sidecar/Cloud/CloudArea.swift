@@ -28,6 +28,7 @@ struct CloudArea: View {
                 links: CloudSetupLinks(
                     approvals: { open(.approvals(.pending)) },
                     machines: { open(.cloud(.machines(machineId: $0))) },
+                    // the machine is only named by now: the move to it is chosen there
                     moveStorage: { open(.storage(.moveTo(.device))) },
                     back: open.back
                 )
@@ -39,6 +40,7 @@ struct CloudArea: View {
                     setup: { machineId, kindId in
                         open(.cloud(.setup(purposeId: CloudWords.purpose(ofKind: kindId), machineId: machineId)))
                     },
+                    // off the machine that is to be deleted: no move stands yet
                     moveStorage: { open(.storage(.moveTo(.device))) }
                 )
             )

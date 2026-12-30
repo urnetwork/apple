@@ -229,8 +229,8 @@ func TestLightThemeColorsetsKeepDarkAndTakeLight(t *testing.T) {
 		{name: "UrElectricBlue", dark: "0039DE", light: "2A60FF"}, // the button blue
 		{name: "UrPink", dark: "ED8FFF", light: "A417B4"},         // the pink link
 		{name: "UrCoral", dark: "FF6C58", light: "E5351D"},        // the coral
-		{name: "UrGreen", dark: "87FB67", light: "185710"},     // success text
-		{name: "UrLightBlue", dark: "D6E6F4", light: "245785"}, // info blue
+		{name: "UrGreen", dark: "87FB67", light: "185710"},        // success text
+		{name: "UrLightBlue", dark: "D6E6F4", light: "245785"},    // info blue
 		{name: "UrLightYellow", dark: "EFF7BB", light: "4F5C00"},
 		{name: "UrYellow", dark: "E6EA23", light: "4F5C00"},
 		{name: "UrNavyBlue", dark: "1A1460", light: "1A1460"},

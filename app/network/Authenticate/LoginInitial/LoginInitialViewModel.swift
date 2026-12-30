@@ -375,13 +375,23 @@ extension LoginInitialView.ViewModel {
     }
 }
 
+/// What a wallet's sign-in shows where nobody can tell whether it went
+/// through: its challenge is spent, so the wallet signs a new one. nil for any
+/// other answer.
+func walletSignInUnconfirmedText(_ result: AuthLoginResult) -> String? {
+    guard case .failure(let error) = result, ApiFailure.of(error)?.outcomeUnknown == true else {
+        return nil
+    }
+    return String(localized: "We couldn't confirm the sign-in. Sign with your wallet again.")
+}
+
 /// What a refused Bittensor sign-in shows instead of the generic line: a
 /// signature pasted from `walletId` that is not from the entered address (the
 /// server's signature_mismatch), in that wallet's words. nil for any other
 /// answer, and for a wallet that signed itself (a browser bridge).
 func bittensorSignInFailureText(_ result: AuthLoginResult, walletId: String, platform: String = BittensorWallet.platform) -> String? {
     guard case .failure(let error) = result, error is WalletSignatureMismatchError else {
-        return nil
+        return walletSignInUnconfirmedText(result)
     }
     return BittensorWallet.signatureMismatchText(walletId: walletId, platform: platform)
 }

@@ -55,6 +55,19 @@ final class EmailChangeModel: ObservableObject {
     @Published private(set) var isBusy = false
     @Published private(set) var errorMessage: String?
 
+    /// The next request waits a few seconds after one without an answer: it may
+    /// still run, and a new request for codes stops the first ones.
+    @Published private(set) var isHeld = false
+
+    /// a request for codes got no answer: a change may wait for them
+    private var mayWait = false
+    /// a confirmation got no answer: the email may be changed
+    private var mayBeChanged = false
+    /// the sheet closed: a request that still runs says what waits
+    private var isClosed = false
+
+    private static let holdMillis: Int64 = 5_000
+
     private let api: UrApiServiceProtocol
 
     init(api: UrApiServiceProtocol) {
@@ -69,12 +82,12 @@ final class EmailChangeModel: ObservableObject {
     }
 
     var canSendCodes: Bool {
-        !isBusy && !newEmail.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+        !isBusy && !isHeld && !newEmail.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
     }
 
     /// every code not yet accepted is entered
     var canConfirm: Bool {
-        !isBusy
+        !isBusy && !isHeld
             && (currentConfirmed || !currentCode.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
             && (newConfirmed || !newCode.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
     }
@@ -83,29 +96,43 @@ final class EmailChangeModel: ObservableObject {
     /// address. The address is checked here first (ValidateEmailChangeAddress).
     func sendCodes() async {
         let email = newEmail.trimmingCharacters(in: .whitespacesAndNewlines)
-        guard !isBusy, !email.isEmpty else {
+        guard canSendCodes else {
             return
         }
         if !SdkValidateEmailChangeAddress(email).isEmpty {
             errorMessage = Self.text(code: SdkAuthEmailChangeErrorCodeInvalidEmail, message: "")
             return
         }
+        isClosed = false
         isBusy = true
         errorMessage = nil
-        let (result, err) = await api.authEmailChange(newEmail: email)
+        let change = await api.authEmailChange(newEmail: email)
         isBusy = false
-        if let err {
-            errorMessage = requestFailedText(err)
+        holdIfUnknown(change?.outcome, retryAfterMillis: change?.retryAfterMillis)
+        if isClosed {
+            // the codes are sent, or may be, for a sheet that is gone
+            if change?.outcome == SdkRecheckOutcomeUnknown
+                || (change?.outcome == SdkRecheckOutcomeDone && change?.result?.error == nil) {
+                mayWait = true
+            }
+            cancelIfWaiting()
             return
         }
-        guard let result else {
-            errorMessage = Self.genericText
+        if change?.outcome == SdkRecheckOutcomeUnknown {
+            mayWait = true
+            errorMessage = String(localized: "We couldn't confirm the codes were sent. Check your inbox, and wait a moment before asking again: a new request makes the first codes stop working.")
             return
         }
-        if let error = result.error {
+        if let error = change?.result?.error {
             errorMessage = Self.text(code: error.code, message: error.message)
             return
         }
+        guard change?.outcome == SdkRecheckOutcomeDone, let result = change?.result else {
+            errorMessage = Self.failedText(kind: change?.errorKind)
+            return
+        }
+        mayWait = false
+        mayBeChanged = false
         currentCode = ""
         newCode = ""
         currentConfirmed = false
@@ -114,31 +141,54 @@ final class EmailChangeModel: ObservableObject {
     }
 
     /// Confirms with the codes not yet accepted. True once the change is
-    /// complete.
+    /// complete, for a sheet that closed meanwhile too.
     func confirm() async -> Bool {
-        guard case .enterCodes = step, canConfirm else {
+        guard case .enterCodes(_, let newEmail) = step, canConfirm else {
             return false
         }
+        isClosed = false
         isBusy = true
         errorMessage = nil
-        let (result, err) = await api.authEmailChangeConfirm(
-            currentCode: currentConfirmed ? "" : currentCode,
-            newCode: newConfirmed ? "" : newCode
-        )
+        let isChanged = await confirmed(newEmail: newEmail)
         isBusy = false
-        // the sheet was cancelled while the codes were on their way
-        guard case .enterCodes = step else {
+        // a confirmation that may still run is left alone: its change is made,
+        // or its codes expire
+        if isClosed, !isChanged, errorMessage != Self.unconfirmedText {
+            cancelIfWaiting()
+        }
+        return isChanged
+    }
+
+    private func confirmed(newEmail: String) async -> Bool {
+        let change = await api.authEmailChangeConfirm(
+            currentCode: currentConfirmed ? "" : currentCode,
+            newCode: newConfirmed ? "" : newCode,
+            newEmail: newEmail
+        )
+        holdIfUnknown(change?.outcome, retryAfterMillis: change?.retryAfterMillis)
+        if change?.outcome == SdkRecheckOutcomeUnknown {
+            mayBeChanged = true
+            errorMessage = Self.unconfirmedText
             return false
         }
-        if let err {
-            errorMessage = requestFailedText(err)
-            return false
-        }
-        guard let result else {
-            errorMessage = Self.genericText
+        guard let result = change?.result else {
+            errorMessage = Self.failedText(kind: change?.errorKind)
             return false
         }
         if let error = result.error {
+            if error.code == SdkAuthEmailChangeErrorCodeNoChange, change?.errorKind.isEmpty == true, mayBeChanged {
+                // the server says the same of a change that the confirmation
+                // without an answer made: the account's email tells which it is
+                let email = try? await api.networkUser().emailSignIn()
+                guard let email else {
+                    errorMessage = Self.unconfirmedText
+                    return false
+                }
+                if email.caseInsensitiveCompare(newEmail) == .orderedSame {
+                    step = .done(email: email, otherSessionsSignedOut: false)
+                    return true
+                }
+            }
             if error.endsRequest() {
                 // nothing waits any more (expired, too many wrong codes, or
                 // the address was taken): the change starts again
@@ -158,30 +208,57 @@ final class EmailChangeModel: ObservableObject {
         // one code accepted, the other still to enter
         currentConfirmed = !result.needsCurrentCode()
         newConfirmed = !result.needsNewCode()
+        if change?.errorKind.isEmpty == false {
+            // the answer was lost, and the change still waits
+            errorMessage = String(localized: "Your email isn't changed yet. Try again: a code that wasn't used still works.")
+        }
         return false
     }
 
-    /// The sheet closed while the codes were waiting: the change ends, fire
-    /// and forget, so its codes stop working.
-    func cancelIfWaiting() {
-        guard case .enterCodes = step else {
+    private func holdIfUnknown(_ outcome: String?, retryAfterMillis: Int64?) {
+        guard outcome == SdkRecheckOutcomeUnknown else {
             return
         }
-        step = .enterEmail
+        let millis = max(Self.holdMillis, retryAfterMillis ?? 0)
+        isHeld = true
+        Task { [weak self] in
+            try? await Task.sleep(nanoseconds: UInt64(millis) * 1_000_000)
+            self?.isHeld = false
+        }
+    }
+
+    /// The sheet closed while the codes were waiting, or may have been: the
+    /// change ends, fire and forget, so its codes stop working. A request that
+    /// still runs isn't cut short: once its answer is there, it ends the change
+    /// that waits, or says that the email is changed.
+    func cancelIfWaiting() {
+        isClosed = true
+        guard !isBusy else {
+            return
+        }
+        if case .enterCodes = step {
+            step = .enterEmail
+        } else if !mayWait {
+            return
+        }
+        mayWait = false
         let api = api
         Task {
             _ = await api.authEmailChangeCancel()
         }
     }
 
-    /// A request that failed before the server answered: without the network
-    /// credential the sdk never sent it (ErrNetworkCredentialRequired).
-    private func requestFailedText(_ err: Error) -> String {
-        print("[EmailChange] request error: \(err.localizedDescription)")
-        if !api.hasNetworkCredential() {
-            return Self.text(code: SdkAuthEmailChangeErrorCodeOwnerOnly, message: "")
+    /// A request that changed nothing, by the sdk's kind of its failure:
+    /// without the network credential it was never sent.
+    private static func failedText(kind: String?) -> String {
+        if kind == SdkApiErrorKindNotSent {
+            return text(code: SdkAuthEmailChangeErrorCodeOwnerOnly, message: "")
         }
-        return Self.genericText
+        return ApiFailure(kind: kind ?? "").text(failed: genericText)
+    }
+
+    private static var unconfirmedText: String {
+        String(localized: "We couldn't confirm the change yet. Wait a moment, then try again: a code that wasn't used still works.")
     }
 
     static var genericText: String {

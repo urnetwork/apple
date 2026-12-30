@@ -151,10 +151,7 @@ private struct NamePage: View {
             KitGroup {
                 KitCardText(text: NameWords.name(screen.name), isLarge: true)
                 if let binding = NameWords.binding(screen) {
-                    KitRow(
-                        title: binding, supporting: screen.handle.isEmpty ? nil : sidecarAddress(screen.handle),
-                        isWhole: true
-                    )
+                    KitRow(title: binding, isWhole: true)
                 }
                 if screen.canAct {
                     KitRow(title: sidecarText("programs_edit"), end: .go(), isEnabled: isIdle) { isEditing = true }

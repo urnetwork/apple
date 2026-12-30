@@ -63,6 +63,10 @@ struct LeftDataScreen: SidecarScreenValue, Equatable {
     var isErasing: Bool { stateId == SdkSidecarLeftDataErasing }
     var isErased: Bool { stateId == SdkSidecarLeftDataErased }
     var hasFailed: Bool { stateId == SdkSidecarLeftDataFailed }
+    /// a Mac: an ur that the app didn't start has the data, so it isn't the
+    /// app's to erase, and ur logout is the way out
+    var isUrs: Bool { stateId == SdkSidecarLeftDataOffersUrLogout }
+    var hasButton: Bool { stateId == SdkSidecarLeftDataOffer || isUrs || isOpen }
 }
 
 /// Only the person's press on the red button erases: no link, notice or agent
@@ -127,14 +131,22 @@ struct LeftDataErase: View {
     @EnvironmentObject private var host: SidecarHost
     @EnvironmentObject private var deviceManager: DeviceManager
     @StateObject private var holder = SidecarScreenHolder<() -> LeftDataController?, LeftDataController> { $0() }
+    @State private var isNamingUr = false
 
     var body: some View {
         VStack(spacing: 0) {
-            if holder.screen?.stateId == SdkSidecarLeftDataOffer || holder.screen?.isOpen == true {
+            if let screen = holder.screen, screen.hasButton {
                 KitButton(
-                    action: KitAction(label: sidecarText("left_data_erase")) { holder.controller?.ask() }, weight: .text
+                    action: KitAction(label: sidecarText("left_data_erase")) {
+                        if screen.isUrs { isNamingUr = true } else { holder.controller?.ask() }
+                    },
+                    weight: .text
                 )
                 .padding(.top, KitSpace.xl)
+                .sheetOffTheFold(isPresented: $isNamingUr) {
+                    LeftDataOfUr { isNamingUr = false }
+                        .environmentObject(ThemeManager.sheet)
+                }
             }
         }
         .onAppear { follow(deviceManager.networkSpace) }
@@ -164,6 +176,23 @@ struct LeftDataErase: View {
             networkSpace.flatMap { host.openLeftData(of: $0) }, id: networkSpace.map { AnyHashable(ObjectIdentifier($0)) },
             isShown: true
         )
+    }
+}
+
+/// In the question's place on a Mac whose own ur has the data: nothing to erase
+/// here, and the command that does it.
+private struct LeftDataOfUr: View {
+    let onClose: () -> Void
+
+    var body: some View {
+        KitSheet(heading: sidecarText("left_data_title")) {
+            KitSection {
+                KitPlainText(text: sidecarText("sign_out_own_ur", sidecarAddress("ur logout")))
+            }
+        } foot: {
+            KitButton(action: KitAction(label: String(localized: "Close"), run: onClose), weight: .primary, isFullWidth: true)
+        }
+        .presentationDetents([.medium, .large])
     }
 }
 

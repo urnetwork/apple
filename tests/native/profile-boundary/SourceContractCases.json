@@ -297,5 +297,29 @@
     "name": "safe_multiline_division",
     "source": "import NetworkExtension\n\nfunc audit(_ count: Int, _ chunkSize: Int) -> Int {\n    return max(\n        1,\n        (count + chunkSize - 1)\n            / chunkSize\n    )\n}\n",
     "want_reject": false
+  },
+  {
+    "name": "bare_regex_feature_closure_division",
+    "source": "import NetworkExtension\n\nfunc audit(_ parts: [Double]) -> Double {\n    return parts.reduce(0) { $0 + $1 } / Double(max(1, parts.count))\n}\n",
+    "want_reject": false,
+    "compiler_flags": [
+      "-enable-bare-slash-regex"
+    ]
+  },
+  {
+    "name": "reject_stop_after_closure_division",
+    "source": "import NetworkExtension\n\nfunc audit(_ manager: NETunnelProviderManager, _ parts: [Double]) {\n    let share = parts.reduce(0) { $0 + $1 } / 2; manager.connection.stopVPNTunnel(); _ = share / 3\n}\n",
+    "want_reject": true,
+    "compiler_flags": [
+      "-enable-bare-slash-regex"
+    ]
+  },
+  {
+    "name": "bare_regex_feature_string_mask_after_brace",
+    "source": "import NetworkExtension\n\nfunc audit(_ manager: NETunnelProviderManager) {\n    if manager.isEnabled {}\n    /\"/; manager.connection.stopVPNTunnel(); /\"x/\n}\n",
+    "want_reject": true,
+    "compiler_flags": [
+      "-enable-bare-slash-regex"
+    ]
   }
 ]

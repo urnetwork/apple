@@ -45,6 +45,8 @@ struct BridgeSignInScreen: SidecarScreenValue {
     var host = ""
     /// the paths and invites may be changed here
     var canEditRules = false
+    /// why they may not, an SdkSidecarBridgeRules*, "" where they may
+    var rulesReasonId = ""
     /// why the rest may not, an SdkSidecarBridgeFixed*, "" where it may
     var fixedId = ""
     var isSignInOn = false
@@ -95,6 +97,7 @@ final class BridgeSignInController: SidecarScreenController {
         next.shown = KitShown(snapshot.read)
         next.host = snapshot.host
         next.canEditRules = snapshot.canEditRules
+        next.rulesReasonId = snapshot.rulesReasonId
         next.fixedId = snapshot.fixedId
         next.isSignInOn = snapshot.signInOn
         next.audienceId = snapshot.audienceId

@@ -26,8 +26,8 @@ private struct MigrationBarSlot: ViewModifier {
         content
             .safeAreaInset(edge: .top, spacing: 0) {
                 if let bar = sidecarShell.screen.bar {
-                    MigrationBar(bar: bar) { screenId in
-                        guard let page = AccountNavigationPath(screenId: screenId) else { return }
+                    MigrationBar(bar: bar) {
+                        guard let page = bar.page else { return }
                         deepLinkRouter.open(.place(.account([page])))
                     }
                 }
@@ -39,8 +39,8 @@ struct MigrationBar: View {
     @EnvironmentObject private var themeManager: ThemeManager
 
     let bar: SidecarMigrationBar
-    /// opens the screen of this name
-    let open: (String) -> Void
+    /// opens its page
+    let open: () -> Void
 
     var body: some View {
         HStack(spacing: KitSpace.s) {
@@ -55,7 +55,7 @@ struct MigrationBar: View {
             .accessibilityElement(children: .combine)
             .accessibilityAddTraits(.updatesFrequently)
             if let label = bar.actionLabel {
-                KitButton(action: KitAction(label: label) { open(bar.screenId) }, weight: .text)
+                KitButton(action: KitAction(label: label) { open() }, weight: .text)
             }
         }
         .padding(.leading, KitSpace.edge)

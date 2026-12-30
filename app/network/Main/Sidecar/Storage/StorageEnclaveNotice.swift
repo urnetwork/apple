@@ -4,7 +4,7 @@
 //
 //  That the network's storage is closed in its enclave, or soon will be, with
 //  the one button that helps: over Bot's sessions, on top of the storage, and
-//  under what a move says that waits for it. That the storage has to be out by a
+//  under what the page of a move says. That the storage has to be out by a
 //  day stands beside it until it is out: nothing puts it away.
 //
 

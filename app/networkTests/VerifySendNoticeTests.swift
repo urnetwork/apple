@@ -38,6 +38,17 @@ final class VerifySendNoticeTests: XCTestCase {
         XCTAssertEqual(VerifySendNotice.decide(transportError: true, code: nil, message: nil, retryAfterSeconds: 0), .sendFailed)
     }
 
+    // Nothing says whether the code went out: it is no failed send.
+    func testAnUnconfirmedSendSaysSo() {
+        let failed = VerifySendNotice.sendFailed
+        let unconfirmed = VerifySendNotice.unconfirmed
+        XCTAssertNotNil(unconfirmed.errorMessage)
+        XCTAssertNotEqual(unconfirmed.errorMessage, failed.errorMessage)
+        XCTAssertNotNil(unconfirmed.resetErrorMessage)
+        XCTAssertNotEqual(unconfirmed.resetErrorMessage, failed.resetErrorMessage)
+        XCTAssertEqual(VerifySendNotice.callFailed(NSError(domain: "test", code: 1)), .sendFailed)
+    }
+
     func testNoErrorIsSent() {
         XCTAssertEqual(VerifySendNotice.decide(transportError: false, code: nil, message: nil, retryAfterSeconds: 0), .sent)
         XCTAssertEqual(VerifySendNotice.decide(transportError: false, code: "", message: nil, retryAfterSeconds: 0), .sent)

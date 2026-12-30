@@ -61,8 +61,9 @@ protocol EarningsClient: AnyObject {
     /// /sn/wallet/disconnect-code)
     func walletDisconnectCode() async -> (result: SdkSnWalletDisconnectCodeResult?, err: Error?)
     /// disconnects the network's payout wallet with the emailed code (POST
-    /// /sn/wallet/disconnect)
-    func walletDisconnect(code: String) async -> (result: SdkSnWalletDisconnectResult?, err: Error?)
+    /// /sn/wallet/disconnect), and reads the wallet where the answer was lost;
+    /// nil without an api
+    func walletDisconnect(code: String) async -> SdkSnWalletDisconnectRecheck?
 
     // gas key and claims
     /// stores the vault and coordinator addresses from the server's epoch
@@ -264,16 +265,16 @@ final class EarningsSdkClient: EarningsClient {
         }
     }
 
-    func walletDisconnect(code: String) async -> (result: SdkSnWalletDisconnectResult?, err: Error?) {
+    func walletDisconnect(code: String) async -> SdkSnWalletDisconnectRecheck? {
         guard let api else {
-            return (nil, EarningsClientError.sdkUnavailable)
+            return nil
         }
         return await withCheckedContinuation { continuation in
-            let callback = SnWalletDisconnectCallback { result, err in
-                continuation.resume(returning: (result, err))
+            let callback = SnWalletDisconnectRecheckCallback { recheck, _ in
+                continuation.resume(returning: recheck)
             }
             // the sdk normalizes the code (NormalizeEmailChangeCode)
-            api.snWalletDisconnect(code, callback: callback)
+            api.snWalletDisconnectAndRecheck(code, callback: callback)
         }
     }
 
@@ -577,7 +578,7 @@ final class EarningsSdkClient: EarningsClient {
 
     func claimNow(coldkeySs58: String) async -> SnClaimNowOutcome {
         guard let device else {
-            return .failed("local_state_unavailable")
+            return .failed(SnClaimText.claimNowFailed(code: ""))
         }
         let result: SdkSnClaimNowResult? = await withCheckedContinuation { continuation in
             device.snClaimNow(coldkeySs58, callback: SnClaimNowCallback { result, _ in
@@ -585,10 +586,10 @@ final class EarningsSdkClient: EarningsClient {
             })
         }
         guard let result else {
-            return .failed("empty_result")
+            return .failed(SnClaimText.claimNowFailed(code: ""))
         }
-        if let error = Self.error(result.error) {
-            return .failed(error.localizedDescription)
+        if let error = result.error {
+            return .failed(SnClaimText.claimNowFailed(code: error.code))
         }
         if result.requested {
             return .requested
@@ -704,8 +705,8 @@ private class SnWalletDisconnectCodeCallback: OneShotSdkCallback<SdkSnWalletDisc
     }
 }
 
-private class SnWalletDisconnectCallback: OneShotSdkCallback<SdkSnWalletDisconnectResult, SdkSnWalletDisconnectCallbackProtocol>, SdkSnWalletDisconnectCallbackProtocol {
-    func result(_ result: SdkSnWalletDisconnectResult?, err: Error?) {
+private class SnWalletDisconnectRecheckCallback: OneShotSdkCallback<SdkSnWalletDisconnectRecheck, SdkSnWalletDisconnectRecheckCallbackProtocol>, SdkSnWalletDisconnectRecheckCallbackProtocol {
+    func result(_ result: SdkSnWalletDisconnectRecheck?, err: Error?) {
         handleResult(result, err: err)
     }
 }
@@ -934,7 +935,7 @@ extension EarningsClient {
     func walletDisconnectCode() async -> (result: SdkSnWalletDisconnectCodeResult?, err: Error?) {
         (nil, EarningsClientError.sdkUnavailable)
     }
-    func walletDisconnect(code: String) async -> (result: SdkSnWalletDisconnectResult?, err: Error?) {
-        (nil, EarningsClientError.sdkUnavailable)
+    func walletDisconnect(code: String) async -> SdkSnWalletDisconnectRecheck? {
+        nil
     }
 }

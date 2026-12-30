@@ -158,6 +158,7 @@ enum UnsentChangesWords {
         SdkSidecarStorageConflictErrorMoved: "unsent_error_moved",
         SdkSidecarStorageConflictErrorWaits: "unsent_error_waits",
         SdkSidecarStorageConflictErrorHolderOffline: "unsent_error_holder_offline",
+        SdkSidecarStorageConflictErrorNoRoom: "unsaved_queue_full",
         SdkSidecarStorageConflictErrorFolder: "unsent_error_folder",
         SdkSidecarStorageConflictErrorUnsure: "unsent_error_unsure",
     ]

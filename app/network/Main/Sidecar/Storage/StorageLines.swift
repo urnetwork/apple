@@ -197,6 +197,7 @@ enum StorageLineWords {
             return sidecarText("storage_move_offer_nothing_yet", button(line.buttonWordId) ?? "")
         case "storage_move_offer_paired": return sidecarText("storage_move_offer_paired", StorageWords.day(at))
         case "storage_move_wait_credit": return sidecarText("storage_move_wait_credit", money)
+        case "storage_ready": return sidecarText("storage_ready", size, device)
         case "storage_stays_devices_device":
             return sidecarText("storage_stays_devices_device", device, StorageMoveWords.list(line.names))
         case "storage_stays_lost_device":
@@ -254,8 +255,8 @@ enum StorageLineWords {
     static let plain: Set<String> = [
         "other_device_signs_out", "other_device_signs_out_unless",
         "storage_device_blocked_none", "storage_device_choose", "storage_device_offer_enclave_keep_on",
-        "storage_device_offer_enclave_two_devices", "storage_device_offer_servers", "storage_device_row",
-        "storage_end_deleted",
+        "storage_device_offer_enclave_two_devices", "storage_device_offer_servers",
+        "storage_device_row", "storage_end_deleted",
         "storage_end_held", "storage_end_moving", "storage_end_read_only", "storage_end_title", "storage_end_today",
         "storage_end_what",
         "storage_export_open_app", "storage_home_blocked_device", "storage_home_blocked_plan", "storage_home_done",

@@ -67,7 +67,7 @@ struct StorageMoveView: View {
 }
 
 struct StorageMovePage: View {
-    /// The computer in the person's cloud that the storage goes to.
+    /// The computer in the person's cloud that the storage goes to, or comes from.
     struct Enclave {
         var line: StorageEnclaveLine?
         var controller: StorageEnclaveController?
@@ -119,6 +119,13 @@ struct StorageMovePage: View {
                 askedId = nil
             }
         }
+        .kitOnChange(of: offersUnlock) { offersUnlock in
+            // its last reading can be a minute old, from before it started
+            // again, and Unlock would stay off until the next one
+            if offersUnlock {
+                enclave.controller?.refresh()
+            }
+        }
         .kitOnChange(of: move.flatMap(StorageMoveWords.news)) { news in
             if let news {
                 KitAnnouncement.say(news)
@@ -129,6 +136,11 @@ struct StorageMovePage: View {
                 KitAnnouncement.say(stop)
             }
         }
+    }
+
+    /// Whether the move waits for its enclave, with the button that opens it.
+    private var offersUnlock: Bool {
+        move.map { shown($0).contains { $0.act == .unlockEnclave } } ?? false
     }
 
     /// Gone with its button.
@@ -178,11 +190,13 @@ struct StorageMovePage: View {
                 }
             }
             if let move {
-                if move.waitsForId == SdkSidecarStorageMoveWaitsForEnclave, let line = enclave.line {
+                // whatever the move waits for: one that it comes out of can be
+                // locked too, and the move then waits for that device
+                if screen.clash == nil, let line = enclave.line {
                     // the move is what is on this page
                     StorageEnclaveNotice(
                         line: line, controller: enclave.controller, onMachine: onMachine, onMove: nil,
-                        isUnlockedBelow: true
+                        isUnlockedBelow: offersUnlock
                     )
                 }
                 others(move)

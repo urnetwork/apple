@@ -391,6 +391,7 @@ struct SheetDismissalWiringTests {
             "Main/Account/ApiKeys/ApiKeysView.swift",
             "Main/Account/Earnings/EarningsView.swift",
             "Main/Account/Settings/SettingsView.swift",
+            "Main/Account/Settings/UnsavedSeedphraseSheet.swift",
             "Main/Sidecar/Bridge/NetworkShares/NetworkSharesSheets.swift",
             "Main/Sidecar/Files/Links/FileLinkSheets.swift",
             "Main/Sidecar/SetUp/SetUpView.swift",
@@ -408,6 +409,7 @@ struct SheetDismissalWiringTests {
         for path in [
             "Authenticate/CreateNetworkInstant/CreateNetworkInstantView.swift",
             "Main/Account/Settings/SettingsView.swift",
+            "Main/Account/Settings/UnsavedSeedphraseSheet.swift",
         ] {
             let source = try Self.source(path)
             // the iPhone's is the first

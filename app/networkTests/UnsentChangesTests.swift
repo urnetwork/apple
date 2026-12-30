@@ -247,6 +247,8 @@ struct UnsentChangesTests {
             change.errorId = id
             #expect(UnsentChangesWords.error(change) == sidecarText("unsent_error_\(id)"))
         }
+        change.errorId = SdkSidecarStorageConflictErrorNoRoom
+        #expect(UnsentChangesWords.error(change) == sidecarText("unsaved_queue_full"))
         change.errorId = "a newer error"
         #expect(UnsentChangesWords.error(change) == sidecarText("unsent_error_failed"))
     }

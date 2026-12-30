@@ -226,9 +226,7 @@ enum StorageCopiesWords {
         } else if let awaySince = screen.awaySince {
             lines.append(sidecarText("storage_copy_away", holder, until(awaySince)))
         }
-        if screen.isHolderLocked {
-            lines.append(sidecarText("storage_copy_holder_locked", holder))
-        }
+        if screen.isHolderLocked { lines.append(sidecarText("storage_copy_holder_locked", holder)) }
         return lines
     }
 

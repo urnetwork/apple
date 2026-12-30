@@ -24,11 +24,10 @@ enum StorageWords {
 
     /// Why this device's storage stands apart from the network's, below where
     /// the data lives; nil for none and for a value that this build doesn't
-    /// know.
+    /// know. A device that keeps a storage of its own has the row that brings
+    /// its files in, and no sentence that it can't (owner decision 1593).
     static func apart(_ id: String) -> String? {
         switch id {
-        case SdkSidecarStorageApartKeeps: return sidecarText("storage_apart_keeps_own")
-        case SdkSidecarStorageApartOutside: return sidecarText("storage_apart_outside")
         case SdkSidecarStorageApartSignedOut: return sidecarText("storage_apart_signed_out")
         case SdkSidecarStorageApartFurther: return sidecarText("storage_apart_further")
         case SdkSidecarStorageApartSomeLeft: return sidecarText("storage_apart_some_left")
@@ -111,6 +110,7 @@ enum StorageWords {
 
     static func moving(_ moving: StorageScreen.Moving) -> String {
         switch moving.stateId {
+        case SdkSidecarStorageMovingFinishes: return sidecarText("storage_finishing_writes")
         case SdkSidecarStorageMovingWaits: return sidecarText("storage_moving_waits", sidecarName(moving.holderName))
         case SdkSidecarStorageMovingWaitsUnnamed: return sidecarText("storage_moving_waits_unnamed")
         default: return sidecarText("storage_moving")

@@ -63,6 +63,7 @@ struct MainNavigationSplitView: View {
         api: SdkApi,
         urApiService: UrApiServiceProtocol,
         device: SdkDeviceRemote,
+        networkId: SdkId?,
         earningsSession: EarningsSession,
         logout: @escaping () -> Void,
         providerListStore: ProviderListStore,
@@ -78,7 +79,7 @@ struct MainNavigationSplitView: View {
         self.device = device
         self.earningsSession = earningsSession
         self.providerListStore = providerListStore
-        _networkUserViewModel = StateObject(wrappedValue: NetworkUserViewModel(api: api))
+        _networkUserViewModel = StateObject(wrappedValue: NetworkUserViewModel(api: api, networkId: networkId?.idStr))
         
         // the sdk's referral controller, on this signed-in device
         _referralLinkViewModel = StateObject(wrappedValue: ReferralLinkViewModel(device: device))

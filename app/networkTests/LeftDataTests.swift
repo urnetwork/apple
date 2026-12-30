@@ -36,6 +36,16 @@ struct LeftDataTests {
         #expect(LeftDataScreen(stateId: SdkSidecarLeftDataErased).isOpen)
     }
 
+    /// Where a Mac's own ur has the data, the button stays and names ur logout:
+    /// before, the page said nothing.
+    @Test func whatAMacsOwnUrHasIsNotHidden() {
+        let screen = LeftDataScreen(stateId: SdkSidecarLeftDataOffersUrLogout)
+        #expect(screen.hasButton && screen.isUrs && !screen.isOpen)
+        #expect(LeftDataScreen(stateId: SdkSidecarLeftDataOffer).hasButton)
+        #expect(!LeftDataScreen(stateId: SdkSidecarLeftDataOffer).isUrs)
+        #expect(!LeftDataScreen().hasButton)
+    }
+
     @Test func theDayAndTheSizeStandOnlyWhereTheyAreKnown() {
         func facts(_ byteCount: Int64, _ day: Date?) -> String? {
             LeftDataScreen.Network(id: "x", byteCount: byteCount, lastUsedAt: day).facts

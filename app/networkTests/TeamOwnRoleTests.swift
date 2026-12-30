@@ -215,9 +215,10 @@ struct TeamOwnRoleTests {
     /// Devices that nobody lists are said, and never as an exact number.
     @Test func howManyMoreDevicesPauseIsSaid() {
         #expect(TeamOwnRoleWords.more(turnOn(count: 0, hasMore: false)) == nil)
-        let exact = TeamOwnRoleWords.more(turnOn(count: 7, hasMore: false))
-        #expect(exact?.contains("7") == true && exact?.contains("7+") == false)
-        #expect(TeamOwnRoleWords.more(turnOn(count: 7, hasMore: true))?.contains("7+") == true)
+        #expect(TeamOwnRoleWords.more(turnOn(count: 7, hasMore: false)) == sidecarText("team_rules_effects_more", "7"))
+        for count: Int64 in [0, 7] {
+            #expect(TeamOwnRoleWords.more(turnOn(count: count, hasMore: true)) == sidecarText("team_own_roles_turn_on_more"))
+        }
     }
 
     // MARK: the role

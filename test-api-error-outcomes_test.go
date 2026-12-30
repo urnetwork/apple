@@ -248,3 +248,225 @@ func TestSettingsChangesWordAFailureByTheSdksKind(t *testing.T) {
 		t.Errorf("%s still shows a failed add's own text", flow)
 	}
 }
+
+// A code or a reset link whose send got no answer may be on its way: the
+// screens say so rather than that it failed.
+func TestASendNobodyCanConfirmSaysSo(t *testing.T) {
+	const notice = "app/network/Authenticate/CreateNetworkVerify/VerifySendNotice.swift"
+	apiOutcomesRequire(t, notice, apiOutcomesCode(t, notice),
+		`static func callFailed(_ error: Error) -> VerifySendNotice { ApiFailure.of(error)?.outcomeUnknown == true ? .unconfirmed : .sendFailed }`,
+		`case .unconfirmed: return String(localized: "We couldn't confirm the code was sent. Check your inbox before asking for another.")`,
+		`case .unconfirmed: return String(localized: "We couldn't confirm the reset link was sent. Check your inbox before asking for another.")`,
+		`return notice == .unconfirmed ? .success(notice) : .failure(err)`,
+	)
+	for _, model := range []string{
+		"app/network/Authenticate/CreateNetworkVerify/CreateNetworkVerifyViewModel.swift",
+		"app/network/Main/Account/Settings/AddedSignInVerifyModel.swift",
+	} {
+		apiOutcomesRequire(t, model, apiOutcomesCode(t, model),
+			`err.map(VerifySendNotice.callFailed) ?? VerifySendNotice.decide(`,
+		)
+	}
+}
+
+// An email change is asked for through the sdk's calls that look up what a
+// lost answer did, and the sheet says what they found.
+func TestAnEmailChangeLooksUpALostAnswer(t *testing.T) {
+	const service = "app/network/Shared/Services/UrApiService/UrApiService.swift"
+	serviceCode := apiOutcomesCode(t, service)
+	apiOutcomesRequire(t, service, serviceCode,
+		`api.authEmailChangeAndRecheck(args, callback: callback)`,
+		`api.authEmailChangeConfirmAndRecheck(args, newEmail: newEmail, callback: callback)`,
+	)
+	const model = "app/network/Main/Account/Settings/EmailChangeModel.swift"
+	apiOutcomesRequire(t, model, apiOutcomesCode(t, model),
+		`if change?.outcome == SdkRecheckOutcomeUnknown { mayWait = true errorMessage = String(localized: "We couldn't confirm the codes were sent. Check your inbox, and wait a moment before asking again: a new request makes the first codes stop working.") return }`,
+		`if change?.outcome == SdkRecheckOutcomeUnknown { mayBeChanged = true errorMessage = Self.unconfirmedText return false }`,
+		`String(localized: "We couldn't confirm the change yet. Wait a moment, then try again: a code that wasn't used still works.")`,
+		`if change?.errorKind.isEmpty == false { errorMessage = String(localized: "Your email isn't changed yet. Try again: a code that wasn't used still works.") }`,
+		`return ApiFailure(kind: kind ?? "").text(failed: genericText)`,
+		`} else if !mayWait { return }`,
+	)
+}
+
+// A request for codes or a confirmation without an answer may still run, and a new request for codes stops the first ones:
+// both buttons wait, as on the other apps.
+func TestAnEmailChangeWaitsAfterALostAnswer(t *testing.T) {
+	const model = "app/network/Main/Account/Settings/EmailChangeModel.swift"
+	code := apiOutcomesCode(t, model)
+	apiOutcomesRequire(t, model, code,
+		`var canSendCodes: Bool { !isBusy && !isHeld && `,
+		`var canConfirm: Bool { !isBusy && !isHeld && `,
+		`guard canSendCodes else { return }`,
+		`guard outcome == SdkRecheckOutcomeUnknown else { return } let millis = max(Self.holdMillis, retryAfterMillis ?? 0) isHeld = true`,
+	)
+	if got := strings.Count(code, "holdIfUnknown(change?.outcome, retryAfterMillis: change?.retryAfterMillis)"); got != 2 {
+		t.Errorf("%s waits after %d of its 2 requests", model, got)
+	}
+}
+
+// A confirmation without an answer may have changed the email, and the server then says to the next one that no change
+// waits. The sheet reads the account's email before it says that the change ended.
+func TestAnEmailThatIsChangedIsNotCalledEnded(t *testing.T) {
+	const model = "app/network/Main/Account/Settings/EmailChangeModel.swift"
+	apiOutcomesRequire(t, model, apiOutcomesCode(t, model),
+		`if error.code == SdkAuthEmailChangeErrorCodeNoChange, change?.errorKind.isEmpty == true, mayBeChanged { let email = try? await api.networkUser().emailSignIn()`,
+		`guard let email else { errorMessage = Self.unconfirmedText return false } if email.caseInsensitiveCompare(newEmail) == .orderedSame { step = .done(email: email, otherSessionsSignedOut: false) return true } } if error.endsRequest() {`,
+	)
+}
+
+// The wallet's code may have been sent and the wallet disconnected without an
+// answer, and Claim now never shows the sdk's own text.
+func TestEarningsSayAnUnknownOutcome(t *testing.T) {
+	const wallet = "app/network/Main/Account/Earnings/WalletDisconnectSheet.swift"
+	walletCode := apiOutcomesCode(t, wallet)
+	apiOutcomesRequire(t, wallet, walletCode,
+		`if failure.outcomeUnknown { step = .enterCode(sentTo: nil) canSendAgain = false`,
+		`return Text("We couldn't confirm a code was sent. If one arrives, enter it. Otherwise, ask for a new one in a minute.")`,
+		`if sentTo == nil { UrButton( text: "Send a new code",`,
+		`enabled: model.canSendAgain && !model.isBusy,`,
+		`String(localized: "We couldn't confirm the wallet was disconnected. Try again: the code still works if it wasn't used.")`,
+	)
+	if strings.Contains(walletCode, "err.localizedDescription") {
+		t.Errorf("%s still reads a failed call's own text", wallet)
+	}
+	const claim = "app/network/Main/Account/Earnings/EarningsModels.swift"
+	apiOutcomesRequire(t, claim, apiOutcomesCode(t, claim),
+		`case SdkSnErrorCodeOutcomeUnknown, SdkSnErrorCodeInProgress: return String(localized: "We couldn't confirm the claim. Checking its status.")`,
+		`default: return String(localized: "The claim couldn't be asked for. Try again later.")`,
+	)
+	const client = "app/network/Main/Account/Earnings/EarningsClient.swift"
+	clientCode := apiOutcomesCode(t, client)
+	apiOutcomesRequire(t, client, clientCode,
+		`if let error = result.error { return .failed(SnClaimText.claimNowFailed(code: error.code)) }`,
+	)
+	for _, raw := range []string{`.failed("empty_result")`, `.failed("local_state_unavailable")`} {
+		if strings.Contains(clientCode, raw) {
+			t.Errorf("%s still hands out %s, which the sheet shows", client, raw)
+		}
+	}
+}
+
+// A disconnect whose answer was lost may have used the code. The sdk's call reads the wallet then, and where that can't tell
+// and the next try finds no code waiting, the wallet is read before the sheet says that the code expired: a person whose
+// wallet is gone isn't sent for a new code.
+func TestAWalletsDisconnectLooksUpALostAnswer(t *testing.T) {
+	const client = "app/network/Main/Account/Earnings/EarningsClient.swift"
+	clientCode := apiOutcomesCode(t, client)
+	apiOutcomesRequire(t, client, clientCode, `api.snWalletDisconnectAndRecheck(code, callback: callback)`)
+	if strings.Contains(clientCode, "api.snWalletDisconnect(") {
+		t.Errorf("%s disconnects without looking up a lost answer", client)
+	}
+	const wallet = "app/network/Main/Account/Earnings/WalletDisconnectSheet.swift"
+	apiOutcomesRequire(t, wallet, apiOutcomesCode(t, wallet),
+		`if disconnect?.outcome == SdkRecheckOutcomeDone { return .disconnected }`,
+		`if disconnect?.outcome == SdkRecheckOutcomeUnknown { mayBeDisconnected = true errorMessage = Self.unconfirmedText return nil }`,
+		`case SdkSnWalletDisconnectErrorCodeCodeExpired: if mayBeDisconnected { guard let read = try? await client.fetchWalletRead() else { errorMessage = Self.unconfirmedText return nil } if !read.disconnectable { return .disconnected }`,
+	)
+}
+
+// A code whose sign-in got no answer may be used up. It goes from the field, as on the other apps, before its line is set:
+// a change of the field takes the line away.
+func TestACodeThatMayBeUsedLeavesTheField(t *testing.T) {
+	const code = "app/network/Authenticate/LoginAuthCode/LoginAuthCodeViewModel.swift"
+	apiOutcomesRequire(t, code, apiOutcomesCode(t, code),
+		`if ApiFailure.of(error)?.outcomeUnknown == true { self.authCode = "" } self.loginFailed = true`,
+	)
+}
+
+// A sign-in or a sign-up that may have gone through says how to go on, and one
+// whose account is there never says that making it failed.
+func TestSigningInSaysAnUnknownOutcome(t *testing.T) {
+	const code = "app/network/Authenticate/LoginAuthCode/LoginAuthCodeViewModel.swift"
+	apiOutcomesRequire(t, code, apiOutcomesCode(t, code),
+		`signInErrorWords(for: error) ?? (ApiFailure.of(error)?.outcomeUnknown == true ? String(localized: "We couldn't confirm the sign-in. The code may have been used: get a new code and try again.") : nil)`,
+	)
+	const login = "app/network/Authenticate/LoginInitial/LoginInitialViewModel.swift"
+	apiOutcomesRequire(t, login, apiOutcomesCode(t, login),
+		`return String(localized: "We couldn't confirm the sign-in. Sign with your wallet again.")`,
+		`error is WalletSignatureMismatchError else { return walletSignInUnconfirmedText(result) }`,
+	)
+	const view = "app/network/Authenticate/LoginInitial/LoginInitialView.swift"
+	apiOutcomesRequire(t, view, apiOutcomesCode(t, view),
+		`failureMessage: walletSignInUnconfirmedText(result))`,
+		`failureMessage: bittensorSignInFailureText(result, walletId: proof.walletId)`,
+	)
+	const create = "app/network/Authenticate/CreateNetwork/CreateNetworkViewModel.swift"
+	apiOutcomesRequire(t, create, apiOutcomesCode(t, create),
+		`if ApiFailure.of(error)?.outcomeUnknown == true { return String(localized: "We couldn't confirm your account was created. Try again without changing anything: if it was created, you'll be signed in to it.") }`,
+	)
+	const instant = "app/network/Authenticate/CreateNetworkInstant/CreateNetworkInstantViewModel.swift"
+	apiOutcomesRequire(t, instant, apiOutcomesCode(t, instant),
+		`if ApiFailure.of(error)?.outcomeUnknown == true { errorMessage = String(localized: "We couldn't confirm your account was created. Try again now without changing anything: if it was created, its recovery phrase will be shown.")`,
+	)
+	const refusal = "app/network/Shared/SignInRefusal.swift"
+	apiOutcomesRequire(t, refusal, apiOutcomesCode(t, refusal),
+		`return triesAgain ? String(localized: "Your account was created, but this device couldn't finish signing in. Try again.") : String(localized: "Your account may already have been created. Sign in to continue.")`,
+		`return String(localized: "We couldn't confirm this device was signed in. Try again.")`,
+	)
+	const content = "app/network/ContentView.swift"
+	contentCode := apiOutcomesCode(t, content)
+	apiOutcomesRequire(t, content, contentCode,
+		`deviceSignInFailureText(error, newNetwork: login.newNetwork)`,
+		`deviceSignInFailureText(error, newNetwork: limit.login.newNetwork, triesAgain: true)`,
+	)
+	if strings.Contains(contentCode, "There was an error creating your network") {
+		t.Errorf("%s says that the network wasn't created after it was", content)
+	}
+}
+
+// Every add of a sign-in method, a change of the network's name and a change
+// of the caller's own leaderboard row word a failure by the sdk's kind. The
+// root cause: an added wallet, email or phone, a new name and the leaderboard
+// showed the call's own text ("Post ...: context deadline exceeded"), which
+// says nothing of a change that may have been made; and an add whose line
+// says to check the list left the list as it was read before.
+func TestEveryAccountChangeWordsAFailureByTheSdksKind(t *testing.T) {
+	const sheet = "app/network/Main/Account/Settings/AddAuthSheet.swift"
+	sheetCode := apiOutcomesCode(t, sheet)
+	apiOutcomesRequire(t, sheet, sheetCode,
+		`private func addFailed(_ error: Error, generic: String) async { isAdding = false addError = addAuthFailureText(error, generic: generic) if ApiFailure.of(error)?.outcomeUnknown == true { _ = await networkUserViewModel?.refreshNetworkUser() } }`,
+		`bittensorFlow.onUnsure = { _ = await networkUserViewModel?.refreshNetworkUser() }`,
+		`addError = apiFailureText(error, failed: String(localized: "We couldn't add the sign-in method. Try again."))`,
+	)
+	adds, failures := strings.Count(sheetCode, "try await api.addAuth(args)"), strings.Count(sheetCode, "await addFailed(error, generic: ")
+	if adds == 0 || failures != adds {
+		t.Errorf("%s adds a sign-in method in %d places and ends %d of them through addFailed", sheet, adds, failures)
+	}
+	const flow = "app/network/Main/Account/Settings/AddAuthBittensorFlow.swift"
+	apiOutcomesRequire(t, flow, apiOutcomesCode(t, flow),
+		`if ApiFailure.of(error)?.outcomeUnknown == true { await onUnsure() }`,
+	)
+	const name = "app/network/Main/Account/Profile/ProfileViewModel.swift"
+	nameCode := apiOutcomesCode(t, name)
+	if n := strings.Count(nameCode, `self.networkNameError = apiFailureText(error, failed: sidecarText("something_went_wrong"))`); n != 2 {
+		t.Errorf("%s words %d failed changes of the name by the sdk's kind, want 2 (change, claim)", name, n)
+	}
+	if n := strings.Count(nameCode, "continuation.resume(throwing: ApiRefusedError(message: errMsg))"); n != 2 {
+		t.Errorf("%s throws %d typed refusals, want 2 (change, claim)", name, n)
+	}
+	const board = "app/network/Main/Leaderboard/PointsLeaderboardStore.swift"
+	boardCode := apiOutcomesCode(t, board)
+	apiOutcomesRequire(t, board, boardCode,
+		`apiFailureText(error, failed: sidecarText("something_went_wrong"))`,
+		`completion(pointsLeaderboardChangeFailureText(err))`,
+		`completion(.failure(.message(pointsLeaderboardChangeFailureText(err))))`,
+		`let error = vc.getErrorMessage().isEmpty ? "" : sidecarText("something_went_wrong")`,
+	)
+	own := regexp.MustCompile(`(addError = |networkNameError = |completion\(|\.message\()(err|error)\.localizedDescription|"[^"]*\\\(error\.localizedDescription\)"`)
+	for rel, code := range map[string]string{sheet: sheetCode, name: nameCode, board: boardCode} {
+		if m := own.FindString(code); m != "" {
+			t.Errorf("%s still shows the call's own text: %s", rel, m)
+		}
+	}
+}
+
+// A signature on a Team's change whose answer was lost says to look before
+// another one, as on android, windows and linux. It said "This shows what's
+// saved" over a question that still showed the change asked for.
+func TestATeamSignatureWithoutAnAnswerSaysToLook(t *testing.T) {
+	const sheet = "app/network/Main/Sidecar/Team/TeamRoleChangeSheet.swift"
+	apiOutcomesRequire(t, sheet, apiOutcomesCode(t, sheet),
+		`case SdkSidecarTeamErrorUnknown: return sidecarText("connections_check")`,
+	)
+}

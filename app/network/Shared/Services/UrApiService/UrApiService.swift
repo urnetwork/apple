@@ -475,6 +475,10 @@ extension UrApiService {
         }
     }
     
+    func pendingSignUp(seedphrase: Bool) -> SdkPendingSignUp? {
+        api?.pendingSignUp(seedphrase)
+    }
+
     /// A create the server refused, with its reason for the form (a taken
     /// network name, an account that already exists), a wallet signature
     /// that is not from the entered address (its signature_mismatch code), or
@@ -659,39 +663,33 @@ extension UrApiService {
         }
     }
 
-    func authEmailChange(newEmail: String) async -> (result: SdkAuthEmailChangeResult?, err: Error?) {
-        let api: SdkApi
-        do {
-            api = try requireApi()
-        } catch {
-            return (nil, error)
+    func authEmailChange(newEmail: String) async -> SdkAuthEmailChangeRecheck? {
+        guard let api = try? requireApi() else {
+            return nil
         }
         return await withCheckedContinuation { continuation in
-            let callback = AuthEmailChangeCallback { result, err in
-                continuation.resume(returning: (result, err))
+            let callback = AuthEmailChangeRecheckCallback { recheck, _ in
+                continuation.resume(returning: recheck)
             }
             let args = SdkAuthEmailChangeArgs()
             args.newEmail = newEmail
-            api.authEmailChange(args, callback: callback)
+            api.authEmailChangeAndRecheck(args, callback: callback)
         }
     }
 
-    func authEmailChangeConfirm(currentCode: String, newCode: String) async -> (result: SdkAuthEmailChangeConfirmResult?, err: Error?) {
-        let api: SdkApi
-        do {
-            api = try requireApi()
-        } catch {
-            return (nil, error)
+    func authEmailChangeConfirm(currentCode: String, newCode: String, newEmail: String) async -> SdkAuthEmailChangeConfirmRecheck? {
+        guard let api = try? requireApi() else {
+            return nil
         }
         return await withCheckedContinuation { continuation in
-            let callback = AuthEmailChangeConfirmCallback { result, err in
-                continuation.resume(returning: (result, err))
+            let callback = AuthEmailChangeConfirmRecheckCallback { recheck, _ in
+                continuation.resume(returning: recheck)
             }
             // the sdk normalizes the codes (NormalizeEmailChangeCode)
             let args = SdkAuthEmailChangeConfirmArgs()
             args.currentCode = currentCode
             args.newCode = newCode
-            api.authEmailChangeConfirm(args, callback: callback)
+            api.authEmailChangeConfirmAndRecheck(args, newEmail: newEmail, callback: callback)
         }
     }
 
@@ -708,10 +706,6 @@ extension UrApiService {
             }
             api.authEmailChangeCancel(callback)
         }
-    }
-
-    func hasNetworkCredential() -> Bool {
-        api?.hasNetworkCredential() ?? false
     }
 
     func authVerify(_ args: SdkAuthVerifyArgs) async throws -> SdkAuthVerifyResult {
@@ -1588,14 +1582,14 @@ private class AuthVerifySendCallback: OneShotSdkCallback<SdkAuthVerifySendResult
     }
 }
 
-private class AuthEmailChangeCallback: OneShotSdkCallback<SdkAuthEmailChangeResult, SdkAuthEmailChangeCallbackProtocol>, SdkAuthEmailChangeCallbackProtocol {
-    func result(_ result: SdkAuthEmailChangeResult?, err: Error?) {
+private class AuthEmailChangeRecheckCallback: OneShotSdkCallback<SdkAuthEmailChangeRecheck, SdkAuthEmailChangeRecheckCallbackProtocol>, SdkAuthEmailChangeRecheckCallbackProtocol {
+    func result(_ result: SdkAuthEmailChangeRecheck?, err: Error?) {
         handleResult(result, err: err)
     }
 }
 
-private class AuthEmailChangeConfirmCallback: OneShotSdkCallback<SdkAuthEmailChangeConfirmResult, SdkAuthEmailChangeConfirmCallbackProtocol>, SdkAuthEmailChangeConfirmCallbackProtocol {
-    func result(_ result: SdkAuthEmailChangeConfirmResult?, err: Error?) {
+private class AuthEmailChangeConfirmRecheckCallback: OneShotSdkCallback<SdkAuthEmailChangeConfirmRecheck, SdkAuthEmailChangeConfirmRecheckCallbackProtocol>, SdkAuthEmailChangeConfirmRecheckCallbackProtocol {
+    func result(_ result: SdkAuthEmailChangeConfirmRecheck?, err: Error?) {
         handleResult(result, err: err)
     }
 }

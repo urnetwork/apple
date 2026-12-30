@@ -121,7 +121,7 @@ extension ProfileView {
                         }
                         
                         if let errMsg = result.error?.message {
-                            continuation.resume(throwing: NSError(domain: "ProfileViewModel", code: -1, userInfo: [NSLocalizedDescriptionKey: errMsg]))
+                            continuation.resume(throwing: ApiRefusedError(message: errMsg))
                             return
                         }
                         
@@ -139,7 +139,7 @@ extension ProfileView {
                 
             } catch(let error) {
                 self.isSavingNetworkName = false
-                self.networkNameError = error.localizedDescription
+                self.networkNameError = apiFailureText(error, failed: sidecarText("something_went_wrong"))
                 return .failure(error)
             }
         }
@@ -170,7 +170,7 @@ extension ProfileView {
                         }
                         
                         if let errMsg = result.error?.message {
-                            continuation.resume(throwing: NSError(domain: "ProfileViewModel", code: -1, userInfo: [NSLocalizedDescriptionKey: errMsg]))
+                            continuation.resume(throwing: ApiRefusedError(message: errMsg))
                             return
                         }
                         
@@ -188,7 +188,7 @@ extension ProfileView {
                 
             } catch(let error) {
                 self.isSavingNetworkName = false
-                self.networkNameError = error.localizedDescription
+                self.networkNameError = apiFailureText(error, failed: sidecarText("something_went_wrong"))
                 return .failure(error)
             }
         }

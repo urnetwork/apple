@@ -90,6 +90,19 @@ struct ApiFailure: Equatable {
         kind == SdkApiErrorKindRetryShortly
     }
 
+    /// How long a screen waits with a new attempt, in milliseconds: a few
+    /// seconds while a first copy may still run or the server is busy, and at
+    /// least what the server asked for; 0 for none.
+    var holdMillis: Int64 {
+        if inProgress {
+            return max(retryAfterMillis, 5_000)
+        }
+        if retryShortly {
+            return max(retryAfterMillis, 3_000)
+        }
+        return 0
+    }
+
     /// The line a screen shows for a failure that has one of its own on every
     /// screen: busy for retry_shortly, sign in again for not_sent; nil for
     /// the other kinds, which the screen words.

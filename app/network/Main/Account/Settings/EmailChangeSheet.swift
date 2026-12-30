@@ -111,6 +111,8 @@ struct EmailChangeSheet: View {
             enabled: model.canSendCodes,
             isProcessing: model.isBusy
         )
+
+        StillWorkingText(active: model.isBusy)
     }
 
     @ViewBuilder
@@ -140,6 +142,8 @@ struct EmailChangeSheet: View {
             enabled: model.canConfirm,
             isProcessing: model.isBusy
         )
+
+        StillWorkingText(active: model.isBusy)
     }
 
     /// One code's field, labeled with the address it went to; done (and

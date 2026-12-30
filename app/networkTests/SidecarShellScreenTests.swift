@@ -5,6 +5,7 @@
 
 import Foundation
 import Testing
+import URnetworkSdk
 @testable import URnetwork
 
 /// The shell before the sdk has answered, and what the app writes itself.
@@ -95,6 +96,22 @@ struct SidecarShellScreenTests {
             #expect(bar.words.count == 1)
             #expect(bar.words.first?.isEmpty == false)
         }
+        // an offer of the plan's storage says the sdk's line, with its button on the device that has it alone
+        var ready = StorageLine(wordId: "storage_ready")
+        ready.byteCount = 41_000_000_000
+        ready.name = "nas"
+        #expect(SidecarMigrationBar.Kind(rawValue: "offer") == .offer)
+        let offer = SidecarMigrationBar(
+            kind: .offer, lines: [ready], action: .move, screenId: SdkSidecarShellScreenStorageMove
+        )
+        #expect(offer.words.count == 1)
+        #expect(offer.words.first?.contains("nas") == true)
+        #expect(offer.words.first?.contains(sidecarSize(41_000_000_000)) == true)
+        #expect(offer.actionLabel == sidecarText("migration_bar_move"))
+        #expect(offer.page == .sidecar(.storage(.moveTo(.pro))))
+        #expect(SidecarMigrationBar(kind: .offer, lines: [ready]).actionLabel == nil)
+        let waiting = SidecarMigrationBar(kind: .waiting, action: .move, screenId: SdkSidecarShellScreenStorageMove)
+        #expect(waiting.page == .sidecar(.storage(.move)))
         let ends = SidecarMigrationBar(kind: .ends, daysLeft: 3).words, day = RelativeDateTimeFormatter()
             .localizedString(from: DateComponents(day: 3))
         #expect(ends == [sidecarText("migration_bar_ends", day)])

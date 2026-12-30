@@ -125,7 +125,7 @@ private struct DisclosuresList: View {
 
 /// One disclosure whole, and its acknowledgment under it. Without a label its
 /// own first line heads the page, and not the bar, which would cut it.
-struct DisclosurePage: View {
+private struct DisclosurePage: View {
     @EnvironmentObject private var themeManager: ThemeManager
 
     let detail: DisclosuresScreen.Detail
@@ -199,7 +199,7 @@ struct DisclosurePage: View {
     }
 }
 
-private enum DisclosuresWords {
+enum DisclosuresWords {
     /// Nil for a service that asks for no acknowledgment.
     static func standing(_ id: String) -> String? {
         switch id {

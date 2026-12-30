@@ -102,6 +102,25 @@ func TestAWaitingSignUpIsOfferedToFinish(t *testing.T) {
 	runLostAnswers(t, "sign-up", lostAnswersSignUp, "-D", "WAITING")
 }
 
+// The Change email sheet closes while its request runs. Codes that are sent for
+// a sheet that is gone end with it, a confirmation isn't cancelled while it
+// runs, and an email that it changed is read again.
+func TestAnEmailChangeOfAClosedSheetIsEndedOrTold(t *testing.T) {
+	runLostAnswers(t, "email-change", []string{"Main/Account/Settings/EmailChangeModel.swift"})
+}
+
+// A request says that it still runs once it takes long, as on the other apps.
+func TestAnEmailChangeSaysThatItStillWorks(t *testing.T) {
+	const sheet = "app/network/Main/Account/Settings/EmailChangeSheet.swift"
+	data, err := os.ReadFile(filepath.Join(lostAnswersRoot(t), sheet))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got := strings.Count(string(data), "StillWorkingText(active: model.isBusy)"); got != 2 {
+		t.Errorf("%s says that it still works beside %d of its 2 requests", sheet, got)
+	}
+}
+
 // The pages hold every field of the waiting sign-up, and go to the account's
 // sign-in.
 func TestTheSignUpPagesHoldAWaitingSignUpsFields(t *testing.T) {

@@ -63,6 +63,8 @@ final class EmailChangeModel: ObservableObject {
     private var mayWait = false
     /// a confirmation got no answer: the email may be changed
     private var mayBeChanged = false
+    /// the sheet closed: a request that still runs says what waits
+    private var isClosed = false
 
     private static let holdMillis: Int64 = 5_000
 
@@ -101,11 +103,21 @@ final class EmailChangeModel: ObservableObject {
             errorMessage = Self.text(code: SdkAuthEmailChangeErrorCodeInvalidEmail, message: "")
             return
         }
+        isClosed = false
         isBusy = true
         errorMessage = nil
         let change = await api.authEmailChange(newEmail: email)
         isBusy = false
         holdIfUnknown(change?.outcome, retryAfterMillis: change?.retryAfterMillis)
+        if isClosed {
+            // the codes are sent, or may be, for a sheet that is gone
+            if change?.outcome == SdkRecheckOutcomeUnknown
+                || (change?.outcome == SdkRecheckOutcomeDone && change?.result?.error == nil) {
+                mayWait = true
+            }
+            cancelIfWaiting()
+            return
+        }
         if change?.outcome == SdkRecheckOutcomeUnknown {
             mayWait = true
             errorMessage = String(localized: "We couldn't confirm the codes were sent. Check your inbox, and wait a moment before asking again: a new request makes the first codes stop working.")
@@ -129,24 +141,31 @@ final class EmailChangeModel: ObservableObject {
     }
 
     /// Confirms with the codes not yet accepted. True once the change is
-    /// complete.
+    /// complete, for a sheet that closed meanwhile too.
     func confirm() async -> Bool {
         guard case .enterCodes(_, let newEmail) = step, canConfirm else {
             return false
         }
+        isClosed = false
         isBusy = true
-        defer { isBusy = false }
         errorMessage = nil
+        let isChanged = await confirmed(newEmail: newEmail)
+        isBusy = false
+        // a confirmation that may still run is left alone: its change is made,
+        // or its codes expire
+        if isClosed, !isChanged, errorMessage != Self.unconfirmedText {
+            cancelIfWaiting()
+        }
+        return isChanged
+    }
+
+    private func confirmed(newEmail: String) async -> Bool {
         let change = await api.authEmailChangeConfirm(
             currentCode: currentConfirmed ? "" : currentCode,
             newCode: newConfirmed ? "" : newCode,
             newEmail: newEmail
         )
         holdIfUnknown(change?.outcome, retryAfterMillis: change?.retryAfterMillis)
-        // the sheet was cancelled while the codes were on their way
-        guard case .enterCodes = step else {
-            return false
-        }
         if change?.outcome == SdkRecheckOutcomeUnknown {
             mayBeChanged = true
             errorMessage = Self.unconfirmedText
@@ -161,9 +180,6 @@ final class EmailChangeModel: ObservableObject {
                 // the server says the same of a change that the confirmation
                 // without an answer made: the account's email tells which it is
                 let email = try? await api.networkUser().emailSignIn()
-                guard case .enterCodes = step else {
-                    return false
-                }
                 guard let email else {
                     errorMessage = Self.unconfirmedText
                     return false
@@ -212,8 +228,14 @@ final class EmailChangeModel: ObservableObject {
     }
 
     /// The sheet closed while the codes were waiting, or may have been: the
-    /// change ends, fire and forget, so its codes stop working.
+    /// change ends, fire and forget, so its codes stop working. A request that
+    /// still runs isn't cut short: once its answer is there, it ends the change
+    /// that waits, or says that the email is changed.
     func cancelIfWaiting() {
+        isClosed = true
+        guard !isBusy else {
+            return
+        }
         if case .enterCodes = step {
             step = .enterEmail
         } else if !mayWait {

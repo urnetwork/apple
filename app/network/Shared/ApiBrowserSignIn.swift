@@ -162,7 +162,8 @@ enum ApiBrowserSignIn {
     /// macOS App Store build): the session opens the attempt's start url on
     /// `apiUrl` and hands the return back itself. The session ends with that
     /// return, so a return for another attempt ends this one too, showing
-    /// nothing.
+    /// nothing. Cancelling the task closes the session's page, as its own
+    /// Cancel does.
     @MainActor
     static func signInInSession(_ provider: ApiBrowserSignInProvider, apiUrl: String, anchor: ASPresentationAnchor) async -> Outcome {
         guard let attempt = newAttempt(provider),
@@ -270,21 +271,39 @@ private final class ApiBrowserSignInSession: NSObject, ASWebAuthenticationPresen
     }
 
     func run(_ url: URL, callbackScheme: String) async -> End {
-        await withCheckedContinuation { continuation in
-            self.continuation = continuation
-            let session = ASWebAuthenticationSession(url: url, callbackURLScheme: callbackScheme) { returnUrl, error in
-                let end = ApiBrowserSignInSession.end(returnUrl: returnUrl, error: error)
-                Task { @MainActor in
-                    self.finish(end)
+        await withTaskCancellationHandler {
+            await withCheckedContinuation { continuation in
+                guard !Task.isCancelled else {
+                    // cancelled before the page opened
+                    continuation.resume(returning: .cancelled)
+                    return
+                }
+                self.continuation = continuation
+                let session = ASWebAuthenticationSession(url: url, callbackURLScheme: callbackScheme) { returnUrl, error in
+                    let end = ApiBrowserSignInSession.end(returnUrl: returnUrl, error: error)
+                    Task { @MainActor in
+                        self.finish(end)
+                    }
+                }
+                session.presentationContextProvider = self
+                self.session = session
+                if !session.start() {
+                    print("[sso] the authentication session did not start")
+                    finish(.failed)
                 }
             }
-            session.presentationContextProvider = self
-            self.session = session
-            if !session.start() {
-                print("[sso] the authentication session did not start")
-                finish(.failed)
+        } onCancel: {
+            Task { @MainActor in
+                self.cancel()
             }
         }
+    }
+
+    /// The caller's task was cancelled: the page closes. The session may still
+    /// call its completion, which finds the attempt ended.
+    private func cancel() {
+        session?.cancel()
+        finish(.cancelled)
     }
 
     /// Resumes the caller once, and lets the session go.

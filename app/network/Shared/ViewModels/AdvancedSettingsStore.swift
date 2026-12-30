@@ -47,6 +47,7 @@ enum AdvancedSummaryChip: Hashable {
     case carrier(name: String)
     case excludedLocations(count: Int)
     case fixedIpBackup
+    case nearbyLocationsOff
     case postQuantumOff
 }
 
@@ -115,6 +116,9 @@ struct AdvancedPanel {
     // whether the backup row picks, and why not: an AdvancedRowReason* value
     let fixedIpBackupEnabled: Bool
     let fixedIpBackupReason: String
+    // whether the connection may use a provider in the same region or country
+    // while the chosen place has none available
+    let useNearbyLocations: Bool
     // and whether its row shows
     let postQuantumEncryption: Bool
     let postQuantumEncryptionAvailable: Bool
@@ -295,6 +299,10 @@ final class AdvancedSettingsStore: ObservableObject {
         controller?.setFixedIpBackup(location)
     }
 
+    func setUseNearbyLocations(_ useNearbyLocations: Bool) {
+        controller?.setUseNearbyLocations(useNearbyLocations)
+    }
+
     func setPostQuantumEncryption(_ postQuantumEncryption: Bool) {
         controller?.setPostQuantumEncryption(postQuantumEncryption)
     }
@@ -391,6 +399,7 @@ final class AdvancedSettingsStore: ObservableObject {
             fixedIpBackup: snapshot.fixedIpBackup,
             fixedIpBackupEnabled: snapshot.fixedIpBackupEnabled,
             fixedIpBackupReason: snapshot.fixedIpBackupReason,
+            useNearbyLocations: snapshot.useNearbyLocations,
             postQuantumEncryption: snapshot.postQuantumEncryption,
             postQuantumEncryptionAvailable: snapshot.postQuantumEncryptionAvailable,
             exitFilterStatus: snapshot.exitFilterStatus,
@@ -426,6 +435,8 @@ final class AdvancedSettingsStore: ObservableObject {
                 chips.append(.excludedLocations(count: item.count))
             case SdkAdvancedSummaryKindFixedIpBackup:
                 chips.append(.fixedIpBackup)
+            case SdkAdvancedSummaryKindNearbyLocationsOff:
+                chips.append(.nearbyLocationsOff)
             case SdkAdvancedSummaryKindPostQuantumOff:
                 chips.append(.postQuantumOff)
             default:

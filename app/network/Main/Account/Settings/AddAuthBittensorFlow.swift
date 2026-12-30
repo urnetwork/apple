@@ -50,6 +50,7 @@ final class AddAuthBittensorFlow: ObservableObject {
                 try await api.authWalletChallenge(args)
             }),
             addAuth: { args in
+                // the challenge names the network the proof is for
                 _ = try await api.addAuth(args)
             }
         )

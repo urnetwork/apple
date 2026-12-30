@@ -160151,6 +160151,185 @@
         }
       }
     },
+    "If no provider is available in the place you chose, connect through one in the same region or country." : {
+      "comment" : "The note under the use_nearby_locations switch: what the connection does while the switch is on. Region and country are the location list's own words (the regions and countries keys).",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "إذا لم يتوفر أي مزود في المكان الذي اخترته، يتم الاتصال عبر مزود في المنطقة نفسها أو الدولة نفسها."
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pokud na zvoleném místě není dostupný žádný poskytovatel, připojit se přes jiného ve stejném regionu nebo zemi."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wenn an dem Ort, den du gewählt hast, kein Anbieter verfügbar ist, über einen in derselben Region oder demselben Land verbinden."
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Αν δεν υπάρχει διαθέσιμος πάροχος στο μέρος που επιλέξατε, η σύνδεση γίνεται μέσω ενός στην ίδια περιοχή ή χώρα."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "If no provider is available in the place you chose, connect through one in the same region or country."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Si no hay ningún proveedor disponible en el lugar que has elegido, conectar a través de uno de la misma región o del mismo país."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Si no hay ningún proveedor disponible en el lugar que elegiste, conectar a través de uno de la misma región o del mismo país."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Si no hay ningún proveedor disponible en el lugar que elegiste, conectar a través de uno de la misma región o del mismo país."
+          }
+        },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "اگر در مکانی که انتخاب کرده‌اید هیچ ارائه‌دهنده‌ای در دسترس نباشد، اتصال از طریق ارائه‌دهنده‌ای در همان منطقه یا کشور برقرار می‌شود."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Si aucun fournisseur n’est disponible à l’endroit que vous avez choisi, la connexion passe par un fournisseur de la même région ou du même pays."
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "אם אין ספק זמין במקום שנבחר, החיבור יתבצע דרך ספק באותו אזור או באותה מדינה."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "अगर आपकी चुनी हुई जगह पर कोई प्रदाता उपलब्ध नहीं है, तो उसी क्षेत्र या देश के किसी प्रदाता के ज़रिए कनेक्ट करें।"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jika tidak ada penyedia yang tersedia di tempat yang Anda pilih, sambungkan melalui penyedia di wilayah atau negara yang sama."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Se nel luogo che hai scelto non è disponibile alcun provider, la connessione passa da uno nella stessa regione o nello stesso Paese."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "選択した場所に利用できるプロバイダーがない場合は、同じ地域または同じ国のプロバイダーを経由して接続します。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "선택한 곳에 사용할 수 있는 제공자가 없으면 같은 지역이나 같은 국가의 제공자를 통해 연결합니다."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Als er geen provider beschikbaar is op de plek die je hebt gekozen, verbinden via een provider in dezelfde regio of hetzelfde land."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jeśli w wybranym miejscu nie ma dostępnego dostawcy, połącz przez dostawcę z tego samego regionu lub kraju."
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Se não houver nenhum fornecedor disponível no local que você escolheu, conectar por um da mesma região ou do mesmo país."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Se não houver nenhum provedor disponível no local que você escolheu, conectar por um da mesma região ou do mesmo país."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Se não houver nenhum fornecedor disponível no local que escolheu, ligar através de um da mesma região ou do mesmo país."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Если в выбранном вами месте нет доступных провайдеров, подключаться через провайдера в том же регионе или в той же стране."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Om ingen leverantör är tillgänglig på platsen du valde sker anslutningen via en i samma region eller land."
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "หากไม่มีผู้ให้บริการที่พร้อมใช้งานในสถานที่ที่คุณเลือก ให้เชื่อมต่อผ่านผู้ให้บริการในภูมิภาคหรือประเทศเดียวกัน"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Seçtiğiniz yerde kullanılabilir sağlayıcı yoksa aynı bölgedeki veya aynı ülkedeki bir sağlayıcı üzerinden bağlanılır."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Якщо у вибраному вами місці немає доступних провайдерів, підключатися через провайдера в тому самому регіоні або в тій самій країні."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nếu không có nhà cung cấp nào khả dụng ở nơi bạn chọn, kết nối qua nhà cung cấp trong cùng khu vực hoặc quốc gia."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "如果您选择的位置没有可用的提供商，则通过同一地区或国家的提供商连接。"
+          }
+        },
+        "zh-HK" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "如果你選擇的位置沒有可用的供應商，便會透過同一地區或國家的供應商連線。"
+          }
+        }
+      }
+    },
     "If that screenshot shows your recovery phrase, delete it. Anyone with this phrase controls your SN25α." : {
       "comment" : "Key screen: the screen that shows the Bittensor recovery phrase, a 12 word secret for a key this app made on the device. Shown after the user took a screenshot of the screen.",
       "localizations" : {
@@ -185285,6 +185464,185 @@
         }
       }
     },
+    "Nearby locations off" : {
+      "comment" : "Advanced provider settings: the chip on the connect drawer's Advanced row while the use_nearby_locations switch is off. A plain state, never an action: it says that it is off, not to turn it off. Use the same term as the switch. Keep it short.",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "المواقع القريبة متوقفة"
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Místa v okolí vypnuta"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Standorte in der Nähe aus"
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Κοντινές τοποθεσίες ανενεργές"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nearby locations off"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ubicaciones cercanas desactivadas"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ubicaciones cercanas desactivadas"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ubicaciones cercanas desactivadas"
+          }
+        },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "مکان‌های نزدیک خاموش"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Emplacements proches désactivés"
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "מיקומים קרובים כבויים"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "आस-पास के स्थान बंद"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lokasi terdekat nonaktif"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Località vicine disattivate"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "近くの場所オフ"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "가까운 위치 꺼짐"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Locaties in de buurt uit"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pobliskie lokalizacje wyłączone"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Locais próximos desativados"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Locais próximos desativados"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Locais próximos desativados"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Места поблизости выключены"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Platser i närheten: av"
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ตำแหน่งใกล้เคียงปิดอยู่"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Yakındaki konumlar kapalı"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Місця поблизу вимкнено"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vị trí lân cận đang tắt"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "附近的位置已关闭"
+          }
+        },
+        "zh-HK" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "附近的位置已關閉"
+          }
+        }
+      }
+    },
     "Needs carrier data on each provider first." : {
       "comment" : "Advanced provider settings: the note under the Carrier row: the filter works only once the network knows each provider's carrier.",
       "localizations" : {
@@ -196030,6 +196388,185 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "暫時未有提供者故障。"
+          }
+        }
+      }
+    },
+    "No provider is available here right now." : {
+      "comment" : "Connect drawer's Advanced row, Advanced provider settings and ur.io's connect options: a status shown while the use_nearby_locations switch is off and the place the user chose has no provider available, so the connection has no exit. It waits for one there, and does not fall back to another place.",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "لا يتوفر أي مزود هنا حاليًا."
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Momentálně tu není k dispozici žádný poskytovatel."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hier ist gerade kein Anbieter verfügbar."
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Δεν υπάρχει διαθέσιμος πάροχος εδώ αυτή τη στιγμή."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No provider is available here right now."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ahora no hay ningún proveedor disponible aquí."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ahora no hay ningún proveedor disponible aquí."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ahora no hay ningún proveedor disponible aquí."
+          }
+        },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "در حال حاضر هیچ ارائه‌دهنده‌ای اینجا در دسترس نیست."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aucun fournisseur n’est disponible ici pour le moment."
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "אין כרגע ספק זמין כאן."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "यहाँ अभी कोई प्रदाता उपलब्ध नहीं है।"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Saat ini tidak ada penyedia yang tersedia di sini."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Al momento qui non è disponibile nessun provider."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "現在、ここで利用できるプロバイダーはありません。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "지금은 이곳에서 사용할 수 있는 제공자가 없습니다."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Er is hier nu geen provider beschikbaar."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "W tej chwili nie ma tu dostępnego dostawcy."
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "De momento, não há nenhum fornecedor disponível aqui."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No momento, não há nenhum provedor disponível aqui."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "De momento, não há nenhum fornecedor disponível aqui."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Сейчас здесь нет доступных провайдеров."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ingen leverantör är tillgänglig här just nu."
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ขณะนี้ไม่มีผู้ให้บริการที่พร้อมใช้งานที่นี่"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Şu anda burada kullanılabilir sağlayıcı yok."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Зараз тут немає доступних провайдерів."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hiện không có nhà cung cấp nào khả dụng ở đây."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "此位置目前没有可用的提供商。"
+          }
+        },
+        "zh-HK" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "此位置目前沒有可用的供應商。"
           }
         }
       }
@@ -255235,185 +255772,6 @@
         }
       }
     },
-    "Running many proxies? Ask about the Embed plan: %@" : {
-      "comment" : "One line under a notice that hosted proxies are becoming part of Pro (hosted_proxies_grace, hosted_proxies_pro_required, pro_features_stopped_grace_message): someone who runs many hosted proxies can ask about the Embed plan, URnetwork's plan for companies. {address} is \"ur.io/embed\", shown as a link where the screen can; never translate it. It is a request that starts a review, so the line says ask, and names no price and no approval. Never shown in the iPhone, Mac App Store or Android apps, whose stores restrict pointing at other ways to pay. Embed is the plan's name: keep it as it is.",
-      "localizations" : {
-        "ar" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "هل تشغّل عددًا كبيرًا من الوكلاء؟ اسأل عن خطة Embed: %@"
-          }
-        },
-        "cs" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Provozujete hodně proxy? Zeptejte se na plán Embed: %@"
-          }
-        },
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Du betreibst viele Proxys? Frag nach dem Embed-Tarif: %@"
-          }
-        },
-        "el" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Χρησιμοποιείτε πολλούς διακομιστές μεσολάβησης; Ρωτήστε για το πρόγραμμα Embed: %@"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Running many proxies? Ask about the Embed plan: %@"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "¿Usas muchos proxies? Pregunta por el plan Embed: %@"
-          }
-        },
-        "es-419" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "¿Usas muchos proxies? Pregunta por el plan Embed: %@"
-          }
-        },
-        "es-MX" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "¿Usas muchos proxies? Pregunta por el plan Embed: %@"
-          }
-        },
-        "fa" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "پروکسی‌های زیادی اجرا می‌کنید؟ دربارهٔ طرح Embed بپرسید: %@"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Vous utilisez beaucoup de proxys ? Renseignez-vous sur l’offre Embed : %@"
-          }
-        },
-        "he" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "מפעילים הרבה שרתי פרוקסי? אפשר לשאול על תוכנית Embed: %@"
-          }
-        },
-        "hi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "बहुत सारी प्रॉक्सी चला रहे हैं? Embed योजना के बारे में पूछें: %@"
-          }
-        },
-        "id" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Menjalankan banyak proxy? Tanyakan tentang paket Embed: %@"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Usi molti proxy? Chiedi informazioni sul piano Embed: %@"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "多数のプロキシをお使いですか？Embed プランについてお問い合わせください：%@"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "프록시를 많이 운영하시나요? Embed 플랜을 문의하세요: %@"
-          }
-        },
-        "nl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Gebruik je veel proxy's? Vraag naar het Embed-abonnement: %@"
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Używasz wielu serwerów proxy? Zapytaj o plan Embed: %@"
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Usa muitos proxies? Pergunte sobre o plano Embed: %@"
-          }
-        },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Usa muitos proxies? Pergunte sobre o plano Embed: %@"
-          }
-        },
-        "pt-PT" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Utiliza muitos proxies? Pergunte pelo plano Embed: %@"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Используете много прокси? Спросите о тарифе Embed: %@"
-          }
-        },
-        "sv" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Kör du många proxyer? Fråga om Embed-planen: %@"
-          }
-        },
-        "th" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "ใช้พร็อกซีจำนวนมากใช่ไหม สอบถามเกี่ยวกับแพ็กเกจ Embed: %@"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Çok sayıda proxy mi çalıştırıyorsunuz? Embed planını sorun: %@"
-          }
-        },
-        "uk" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Використовуєте багато проксі? Запитайте про план Embed: %@"
-          }
-        },
-        "vi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Bạn đang chạy nhiều proxy? Hãy hỏi về gói Embed: %@"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "需要运行大量代理？欢迎咨询 Embed 方案：%@"
-          }
-        },
-        "zh-HK" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "需要運行大量代理？歡迎查詢 Embed 方案：%@"
-          }
-        }
-      }
-    },
     "Safety rule" : {
       "comment" : "A short label on a blocked or locally routed split-rule activity row whose traffic URnetwork safety rules kept off the network.",
       "localizations" : {
@@ -285173,6 +285531,185 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "規格"
+          }
+        }
+      }
+    },
+    "Special proxy needs? Tell us about your use case: %@" : {
+      "comment" : "One line under a notice that hosted proxies are part of Pro (hosted_proxies_grace, hosted_proxies_pro_required_message, pro_features_stopped_grace_message): someone whose needs go beyond the plans can write to us about what they want to do with proxies. {address} is \"support@ur.io\", an email address and a mail link where the screen can; never translate it. The line names no plan and no price, and promises nothing. Never shown in the iPhone, Mac App Store or Android apps.",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "هل لديك متطلبات خاصة بشأن الوكلاء؟ أخبرنا كيف تريد استخدامها: %@"
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Máte zvláštní požadavky na proxy? Popište nám, k čemu je potřebujete: %@"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Du brauchst Proxys für etwas Besonderes? Beschreib uns deinen Anwendungsfall: %@"
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Έχετε ειδικές απαιτήσεις για διακομιστές μεσολάβησης; Περιγράψτε μας πώς θέλετε να τους χρησιμοποιήσετε: %@"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Special proxy needs? Tell us about your use case: %@"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "¿Tienes requisitos especiales para tus proxies? Cuéntanos tu caso de uso: %@"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "¿Tienes requisitos especiales para tus proxies? Cuéntanos tu caso de uso: %@"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "¿Tienes requisitos especiales para tus proxies? Cuéntanos tu caso de uso: %@"
+          }
+        },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "نیاز ویژه‌ای به پروکسی دارید؟ دربارهٔ کاربردتان به ما بگویید: %@"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vous avez des besoins particuliers en matière de proxys ? Décrivez-nous votre cas d’utilisation : %@"
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "יש לכם דרישות מיוחדות בנושא שרתי פרוקסי? ספרו לנו לאיזה שימוש אתם צריכים אותם: %@"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "प्रॉक्सी को लेकर कोई खास ज़रूरत है? हमें बताएँ कि आप उनका इस्तेमाल किसलिए करना चाहते हैं: %@"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Punya kebutuhan proxy khusus? Ceritakan kasus penggunaan Anda kepada kami: %@"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hai esigenze particolari per i proxy? Raccontaci il tuo caso d'uso: %@"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "プロキシについて特別なご要望がありますか？ご利用の目的をお聞かせください：%@"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "프록시와 관련해 특별한 요구 사항이 있으신가요? 사용 사례를 알려 주세요: %@"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Heb je speciale wensen voor proxy's? Vertel ons waarvoor je ze wilt gebruiken: %@"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Masz szczególne potrzeby dotyczące serwerów proxy? Opisz nam swój przypadek użycia: %@"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tem requisitos especiais para os seus proxies? Descreva-nos o seu caso de utilização: %@"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tem requisitos especiais para seus proxies? Conte para nós o seu caso de uso: %@"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tem requisitos especiais para os seus proxies? Descreva-nos o seu caso de utilização: %@"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Нужны прокси для особой задачи? Расскажите нам, как вы хотите их использовать: %@"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Har du särskilda behov av proxyer? Berätta för oss vad du vill använda dem till: %@"
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "มีความต้องการพิเศษเกี่ยวกับพร็อกซีใช่ไหม บอกเราว่าคุณต้องการใช้งานอย่างไร: %@"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Proxy'lerle ilgili özel bir talebiniz mi var? Kullanım amacınızı bize anlatın: %@"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Потрібні проксі для особливого завдання? Розкажіть нам, як ви хочете їх використовувати: %@"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bạn có yêu cầu đặc biệt về proxy? Hãy cho chúng tôi biết bạn muốn dùng chúng như thế nào: %@"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "对代理有特殊需求？请告诉我们您的使用场景：%@"
+          }
+        },
+        "zh-HK" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "對代理有特別需求？請告訴我們你的使用情況：%@"
           }
         }
       }
@@ -320535,6 +321072,185 @@
         }
       }
     },
+    "This plan is on an account that was used in the last 30 days. If that was on a phone you no longer have, tap Restore purchases again from %@." : {
+      "comment" : "Restore-purchases outcome: the plan is on a guest account without a sign-in that was used in the last 30 days, so it stays there for now. When that was on a lost phone, a restore from {date} on moves it here. {date} is the first day that can work, the month and the day (\"January 24\"), already formatted by the app in the person's language. \"Restore purchases\" is the button's own label (restore_purchases); keep it word for word. Apple: Shared/ViewModels/AppStoreSubscriptionManager.swift. Android, Google Play: settings/RestorePurchasesRow.kt.",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "هذه الخطة على حساب استُخدم خلال آخر 30 يومًا. إذا كان ذلك على هاتف لم يعد معك، فاضغط على «استعادة المشتريات» مرة أخرى ابتداءً من %@."
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tento tarif je na účtu, který byl za posledních 30 dní použit. Pokud to bylo na telefonu, který už nemáte, klepněte od %@ znovu na „Obnovit nákupy“."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dieser Plan gehört zu einem Konto, das in den letzten 30 Tagen genutzt wurde. Wenn das auf einem Telefon war, das du nicht mehr hast, tippe ab dem %@ noch einmal auf „Käufe wiederherstellen“."
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Αυτό το πρόγραμμα βρίσκεται σε λογαριασμό που χρησιμοποιήθηκε τις τελευταίες 30 ημέρες. Αν αυτό έγινε σε τηλέφωνο που δεν έχετε πια, πατήστε ξανά «Επαναφορά αγορών» από τις %@."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This plan is on an account that was used in the last 30 days. If that was on a phone you no longer have, tap Restore purchases again from %@."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Este plan está en una cuenta que se ha usado en los últimos 30 días. Si fue en un teléfono que ya no tienes, vuelve a tocar «Restaurar compras» a partir del %@."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Este plan está en una cuenta que se usó en los últimos 30 días. Si fue en un teléfono que ya no tienes, vuelve a tocar “Restaurar compras” a partir del %@."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Este plan está en una cuenta que se usó en los últimos 30 días. Si fue en un teléfono que ya no tienes, vuelve a tocar “Restaurar compras” a partir del %@."
+          }
+        },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "این طرح روی حسابی است که در ۳۰ روز گذشته استفاده شده است. اگر روی تلفنی بوده که دیگر ندارید، از %@ دوباره روی «بازیابی خریدها» بزنید."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ce forfait se trouve sur un compte utilisé au cours des 30 derniers jours. Si c’était sur un téléphone que vous n’avez plus, touchez à nouveau « Restaurer les achats » à partir du %@."
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "התוכנית הזו נמצאת בחשבון שהיה בשימוש ב-30 הימים האחרונים. אם זה היה בטלפון שכבר אין לכם, הקישו שוב על ״שחזור רכישות״ החל מ-%@."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "यह प्लान ऐसे खाते पर है जिसका इस्तेमाल पिछले 30 दिनों में हुआ है। अगर वह ऐसे फ़ोन पर हुआ था जो अब आपके पास नहीं है, तो %@ से “खरीदारियाँ बहाल करें” पर दोबारा टैप करें।"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Paket ini ada di akun yang digunakan dalam 30 hari terakhir. Jika itu di ponsel yang sudah tidak Anda miliki, ketuk “Pulihkan pembelian” lagi mulai %@."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Questo piano è su un account usato negli ultimi 30 giorni. Se è stato usato su un telefono che non hai più, tocca di nuovo “Ripristina acquisti” a partire dal %@."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "このプランは、過去30日以内に使用されたアカウントにあります。すでに手元にない携帯電話で使用されていた場合は、%@以降に「購入を復元」をもう一度タップしてください。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이 요금제는 최근 30일 이내에 사용된 계정에 있습니다. 더 이상 가지고 있지 않은 휴대폰에서 사용된 경우 %@부터 “구매 복원”을 다시 탭하세요."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dit abonnement staat op een account dat in de afgelopen 30 dagen is gebruikt. Was dat op een telefoon die je niet meer hebt, tik dan vanaf %@ opnieuw op “Aankopen herstellen”."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ten plan jest na koncie, którego używano w ciągu ostatnich 30 dni. Jeśli było to na telefonie, którego już nie masz, od %@ ponownie dotknij „Przywróć zakupy”."
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Este plano está numa conta que foi utilizada nos últimos 30 dias. Se foi num telemóvel que já não tem, toque novamente em «Restaurar compras» a partir de %@."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Este plano está em uma conta que foi usada nos últimos 30 dias. Se foi em um telefone que você não tem mais, toque em “Restaurar compras” novamente a partir de %@."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Este plano está numa conta que foi utilizada nos últimos 30 dias. Se foi num telemóvel que já não tem, toque novamente em «Restaurar compras» a partir de %@."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Этот тариф привязан к аккаунту, которым пользовались в последние 30 дней. Если это было на телефоне, которого у вас больше нет, нажмите «Восстановить покупки» ещё раз начиная с %@."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Det här abonnemanget finns på ett konto som har använts de senaste 30 dagarna. Om det var på en telefon som du inte längre har trycker du på ”Återställ köp” igen från och med %@."
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "แพ็กเกจนี้อยู่ในบัญชีที่มีการใช้งานในช่วง 30 วันที่ผ่านมา หากเป็นการใช้งานบนโทรศัพท์ที่คุณไม่มีแล้ว ให้แตะ “กู้คืนการซื้อ” อีกครั้งตั้งแต่วันที่ %@"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bu plan, son 30 gün içinde kullanılan bir hesapta. Hesap artık sizde olmayan bir telefonda kullanıldıysa %@ tarihinden itibaren “Satın alımları geri yükle” seçeneğine yeniden dokunun."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Цей план належить до облікового запису, яким користувалися протягом останніх 30 днів. Якщо це було на телефоні, якого у вас більше немає, торкніться «Відновити покупки» ще раз, починаючи з %@."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gói này nằm trên một tài khoản đã được sử dụng trong 30 ngày qua. Nếu đó là trên một chiếc điện thoại bạn không còn nữa, hãy nhấn lại vào “Khôi phục giao dịch mua” từ ngày %@."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "此方案位于一个在过去 30 天内使用过的账户中。如果当时使用的手机已不在您手中，请从 %@ 起再次点按“恢复购买”。"
+          }
+        },
+        "zh-HK" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "此計劃屬於一個在過去 30 天內使用過的帳戶。如果當時使用的手機已不在你手上，請由 %@ 起再次點按「恢復購買」。"
+          }
+        }
+      }
+    },
     "This preset doesn't use a profile ID." : {
       "comment" : "DNS settings: error id the sdk returns when a profile ID is given for a DNS preset that doesn't take one. \"Preset\" means one of the adblock providers listed on the screen.",
       "localizations" : {
@@ -352386,6 +353102,185 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "使用我的帳戶"
+          }
+        }
+      }
+    },
+    "Use nearby locations" : {
+      "comment" : "The label of a switch, on by default, in the Advanced provider settings (a screen opened from the connect drawer), in ur.io's connect options, and in ur.io's form that creates a hosted proxy. While it is on and the city or region the user chose has no provider available, the connection uses one in the same region, then the same country. use_nearby_locations_note stands under it.",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "استخدام مواقع قريبة"
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Používat místa v okolí"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Standorte in der Nähe verwenden"
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Χρήση κοντινών τοποθεσιών"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Use nearby locations"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Usar ubicaciones cercanas"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Usar ubicaciones cercanas"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Usar ubicaciones cercanas"
+          }
+        },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "استفاده از مکان‌های نزدیک"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Utiliser des emplacements proches"
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "שימוש במיקומים קרובים"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "आस-पास के स्थान इस्तेमाल करें"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gunakan lokasi terdekat"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Usa località vicine"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "近くの場所を使用"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "가까운 위치 사용"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Locaties in de buurt gebruiken"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Używaj pobliskich lokalizacji"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Usar locais próximos"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Usar locais próximos"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Utilizar locais próximos"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Использовать места поблизости"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Använd platser i närheten"
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ใช้ตำแหน่งใกล้เคียง"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Yakındaki konumları kullan"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Використовувати місця поблизу"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dùng vị trí lân cận"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "使用附近的位置"
+          }
+        },
+        "zh-HK" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "使用附近的位置"
           }
         }
       }
@@ -401608,6 +402503,364 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "你已取得席位"
+          }
+        }
+      }
+    },
+    "Your spot starts with epoch %lld, around %@." : {
+      "comment" : "Earnings Top 200 tile and the Protocol leaderboard's own card, for a network that claimed a spot which hasn't started (sdk SnTopRow.StartsText). {epoch} is the epoch's number, {date} an estimated local date with its year and without a time; in some languages the date ends in a period itself, so it can't end the sentence there. 'Spot' is the word of claim_your_spot, 'epoch' the word of epoch_row_title.",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "يبدأ مكانك مع الفترة %1$lld، في حوالي %2$@."
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vaše místo začne platit od epochy %1$lld, přibližně %2$@."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dein Platz beginnt mit Epoche %1$lld, etwa am %2$@."
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Η θέση σας ξεκινά με την εποχή %1$lld, περίπου στις %2$@."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your spot starts with epoch %1$lld, around %2$@."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu puesto empieza con la época %1$lld, aproximadamente el %2$@."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu lugar empieza con la época %1$lld, aproximadamente el %2$@."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu lugar empieza con la época %1$lld, aproximadamente el %2$@."
+          }
+        },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "جایگاه شما با دورهٔ %1$lld آغاز می‌شود، حدود %2$@."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Votre place commence avec l’époque %1$lld, vers le %2$@."
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "המקום שלכם מתחיל בתקופה %1$lld, בערך ב-%2$@."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "आपकी जगह एपोक %1$lld से शुरू होगी, लगभग %2$@ को।"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tempat Anda dimulai pada epoch %1$lld, sekitar %2$@."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Il tuo posto inizia con l’epoca %1$lld (circa %2$@)."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "あなたの枠はエポック %1$lld から始まります（%2$@ 頃）。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "자리는 에포크 %1$lld부터 시작됩니다(%2$@경)."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Je plek begint met epoch %1$lld, rond %2$@."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Twoje miejsce zaczyna się od epoki %1$lld, około %2$@."
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O seu lugar começa com a época %1$lld, por volta de %2$@."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sua vaga começa com a época %1$lld, por volta de %2$@."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O seu lugar começa com a época %1$lld, por volta de %2$@."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ваше место начнёт действовать примерно %2$@, с эпохи %1$lld."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Din plats börjar med epok %1$lld, omkring %2$@."
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ที่ของคุณจะเริ่มในอีพอค %1$lld ประมาณวันที่ %2$@"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Yeriniz %1$lld dönemiyle başlar (%2$@ civarı)."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ваше місце почне діяти приблизно %2$@, з епохи %1$lld."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chỗ của bạn bắt đầu từ epoch %1$lld, khoảng %2$@."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "您的席位从第 %1$lld 个周期开始生效，大约在 %2$@。"
+          }
+        },
+        "zh-HK" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你的席位從第 %1$lld 個週期開始生效，大約在 %2$@。"
+          }
+        }
+      }
+    },
+    "Your spot starts with epoch %lld." : {
+      "comment" : "top200_starts_epoch while the epoch's date isn't known. {epoch} is the epoch's number.",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "يبدأ مكانك مع الفترة %lld."
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vaše místo začne platit od epochy %lld."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dein Platz beginnt mit Epoche %lld."
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Η θέση σας ξεκινά με την εποχή %lld."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your spot starts with epoch %lld."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu puesto empieza con la época %lld."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu lugar empieza con la época %lld."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu lugar empieza con la época %lld."
+          }
+        },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "جایگاه شما با دورهٔ %lld آغاز می‌شود."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Votre place commence avec l’époque %lld."
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "המקום שלכם מתחיל בתקופה %lld."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "आपकी जगह एपोक %lld से शुरू होगी।"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tempat Anda dimulai pada epoch %lld."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Il tuo posto inizia con l’epoca %lld."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "あなたの枠はエポック %lld から始まります。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "자리는 에포크 %lld부터 시작됩니다."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Je plek begint met epoch %lld."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Twoje miejsce zaczyna się od epoki %lld."
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O seu lugar começa com a época %lld."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sua vaga começa com a época %lld."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O seu lugar começa com a época %lld."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ваше место начнёт действовать с эпохи %lld."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Din plats börjar med epok %lld."
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ที่ของคุณจะเริ่มในอีพอค %lld"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Yeriniz %lld dönemiyle başlar."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ваше місце почне діяти з епохи %lld."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chỗ của bạn bắt đầu từ epoch %lld."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "您的席位从第 %lld 个周期开始生效。"
+          }
+        },
+        "zh-HK" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你的席位從第 %lld 個週期開始生效。"
           }
         }
       }

@@ -20,12 +20,16 @@ struct Top200TilePresentation: Equatable {
         /// binding is open: the existing claim flow, Claim your spot and
         /// Sign fleet binding, with the warning
         case claim
+        /// the network claimed a spot that hasn't started: when it does, and
+        /// Sign fleet binding while binding is open
+        case starts(SnTopSpotStartInfo, signs: Bool)
         /// the network has claimed: its fleet, and Sign fleet binding while
         /// binding is open (bindings renew per epoch window)
         case claimed(signs: Bool)
     }
 
-    let position: Int
+    /// nil for a starting spot of a network without a rank
+    let position: Int?
     let label: SnTopLabel?
     let margin: Double
     /// the claimed fleet, as the Protocol board's detail sheet shows it
@@ -41,17 +45,35 @@ struct Top200TilePresentation: Equatable {
     /**
      * The tile the sdk decides (SnTopTile; owner, 2026-12-08: "Fix now,
      * through the SDK"): the claim flow for a network the server prompts to
-     * claim, whatever fleets it lists, its fleet for one that has claimed, and
-     * none for any other network, or a GET /sn/top/me that failed or is not
-     * served yet; the Protocol tab shows where it ranks.
+     * claim, whatever fleets it lists, its fleet for one that has claimed, when
+     * the spot starts for one whose claim is on record before that, ranked or
+     * not, and none for any other network, or a GET /sn/top/me that failed or is
+     * not served yet; the Protocol tab shows where it ranks.
      */
     static func of(_ top: SnTopMeResultInfo?) -> Top200TilePresentation? {
-        guard let top, let row = top.me.rankedRow else {
+        guard let top else {
             return nil
         }
         let tile = top.tile
         switch tile.kind {
+        case .starts:
+            guard let row = top.me.row, let start = row.start else {
+                return nil
+            }
+            let ranked = top.me.rankedRow
+            return Top200TilePresentation(
+                position: ranked?.position,
+                label: ranked?.label,
+                margin: row.margin,
+                fleet: nil,
+                action: .starts(start, signs: tile.action == .sign),
+                closeToLine: false,
+                demotionWarning: false
+            )
         case .claim:
+            guard let row = top.me.rankedRow else {
+                return nil
+            }
             return Top200TilePresentation(
                 position: row.position,
                 label: row.label,
@@ -62,7 +84,7 @@ struct Top200TilePresentation: Equatable {
                 demotionWarning: false
             )
         case .claimed:
-            guard let fleet = row.fleets.first else {
+            guard let row = top.me.rankedRow, let fleet = row.fleets.first else {
                 return nil
             }
             return Top200TilePresentation(

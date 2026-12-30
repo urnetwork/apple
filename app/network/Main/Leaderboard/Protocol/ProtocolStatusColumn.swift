@@ -116,7 +116,7 @@ struct ProtocolBannerView: View {
  * projected position, the margin to the 200 line with the trend, the label
  * chip, the 90-day progress chart, why it scores what it does, and the claim
  * prompt when it is measurable and projected inside the top 200, or why the
- * validator cannot measure it.
+ * validator cannot measure it, and when a claimed spot starts while it hasn't.
  */
 struct ProtocolOwnStatusCard: View {
 
@@ -211,6 +211,10 @@ struct ProtocolOwnStatusCard: View {
             }
 
             notMeasurable(me)
+
+            if let start = me.row?.start {
+                ProtocolSpotStartLine(start: start)
+            }
 
             claimPrompt(row)
         }
@@ -357,6 +361,29 @@ struct ProtocolOwnStatusCard: View {
         .background(themeManager.currentTheme.tintedBackgroundBase)
         .cornerRadius(KitRadius.group)
         .skeletonGroup("Loading...")
+    }
+}
+
+/// When the network's claimed spot starts, while it hasn't; the Earnings tile
+/// says the same.
+struct ProtocolSpotStartLine: View {
+
+    @EnvironmentObject var themeManager: ThemeManager
+
+    let start: SnTopSpotStartInfo
+
+    var body: some View {
+        HStack(alignment: .firstTextBaseline, spacing: KitSpace.s) {
+            Image(systemName: "clock")
+                .font(themeManager.currentTheme.kitDetailFont)
+                .foregroundStyle(Color.urLightBlue)
+                .accessibilityHidden(true)
+            Text(verbatim: ProtocolText.spotStart(start))
+                .font(themeManager.currentTheme.secondaryBodyFont)
+                .foregroundStyle(themeManager.currentTheme.textColor)
+                .fixedSize(horizontal: false, vertical: true)
+        }
+        .accessibilityElement(children: .combine)
     }
 }
 

@@ -778,7 +778,7 @@ struct ConnectActions: View {
             .fixedSize(horizontal: false, vertical: true)
             .accessibilityIdentifier("acceptance.proFeatures.notice")
 
-        ProFeaturesEmbedPlanLink(prompt: prompt)
+        ProFeaturesProxyNeedsLink(prompt: prompt)
 
         // one row when it fits; else one under the other
         ViewThatFits(in: .horizontal) {

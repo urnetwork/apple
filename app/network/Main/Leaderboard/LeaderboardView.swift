@@ -175,8 +175,8 @@ struct LeaderboardView: View {
                 }
                 .accessibilityHidden(true)
             }
-            .padding(.horizontal)
-            .padding(.top, 8)
+            .padding(.horizontal, KitSpace.l)
+            .padding(.top, KitSpace.s)
             
             switch selectedTab {
             case .protocol:
@@ -276,7 +276,7 @@ private struct LeaderboardViewPopulated: View {
                             isSettingRankingVisibility: isSettingRankingVisibility
                         )
                     } else {
-                        Spacer().frame(height: 8)
+                        Spacer().frame(height: KitSpace.s)
                     }
                 }
                 .id(LeaderboardListAnchor.top)
@@ -294,10 +294,10 @@ private struct LeaderboardViewPopulated: View {
                         }
                     case .loading:
                         ProgressView()
-                            .padding()
+                            .padding(KitSpace.l)
                     case .failed:
                         SectionLoadFailedView(retry: retryLeaderboard)
-                            .padding()
+                            .padding(KitSpace.l)
                     }
                     
                 }
@@ -367,12 +367,12 @@ private struct LeaderboardHeader: View {
                     Spacer()
                 }
                 
-                Spacer().frame(height: 8)
+                Spacer().frame(height: KitSpace.s)
                 
                 Divider()
                     .background(themeManager.currentTheme.borderBaseColor)
                 
-                Spacer().frame(height: 16)
+                Spacer().frame(height: KitSpace.l)
                 
                 HStack {
                     Text("Net Provided")
@@ -390,12 +390,12 @@ private struct LeaderboardHeader: View {
                     Spacer()
                 }
                 
-                Spacer().frame(height: 8)
+                Spacer().frame(height: KitSpace.s)
                 
                 Divider()
                     .background(themeManager.currentTheme.borderBaseColor)
                 
-                Spacer().frame(height: 16)
+                Spacer().frame(height: KitSpace.l)
 
                 if let pointsText {
                     standingRow("Points", value: pointsText)
@@ -412,19 +412,19 @@ private struct LeaderboardHeader: View {
                 .disabled(isSettingRankingVisibility)
 
             }
-            .padding()
+            .padding(KitSpace.l)
             .frame(maxWidth: .infinity)
             .background(themeManager.currentTheme.tintedBackgroundBase)
-            .cornerRadius(12)
+            .cornerRadius(KitRadius.group)
             
-            Spacer().frame(height: 16)
+            Spacer().frame(height: KitSpace.l)
             
             Text("The leaderboard is the sum of the last 4 payments. It is updated each payment cycle.")
                 .font(themeManager.currentTheme.secondaryBodyFont)
                 .foregroundStyle(themeManager.currentTheme.textMutedColor)
                 
         }
-        .padding()
+        .padding(KitSpace.l)
     }
 
     /// A label over its value and a divider, as the rank and net provided are.
@@ -438,12 +438,12 @@ private struct LeaderboardHeader: View {
                 .font(themeManager.currentTheme.titleCondensedFont)
                 .foregroundStyle(themeManager.currentTheme.textColor)
 
-            Spacer().frame(height: 8)
+            Spacer().frame(height: KitSpace.s)
 
             Divider()
                 .background(themeManager.currentTheme.borderBaseColor)
 
-            Spacer().frame(height: 16)
+            Spacer().frame(height: KitSpace.l)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
     }
@@ -474,8 +474,8 @@ private struct LeaderboardOwnNetwork: View {
                 Text("Your network")
                     .font(themeManager.currentTheme.secondaryBodyFont)
                     .foregroundStyle(themeManager.currentTheme.textMutedColor)
-                    .padding(.horizontal)
-                    .padding(.top)
+                    .padding(.horizontal, KitSpace.l)
+                    .padding(.top, KitSpace.l)
 
                 LeaderboardHeader(
                     leaderboardRank: leaderboardRank,
@@ -563,8 +563,8 @@ private struct LeaderboardRow: View {
                     )
                 
             }
-            .padding(.trailing, 16)
-            .padding(.vertical, 8)
+            .padding(.trailing, KitSpace.l)
+            .padding(.vertical, KitSpace.s)
             
         }
         .reportsName(leaderboardEntry.networkName, isOffered: leaderboardEntry.isPublic && !isNetworkRow)

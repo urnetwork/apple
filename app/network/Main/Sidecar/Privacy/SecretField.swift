@@ -107,7 +107,7 @@ struct SecretField: View {
         SecureField("", text: $entry.text)
             .textFieldStyle(.plain)
             .font(themeManager.currentTheme.kitBodyFont)
-            .foregroundColor(isEnabled ? ThemePalette.typedTextColor : themeManager.currentTheme.textMutedColor)
+            .foregroundColor(isEnabled ? ThemePalette.textColor : themeManager.currentTheme.textMutedColor)
             .disabled(!isEnabled)
             // no password of the person's is offered here, nor saved from here
             .textContentType(nil)

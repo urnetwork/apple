@@ -125,16 +125,16 @@ struct ExcludedExitLocationsView: View {
 
     /// The search, in the style of Blocked locations' macOS search.
     private var searchField: some View {
-        HStack(spacing: 8) {
+        HStack(spacing: KitSpace.s) {
             Image(systemName: "magnifyingglass")
                 .foregroundColor(themeManager.currentTheme.textMutedColor)
             TextField("Search countries, regions and cities", text: $searchStore.searchQuery)
                 .textFieldStyle(.plain)
                 .autocorrectionDisabled()
         }
-        .padding(8)
+        .padding(KitSpace.s)
         .background(themeManager.currentTheme.tintedBackgroundBase)
-        .cornerRadius(8)
+        .cornerRadius(KitRadius.small)
     }
 
     /// A place in the style of Blocked locations' rows: its color and name,
@@ -149,7 +149,7 @@ struct ExcludedExitLocationsView: View {
                 color: getProviderColor(location)
             )
 
-            Spacer().frame(width: 16)
+            Spacer().frame(width: KitSpace.l)
 
             VStack(alignment: .leading) {
                 Text(verbatim: locationDisplayName(location))

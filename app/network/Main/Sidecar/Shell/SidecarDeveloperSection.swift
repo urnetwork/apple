@@ -21,12 +21,12 @@ struct SidecarDeveloperSection: View {
                     set: { sidecarShell.setDeveloperShell($0) }
                 )) {
                     Text(verbatim: "Sidecar tabs")
-                        .font(themeManager.currentTheme.bodyFont)
+                        .font(themeManager.currentTheme.kitBodyFont)
                         .foregroundColor(themeManager.currentTheme.textColor)
                 }
-                HStack {
+                HStack(spacing: KitSpace.s) {
                     Text(verbatim: sidecarHost.state.words)
-                        .font(themeManager.currentTheme.secondaryBodyFont)
+                        .font(themeManager.currentTheme.kitDetailFont)
                         .foregroundColor(themeManager.currentTheme.textMutedColor)
                     Spacer()
                     if sidecarHost.state.action == .retry {

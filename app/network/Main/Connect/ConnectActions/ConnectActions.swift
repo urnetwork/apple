@@ -241,13 +241,10 @@ struct ConnectActions: View {
                 .accessibilityIdentifier("acceptance.insufficientBalance.willReconnect")
 
             if notice.cancel {
-                Button(action: cancelBalanceRecovery) {
-                    Text("Cancel")
-                        .font(themeManager.currentTheme.secondaryBodyFont)
-                        .underline()
-                        .foregroundColor(themeManager.currentTheme.textMutedColor)
-                }
-                .buttonStyle(.plain)
+                KitButton(
+                    action: KitAction(label: String(localized: "Cancel"), run: cancelBalanceRecovery),
+                    weight: .text
+                )
                 .accessibilityIdentifier("acceptance.insufficientBalance.cancelReconnect")
             }
         }
@@ -268,7 +265,7 @@ struct ConnectActions: View {
         
         VStack {
             
-            Spacer().frame(height: 16)
+            Spacer().frame(height: KitSpace.l)
             
             VStack {
                 
@@ -302,18 +299,18 @@ struct ConnectActions: View {
                          * below the collapsed drawer's peek fold, so it
                          * appears only when the drawer opens.
                          */
-                        Spacer().frame(height: 24)
+                        Spacer().frame(height: KitSpace.xl)
                         connectDetails(showsPeers: true)
                     }
                     
                 }
-                .padding()
+                .padding(KitSpace.l)
                 .background(
                     ThemePalette.raisedCardColor,
                 )
-                .cornerRadius(12)
+                .cornerRadius(KitRadius.group)
 
-                Spacer().frame(height: 16)
+                Spacer().frame(height: KitSpace.l)
 
                 /**
                  * Statistics and dns sections
@@ -328,19 +325,19 @@ struct ConnectActions: View {
                  * connect options, which the drawer puts by the buttons
                  */
                 if part == .stackedPane && !actionButtons.upgrade {
-                    Spacer().frame(height: 16)
+                    Spacer().frame(height: KitSpace.l)
 
                     VStack(alignment: .leading) {
                         connectDetails(showsPeers: false)
                     }
-                    .padding()
+                    .padding(KitSpace.l)
                     .background(
                         ThemePalette.raisedCardColor,
                     )
-                    .cornerRadius(12)
+                    .cornerRadius(KitRadius.group)
                 }
 
-                Spacer().frame(height: 16)
+                Spacer().frame(height: KitSpace.l)
 
                 /**
                  * Upgrade and participate flows
@@ -350,8 +347,8 @@ struct ConnectActions: View {
             }
         }
         
-        .padding(.horizontal)
-        .padding(.bottom)
+        .padding(.horizontal, KitSpace.l)
+        .padding(.bottom, KitSpace.l)
         // the space sits inside the flexible frames below and has no top
         // padding above it, so fold offsets measured in it are offsets
         // from the top of the ConnectActions content, immune to any
@@ -397,13 +394,11 @@ struct ConnectActions: View {
                 HStack(alignment: .firstTextBaseline) {
                     FreeRefreshCountdownText()
 
-                    Button(action: openDataInfo) {
-                        Text("Why?")
-                            .font(themeManager.currentTheme.secondaryBodyFont)
-                            .underline()
-                            .foregroundColor(themeManager.currentTheme.textMutedColor)
-                    }
-                    .buttonStyle(.plain)
+                    KitButton(
+                        action: KitAction(label: String(localized: "Why?"), run: openDataInfo),
+                        weight: .text
+                    )
+                    .accessibilityIdentifier("acceptance.insufficientBalance.why")
                     .accessibilityIdentifier("acceptance.insufficientBalance.why")
                 }
             }
@@ -451,7 +446,7 @@ struct ConnectActions: View {
                             promptMoreDataFlow()
                         }
                     },
-                    style: .outlineSecondary,
+                    style: .secondary,
                     accessibilityIdentifier: "acceptance.insufficientBalance.upgrade"
                 )
 
@@ -459,7 +454,7 @@ struct ConnectActions: View {
                     UrButton(
                         text: "Disconnect",
                         action: disconnect,
-                        style: .outlineSecondary,
+                        style: .secondary,
                         accessibilityIdentifier: "acceptance.disconnect"
                     )
                 }
@@ -554,7 +549,7 @@ struct ConnectActions: View {
                 UrButton(
                     text: BillingDistribution.current.buyDataLink != nil ? "Buy data" : "Redeem Balance Code",
                     action: openOutOfDataUpsell,
-                    style: .outlineSecondary,
+                    style: .secondary,
                     accessibilityIdentifier: "acceptance.dataLimit.dataPacks"
                 )
             }
@@ -598,7 +593,7 @@ struct ConnectActions: View {
                     UrButton(
                         text: "Disconnect",
                         action: disconnect,
-                        style: .outlineSecondary,
+                        style: .secondary,
                         accessibilityIdentifier: "acceptance.disconnect"
                     )
                 }
@@ -607,7 +602,7 @@ struct ConnectActions: View {
                 UrButton(
                     text: "Disconnect",
                     action: disconnect,
-                    style: .outlineSecondary,
+                    style: .secondary,
                     accessibilityIdentifier: "acceptance.disconnect"
                 )
                 .connectActionsFold()
@@ -665,7 +660,7 @@ struct ConnectActions: View {
         UrButton(
             text: "Turn off post-quantum",
             action: turnOffPostQuantum,
-            style: .outlineSecondary,
+            style: .secondary,
             accessibilityIdentifier: "acceptance.postQuantumUnavailable.turnOff"
         )
     }
@@ -719,7 +714,7 @@ struct ConnectActions: View {
             UrButton(
                 text: "Get Pro",
                 action: { openUpgradeSheet(.featureGate(SdkPaywallFeatureClientLimit)) },
-                style: .outlineSecondary,
+                style: .secondary,
                 accessibilityIdentifier: "acceptance.clientLimit.upgrade"
             )
         }
@@ -729,7 +724,7 @@ struct ConnectActions: View {
         UrButton(
             text: "Manage devices",
             action: openManageDevices,
-            style: .outlineSecondary,
+            style: .secondary,
             accessibilityIdentifier: "acceptance.clientLimit.manageDevices"
         )
     }
@@ -738,7 +733,7 @@ struct ConnectActions: View {
         UrButton(
             text: "Retry",
             action: retryClientLimit,
-            style: .outlineSecondary,
+            style: .secondary,
             accessibilityIdentifier: "acceptance.clientLimit.retry"
         )
     }
@@ -763,12 +758,12 @@ struct ConnectActions: View {
                 .fixedSize(horizontal: false, vertical: true)
                 .accessibilityIdentifier("acceptance.proFeatures.title")
 
-            Spacer(minLength: 8)
+            Spacer(minLength: KitSpace.s)
 
             Button(action: dismissProFeatures) {
                 Image(systemName: "xmark")
                     .foregroundColor(themeManager.currentTheme.textMutedColor)
-                    .padding(4)
+                    .frame(minWidth: KitSpace.target, minHeight: KitSpace.target)
                     .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
@@ -802,7 +797,7 @@ struct ConnectActions: View {
         UrButton(
             text: "Get Pro",
             action: { openUpgradeSheet(.featureGate(SdkPaywallFeatureProxyProtocol)) },
-            style: .outlineSecondary,
+            style: .secondary,
             accessibilityIdentifier: "acceptance.proFeatures.upgrade"
         )
     }
@@ -811,7 +806,7 @@ struct ConnectActions: View {
         UrButton(
             text: "Manage devices",
             action: openManageDevices,
-            style: .outlineSecondary,
+            style: .secondary,
             accessibilityIdentifier: "acceptance.proFeatures.manageDevices"
         )
     }
@@ -826,15 +821,15 @@ struct ConnectActions: View {
         if showsPeers {
             ConnectPeersLine(openLocations: { setIsPresented(true) })
 
-            Spacer().frame(height: 6)
+            Spacer().frame(height: KitSpace.s)
         }
         Text(discoverableText)
             .font(themeManager.currentTheme.secondaryBodyFont)
             .foregroundColor(themeManager.currentTheme.textMutedColor)
             .frame(maxWidth: .infinity, alignment: .leading)
-            .padding(.leading, showsPeers ? 16 : 0)
+            .padding(.leading, showsPeers ? KitSpace.l : 0)
 
-        Spacer().frame(height: 24)
+        Spacer().frame(height: KitSpace.xl)
 
         Text("Connect options")
             .font(themeManager.currentTheme.secondaryBodyFont)
@@ -853,7 +848,7 @@ struct ConnectActions: View {
         }
         .pickerStyle(.segmented)
 
-        Spacer().frame(height: 12)
+        Spacer().frame(height: KitSpace.m)
         
         /**
          * fixed IP
@@ -863,7 +858,7 @@ struct ConnectActions: View {
          * owner, 2026-12-08: "Allow it in Auto")
          */
         Toggle(isOn: $fixedIpSize) {
-            VStack(alignment: .leading, spacing: 2) {
+            VStack(alignment: .leading, spacing: KitSpace.xs) {
                 Text("Fixed IP")
                     .font(themeManager.currentTheme.bodyFont)
                 Text("Keeps one exit for the session; changes only if that provider goes offline.")
@@ -873,7 +868,7 @@ struct ConnectActions: View {
         }
         .disabled(!SdkCanUseFixedIp(selectedWindowType.rawValue))
         
-        Spacer().frame(height: 12)
+        Spacer().frame(height: KitSpace.m)
         
         /**
          * Allow direct
@@ -887,11 +882,11 @@ struct ConnectActions: View {
                 .font(themeManager.currentTheme.bodyFont)
         }
 
-        Spacer().frame(height: 12)
+        Spacer().frame(height: KitSpace.m)
 
         Divider()
 
-        Spacer().frame(height: 4)
+        Spacer().frame(height: KitSpace.xs)
 
         /**
          * Advanced: the advanced settings that differ from their defaults,
@@ -912,7 +907,7 @@ struct ConnectActions: View {
             case .failed:
                 // a read failed before the server answered: neither Free nor
                 // Get Pro, but a retry (support inbox 4074)
-                Spacer().frame(height: 4)
+                Spacer().frame(height: KitSpace.xs)
                 SectionLoadFailedView(retry: retryPlan)
             case .loading, .loaded:
                 HStack(alignment: .firstTextBaseline) {
@@ -930,12 +925,12 @@ struct ConnectActions: View {
 
                     // only once the server said Free
                     if shownPlan.offersUpgrade {
-                        Button(action: {
-                            openUpgradeSheet(.getPro)
-                        }) {
-                            Text("Get Pro")
-                                .font(themeManager.currentTheme.secondaryBodyFont)
-                        }
+                        KitButton(
+                            action: KitAction(label: String(localized: "Get Pro")) {
+                                openUpgradeSheet(.getPro)
+                            },
+                            weight: .text
+                        )
                     }
 
                 }
@@ -1001,11 +996,11 @@ struct ConnectActions: View {
             }
             
         }
-        .padding()
+        .padding(KitSpace.l)
         .background(
             ThemePalette.raisedCardColor,
         )
-        .cornerRadius(12)
+        .cornerRadius(KitRadius.group)
     }
     
 }
@@ -1042,7 +1037,7 @@ struct ConnectPeersLine: View {
     }
 
     private var line: some View {
-        HStack(spacing: 8) {
+        HStack(spacing: KitSpace.s) {
             Circle()
                 .fill(peersAvailable
                     ? (peerCount > 0 ? Color.urGreen : Color.urAmber)

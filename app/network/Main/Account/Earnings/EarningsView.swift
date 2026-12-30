@@ -94,7 +94,7 @@ struct EarningsView: View {
     var body: some View {
         ScrollViewReader { proxy in
             ScrollView {
-                VStack(spacing: 16) {
+                VStack(spacing: KitSpace.l) {
 
                     // until the key's phrase is saved
                     if keyModel.card.backupReminder {
@@ -226,8 +226,8 @@ struct EarningsView: View {
 
                     providerCard
                 }
-                .padding(.horizontal)
-                .padding(.vertical, 16)
+                .padding(.horizontal, KitSpace.l)
+                .padding(.vertical, KitSpace.l)
                 .tabletReadableColumn()
             }
             // the Protocol leaderboard's Claim on Earnings lands at the tile
@@ -324,7 +324,7 @@ struct EarningsView: View {
             .presentationDetents([.medium])
             .presentationDragIndicator(.visible)
             #elseif os(macOS)
-            .frame(minWidth: 460, minHeight: 320)
+            .frame(minWidth: KitSpace.dialog, minHeight: 320)
             #endif
         }
         .sheetOffTheFold(isPresented: $presentClaimSheet) {
@@ -337,7 +337,7 @@ struct EarningsView: View {
             .presentationDetents([.large])
             .presentationDragIndicator(.visible)
             #elseif os(macOS)
-            .frame(minWidth: 480, minHeight: 560)
+            .frame(minWidth: KitSpace.dialogWide, minHeight: 560)
             #endif
         }
         .sheetOffTheFold(isPresented: $presentLedgerClaimSheet) {
@@ -350,7 +350,7 @@ struct EarningsView: View {
             .presentationDetents([.large])
             .presentationDragIndicator(.visible)
             #elseif os(macOS)
-            .frame(minWidth: 480, minHeight: 560)
+            .frame(minWidth: KitSpace.dialogWide, minHeight: 560)
             #endif
         }
         .sheetOffTheFold(isPresented: $presentRelayClaimSheet) {
@@ -369,7 +369,7 @@ struct EarningsView: View {
             .presentationDetents([.large])
             .presentationDragIndicator(.visible)
             #elseif os(macOS)
-            .frame(minWidth: 480, minHeight: 560)
+            .frame(minWidth: KitSpace.dialogWide, minHeight: 560)
             #endif
         }
         .sheetOffTheFold(isPresented: $presentWalletDisconnectSheet) {
@@ -392,7 +392,7 @@ struct EarningsView: View {
             .presentationDetents([.medium, .large])
             .presentationDragIndicator(.visible)
             #elseif os(macOS)
-            .frame(minWidth: 460, minHeight: 320)
+            .frame(minWidth: KitSpace.dialog, minHeight: 320)
             #endif
         }
         .sheetOffTheFold(isPresented: $presentConsentSheet, onDismiss: {
@@ -416,7 +416,7 @@ struct EarningsView: View {
             .presentationDetents([.medium, .large])
             .presentationDragIndicator(.visible)
             #elseif os(macOS)
-            .frame(minWidth: 460, minHeight: 320)
+            .frame(minWidth: KitSpace.dialog, minHeight: 320)
             #endif
         }
         // leaving discards a phrase that is only in memory; a signed consent on
@@ -440,7 +440,7 @@ struct EarningsView: View {
                 .presentationDetents([.large])
                 .presentationDragIndicator(.visible)
                 #elseif os(macOS)
-                .frame(minWidth: 480, minHeight: 560)
+                .frame(minWidth: KitSpace.dialogWide, minHeight: 560)
                 #endif
         }
         // a conversion that was sent goes on without the screen
@@ -454,7 +454,7 @@ struct EarningsView: View {
             .presentationDetents([.large])
             .presentationDragIndicator(.visible)
             #elseif os(macOS)
-            .frame(minWidth: 480, minHeight: 560)
+            .frame(minWidth: KitSpace.dialogWide, minHeight: 560)
             #endif
         }
         // a key replaces the payout wallet from the next epoch: warned first,
@@ -582,8 +582,8 @@ struct EarningsView: View {
                         .foregroundColor(themeManager.currentTheme.textMutedColor)
                 }
             }
-            .padding(.horizontal, 4)
-            Spacer().frame(height: 8)
+            .padding(.horizontal, KitSpace.xs)
+            Spacer().frame(height: KitSpace.s)
             if viewModel.epochs.isEmpty {
                 HStack {
                     switch viewModel.historyLoad {
@@ -602,9 +602,9 @@ struct EarningsView: View {
                     }
                     Spacer()
                 }
-                .padding()
+                .padding(KitSpace.l)
                 .background(themeManager.currentTheme.tintedBackgroundBase)
-                .cornerRadius(12)
+                .cornerRadius(KitRadius.group)
             } else {
                 let claimByEpoch = viewModel.claimByEpoch
                 VStack(spacing: 0) {
@@ -621,9 +621,9 @@ struct EarningsView: View {
                         }
                     }
                 }
-                .padding(.horizontal)
+                .padding(.horizontal, KitSpace.l)
                 .background(themeManager.currentTheme.tintedBackgroundBase)
-                .cornerRadius(12)
+                .cornerRadius(KitRadius.group)
             }
         }
     }
@@ -641,24 +641,24 @@ struct EarningsView: View {
                     reliabilityWindow: networkReliabilityWindow
                 )
                 Divider()
-                Spacer().frame(height: 12)
+                Spacer().frame(height: KitSpace.m)
             }
             // the extender statistics, above the provider statistics while
             // those show and the role runs (EXTENDER.md O8)
             if extenderStatsVisible {
                 ExtenderStatsSection()
-                Spacer().frame(height: 12)
+                Spacer().frame(height: KitSpace.m)
                 Divider()
-                Spacer().frame(height: 12)
+                Spacer().frame(height: KitSpace.m)
             }
             ProviderStatsSection(navigate: navigate)
         }
-        .padding(.top)
-        .padding(.horizontal)
-        .padding(.bottom, 8)
+        .padding(.top, KitSpace.l)
+        .padding(.horizontal, KitSpace.l)
+        .padding(.bottom, KitSpace.s)
         .frame(maxWidth: .infinity)
         .background(themeManager.currentTheme.tintedBackgroundBase)
-        .cornerRadius(12)
+        .cornerRadius(KitRadius.group)
     }
 
     /// The provider gate above and the role running, which follows the pushed

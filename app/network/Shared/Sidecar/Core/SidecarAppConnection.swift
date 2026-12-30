@@ -70,6 +70,8 @@ final class SidecarAppConnection {
     private var forwarding: Ready?
 
     private(set) var help = SidecarHelp()
+    /// the Storage page of a removed device can be opened on `opened`
+    private(set) var signedOutStorage = false
 
     /// Nil until the gate first opens: with it closed the app is the shipped
     /// one, and has no folder and no key of a sidecar.
@@ -701,7 +703,8 @@ final class SidecarAppConnection {
             runs: snapshot.runs,
             shows: snapshot.shows,
             forgets: snapshot.forgets,
-            sessionId: snapshot.sessionId
+            sessionId: snapshot.sessionId,
+            signedOutStorage: snapshot.signedOutStorage
         )
         var next: Ready?
         if let account, reading.isOpen, let sidecar = host?.getSidecar(reading.sessionId) {
@@ -709,7 +712,8 @@ final class SidecarAppConnection {
         }
         publish(
             reading.hostState, ready: reading.isShown(heldId: ready?.id) ? next : nil, opened: next,
-            help: SidecarHelp(reasonId: snapshot.helpReasonId, isOffline: snapshot.offline)
+            help: SidecarHelp(reasonId: snapshot.helpReasonId, isOffline: snapshot.offline),
+            signedOutStorage: reading.signedOutStorage
         )
         if let next {
             search.follow(SidecarSearchSource(id: next.id, sidecar: next.sidecar))
@@ -721,15 +725,18 @@ final class SidecarAppConnection {
     }
 
     private func publish(
-        _ nextState: SidecarHostState, ready nextReady: Ready?, opened nextOpened: Ready? = nil, help nextHelp: SidecarHelp
+        _ nextState: SidecarHostState, ready nextReady: Ready?, opened nextOpened: Ready? = nil, help nextHelp: SidecarHelp,
+        signedOutStorage nextSignedOutStorage: Bool = false
     ) {
         guard nextState != state || nextHelp != help || !Self.isSame(nextReady, ready) || !Self.isSame(nextOpened, opened)
+            || nextSignedOutStorage != signedOutStorage
         else { return }
         followForwarding(nextOpened ?? nextReady)
         state = nextState
         ready = nextReady
         opened = nextOpened
         help = nextHelp
+        signedOutStorage = nextSignedOutStorage
         #if os(macOS)
         holdAwake(state != .off && state != .notSignedIn)
         #else

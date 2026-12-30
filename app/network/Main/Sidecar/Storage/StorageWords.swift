@@ -17,7 +17,21 @@ enum StorageWords {
         case SdkSidecarStorageNoticeNone: return nil
         case SdkSidecarStorageNoticeNoUnlock: return sidecarText("approval_unlock_unsupported")
         case SdkSidecarStorageNoticeRefused: return text.isEmpty ? sidecarText("storage_act_refused") : text
+        case SdkSidecarStorageNoticeOtherHolder: return sidecarText("storage_other_holder_kept")
         default: return sidecarText("storage_act_check")
+        }
+    }
+
+    /// Why this device's storage stands apart from the network's, below where
+    /// the data lives; nil for none and for a value that this build doesn't
+    /// know. A device that keeps a storage of its own has the row that brings
+    /// its files in, and no sentence that it can't (owner decision 1593).
+    static func apart(_ id: String) -> String? {
+        switch id {
+        case SdkSidecarStorageApartSignedOut: return sidecarText("storage_apart_signed_out")
+        case SdkSidecarStorageApartFurther: return sidecarText("storage_apart_further")
+        case SdkSidecarStorageApartSomeLeft: return sidecarText("storage_apart_some_left")
+        default: return nil
         }
     }
 

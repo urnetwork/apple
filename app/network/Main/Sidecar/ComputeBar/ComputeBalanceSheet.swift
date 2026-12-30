@@ -32,7 +32,7 @@ private struct ComputeBalancePresenting: ViewModifier {
         content.signedInSheet(isPresented: $isPresented) {
             sheet
             #if os(macOS)
-            .frame(minWidth: 560, minHeight: 640)
+            .frame(minWidth: KitSpace.dialogWide, minHeight: 640)
             #endif
         }
         // it goes with the bar that opened it

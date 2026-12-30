@@ -92,7 +92,7 @@ struct BotProgramRunSheet: View {
                     }
                 }
         }
-        .interactiveDismissDisabled(isStarting)
+        .sheetWaits(isStarting)
         .signedInSheet(isPresented: $isChoosingDue) {
             BotDueSheet(dueAt: form.dueAt) {
                 isChoosingDue = false
@@ -234,7 +234,7 @@ struct BotProgramTrustSheet: View {
                 onAct: { controller?.confirm($0) }
             )
         }
-        .interactiveDismissDisabled(review.isActing)
+        .sheetWaits(review.isActing)
     }
 }
 
@@ -296,7 +296,7 @@ struct BotProgramRefineSheet: View {
                 onAct: { controller?.confirm($0) }
             )
         }
-        .interactiveDismissDisabled(review.isActing)
+        .sheetWaits(review.isActing)
     }
 
     @ViewBuilder

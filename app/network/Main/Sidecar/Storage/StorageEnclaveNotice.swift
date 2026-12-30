@@ -3,8 +3,9 @@
 //  URnetwork
 //
 //  That the network's storage is closed in its enclave, or soon will be, with
-//  the one button that helps: over Bot's sessions, on top of the storage and
-//  under what the page of a move says.
+//  the one button that helps: over Bot's sessions, on top of the storage, and
+//  under what the page of a move says. That the storage has to be out by a
+//  day stands beside it until it is out: nothing puts it away.
 //
 
 import SwiftUI
@@ -15,23 +16,34 @@ struct StorageEnclaveNotice: View {
 
     let line: StorageEnclaveLine
     let controller: StorageEnclaveController?
-    /// false on a page that has the button already
-    var offersUnlock = true
     /// the computer's page among the person's cloud machines, by its key
     let onMachine: (String) -> Void
-    /// nil on the page of the move itself
-    var onMove: (() -> Void)?
+    /// nil on the page of a move itself
+    let onMove: (() -> Void)?
+    /// the page has the button that unlocks it at its foot
+    var isUnlockedBelow = false
 
-    /// The one button that this page draws.
     private var act: StorageEnclaveLine.Act? {
         switch line.act {
-        case .unlock where !offersUnlock: return nil
-        case .move where onMove == nil: return nil
-        default: return line.act
+        case .unlock, .update: return isUnlockedBelow ? nil : line.act
+        case .move: return onMove == nil ? nil : .move
+        case .signIn, .cancelSignIn, nil: return line.act
         }
     }
 
     var body: some View {
+        // always there: the question needs a view to be asked over
+        VStack(alignment: .leading, spacing: 0) { card }
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .storageOtherHolderQuestion(
+                line.otherHolder,
+                keep: { controller?.keepOtherHolder() },
+                confirm: { controller?.confirmHolderLost($0) }
+            )
+    }
+
+    @ViewBuilder
+    private var card: some View {
         if let title = StorageEnclaveWords.line(line) {
             let details = StorageEnclaveWords.details(line)
             KitSection {
@@ -52,6 +64,14 @@ struct StorageEnclaveNotice: View {
                         acts
                     }
                 }
+            }
+        }
+        if let lastDay = StorageEnclaveWords.lastDay(line) {
+            KitSection {
+                KitAttention(
+                    title: lastDay,
+                    actions: onMove.map { [KitAction(label: StorageEnclaveWords.act(.move, line), run: $0)] } ?? []
+                )
             }
         }
     }
@@ -88,35 +108,43 @@ struct StorageEnclaveNotice: View {
 enum StorageEnclaveWords {
     /// Nil where nothing is to be said, for a state that this build doesn't
     /// know, and where the sentence names a cloud that this device doesn't.
-    static func line(_ line: StorageEnclaveLine) -> String? { sentence(line.stateId, line) }
-
-    private static func sentence(_ stateId: String, _ line: StorageEnclaveLine) -> String? {
-        if stateId == SdkSidecarStorageEnclaveLockedElsewhere {
+    static func line(_ line: StorageEnclaveLine) -> String? {
+        if line.stateId == SdkSidecarStorageEnclaveLockedElsewhere {
             return sidecarText("enclave_reopen_locked_elsewhere")
         }
         guard !line.cloudId.isEmpty else { return nil }
         let cloud = CloudWords.name(line.cloudId)
-        switch stateId {
+        switch line.stateId {
         case SdkSidecarStorageEnclaveLocked: return sidecarText("enclave_reopen_locked", cloud)
         case SdkSidecarStorageEnclaveOpening: return sidecarText("enclave_reopen_opening", cloud)
         case SdkSidecarStorageEnclaveReady: return sidecarText("enclave_reopen_ready", cloud)
         case SdkSidecarStorageEnclaveSilent: return sidecarText("enclave_reopen_silent", cloud)
         case SdkSidecarStorageEnclaveEnding:
             return line.endsAt.map { sidecarText("enclave_reopen_ending", cloud, StorageWords.day($0)) }
-        case SdkSidecarStorageEnclaveMoveOut:
-            return line.endsAt.map { sidecarText("enclave_reopen_move_out", cloud, StorageWords.day($0)) }
+        case SdkSidecarStorageEnclaveMoveOut: return moveOut(line)
         case SdkSidecarStorageEnclaveEnded:
             return line.endsAt.map { sidecarText("enclave_reopen_ended", cloud, StorageWords.day($0)) }
         default: return nil
         }
     }
 
-    /// That it has to be moved out too, why the last try didn't open it, and
-    /// that a sign-in waits in the browser.
+    /// Beside what `line` says, nil where that says it, or nothing has to.
+    static func lastDay(_ line: StorageEnclaveLine) -> String? {
+        line.alsoMovesOut && line.stateId != SdkSidecarStorageEnclaveMoveOut && !line.cloudId.isEmpty
+            ? moveOut(line) : nil
+    }
+
+    private static func moveOut(_ line: StorageEnclaveLine) -> String? {
+        line.endsAt.map {
+            sidecarText("enclave_reopen_move_out", CloudWords.name(line.cloudId), StorageWords.day($0))
+        }
+    }
+
+    /// Why the last try didn't open it, and that a sign-in waits in the
+    /// browser.
     static func details(_ line: StorageEnclaveLine) -> [String] {
         [
-            line.alsoMoveOut ? sentence(SdkSidecarStorageEnclaveMoveOut, line) : nil,
-            line.errorId.isEmpty ? nil : error(line.errorId, cloudId: line.cloudId),
+            line.errorId.isEmpty || line.otherHolder != nil ? nil : error(line.errorId, cloudId: line.cloudId),
             line.isSigningIn ? sidecarText("sign_in_finish_in_browser") : nil,
         ].compactMap { $0 }
     }
@@ -124,6 +152,7 @@ enum StorageEnclaveWords {
     /// Never the words that came with it.
     static func error(_ errorId: String, cloudId: String) -> String {
         switch errorId {
+        case SdkSidecarStorageEnclaveErrorOtherHolder: return sidecarText("storage_other_holder_kept")
         case SdkSidecarStorageEnclaveErrorOlder: return sidecarText("enclave_reopen_error_older")
         case SdkSidecarStorageEnclaveErrorOther: return sidecarText("enclave_reopen_error_other")
         case SdkSidecarStorageEnclaveErrorSigner: return sidecarText("enclave_reopen_error_signer")

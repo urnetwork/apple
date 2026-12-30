@@ -142,6 +142,7 @@ struct SidecarHostStateView: View {
     @Environment(\.sidecarSignIn) private var signIn
     @Environment(\.sidecarEnter) private var enter
     @State private var confirmation: KitConfirmation?
+    @State private var isShowingStorage = false
 
     var body: some View {
         KitColumn {
@@ -152,23 +153,63 @@ struct SidecarHostStateView: View {
                     SidecarScreen(isPart: true, on: .opened(TeamController.init)) { team, _ in
                         message(first: team?.buysPlan == true ? buyTeamPlan : nil)
                     }
+                } else if host.signedOutStorage {
+                    KitMessage(text: words)
                 } else {
                     message()
                 }
             }
+            if !host.state.isWorking, host.signedOutStorage {
+                keptStorage
+            }
         }
         .kitConfirmation($confirmation)
+        .signedInSheet(isPresented: $isShowingStorage) {
+            StorageExportSheet(isAfterRemoval: true) { isShowingStorage = false }
+        }
+        .kitOnChange(of: host.signedOutStorage) { _ in isShowingStorage = false }
         // the question is about a state that went
         .kitOnChange(of: host.state.action) { _ in confirmation = nil }
+    }
+
+    private var words: String {
+        [host.state.words, host.state.message, host.state.comesFirst(signIn)]
+            .filter { !$0.isEmpty }
+            .joined(separator: "\n")
+    }
+
+    /// A device that is out of its network and still keeps the storage, which
+    /// may be the only copy of what was saved there: the row to it, above
+    /// Sign out, which asks what becomes of it. A guest adds a way to sign in
+    /// first.
+    @ViewBuilder
+    private var keptStorage: some View {
+        KitSection {
+            KitGroup {
+                KitRow(title: sidecarText("account_storage"), end: .go(), action: { isShowingStorage = true })
+            }
+        }
+        if let signIn {
+            KitSection {
+                if host.state.action == .addSignIn {
+                    KitButton(action: KitAction(label: String(localized: "Add sign-in method"), run: signIn.addSignIn))
+                } else {
+                    KitButton(
+                        action: KitAction(label: String(localized: "Sign out"), isDanger: true) {
+                            host.signOut.begin(signedOut: signIn.signOut)
+                        },
+                        isFullWidth: true
+                    )
+                }
+            }
+        }
     }
 
     /// `first` stands over the state's own action.
     private func message(first: KitAction? = nil) -> some View {
         let own = host.state.action.flatMap(action(for:))
         return KitMessage(
-            text: [host.state.words, host.state.message, host.state.comesFirst(signIn)]
-                .filter { !$0.isEmpty }
-                .joined(separator: "\n"),
+            text: words,
             action: first ?? own,
             other: first == nil ? nil : own
         )

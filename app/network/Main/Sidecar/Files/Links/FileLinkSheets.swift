@@ -18,6 +18,7 @@ struct FileLinkMakeSheet: View {
     @ObservedObject var pick: FileLinkPick
     let onClose: () -> Void
 
+    @State private var isCopied = false
     @State private var useCount = Int64(SdkSidecarFileLinkUsesOnce)
     @State private var millis = Int64(SdkSidecarFileLinkDay)
     /// the link was here
@@ -35,8 +36,9 @@ struct FileLinkMakeSheet: View {
             }
         }
         .secretForm()
-        // the file is being read
-        .interactiveDismissDisabled(isRunning)
+        // the file is being read; and the link is given here alone, so until it
+        // was copied only Done takes it away
+        .sheetHeld(isRunning || isDone && !isCopied)
         .onAppear { isMade = isDone }
         .kitOnChange(of: screen.makeStepId) { stepId in
             if stepId == SdkSidecarFileLinkStepDone {
@@ -147,6 +149,7 @@ struct FileLinkMakeSheet: View {
 
     private func copy() {
         guard let link = controller?.madeLink(), !link.isEmpty, KitCopy.copy(link, isSecret: true) else { return }
+        isCopied = true
         KitAnnouncement.say(String(localized: "Copied"))
     }
 }
@@ -232,7 +235,7 @@ struct FileLinkOpenSheet: View {
             foot
         }
         .secretForm()
-        .interactiveDismissDisabled(isRunning)
+        .sheetWaits(isRunning)
         .kitOnChange(of: screen.openStepId) { _ in arrive() }
         .onAppear(perform: arrive)
         .onDisappear(perform: leave)

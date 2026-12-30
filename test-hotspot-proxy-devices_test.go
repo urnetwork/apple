@@ -542,8 +542,8 @@ func TestHotspotProxyDevicesViewWiring(t *testing.T) {
 	blocked := hotspotProxyDevicesBetween(t, "HotspotProxyView.blockedDevices", view,
 		"private func blockedDevices(", "\n    }\n")
 	hotspotProxyDevicesInOrder(t, "blockedDevices", blocked,
-		`Text("Blocked devices")`, "ForEach(screen.blockedRows)", "store.allow(blocked)",
-		`Text("Allow")`, ".disabled(!screen.actionsAvailable)", "focusMark(screen.isFocused(blocked.id))",
+		`Text("Blocked devices")`, "ForEach(screen.blockedRows)",
+		`label: String(localized: "Allow"), isEnabled: screen.actionsAvailable`, "store.allow(blocked)", "focusMark(screen.isFocused(blocked.id))",
 		`Text("A blocked device that gets a new address can connect again.")`)
 
 	// the sheet: Disconnect asks, the confirmation's Disconnect confirms
@@ -821,7 +821,7 @@ func TestHotspotProxyNotificationsBlockedLine(t *testing.T) {
 		`Text("Notify when a device joins")`, `Text("Get a notification when a device starts using your proxy.")`,
 		"if screen.notificationsBlockedShown(notifyOn: store.notifySwitch.on) {",
 		`Text("Notifications are off for URnetwork. Turn them on in Settings to be told when a device joins.")`,
-		"openNotificationSettings()", `Text("Open Settings")`)
+		`label: String(localized: "Open Settings"), run: openNotificationSettings`)
 	settings := hotspotProxyDevicesBetween(t, "HotspotProxyView.openNotificationSettings", view,
 		"private func openNotificationSettings()", "\n    }\n")
 	hotspotProxyDevicesInOrder(t, "openNotificationSettings", settings,

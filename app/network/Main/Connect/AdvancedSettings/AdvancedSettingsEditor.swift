@@ -68,7 +68,7 @@ struct AdvancedSettingsEditor: View {
     var body: some View {
         NavigationStack {
             ScrollView {
-                VStack(spacing: 12) {
+                VStack(spacing: KitSpace.m) {
                     if let panel = advancedSettingsStore.panel {
                         providersSection(panel)
                         exitTypeSection(panel)
@@ -82,12 +82,12 @@ struct AdvancedSettingsEditor: View {
                     } else {
                         ProgressView()
                             .frame(maxWidth: .infinity)
-                            .padding(.vertical, 32)
+                            .padding(.vertical, KitSpace.xxl)
                     }
                 }
-                .padding(.horizontal, 16)
-                .padding(.top, 8)
-                .padding(.bottom, 16)
+                .padding(.horizontal, KitSpace.l)
+                .padding(.top, KitSpace.s)
+                .padding(.bottom, KitSpace.l)
                 .frame(maxWidth: TabletLayout.contentWidth)
                 .frame(maxWidth: .infinity)
             }
@@ -181,7 +181,7 @@ struct AdvancedSettingsEditor: View {
                 status(Text("Residential exits only is part of Pro."))
                 Button(action: { openUpgrade(.getPro) }) {
                     Text("Get Pro")
-                        .font(themeManager.currentTheme.bodyFont.weight(.semibold))
+                        .font(themeManager.currentTheme.bodyBoldFont)
                         .foregroundColor(.urPink)
                 }
                 .buttonStyle(.plain)
@@ -202,14 +202,14 @@ struct AdvancedSettingsEditor: View {
     /// longest one in the language, so a note that comes, changes or goes moves
     /// nothing under it.
     private func newAddress(_ panel: AdvancedPanel) -> some View {
-        VStack(alignment: .leading, spacing: 6) {
+        VStack(alignment: .leading, spacing: KitSpace.s) {
             Button(action: { advancedSettingsStore.requestNewAddress() }) {
                 Text("New address")
                     .font(themeManager.currentTheme.bodyFont)
                     .foregroundColor(themeManager.currentTheme.textColor)
                     .frame(maxWidth: .infinity, minHeight: 44)
                     .overlay(
-                        RoundedRectangle(cornerRadius: 12)
+                        RoundedRectangle(cornerRadius: KitRadius.group)
                             .stroke(ThemePalette.accentMarkColor, lineWidth: 1)
                     )
                     .contentShape(Rectangle())
@@ -303,7 +303,7 @@ struct AdvancedSettingsEditor: View {
                 Group {
                     if stops {
                         Text("Stop testing")
-                            .foregroundColor(ThemePalette.inkColor)
+                            .foregroundColor(themeManager.currentTheme.textColor)
                     } else {
                         Text("Test connected providers")
                             .foregroundColor(themeManager.currentTheme.textColor)
@@ -311,14 +311,10 @@ struct AdvancedSettingsEditor: View {
                 }
                 .font(themeManager.currentTheme.bodyFont)
                 .frame(maxWidth: .infinity, minHeight: 44)
-                .background(
-                    RoundedRectangle(cornerRadius: 12)
-                        .fill(stops ? ThemePalette.secondaryButtonColor : Color.clear)
-                )
                 .overlay(
-                    RoundedRectangle(cornerRadius: 12)
+                    RoundedRectangle(cornerRadius: KitRadius.group)
                         .stroke(
-                            stops ? ThemePalette.secondaryButtonBorderColor : ThemePalette.accentMarkColor,
+                            themeManager.currentTheme.borderEmphasisColor,
                             lineWidth: 1
                         )
                 )
@@ -334,7 +330,7 @@ struct AdvancedSettingsEditor: View {
             // remove slow and legacy providers"), as the sdk decides
             Button(action: { advancedSettingsStore.removeSlowProviders() }) {
                 Text("Remove slow and legacy providers")
-                    .font(themeManager.currentTheme.bodyFont.weight(.semibold))
+                    .font(themeManager.currentTheme.bodyBoldFont)
                     .foregroundColor(.urPink)
             }
             .buttonStyle(.plain)
@@ -392,7 +388,7 @@ struct AdvancedSettingsEditor: View {
         #else
         VStack(spacing: 0) {
             ForEach(rows) { row in
-                HStack(spacing: 8) {
+                HStack(spacing: KitSpace.s) {
                     AdvancedSpeedCheckRowView(row: row)
                     if row.removable {
                         Button(action: { advancedSettingsStore.removeProvider(row) }) {
@@ -489,10 +485,10 @@ struct AdvancedSettingsEditor: View {
     private var bottomBar: some View {
         VStack(spacing: 0) {
             Divider()
-            HStack(spacing: 12) {
+            HStack(spacing: KitSpace.m) {
                 Button(action: { advancedSettingsStore.resetToDefaults() }) {
                     Text("Reset to defaults")
-                        .font(themeManager.currentTheme.bodyFont.weight(.semibold))
+                        .font(themeManager.currentTheme.bodyBoldFont)
                         .foregroundColor(.urPink)
                 }
                 .buttonStyle(.plain)
@@ -502,8 +498,8 @@ struct AdvancedSettingsEditor: View {
 
                 UrButton(text: "Done", action: dismiss, isFullWidth: false)
             }
-            .padding(.horizontal, 16)
-            .padding(.vertical, 12)
+            .padding(.horizontal, KitSpace.l)
+            .padding(.vertical, KitSpace.m)
         }
         .background(themeManager.currentTheme.backgroundColor)
     }
@@ -517,29 +513,29 @@ struct AdvancedSettingsEditor: View {
         proBadge: Bool = false,
         @ViewBuilder content: () -> Content
     ) -> some View {
-        VStack(alignment: .leading, spacing: 12) {
+        VStack(alignment: .leading, spacing: KitSpace.m) {
             if let title {
-                HStack(spacing: 8) {
+                HStack(spacing: KitSpace.s) {
                     title
                         .font(themeManager.currentTheme.secondaryBodyFont)
                         .foregroundColor(themeManager.currentTheme.textMutedColor)
                     if proBadge {
                         Text("Pro")
-                            .font(.system(size: 11, weight: .semibold))
+                            .font(themeManager.currentTheme.kitCaptionFont)
                             .foregroundColor(.urReferralGoldInk)
-                            .padding(.horizontal, 7)
-                            .padding(.vertical, 2)
+                            .padding(.horizontal, KitSpace.s)
+                            .padding(.vertical, KitSpace.xs)
                             .background(introProGold)
-                            .cornerRadius(8)
+                            .cornerRadius(KitRadius.small)
                     }
                 }
             }
             content()
         }
-        .padding(16)
+        .padding(KitSpace.l)
         .frame(maxWidth: .infinity, alignment: .leading)
         .background(themeManager.currentTheme.tintedBackgroundBase)
-        .cornerRadius(12)
+        .cornerRadius(KitRadius.group)
     }
 
     private func note(_ text: Text) -> some View {
@@ -559,7 +555,7 @@ struct AdvancedSettingsEditor: View {
         upperBound: Int,
         step: @escaping (Int) -> Void
     ) -> some View {
-        HStack(spacing: 12) {
+        HStack(spacing: KitSpace.m) {
             label
                 .font(themeManager.currentTheme.bodyFont)
                 .foregroundColor(themeManager.currentTheme.textColor)
@@ -604,7 +600,7 @@ struct AdvancedSettingsEditor: View {
         set: @escaping (Bool) -> Void
     ) -> some View {
         Toggle(isOn: Binding(get: { isOn }, set: set)) {
-            VStack(alignment: .leading, spacing: 3) {
+            VStack(alignment: .leading, spacing: KitSpace.xs) {
                 label
                     .font(themeManager.currentTheme.bodyFont)
                     .foregroundColor(themeManager.currentTheme.textColor)
@@ -621,7 +617,7 @@ struct AdvancedSettingsEditor: View {
 
     /// A label, its value, and a chevron when the row opens something.
     private func valueRow(_ label: Text, value: Text, chevron: Bool) -> some View {
-        HStack(spacing: 12) {
+        HStack(spacing: KitSpace.m) {
             label
                 .font(themeManager.currentTheme.bodyFont)
                 .foregroundColor(themeManager.currentTheme.textColor)
@@ -674,8 +670,8 @@ struct AdvancedSpeedCheckRowView: View {
     let row: AdvancedPanelSpeedRow
 
     var body: some View {
-        HStack(spacing: 12) {
-            VStack(alignment: .leading, spacing: 2) {
+        HStack(spacing: KitSpace.m) {
+            VStack(alignment: .leading, spacing: KitSpace.xs) {
                 Text(verbatim: row.place.isEmpty ? String(localized: "Location unknown") : row.place)
                     .font(themeManager.currentTheme.bodyFont)
                     .foregroundColor(themeManager.currentTheme.textColor)
@@ -787,7 +783,7 @@ struct AdvancedSpeedCheckRing: View {
                 .rotationEffect(.degrees(-90))
                 .animation(reduceMotion ? nil : .linear(duration: 0.25), value: progress)
         }
-        .padding(2)
+        .padding(KitSpace.xs)
     }
 }
 
@@ -813,7 +809,7 @@ struct AdvancedSpeedCheckSpinner: View {
                     value: turning
                 )
         }
-        .padding(2)
+        .padding(KitSpace.xs)
         .onAppear {
             turning = true
         }
@@ -879,7 +875,7 @@ struct CarrierPicker: View {
     private func row(name: Text, detail: Text?, selected: Bool, action: @escaping () -> Void) -> some View {
         Button(action: action) {
             HStack {
-                VStack(alignment: .leading, spacing: 2) {
+                VStack(alignment: .leading, spacing: KitSpace.xs) {
                     name
                         .font(themeManager.currentTheme.bodyFont)
                         .foregroundColor(themeManager.currentTheme.textColor)
@@ -934,16 +930,16 @@ struct FixedIpBackupPicker: View {
             }
 
             Section {
-                HStack(spacing: 8) {
+                HStack(spacing: KitSpace.s) {
                     Image(systemName: "magnifyingglass")
                         .foregroundColor(themeManager.currentTheme.textMutedColor)
                     TextField("Search countries, regions and cities", text: $searchStore.searchQuery)
                         .textFieldStyle(.plain)
                         .autocorrectionDisabled()
                 }
-                .padding(8)
+                .padding(KitSpace.s)
                 .background(themeManager.currentTheme.tintedBackgroundBase)
-                .cornerRadius(8)
+                .cornerRadius(KitRadius.small)
                 .listRowBackground(themeManager.currentTheme.backgroundColor)
 
                 if searchStore.providersLoading && searchResults.isEmpty && !searchQuery.isEmpty {

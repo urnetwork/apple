@@ -56,7 +56,7 @@ struct DisclosuresSheet: View {
         .environment(\.sidecarPages, nil)
         .environment(\.kitIsBesideList, false)
         #if os(macOS)
-        .frame(minWidth: 480, minHeight: 480)
+        .frame(minWidth: KitSpace.dialogWide, minHeight: 480)
         #endif
     }
 }

@@ -109549,6 +109549,17 @@
         }
       }
     },
+    "approval_note_instead_budget" : {
+      "comment" : "Pending approvals, one request (T6 in DESIGN-UI.md): a sentence in place of Approve, on a computer where nobody can say yes to an agent’s request for a higher spending budget. ‘ur compute budget raise’ is a command that the person types in a terminal, and is not translated.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Another device can approve this, or raise the budget yourself in a terminal: ur compute budget raise."
+          }
+        }
+      }
+    },
     "approval_note_instead_device" : {
       "comment" : "Pending approvals and the card of a request in a run, on Windows, Linux and the Mac, where the person approves what an agent on this computer asks with the computer's own unlock (Windows Hello, Touch ID, or the account's password). What the person can do in place of approving with the unlock, under the sentence that says why the unlock can't approve this request. Another device: a phone or computer that is signed in to the same network.",
       "localizations" : {
@@ -110261,6 +110272,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "請先為此電腦加入批准金鑰，然後在這裡批准。"
+          }
+        }
+      }
+    },
+    "approval_note_instead_rules_file" : {
+      "comment" : "Pending approvals, one request (T6 in DESIGN-UI.md): a sentence in place of Approve, on a computer where nobody can say yes to an agent’s request to change or delete the file that tells agents what to do (AGENTS.md). The person can edit the file themselves.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Another device can approve this, or change the file yourself."
           }
         }
       }
@@ -148457,6 +148479,17 @@
         }
       }
     },
+    "assistants_awake_app" : {
+      "comment" : "Settings > Agents > Assistants: assistants outside URnetwork, such as Claude and ChatGPT, that the person lets use their network through a computer of theirs. On a Mac, whose app serves them by itself: under this Mac's address.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Assistants reach this Mac only while URnetwork is open, and the Mac is awake and online."
+          }
+        }
+      }
+    },
     "assistants_cloud_asked" : {
       "comment" : "Settings > Agents > Assistants, the part about the person's cloud computers, which may serve these assistants as a computer of their own does. Under its name, while the request to turn it on waits; leads to Approvals. In a Team, a member who is no admin and has no scope of names of their own needs an admin's approval beside their own.",
       "localizations" : {
@@ -151675,6 +151708,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "已關閉。外部助理無法存取這部電腦。"
+          }
+        }
+      }
+    },
+    "assistants_off_app" : {
+      "comment" : "Settings > Agents > Assistants: assistants outside URnetwork, such as Claude and ChatGPT, that the person lets use their network through a computer of theirs. On a Mac, whose app serves them by itself: this app's state, turned off. The command line's program ur on the same Mac may serve them too, as a computer of its own in the list below.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Off. No assistant from outside gets in through this app."
           }
         }
       }
@@ -156007,6 +156051,17 @@
         }
       }
     },
+    "assistants_turn_off_none_app" : {
+      "comment" : "Settings > Agents > Assistants: assistants outside URnetwork, such as Claude and ChatGPT, that the person lets use their network through a computer of theirs. On a Mac, whose app serves them by itself: the question before it is turned off, while no assistant uses it.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No assistant can ask for access through this app then."
+          }
+        }
+      }
+    },
     "assistants_turn_on" : {
       "comment" : "Settings > Agents > Assistants: assistants outside URnetwork, such as Claude and ChatGPT, that the person lets use their network through a computer of theirs. The button that lets assistants ask for access to this computer, and the button of its question.",
       "localizations" : {
@@ -159620,7 +159675,7 @@
       }
     },
     "attached_title" : {
-      "comment" : "A task sent from Bot to an attached session on a device. Title.",
+      "comment" : "A task sent from Bot to a connected harness on a device. Title.",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -159709,7 +159764,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "接続中のハーネス"
+            "value" : "接続したハーネス"
           }
         },
         "ko" : {
@@ -159763,7 +159818,7 @@
         "th" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Harness ที่เชื่อมต่อ"
+            "value" : "harness ที่เชื่อมต่อ"
           }
         },
         "tr" : {
@@ -231830,6 +231885,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%@ 中較舊的工作"
+          }
+        }
+      }
+    },
+    "bot_thr_blocked_agent_folder" : {
+      "comment" : "Bot tab, Left open: the review of one piece of work. Why it can't be merged from here: an agent made the repository in its own folder, and it isn't in the network's storage. {folder} is that repository's place in the agent's folder, as in 'book'.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ isn’t in your network’s storage. Ask the agent that left this to merge it there."
           }
         }
       }
@@ -1070696,6 +1070762,17 @@
         }
       }
     },
+    "storage_restore_elsewhere_app" : {
+      "comment" : "The page \"Restore from an export\", for a person whose only device is this one: refused, before the start or at its end. Another device of theirs has the same storage and is online, so nothing is lost. 'Let in' is to approve this device",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Another device has your storage online, with everything newer than this export. Open the app there and let this one in. If you don’t have that device any more, remove it from your devices at ur.io, then try again."
+          }
+        }
+      }
+    },
     "storage_restore_enter" : {
       "comment" : "ur.io/app and the apps, on the free plan, \"Restore from an export\": the button that asks for the 12 words",
       "localizations" : {
@@ -1072487,180 +1072564,12 @@
       }
     },
     "storage_restore_indexer_app" : {
-      "comment" : "The page \"Restore from an export\", for a person whose only device is this one: refused. A store indexer is a server that kept the network's storage",
+      "comment" : "The page \"Restore from an export\", for a person whose only device is this one: refused. The export is of storage that an enclave kept, a cloud computer that locks itself when it restarts",
       "localizations" : {
-        "ar" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "هذه النسخة من مفهرس تخزين، ولا يمكن استعادتها على هذا الجهاز."
-          }
-        },
-        "cs" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tento export pochází z indexeru úložiště. Na toto zařízení ho nelze obnovit."
-          }
-        },
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Dieser Export stammt von einem Speicher-Indexer. Er lässt sich nicht auf diesem Gerät wiederherstellen."
-          }
-        },
-        "el" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Αυτή η εξαγωγή προέρχεται από ευρετηριαστή αποθήκευσης. Δεν μπορεί να επαναφερθεί σε αυτή τη συσκευή."
-          }
-        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "This export is from a store indexer. It can’t be restored onto this device."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Esta exportación es de un indexador de almacenamiento. No se puede restaurar en este dispositivo."
-          }
-        },
-        "es-419" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Esta exportación es de un indexador de almacenamiento. No se puede restaurar en este dispositivo."
-          }
-        },
-        "es-MX" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Esta exportación es de un indexador de almacenamiento. No se puede restaurar en este dispositivo."
-          }
-        },
-        "fa" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "این برون‌بری از یک نمایه‌ساز فضای ذخیره‌سازی است و روی این دستگاه بازیابی نمی‌شود."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Cette exportation vient d’un indexeur de stockage. Elle ne peut pas être restaurée sur cet appareil."
-          }
-        },
-        "he" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "הייצוא הזה הגיע מאינדקסר אחסון. אי אפשר לשחזר אותו למכשיר הזה."
-          }
-        },
-        "hi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "यह एक्सपोर्ट एक स्टोरेज इंडेक्सर का है। इसे इस डिवाइस पर वापस नहीं लाया जा सकता।"
-          }
-        },
-        "id" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ekspor ini berasal dari pengindeks penyimpanan. Ekspor ini tidak bisa dipulihkan ke perangkat ini."
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Questa esportazione proviene da un indicizzatore di archiviazione. Non può essere ripristinata su questo dispositivo."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "この書き出しはストレージインデクサーのものです。このデバイスには復元できません。"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "이 내보내기는 저장 공간 인덱서에서 만든 것입니다. 이 기기에 복원할 수 없습니다."
-          }
-        },
-        "nl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Deze export komt van een opslagindexer. Hij kan niet op dit apparaat worden hersteld."
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ten eksport pochodzi z indeksera pamięci. Nie można go przywrócić na tym urządzeniu."
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Esta exportação é de um indexador de armazenamento. Não pode ser restaurada neste dispositivo."
-          }
-        },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Esta exportação é de um indexador de armazenamento. Ela não pode ser restaurada neste dispositivo."
-          }
-        },
-        "pt-PT" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Esta exportação é de um indexador de armazenamento. Não pode ser restaurada neste dispositivo."
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Этот экспорт сделан с индексатора хранилища. Его нельзя восстановить на этом устройстве."
-          }
-        },
-        "sv" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Den här exporten kommer från en lagringsindexerare. Den kan inte återställas till den här enheten."
-          }
-        },
-        "th" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "ข้อมูลนี้ส่งออกจากตัวทำดัชนีพื้นที่จัดเก็บ จึงกู้คืนลงในอุปกรณ์นี้ไม่ได้"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Bu dışa aktarım bir depolama dizinleyicisinden geliyor. Bu cihaza geri yüklenemez."
-          }
-        },
-        "uk" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Цей експорт походить з індексатора сховища. Його не можна відновити на цьому пристрої."
-          }
-        },
-        "vi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Bản xuất này đến từ trình lập chỉ mục lưu trữ. Không thể khôi phục nó vào thiết bị này."
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "此导出来自存储索引器，无法恢复到此设备上。"
-          }
-        },
-        "zh-HK" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "此匯出來自儲存索引器，無法還原到此裝置。"
+            "value" : "This export is of storage on an enclave. It can’t be restored onto this device."
           }
         }
       }
@@ -1075883,6 +1075792,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "正在還原你的儲存空間"
+          }
+        }
+      }
+    },
+    "storage_restore_signed_in_app" : {
+      "comment" : "The page \"Restore from an export\", for a person whose only device is this one: at its end, after the wait. Our servers didn't confirm that the lost devices from the export are signed out, so none of them was removed yet and the storage stays locked",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your lost devices may still be signed in, so nothing was removed yet. Check that you’re online. Remove those devices from your devices at ur.io, then try again."
           }
         }
       }
@@ -1252742,6 +1252662,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "團隊席位已滿。有空位或新增席位後，你便可存取。"
+          }
+        }
+      }
+    },
+    "team_seat_waiting_since" : {
+      "comment" : "A Team's seats: under a person in the list of those who joined while every seat was taken and wait for one (team_seat_waiting is the list's title). The day from which they wait.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Since %@"
           }
         }
       }

@@ -38,8 +38,8 @@ struct Top200Tile: View {
     let seeBoard: () -> Void
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 10) {
-            HStack(spacing: 8) {
+        VStack(alignment: .leading, spacing: KitSpace.s) {
+            HStack(spacing: KitSpace.s) {
                 UrLabel(text: "Top 200")
                 Spacer(minLength: 0)
                 if let label = tile.label {
@@ -52,7 +52,7 @@ struct Top200Tile: View {
                 }
             }
 
-            HStack(alignment: .firstTextBaseline, spacing: 8) {
+            HStack(alignment: .firstTextBaseline, spacing: KitSpace.s) {
                 Text(verbatim: ProtocolFormat.rank(tile.position))
                     .font(themeManager.currentTheme.titleCondensedFont)
                     .foregroundColor(themeManager.currentTheme.textColor)
@@ -107,12 +107,12 @@ struct Top200Tile: View {
             link(ProtocolText.earningsSeeBoard, action: seeBoard)
                 .accessibilityIdentifier("earnings.top200.board")
         }
-        .padding()
+        .padding(KitSpace.l)
         .frame(maxWidth: .infinity, alignment: .leading)
         .background(themeManager.currentTheme.tintedBackgroundBase)
-        .cornerRadius(12)
+        .cornerRadius(KitRadius.group)
         .overlay(
-            RoundedRectangle(cornerRadius: 12)
+            RoundedRectangle(cornerRadius: KitRadius.group)
                 .stroke(ThemePalette.accentMarkColor.opacity(0.6), lineWidth: 1)
         )
         .accessibilityIdentifier("earnings.top200")
@@ -120,11 +120,11 @@ struct Top200Tile: View {
 
     private func link(_ label: String, action: @escaping () -> Void) -> some View {
         Button(action: action) {
-            HStack(spacing: 4) {
+            HStack(spacing: KitSpace.xs) {
                 Text(verbatim: label)
-                    .font(themeManager.currentTheme.secondaryBodyFont.weight(.semibold))
+                    .font(themeManager.currentTheme.secondaryBodyBoldFont)
                 Image(systemName: "chevron.right")
-                    .font(.system(size: 11, weight: .semibold))
+                    .font(themeManager.currentTheme.kitCaptionFont)
                     .accessibilityHidden(true)
             }
             .foregroundColor(.urLightBlue)
@@ -136,7 +136,7 @@ struct Top200Tile: View {
     /// The claimed fleet: its UID, the validator's rank, and whether the
     /// validator selected it this tempo.
     private func fleetStatus(_ fleet: SnTopFleetInfo) -> some View {
-        HStack(alignment: .firstTextBaseline, spacing: 8) {
+        HStack(alignment: .firstTextBaseline, spacing: KitSpace.s) {
             ProtocolUidBadge(uid: fleet.uid)
             if let rank = tile.validatorRank {
                 Text(verbatim: ProtocolText.detailValidatorRank + " " + rank)
@@ -147,7 +147,7 @@ struct Top200Tile: View {
             Spacer(minLength: 0)
             if let selection = ProtocolClaimedDetail.selection(fleet) {
                 Text(verbatim: selection)
-                    .font(themeManager.currentTheme.secondaryBodyFont.weight(.semibold))
+                    .font(themeManager.currentTheme.secondaryBodyBoldFont)
                     .foregroundColor(fleet.selected == true ? .urGreen : themeManager.currentTheme.textMutedColor)
             }
         }
@@ -156,14 +156,14 @@ struct Top200Tile: View {
 
     /// Binding is closed: a note in place of the claim button.
     private var claimingSoon: some View {
-        HStack(alignment: .top, spacing: 10) {
+        HStack(alignment: .top, spacing: KitSpace.s) {
             Image(systemName: "clock")
-                .font(.system(size: 16, weight: .semibold))
+                .font(themeManager.currentTheme.kitBodyFont)
                 .foregroundColor(.urLightBlue)
                 .accessibilityHidden(true)
-            VStack(alignment: .leading, spacing: 4) {
+            VStack(alignment: .leading, spacing: KitSpace.xs) {
                 Text(verbatim: ProtocolText.earningsClaimingSoon)
-                    .font(themeManager.currentTheme.bodyFont.weight(.semibold))
+                    .font(themeManager.currentTheme.bodyBoldFont)
                     .foregroundColor(themeManager.currentTheme.textColor)
                 Text(verbatim: ProtocolText.earningsClaimingSoonBody)
                     .font(themeManager.currentTheme.secondaryBodyFont)
@@ -172,13 +172,13 @@ struct Top200Tile: View {
             }
             Spacer(minLength: 0)
         }
-        .padding(12)
+        .padding(KitSpace.m)
         .background(
-            RoundedRectangle(cornerRadius: 10)
+            RoundedRectangle(cornerRadius: KitRadius.group)
                 .fill(themeManager.currentTheme.backgroundColor.opacity(0.6))
         )
         .overlay(
-            RoundedRectangle(cornerRadius: 10)
+            RoundedRectangle(cornerRadius: KitRadius.group)
                 .stroke(themeManager.currentTheme.borderBaseColor, lineWidth: 1)
         )
         .accessibilityElement(children: .combine)
@@ -189,12 +189,12 @@ struct Top200Tile: View {
     /// that has to be read first. The button claims while the sdk says it may
     /// (TileTaps), and always opens the Top 200 screen.
     private var claimFlow: some View {
-        VStack(alignment: .leading, spacing: 8) {
+        VStack(alignment: .leading, spacing: KitSpace.s) {
             if claim.loaded {
                 // the button says the title of a claim that waits for its tap
                 if claim.titleId != claim.actionLabelId, let title = Top200ClaimText.text(claim.titleId, claim: claim) {
                     Text(verbatim: title)
-                        .font(themeManager.currentTheme.bodyFont.weight(.semibold))
+                        .font(themeManager.currentTheme.bodyBoldFont)
                         .foregroundColor(themeManager.currentTheme.textColor)
                         .fixedSize(horizontal: false, vertical: true)
                 }
@@ -224,16 +224,16 @@ struct Top200Tile: View {
                 }
                 openClaim()
             }) {
-                HStack(spacing: 6) {
+                HStack(spacing: KitSpace.s) {
                     Text("Claim your spot")
-                        .font(themeManager.currentTheme.bodyFont.weight(.semibold))
+                        .font(themeManager.currentTheme.bodyBoldFont)
                     Image(systemName: "chevron.right")
-                        .font(.system(size: 12, weight: .bold))
+                        .font(themeManager.currentTheme.kitCaptionFont)
                         .accessibilityHidden(true)
                 }
                 .foregroundColor(.urReferralGoldInk)
-                .padding(.horizontal, 16)
-                .padding(.vertical, 10)
+                .padding(.horizontal, KitSpace.l)
+                .padding(.vertical, KitSpace.s)
                 .background(introProGold)
                 .clipShape(Capsule())
             }
@@ -241,10 +241,10 @@ struct Top200Tile: View {
             .accessibilityIdentifier("earnings.top200.claim")
             Button(action: sign) {
                 Text("Sign fleet binding")
-                    .font(themeManager.currentTheme.bodyFont.weight(.semibold))
+                    .font(themeManager.currentTheme.bodyBoldFont)
                     .foregroundColor(ThemePalette.proGoldLightTextColor)
-                    .padding(.horizontal, 16)
-                    .padding(.vertical, 10)
+                    .padding(.horizontal, KitSpace.l)
+                    .padding(.vertical, KitSpace.s)
                     .overlay(Capsule().stroke(ThemePalette.proGoldLightTextColor, lineWidth: 1))
             }
             .buttonStyle(.plain)
@@ -284,14 +284,14 @@ struct BittensorWalletCard: View {
     @State private var copied = false
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 8) {
+        VStack(alignment: .leading, spacing: KitSpace.s) {
             UrLabel(text: "Bittensor wallet")
             if let wallet {
-                HStack(spacing: 8) {
+                HStack(spacing: KitSpace.s) {
                     Image(systemName: "checkmark.seal.fill")
                         .foregroundColor(ThemePalette.accentMarkColor)
                     Text(verbatim: shortAddress(wallet.coldkeySs58))
-                        .font(.system(.body, design: .monospaced))
+                        .font(themeManager.currentTheme.kitCodeFont)
                         .foregroundColor(themeManager.currentTheme.textColor)
                     Button(action: {
                         EarningsClipboard.copy(wallet.coldkeySs58)
@@ -301,7 +301,7 @@ struct BittensorWalletCard: View {
                         }
                     }) {
                         Image(systemName: copied ? "checkmark" : "doc.on.doc")
-                            .font(.system(size: 13))
+                            .font(themeManager.currentTheme.kitDetailFont)
                             .foregroundColor(themeManager.currentTheme.textMutedColor)
                     }
                     .buttonStyle(.plain)
@@ -311,7 +311,7 @@ struct BittensorWalletCard: View {
                     .font(themeManager.currentTheme.secondaryBodyFont)
                     .foregroundColor(themeManager.currentTheme.textMutedColor)
                 if let disconnect {
-                    Spacer().frame(height: 4)
+                    Spacer().frame(height: KitSpace.xs)
                     BittensorKeyDestructiveButton(
                         text: "Disconnect wallet",
                         filled: false,
@@ -322,12 +322,12 @@ struct BittensorWalletCard: View {
             } else if loadFailed {
                 SectionLoadFailedView(retry: retry)
             } else if let localKey {
-                HStack(spacing: 8) {
+                HStack(spacing: KitSpace.s) {
                     Image(systemName: localKey.linked ? "checkmark.seal.fill" : "key.fill")
                         .foregroundColor(localKey.linked ? ThemePalette.accentMarkColor : themeManager.currentTheme.textMutedColor)
                         .accessibilityHidden(true)
                     Text(verbatim: shortAddress(localKey.address))
-                        .font(.system(.body, design: .monospaced))
+                        .font(themeManager.currentTheme.kitCodeFont)
                         .foregroundColor(themeManager.currentTheme.textColor)
                     Spacer()
                 }
@@ -350,14 +350,14 @@ struct BittensorWalletCard: View {
                         .fixedSize(horizontal: false, vertical: true)
                 }
                 WalletNotRetroactiveNote()
-                Spacer().frame(height: 4)
+                Spacer().frame(height: KitSpace.xs)
                 UrButton(text: "Connect Bittensor wallet", action: connect)
             }
         }
-        .padding()
+        .padding(KitSpace.l)
         .frame(maxWidth: .infinity, alignment: .leading)
         .background(themeManager.currentTheme.tintedBackgroundBase)
-        .cornerRadius(12)
+        .cornerRadius(KitRadius.group)
     }
 }
 
@@ -398,11 +398,11 @@ struct UnclaimedAlphaTile: View {
     var readFailure: SnClaimsReadFailure? = nil
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 4) {
+        VStack(alignment: .leading, spacing: KitSpace.xs) {
             UrLabel(text: "Unclaimed")
-            HStack(alignment: .firstTextBaseline, spacing: 6) {
+            HStack(alignment: .firstTextBaseline, spacing: KitSpace.s) {
                 Text(verbatim: total.known ? SnAlpha.formatAmount(rao: total.claimableRao) : "-")
-                    .font(Font.custom("ABCGravity-ExtraCondensed", size: 42))
+                    .font(themeManager.currentTheme.titleCondensedFont)
                     .foregroundColor(themeManager.currentTheme.textColor)
                 if total.known {
                     Text(verbatim: SnAlpha.symbol)
@@ -420,15 +420,15 @@ struct UnclaimedAlphaTile: View {
                     .foregroundColor(themeManager.currentTheme.dangerColor)
                     .fixedSize(horizontal: false, vertical: true)
             }
-            Spacer().frame(height: 8)
+            Spacer().frame(height: KitSpace.s)
             UrButton(text: "Claim", action: claim, enabled: claimEnabled)
             BittensorFundsDisclaimerText(disclaimer: fundsDisclaimer)
-                .padding(.top, 4)
+                .padding(.top, KitSpace.xs)
         }
-        .padding()
+        .padding(KitSpace.l)
         .frame(maxWidth: .infinity, alignment: .leading)
         .background(themeManager.currentTheme.tintedBackgroundBase)
-        .cornerRadius(12)
+        .cornerRadius(KitRadius.group)
     }
 }
 
@@ -479,7 +479,7 @@ struct SnLedgerTile: View {
     var ctfWins: [SnCtfWinInfo] = []
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 4) {
+        VStack(alignment: .leading, spacing: KitSpace.xs) {
             UrLabel(text: "Settlement v2")
             switch presentation.balances {
             case .unavailable:
@@ -505,39 +505,39 @@ struct SnLedgerTile: View {
                 // the pools the total adds up, and the ones it leaves out
                 if !rows.isEmpty {
                     SnClaimRelayRows(rows: rows, inSheet: false)
-                        .padding(.top, 4)
+                        .padding(.top, KitSpace.xs)
                 }
             }
             if !ctfWins.isEmpty {
-                VStack(alignment: .leading, spacing: 4) {
+                VStack(alignment: .leading, spacing: KitSpace.xs) {
                     ForEach(Array(ctfWins.enumerated()), id: \.offset) { _, win in
                         SnCtfWinLine(win: win)
                     }
                 }
-                .padding(.top, 8)
+                .padding(.top, KitSpace.s)
             }
             // the relay's section while it has something to say: a balance it
             // claims or waits on, or a claim it paid in full (the claimed state)
             if let relay, !relay.unavailable, relay.action != SdkSnClaimActionNone || 0 < relay.claimableRao || relay.showsClaimed {
-                Spacer().frame(height: 8)
+                Spacer().frame(height: KitSpace.s)
                 SnClaimRelaySection(status: relay, claimNow: claimNow, selfClaim: selfClaim, inSheet: false)
             } else if presentation.showsClaim {
-                Spacer().frame(height: 8)
+                Spacer().frame(height: KitSpace.s)
                 UrButton(text: presentation.claimsBoth ? "Claim both" : "Claim", action: claim, enabled: presentation.claimEnabled)
             }
             BittensorFundsDisclaimerText(disclaimer: fundsDisclaimer)
-                .padding(.top, 4)
+                .padding(.top, KitSpace.xs)
         }
-        .padding()
+        .padding(KitSpace.l)
         .frame(maxWidth: .infinity, alignment: .leading)
         .background(themeManager.currentTheme.tintedBackgroundBase)
-        .cornerRadius(12)
+        .cornerRadius(KitRadius.group)
     }
 
     private func amount(_ rao: Int64) -> some View {
-        HStack(alignment: .firstTextBaseline, spacing: 6) {
+        HStack(alignment: .firstTextBaseline, spacing: KitSpace.s) {
             Text(verbatim: SnAlpha.formatAmount(rao: rao))
-                .font(Font.custom("ABCGravity-ExtraCondensed", size: 42))
+                .font(themeManager.currentTheme.titleCondensedFont)
                 .foregroundColor(themeManager.currentTheme.textColor)
             Text(verbatim: SnAlpha.symbol)
                 .font(themeManager.currentTheme.secondaryBodyFont)
@@ -555,7 +555,7 @@ struct SnLedgerTile: View {
             Text(verbatim: row.name.text())
                 .font(themeManager.currentTheme.bodyFont)
                 .foregroundColor(themeManager.currentTheme.textColor)
-                .padding(.top, 8)
+                .padding(.top, KitSpace.s)
         }
         switch row.balance {
         case .account(let account):
@@ -569,9 +569,9 @@ struct SnLedgerTile: View {
 
     @ViewBuilder
     private func accountBalances(_ account: SnLedgerAccountInfo, underFloor: Bool) -> some View {
-        HStack(alignment: .firstTextBaseline, spacing: 6) {
+        HStack(alignment: .firstTextBaseline, spacing: KitSpace.s) {
             Text(verbatim: SnAlpha.formatAmount(rao: account.claimableRao))
-                .font(Font.custom("ABCGravity-ExtraCondensed", size: 42))
+                .font(themeManager.currentTheme.titleCondensedFont)
                 .foregroundColor(themeManager.currentTheme.textColor)
             Text(verbatim: SnAlpha.symbol)
                 .font(themeManager.currentTheme.secondaryBodyFont)
@@ -586,7 +586,7 @@ struct SnLedgerTile: View {
         if underFloor {
             LedgerUnderFloorLine()
         }
-        Spacer().frame(height: 8)
+        Spacer().frame(height: KitSpace.s)
         HStack {
             column("Earned", account.finalizedRao)
             Spacer()
@@ -597,12 +597,12 @@ struct SnLedgerTile: View {
             Text("Pending: +\(SnAlpha.format(rao: pendingRao)), awaiting finalization")
                 .font(themeManager.currentTheme.secondaryBodyFont)
                 .foregroundColor(themeManager.currentTheme.textMutedColor)
-                .padding(.top, 4)
+                .padding(.top, KitSpace.xs)
         }
     }
 
     private func column(_ label: LocalizedStringKey, _ rao: Int64) -> some View {
-        VStack(alignment: .leading, spacing: 2) {
+        VStack(alignment: .leading, spacing: KitSpace.xs) {
             UrLabel(text: label)
             Text(verbatim: SnAlpha.formatAmount(rao: rao))
                 .font(themeManager.currentTheme.titleCondensedFont)
@@ -620,9 +620,9 @@ struct SnCtfWinLine: View {
     let win: SnCtfWinInfo
 
     var body: some View {
-        HStack(alignment: .firstTextBaseline, spacing: 8) {
+        HStack(alignment: .firstTextBaseline, spacing: KitSpace.s) {
             Image(systemName: "flag.fill")
-                .font(.system(size: 12, weight: .semibold))
+                .font(themeManager.currentTheme.kitCaptionFont)
                 .foregroundColor(ThemePalette.accentMarkColor)
                 .accessibilityHidden(true)
             Text(verbatim: win.text())
@@ -657,7 +657,7 @@ struct NetworkConsentCard: View {
     var keyActions: BittensorKeyCardActions?
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 8) {
+        VStack(alignment: .leading, spacing: KitSpace.s) {
             UrLabel(text: "Payout consent")
             switch status {
             case .loading:
@@ -677,7 +677,7 @@ struct NetworkConsentCard: View {
                             .font(themeManager.currentTheme.secondaryBodyFont)
                             .foregroundColor(themeManager.currentTheme.textMutedColor)
                             .fixedSize(horizontal: false, vertical: true)
-                        Spacer().frame(height: 4)
+                        Spacer().frame(height: KitSpace.xs)
                         UrButton(text: "Sign with wallet", action: sign)
                     } else {
                         ownerOnly
@@ -704,7 +704,7 @@ struct NetworkConsentCard: View {
                         BittensorKeyActiveLines(key: key, actions: keyActions)
                     }
                     if hasNetworkCredential {
-                        Spacer().frame(height: 4)
+                        Spacer().frame(height: KitSpace.xs)
                         UrButton(text: "Change wallet", action: sign, style: .secondary)
                     } else {
                         ownerOnly
@@ -726,10 +726,10 @@ struct NetworkConsentCard: View {
                 BittensorFundsDisclaimerText(disclaimer: key.fundsDisclaimer)
             }
         }
-        .padding()
+        .padding(KitSpace.l)
         .frame(maxWidth: .infinity, alignment: .leading)
         .background(themeManager.currentTheme.tintedBackgroundBase)
-        .cornerRadius(12)
+        .cornerRadius(KitRadius.group)
     }
 
     /// a session without the network credential cannot sign
@@ -755,7 +755,7 @@ struct SnPayoutLineView: View {
     let setColdkey: () -> Void
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 6) {
+        VStack(alignment: .leading, spacing: KitSpace.s) {
             switch line {
             case .setColdkey:
                 Text("Set your Bittensor coldkey to get paid")
@@ -778,7 +778,7 @@ struct SnPayoutLineView: View {
                         .foregroundColor(themeManager.currentTheme.textMutedColor)
                 }
                 if claimable {
-                    Spacer().frame(height: 4)
+                    Spacer().frame(height: KitSpace.xs)
                     UrButton(text: "Claim", action: claim)
                         .accessibilityIdentifier("acceptance.earnings.payoutClaim")
                 }
@@ -806,7 +806,7 @@ struct EpochHistoryRow: View {
 
     var body: some View {
         HStack(alignment: .top) {
-            VStack(alignment: .leading, spacing: 2) {
+            VStack(alignment: .leading, spacing: KitSpace.xs) {
                 Text("Epoch \(epoch.epoch)")
                     .font(themeManager.currentTheme.bodyFont)
                     .foregroundColor(themeManager.currentTheme.textColor)
@@ -818,7 +818,7 @@ struct EpochHistoryRow: View {
                 }
             }
             Spacer()
-            VStack(alignment: .trailing, spacing: 2) {
+            VStack(alignment: .trailing, spacing: KitSpace.xs) {
                 Text("\(SnAlpha.formatPoints(epoch.points)) pts")
                     .font(themeManager.currentTheme.bodyFont)
                     .foregroundColor(themeManager.currentTheme.textColor)
@@ -826,7 +826,7 @@ struct EpochHistoryRow: View {
                     .font(themeManager.currentTheme.secondaryBodyFont)
                     .foregroundColor(themeManager.currentTheme.textMutedColor)
                 if showsAlpha {
-                    HStack(spacing: 6) {
+                    HStack(spacing: KitSpace.s) {
                         if let claim {
                             Text(verbatim: formatAlpha(claim.amountRao))
                                 .font(themeManager.currentTheme.secondaryBodyFont)
@@ -843,11 +843,11 @@ struct EpochHistoryRow: View {
                                 .foregroundColor(themeManager.currentTheme.textFaintColor)
                         }
                     }
-                    .padding(.top, 2)
+                    .padding(.top, KitSpace.xs)
                 }
             }
         }
-        .padding(.vertical, 12)
+        .padding(.vertical, KitSpace.m)
     }
 }
 

@@ -43,7 +43,7 @@ struct ProviderIdentitiesView: View {
                     .transition(.opacity)
                 }
             }
-            .padding(.horizontal)
+            .padding(.horizontal, KitSpace.l)
             .tabletReadableColumn()
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
@@ -77,7 +77,7 @@ struct ProviderIdentityRowView: View {
 
     var body: some View {
 
-        HStack(alignment: .center, spacing: 16) {
+        HStack(alignment: .center, spacing: KitSpace.l) {
 
             // tap opens the identity details sheet for this peer
             IdenticonView(
@@ -89,11 +89,11 @@ struct ProviderIdentityRowView: View {
                 onIdenticonTap()
             }
 
-            VStack(alignment: .leading, spacing: 4) {
+            VStack(alignment: .leading, spacing: KitSpace.xs) {
 
                 // the identity key hash, tap to copy the full hash
                 Text(row.displayHash)
-                    .font(.system(size: 13, weight: .medium).monospaced())
+                    .font(themeManager.currentTheme.kitCodeFont)
                     .foregroundColor(themeManager.currentTheme.textColor)
                     .fixedSize(horizontal: false, vertical: true)
                     .frame(maxWidth: .infinity, alignment: .leading)
@@ -104,7 +104,7 @@ struct ProviderIdentityRowView: View {
 
                 // the client id, tap to copy
                 Text(row.clientId)
-                    .font(.system(size: 11).monospaced())
+                    .font(themeManager.currentTheme.kitCodeFont)
                     .foregroundColor(themeManager.currentTheme.textFaintColor)
                     .fixedSize(horizontal: false, vertical: true)
                     .frame(maxWidth: .infinity, alignment: .leading)
@@ -116,7 +116,7 @@ struct ProviderIdentityRowView: View {
             }
 
         }
-        .padding(.vertical, 12)
+        .padding(.vertical, KitSpace.m)
 
     }
 

@@ -56,6 +56,10 @@ extension CreateNetworkVerifyView {
         // false until the server confirms a code was sent
         @Published private(set) var codeSent: Bool
         
+        // the code that signed the person in ended the password from the
+        // sign-up, so they set a new one (SdkAuthVerifyResult.passwordRetired)
+        private(set) var passwordRetired = false
+        
         // set after a rate limit; Resend stays disabled until it passes
         @Published private(set) var cooldown: SendCooldown?
         
@@ -174,6 +178,14 @@ extension CreateNetworkVerifyView {
             cancellables.removeAll()
         }
         
+        /// The person left the step: they went back, or closed the window. The
+        /// sdk sends the password from the sign-up with the code, so that it
+        /// stays theirs on another network too, and holds it in memory for this
+        /// step alone (sdk api_sign_up_password.go).
+        func leave(drop: (SdkApi) -> Void = { $0.dropSignUpPassword() }) {
+            if let api { drop(api) }
+        }
+        
         func submit(
             request: NetworkLoginRequest? = nil,
             send: ((SdkApi, SdkAuthVerifyArgs, SdkAuthVerifyCallbackProtocol) -> Void)? = nil
@@ -189,7 +201,7 @@ extension CreateNetworkVerifyView {
 
             do {
 
-                let result: String = try await withCheckedThrowingContinuation { [weak self] continuation in
+                let (result, passwordRetired): (String, Bool) = try await withCheckedThrowingContinuation { [weak self] continuation in
 
                     let callback = AuthVerifyCallback { result, err in
                         
@@ -225,7 +237,7 @@ extension CreateNetworkVerifyView {
                         if let network = result.network {
 
                             if network.byJwt.isEmpty == false {
-                                continuation.resume(returning: network.byJwt)
+                                continuation.resume(returning: (network.byJwt, result.passwordRetired))
                             } else {
                                 continuation.resume(throwing: NSError(domain: "CreateNetworkVerifyViewModel", code: -1, userInfo: [NSLocalizedDescriptionKey: "byJWT is empty"]))
                             }
@@ -252,6 +264,7 @@ extension CreateNetworkVerifyView {
 
                 guard request?.isCurrent != false else { return .failure(CancellationError()) }
                 self.isSubmitting = false
+                self.passwordRetired = passwordRetired
 
                 return .success(result)
 

@@ -33,23 +33,23 @@ struct ParticipateReferView: View {
 
                     IntroductionTopBar(step: 4, onSkip: close, onBack: back)
 
-                    Spacer().frame(height: 16)
+                    Spacer().frame(height: KitSpace.l)
                     
                     Text("Refer friends")
-                        .font(themeManager.currentTheme.titleFont)
+                        .font(themeManager.currentTheme.secondaryTitleFont)
                     
-                    Spacer().frame(height: 16)
+                    Spacer().frame(height: KitSpace.l)
                     
                     Text("When you refer a friend:")
-                        .font(themeManager.currentTheme.bodyFontLarge)
+                        .font(themeManager.currentTheme.toolbarTitleFont)
                     
-                    Spacer().frame(height: 16)
+                    Spacer().frame(height: KitSpace.l)
                     
                     IntroBulletPoint(text: "You get +\(terms.bonusGiBPerDay) GiB/day for life")
 
                     IntroBulletPoint(text: "Your friend gets +\(terms.referredBonusGiBPerDay) GiB/day for life")
 
-                    Spacer().frame(height: 24)
+                    Spacer().frame(height: KitSpace.xl)
 
                     // the gold panel carries the referral count bar; there is
                     // no separate progress card above it
@@ -62,13 +62,13 @@ struct ParticipateReferView: View {
                         onRetry: retryReferralCode
                     )
                     
-                    Spacer(minLength: 24)
+                    Spacer(minLength: KitSpace.xl)
                     
                     UrButton(text: "Next", action: continueAction)
                     .accessibilityIdentifier("acceptance.introduction.refer.continue")
                     
                 }
-                .padding()
+                .padding(KitSpace.l)
                 .tabletReadableColumn()
                 .frame(minHeight: proxy.size.height)
                 

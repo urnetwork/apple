@@ -191,7 +191,7 @@ private struct MemorySheet: View {
             .textFieldStyle(.plain)
             .lineLimit(1...8)
             .font(themeManager.currentTheme.kitBodyFont)
-            .foregroundColor(ThemePalette.typedTextColor)
+            .foregroundColor(ThemePalette.textColor)
             .padding(.horizontal, KitSpace.edge)
             .padding(.vertical, KitSpace.m)
             .accessibilityLabel(Text(verbatim: sidecarText("amp_preference")))

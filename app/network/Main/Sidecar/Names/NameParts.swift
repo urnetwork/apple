@@ -46,7 +46,7 @@ struct NameField: View {
             field
                 .textFieldStyle(.plain)
                 .font(themeManager.currentTheme.kitBodyFont)
-                .foregroundColor(isEnabled ? ThemePalette.typedTextColor : themeManager.currentTheme.textMutedColor)
+                .foregroundColor(isEnabled ? ThemePalette.textColor : themeManager.currentTheme.textMutedColor)
                 .focused($isFocused)
                 .disabled(!isEnabled)
                 .autocorrectionDisabled(kind != .sentences)

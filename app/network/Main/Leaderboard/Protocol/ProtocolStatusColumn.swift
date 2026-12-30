@@ -23,10 +23,10 @@ struct ProtocolStatusColumn: View {
         let state = store.state
         let snapshot = state.currentSnapshot
 
-        VStack(alignment: .leading, spacing: 12) {
+        VStack(alignment: .leading, spacing: KitSpace.m) {
             if snapshot == nil && state.listContent == .loading {
                 // a banner the size of the real one until the snapshot says
-                Skeleton(height: 40, cornerRadius: 10)
+                Skeleton(height: 40, cornerRadius: KitRadius.group)
                     .skeletonGroup("Loading...")
             }
             ForEach(ProtocolBanner.of(snapshot), id: \.self) { banner in
@@ -65,9 +65,9 @@ struct ProtocolBannerView: View {
     let banner: ProtocolBanner
 
     var body: some View {
-        HStack(alignment: .firstTextBaseline, spacing: 10) {
+        HStack(alignment: .firstTextBaseline, spacing: KitSpace.s) {
             Image(systemName: icon)
-                .font(.system(size: 14, weight: .semibold))
+                .font(themeManager.currentTheme.kitDetailFont)
                 .foregroundStyle(Color.urLightBlue)
                 .accessibilityHidden(true)
             TimelineView(.periodic(from: .now, by: 60)) { context in
@@ -78,14 +78,14 @@ struct ProtocolBannerView: View {
             }
             Spacer(minLength: 0)
         }
-        .padding(.horizontal, 12)
-        .padding(.vertical, 10)
+        .padding(.horizontal, KitSpace.m)
+        .padding(.vertical, KitSpace.s)
         .background(
-            RoundedRectangle(cornerRadius: 10)
+            RoundedRectangle(cornerRadius: KitRadius.group)
                 .fill(themeManager.currentTheme.accentColor.opacity(0.18))
         )
         .overlay(
-            RoundedRectangle(cornerRadius: 10)
+            RoundedRectangle(cornerRadius: KitRadius.group)
                 .stroke(ThemePalette.accentMarkColor.opacity(0.45), lineWidth: 1)
         )
         .accessibilityElement(children: .combine)
@@ -140,10 +140,10 @@ struct ProtocolOwnStatusCard: View {
             placeholder
         case .failed:
             SectionLoadFailedView(retry: retry)
-                .padding()
+                .padding(KitSpace.l)
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .background(themeManager.currentTheme.tintedBackgroundBase)
-                .cornerRadius(12)
+                .cornerRadius(KitRadius.group)
         case .loaded(let me):
             card(me)
         }
@@ -159,8 +159,8 @@ struct ProtocolOwnStatusCard: View {
         let tag = (me.row?.tag).flatMap { $0.isEmpty ? nil : $0 } ?? pointsStore.emojiTag
         let chartPoints = ProtocolChart.points(me.history)
 
-        return VStack(alignment: .leading, spacing: 12) {
-            HStack(spacing: 10) {
+        return VStack(alignment: .leading, spacing: KitSpace.m) {
+            HStack(spacing: KitSpace.s) {
                 if !tag.isEmpty {
                     Text(verbatim: tag)
                         .font(.system(size: 18))
@@ -170,7 +170,7 @@ struct ProtocolOwnStatusCard: View {
                         .accessibilityHidden(true)
                 }
                 Text(verbatim: name.text)
-                    .font(themeManager.currentTheme.bodyFont.weight(.bold))
+                    .font(themeManager.currentTheme.bodyBoldFont)
                     .foregroundStyle(name.isAnonymous
                         ? themeManager.currentTheme.textMutedColor
                         : themeManager.currentTheme.textColor)
@@ -201,7 +201,7 @@ struct ProtocolOwnStatusCard: View {
             }
 
             if row != nil || me.distinctPrefixes > 0 {
-                VStack(alignment: .leading, spacing: 4) {
+                VStack(alignment: .leading, spacing: KitSpace.xs) {
                     Text(verbatim: ProtocolText.why(prefixes: me.distinctPrefixes, shared: me.sharedPrefixes))
                     Text(verbatim: ProtocolText.solo(me.soloScore))
                 }
@@ -214,18 +214,18 @@ struct ProtocolOwnStatusCard: View {
 
             claimPrompt(row)
         }
-        .padding()
+        .padding(KitSpace.l)
         .frame(maxWidth: .infinity, alignment: .leading)
         .background(themeManager.currentTheme.tintedBackgroundBase)
-        .cornerRadius(12)
+        .cornerRadius(KitRadius.group)
         .accessibilityIdentifier("leaderboard.protocol.card")
     }
 
     /// "#173 projected", "of 41,230 ranked networks", then the chip, the
     /// margin to the line and the trend.
     private func standing(_ row: SnTopRowInfo) -> some View {
-        VStack(alignment: .leading, spacing: 8) {
-            HStack(alignment: .firstTextBaseline, spacing: 8) {
+        VStack(alignment: .leading, spacing: KitSpace.s) {
+            HStack(alignment: .firstTextBaseline, spacing: KitSpace.s) {
                 Text(verbatim: ProtocolFormat.rank(row.position))
                     .font(themeManager.currentTheme.titleCondensedFont)
                     .foregroundStyle(themeManager.currentTheme.textColor)
@@ -238,7 +238,7 @@ struct ProtocolOwnStatusCard: View {
                     .font(themeManager.currentTheme.secondaryBodyFont)
                     .foregroundStyle(themeManager.currentTheme.textMutedColor)
             }
-            ProtocolFlowRow(spacing: 8) {
+            ProtocolFlowRow(spacing: KitSpace.s) {
                 if let label = row.label {
                     ProtocolLabelChip(label: label)
                 }
@@ -246,7 +246,7 @@ struct ProtocolOwnStatusCard: View {
                     .font(themeManager.currentTheme.secondaryBodyFont)
                     .foregroundStyle(themeManager.currentTheme.textColor)
                 if let trend = ProtocolText.trend(row.trend) {
-                    HStack(spacing: 4) {
+                    HStack(spacing: KitSpace.xs) {
                         ProtocolTrendGlyph(trend: row.trend)
                         Text(verbatim: trend)
                             .font(themeManager.currentTheme.secondaryBodyFont)
@@ -261,9 +261,9 @@ struct ProtocolOwnStatusCard: View {
     @ViewBuilder
     private func notMeasurable(_ me: SnTopMeInfo) -> some View {
         if let reason = ProtocolText.notMeasurable(me.notMeasurableReason) {
-            HStack(alignment: .firstTextBaseline, spacing: 8) {
+            HStack(alignment: .firstTextBaseline, spacing: KitSpace.s) {
                 Image(systemName: "eye.slash")
-                    .font(.system(size: 13))
+                    .font(themeManager.currentTheme.kitDetailFont)
                     .foregroundStyle(themeManager.currentTheme.textMutedColor)
                     .accessibilityHidden(true)
                 Text(verbatim: reason)
@@ -287,9 +287,9 @@ struct ProtocolOwnStatusCard: View {
         case .hidden:
             EmptyView()
         case .claim(let close), .soon(let close):
-            VStack(alignment: .leading, spacing: 8) {
+            VStack(alignment: .leading, spacing: KitSpace.s) {
                 Text(verbatim: ProtocolText.claimInside)
-                    .font(themeManager.currentTheme.bodyFont.weight(.semibold))
+                    .font(themeManager.currentTheme.bodyBoldFont)
                     .foregroundStyle(themeManager.currentTheme.textColor)
                     .fixedSize(horizontal: false, vertical: true)
                 if case .soon = prompt {
@@ -315,14 +315,14 @@ struct ProtocolOwnStatusCard: View {
                     .foregroundStyle(themeManager.currentTheme.textMutedColor)
                     .fixedSize(horizontal: false, vertical: true)
             }
-            .padding(12)
+            .padding(KitSpace.m)
             .frame(maxWidth: .infinity, alignment: .leading)
             .background(
-                RoundedRectangle(cornerRadius: 10)
+                RoundedRectangle(cornerRadius: KitRadius.group)
                     .fill(themeManager.currentTheme.backgroundColor.opacity(0.6))
             )
             .overlay(
-                RoundedRectangle(cornerRadius: 10)
+                RoundedRectangle(cornerRadius: KitRadius.group)
                     .stroke(themeManager.currentTheme.borderBaseColor, lineWidth: 1)
             )
             .accessibilityElement(children: .contain)
@@ -332,30 +332,30 @@ struct ProtocolOwnStatusCard: View {
 
     /// The card's boxes at their loaded sizes.
     private var placeholder: some View {
-        VStack(alignment: .leading, spacing: 12) {
-            HStack(spacing: 10) {
-                Skeleton(width: 36, height: 36, cornerRadius: 18)
+        VStack(alignment: .leading, spacing: KitSpace.m) {
+            HStack(spacing: KitSpace.s) {
+                Skeleton(width: 36, height: 36, cornerRadius: KitRadius.group)
                 Skeleton(width: 140, height: 16)
             }
             HStack {
                 Skeleton(width: 170, height: 14)
                 Spacer(minLength: 0)
-                Skeleton(width: 44, height: 26, cornerRadius: 13)
+                Skeleton(width: 44, height: 26, cornerRadius: KitRadius.group)
             }
             Skeleton(width: 96, height: 32)
             Skeleton(width: 180, height: 14)
-            HStack(spacing: 8) {
-                Skeleton(width: 72, height: 22, cornerRadius: 11)
+            HStack(spacing: KitSpace.s) {
+                Skeleton(width: 72, height: 22, cornerRadius: KitRadius.group)
                 Skeleton(width: 170, height: 14)
             }
-            Skeleton(height: ProtocolRankChart.height + 20, cornerRadius: 8)
+            Skeleton(height: ProtocolRankChart.height + 20, cornerRadius: KitRadius.small)
             Skeleton(height: 14)
             Skeleton(width: 200, height: 14)
         }
-        .padding()
+        .padding(KitSpace.l)
         .frame(maxWidth: .infinity, alignment: .leading)
         .background(themeManager.currentTheme.tintedBackgroundBase)
-        .cornerRadius(12)
+        .cornerRadius(KitRadius.group)
         .skeletonGroup("Loading...")
     }
 }
@@ -426,7 +426,7 @@ struct ProtocolRankChart: View {
         let domain = ProtocolChart.rankDomain(points)
         let summaryRank = currentRank ?? points.last?.rank ?? 0
 
-        VStack(alignment: .leading, spacing: 6) {
+        VStack(alignment: .leading, spacing: KitSpace.s) {
             HStack {
                 Text(verbatim: ProtocolText.chartTitle)
                     .font(themeManager.currentTheme.secondaryBodyFont)
@@ -434,7 +434,7 @@ struct ProtocolRankChart: View {
                 Spacer(minLength: 0)
                 if let selected {
                     Text(verbatim: ProtocolFormat.rank(selected.rank) + " · " + selected.date.formatted(.dateTime.month(.abbreviated).day()))
-                        .font(themeManager.currentTheme.secondaryBodyFont.weight(.semibold))
+                        .font(themeManager.currentTheme.secondaryBodyBoldFont)
                         .foregroundStyle(themeManager.currentTheme.textColor)
                 }
             }
@@ -445,7 +445,7 @@ struct ProtocolRankChart: View {
                     .lineStyle(StrokeStyle(lineWidth: 1, dash: [4, 4]))
                     .annotation(position: .top, alignment: .trailing) {
                         Text(verbatim: ProtocolText.chartLine)
-                            .font(.system(size: 10))
+                            .font(themeManager.currentTheme.kitCaptionFont)
                             .foregroundStyle(themeManager.currentTheme.textMutedColor)
                     }
                 ForEach(points) { point in
@@ -483,7 +483,7 @@ struct ProtocolRankChart: View {
                     AxisValueLabel {
                         if let rank = value.as(Int.self) {
                             Text(verbatim: ProtocolFormat.rank(-rank))
-                                .font(.system(size: 10))
+                                .font(themeManager.currentTheme.kitCaptionFont)
                                 .foregroundStyle(themeManager.currentTheme.textMutedColor)
                         }
                     }

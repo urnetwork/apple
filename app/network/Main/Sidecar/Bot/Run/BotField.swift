@@ -63,7 +63,7 @@ struct BotComposer: View {
             .focused($isFocused)
             .lineLimit(1...6)
             .font(themeManager.currentTheme.kitBodyFont)
-            .foregroundColor(ThemePalette.typedTextColor)
+            .foregroundColor(ThemePalette.textColor)
             .disabled(isSending)
             .accessibilityLabel(Text(verbatim: prompt))
             .modifier(BotFieldShape())
@@ -180,7 +180,7 @@ struct BotAnswerField: View {
                 .textFieldStyle(.plain)
                 .lineLimit(1...6)
                 .font(themeManager.currentTheme.kitBodyFont)
-                .foregroundColor(isEnabled ? ThemePalette.typedTextColor : themeManager.currentTheme.textMutedColor)
+                .foregroundColor(isEnabled ? ThemePalette.textColor : themeManager.currentTheme.textMutedColor)
                 .disabled(!isEnabled)
                 .accessibilityLabel(Text(verbatim: label))
                 .modifier(BotFieldShape())
@@ -203,11 +203,11 @@ struct BotFieldShape: ViewModifier {
             .padding(.vertical, KitSpace.s)
             .frame(maxWidth: .infinity, minHeight: KitSpace.target, alignment: .leading)
             .background(
-                themeManager.currentTheme.tintedBackgroundBase, in: RoundedRectangle(cornerRadius: KitRadius.group)
+                themeManager.currentTheme.tintedBackgroundBase, in: RoundedRectangle(cornerRadius: KitRadius.small)
             )
             .overlay(
-                RoundedRectangle(cornerRadius: KitRadius.group)
-                    .strokeBorder(themeManager.currentTheme.borderBaseColor, lineWidth: KitSpace.hairline)
+                RoundedRectangle(cornerRadius: KitRadius.small)
+                    .strokeBorder(themeManager.currentTheme.borderEmphasisColor, lineWidth: KitSpace.hairline)
             )
             .contentShape(Rectangle())
     }

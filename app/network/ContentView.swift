@@ -69,16 +69,16 @@ struct ContentView: View {
         ZStack {
             
             if deviceManager.storedAuthenticationStartupState == .retryableFailure {
-                VStack(spacing: 16) {
+                VStack(spacing: KitSpace.l) {
                     Text("Couldn't restore your session")
-                        .font(.headline)
+                        .font(Theme.standard.bodyBoldFont)
                     Text("Try again to continue.")
                         .multilineTextAlignment(.center)
                     Button("Try again") {
                         deviceManager.retryStoredAuthenticationStartup()
                     }
                 }
-                .padding()
+                .padding(KitSpace.l)
             } else if deviceManager.storedAuthenticationStartupState == .loading {
                 ProgressView("Loading...")
             } else if let api = deviceManager.api {
@@ -235,6 +235,23 @@ struct ContentView: View {
             #endif
             Button(String(localized: "Got it")) {
                 deviceManager.dismissAccountSignInNotice()
+            }
+        }
+        // the sign-up's password ended with its code, entered on another
+        // network: said once, on the main screens the sign-in opens
+        .alert(
+            String(localized: "The password from the sign-up no longer works, because the code was entered on another network. Set a new one for your next sign-in."),
+            isPresented: Binding(
+                get: { deviceManager.signUpPasswordRetired && viewModel.contentViewPath == .main },
+                set: { presented in
+                    if !presented {
+                        deviceManager.setSignUpPasswordRetired(false)
+                    }
+                }
+            )
+        ) {
+            Button(String(localized: "Got it")) {
+                deviceManager.setSignUpPasswordRetired(false)
             }
         }
         #if os(macOS)

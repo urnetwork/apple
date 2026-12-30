@@ -41,7 +41,7 @@ struct IntroductionStepBubbles: View {
     @EnvironmentObject var themeManager: ThemeManager
 
     var body: some View {
-        HStack(spacing: 6) {
+        HStack(spacing: KitSpace.s) {
             ForEach(1...max(totalSteps, step), id: \.self) { index in
                 Capsule()
                     .fill(color(index))
@@ -98,7 +98,7 @@ struct IntroductionTopBar: View {
                     Text("Skip")
                         .font(themeManager.currentTheme.bodyFont)
                         .foregroundColor(themeManager.currentTheme.textMutedColor)
-                        .padding(.horizontal, 8)
+                        .padding(.horizontal, KitSpace.s)
                         .frame(height: 44)
                         .contentShape(Rectangle())
                 }
@@ -106,7 +106,7 @@ struct IntroductionTopBar: View {
                 .accessibilityIdentifier("acceptance.introduction.skip")
             }
 
-            HStack(spacing: 10) {
+            HStack(spacing: KitSpace.s) {
                 if step > 1 {
                     // the connector lands here from page 1's route line, and
                     // the bar draws it from then on, so it moves with the bar
@@ -124,7 +124,7 @@ struct IntroductionTopBar: View {
         IntroductionTopBar(step: 1, onSkip: {})
         IntroductionTopBar(step: 3, onSkip: {}, onBack: {})
     }
-    .padding()
+    .padding(KitSpace.l)
     .background(Color.urBlack)
     .environmentObject(ThemeManager.shared)
     .environmentObject(IntroConnectorState())

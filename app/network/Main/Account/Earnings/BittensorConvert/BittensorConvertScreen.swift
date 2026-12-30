@@ -44,7 +44,7 @@ struct BittensorConvertScreen: View {
 
     var body: some View {
         ScrollView {
-            VStack(alignment: .leading, spacing: 16) {
+            VStack(alignment: .leading, spacing: KitSpace.l) {
                 header
                 if showsForm {
                     form
@@ -72,7 +72,7 @@ struct BittensorConvertScreen: View {
                 }
                 BittensorFundsDisclaimerText(disclaimer: convert.fundsDisclaimer, boxed: true)
             }
-            .padding()
+            .padding(KitSpace.l)
             .frame(maxWidth: .infinity, alignment: .leading)
         }
         .background(themeManager.currentTheme.backgroundColor)
@@ -110,7 +110,7 @@ struct BittensorConvertScreen: View {
 
     @ViewBuilder
     private var header: some View {
-        HStack(alignment: .firstTextBaseline, spacing: 10) {
+        HStack(alignment: .firstTextBaseline, spacing: KitSpace.s) {
             if let title = text(convert.titleId) {
                 Text(verbatim: title)
                     .font(themeManager.currentTheme.toolbarTitleFont)
@@ -143,19 +143,19 @@ struct BittensorConvertScreen: View {
     // MARK: the form
 
     private var form: some View {
-        VStack(alignment: .leading, spacing: 16) {
+        VStack(alignment: .leading, spacing: KitSpace.l) {
             balance
             amountField
-            VStack(alignment: .leading, spacing: 10) {
+            VStack(alignment: .leading, spacing: KitSpace.s) {
                 row("You get about", value: convert.receiveText, loading: convert.estimating)
                 row("Sells for at least", value: convert.minimumText, loading: convert.estimating)
                 row("Network fee", value: convert.feeText, loading: convert.estimating)
                 row("Price of 1 SN25α", value: convert.priceText, loading: convert.estimating || isLoading)
             }
-            .padding()
+            .padding(KitSpace.l)
             .frame(maxWidth: .infinity, alignment: .leading)
             .background(themeManager.currentTheme.tintedBackgroundBase)
-            .cornerRadius(12)
+            .cornerRadius(KitRadius.group)
             if let note = text(convert.feeNoteId) {
                 noteText(note)
             }
@@ -170,26 +170,26 @@ struct BittensorConvertScreen: View {
     }
 
     private var balance: some View {
-        VStack(alignment: .leading, spacing: 10) {
+        VStack(alignment: .leading, spacing: KitSpace.s) {
             row("On this key", value: convert.balanceText, loading: true)
             // the TAO the fee can come from
             row(nil, value: convert.taoBalanceText, loading: true)
         }
-        .padding()
+        .padding(KitSpace.l)
         .frame(maxWidth: .infinity, alignment: .leading)
         .background(themeManager.currentTheme.tintedBackgroundBase)
-        .cornerRadius(12)
+        .cornerRadius(KitRadius.group)
         .accessibilityElement(children: .combine)
     }
 
     private var amountField: some View {
-        VStack(alignment: .leading, spacing: 8) {
+        VStack(alignment: .leading, spacing: KitSpace.s) {
             HStack {
                 UrLabel(text: "Amount")
                 Spacer()
                 Button(action: model.useMax) {
                     Text("Max")
-                        .font(themeManager.currentTheme.secondaryBodyFont.weight(.semibold))
+                        .font(themeManager.currentTheme.secondaryBodyBoldFont)
                         .foregroundColor(.urLightBlue)
                         .contentShape(Rectangle())
                 }
@@ -203,7 +203,7 @@ struct BittensorConvertScreen: View {
                 set: { model.edit($0) }
             ))
                 .textFieldStyle(.roundedBorder)
-                .font(.system(.body, design: .monospaced))
+                .font(themeManager.currentTheme.kitCodeFont)
                 .autocorrectionDisabled()
                 #if os(iOS)
                 .keyboardType(.decimalPad)
@@ -225,7 +225,7 @@ struct BittensorConvertScreen: View {
     /// A number beside its label. The line keeps its height with no number: a
     /// placeholder while one is on its way, else nothing.
     private func row(_ label: LocalizedStringKey?, value: String, loading: Bool) -> some View {
-        HStack(alignment: .firstTextBaseline, spacing: 8) {
+        HStack(alignment: .firstTextBaseline, spacing: KitSpace.s) {
             if let label {
                 Text(label)
                     .font(themeManager.currentTheme.secondaryBodyFont)
@@ -234,7 +234,7 @@ struct BittensorConvertScreen: View {
             Spacer(minLength: 0)
             // an empty number still measures as one line
             Text(verbatim: value.isEmpty ? " " : value)
-                .font(.system(.body, design: .monospaced))
+                .font(themeManager.currentTheme.kitCodeFont)
                 .foregroundColor(themeManager.currentTheme.textColor)
                 .multilineTextAlignment(.trailing)
                 .overlay(alignment: .trailing) {

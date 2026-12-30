@@ -699,22 +699,22 @@ struct IntroductionView: View {
 
                     IntroductionTopBar(step: 1, onSkip: skip)
 
-                    Spacer().frame(height: 16)
+                    Spacer().frame(height: KitSpace.l)
 
                     IntroTraveller()
 
-                    Spacer().frame(height: 20)
+                    Spacer().frame(height: KitSpace.xl)
                     
                     Text("Welcome to URnetwork")
-                        .font(themeManager.currentTheme.titleFont)
+                        .font(themeManager.currentTheme.secondaryTitleFont)
                     
-                    Spacer().frame(height: 16)
+                    Spacer().frame(height: KitSpace.l)
                     
                     Text("Encryption for everyday use.")
-                        .font(themeManager.currentTheme.bodyFontLarge)
+                        .font(themeManager.currentTheme.toolbarTitleFont)
                     
                     // room for the plan box's halo, and air between it and the tagline
-                    Spacer().frame(height: 52)
+                    Spacer().frame(height: KitSpace.xxl)
                     
                     /**
                      * Upgrade prompt
@@ -750,7 +750,7 @@ struct IntroductionView: View {
 
                             // the terms of use and the privacy policy, linked on every
                             // surface that sells the subscription (as on the upgrade sheet)
-                            Spacer().frame(height: 10)
+                            Spacer().frame(height: KitSpace.s)
 
                             Text("By subscribing, you agree to URnetwork's [Terms and Services](https://ur.io/terms) and [Privacy Policy](https://ur.io/privacy)")
                                 .font(themeManager.currentTheme.secondaryBodyFont)
@@ -763,13 +763,13 @@ struct IntroductionView: View {
                              */
                             if let purchaseError = failureMessage {
 
-                                Spacer().frame(height: 12)
+                                Spacer().frame(height: KitSpace.m)
 
                                 Text(purchaseError)
                                     .font(themeManager.currentTheme.secondaryBodyFont)
                                     .foregroundColor(themeManager.currentTheme.dangerColor)
 
-                                Spacer().frame(height: 8)
+                                Spacer().frame(height: KitSpace.s)
 
                                 if let retryPlan = subscriptionStore.purchaseRetryPlan,
                                    purchaseError == subscriptionStore.purchaseError {
@@ -805,7 +805,7 @@ struct IntroductionView: View {
                                     .underline()
 
                                     if let restoreMessage = subscriptionStore.restoreResultMessage {
-                                        Spacer().frame(height: 8)
+                                        Spacer().frame(height: KitSpace.s)
 
                                         Text(restoreMessage)
                                             .font(themeManager.currentTheme.secondaryBodyFont)
@@ -818,13 +818,13 @@ struct IntroductionView: View {
 
                             // the store did not answer; the plans still render from
                             // their list prices, and this offers a retry
-                            Spacer().frame(height: 12)
+                            Spacer().frame(height: KitSpace.m)
 
                             Text("Couldn't load subscription options. Check your connection and retry.")
                                 .font(themeManager.currentTheme.secondaryBodyFont)
                                 .foregroundColor(themeManager.currentTheme.textMutedColor)
 
-                            Spacer().frame(height: 8)
+                            Spacer().frame(height: KitSpace.s)
 
                             Button(action: {
                                 subscriptionStore.retryLoadPlansIfNeeded(storefrontCountry: subscriptionBalanceViewModel.storefrontCountry)
@@ -845,13 +845,13 @@ struct IntroductionView: View {
                         subscriptionStore.retryLoadPlansIfNeeded(storefrontCountry: subscriptionBalanceViewModel.storefrontCountry)
                     }
                     
-                    Spacer(minLength: 24)
+                    Spacer(minLength: KitSpace.xl)
 
                     /**
                      * The other ways in, as quiet links at the bottom: the
                      * screen is about starting the free trial.
                      */
-                    VStack(alignment: .center, spacing: 4) {
+                    VStack(alignment: .center, spacing: KitSpace.xs) {
 
                         Button(action: {
                             routeState.advance(to: .usage)
@@ -878,7 +878,7 @@ struct IntroductionView: View {
                     }
                     .frame(maxWidth: .infinity)
                 }
-                .padding()
+                .padding(KitSpace.l)
                 // tablets: a readable centered column, not the full width
                 .tabletReadableColumn()
                 .frame(minHeight: proxy.size.height)

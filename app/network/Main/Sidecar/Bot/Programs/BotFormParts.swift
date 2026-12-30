@@ -62,7 +62,7 @@ struct BotFormField: View {
             field
                 .textFieldStyle(.plain)
                 .font(themeManager.currentTheme.kitBodyFont)
-                .foregroundColor(isEnabled ? ThemePalette.typedTextColor : themeManager.currentTheme.textMutedColor)
+                .foregroundColor(isEnabled ? ThemePalette.textColor : themeManager.currentTheme.textMutedColor)
                 .disabled(!isEnabled)
                 .autocorrectionDisabled(!isWritten)
                 #if os(iOS)

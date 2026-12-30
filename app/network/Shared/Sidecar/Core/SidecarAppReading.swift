@@ -85,6 +85,8 @@ struct SidecarAppReading: Equatable {
     var forgets = false
     /// names the open Sidecar, 0 for none
     var sessionId: Int64 = 0
+    /// this device is out of its network and still keeps the network's storage
+    var signedOutStorage = false
 
     /// There is a Sidecar of this person, whether or not it is in its network
     /// yet: what the pages that bring it in open on.

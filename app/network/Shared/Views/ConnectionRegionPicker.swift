@@ -30,7 +30,7 @@ struct ConnectionRegionPickerSheet: View {
                 }
                 .buttonStyle(.plain)
             }
-            .padding()
+            .padding(KitSpace.l)
 
             Form {
                 Section {
@@ -68,7 +68,7 @@ private struct ConnectionRegionRow: View {
 
     var body: some View {
         HStack(alignment: .top) {
-            VStack(alignment: .leading, spacing: 4) {
+            VStack(alignment: .leading, spacing: KitSpace.xs) {
                 Text(option.name)
                     .foregroundColor(themeManager.currentTheme.textColor)
                 if resolvers.usesDefaults {
@@ -81,7 +81,7 @@ private struct ConnectionRegionRow: View {
                             .font(themeManager.currentTheme.secondaryBodyFont)
                             .foregroundColor(themeManager.currentTheme.textMutedColor)
                         Text(verbatim: resolvers.encrypted.joined(separator: "\n"))
-                            .font(.caption.monospaced())
+                            .font(themeManager.currentTheme.kitCodeFont)
                             .foregroundColor(themeManager.currentTheme.textMutedColor)
                     }
                     if !resolvers.plainFallback.isEmpty {
@@ -89,7 +89,7 @@ private struct ConnectionRegionRow: View {
                             .font(themeManager.currentTheme.secondaryBodyFont)
                             .foregroundColor(themeManager.currentTheme.textMutedColor)
                         Text(verbatim: resolvers.plainFallback.joined(separator: "\n"))
-                            .font(.caption.monospaced())
+                            .font(themeManager.currentTheme.kitCodeFont)
                             .foregroundColor(themeManager.currentTheme.textMutedColor)
                     }
                 }
@@ -115,7 +115,7 @@ private struct ConnectionRegionSheetModifier: ViewModifier {
             ConnectionRegionPickerSheet(store: store, dismiss: { isPresented = false })
                 .environmentObject(ThemeManager.sheet)
                 #if os(macOS)
-                .frame(minWidth: 420, minHeight: 480)
+                .frame(minWidth: KitSpace.dialogWide, minHeight: 480)
                 #endif
         }
     }
@@ -135,17 +135,17 @@ struct ConnectionRegionLoginControl: View {
     let enabled: Bool
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 8) {
+        VStack(alignment: .leading, spacing: KitSpace.s) {
             if prompt.visible {
                 CantReachUrnetworkBanner(open: openPicker, dismiss: prompt.close)
             }
             Button(action: openPicker) {
-                HStack(spacing: 4) {
+                HStack(spacing: KitSpace.xs) {
                     Text("Connecting from")
                     Text(verbatim: ":")
                     Text(verbatim: store.selectedName)
                     Image(systemName: "chevron.down")
-                        .font(.caption)
+                        .font(themeManager.currentTheme.kitCaptionFont)
                 }
                 .font(themeManager.currentTheme.secondaryBodyFont)
                 .foregroundColor(themeManager.currentTheme.textMutedColor)
@@ -179,7 +179,7 @@ struct CantReachUrnetworkBanner: View {
     var body: some View {
         HStack(alignment: .top) {
             Button(action: open) {
-                HStack(alignment: .top, spacing: 8) {
+                HStack(alignment: .top, spacing: KitSpace.s) {
                     Image(systemName: "exclamationmark.triangle")
                     Text("Can't reach URnetwork — choose where you're connecting from")
                         .multilineTextAlignment(.leading)
@@ -195,9 +195,9 @@ struct CantReachUrnetworkBanner: View {
             }
             .buttonStyle(.plain)
         }
-        .padding(12)
+        .padding(KitSpace.m)
         .background(themeManager.currentTheme.tintedBackgroundBase)
-        .clipShape(RoundedRectangle(cornerRadius: 8))
+        .clipShape(RoundedRectangle(cornerRadius: KitRadius.small))
     }
 }
 
@@ -220,7 +220,7 @@ struct CantReachUrnetworkOverlay: View {
                     skewMillis: deviceClock.state.skewMillis,
                     dismiss: deviceClock.dismiss
                 )
-                .padding()
+                .padding(KitSpace.l)
             } else if prompt.visible {
                 CantReachUrnetworkBanner(
                     open: {
@@ -230,7 +230,7 @@ struct CantReachUrnetworkOverlay: View {
                     },
                     dismiss: prompt.close
                 )
-                .padding()
+                .padding(KitSpace.l)
             }
             Spacer()
         }
@@ -263,7 +263,7 @@ struct ConnectionRegionSettingsSection: View {
                     Text(verbatim: store.selectedName)
                         .foregroundColor(themeManager.currentTheme.textMutedColor)
                     Image(systemName: "chevron.right")
-                        .font(.caption)
+                        .font(themeManager.currentTheme.kitCaptionFont)
                         .foregroundColor(themeManager.currentTheme.textMutedColor)
                 }
                 .contentShape(Rectangle())

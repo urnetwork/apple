@@ -61,16 +61,24 @@ struct StorageEnclaveTests {
         #expect(StorageEnclaveLine().act == nil)
     }
 
-    /// A storage that is locked and has to go: both are said, and it is opened
-    /// first.
-    @Test func aStorageThatHasToMoveOutSaysSoUnderItsState() throws {
+    /// Whoever misses the last day loses the storage: it stands beside every
+    /// state, and once.
+    @Test func theLastDayStandsBesideEveryState() {
+        for state in Self.states {
+            var line = line(state)
+            #expect(StorageEnclaveWords.lastDay(line) == nil)
+            line.alsoMovesOut = true
+            #expect(
+                StorageEnclaveWords.lastDay(line)
+                    == (state == SdkSidecarStorageEnclaveMoveOut
+                        ? nil : StorageEnclaveWords.line(self.line(SdkSidecarStorageEnclaveMoveOut)))
+            )
+        }
+        #expect(line(SdkSidecarStorageEnclaveEnded).act == nil)
+        // one that is locked and has to go is opened first
         var locked = line(SdkSidecarStorageEnclaveLocked)
-        #expect(StorageEnclaveWords.details(locked).isEmpty)
-        locked.alsoMoveOut = true
-        let moveOut = try #require(StorageEnclaveWords.line(line(SdkSidecarStorageEnclaveMoveOut)))
-        #expect(StorageEnclaveWords.details(locked) == [moveOut])
-        #expect(locked.act == .move)
         locked.canUnlock = true
+        locked.alsoMovesOut = true
         #expect(locked.act == .unlock)
     }
 

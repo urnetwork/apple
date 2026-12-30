@@ -277,7 +277,7 @@ private struct TeamSuspensionSheet: View {
             }
         }
         .presentationDetents([.medium, .large])
-        .interactiveDismissDisabled(suspension.isSending)
+        .sheetWaits(suspension.isSending)
         .privacySensitive()
     }
 }
@@ -349,7 +349,7 @@ private struct TeamRemovalSheet: View {
             }
         }
         .presentationDetents([.medium, .large])
-        .interactiveDismissDisabled(isSending)
+        .sheetWaits(isSending)
         .privacySensitive()
     }
 

@@ -45,59 +45,59 @@ struct FeedbackView: View {
                         Text("Send us your feedback directly or [join our Discord](https://discord.com/invite/RUNZXMwPRK) for direct support.")
                             .foregroundColor(themeManager.currentTheme.textColor)
 
-                        Spacer().frame(height: 8)
+                        Spacer().frame(height: KitSpace.s)
 
                         // Discord is unreachable in some regions; email is the alternative
                         Text("Contact support at [support@ur.io](mailto:support@ur.io)")
                             .foregroundColor(themeManager.currentTheme.textColor)
                         
-                        Spacer().frame(height: 32)
+                        Spacer().frame(height: KitSpace.xxl)
                         
                         UrLabel(text: "Feedback")
                         
                         TextEditor(
                             text: $viewModel.feedback
                         )
-                        .padding(.horizontal, 4)
+                        .padding(.horizontal, KitSpace.xs)
                         .frame(height: 100)
                         .disabled(viewModel.isSending)
                         .scrollContentBackground(.hidden)
                         .background(themeManager.currentTheme.tintedBackgroundBase)
-                        .cornerRadius(8)
+                        .cornerRadius(KitRadius.small)
                         .focused($isFocused)
                         .foregroundColor(themeManager.currentTheme.textColor)
                         
-                        Spacer().frame(height: 16)
+                        Spacer().frame(height: KitSpace.l)
                         
                         Toggle(isOn: $viewModel.attachLogs) {
                             Text("Attach logs to feedback (optional)")
                                 .font(themeManager.currentTheme.bodyFont)
                         }
 
-                        Spacer().frame(height: 16)
+                        Spacer().frame(height: KitSpace.l)
             
                         
                         UrLabel(text: "How are we doing?")
                         
-                        Spacer().frame(height: 8)
+                        Spacer().frame(height: KitSpace.s)
                         
                         // Stars rating
                         HStack(alignment: .center) {
                             ForEach(1...5, id: \.self) { index in
-                                Spacer().frame(width: 8)
+                                Spacer().frame(width: KitSpace.s)
                                 Image(systemName: index <= (viewModel.starCount ?? 0) ? "star.fill" : "star")
                                     .foregroundColor(.urLightYellow)
                                     .font(.system(size: 32))
                                     .onTapGesture {
                                         viewModel.setStarCount(index)
                                     }
-                                Spacer().frame(width: 8)
+                                Spacer().frame(width: KitSpace.s)
                             }
                         }
                         .frame(maxWidth: .infinity)
                         
                         // This spacer will push the button to the bottom
-                        Spacer(minLength: 20)
+                        Spacer(minLength: KitSpace.xl)
                         
                         UrButton(
                             text: "Send",
@@ -113,11 +113,11 @@ struct FeedbackView: View {
                         // the last feedback sent: its id to copy, and how its
                         // logs' upload went
                         if let sent = viewModel.sentFeedback {
-                            Spacer().frame(height: 16)
+                            Spacer().frame(height: KitSpace.l)
                             FeedbackSentConfirmation(sent: sent)
                         }
                     }
-                    .padding()
+                    .padding(KitSpace.l)
                     .tabletReadableColumn()
                     .frame(minHeight: geometry.size.height)
                     .onTapGesture {

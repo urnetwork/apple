@@ -27,22 +27,22 @@ struct IntroductionQuickConnectView: View {
 
                     IntroductionTopBar(step: 5, onSkip: close, onBack: back)
 
-                    Spacer().frame(height: 16)
+                    Spacer().frame(height: KitSpace.l)
 
                     Text("Connect in one tap")
-                        .font(themeManager.currentTheme.titleFont)
+                        .font(themeManager.currentTheme.secondaryTitleFont)
 
-                    Spacer().frame(height: 16)
+                    Spacer().frame(height: KitSpace.l)
 
                     // sample data: nobody has connected yet at this point
                     QuickConnectAndWidgetsView(data: .sample(), openCompute: openCompute)
 
-                    Spacer(minLength: 24)
+                    Spacer(minLength: KitSpace.xl)
 
                     UrButton(text: "Get connected", action: continueAction ?? close)
                         .accessibilityIdentifier("acceptance.introduction.finish")
                 }
-                .padding()
+                .padding(KitSpace.l)
                 .tabletReadableColumn()
                 .frame(minHeight: proxy.size.height)
             }

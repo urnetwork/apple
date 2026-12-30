@@ -236,7 +236,7 @@ private struct TeamOwnRolesTurnOnSheet: View {
             }
         }
         .presentationDetents([.medium, .large])
-        .interactiveDismissDisabled(isSending)
+        .sheetWaits(isSending)
         .privacySensitive()
         .kitOnChange(of: isFailed) { isFailed in
             if isFailed {

@@ -178,7 +178,7 @@ struct UsageBar: View {
                 legend
             }
 
-            Spacer().frame(height: 16)
+            Spacer().frame(height: KitSpace.l)
             
             HStack {
                 
@@ -225,7 +225,7 @@ struct UsageBar: View {
 
             Divider()
             
-            Spacer().frame(height: 8)
+            Spacer().frame(height: KitSpace.s)
 
             /**
              * referrals. tapping opens the Referrals screen, the same one the
@@ -253,10 +253,10 @@ struct UsageBar: View {
      * a little instead of wrapping into the bar's share.
      */
     private var legend: some View {
-        HStack(spacing: 12) {
+        HStack(spacing: KitSpace.m) {
             BalanceBarName(name: String(localized: "Used"), color: ThemePalette.accentDotColor)
 
-            HStack(spacing: 4) {
+            HStack(spacing: KitSpace.xs) {
                 BalanceBarName(name: String(localized: "Pending"), color: Color.urCoral)
                 HelpButton(topic: .pending)
             }
@@ -304,7 +304,7 @@ struct UsageBar: View {
 
             if showsChevron {
                 Image(systemName: "chevron.right")
-                    .font(.system(size: 12, weight: .medium))
+                    .font(themeManager.currentTheme.kitCaptionFont)
                     .foregroundStyle(themeManager.currentTheme.textMutedColor)
             }
 

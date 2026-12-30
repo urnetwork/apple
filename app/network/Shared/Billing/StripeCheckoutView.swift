@@ -38,7 +38,7 @@ struct StripeCheckoutView: View {
         VStack(spacing: 0) {
             HStack {
                 Text("Get Pro")
-                    .font(themeManager.currentTheme.titleFont)
+                    .font(themeManager.currentTheme.secondaryTitleFont)
                     .foregroundColor(themeManager.currentTheme.textColor)
                 Spacer()
                 Button(action: {
@@ -50,7 +50,7 @@ struct StripeCheckoutView: View {
                 .buttonStyle(.plain)
                 .help(String(localized: "Close"))
             }
-            .padding()
+            .padding(KitSpace.l)
 
             StripeCheckoutWebView(
                 request: request,

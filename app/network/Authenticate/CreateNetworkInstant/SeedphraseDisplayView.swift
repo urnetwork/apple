@@ -44,17 +44,17 @@ struct SeedphraseDisplayView: View {
                     warningView
                     instructionsView
 
-                    Spacer().frame(height: 32)
+                    Spacer().frame(height: KitSpace.xxl)
 
                     wordGridView
 
-                    Spacer().frame(height: 24)
+                    Spacer().frame(height: KitSpace.xl)
 
                     copyButton
                     confirmationButton
 
                 }
-                .padding()
+                .padding(KitSpace.l)
                 // tablets: the 24-word grid needs three columns to fit a tablet mini
                 // in landscape without pushing the buttons off-screen, and three
                 // monospaced words need the readable column, not the form column
@@ -66,7 +66,7 @@ struct SeedphraseDisplayView: View {
             .toolbar {
                 ToolbarItem(placement: .principal) {
                     Text("Secure Your Account")
-                        .font(themeManager.currentTheme.toolbarTitleFont).fontWeight(.bold)
+                        .font(themeManager.currentTheme.toolbarTitleFont)
                 }
             }
         }
@@ -75,13 +75,13 @@ struct SeedphraseDisplayView: View {
     private var titleView: some View {
         Text("Your Seedphrase")
             .foregroundColor(.urWhite)
-            .font(themeManager.currentTheme.titleFont)
+            .font(themeManager.currentTheme.secondaryTitleFont)
     }
 
     private var warningView: some View {
         Text("⚠️ This is the ONLY time you'll see this.")
             .foregroundColor(.urYellow)
-            .font(themeManager.currentTheme.bodyFont.bold())
+            .font(themeManager.currentTheme.bodyBoldFont)
             .multilineTextAlignment(.center)
     }
 
@@ -98,15 +98,15 @@ struct SeedphraseDisplayView: View {
         // a tablet mini needs the eight-row grid so the confirm button stays
         // on screen
         let columnCount = isRegularWidth ? 3 : 2
-        let columns = Array(repeating: GridItem(.flexible(), spacing: 8), count: columnCount)
-        return LazyVGrid(columns: columns, spacing: 8) {
+        let columns = Array(repeating: GridItem(.flexible(), spacing: KitSpace.s), count: columnCount)
+        return LazyVGrid(columns: columns, spacing: KitSpace.s) {
             ForEach(words) { seedWord in
                 wordRowView(index: seedWord.id, word: seedWord.word)
             }
         }
-        .padding(12)
+        .padding(KitSpace.m)
         .overlay(
-            RoundedRectangle(cornerRadius: 8)
+            RoundedRectangle(cornerRadius: KitRadius.small)
                 .stroke(themeManager.currentTheme.textMutedColor.opacity(0.3), lineWidth: 1)
         )
         .accessibilityElement(children: .ignore)
@@ -115,21 +115,21 @@ struct SeedphraseDisplayView: View {
     }
 
     private func wordRowView(index: Int, word: String) -> some View {
-        HStack(spacing: 4) {
+        HStack(spacing: KitSpace.xs) {
             Text(String(index + 1) + ".")
                 .foregroundColor(themeManager.currentTheme.textMutedColor)
-                .font(.system(.caption, design: .monospaced))
+                .font(themeManager.currentTheme.kitCodeFont)
                 .frame(width: 24, alignment: .trailing)
             Text(word)
                 .foregroundColor(.urWhite)
-                .font(.system(.body, design: .monospaced))
+                .font(themeManager.currentTheme.kitCodeFont)
                 .lineLimit(1)
             Spacer()
         }
-        .padding(.vertical, 6)
-        .padding(.horizontal, 8)
+        .padding(.vertical, KitSpace.s)
+        .padding(.horizontal, KitSpace.s)
         .background(themeManager.currentTheme.tintedBackgroundBase)
-        .cornerRadius(6)
+        .cornerRadius(KitRadius.small)
     }
 
     private var copyButton: some View {
@@ -147,7 +147,7 @@ struct SeedphraseDisplayView: View {
                     hasCopied = false
                 }
             },
-            style: .outlineSecondary,
+            style: .secondary,
             enabled: !hasCopied,
             leadingSystemImage: hasCopied ? "checkmark" : "doc.on.doc",
             accessibilityIdentifier: "acceptance.instant.copy"

@@ -31,17 +31,17 @@ struct IntroductionUsageBar: View {
 
                     IntroductionTopBar(step: 2, onSkip: close, onBack: back)
 
-                    Spacer().frame(height: 16)
+                    Spacer().frame(height: KitSpace.l)
                     
                     Text("Your bandwidth")
-                        .font(themeManager.currentTheme.titleFont)
+                        .font(themeManager.currentTheme.secondaryTitleFont)
 
-                    Spacer().frame(height: 16)
+                    Spacer().frame(height: KitSpace.l)
 
                     Text("You get free data every day.")
-                        .font(themeManager.currentTheme.bodyFontLarge)
+                        .font(themeManager.currentTheme.toolbarTitleFont)
                     
-                    Spacer().frame(height: 32)
+                    Spacer().frame(height: KitSpace.xxl)
                     
                     UsageBar(
                         availableByteCount: subscriptionBalanceViewModel.availableByteCount,
@@ -56,7 +56,7 @@ struct IntroductionUsageBar: View {
 
                     if subscriptionBalanceViewModel.startBalanceByteCount > 0 {
 
-                        Spacer().frame(height: 32)
+                        Spacer().frame(height: KitSpace.xxl)
 
                         // the free allowance the server grants (pro.yml free.data per
                         // data_period), never a number typed into the app
@@ -64,27 +64,20 @@ struct IntroductionUsageBar: View {
                             .font(themeManager.currentTheme.bodyFont)
                     }
                     
-                    Spacer(minLength: 24)
+                    Spacer(minLength: KitSpace.xl)
                     
                     VStack {
                      
-                        Button(action: continueAction) {
-                            Text("Next")
-                                .font(themeManager.currentTheme.toolbarTitleFont.bold())
-                                .foregroundColor(.white)
-                                .frame(maxWidth: .infinity)
-                                .padding()
-                                .background(.urElectricBlue)
-                                .cornerRadius(8)
-                                .contentShape(Rectangle())
-                        }
-                        .buttonStyle(.plain)
-                        .accessibilityIdentifier("acceptance.introduction.usage.continue")
+                        UrButton(
+                            text: "Next",
+                            action: continueAction,
+                            accessibilityIdentifier: "acceptance.introduction.usage.continue"
+                        )
                         
                     }
                     
                 }
-                .padding()
+                .padding(KitSpace.l)
                 .tabletReadableColumn()
                 .frame(minHeight: proxy.size.height)
             }

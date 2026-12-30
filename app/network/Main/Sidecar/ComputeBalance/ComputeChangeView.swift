@@ -154,7 +154,7 @@ private struct ComputeChangeSheet: View {
                 KitButton(action: question.close, isFullWidth: true)
             }
         }
-        .interactiveDismissDisabled(question.isSending)
+        .sheetWaits(question.isSending)
         .onAppear {
             // it came with the answer, in the place of the question
             if question.send == nil || question.failed != nil {

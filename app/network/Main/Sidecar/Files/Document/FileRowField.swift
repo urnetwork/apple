@@ -474,7 +474,7 @@ private final class FileRowTextView: NSTextView, NSTextViewDelegate, FilePageRow
         isVerticallyResizable = false
         isHorizontallyResizable = false
         textContainerInset = .zero
-        insertionPointColor = NSColor(ThemePalette.typedTextColor)
+        insertionPointColor = NSColor(ThemePalette.textColor)
     }
 
     required init?(coder: NSCoder) { nil }

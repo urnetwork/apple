@@ -78,7 +78,7 @@ struct BotRunHead: View {
                         .fixedSize()
                 }
                 Image(systemName: "chevron.down")
-                    .font(.footnote.weight(.semibold))
+                    .font(themeManager.currentTheme.kitChevronFont)
                     .foregroundColor(themeManager.currentTheme.textFaintColor)
                     .accessibilityHidden(true)
             }

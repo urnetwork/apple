@@ -19,12 +19,12 @@ struct IntroBulletPoint: View {
             HStack(alignment: .top) {
                 
                 Circle().foregroundStyle(.urGreen).frame(width: 12, height: 12)
-                    .padding(.top, 6)
+                    .padding(.top, KitSpace.s)
                 
-                Spacer().frame(width: 16)
+                Spacer().frame(width: KitSpace.l)
              
                 Text(text)
-                    .font(Font.custom("PP NeueBit", size: 22).weight(.bold))
+                    .font(Theme.standard.toolbarTitleFont)
                     .multilineTextAlignment(.leading)
                     .fixedSize(horizontal: false, vertical: true)
 
@@ -32,7 +32,7 @@ struct IntroBulletPoint: View {
                 
             }
             
-            Spacer().frame(height: 16)
+            Spacer().frame(height: KitSpace.l)
             
         }
         

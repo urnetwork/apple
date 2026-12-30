@@ -166,7 +166,7 @@ func TestLoginScreenDrawsAServiceThatIsOff(t *testing.T) {
 	}
 
 	button := signInStackRead(t, "app/network/Authenticate/SsoSignInButton.swift")
-	if !strings.Contains(button, ".opacity((enabled && !isOff) || isProcessing ? 1 : LoginStackMetrics.disabledOpacity) .disabled(!enabled || isProcessing)") {
+	if !strings.Contains(button, ".opacity((enabled && !isOff) || isProcessing ? 1 : KitColor.disabledOpacity) .disabled(!enabled || isProcessing)") {
 		t.Error("a button that is off is not greyed, or takes no tap")
 	}
 }

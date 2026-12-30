@@ -118,7 +118,7 @@ final class SidecarSignOut: ObservableObject {
             controller?.signOutAndLeave(shown.version)
         case .tryAgain:
             controller?.tryAgain()
-        case .createCode, .showDevices, .showWork:
+        case .createCode, .showDevices, .showWork, .exportStorage:
             // pages, which the window opens
             cancel()
         }
@@ -145,6 +145,8 @@ final class SignOutController: SignOutAsking {
 
     init(_ signOut: SdkSidecarSignOutViewController) {
         self.signOut = signOut
+        // the question of a removed device's storage has words of its own
+        signOut.setShowsRemoved(true)
     }
 
     func listen(_ changed: @escaping () -> Void) -> () -> Void {
@@ -177,7 +179,9 @@ final class SignOutController: SignOutAsking {
             otherNames: snapshot.otherNames.map(sidecarStrings) ?? [],
             moreDeviceCount: snapshot.moreDeviceCount,
             morePersonCount: snapshot.morePersonCount,
-            errorId: snapshot.errorId
+            errorId: snapshot.errorId,
+            isRemoved: snapshot.removed,
+            isRemovedByServers: snapshot.removedByServers
         )
     }
 

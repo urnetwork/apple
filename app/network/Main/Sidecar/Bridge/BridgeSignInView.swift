@@ -285,7 +285,7 @@ private struct BridgeSaveSheet: View {
             }
         }
         .presentationDetents([.medium, .large])
-        .interactiveDismissDisabled(save.isWorking)
+        .sheetWaits(save.isWorking)
     }
 
     private var message: String {

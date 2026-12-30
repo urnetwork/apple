@@ -406,7 +406,7 @@ struct ErrorLoadingSubscriptionBalanceView: View {
                 }
                 .frame(maxWidth: .infinity)
                 
-                Spacer().frame(height: 64)
+                Spacer().frame(height: KitSpace.xxl)
                 
                 Text(
                     "Error loading your account plan."
@@ -417,7 +417,7 @@ struct ErrorLoadingSubscriptionBalanceView: View {
                 Text("Please try again.")
                     .font(themeManager.currentTheme.bodyFont)
                 
-                Spacer().frame(height: 16)
+                Spacer().frame(height: KitSpace.l)
                 
                 UrButton(
                     text: "Retry",
@@ -426,14 +426,14 @@ struct ErrorLoadingSubscriptionBalanceView: View {
                     isProcessing: isLoading
                 )
                 
-                Spacer().frame(height: 8)
+                Spacer().frame(height: KitSpace.s)
                 
                 Text("If the problem persists, contact us at [support@ur.io](mailto:support@ur.io) or [join our Discord](https://discord.com/invite/RUNZXMwPRK) for direct support.")
                     .font(themeManager.currentTheme.secondaryBodyFont)
                     .foregroundColor(themeManager.currentTheme.textMutedColor)
                 
             }
-            .padding()
+            .padding(KitSpace.l)
             .frame(maxWidth: .infinity, maxHeight: .infinity)
             .background(themeManager.currentTheme.backgroundColor)
             
@@ -538,7 +538,7 @@ struct WelcomeAnimation: View {
                         
                         HStack {
                             Text("Step into the internet as it should be.")
-                                .font(themeManager.currentTheme.titleFont)
+                                .font(themeManager.currentTheme.secondaryTitleFont)
                                 .foregroundColor(themeManager.currentTheme.inverseTextColor)
                             
                             Spacer()
@@ -549,7 +549,7 @@ struct WelcomeAnimation: View {
                             action: {
                                 handleExit()
                             },
-                            style: .outlinePrimary,
+                            style: .secondary,
                             enabled: !subscriptionBalanceLoading,
                             isProcessing: subscriptionBalanceLoading,
                         )
@@ -557,10 +557,10 @@ struct WelcomeAnimation: View {
                         
                     }
                     .frame(maxWidth: .infinity)
-                    .padding()
+                    .padding(KitSpace.l)
                     .background(ThemePalette.paleYellowCardColor)
-                    .cornerRadius(12)
-                    .padding()
+                    .cornerRadius(KitRadius.group)
+                    .padding(KitSpace.l)
                     
                 }
                 .frame(maxWidth: 400)

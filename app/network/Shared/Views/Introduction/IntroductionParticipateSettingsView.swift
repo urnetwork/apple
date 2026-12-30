@@ -30,23 +30,23 @@ struct IntroductionParticipateSettingsView: View {
 
                     IntroductionTopBar(step: 3, onSkip: close, onBack: back)
 
-                    Spacer().frame(height: 16)
+                    Spacer().frame(height: KitSpace.l)
                     
                     Text("Contribute bandwidth")
-                        .font(themeManager.currentTheme.titleFont)
+                        .font(themeManager.currentTheme.secondaryTitleFont)
 
-                    Spacer().frame(height: 16)
+                    Spacer().frame(height: KitSpace.l)
 
                     Text("Your choice, completely optional:")
-                        .font(themeManager.currentTheme.bodyFontLarge)
+                        .font(themeManager.currentTheme.toolbarTitleFont)
 
-                    Spacer().frame(height: 16)
+                    Spacer().frame(height: KitSpace.l)
 
                     IntroBulletPoint(text: "Allow your devices to share internet with each other")
 
                     IntroBulletPoint(text: "Share your internet with other people ❤️")
 
-                    Spacer().frame(height: 16)
+                    Spacer().frame(height: KitSpace.l)
                     
                     VStack(alignment: .leading) {
                         HStack {
@@ -58,21 +58,13 @@ struct IntroductionParticipateSettingsView: View {
                         }
                         ProvideControlModeList()
                     }
-                    .padding(.horizontal)
-                    .padding(.vertical, 8)
-                    .background(
-                        Rectangle()
-                            .fill(themeManager.currentTheme.tintedBackgroundBase)
-                            .overlay(
-                                Rectangle()
-                                    .fill(Color.white.opacity(0.1)) // lighten
-                                    .blendMode(.screen)
-                            )
-                    )
-                    .cornerRadius(8)
+                    .padding(.horizontal, KitSpace.l)
+                    .padding(.vertical, KitSpace.s)
+                    .background(themeManager.currentTheme.tintedBackgroundBase)
+                    .cornerRadius(KitRadius.group)
                     
                     #if os(iOS)
-                    Spacer().frame(height: 16)
+                    Spacer().frame(height: KitSpace.l)
                     
                     HStack {
                         
@@ -82,37 +74,22 @@ struct IntroductionParticipateSettingsView: View {
                         }
                         
                     }
-                    .padding(.horizontal)
-                    .padding(.vertical, 8)
-                    .background(
-                        Rectangle()
-                            .fill(themeManager.currentTheme.tintedBackgroundBase)
-                            .overlay(
-                                Rectangle()
-                                    .fill(Color.white.opacity(0.1)) // lighten
-                                    .blendMode(.screen)
-                            )
-                    )
-                    .cornerRadius(8)
+                    .padding(.horizontal, KitSpace.l)
+                    .padding(.vertical, KitSpace.s)
+                    .background(themeManager.currentTheme.tintedBackgroundBase)
+                    .cornerRadius(KitRadius.group)
                     #endif
                     
-                    Spacer(minLength: 24)
+                    Spacer(minLength: KitSpace.xl)
                     
-                    Button(action: continueAction) {
-                        Text("Next")
-                            .font(themeManager.currentTheme.toolbarTitleFont.bold())
-                            .foregroundColor(.white)
-                            .frame(maxWidth: .infinity)
-                            .padding()
-                            .background(.urElectricBlue)
-                            .cornerRadius(8)
-                            .contentShape(Rectangle())
-                    }
-                    .buttonStyle(.plain)
-                    .accessibilityIdentifier("acceptance.introduction.provide.continue")
+                    UrButton(
+                        text: "Next",
+                        action: continueAction,
+                        accessibilityIdentifier: "acceptance.introduction.provide.continue"
+                    )
                     
                 }
-                .padding()
+                .padding(KitSpace.l)
                 .tabletReadableColumn()
                 .frame(minHeight: proxy.size.height)
                 
@@ -135,7 +112,7 @@ struct ProvideModeIndicator: View {
         let dot: Color = {
             switch deviceManager.currentProvideMode {
             case SdkProvideModePublic:
-                return deviceManager.providePaused ? .urYellow : .urGreen
+                return deviceManager.providePaused ? ThemePalette.connectingStatusColor : .urGreen
             case SdkProvideModeNetwork, SdkProvideModeFriendsAndFamily:
                 return .urGreen
             default:
@@ -145,7 +122,7 @@ struct ProvideModeIndicator: View {
         ZStack {
             if deviceManager.currentProvideMode == SdkProvideModePublic {
                 Circle()
-                    .strokeBorder(deviceManager.providePaused ? Color.urYellow : Color.urGreen, lineWidth: 1.5)
+                    .strokeBorder(deviceManager.providePaused ? ThemePalette.connectingStatusColor : Color.urGreen, lineWidth: 1.5)
                     .frame(width: 14, height: 14)
             }
             Circle()

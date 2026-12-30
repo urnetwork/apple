@@ -52,6 +52,8 @@ struct MentorScreen: SidecarScreenValue {
     /// the choice that waits to be accepted
     var terms: Terms?
     var review = BotReview()
+    /// what no check shows of the machines the mentor runs on, "" for nothing
+    var mentorNote = ""
 
     /// "" for none
     var shownMentor: String {
@@ -100,7 +102,8 @@ final class MentorController: SidecarScreenController {
                     workerTierId: $0.workerTierId
                 )
             },
-            review: BotReview(snapshot.review)
+            review: BotReview(snapshot.review),
+            mentorNote: snapshot.mentorNote
         )
     }
 

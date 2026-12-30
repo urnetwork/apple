@@ -43,16 +43,16 @@ struct ExtenderPanel: View {
         let status = store.status
         let theme = themeManager.currentTheme
 
-        VStack(alignment: .leading, spacing: 6) {
+        VStack(alignment: .leading, spacing: KitSpace.s) {
 
             Text("Extenders")
-                .font(.system(size: 11, weight: .medium))
+                .font(themeManager.currentTheme.kitCaptionFont)
                 .foregroundColor(theme.textMutedColor)
 
-            HStack(alignment: .center, spacing: 8) {
+            HStack(alignment: .center, spacing: KitSpace.s) {
 
                 // one hollow ring per extender with a live connection
-                HStack(spacing: 3) {
+                HStack(spacing: KitSpace.xs) {
                     ForEach(Array(status.activeColorHexes.enumerated()), id: \.offset) { _, colorHex in
                         Circle()
                             .strokeBorder(Color(hex: colorHex), lineWidth: extenderRingStrokeWidth)
@@ -68,24 +68,24 @@ struct ExtenderPanel: View {
                     activeCount: status.activeCount,
                     reserveCount: status.reserveCount
                 ))
-                .font(.system(size: 11, weight: .medium))
+                .font(themeManager.currentTheme.kitCaptionFont)
                 .foregroundColor(theme.textColor)
 
-                Spacer(minLength: 8)
+                Spacer(minLength: KitSpace.s)
 
                 // the gossip network: the dot, its state, and the event rate
-                HStack(spacing: 6) {
+                HStack(spacing: KitSpace.s) {
 
                     Circle()
                         .fill(status.gossipState.color)
                         .frame(width: statusDotSize, height: statusDotSize)
 
                     Text(status.gossipState.label)
-                        .font(.system(size: 11, weight: .medium))
+                        .font(themeManager.currentTheme.kitCaptionFont)
                         .foregroundColor(theme.textColor)
 
                     Text(verbatim: extenderEventRateText(status.eventCountLastMinute))
-                        .font(.system(size: 11, weight: .medium))
+                        .font(themeManager.currentTheme.kitCaptionFont)
                         .foregroundColor(theme.textMutedColor)
 
                 }
@@ -105,7 +105,7 @@ struct ExtenderPanel: View {
                 get: { store.alwaysUseExtenders.on },
                 set: { store.setAlwaysUseExtenders($0) }
             )) {
-                VStack(alignment: .leading, spacing: 2) {
+                VStack(alignment: .leading, spacing: KitSpace.xs) {
                     Text("Always use extenders")
                         .font(theme.bodyFont)
                     Text("Connect only through extenders, never directly.")
@@ -120,7 +120,7 @@ struct ExtenderPanel: View {
             // gossip network
             if store.alwaysUseExtenders.noExtenderReachableShown(status.noExtenderReachable) {
                 Text("No extender reachable")
-                    .font(.system(size: 11, weight: .medium))
+                    .font(themeManager.currentTheme.kitCaptionFont)
                     .foregroundColor(ExtenderGossipDisplayState.disconnected.color)
             }
 

@@ -35,7 +35,7 @@ struct NetworkPeersSection: View {
             Section(header: header) {
                 NetworkPeersListOff()
                     .padding(.horizontal, padding)
-                    .padding(.vertical, 8)
+                    .padding(.vertical, KitSpace.s)
                     .listRowInsets(EdgeInsets())
                     .listRowSeparator(.hidden)
                     .listRowBackground(Color.clear)
@@ -71,7 +71,7 @@ struct NetworkPeersSection: View {
             Spacer()
         }
         .padding(.horizontal, padding)
-        .padding(.vertical, 8)
+        .padding(.vertical, KitSpace.s)
     }
 
     private func isSelected(_ peer: NetworkPeerItem) -> Bool {
@@ -94,7 +94,7 @@ struct NetworkPeersListOff: View {
     @State private var isManagingDevices = false
 
     var body: some View {
-        HStack(alignment: .firstTextBaseline, spacing: 12) {
+        HStack(alignment: .firstTextBaseline, spacing: KitSpace.m) {
             Text("Your network has too many devices to show here.")
                 .font(themeManager.currentTheme.secondaryBodyFont)
                 .foregroundColor(themeManager.currentTheme.textMutedColor)
@@ -143,7 +143,7 @@ struct NetworkPeerRow: View {
                 color: Color(hex: SdkGetColorHex(peer.clientId.idStr))
             )
 
-            Spacer().frame(width: 16)
+            Spacer().frame(width: KitSpace.l)
 
             VStack(alignment: .leading) {
 
@@ -167,10 +167,10 @@ struct NetworkPeerRow: View {
                  * providing
                  */
                 Image(systemName: "antenna.radiowaves.left.and.right")
-                    .font(.system(size: 13))
+                    .font(themeManager.currentTheme.kitDetailFont)
                     .foregroundColor(.urGreen)
 
-                Spacer().frame(width: 16)
+                Spacer().frame(width: KitSpace.l)
 
                 Image(systemName: "checkmark")
                     .foregroundColor(isSelected ? ThemePalette.accentMarkColor : .clear)
@@ -179,7 +179,7 @@ struct NetworkPeerRow: View {
             }
 
         }
-        .padding(.vertical, 8)
+        .padding(.vertical, KitSpace.s)
         .padding(.horizontal, padding)
         .frame(maxWidth: .infinity)
         .contentShape(Rectangle())

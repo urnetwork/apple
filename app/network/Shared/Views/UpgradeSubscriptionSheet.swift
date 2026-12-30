@@ -242,7 +242,7 @@ struct UpgradeSubscriptionSheet: View {
                  * the user was returned to the product list as if nothing had happened.
                  * The natural conclusion is that it failed, so they buy again.
                  */
-                VStack(spacing: 12) {
+                VStack(spacing: KitSpace.m) {
 
                     Spacer()
 
@@ -258,13 +258,13 @@ struct UpgradeSubscriptionSheet: View {
                         .font(themeManager.currentTheme.bodyFont)
                         .foregroundColor(themeManager.currentTheme.textMutedColor)
                         .multilineTextAlignment(.center)
-                        .padding(.horizontal, 24)
+                        .padding(.horizontal, KitSpace.xl)
 
                     Spacer()
 
                     UrButton(text: "Got it", action: dismiss)
-                        .padding(.horizontal, 16)
-                        .padding(.bottom, 16)
+                        .padding(.horizontal, KitSpace.l)
+                        .padding(.bottom, KitSpace.l)
                 }
                 .transition(.opacity)
                 .frame(maxWidth: .infinity)
@@ -294,13 +294,13 @@ struct UpgradeSubscriptionSheet: View {
                                     .buttonStyle(.plain)
                                 }
 
-                                Spacer().frame(height: 8)
+                                Spacer().frame(height: KitSpace.s)
 
                                 #endif
 
                                 HStack {
                                     Text("Get Pro")
-                                        .font(themeManager.currentTheme.titleFont)
+                                        .font(themeManager.currentTheme.secondaryTitleFont)
                                         .foregroundColor(themeManager.currentTheme.textColor)
 
                                     Spacer()
@@ -309,7 +309,7 @@ struct UpgradeSubscriptionSheet: View {
                                 // what Pro adds, under the title of every Get Pro
                                 // sheet, never a price; when the free plan's data
                                 // ran out, the out-of-data header says so above it
-                                Spacer().frame(height: 8)
+                                Spacer().frame(height: KitSpace.s)
 
                                 if outOfDataUpsell {
                                     OutOfDataFreeHeader()
@@ -322,7 +322,7 @@ struct UpgradeSubscriptionSheet: View {
                                 // back, so it says when the free data refreshes and
                                 // offers to wait for it.
                                 if showsFreeRefresh {
-                                    Spacer().frame(height: 8)
+                                    Spacer().frame(height: KitSpace.s)
 
                                     FreeRefreshCountdownText()
 
@@ -330,7 +330,7 @@ struct UpgradeSubscriptionSheet: View {
                                     // refresh; used up does not
                                     let balance = subscriptionBalanceViewModel.lastWidgetBalanceSnapshot
                                     if outOfBalanceKind(balance) != .unknown {
-                                        Spacer().frame(height: 8)
+                                        Spacer().frame(height: KitSpace.s)
 
                                         OutOfBalanceKindText(
                                             kind: outOfBalanceKind(balance),
@@ -338,17 +338,17 @@ struct UpgradeSubscriptionSheet: View {
                                         )
                                     }
 
-                                    Spacer().frame(height: 16)
+                                    Spacer().frame(height: KitSpace.l)
 
                                     UrButton(
                                         text: "Wait for refresh",
                                         action: dismiss,
-                                        style: .outlineSecondary,
+                                        style: .secondary,
                                         accessibilityIdentifier: "acceptance.upgrade.waitForRefresh"
                                     )
                                 }
 
-                                Spacer().frame(height: 24)
+                                Spacer().frame(height: KitSpace.xl)
 
                                 /**
                                  * A failed attempt renders its reason inline
@@ -359,7 +359,7 @@ struct UpgradeSubscriptionSheet: View {
                                  */
                                 if let purchaseError = failureMessage {
 
-                                    VStack(alignment: .leading, spacing: 8) {
+                                    VStack(alignment: .leading, spacing: KitSpace.s) {
                                         Text(purchaseError)
                                             .font(themeManager.currentTheme.secondaryBodyFont)
                                             .foregroundColor(themeManager.currentTheme.dangerColor)
@@ -404,14 +404,14 @@ struct UpgradeSubscriptionSheet: View {
                                         }
                                     }
 
-                                    Spacer().frame(height: 18)
+                                    Spacer().frame(height: KitSpace.l)
                                 }
 
                                 if productsLoadFailed {
 
                                     // the store did not answer; the plans still render
                                     // from their list prices, and this offers a retry
-                                    VStack(alignment: .leading, spacing: 4) {
+                                    VStack(alignment: .leading, spacing: KitSpace.xs) {
                                         Text("Couldn't load subscription options. Check your connection and retry.")
                                             .font(themeManager.currentTheme.secondaryBodyFont)
                                             .foregroundColor(themeManager.currentTheme.textMutedColor)
@@ -425,11 +425,11 @@ struct UpgradeSubscriptionSheet: View {
                                         .underline()
                                     }
 
-                                    Spacer().frame(height: 18)
+                                    Spacer().frame(height: KitSpace.l)
                                 }
 
                                 // room for the plan box's halo
-                                Spacer().frame(height: 16)
+                                Spacer().frame(height: KitSpace.l)
 
                                 SubscriptionPlanPicker(
                                     presentation: presentation,
@@ -483,7 +483,7 @@ struct UpgradeSubscriptionSheet: View {
 
                 }
                 .transition(.opacity)
-                .padding()
+                .padding(KitSpace.l)
                 .frame(maxWidth: .infinity)
 
             }

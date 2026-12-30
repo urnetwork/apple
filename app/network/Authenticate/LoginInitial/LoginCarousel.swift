@@ -82,7 +82,7 @@ struct LoginCarousel: View {
             VStack {
                 Text(currentSlideText)
                     .id("slideText-\(currentIndex)")
-                    .font(themeManager.currentTheme.titleFont)
+                    .font(themeManager.currentTheme.secondaryTitleFont)
                     .multilineTextAlignment(.center)
                     .offset(y: textOffset)
                     .opacity(textOpacity)

@@ -50,6 +50,27 @@ enum KitSpace {
     /// the least width of a pane that opens every group of a list
     static let widePane: CGFloat = 600
 
+    /// what SwiftUI adds between the lines of running text, so that the
+    /// brand face's own line height (1.2 of the size) comes to within 2 of
+    /// the type table's (mmm/DESIGNSTYLE.md)
+    static let leading: CGFloat = 3
+    /// the same between lines of code, whose face is about 1.19 of its size
+    #if os(macOS)
+    static let codeLeading: CGFloat = 4
+    #else
+    static let codeLeading: CGFloat = 6
+    #endif
+
+    /// a dialog of the app's own: how wide, without and with a form or a
+    /// list, and from its edge to its content
+    static let dialog: CGFloat = 440
+    static let dialogWide: CGFloat = 560
+    #if os(macOS)
+    static let dialogEdge = xl
+    #else
+    static let dialogEdge = l
+    #endif
+
     static func gap(_ gap: KitGap) -> CGFloat {
         switch gap {
         case .none:
@@ -82,6 +103,9 @@ extension Theme {
     var kitBodyFont: Font { bodyFont }
     /// what supports it: a second line, a section's name, a state, a note
     var kitDetailFont: Font { secondaryBodyFont }
+    /// an unread row, and the name a page's text hangs on
+    var kitBodyBoldFont: Font { bodyBoldFont }
+    var kitDetailBoldFont: Font { secondaryBodyBoldFont }
     /// the least: a chip, a chart's labels
     var kitCaptionFont: Font {
         #if os(macOS)
@@ -91,7 +115,65 @@ extension Theme {
         #endif
     }
     /// commands, paths and keys, to type or to copy
-    var kitCodeFont: Font { .callout.monospaced() }
+    /// The platform's monospace face at 15 on a phone and tablet and 13 on a
+    /// Mac: the text styles of those sizes. KitTextFace.code is the same.
+    var kitCodeFont: Font {
+        #if os(macOS)
+        .system(.body, design: .monospaced)
+        #else
+        .system(.subheadline, design: .monospaced)
+        #endif
+    }
+    /// the words of a primary or a secondary button, as the shipped app's
+    /// buttons have them, on a phone and on a Mac alike
+    var kitButtonFont: Font { toolbarTitleFont }
+    /// the chevron at a row's or a title's end, a mark and not text
+    var kitChevronFont: Font { .footnote.weight(.semibold) }
+}
+
+/// How far a label may give way.
+enum KitType {
+    /// as far as a one-line label of the detail size shrinks before it is cut:
+    /// to the caption's size, and no smaller
+    #if os(macOS)
+    static let detailLeastScale: CGFloat = 11.0 / 12.0
+    #else
+    static let detailLeastScale: CGFloat = 12.0 / 14.0
+    #endif
+}
+
+extension View {
+    /// The type of a page or a sheet for what names none of its own: the body
+    /// face, and the lines' room.
+    func kitType() -> some View {
+        modifier(KitTypeModifier())
+    }
+}
+
+private struct KitTypeModifier: ViewModifier {
+    @EnvironmentObject private var themeManager: ThemeManager
+
+    func body(content: Content) -> some View {
+        content
+            .font(themeManager.currentTheme.kitBodyFont)
+            .lineSpacing(KitSpace.leading)
+    }
+}
+
+extension View {
+    /// A dialog of the app's own, over its scrim: the sheet's fill, a hairline
+    /// and a shadow, 12 round, 16 from the window's sides and 32 from its top
+    /// and bottom.
+    func kitDialog(width: CGFloat) -> some View {
+        let shape = RoundedRectangle(cornerRadius: KitRadius.group)
+        return padding(KitSpace.dialogEdge)
+            .background(ThemePalette.sheetColor, in: shape)
+            .overlay(shape.strokeBorder(ThemePalette.borderBaseColor, lineWidth: KitSpace.hairline))
+            .shadow(color: ThemePalette.floatingShadowColor, radius: KitSpace.s, y: KitSpace.xs)
+            .padding(.horizontal, KitSpace.edge)
+            .padding(.vertical, KitSpace.xxl)
+            .frame(maxWidth: width + 2 * KitSpace.edge)
+    }
 }
 
 /// The motion: only to explain a change of place, never on a refresh of data,
@@ -159,10 +241,15 @@ enum KitColor {
     static let good = ThemePalette.connectAddedColor
     static let goodText = Color("UrGreen")
     static let caution = ThemePalette.connectingStatusColor
-    static let failed = ThemePalette.warningIconColor
+    static let failed = ThemePalette.connectFailedColor
     /// a selected row's fill, a step up from its card
     static let selected = ThemePalette.connectShapeHoverColor
+    /// what can't be used now
+    static let disabledOpacity = 0.38
+    /// a filled danger button under the pointer and pressed: the ink over it
+    static let hoverWash = 0.08
+    static let pressedWash = 0.12
     /// over a card: a message the person wrote, and one their agent did
-    static let mine = Color("UrPink").opacity(0.12)
-    static let agent = ThemePalette.accentMarkColor.opacity(0.10)
+    static let mine = Color("UrPink").opacity(0.14)
+    static let agent = ThemePalette.accentMarkColor.opacity(0.14)
 }

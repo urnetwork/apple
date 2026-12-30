@@ -314,7 +314,7 @@ private struct TeamGroupChangeSheet: View {
             }
         }
         .presentationDetents([.medium, .large])
-        .interactiveDismissDisabled(change.isSending)
+        .sheetWaits(change.isSending)
         .onAppear(perform: closeWhereNothingIsToSay)
         .kitOnChange(of: change.stateId) { _ in closeWhereNothingIsToSay() }
     }

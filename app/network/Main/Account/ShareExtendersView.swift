@@ -36,7 +36,7 @@ struct ShareExtendersView: View {
 
             ScrollView {
 
-                VStack(alignment: .leading, spacing: 16) {
+                VStack(alignment: .leading, spacing: KitSpace.l) {
 
                     HStack {
                         Spacer(minLength: 0)
@@ -65,7 +65,7 @@ struct ShareExtendersView: View {
                     // K7: the payload is also readable and copyable, for a
                     // channel that carries text but not a camera
                     Text(share.text)
-                        .font(.system(size: 11).monospaced())
+                        .font(themeManager.currentTheme.kitCodeFont)
                         .foregroundColor(themeManager.currentTheme.textMutedColor)
                         .lineLimit(3)
                         .truncationMode(.middle)
@@ -80,25 +80,23 @@ struct ShareExtendersView: View {
                     UrButton(
                         text: "Copy share text",
                         action: copyShareText,
-                        style: .outlineSecondary,
+                        style: .secondary,
                         enabled: !share.isEmpty,
                         leadingSystemImage: "doc.on.doc"
                     )
 
                     if !share.isEmpty {
                         ShareLink(item: share.text) {
-                            HStack(spacing: 8) {
+                            HStack(spacing: KitSpace.s) {
                                 Image(systemName: "square.and.arrow.up")
                                 Text("Share extenders")
                             }
-                            .frame(maxWidth: .infinity)
-                            .padding(.vertical, 10)
                         }
-                        .buttonStyle(.borderedProminent)
+                        .buttonStyle(UrSystemButtonStyle(isPrimary: true))
                     }
 
                 }
-                .padding()
+                .padding(KitSpace.l)
                 .tabletReadableColumn()
 
             }

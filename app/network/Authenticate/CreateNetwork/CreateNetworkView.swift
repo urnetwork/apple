@@ -106,9 +106,9 @@ struct CreateNetworkView: View {
                 VStack(alignment: .center) {
                     Text("Join URnetwork", comment: "URnetwork is the project name and should not be translated")
                         .foregroundColor(.urWhite)
-                        .font(themeManager.currentTheme.titleFont)
+                        .font(themeManager.currentTheme.secondaryTitleFont)
                     
-                    Spacer().frame(height: 48)
+                    Spacer().frame(height: KitSpace.xxl)
                     
                     if let userAuth = userAuth {
                         
@@ -131,7 +131,7 @@ struct CreateNetworkView: View {
                         )
                         #endif
                         
-                        Spacer().frame(height: 24)
+                        Spacer().frame(height: KitSpace.xl)
                         
                     }
                     
@@ -157,7 +157,7 @@ struct CreateNetworkView: View {
                     
                     if (userAuth != nil) {
                         
-                        Spacer().frame(height: 24)
+                        Spacer().frame(height: KitSpace.xl)
                         
                         UrTextField(
                             text: $viewModel.password,
@@ -173,7 +173,7 @@ struct CreateNetworkView: View {
                         
                     }
                     
-                    Spacer().frame(height: 32)
+                    Spacer().frame(height: KitSpace.xxl)
                     
                     UrSwitchToggle(isOn: $viewModel.termsAgreed, isEnabled: detailsEnabled) {
                         Text("I agree to URnetwork's [Terms and Services](https://ur.io/terms) and [Privacy Policy](https://ur.io/privacy)")
@@ -182,7 +182,7 @@ struct CreateNetworkView: View {
                     }
                     .accessibilityIdentifier("acceptance.create.terms")
 
-                    Spacer().frame(height: 16)
+                    Spacer().frame(height: KitSpace.l)
 
                     // the marketing opt-out shown at collection: on by default, one tap off
                     UrSwitchToggle(isOn: $viewModel.productUpdates, isEnabled: detailsEnabled) {
@@ -192,7 +192,7 @@ struct CreateNetworkView: View {
                     }
                     .accessibilityIdentifier("acceptance.create.productUpdates")
                     
-                    Spacer().frame(height: 24)
+                    Spacer().frame(height: KitSpace.xl)
 
                     // the optional referral code, always visible above
                     // Continue (the Windows sign-up's bonus code field)
@@ -202,7 +202,7 @@ struct CreateNetworkView: View {
                         accessibilityIdentifier: "acceptance.create.referral"
                     )
                     
-                    Spacer().frame(height: 24)
+                    Spacer().frame(height: KitSpace.xl)
                     
                     UrButton(
                         text: "Continue",
@@ -232,7 +232,7 @@ struct CreateNetworkView: View {
                         accessibilityIdentifier: "acceptance.create.submit"
                     )
                     
-                    Spacer().frame(height: 8)
+                    Spacer().frame(height: KitSpace.s)
                     
                     StillWorkingText(active: viewModel.isCreatingNetwork)
 
@@ -243,7 +243,7 @@ struct CreateNetworkView: View {
                     }
                     
                 }
-                .padding()
+                .padding(KitSpace.l)
                 .frame(minHeight: geometry.size.height)
                 .frame(maxWidth: 400)
                 .frame(maxWidth: .infinity)

@@ -94,7 +94,7 @@ extension FileRowInk {
         }
         var attributes: [NSAttributedString.Key: Any] = [
             .font: Self.font(isCode: isCode, isBold: isBold || 0 < level, isItalic: false, scale: scale, size: size),
-            .foregroundColor: KitPlatformColor(isQuiet ? ThemePalette.textMutedColor : ThemePalette.typedTextColor),
+            .foregroundColor: KitPlatformColor(isQuiet ? ThemePalette.textMutedColor : ThemePalette.textColor),
             .paragraphStyle: paragraph,
         ]
         if isStruck {

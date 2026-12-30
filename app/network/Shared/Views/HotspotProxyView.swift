@@ -38,9 +38,9 @@ struct HotspotProxyView: View {
 
         ScrollView {
 
-            VStack(alignment: .leading, spacing: 24) {
+            VStack(alignment: .leading, spacing: KitSpace.xl) {
 
-                VStack(alignment: .leading, spacing: 16) {
+                VStack(alignment: .leading, spacing: KitSpace.l) {
 
                     UrSwitchToggle(
                         isOn: Binding(
@@ -75,7 +75,7 @@ struct HotspotProxyView: View {
                         copyRow(label: "Password", value: store.status.password)
                     }
 
-                    VStack(alignment: .leading, spacing: 12) {
+                    VStack(alignment: .leading, spacing: KitSpace.m) {
 
                         if store.status.listening {
                             UrButton(
@@ -91,7 +91,7 @@ struct HotspotProxyView: View {
                         UrButton(
                             text: "New password",
                             action: store.regenerateCredentials,
-                            style: .outlineSecondary,
+                            style: .secondary,
                             enabled: store.canRegenerate
                         )
 
@@ -110,7 +110,7 @@ struct HotspotProxyView: View {
                 }
 
             }
-            .padding()
+            .padding(KitSpace.l)
             .tabletReadableColumn()
 
         }
@@ -227,7 +227,7 @@ struct HotspotProxyView: View {
             connectedDevices(screen, nowMillis: Int64(context.date.timeIntervalSince1970 * 1000))
         }
 
-        VStack(alignment: .leading, spacing: 4) {
+        VStack(alignment: .leading, spacing: KitSpace.xs) {
             Text("Data usage")
                 .font(themeManager.currentTheme.secondaryBodyFont)
                 .foregroundColor(themeManager.currentTheme.textMutedColor)
@@ -241,7 +241,7 @@ struct HotspotProxyView: View {
             blockedDevices(screen)
         }
 
-        VStack(alignment: .leading, spacing: 8) {
+        VStack(alignment: .leading, spacing: KitSpace.s) {
             UrSwitchToggle(
                 isOn: Binding(
                     get: { store.notifySwitch.on },
@@ -267,13 +267,10 @@ struct HotspotProxyView: View {
                     .foregroundColor(themeManager.currentTheme.textMutedColor)
                     .fixedSize(horizontal: false, vertical: true)
 
-                Button {
-                    openNotificationSettings()
-                } label: {
-                    Text("Open Settings")
-                        .font(themeManager.currentTheme.bodyFont)
-                }
-                .buttonStyle(.bordered)
+                KitButton(
+                    action: KitAction(label: String(localized: "Open Settings"), run: openNotificationSettings),
+                    weight: .text
+                )
             }
         }
     }
@@ -295,7 +292,7 @@ struct HotspotProxyView: View {
     }
 
     private func connectedDevices(_ screen: HotspotProxyDevicesScreen, nowMillis: Int64) -> some View {
-        VStack(alignment: .leading, spacing: 8) {
+        VStack(alignment: .leading, spacing: KitSpace.s) {
 
             HStack(alignment: .firstTextBaseline) {
                 Text("Connected devices")
@@ -334,8 +331,8 @@ struct HotspotProxyView: View {
     /// its data; its rate on the right while it moves data. A tap opens its
     /// sheet while the actions are available.
     private func deviceRow(_ device: HotspotProxyDeviceModel, row: HotspotProxyDeviceRow, actionsAvailable: Bool, focused: Bool) -> some View {
-        HStack(alignment: .center, spacing: 12) {
-            VStack(alignment: .leading, spacing: 2) {
+        HStack(alignment: .center, spacing: KitSpace.m) {
+            VStack(alignment: .leading, spacing: KitSpace.xs) {
                 Text(verbatim: row.title)
                     .font(themeManager.currentTheme.bodyFont)
                     .foregroundColor(themeManager.currentTheme.textColor)
@@ -352,7 +349,7 @@ struct HotspotProxyView: View {
             Spacer(minLength: 0)
 
             if let rate = row.rate {
-                VStack(alignment: .trailing, spacing: 2) {
+                VStack(alignment: .trailing, spacing: KitSpace.xs) {
                     Text(verbatim: rate.up)
                     Text(verbatim: rate.down)
                 }
@@ -368,9 +365,9 @@ struct HotspotProxyView: View {
                     .accessibilityHidden(true)
             }
         }
-        .padding(12)
+        .padding(KitSpace.m)
         .background(themeManager.currentTheme.tintedBackgroundBase)
-        .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
+        .clipShape(RoundedRectangle(cornerRadius: KitRadius.group, style: .continuous))
         .overlay(focusMark(focused))
         .contentShape(Rectangle())
         .onTapGesture {
@@ -382,15 +379,15 @@ struct HotspotProxyView: View {
 
     /// The devices disconnected until Allow, and that a block is on the address.
     private func blockedDevices(_ screen: HotspotProxyDevicesScreen) -> some View {
-        VStack(alignment: .leading, spacing: 8) {
+        VStack(alignment: .leading, spacing: KitSpace.s) {
 
             Text("Blocked devices")
                 .font(themeManager.currentTheme.bodyFont)
                 .foregroundColor(themeManager.currentTheme.textColor)
 
             ForEach(screen.blockedRows) { blocked in
-                HStack(alignment: .center, spacing: 12) {
-                    VStack(alignment: .leading, spacing: 2) {
+                HStack(alignment: .center, spacing: KitSpace.m) {
+                    VStack(alignment: .leading, spacing: KitSpace.xs) {
                         Text(verbatim: blocked.displayName)
                             .font(themeManager.currentTheme.bodyFont)
                             .foregroundColor(themeManager.currentTheme.textColor)
@@ -404,18 +401,16 @@ struct HotspotProxyView: View {
 
                     Spacer(minLength: 0)
 
-                    Button {
-                        store.allow(blocked)
-                    } label: {
-                        Text("Allow")
-                            .font(themeManager.currentTheme.bodyFont)
-                    }
-                    .buttonStyle(.bordered)
-                    .disabled(!screen.actionsAvailable)
+                    KitButton(
+                        action: KitAction(label: String(localized: "Allow"), isEnabled: screen.actionsAvailable) {
+                            store.allow(blocked)
+                        },
+                        weight: .text
+                    )
                 }
-                .padding(12)
+                .padding(KitSpace.m)
                 .background(themeManager.currentTheme.tintedBackgroundBase)
-                .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
+                .clipShape(RoundedRectangle(cornerRadius: KitRadius.group, style: .continuous))
                 .overlay(focusMark(screen.isFocused(blocked.id)))
             }
 
@@ -430,7 +425,7 @@ struct HotspotProxyView: View {
     @ViewBuilder
     private func focusMark(_ focused: Bool) -> some View {
         if focused {
-            RoundedRectangle(cornerRadius: 12, style: .continuous)
+            RoundedRectangle(cornerRadius: KitRadius.group, style: .continuous)
                 .stroke(ThemePalette.accentMarkColor, lineWidth: 2)
         }
     }
@@ -439,7 +434,7 @@ struct HotspotProxyView: View {
 
     /// A label over a value that copies on tap.
     private func copyRow(label: LocalizedStringKey, value: String) -> some View {
-        VStack(alignment: .leading, spacing: 4) {
+        VStack(alignment: .leading, spacing: KitSpace.xs) {
             Text(label)
                 .font(themeManager.currentTheme.secondaryBodyFont)
                 .foregroundColor(themeManager.currentTheme.textMutedColor)
@@ -456,9 +451,9 @@ struct HotspotProxyView: View {
                     .foregroundColor(themeManager.currentTheme.textMutedColor)
                     .accessibilityLabel("Copy")
             }
-            .padding(12)
+            .padding(KitSpace.m)
             .background(themeManager.currentTheme.tintedBackgroundBase)
-            .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
+            .clipShape(RoundedRectangle(cornerRadius: KitRadius.group, style: .continuous))
             .contentShape(Rectangle())
             .onTapGesture {
                 copy(value)
@@ -515,9 +510,9 @@ struct HotspotProxyDeviceSheetView: View {
     var body: some View {
         NavigationStack {
             ScrollView {
-                VStack(alignment: .leading, spacing: 16) {
+                VStack(alignment: .leading, spacing: KitSpace.l) {
 
-                    VStack(alignment: .leading, spacing: 4) {
+                    VStack(alignment: .leading, spacing: KitSpace.xs) {
                         Text(verbatim: device.displayName)
                             .font(themeManager.currentTheme.titleCondensedFont)
                             .foregroundColor(themeManager.currentTheme.textColor)
@@ -550,7 +545,7 @@ struct HotspotProxyDeviceSheetView: View {
                         store.requestDisconnect()
                     } label: {
                         Text("Disconnect")
-                            .font(themeManager.currentTheme.toolbarTitleFont.bold())
+                            .font(themeManager.currentTheme.toolbarTitleFont)
                             .foregroundColor(themeManager.currentTheme.dangerColor)
                             .frame(maxWidth: .infinity)
                             .frame(height: 48)
@@ -558,11 +553,11 @@ struct HotspotProxyDeviceSheetView: View {
                     }
                     .buttonStyle(.plain)
                     .overlay(
-                        RoundedRectangle(cornerRadius: 8)
+                        RoundedRectangle(cornerRadius: KitRadius.small)
                             .stroke(themeManager.currentTheme.dangerColor, lineWidth: 1)
                     )
                 }
-                .padding()
+                .padding(KitSpace.l)
             }
             .background(themeManager.currentTheme.backgroundColor.ignoresSafeArea())
             .toolbar {

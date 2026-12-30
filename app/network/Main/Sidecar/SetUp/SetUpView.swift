@@ -55,7 +55,7 @@ private struct SetUpPage: View {
                 }
             }
             // a sheet pulled down by accident would take the words with it
-            .interactiveDismissDisabled(screen?.words != nil || isConfirming)
+            .sheetHeld(screen?.words != nil || isConfirming)
             .kitConfirmation($confirmation)
             .task(id: [screen?.stateId ?? "", isLeaving ? "leaving" : ""]) {
                 isSettled = false

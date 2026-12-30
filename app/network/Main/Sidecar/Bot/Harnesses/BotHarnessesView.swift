@@ -261,7 +261,7 @@ private struct BotHarnessKeySheet: View {
                 isBusy: key.isSending
             )
         }
-        .interactiveDismissDisabled(key.isSending)
+        .sheetWaits(key.isSending)
     }
 }
 

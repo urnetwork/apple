@@ -34,12 +34,14 @@ func storageMoveEnclaveRead(t *testing.T, name string) string {
 func TestStorageMoveReadsItsEnclaveWhenUnlockComes(t *testing.T) {
 	for _, one := range []struct{ file, what, want string }{
 		{"StorageMoveView.swift", "whether the move offers Unlock",
-			`private var offersUnlock: Bool { move.map { shown($0).contains { $0.act == .unlock } } ?? false }`},
+			`private var offersUnlock: Bool { move.map { shown($0).contains { $0.act == .unlockEnclave } } ?? false }`},
 		{"StorageMoveView.swift", "one reading for each time that Unlock comes",
-			`.kitOnChange(of: offersUnlock) { offersUnlock in if offersUnlock { enclaveController?.refresh() } }`},
-		{"StorageMoveView.swift", "what Unlock waits for", `case .unlock: return button.isEnabled && enclave?.canUnlock == true && enclaveController != nil`},
+			`.kitOnChange(of: offersUnlock) { offersUnlock in if offersUnlock { enclave.controller?.refresh() } }`},
+		{"StorageMoveView.swift", "what Unlock waits for", `let isLocked = button.act == .unlockEnclave && enclave.line?.canUnlock != true`},
 		{"StorageMoveView.swift", "the page's own enclave",
-			`SidecarScreen(isPart: true, open: StorageEnclaveController.init) { enclave, enclaveController in`},
+			`SidecarScreen(isPart: true, open: StorageEnclaveController.init) { line, enclave in`},
+		{"StorageMoveView.swift", "the page's own enclave, which reads it",
+			`enclave: .init(line: line, controller: enclave)`},
 		{"StorageEnclaveController.swift", "the reading on its way to the sdk", `func refresh() { enclave.refresh() }`},
 	} {
 		if !strings.Contains(storageMoveEnclaveRead(t, one.file), one.want) {
@@ -54,7 +56,8 @@ func TestStorageMoveReadsItsEnclaveWhenUnlockComes(t *testing.T) {
 // "Nothing to move". A move that runs already is shown all the same.
 func TestMoveStorageOffersTheDevicesThatCanTakeIt(t *testing.T) {
 	for _, one := range []struct{ file, what, want string }{
-		{"StorageView.swift", "the enclave's card over Storage", `onMachine: openMachine, onMove: { openMove(.device) }`},
+		{"StorageView.swift", "the enclave's card over Storage", `onMachine: openMachine, onMove: openMoveOut`},
+		{"StorageView.swift", "where that card leads", `openMoveOut: { open(.storage(.moveTo(.device))) },`},
 		{"StorageView.swift", "Storage's way to a move", `openMove: { open(.storage(.moveTo($0))) },`},
 		{"../Cloud/CloudArea.swift", "the Delete sheet of a cloud machine", `open(.cloud(.setup(purposeId: CloudWords.purpose(ofKind: kindId), machineId: machineId))) }, moveStorage: { open(.storage(.moveTo(.device))) }`},
 		{"../Bot/Run/BotRunView.swift", "the enclave's card over a session", `onMove: { open(.account(.storage(.moveTo(.device)))) }`},

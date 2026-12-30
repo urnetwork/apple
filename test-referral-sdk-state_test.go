@@ -222,7 +222,7 @@ func TestReferralGoldPanelDrawsTheSdkLoad(t *testing.T) {
 		"let load: SectionLoad",
 		"switch load { case .loaded:",
 		"case .loading: ProgressView()",
-		"if load == .loaded { Spacer().frame(height: 16) ReferralProgressBar(count: totalReferrals, maxReferrals: terms.maxReferrals)",
+		"if load == .loaded { Spacer().frame(height: KitSpace.l) ReferralProgressBar(count: totalReferrals, maxReferrals: terms.maxReferrals)",
 		"totalReferrals, earnedGiBPerDay )",
 	)
 	if strings.Contains(code, "loadFailed") || strings.Contains(code, "ReferralCodeSlot") {

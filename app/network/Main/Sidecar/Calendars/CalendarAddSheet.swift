@@ -57,7 +57,7 @@ struct CalendarAddSheet: View {
                 entry.clear()
             }
             .onDisappear { entry.clear() }
-            .interactiveDismissDisabled(isSaving)
+            .sheetWaits(isSaving)
     }
 
     @ViewBuilder

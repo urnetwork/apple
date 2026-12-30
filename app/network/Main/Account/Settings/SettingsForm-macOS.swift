@@ -61,7 +61,7 @@ struct SettingsForm_macOS: View {
         if !provideEnabled {
             return .urCoral
         } else if providePaused {
-            return .urYellow
+            return ThemePalette.connectingStatusColor
         } else {
             return .urGreen
         }
@@ -111,14 +111,14 @@ struct SettingsForm_macOS: View {
                             Image(systemName: "document.on.document")
                         }
                         .foregroundColor(themeManager.currentTheme.textMutedColor)
-                        .padding()
+                        .padding(KitSpace.l)
                         .contentShape(Rectangle())
                     }
                     .buttonStyle(.plain)
                     .background(themeManager.currentTheme.tintedBackgroundBase)
-                    .clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
+                    .clipShape(RoundedRectangle(cornerRadius: KitRadius.group, style: .continuous))
                     
-                    Spacer().frame(height: 32)
+                    Spacer().frame(height: KitSpace.xxl)
                     
                     // MARK: - Seedphrase Management
                     
@@ -175,11 +175,11 @@ struct SettingsForm_macOS: View {
                             .font(themeManager.currentTheme.secondaryBodyFont)
                             .foregroundColor(themeManager.currentTheme.textMutedColor)
                     }
-                    .padding()
+                    .padding(KitSpace.l)
                     .background(themeManager.currentTheme.tintedBackgroundBase)
-                    .clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
+                    .clipShape(RoundedRectangle(cornerRadius: KitRadius.group, style: .continuous))
                     
-                    Spacer().frame(height: 32)
+                    Spacer().frame(height: KitSpace.xxl)
                     
                     // MARK: - Sign-In Methods
                     
@@ -204,10 +204,10 @@ struct SettingsForm_macOS: View {
                                         Text("Remove")
                                     }
                                 }
-                                Spacer().frame(height: 8)
+                                Spacer().frame(height: KitSpace.s)
                             }
 
-                            Spacer().frame(height: 4)
+                            Spacer().frame(height: KitSpace.xs)
 
                             // the account's email sign-in changes with a code
                             // to each address (EmailChangeSheet)
@@ -218,7 +218,7 @@ struct SettingsForm_macOS: View {
                                     Text("Change email")
                                 }
 
-                                Spacer().frame(height: 8)
+                                Spacer().frame(height: KitSpace.s)
                             }
 
                             Button(action: {
@@ -231,7 +231,7 @@ struct SettingsForm_macOS: View {
                                   !networkUserViewModel.isFetchingNetworkUser {
                             // the load failed: say so in its kind's words,
                             // never a spinner that never ends (support 10280)
-                            VStack(alignment: .leading, spacing: 8) {
+                            VStack(alignment: .leading, spacing: KitSpace.s) {
                                 Text(verbatim: NetworkUserViewModel.loadFailureText(loadFailure))
                                     .font(themeManager.currentTheme.secondaryBodyFont)
                                     .foregroundColor(themeManager.currentTheme.textMutedColor)
@@ -252,11 +252,11 @@ struct SettingsForm_macOS: View {
                             }
                         }
                     }
-                    .padding()
+                    .padding(KitSpace.l)
                     .background(themeManager.currentTheme.tintedBackgroundBase)
-                    .clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
+                    .clipShape(RoundedRectangle(cornerRadius: KitRadius.group, style: .continuous))
                     
-                    Spacer().frame(height: 32)
+                    Spacer().frame(height: KitSpace.xxl)
                     
                     /**
                      * System
@@ -278,11 +278,11 @@ struct SettingsForm_macOS: View {
                          */
                         AppearanceSettingRow()
                     }
-                    .padding()
+                    .padding(KitSpace.l)
                     .background(themeManager.currentTheme.tintedBackgroundBase)
-                    .clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
+                    .clipShape(RoundedRectangle(cornerRadius: KitRadius.group, style: .continuous))
                     
-                    Spacer().frame(height: 32)
+                    Spacer().frame(height: KitSpace.xxl)
                     
                     
                     HStack {
@@ -314,9 +314,9 @@ struct SettingsForm_macOS: View {
                             Spacer()
                         }
                         
-                        Spacer().frame(height: 16)
+                        Spacer().frame(height: KitSpace.l)
                         Divider()
-                        Spacer().frame(height: 16)
+                        Spacer().frame(height: KitSpace.l)
                         
                         HStack {
                             Text("Balance Codes")
@@ -329,9 +329,9 @@ struct SettingsForm_macOS: View {
                             navigate(.transferBalanceCodes)
                         }
 
-                        Spacer().frame(height: 16)
+                        Spacer().frame(height: KitSpace.l)
                         Divider()
-                        Spacer().frame(height: 16)
+                        Spacer().frame(height: KitSpace.l)
 
                         /**
                          * Restore purchases (finding A3): the only
@@ -369,11 +369,11 @@ struct SettingsForm_macOS: View {
 
 
                     }
-                    .padding()
+                    .padding(KitSpace.l)
                     .background(themeManager.currentTheme.tintedBackgroundBase)
-                    .clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
+                    .clipShape(RoundedRectangle(cornerRadius: KitRadius.group, style: .continuous))
                     
-                    Spacer().frame(height: 32)
+                    Spacer().frame(height: KitSpace.xxl)
 
                     /**
                      * Device
@@ -403,9 +403,9 @@ struct SettingsForm_macOS: View {
                             presentRenameDevice()
                         }
 
-                        Spacer().frame(height: 16)
+                        Spacer().frame(height: KitSpace.l)
                         Divider()
-                        Spacer().frame(height: 16)
+                        Spacer().frame(height: KitSpace.l)
 
                         HStack {
                             Text("Spec")
@@ -419,9 +419,9 @@ struct SettingsForm_macOS: View {
                                 .truncationMode(.middle)
                         }
 
-                        Spacer().frame(height: 16)
+                        Spacer().frame(height: KitSpace.l)
                         Divider()
-                        Spacer().frame(height: 16)
+                        Spacer().frame(height: KitSpace.l)
 
                         /**
                          * Manage devices: the network's devices and hosted
@@ -443,11 +443,11 @@ struct SettingsForm_macOS: View {
                         .accessibilityIdentifier("acceptance.settings.manageDevices")
 
                     }
-                    .padding()
+                    .padding(KitSpace.l)
                     .background(themeManager.currentTheme.tintedBackgroundBase)
-                    .clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
+                    .clipShape(RoundedRectangle(cornerRadius: KitRadius.group, style: .continuous))
 
-                    Spacer().frame(height: 32)
+                    Spacer().frame(height: KitSpace.xxl)
 
                     /**
                      * Connections
@@ -491,9 +491,9 @@ struct SettingsForm_macOS: View {
                             Spacer()
                         }
 
-                        Spacer().frame(height: 16)
+                        Spacer().frame(height: KitSpace.l)
                         Divider()
-                        Spacer().frame(height: 16)
+                        Spacer().frame(height: KitSpace.l)
 
                         // what providing does while this Mac runs on battery
                         HStack {
@@ -506,22 +506,22 @@ struct SettingsForm_macOS: View {
                         // the device reports the role supported, so an
                         // unsupported device shows this card as before
                         if deviceManager.extenderProvideStatus.supported {
-                            Spacer().frame(height: 16)
+                            Spacer().frame(height: KitSpace.l)
                             Divider()
-                            Spacer().frame(height: 16)
+                            Spacer().frame(height: KitSpace.l)
                             ExtenderProvideRow(kind: .setting)
                             // the lag.dev speed tests switch rides on the role
-                            Spacer().frame(height: 12)
+                            Spacer().frame(height: KitSpace.m)
                             ExtenderMeasurementsRow()
                             // and so does the router port mapping, off by
                             // default (EXTENDER.md S10)
-                            Spacer().frame(height: 12)
+                            Spacer().frame(height: KitSpace.m)
                             ExtenderPortMappingRow()
                         }
                         
-                        Spacer().frame(height: 16)
+                        Spacer().frame(height: KitSpace.l)
                         Divider()
-                        Spacer().frame(height: 16)
+                        Spacer().frame(height: KitSpace.l)
                         
                         HStack {
                          
@@ -536,9 +536,9 @@ struct SettingsForm_macOS: View {
                             
                         }
                         
-                        Spacer().frame(height: 16)
+                        Spacer().frame(height: KitSpace.l)
                         Divider()
-                        Spacer().frame(height: 16)
+                        Spacer().frame(height: KitSpace.l)
                         
                         HStack {
                             Text("Blocked locations")
@@ -551,9 +551,9 @@ struct SettingsForm_macOS: View {
                             navigate(.blockedLocations)
                         }
 
-                        Spacer().frame(height: 16)
+                        Spacer().frame(height: KitSpace.l)
                         Divider()
-                        Spacer().frame(height: 16)
+                        Spacer().frame(height: KitSpace.l)
 
                         /**
                          * Excluded exit locations: places, such as a US
@@ -572,9 +572,9 @@ struct SettingsForm_macOS: View {
                         }
                         .accessibilityAddTraits(.isButton)
 
-                        Spacer().frame(height: 16)
+                        Spacer().frame(height: KitSpace.l)
                         Divider()
-                        Spacer().frame(height: 16)
+                        Spacer().frame(height: KitSpace.l)
 
                         /**
                          * VLESS: a VLESS server the client strategy also
@@ -591,9 +591,9 @@ struct SettingsForm_macOS: View {
                             navigate(.vless)
                         }
                         
-                        Spacer().frame(height: 16)
+                        Spacer().frame(height: KitSpace.l)
                         Divider()
-                        Spacer().frame(height: 16)
+                        Spacer().frame(height: KitSpace.l)
 
                         /**
                          * Hotspot proxy: the devices on this Mac's hotspot or
@@ -601,7 +601,7 @@ struct SettingsForm_macOS: View {
                          * the tunnel extension (HotspotProxyView)
                          */
                         HStack {
-                            VStack(alignment: .leading, spacing: 2) {
+                            VStack(alignment: .leading, spacing: KitSpace.xs) {
                                 Text("Hotspot proxy")
                                 Text("Share URnetwork with the devices on your hotspot.")
                                     .font(themeManager.currentTheme.secondaryBodyFont)
@@ -617,15 +617,15 @@ struct SettingsForm_macOS: View {
                         }
                         .accessibilityAddTraits(.isButton)
 
-                        Spacer().frame(height: 16)
+                        Spacer().frame(height: KitSpace.l)
                         Divider()
-                        Spacer().frame(height: 16)
+                        Spacer().frame(height: KitSpace.l)
                         
                         // cloud proxies: the app has no protocol switch, so
                         // WireGuard, OpenVPN, SOCKS and HTTPS profiles for a TV,
                         // a console or a router are created on ur.io (SPEC D7)
                         HStack {
-                            VStack(alignment: .leading, spacing: 2) {
+                            VStack(alignment: .leading, spacing: KitSpace.xs) {
                                 Text("Use on a TV, console or router")
                                 Text(proFeaturesNoticeStore.hostedProxiesEntry.note)
                                     .font(themeManager.currentTheme.secondaryBodyFont)
@@ -647,11 +647,11 @@ struct SettingsForm_macOS: View {
                         }
                         
                     }
-                    .padding()
+                    .padding(KitSpace.l)
                     .background(themeManager.currentTheme.tintedBackgroundBase)
-                    .clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
+                    .clipShape(RoundedRectangle(cornerRadius: KitRadius.group, style: .continuous))
                     
-                    Spacer().frame(height: 32)
+                    Spacer().frame(height: KitSpace.xxl)
                     
                     /**
                      * Sharing limits: what this device shares with others,
@@ -664,11 +664,11 @@ struct SettingsForm_macOS: View {
                     }
 
                     ProvideShareLimitsRows()
-                        .padding()
+                        .padding(KitSpace.l)
                         .background(themeManager.currentTheme.tintedBackgroundBase)
-                        .clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
+                        .clipShape(RoundedRectangle(cornerRadius: KitRadius.group, style: .continuous))
 
-                    Spacer().frame(height: 32)
+                    Spacer().frame(height: KitSpace.xxl)
 
                     /**
                      * Notifications
@@ -696,9 +696,9 @@ struct SettingsForm_macOS: View {
                             Spacer()
                         }
 
-                        Spacer().frame(height: 16)
+                        Spacer().frame(height: KitSpace.l)
                         Divider()
-                        Spacer().frame(height: 16)
+                        Spacer().frame(height: KitSpace.l)
 
                         // the reminders after 14 and 30 days without a connection
                         HStack {
@@ -707,11 +707,11 @@ struct SettingsForm_macOS: View {
                             Spacer()
                         }
                     }
-                    .padding()
+                    .padding(KitSpace.l)
                     .background(themeManager.currentTheme.tintedBackgroundBase)
-                    .clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
+                    .clipShape(RoundedRectangle(cornerRadius: KitRadius.group, style: .continuous))
 
-                    Spacer().frame(height: 16)
+                    Spacer().frame(height: KitSpace.l)
 
                     // the free trial's reminder, on by default
                     HStack {
@@ -719,11 +719,11 @@ struct SettingsForm_macOS: View {
 
                         Spacer()
                     }
-                    .padding()
+                    .padding(KitSpace.l)
                     .background(themeManager.currentTheme.tintedBackgroundBase)
-                    .clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
+                    .clipShape(RoundedRectangle(cornerRadius: KitRadius.group, style: .continuous))
 
-                    Spacer().frame(height: 16)
+                    Spacer().frame(height: KitSpace.l)
 
                     // the data and plan alerts' notifications, on by default
                     // (DataPlanAlertsToggle)
@@ -732,12 +732,12 @@ struct SettingsForm_macOS: View {
 
                         Spacer()
                     }
-                    .padding()
+                    .padding(KitSpace.l)
                     .background(themeManager.currentTheme.tintedBackgroundBase)
-                    .clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
+                    .clipShape(RoundedRectangle(cornerRadius: KitRadius.group, style: .continuous))
 
                     
-                    Spacer().frame(height: 32)
+                    Spacer().frame(height: KitSpace.xxl)
                     
                     HStack {
                         UrLabel(text: "Stay in touch")
@@ -757,9 +757,9 @@ struct SettingsForm_macOS: View {
                         // above it comes with it (EarningsEmailRow)
                         EarningsEmailRow(model: accountPreferencesViewModel)
 
-                        Spacer().frame(height: 16)
+                        Spacer().frame(height: KitSpace.l)
                         Divider()
-                        Spacer().frame(height: 16)
+                        Spacer().frame(height: KitSpace.l)
                         
                         HStack {
                             Text("Join the community on [Discord](https://discord.com/invite/RUNZXMwPRK)")
@@ -778,9 +778,9 @@ struct SettingsForm_macOS: View {
                             }
                         }
 
-                        Spacer().frame(height: 16)
+                        Spacer().frame(height: KitSpace.l)
                         Divider()
-                        Spacer().frame(height: 16)
+                        Spacer().frame(height: KitSpace.l)
 
                         // support email: Discord is unreachable in some regions
                         HStack {
@@ -800,9 +800,9 @@ struct SettingsForm_macOS: View {
                             }
                         }
                         
-                        Spacer().frame(height: 16)
+                        Spacer().frame(height: KitSpace.l)
                         Divider()
-                        Spacer().frame(height: 16)
+                        Spacer().frame(height: KitSpace.l)
                         
                         /**
                          * DePIN Hub Link
@@ -810,12 +810,12 @@ struct SettingsForm_macOS: View {
                         DePinHubSettingsLinkRow()
                         
                     }
-                    .padding()
+                    .padding(KitSpace.l)
                     .background(themeManager.currentTheme.tintedBackgroundBase)
-                    .clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
+                    .clipShape(RoundedRectangle(cornerRadius: KitRadius.group, style: .continuous))
 
                     
-                    Spacer().frame(height: 32)
+                    Spacer().frame(height: KitSpace.xxl)
                     
                     // the sidecar's, while its shell is open
                     SidecarSettingsRows(navigate: navigate)
@@ -835,9 +835,9 @@ struct SettingsForm_macOS: View {
                         // share sheet, and their last lines (LogExport.swift)
                         ExportLogsRow()
 
-                        Spacer().frame(height: 16)
+                        Spacer().frame(height: KitSpace.l)
                         Divider()
-                        Spacer().frame(height: 16)
+                        Spacer().frame(height: KitSpace.l)
 
                         HStack {
                             Text("View Logs")
@@ -854,9 +854,9 @@ struct SettingsForm_macOS: View {
 
                         // a row of Account while the sidecar's tabs show
                         if !sidecarShell.screen.isOpen {
-                            Spacer().frame(height: 16)
+                            Spacer().frame(height: KitSpace.l)
                             Divider()
-                            Spacer().frame(height: 16)
+                            Spacer().frame(height: KitSpace.l)
 
                             HStack {
                                 Text("Open developer tools")
@@ -872,11 +872,11 @@ struct SettingsForm_macOS: View {
                             }
                         }
                     }
-                    .padding()
+                    .padding(KitSpace.l)
                     .background(themeManager.currentTheme.tintedBackgroundBase)
-                    .clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
+                    .clipShape(RoundedRectangle(cornerRadius: KitRadius.group, style: .continuous))
 
-                    Spacer().frame(height: 32)
+                    Spacer().frame(height: KitSpace.xxl)
 
                     #if DIRECT_DOWNLOAD
                     /**
@@ -900,9 +900,9 @@ struct SettingsForm_macOS: View {
                             Spacer()
                         }
 
-                        Spacer().frame(height: 16)
+                        Spacer().frame(height: KitSpace.l)
                         Divider()
-                        Spacer().frame(height: 16)
+                        Spacer().frame(height: KitSpace.l)
 
                         HStack(alignment: .top) {
                             Text(DirectUpdaterCopy.status(for: directUpdater.phase))
@@ -933,18 +933,18 @@ struct SettingsForm_macOS: View {
                         }
 
                         if let lastCheck = directUpdater.lastCheck {
-                            Spacer().frame(height: 8)
+                            Spacer().frame(height: KitSpace.s)
                             Text("Last checked \(lastCheck, format: .relative(presentation: .named))")
                                 .font(themeManager.currentTheme.secondaryBodyFont)
                                 .foregroundColor(themeManager.currentTheme.textMutedColor)
                         }
 
                     }
-                    .padding()
+                    .padding(KitSpace.l)
                     .background(themeManager.currentTheme.tintedBackgroundBase)
-                    .clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
+                    .clipShape(RoundedRectangle(cornerRadius: KitRadius.group, style: .continuous))
 
-                    Spacer().frame(height: 32)
+                    Spacer().frame(height: KitSpace.xxl)
                     #endif
 
                     HStack {
@@ -959,7 +959,7 @@ struct SettingsForm_macOS: View {
                     if let presentReleaseNotes {
                         Button(action: presentReleaseNotes) {
                             versionCard
-                                .contentShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
+                                .contentShape(RoundedRectangle(cornerRadius: KitRadius.group, style: .continuous))
                         }
                         .buttonStyle(.plain)
                         // the card's label is the one above it
@@ -970,7 +970,7 @@ struct SettingsForm_macOS: View {
                         versionCard
                     }
 
-                    Spacer().frame(height: 16)
+                    Spacer().frame(height: KitSpace.l)
 
                     HStack {
                         Link(destination: URL(string: "https://ur.xyz")!) {
@@ -982,7 +982,7 @@ struct SettingsForm_macOS: View {
                         Spacer()
                     }
 
-                    Spacer().frame(height: 16)
+                    Spacer().frame(height: KitSpace.l)
 
                     HStack {
                         Text("Licenses")
@@ -996,11 +996,11 @@ struct SettingsForm_macOS: View {
                     .onTapGesture {
                         navigate(.licenses)
                     }
-                    .padding()
+                    .padding(KitSpace.l)
                     .background(themeManager.currentTheme.tintedBackgroundBase)
-                    .clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
+                    .clipShape(RoundedRectangle(cornerRadius: KitRadius.group, style: .continuous))
 
-                    Spacer().frame(height: 64)
+                    Spacer().frame(height: KitSpace.xxl)
 
                     Button(role: .destructive, action: {
                         presentDeleteAccountConfirmation()
@@ -1010,7 +1010,7 @@ struct SettingsForm_macOS: View {
                     .disabled(isCheckingDeleteAccountSubscriptions)
                     .accessibilityIdentifier("acceptance.account.delete.request")
                     if isCheckingDeleteAccountSubscriptions {
-                        HStack(spacing: 8) {
+                        HStack(spacing: KitSpace.s) {
                             ProgressView()
                                 .controlSize(.small)
                             Text("Checking your subscriptions…")
@@ -1019,10 +1019,10 @@ struct SettingsForm_macOS: View {
                         }
                     }
                     
-                    Spacer().frame(height: 12)
+                    Spacer().frame(height: KitSpace.m)
                     
                 }
-                .padding()
+                .padding(KitSpace.l)
                 .frame(maxWidth: 600)
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
                 .frame(minHeight: geometry.size.height)
@@ -1047,9 +1047,9 @@ struct SettingsForm_macOS: View {
                     .accessibilityHidden(true)
             }
         }
-        .padding()
+        .padding(KitSpace.l)
         .background(themeManager.currentTheme.tintedBackgroundBase)
-        .clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
+        .clipShape(RoundedRectangle(cornerRadius: KitRadius.group, style: .continuous))
     }
 
 }

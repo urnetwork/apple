@@ -132,13 +132,13 @@ struct TransferChart: View {
 
                 if let title = title {
                     Text(title)
-                        .font(.system(size: 11, weight: .medium))
+                        .font(themeManager.currentTheme.kitCaptionFont)
                         .foregroundColor(themeManager.currentTheme.textMutedColor)
                 }
 
                 Spacer()
 
-                VStack(alignment: .trailing, spacing: 3) {
+                VStack(alignment: .trailing, spacing: KitSpace.xs) {
                     directionLabel(
                         pointsUp: true,
                         byteValue: avgEgressBytes,
@@ -225,13 +225,13 @@ struct TransferChart: View {
     private func directionLabel(pointsUp: Bool, byteValue: Int64, packetValue: Int64) -> some View {
         // the triangle is last so it aligns at the trailing edge across
         // the egress and ingress rows
-        HStack(spacing: 5) {
+        HStack(spacing: KitSpace.xs) {
             Text(formatByteRate(byteValue))
-                .font(.system(size: 10, weight: .medium).monospacedDigit())
+                .font(themeManager.currentTheme.kitCaptionFont.monospacedDigit())
                 .foregroundColor(byteColor)
                 .opacity(0 < byteValue ? 1 : 0.4)
             Text(countUnit.formatRate(packetValue))
-                .font(.system(size: 10, weight: .medium).monospacedDigit())
+                .font(themeManager.currentTheme.kitCaptionFont.monospacedDigit())
                 .foregroundColor(packetColor)
                 .opacity(0 < packetValue ? 1 : 0.4)
             // the arrow lights up in brand white when this direction has
@@ -350,7 +350,7 @@ struct TransferChart: View {
         let color = themeManager.currentTheme.textMutedColor
         let resolved = context.resolve(
             Text(formatByteRate(value))
-                .font(.system(size: 9, weight: .medium).monospacedDigit())
+                .font(themeManager.currentTheme.kitCaptionFont.monospacedDigit())
                 .foregroundColor(color)
         )
         let textSize = resolved.measure(in: size)
@@ -486,17 +486,17 @@ extension TransferChart {
         return ThroughputPoint(time: t, remote: sample, local: .zero, block: .zero)
     }
 
-    return VStack(spacing: 16) {
+    return VStack(spacing: KitSpace.l) {
         TransferChart(points: points, route: .remote, title: "Remote")
         TransferChart(
             points: points,
             route: .remote,
             title: "Blocked",
             byteColor: .urCoral,
-            packetColor: .urMutedCoral
+            packetColor: ThemePalette.connectFailedColor
         )
     }
-    .padding()
+    .padding(KitSpace.l)
     .environmentObject(ThemeManager.shared)
     .background(ThemeManager.shared.currentTheme.backgroundColor)
 }

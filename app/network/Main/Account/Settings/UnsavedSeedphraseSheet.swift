@@ -32,6 +32,8 @@ struct UnsavedSeedphraseSheet: ViewModifier {
                     onConfirmed: { _ in change.saved() }
                 )
                 .environmentObject(ThemeManager.sheet)
+                // the phrase is shown once
+                .sheetHeld(true)
             }
     }
 }

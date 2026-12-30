@@ -97,8 +97,8 @@ enum SidecarShellWarning: String {
     /// their mail and sessions are here alone (the free plan), and nothing
     /// brings them back
     case onlyStore = "only_store"
-    /// an enclave has the storage, and this is the last device that can unlock
-    /// it: a second one would help, and a recovery code wouldn't
+    /// an enclave has the storage, and no other device can unlock it after a
+    /// restart, which a recovery code can't either
     case onlyEnclave = "only_enclave"
 }
 

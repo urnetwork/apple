@@ -55,17 +55,17 @@ struct TransportDistributionBar: View {
         let unusedShares = distribution.unused
         let theme = themeManager.currentTheme
 
-        VStack(alignment: .leading, spacing: 6) {
+        VStack(alignment: .leading, spacing: KitSpace.s) {
 
             // title row, styled like the chart title, with a disclosure so the
             // nested tap target reads as its own control inside the card
             HStack(alignment: .center) {
                 Text("Transports")
-                    .font(.system(size: 11, weight: .medium))
+                    .font(themeManager.currentTheme.kitCaptionFont)
                     .foregroundColor(theme.textMutedColor)
                 Spacer()
                 Image(systemName: "chevron.right")
-                    .font(.system(size: 10, weight: .medium))
+                    .font(themeManager.currentTheme.kitCaptionFont)
                     .foregroundColor(theme.textFaintColor)
             }
 
@@ -134,9 +134,9 @@ struct TransportDistributionBar: View {
     /// One legend line's box: three dot-plus-label pairs at the legend's
     /// font height, the same spacing the loaded row uses.
     private func legendSkeleton() -> some View {
-        HStack(spacing: 12) {
+        HStack(spacing: KitSpace.m) {
             ForEach(0..<3, id: \.self) { _ in
-                HStack(spacing: 4) {
+                HStack(spacing: KitSpace.xs) {
                     Skeleton(width: 6, height: 6, cornerRadius: 3)
                     Skeleton(width: 44, height: 9)
                 }
@@ -147,28 +147,28 @@ struct TransportDistributionBar: View {
         .skeletonGroup("Loading...")
     }
 
-    /// The legend rows are set in the fixed 11pt medium system font.
+    /// A legend row is at least one line of the caption style.
     private var legendRowHeight: CGFloat {
         #if os(iOS)
-        return UIFont.systemFont(ofSize: 11, weight: .medium).lineHeight
+        return UIFont.systemFont(ofSize: 12).lineHeight
         #else
-        return NSFont.systemFont(ofSize: 11, weight: .medium).boundingRectForFont.height
+        return NSFont.systemFont(ofSize: 11).boundingRectForFont.height
         #endif
     }
 
     private func legendRow(_ shares: [TransportShare]) -> some View {
         let theme = themeManager.currentTheme
-        return FlowRow(horizontalSpacing: 12, verticalSpacing: 4) {
+        return FlowRow(horizontalSpacing: KitSpace.m, verticalSpacing: KitSpace.xs) {
             ForEach(shares) { share in
-                HStack(spacing: 5) {
+                HStack(spacing: KitSpace.xs) {
                     Circle()
                         .fill(share.transportType.color(theme))
                         .frame(width: 6, height: 6)
                     share.label
-                        .font(.system(size: 11, weight: .medium))
+                        .font(themeManager.currentTheme.kitCaptionFont)
                         .foregroundColor(theme.textColor)
                     percentLabel(share)
-                        .font(.system(size: 11, weight: .medium).monospacedDigit())
+                        .font(themeManager.currentTheme.kitCaptionFont.monospacedDigit())
                         .foregroundColor(theme.textMutedColor)
                         .contentTransition(.numericText())
                 }
@@ -193,19 +193,19 @@ struct TransportDistributionBar: View {
 
     private func unusedRow(_ shares: [TransportShare]) -> some View {
         let theme = themeManager.currentTheme
-        return FlowRow(horizontalSpacing: 12, verticalSpacing: 4) {
+        return FlowRow(horizontalSpacing: KitSpace.m, verticalSpacing: KitSpace.xs) {
             Text("unused")
-                .font(.system(size: 11, weight: .medium))
+                .font(themeManager.currentTheme.kitCaptionFont)
                 .foregroundColor(theme.textFaintColor)
             ForEach(shares) { share in
-                HStack(spacing: 5) {
+                HStack(spacing: KitSpace.xs) {
                     // a hollow dot in the transport's color: the color mapping
                     // stays legible even while the transport is idle
                     Circle()
                         .strokeBorder(share.transportType.color(theme).opacity(0.6), lineWidth: 1)
                         .frame(width: 6, height: 6)
                     share.label
-                        .font(.system(size: 11, weight: .medium))
+                        .font(themeManager.currentTheme.kitCaptionFont)
                         .foregroundColor(theme.textFaintColor)
                 }
                 .transition(.opacity)
@@ -405,11 +405,11 @@ struct FlowRow: Layout {
         byteCount: 0,
         active: false
     )
-    return VStack(spacing: 24) {
+    return VStack(spacing: KitSpace.xl) {
         TransportDistributionBar(distribution: distribution, action: {})
         TransportDistributionBar(distribution: empty, action: {})
     }
-    .padding()
+    .padding(KitSpace.l)
     .environmentObject(ThemeManager.shared)
     .background(ThemeManager.shared.currentTheme.backgroundColor)
 }

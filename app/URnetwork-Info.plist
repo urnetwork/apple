@@ -112,6 +112,7 @@
 	<key>UIAppFonts</key>
 	<array>
 		<string>PPNeueMontreal-Regular.ttf</string>
+		<string>PPNeueMontreal-Bold.ttf</string>
 		<string>PPNeueBit-Bold.ttf</string>
 		<string>ABCGravity-ExtraCondensed.otf</string>
 		<string>ABCGravity-Extended.otf</string>

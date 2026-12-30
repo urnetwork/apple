@@ -98,6 +98,11 @@ private struct RestorePage: View {
                 }
             }
             .kitConfirmation($confirmation)
+            .storageOtherHolderQuestion(
+                screen?.otherHolder,
+                keep: { controller?.keepOtherHolder() },
+                confirm: { controller?.confirmHolderLost($0) }
+            )
             .keepsAwake(.restore, screen?.isBusy == true)
             // what it asked has changed
             .kitOnChange(of: screen?.canGiveUp) { _ in confirmation = nil }

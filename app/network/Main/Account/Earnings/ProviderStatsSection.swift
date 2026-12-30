@@ -72,12 +72,12 @@ struct ProviderStatsSection: View {
                 Spacer()
                 if providerStatsEnabled {
                     Image(systemName: "chevron.right")
-                        .font(.system(size: 12, weight: .medium))
+                        .font(themeManager.currentTheme.kitCaptionFont)
                         .foregroundColor(themeManager.currentTheme.textFaintColor)
                 }
             }
 
-            Spacer().frame(height: 8)
+            Spacer().frame(height: KitSpace.s)
 
             // the current provide mode, rendered like the settings picker;
             // tapping the row opens settings to change it
@@ -86,7 +86,7 @@ struct ProviderStatsSection: View {
             // why the enabled provider is idle, under the mode it explains.
             // Change opens the same settings as the row
             if let statusLine {
-                Spacer().frame(height: 6)
+                Spacer().frame(height: KitSpace.s)
                 ProviderStatusLineRow(line: statusLine, change: { navigate(.settings) })
             }
 
@@ -96,12 +96,12 @@ struct ProviderStatsSection: View {
             // not the statistics do, since its text matters most while the
             // role is off or not providing
             if deviceManager.extenderProvideStatus.supported {
-                Spacer().frame(height: 8)
+                Spacer().frame(height: KitSpace.s)
                 ExtenderProvideRow(kind: .readOnly(action: { navigate(.settings) }))
             }
             #endif
 
-            Spacer().frame(height: 8)
+            Spacer().frame(height: KitSpace.s)
 
             if providerStatsEnabled {
                 TransferChart(
@@ -111,7 +111,7 @@ struct ProviderStatsSection: View {
                     window: throughputStore.windowDuration
                 )
 
-                Spacer().frame(height: 12)
+                Spacer().frame(height: KitSpace.m)
 
                 /**
                  * The relayed traffic of the window by the transport this
@@ -129,7 +129,7 @@ struct ProviderStatsSection: View {
                     }
                 )
 
-                Spacer().frame(height: 12)
+                Spacer().frame(height: KitSpace.m)
 
                 TransferChart(
                     points: throughputStore.providerPoints,
@@ -138,7 +138,7 @@ struct ProviderStatsSection: View {
                     height: 64,  // secondary series — half height
                     window: throughputStore.windowDuration,
                     byteColor: .urCoral,
-                    packetColor: .urMutedCoral
+                    packetColor: ThemePalette.connectFailedColor
                 )
 
                 // how often clients were offered this device, after the
@@ -146,7 +146,7 @@ struct ProviderStatsSection: View {
                 // 2026-10-04). Loading and unavailable keep the chart's
                 // height, and a poll with no status for this device is
                 // unavailable, never hidden (the sdk's demand view)
-                Spacer().frame(height: 12)
+                Spacer().frame(height: KitSpace.m)
 
                 ProviderDemandSection(snapshot: providerStatusStore.snapshot)
 
@@ -155,7 +155,7 @@ struct ProviderStatsSection: View {
                 // did not pay for want of a payout wallet
                 if 0 < providerStatusStore.snapshot.providedEpoch
                     || 0 < providerStatusStore.snapshot.networkProvidedEpoch {
-                    Spacer().frame(height: 12)
+                    Spacer().frame(height: KitSpace.m)
 
                     ProviderProvidedRows(snapshot: providerStatusStore.snapshot)
                 }
@@ -163,7 +163,7 @@ struct ProviderStatsSection: View {
                 Text("Providing is disabled")
                     .font(themeManager.currentTheme.secondaryBodyFont)
                     .foregroundColor(themeManager.currentTheme.textFaintColor)
-                    .padding(.bottom, 8)
+                    .padding(.bottom, KitSpace.s)
             }
         }
         .contentShape(Rectangle())
@@ -191,7 +191,7 @@ struct ProviderStatsSection: View {
             )
             Group {
                 #if os(macOS)
-                transportView.frame(minWidth: 480, minHeight: 540)
+                transportView.frame(minWidth: KitSpace.dialogWide, minHeight: 540)
                 #else
                 transportView
                 #endif
@@ -226,7 +226,7 @@ private struct ProviderStatusLineRow: View {
 
     var body: some View {
         Button(action: change) {
-            HStack(alignment: .firstTextBaseline, spacing: 8) {
+            HStack(alignment: .firstTextBaseline, spacing: KitSpace.s) {
                 text
                     .font(themeManager.currentTheme.secondaryBodyFont)
                     .foregroundColor(themeManager.currentTheme.textMutedColor)
@@ -254,7 +254,7 @@ private struct ProviderProvidedRows: View {
     let snapshot: ProviderStatusSnapshot
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 2) {
+        VStack(alignment: .leading, spacing: KitSpace.xs) {
 
             if 0 < snapshot.providedEpoch {
                 Text("Provided in epoch \(Int(snapshot.providedEpoch)): \(formatBalanceBytes(Int(clamping: snapshot.providedByteCount)))")
@@ -271,10 +271,10 @@ private struct ProviderProvidedRows: View {
 
             if 0 < snapshot.networkProvidedEpoch {
                 if 0 < snapshot.providedEpoch {
-                    Spacer().frame(height: 8)
+                    Spacer().frame(height: KitSpace.s)
                 }
-                VStack(alignment: .leading, spacing: 2) {
-                    HStack(alignment: .firstTextBaseline, spacing: 8) {
+                VStack(alignment: .leading, spacing: KitSpace.xs) {
+                    HStack(alignment: .firstTextBaseline, spacing: KitSpace.s) {
                         Text("Unpaid data provided")
                             .font(themeManager.currentTheme.secondaryBodyFont)
                             .foregroundColor(themeManager.currentTheme.textColor)
@@ -285,7 +285,7 @@ private struct ProviderProvidedRows: View {
                     }
                     // styled like the help lines of the "Why?" numbers
                     Text("Data SN25 counted in epoch \(Int(snapshot.networkProvidedEpoch)) but did not pay, because no payout wallet was connected. This is data, not money owed.")
-                        .font(.system(size: 11))
+                        .font(themeManager.currentTheme.kitCaptionFont)
                         .foregroundColor(themeManager.currentTheme.textMutedColor)
                         .fixedSize(horizontal: false, vertical: true)
                 }

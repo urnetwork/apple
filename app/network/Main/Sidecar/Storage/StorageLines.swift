@@ -54,20 +54,21 @@ struct StorageButton: Hashable, Identifiable {
 /// What a button does: the sdk does it, or a page opens.
 enum StorageAct: Equatable {
     case press
-    /// the storage's enclave: its own controller's press
-    case unlock
     case plan
     case payment
     case credit
     case home
     case takeout
     case export
-    /// the person's devices, where a second one is added
-    case devices
-    /// the devices that keep a full copy
-    case copies
     case support
     case leave
+    /// the computer that the storage goes to restarted, and opens with the
+    /// person's unlock
+    case unlockEnclave
+    /// the person's devices, where another one is added
+    case devices
+    /// the devices that keep everything
+    case copies
 
     init?(_ actionId: String) {
         switch actionId {
@@ -76,17 +77,17 @@ enum StorageAct: Equatable {
              SdkSidecarStorageActionPauseSession, SdkSidecarStorageActionRemoveDevice,
              SdkSidecarStorageActionKeepDevice, SdkSidecarStorageActionGoOnWithout:
             self = .press
-        case SdkSidecarStorageActionUnlockEnclave: self = .unlock
         case SdkSidecarStorageActionOpenPlan: self = .plan
         case SdkSidecarStorageActionOpenPayment: self = .payment
         case SdkSidecarStorageActionOpenCredit: self = .credit
         case SdkSidecarStorageActionOpenHome: self = .home
         case SdkSidecarStorageActionOpenTakeout: self = .takeout
         case SdkSidecarStorageActionOpenExport: self = .export
-        case SdkSidecarStorageActionOpenDevices: self = .devices
-        case SdkSidecarStorageActionOpenCopies: self = .copies
         case SdkSidecarStorageActionOpenSupport: self = .support
         case SdkSidecarStorageActionLeave: self = .leave
+        case SdkSidecarStorageActionUnlockEnclave: self = .unlockEnclave
+        case SdkSidecarStorageActionOpenDevices: self = .devices
+        case SdkSidecarStorageActionOpenCopies: self = .copies
         default: return nil
         }
     }
@@ -165,13 +166,13 @@ enum StorageLineWords {
         let money = KitMoney.text(nanoUsd: line.nanoUsd, form: .balance)
         let at = line.at ?? Date(timeIntervalSince1970: 0)
         switch line.wordId {
-        case "storage_device_offer_size": return sidecarText("storage_device_offer_size", device, size)
-        case "storage_end_days": return sidecarText("storage_end_days", line.count)
-        case "storage_end_kept": return sidecarText("storage_end_kept", StorageWords.day(at))
         case "storage_device_offer_enclave_ends":
             return sidecarText("storage_device_offer_enclave_ends", device, StorageWords.day(at))
         case "storage_device_offer_enclave_ends_title":
             return sidecarText("storage_device_offer_enclave_ends_title", StorageWords.day(at))
+        case "storage_device_offer_size": return sidecarText("storage_device_offer_size", device, size)
+        case "storage_end_days": return sidecarText("storage_end_days", line.count)
+        case "storage_end_kept": return sidecarText("storage_end_kept", StorageWords.day(at))
         case "storage_move_blocked_device_pro":
             return sidecarText("storage_move_blocked_device_pro", device, button(line.buttonWordId) ?? "")
         case "storage_move_closed": return sidecarText("storage_move_closed", sidecarName(line.name))
@@ -286,9 +287,9 @@ enum StorageLineWords {
         "storage_device_offer_enclave_restart", "storage_device_offer_one_copy",
         "storage_device_offer_reach", "storage_device_offer_reach_phone", "storage_device_wait",
         "storage_home_done_there", "storage_move_blocked_device", "storage_move_blocked_let_in",
-        "storage_move_blocked_update", "storage_move_done_by",
-        "storage_move_done_by_phone", "storage_move_enclave_gone", "storage_move_enclave_unconfirmed",
-        "storage_move_left_body", "storage_move_lost_gone", "storage_move_lost_title",
+        "storage_move_blocked_update", "storage_move_done_by", "storage_move_enclave_gone",
+        "storage_move_enclave_unconfirmed",
+        "storage_move_done_by_phone", "storage_move_left_body", "storage_move_lost_gone", "storage_move_lost_title",
         "storage_move_offer_follows", "storage_move_offer_let_in", "storage_move_offer_there",
         "storage_move_open_there", "storage_move_place_lost", "storage_move_removed_body", "storage_move_removed_title",
         "storage_move_still_works_there", "storage_move_stopped_there", "storage_move_unpaid_there",

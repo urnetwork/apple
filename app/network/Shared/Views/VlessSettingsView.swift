@@ -25,9 +25,9 @@ struct VlessSettingsView: View {
 
         ScrollView {
 
-            VStack(alignment: .leading, spacing: 24) {
+            VStack(alignment: .leading, spacing: KitSpace.xl) {
 
-                VStack(alignment: .leading, spacing: 16) {
+                VStack(alignment: .leading, spacing: KitSpace.l) {
 
                     Text("Connect to URnetwork through your own VLESS server when direct connections are blocked. Your traffic to URnetwork stays encrypted end to end.")
                         .font(themeManager.currentTheme.bodyFont)
@@ -55,7 +55,7 @@ struct VlessSettingsView: View {
                 saveSection
 
             }
-            .padding()
+            .padding(KitSpace.l)
             .tabletReadableColumn()
 
         }
@@ -74,7 +74,7 @@ struct VlessSettingsView: View {
 
     private var linkSection: some View {
 
-        VStack(alignment: .leading, spacing: 12) {
+        VStack(alignment: .leading, spacing: KitSpace.m) {
 
             UrTextField(
                 text: $store.link,
@@ -97,7 +97,7 @@ struct VlessSettingsView: View {
             UrButton(
                 text: "Paste link",
                 action: pasteLink,
-                style: .outlineSecondary,
+                style: .secondary,
                 enabled: store.loaded,
                 leadingSystemImage: "doc.on.clipboard"
             )
@@ -107,7 +107,7 @@ struct VlessSettingsView: View {
             UrButton(
                 text: "Copy link",
                 action: copyLink,
-                style: .outlineSecondary,
+                style: .secondary,
                 enabled: store.loaded && store.validationErrorId.isEmpty,
                 leadingSystemImage: "doc.on.doc"
             )
@@ -125,7 +125,7 @@ struct VlessSettingsView: View {
 
     private var serverSection: some View {
 
-        VStack(alignment: .leading, spacing: 16) {
+        VStack(alignment: .leading, spacing: KitSpace.l) {
 
             UrTextField(
                 text: $store.form.name,
@@ -284,7 +284,7 @@ struct VlessSettingsView: View {
     /// are spelled
     private var fingerprintPicker: some View {
 
-        VStack(alignment: .leading, spacing: 8) {
+        VStack(alignment: .leading, spacing: KitSpace.s) {
 
             UrLabel(text: "TLS fingerprint")
 
@@ -309,7 +309,7 @@ struct VlessSettingsView: View {
 
     private var saveSection: some View {
 
-        VStack(alignment: .leading, spacing: 12) {
+        VStack(alignment: .leading, spacing: KitSpace.m) {
 
             UrButton(
                 text: "Save",
@@ -387,7 +387,7 @@ private struct VlessSettingsPicker: View {
 
     var body: some View {
 
-        VStack(alignment: .leading, spacing: 8) {
+        VStack(alignment: .leading, spacing: KitSpace.s) {
 
             UrLabel(text: label)
 

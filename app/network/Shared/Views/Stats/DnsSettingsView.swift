@@ -166,7 +166,7 @@ private struct DnsBlockedCountLine: View {
 
     var body: some View {
         if let count = blockedCount.value {
-            VStack(alignment: .leading, spacing: 2) {
+            VStack(alignment: .leading, spacing: KitSpace.xs) {
                 Text("\(Int(count)) lookups blocked by \(provider) this connection")
                     .font(themeManager.currentTheme.bodyFont)
                     .foregroundColor(themeManager.currentTheme.textColor)
@@ -315,7 +315,7 @@ struct DnsSettingsView: View {
                 }
                 .buttonStyle(.plain)
             }
-            .padding()
+            .padding(KitSpace.l)
 
             ScrollViewReader { proxy in
                 Form {
@@ -395,7 +395,7 @@ struct DnsSettingsView: View {
                         enabled: customEditable && customDirty && draft.hasResolver
                     )
                 }
-                .padding()
+                .padding(KitSpace.l)
             }
 
         }
@@ -449,15 +449,15 @@ struct DnsSettingsView: View {
         let presetSelected = selected && pick.kind == SdkDnsPickKindPreset
         let traits: AccessibilityTraits = selected ? [.isButton, .isSelected] : [.isButton]
 
-        return VStack(alignment: .leading, spacing: 8) {
+        return VStack(alignment: .leading, spacing: KitSpace.s) {
 
-            HStack(alignment: .top, spacing: 10) {
+            HStack(alignment: .top, spacing: KitSpace.s) {
                 Image(systemName: selected ? "checkmark.circle.fill" : "circle")
                     .foregroundColor(selected ? ThemePalette.accentMarkColor : themeManager.currentTheme.textFaintColor)
                     .frame(width: Self.markWidth)
                     .accessibilityHidden(true)
 
-                VStack(alignment: .leading, spacing: 2) {
+                VStack(alignment: .leading, spacing: KitSpace.xs) {
                     pickTitle(pick)
 
                     if let copy = dnsPickCopy(pick.copyKey, provider: pick.providerName, country: countryName(pick.countryCode)) {
@@ -511,15 +511,15 @@ struct DnsSettingsView: View {
                     personalIdEntry(pick)
                 }
             }
-            .padding(.leading, Self.markWidth + 10)
+            .padding(.leading, Self.markWidth + KitSpace.s)
 
         }
-        .padding(.vertical, 4)
+        .padding(.vertical, KitSpace.xs)
         .id(pick.id)
     }
 
     private func pickTitle(_ pick: DnsPickRow) -> some View {
-        HStack(spacing: 6) {
+        HStack(spacing: KitSpace.s) {
             if pick.kind == SdkDnsPickKindRegional {
                 // the exit country's color, as its suggestions are marked
                 Circle()
@@ -541,7 +541,7 @@ struct DnsSettingsView: View {
 
     /// A preset's privacy policy, and its help while it is selected.
     private func presetLinks(_ pick: DnsPickRow, selected: Bool) -> some View {
-        HStack(spacing: 16) {
+        HStack(spacing: KitSpace.l) {
             if let url = URL(string: pick.privacyUrl) {
                 externalLink(Text("Privacy policy"), destination: url)
             }
@@ -563,7 +563,7 @@ struct DnsSettingsView: View {
         let presetName = dnsPresetName(status.nameKey, provider: status.nameProvider)
 
         if let line = dnsStatusText(status.statusKey, provider: presetName) {
-            HStack(alignment: .top, spacing: 6) {
+            HStack(alignment: .top, spacing: KitSpace.s) {
                 if status.showUseDefault {
                     // the preset is failing: it fell back or fails closed
                     Image(systemName: "exclamationmark.triangle.fill")
@@ -622,7 +622,7 @@ struct DnsSettingsView: View {
      * show it, they name the preset, "NextDNS Personal" (D5).
      */
     private func personalIdEntry(_ pick: DnsPickRow) -> some View {
-        VStack(alignment: .leading, spacing: 8) {
+        VStack(alignment: .leading, spacing: KitSpace.s) {
 
             Text("Profile ID or DNS address")
                 .font(themeManager.currentTheme.secondaryBodyFont)
@@ -630,7 +630,7 @@ struct DnsSettingsView: View {
 
             // the provider's own example as the placeholder, as it is
             TextField(pick.personalIdExample, text: $personalIdInput)
-                .font(.system(size: 13))
+                .font(themeManager.currentTheme.kitDetailFont)
                 .textFieldStyle(.roundedBorder)
                 .autocorrectionDisabled()
                 #if os(iOS)
@@ -661,7 +661,7 @@ struct DnsSettingsView: View {
 
             noteText(Text("In \(pick.providerName), keep the block response at zero IP (0.0.0.0, the default) or NXDOMAIN. REFUSED and other responses look like an outage."))
 
-            HStack(spacing: 16) {
+            HStack(spacing: KitSpace.l) {
                 if let linkText = dnsDashboardLinkText(DnsPresetKey.personalIdDashboardLink, provider: pick.providerName),
                    let url = URL(string: pick.personalIdHelpUrl) {
                     externalLink(Text(linkText), destination: url)
@@ -691,9 +691,9 @@ struct DnsSettingsView: View {
      */
     private func droppedNotice(_ summary: SdkDnsSelectionSummary, proxy: ScrollViewProxy) -> some View {
         Section {
-            VStack(alignment: .leading, spacing: 10) {
+            VStack(alignment: .leading, spacing: KitSpace.s) {
 
-                HStack(alignment: .top, spacing: 8) {
+                HStack(alignment: .top, spacing: KitSpace.s) {
                     Image(systemName: "exclamationmark.triangle.fill")
                         .foregroundColor(.urCoral)
                         .accessibilityHidden(true)
@@ -723,7 +723,7 @@ struct DnsSettingsView: View {
                 .buttonStyle(.borderless)
 
             }
-            .padding(.vertical, 4)
+            .padding(.vertical, KitSpace.xs)
         }
     }
 
@@ -750,7 +750,7 @@ struct DnsSettingsView: View {
                 toggleLabel("Fast DNS on connect", detail: nil)
             }
         } footer: {
-            VStack(alignment: .leading, spacing: 6) {
+            VStack(alignment: .leading, spacing: KitSpace.s) {
                 Text(FastDnsOnConnectCopy.description)
                 if let summary, summary.kind == SdkDnsPickKindPreset {
                     let presetName = dnsPresetName(summary.nameKey, provider: summary.nameProvider)
@@ -794,8 +794,8 @@ struct DnsSettingsView: View {
         Section {
             EmptyView()
         } footer: {
-            VStack(alignment: .leading, spacing: 8) {
-                VStack(alignment: .leading, spacing: 8) {
+            VStack(alignment: .leading, spacing: KitSpace.s) {
+                VStack(alignment: .leading, spacing: KitSpace.s) {
                     Text("Changes apply to new lookups right away. Apps may keep earlier answers for about a minute.")
                     Text("DNS profiles installed on this device don't apply while connected. The DNS chosen here is used instead.")
                 }
@@ -835,7 +835,7 @@ struct DnsSettingsView: View {
                 Section {
                     ForEach(suggestedServers) { server in
                         UrSwitchToggle(isOn: suggestionBinding(server)) {
-                            HStack(spacing: 10) {
+                            HStack(spacing: KitSpace.s) {
 
                                 if server.countryCode == connectedCountryCode {
                                     // suggested for the connected country
@@ -844,17 +844,17 @@ struct DnsSettingsView: View {
                                         .frame(width: 10, height: 10)
                                 }
 
-                                VStack(alignment: .leading, spacing: 2) {
-                                    HStack(spacing: 6) {
+                                VStack(alignment: .leading, spacing: KitSpace.xs) {
+                                    HStack(spacing: KitSpace.s) {
                                         Text(server.name)
                                             .font(themeManager.currentTheme.bodyFont)
                                             .foregroundColor(themeManager.currentTheme.textColor)
                                         Text(server.countryCode.uppercased())
-                                            .font(.system(size: 10, weight: .medium))
+                                            .font(themeManager.currentTheme.kitCaptionFont)
                                             .foregroundColor(themeManager.currentTheme.textFaintColor)
                                     }
                                     Text(server.ipv4)
-                                        .font(.system(size: 12).monospacedDigit())
+                                        .font(themeManager.currentTheme.kitCaptionFont.monospacedDigit())
                                         .foregroundColor(themeManager.currentTheme.textMutedColor)
                                 }
 
@@ -1044,7 +1044,7 @@ struct DnsSettingsView: View {
     /// tap each take only their own touches.
     private func externalLink(_ title: Text, destination: URL) -> some View {
         Link(destination: destination) {
-            HStack(spacing: 4) {
+            HStack(spacing: KitSpace.xs) {
                 title
                 Image(systemName: "arrow.up.right.square")
                     .accessibilityHidden(true)
@@ -1055,7 +1055,7 @@ struct DnsSettingsView: View {
     }
 
     private func toggleLabel(_ title: LocalizedStringKey, detail: LocalizedStringKey?) -> some View {
-        HStack(spacing: 6) {
+        HStack(spacing: KitSpace.s) {
             Text(title)
                 .font(themeManager.currentTheme.bodyFont)
                 .foregroundColor(themeManager.currentTheme.textColor)
@@ -1160,7 +1160,7 @@ struct EditableValueList: View {
 
     var body: some View {
 
-        VStack(alignment: .leading, spacing: 8) {
+        VStack(alignment: .leading, spacing: KitSpace.s) {
 
             HStack {
                 Text(label)
@@ -1171,9 +1171,9 @@ struct EditableValueList: View {
 
             ForEach(values, id: \.self) { value in
                 HStack {
-                    VStack(alignment: .leading, spacing: 2) {
+                    VStack(alignment: .leading, spacing: KitSpace.xs) {
                         Text(value)
-                            .font(.system(size: 13).monospacedDigit())
+                            .font(themeManager.currentTheme.kitDetailFont.monospacedDigit())
                             .foregroundColor(themeManager.currentTheme.textColor)
                             .lineLimit(1)
                             .truncationMode(.middle)
@@ -1199,7 +1199,7 @@ struct EditableValueList: View {
 
             HStack {
                 TextField(placeholder, text: $newValue)
-                    .font(.system(size: 13))
+                    .font(themeManager.currentTheme.kitDetailFont)
                     .textFieldStyle(.plain)
                     .autocorrectionDisabled()
                     #if os(iOS)
@@ -1221,7 +1221,7 @@ struct EditableValueList: View {
             }
 
         }
-        .padding(.vertical, 2)
+        .padding(.vertical, KitSpace.xs)
     }
 
     private func add() {

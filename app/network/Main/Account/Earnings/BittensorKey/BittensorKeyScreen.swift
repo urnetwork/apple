@@ -41,7 +41,7 @@ struct BittensorKeyScreen: View {
     var body: some View {
         ZStack {
             ScrollView {
-                VStack(alignment: .leading, spacing: 16) {
+                VStack(alignment: .leading, spacing: KitSpace.l) {
                     // one at a time, so the disclaimer shows once
                     if model.screen.confirming != SdkBittensorLocalKeyConfirmNone {
                         BittensorKeyConfirmation(model: model)
@@ -51,7 +51,7 @@ struct BittensorKeyScreen: View {
                         mainContent
                     }
                 }
-                .padding()
+                .padding(KitSpace.l)
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .tabletReadableColumn()
             }
@@ -104,7 +104,7 @@ struct BittensorKeyScreen: View {
             .foregroundColor(themeManager.currentTheme.textColor)
             .fixedSize(horizontal: false, vertical: true)
 
-        VStack(alignment: .leading, spacing: 8) {
+        VStack(alignment: .leading, spacing: KitSpace.s) {
             if !model.screen.address.isEmpty {
                 UrLabel(text: "12 words · address \(SnAlpha.shortSs58(model.screen.address))")
             }
@@ -134,7 +134,7 @@ struct BittensorKeyScreen: View {
             .fixedSize(horizontal: false, vertical: true)
 
         if !model.screen.offersRetry {
-            VStack(alignment: .leading, spacing: 8) {
+            VStack(alignment: .leading, spacing: KitSpace.s) {
                 UrLabel(text: "Saved the recovery phrase?")
                 if model.screen.offersKeep {
                     UrButton(
@@ -183,7 +183,7 @@ struct BittensorKeyScreen: View {
             }
         } else if model.screen.offersRetry {
             BittensorKeyNotice(systemImage: "exclamationmark.triangle.fill", tint: themeManager.currentTheme.dangerColor) {
-                VStack(alignment: .leading, spacing: 8) {
+                VStack(alignment: .leading, spacing: KitSpace.s) {
                     if let failure = BittensorKeyText.failure(code: model.screen.failureCode, message: model.screen.failureMessage) {
                         Text(verbatim: failure)
                     }
@@ -221,18 +221,18 @@ struct BittensorKeyScreen: View {
                 .accessibilityIdentifier("earnings.key.words")
                 .privacySensitive()
             BittensorKeyHideCountdown(untilMillis: model.screen.revealedUntilMillis)
-            HStack(spacing: 8) {
+            HStack(spacing: KitSpace.s) {
                 UrButton(
                     text: "Hide",
                     action: model.hide,
-                    style: .outlineSecondary,
+                    style: .secondary,
                     leadingSystemImage: "eye.slash",
                     accessibilityIdentifier: "earnings.key.hide"
                 )
                 UrButton(
                     text: model.copied ? "Copied" : "Copy",
                     action: model.copy,
-                    style: .outlineSecondary,
+                    style: .secondary,
                     leadingSystemImage: model.copied ? "checkmark" : "doc.on.doc",
                     accessibilityIdentifier: "earnings.key.copy"
                 )
@@ -247,20 +247,20 @@ struct BittensorKeyScreen: View {
                     await model.tapToReveal()
                 }
             }) {
-                VStack(spacing: 8) {
+                VStack(spacing: KitSpace.s) {
                     Image(systemName: model.screen.needsAuthentication ? BittensorDeviceAuthenticator.systemImage : "eye.slash")
                         .font(.system(size: 22))
                         .foregroundColor(themeManager.currentTheme.textMutedColor)
                         .accessibilityHidden(true)
                     Text("Tap to reveal")
-                        .font(themeManager.currentTheme.bodyFont.weight(.semibold))
+                        .font(themeManager.currentTheme.bodyBoldFont)
                         .foregroundColor(themeManager.currentTheme.textColor)
                 }
                 .frame(maxWidth: .infinity, minHeight: 180)
                 .background(themeManager.currentTheme.tintedBackgroundBase)
-                .cornerRadius(8)
+                .cornerRadius(KitRadius.small)
                 .overlay(
-                    RoundedRectangle(cornerRadius: 8)
+                    RoundedRectangle(cornerRadius: KitRadius.small)
                         .stroke(themeManager.currentTheme.textMutedColor.opacity(0.3), lineWidth: 1)
                 )
                 .contentShape(Rectangle())
@@ -322,7 +322,7 @@ struct BittensorKeyNotice<Content: View>: View {
     @ViewBuilder let content: () -> Content
 
     var body: some View {
-        HStack(alignment: .top, spacing: 10) {
+        HStack(alignment: .top, spacing: KitSpace.s) {
             if progress {
                 ProgressView()
                     .controlSize(.small)
@@ -337,10 +337,10 @@ struct BittensorKeyNotice<Content: View>: View {
                 .fixedSize(horizontal: false, vertical: true)
             Spacer(minLength: 0)
         }
-        .padding(12)
+        .padding(KitSpace.m)
         .frame(maxWidth: .infinity, alignment: .leading)
         .background(tint.opacity(0.12))
-        .cornerRadius(8)
+        .cornerRadius(KitRadius.small)
     }
 }
 
@@ -368,7 +368,7 @@ struct BittensorKeyDeleteExplanation: View {
             .foregroundColor(themeManager.currentTheme.textColor)
             .fixedSize(horizontal: false, vertical: true)
 
-        VStack(alignment: .leading, spacing: 8) {
+        VStack(alignment: .leading, spacing: KitSpace.s) {
             if model.screen.saveNow {
                 bullet(Text("Payouts go to this address, \(address), from the next epoch."))
                 bullet(Text("URnetwork can't get this key back."))
@@ -409,7 +409,7 @@ struct BittensorKeyDeleteExplanation: View {
     }
 
     private func bullet(_ text: Text) -> some View {
-        HStack(alignment: .top, spacing: 8) {
+        HStack(alignment: .top, spacing: KitSpace.s) {
             Text(verbatim: "•")
                 .accessibilityHidden(true)
             text
@@ -533,7 +533,7 @@ struct BittensorKeyConfirmation: View {
     }
 
     private func wordField(position: Int, text: Binding<String>, state: String, identifier: String) -> some View {
-        VStack(alignment: .leading, spacing: 4) {
+        VStack(alignment: .leading, spacing: KitSpace.xs) {
             UrLabel(text: "Word \(position)")
             BittensorKeyWordField(
                 placeholder: String(localized: "Word \(position)"),
@@ -749,7 +749,7 @@ struct BittensorKeyDestructiveButton: View {
 
     var body: some View {
         Button(role: .destructive, action: action) {
-            HStack(spacing: 8) {
+            HStack(spacing: KitSpace.s) {
                 if let systemImage {
                     Image(systemName: systemImage)
                         .accessibilityHidden(true)
@@ -762,14 +762,14 @@ struct BittensorKeyDestructiveButton: View {
                         .controlSize(.small)
                 }
             }
-            .font(themeManager.currentTheme.bodyFont.weight(.semibold))
+            .font(themeManager.currentTheme.bodyBoldFont)
             .foregroundColor(filled ? themeManager.currentTheme.onAccentTextColor : themeManager.currentTheme.dangerColor)
             .frame(maxWidth: .infinity, minHeight: 48)
-            .padding(.horizontal, 12)
+            .padding(.horizontal, KitSpace.m)
             .background(filled ? themeManager.currentTheme.dangerColor : Color.clear)
-            .cornerRadius(8)
+            .cornerRadius(KitRadius.small)
             .overlay(
-                RoundedRectangle(cornerRadius: 8)
+                RoundedRectangle(cornerRadius: KitRadius.small)
                     .stroke(themeManager.currentTheme.dangerColor, lineWidth: filled ? 0 : 1)
             )
             .contentShape(Rectangle())
@@ -795,26 +795,26 @@ struct BittensorKeyWordGrid: View {
     @Environment(\.layoutDirection) private var layoutDirection
 
     var body: some View {
-        LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 8), count: columns), spacing: 8) {
+        LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: KitSpace.s), count: columns), spacing: KitSpace.s) {
             ForEach(Array(words.enumerated()), id: \.offset) { index, word in
-                HStack(spacing: 4) {
+                HStack(spacing: KitSpace.xs) {
                     Text(verbatim: "\(index + 1).")
                         .foregroundColor(mutedColor)
-                        .font(.system(.caption, design: .monospaced))
+                        .font(Theme.standard.kitCodeFont)
                         .frame(width: 24, alignment: .trailing)
                     Text(verbatim: word)
                         .foregroundColor(textColor)
-                        .font(.system(.body, design: .monospaced))
+                        .font(Theme.standard.kitCodeFont)
                         .lineLimit(1)
                     Spacer(minLength: 0)
                 }
-                .padding(.vertical, 6)
-                .padding(.horizontal, 8)
+                .padding(.vertical, KitSpace.s)
+                .padding(.horizontal, KitSpace.s)
                 .background(background)
-                .cornerRadius(6)
+                .cornerRadius(KitRadius.small)
             }
         }
-        .padding(12)
+        .padding(KitSpace.m)
         .environment(\.layoutDirection, isLeftToRight ? .leftToRight : layoutDirection)
     }
 }
@@ -848,7 +848,7 @@ struct BittensorKeyProtectedWords: View {
             #endif
         }
         .overlay(
-            RoundedRectangle(cornerRadius: 8)
+            RoundedRectangle(cornerRadius: KitRadius.small)
                 .stroke(themeManager.currentTheme.textMutedColor.opacity(0.3), lineWidth: 1)
         )
     }

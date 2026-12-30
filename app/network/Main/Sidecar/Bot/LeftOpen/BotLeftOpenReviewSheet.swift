@@ -45,7 +45,7 @@ struct BotLeftOpenReviewSheet: View {
                 }
             }
         }
-        .interactiveDismissDisabled(review.isConfirming)
+        .sheetWaits(review.isConfirming)
         #if os(macOS)
         .frame(minWidth: 480, idealWidth: TabletLayout.contentWidth, minHeight: 480)
         #endif
@@ -279,6 +279,7 @@ enum BotLeftOpenReviewWords {
         case "enclave": return sidecarText("bot_thr_blocked_enclave", sidecarName(review.blockedText))
         case "other_device": return sidecarText("bot_thr_blocked_other_device", device(review))
         case "needs_branch": return sidecarText("bot_thr_blocked_needs_branch", sidecarName(review.blockedText))
+        case "agent_folder": return sidecarText("bot_thr_blocked_agent_folder", sidecarName(review.blockedText))
         case "changed": return sidecarText("bot_thr_blocked_changed")
         case "unreadable": return sidecarText("bot_thr_blocked_unreadable")
         case "other_first": return sidecarText("bot_thr_blocked_other_first", sidecarName(review.blockedText))

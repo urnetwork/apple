@@ -426,7 +426,7 @@ struct SettingsView: View {
             .sheetOffTheFold(isPresented: $viewModel.presentEmailChangeSheet) {
                 EmailChangeSheet(api: api, networkUserViewModel: networkUserViewModel)
                     .environmentObject(ThemeManager.sheet)
-                    .frame(minWidth: 460, minHeight: 420)
+                    .frame(minWidth: KitSpace.dialogWide, minHeight: 420)
             }
 
         #endif

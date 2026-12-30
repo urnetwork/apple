@@ -547,10 +547,10 @@ struct NetworkApp: App {
         #if os(iOS)
         // for styling NavigationTitle
         // todo - can probably be moved to top of app
-        if let largeFont = UIFont(name: "ABCGravity-Extended", size: 32) {
+        if let largeFont = UIFont(name: "ABCGravity-Extended", size: 24) {
             UINavigationBar.appearance().largeTitleTextAttributes = [.font: largeFont]
         }
-        if let titleFont = UIFont(name: "PP NeueBit", size: 24) {
+        if let titleFont = UIFont(name: "PPNeueBit-Bold", size: 24) {
             UINavigationBar.appearance().titleTextAttributes = [.font: titleFont]
         }
         #endif

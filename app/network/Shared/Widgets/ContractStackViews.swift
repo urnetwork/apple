@@ -24,7 +24,7 @@ struct ContractPeerCard: View {
         VStack(alignment: .leading, spacing: 4) {
             HStack(alignment: .firstTextBaseline, spacing: 6) {
                 Text(String(peer.id.prefix(Self.idLength)))
-                    .font(.system(size: 10, weight: .medium, design: .monospaced))
+                    .font(.system(size: 11, weight: .medium, design: .monospaced))
                     .foregroundStyle(WidgetTheme.text)
                     .lineLimit(1)
                 if 0 < peer.bitRate {

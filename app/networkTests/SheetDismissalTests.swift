@@ -391,6 +391,13 @@ struct SheetDismissalWiringTests {
             "Main/Account/ApiKeys/ApiKeysView.swift",
             "Main/Account/Earnings/EarningsView.swift",
             "Main/Account/Settings/SettingsView.swift",
+            "Main/Account/Settings/UnsavedSeedphraseSheet.swift",
+            "Main/Sidecar/Bridge/NetworkShares/NetworkSharesSheets.swift",
+            "Main/Sidecar/Files/Links/FileLinkSheets.swift",
+            "Main/Sidecar/SetUp/SetUpView.swift",
+            "Main/Sidecar/Team/TeamAddSheet.swift",
+            "Main/Sidecar/Team/TeamAuditView.swift",
+            "Main/Sidecar/Team/TeamSignInView.swift",
             "Shared/Billing/StripeCheckoutView.swift",
             "Shared/Views/CryptoPay/RefundCodeView.swift",
         ])
@@ -402,11 +409,34 @@ struct SheetDismissalWiringTests {
         for path in [
             "Authenticate/CreateNetworkInstant/CreateNetworkInstantView.swift",
             "Main/Account/Settings/SettingsView.swift",
+            "Main/Account/Settings/UnsavedSeedphraseSheet.swift",
         ] {
             let source = try Self.source(path)
             // the iPhone's is the first
             let phrase = try #require(source.range(of: "SeedphraseDisplayView(", options: .backwards))
             #expect(source[phrase.upperBound...].prefix(500).contains(".sheetHeld(true)"), "\(path)")
+        }
+    }
+
+    /// A sheet of Main/Sidecar that gives a secret once is held until it was
+    /// copied; the recovery words, which aren't copied, while they show.
+    @Test func theSidecarSheetsOfASecretGivenOnceAreHeld() throws {
+        for (path, hold) in [
+            // the Team's key
+            ("Team/TeamAddSheet.swift", "form.isSending || form.isDone && form.secret != nil && !isCopied"),
+            // its webhook's key
+            ("Team/TeamAuditView.swift", "change.isSending || change.secret != nil && !isCopied"),
+            // the sync token of the company's sign-in
+            ("Team/TeamSignInView.swift", "sync.secret != nil && !isCopied"),
+            // the share code for another network
+            ("Bridge/NetworkShares/NetworkSharesSheets.swift", "!isCopied"),
+            // a file's link
+            ("Files/Links/FileLinkSheets.swift", "isRunning || isDone && !isCopied"),
+            // the recovery words
+            ("SetUp/SetUpView.swift", "screen?.words != nil || isConfirming"),
+        ] {
+            let source = try Self.source("Main/Sidecar/" + path)
+            #expect(source.contains(".sheetHeld(\(hold))"), "\(path)")
         }
     }
 

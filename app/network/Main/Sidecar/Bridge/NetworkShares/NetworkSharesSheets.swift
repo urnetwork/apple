@@ -137,7 +137,7 @@ private struct NetworkShareDraftSheet: View {
                 )
             }
         }
-        .interactiveDismissDisabled(draft.isMaking)
+        .sheetWaits(draft.isMaking)
         .sidecarSearch(query, in: controller) { controller?.search($0) }
     }
 }
@@ -146,6 +146,8 @@ private struct NetworkShareDraftSheet: View {
 private struct NetworkShareInviteSheet: View {
     let invite: NetworkSharesScreen.Invite
     let onClose: () -> Void
+
+    @State private var isCopied = false
 
     var body: some View {
         KitSheet(heading: sidecarText("netshare_code")) {
@@ -168,6 +170,7 @@ private struct NetworkShareInviteSheet: View {
                 KitButton(
                     action: KitAction(label: String(localized: "Copy")) {
                         if KitCopy.copy(invite.code, isSecret: true) {
+                            isCopied = true
                             KitAnnouncement.say(String(localized: "Copied"))
                         }
                     },
@@ -177,8 +180,8 @@ private struct NetworkShareInviteSheet: View {
             }
         }
         .secretForm()
-        // a swipe would lose it
-        .interactiveDismissDisabled()
+        // a swipe, a click outside or Escape would lose it until it was copied
+        .sheetHeld(!isCopied)
     }
 }
 
@@ -248,7 +251,7 @@ private struct NetworkShareCodeSheet: View {
             }
         }
         .secretForm()
-        .interactiveDismissDisabled(offer?.isAccepting == true)
+        .sheetWaits(offer?.isAccepting == true)
         .onDisappear { entry.clear() }
         .kitOnChange(of: look?.stateId) { stateId in
             if stateId != nil {

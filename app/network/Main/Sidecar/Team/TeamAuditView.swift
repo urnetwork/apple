@@ -197,7 +197,7 @@ private struct TeamWebhookRemovalSheet: View {
                 isBusy: change.isSending,
                 onCancel: { controller?.close(change) }
             )
-            .interactiveDismissDisabled(change.isSending)
+            .sheetWaits(change.isSending)
         }
     }
 }
@@ -208,6 +208,7 @@ private struct TeamWebhookSheet: View {
     let controller: TeamAuditController?
 
     @State private var url: String
+    @State private var isCopied = false
 
     init(change: TeamAuditScreen.Change, controller: TeamAuditController?) {
         self.change = change
@@ -219,7 +220,7 @@ private struct TeamWebhookSheet: View {
         KitSheet(heading: sidecarText("team_webhook_add")) {
             if let secret = change.secret {
                 KitSection(title: String(localized: "Secret"), note: sidecarText("team_secret_once")) {
-                    TeamCopySecret(secret: secret)
+                    TeamCopySecret(secret: secret) { isCopied = true }
                 }
             } else {
                 KitSection {
@@ -252,7 +253,8 @@ private struct TeamWebhookSheet: View {
             }
         }
         .presentationDetents([.medium, .large])
-        // the key is given here alone, so only Done takes it away
-        .interactiveDismissDisabled(change.isSending || change.secret != nil)
+        // the key is given here alone, so until it was copied only Done takes
+        // it away
+        .sheetHeld(change.isSending || change.secret != nil && !isCopied)
     }
 }

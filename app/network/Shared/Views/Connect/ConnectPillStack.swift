@@ -151,7 +151,7 @@ struct ConnectPillStackView: View {
 
     var body: some View {
         let pills = hidden ? [] : stack.pills
-        VStack(alignment: .trailing, spacing: 6) {
+        VStack(alignment: .trailing, spacing: KitSpace.s) {
             ForEach(pills) { pill in
                 ConnectPillView(pill: pill, toggleMode: toggleMode)
                     .transition(reduceMotion ? .opacity : .opacity.combined(with: .offset(y: -6)))
@@ -215,8 +215,6 @@ struct ConnectModePill: View {
     let toggleMode: () -> Void
 
     // scaled with Dynamic Type
-    @ScaledMetric(relativeTo: .subheadline) private var labelSize: CGFloat = 14
-    @ScaledMetric(relativeTo: .caption) private var tagSize: CGFloat = 12
     @ScaledMetric(relativeTo: .subheadline) private var iconSize: CGFloat = 18
     @ScaledMetric(relativeTo: .caption) private var trailingIconSize: CGFloat = 14
 
@@ -236,18 +234,18 @@ struct ConnectModePill: View {
     }
 
     private var content: some View {
-        HStack(spacing: 8) {
+        HStack(spacing: KitSpace.s) {
             ConnectPillIcon(iconId: pill.iconId, size: iconSize)
             Text(label)
-                .font(.system(size: labelSize, weight: .semibold))
+                .font(Theme.standard.kitDetailBoldFont)
                 .foregroundColor(ThemePalette.textColor)
                 .lineLimit(1)
             if let tag = ConnectPillText.string(pill.tagKey) {
                 Text(tag)
-                    .font(.system(size: tagSize, weight: .medium))
+                    .font(Theme.standard.kitCaptionFont)
                     .foregroundColor(ThemePalette.textMutedColor)
                     .lineLimit(1)
-                    .padding(.leading, 8)
+                    .padding(.leading, KitSpace.s)
                     .overlay(alignment: .leading) {
                         Rectangle()
                             .fill(ThemePalette.borderBaseColor)
@@ -256,10 +254,11 @@ struct ConnectModePill: View {
             }
             ConnectPillIcon(iconId: pill.trailingIconId, size: trailingIconSize)
         }
-        .padding(.horizontal, 12)
+        .padding(.horizontal, KitSpace.m)
         .frame(minHeight: 44)
         .background(ThemePalette.raisedColor)
-        .overlay(Rectangle().strokeBorder(ThemePalette.borderBaseColor, lineWidth: 1))
+        .clipShape(RoundedRectangle(cornerRadius: KitRadius.group))
+        .overlay(RoundedRectangle(cornerRadius: KitRadius.group).strokeBorder(ThemePalette.borderBaseColor, lineWidth: KitSpace.hairline))
         .contentShape(Rectangle())
     }
 }
@@ -273,31 +272,31 @@ struct ConnectStatusPill: View {
     let accessibilityLabel: String
 
     // scaled with Dynamic Type
-    @ScaledMetric(relativeTo: .caption) private var labelSize: CGFloat = 12
     @ScaledMetric(relativeTo: .caption) private var iconSize: CGFloat = 14
 
     var body: some View {
-        HStack(spacing: 6) {
+        HStack(spacing: KitSpace.s) {
             ConnectPillIcon(iconId: pill.iconId, size: iconSize)
             Text(label)
-                .font(.system(size: labelSize))
+                .font(Theme.standard.kitCaptionFont)
                 .foregroundColor(ThemePalette.textMutedColor)
                 .lineLimit(1)
             ConnectPillIcon(iconId: pill.trailingIconId, size: iconSize)
         }
-        .padding(.horizontal, 12)
+        .padding(.horizontal, KitSpace.m)
         .frame(minHeight: 32)
         .background(ThemePalette.raisedColor)
-        .overlay(Rectangle().strokeBorder(ThemePalette.borderBaseColor, lineWidth: 1))
+        .clipShape(RoundedRectangle(cornerRadius: KitRadius.group))
+        .overlay(RoundedRectangle(cornerRadius: KitRadius.group).strokeBorder(ThemePalette.borderBaseColor, lineWidth: KitSpace.hairline))
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(Text(accessibilityLabel))
     }
 }
 
 /// The kill switch and system stop notices (tone notice), in the slow
-/// internet pill's container: a black rectangle with square corners in the
-/// 35% amber outline (under the light appearance the raised #E9EBEF, its
-/// amber the light amber: ThemePalette.noticeBoxColor), at least 30 pt tall,
+/// internet pill's container: a black rectangle 12 round in the 35%
+/// amber outline (under the light appearance the raised #E9EBEF, its
+/// amber the light amber: ThemePalette.noticeBoxColor), at least 32 pt tall,
 /// the words in amber on one line. A readout like the pill, not a button:
 /// nothing opens from it, and it reads as one element.
 /// - "Kill switch is on" (owner, 2026-12-07), while the kill switch is on and
@@ -313,19 +312,17 @@ struct ConnectPillNotice: View {
     let label: String
     let accessibilityLabel: String
 
-    // the pill's label size, scaled with Dynamic Type
-    @ScaledMetric(relativeTo: .subheadline) private var labelSize: CGFloat = 14
-
     var body: some View {
         Text(label)
-            .font(.system(size: labelSize, weight: .semibold))
+            .font(Theme.standard.kitDetailBoldFont)
             .foregroundColor(.urAmber)
             .lineLimit(1)
-            .padding(.horizontal, 10)
-            .padding(.vertical, 4)
-            .frame(minHeight: 30)
+            .padding(.horizontal, KitSpace.s)
+            .padding(.vertical, KitSpace.xs)
+            .frame(minHeight: KitSpace.xxl)
             .background(ThemePalette.noticeBoxColor)
-            .overlay(Rectangle().strokeBorder(Color.urAmber.opacity(0.35), lineWidth: 1))
+            .clipShape(RoundedRectangle(cornerRadius: KitRadius.group))
+            .overlay(RoundedRectangle(cornerRadius: KitRadius.group).strokeBorder(Color.urAmber.opacity(0.35), lineWidth: KitSpace.hairline))
             .accessibilityElement(children: .ignore)
             .accessibilityLabel(Text(accessibilityLabel))
     }
@@ -389,31 +386,27 @@ struct ConnectPillGemShape: Shape {
 }
 
 /// The mode switch's toast (ConnectPillStack.toastKey), near the bottom of the
-/// connect screen, above the location row: 14 pt corners, 12 by 14 pt of
-/// padding, 13 pt words, inverted against the page (ThemePalette
-/// .connectPillToastColor). It shows while the sdk's snapshot has it (the
+/// connect screen, above the location row: 12 pt corners, the Detail style, inverted against the page (ThemePalette
+/// .snackbarColor). It shows while the sdk's snapshot has it (the
 /// controller hides it after ToastMillis), and each tap's toast is a new one
 /// (toastId), shown and read again. A screen reader hears it as it shows; it
 /// takes no touches, so nothing under it is blocked.
 struct ConnectPillToast: View {
     let stack: ConnectPillStack
 
-    // scaled with Dynamic Type
-    @ScaledMetric(relativeTo: .footnote) private var textSize: CGFloat = 13
-
     var body: some View {
         ZStack {
             if let text = ConnectPillText.string(stack.toastKey) {
                 Text(text)
-                    .font(.system(size: textSize))
-                    .foregroundColor(ThemePalette.connectPillToastTextColor)
+                    .font(Theme.standard.kitDetailFont)
+                    .foregroundColor(ThemePalette.snackbarTextColor)
                     .multilineTextAlignment(.leading)
                     .frame(maxWidth: .infinity, alignment: .leading)
-                    .padding(.vertical, 12)
-                    .padding(.horizontal, 14)
+                    .padding(.vertical, KitSpace.m)
+                    .padding(.horizontal, KitSpace.l)
                     .background(
-                        RoundedRectangle(cornerRadius: 14, style: .continuous)
-                            .fill(ThemePalette.connectPillToastColor)
+                        RoundedRectangle(cornerRadius: KitRadius.group, style: .continuous)
+                            .fill(ThemePalette.snackbarColor)
                     )
                     .id(stack.toastId)
                     .transition(.opacity)

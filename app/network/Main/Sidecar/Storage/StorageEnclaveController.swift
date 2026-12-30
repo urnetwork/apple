@@ -39,10 +39,13 @@ struct StorageEnclaveLine: SidecarScreenValue, Hashable {
     /// an SdkSidecarSignInPage*: whether the person's own browser has the page
     var signInPageId = SdkSidecarSignInPageNone
     var endsAt: Date?
-    /// that it has to be moved out stands under the state's own line too
-    var alsoMoveOut = false
+    /// beside any other state: the storage has to be out by `endsAt`, or it is
+    /// lost for good
+    var alsoMovesOut = false
     /// why the last try didn't open it
     var errorId = ""
+    /// a device that the person is asked about after Unlock, nil for none
+    var otherHolder: StorageOtherHolder?
 
     var isOpening: Bool { stateId == SdkSidecarStorageEnclaveOpening }
     var isSigningIn: Bool { signInPageId != SdkSidecarSignInPageNone }
@@ -53,7 +56,7 @@ struct StorageEnclaveLine: SidecarScreenValue, Hashable {
         if isSigningIn { return .cancelSignIn }
         if needsSignIn { return .signIn }
         if canUnlock || isUnlocking { return stateId == SdkSidecarStorageEnclaveEnding ? .update : .unlock }
-        return stateId == SdkSidecarStorageEnclaveMoveOut || alsoMoveOut ? .move : nil
+        return stateId == SdkSidecarStorageEnclaveMoveOut ? .move : nil
     }
 }
 
@@ -86,8 +89,9 @@ final class StorageEnclaveController: SidecarScreenController {
                 needsSignIn: $0.needsSignIn,
                 signInPageId: $0.signInPageId,
                 endsAt: sidecarDate(millis: $0.endsAtMillis),
-                alsoMoveOut: $0.alsoMoveOut,
-                errorId: $0.errorId
+                alsoMovesOut: $0.alsoMoveOut,
+                errorId: $0.errorId,
+                otherHolder: StorageOtherHolder($0.otherHolder)
             )
         }
     }
@@ -98,6 +102,10 @@ final class StorageEnclaveController: SidecarScreenController {
     func unlock() { enclave.unlock() }
     func signIn() { enclave.signIn() }
     func cancelSignIn() { enclave.cancelSignIn() }
+    /// The person still has the device that was asked about: nothing changes.
+    func keepOtherHolder() { enclave.cancelHolderLost() }
+    /// Their word that the device of `key` is lost too.
+    func confirmHolderLost(_ key: String) { enclave.confirmHolderLost(key) }
 }
 
 /// The controller's listener, on an sdk thread.

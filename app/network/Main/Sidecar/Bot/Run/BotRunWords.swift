@@ -163,6 +163,7 @@ enum BotRunWords {
             return sidecarText("bot_run_failed_engine")
         case SdkSidecarThreadFailedDisclosureRequired: return sidecarText("bot_run_failed_disclosure")
         case SdkSidecarThreadFailedTeeUnverified: return sidecarText("bot_run_failed_unproved")
+        case SdkSidecarThreadFailedServiceModel: return sidecarText("bot_run_failed_limited")
         default: return nil
         }
     }

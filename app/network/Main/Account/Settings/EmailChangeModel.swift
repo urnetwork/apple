@@ -61,6 +61,8 @@ final class EmailChangeModel: ObservableObject {
 
     /// a request for codes got no answer: a change may wait for them
     private var mayWait = false
+    /// a confirmation got no answer: the email may be changed
+    private var mayBeChanged = false
 
     private static let holdMillis: Int64 = 5_000
 
@@ -118,6 +120,7 @@ final class EmailChangeModel: ObservableObject {
             return
         }
         mayWait = false
+        mayBeChanged = false
         currentCode = ""
         newCode = ""
         currentConfirmed = false
@@ -132,20 +135,21 @@ final class EmailChangeModel: ObservableObject {
             return false
         }
         isBusy = true
+        defer { isBusy = false }
         errorMessage = nil
         let change = await api.authEmailChangeConfirm(
             currentCode: currentConfirmed ? "" : currentCode,
             newCode: newConfirmed ? "" : newCode,
             newEmail: newEmail
         )
-        isBusy = false
         holdIfUnknown(change?.outcome, retryAfterMillis: change?.retryAfterMillis)
         // the sheet was cancelled while the codes were on their way
         guard case .enterCodes = step else {
             return false
         }
         if change?.outcome == SdkRecheckOutcomeUnknown {
-            errorMessage = String(localized: "We couldn't confirm the change yet. Wait a moment, then try again: a code that wasn't used still works.")
+            mayBeChanged = true
+            errorMessage = Self.unconfirmedText
             return false
         }
         guard let result = change?.result else {
@@ -153,6 +157,22 @@ final class EmailChangeModel: ObservableObject {
             return false
         }
         if let error = result.error {
+            if error.code == SdkAuthEmailChangeErrorCodeNoChange, change?.errorKind.isEmpty == true, mayBeChanged {
+                // the server says the same of a change that the confirmation
+                // without an answer made: the account's email tells which it is
+                let email = try? await api.networkUser().emailSignIn()
+                guard case .enterCodes = step else {
+                    return false
+                }
+                guard let email else {
+                    errorMessage = Self.unconfirmedText
+                    return false
+                }
+                if email.caseInsensitiveCompare(newEmail) == .orderedSame {
+                    step = .done(email: email, otherSessionsSignedOut: false)
+                    return true
+                }
+            }
             if error.endsRequest() {
                 // nothing waits any more (expired, too many wrong codes, or
                 // the address was taken): the change starts again
@@ -213,6 +233,10 @@ final class EmailChangeModel: ObservableObject {
             return text(code: SdkAuthEmailChangeErrorCodeOwnerOnly, message: "")
         }
         return ApiFailure(kind: kind ?? "").text(failed: genericText)
+    }
+
+    private static var unconfirmedText: String {
+        String(localized: "We couldn't confirm the change yet. Wait a moment, then try again: a code that wasn't used still works.")
     }
 
     static var genericText: String {

@@ -281,7 +281,8 @@ func TestAnEmailChangeLooksUpALostAnswer(t *testing.T) {
 	const model = "app/network/Main/Account/Settings/EmailChangeModel.swift"
 	apiOutcomesRequire(t, model, apiOutcomesCode(t, model),
 		`if change?.outcome == SdkRecheckOutcomeUnknown { mayWait = true errorMessage = String(localized: "We couldn't confirm the codes were sent. Check your inbox, and wait a moment before asking again: a new request makes the first codes stop working.") return }`,
-		`if change?.outcome == SdkRecheckOutcomeUnknown { errorMessage = String(localized: "We couldn't confirm the change yet. Wait a moment, then try again: a code that wasn't used still works.") return false }`,
+		`if change?.outcome == SdkRecheckOutcomeUnknown { mayBeChanged = true errorMessage = Self.unconfirmedText return false }`,
+		`String(localized: "We couldn't confirm the change yet. Wait a moment, then try again: a code that wasn't used still works.")`,
 		`if change?.errorKind.isEmpty == false { errorMessage = String(localized: "Your email isn't changed yet. Try again: a code that wasn't used still works.") }`,
 		`return ApiFailure(kind: kind ?? "").text(failed: genericText)`,
 		`} else if !mayWait { return }`,
@@ -302,6 +303,16 @@ func TestAnEmailChangeWaitsAfterALostAnswer(t *testing.T) {
 	if got := strings.Count(code, "holdIfUnknown(change?.outcome, retryAfterMillis: change?.retryAfterMillis)"); got != 2 {
 		t.Errorf("%s waits after %d of its 2 requests", model, got)
 	}
+}
+
+// A confirmation without an answer may have changed the email, and the server then says to the next one that no change
+// waits. The sheet reads the account's email before it says that the change ended.
+func TestAnEmailThatIsChangedIsNotCalledEnded(t *testing.T) {
+	const model = "app/network/Main/Account/Settings/EmailChangeModel.swift"
+	apiOutcomesRequire(t, model, apiOutcomesCode(t, model),
+		`if error.code == SdkAuthEmailChangeErrorCodeNoChange, change?.errorKind.isEmpty == true, mayBeChanged { let email = try? await api.networkUser().emailSignIn()`,
+		`guard let email else { errorMessage = Self.unconfirmedText return false } if email.caseInsensitiveCompare(newEmail) == .orderedSame { step = .done(email: email, otherSessionsSignedOut: false) return true } } if error.endsRequest() {`,
+	)
 }
 
 // The wallet's code may have been sent and the wallet disconnected without an

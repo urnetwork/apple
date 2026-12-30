@@ -55,7 +55,7 @@ struct CreateNetworkInstantView: View {
 
                 Spacer().frame(height: 48)
 
-                UrSwitchToggle(isOn: $viewModel.termsAgreed, isEnabled: !viewModel.isCreatingAccount) {
+                UrSwitchToggle(isOn: $viewModel.termsAgreed, isEnabled: detailsEnabled) {
                     Text("I agree to URnetwork's [Terms and Services](https://ur.io/terms) and [Privacy Policy](https://ur.io/privacy)")
                         .foregroundColor(themeManager.currentTheme.textMutedColor)
                         .font(themeManager.currentTheme.secondaryBodyFont)
@@ -65,7 +65,7 @@ struct CreateNetworkInstantView: View {
                 Spacer().frame(height: 16)
 
                 // the marketing opt-out shown at collection: on by default, one tap off
-                UrSwitchToggle(isOn: $viewModel.productUpdates, isEnabled: !viewModel.isCreatingAccount) {
+                UrSwitchToggle(isOn: $viewModel.productUpdates, isEnabled: detailsEnabled) {
                     Text("Periodic product updates")
                         .foregroundColor(themeManager.currentTheme.textMutedColor)
                         .font(themeManager.currentTheme.secondaryBodyFont)
@@ -78,7 +78,7 @@ struct CreateNetworkInstantView: View {
                 // Account (the Windows sign-up's bonus code field)
                 ReferralCodeFieldView(
                     entry: viewModel.referralEntry,
-                    isEnabled: !viewModel.isCreatingAccount,
+                    isEnabled: detailsEnabled,
                     accessibilityIdentifier: "acceptance.instant.referral"
                 )
 
@@ -97,12 +97,14 @@ struct CreateNetworkInstantView: View {
                             }
                         }
                     },
-                    enabled: viewModel.formIsValid,
+                    enabled: viewModel.formIsValid && !viewModel.isHeld,
                     isProcessing: viewModel.isCreatingAccount,
                     accessibilityIdentifier: "acceptance.instant.create"
                 )
 
                 Spacer().frame(height: 8)
+
+                StillWorkingText(active: viewModel.isCreatingAccount)
 
                 UrInlineErrorText(message: viewModel.errorMessage)
 
@@ -151,6 +153,12 @@ struct CreateNetworkInstantView: View {
             .sheetHeld(true)
         }
         #endif
+    }
+
+    /// The form is the person's: no create runs, and no sign-up without an
+    /// answer waits for the same details.
+    private var detailsEnabled: Bool {
+        !viewModel.isCreatingAccount && !viewModel.detailsHeld
     }
 
     private func complete(_ result: InstantAccountResult) {

@@ -71,6 +71,7 @@ struct CreateNetworkView: View {
             api: api,
             urApiService: urApiService,
             authType: authType,
+            userAuth: authLoginArgs.userAuth,
             networkName: networkName
         ))
         
@@ -139,7 +140,7 @@ struct CreateNetworkView: View {
                         label: "Network name",
                         placeholder: "Enter a name for your network",
                         supportingText: viewModel.networkNameSupportingText,
-                        isEnabled: !viewModel.isCreatingNetwork,
+                        isEnabled: detailsEnabled,
                         validationState: viewModel.networkNameValidationState,
                         submitLabel: .next,
                         disableCapitalization: true,
@@ -163,7 +164,7 @@ struct CreateNetworkView: View {
                             label: "Password",
                             placeholder: "************",
                             supportingText: "Password must be at least 12 characters long",
-                            isEnabled: !viewModel.isCreatingNetwork,
+                            isEnabled: !viewModel.isCreatingNetwork && !viewModel.passwordHeld,
                             submitLabel: .done,
                             isSecure: true,
                             accessibilityIdentifier: "acceptance.create.password"
@@ -174,7 +175,7 @@ struct CreateNetworkView: View {
                     
                     Spacer().frame(height: 32)
                     
-                    UrSwitchToggle(isOn: $viewModel.termsAgreed, isEnabled: !viewModel.isCreatingNetwork) {
+                    UrSwitchToggle(isOn: $viewModel.termsAgreed, isEnabled: detailsEnabled) {
                         Text("I agree to URnetwork's [Terms and Services](https://ur.io/terms) and [Privacy Policy](https://ur.io/privacy)")
                             .foregroundColor(themeManager.currentTheme.textMutedColor)
                             .font(themeManager.currentTheme.secondaryBodyFont)
@@ -184,7 +185,7 @@ struct CreateNetworkView: View {
                     Spacer().frame(height: 16)
 
                     // the marketing opt-out shown at collection: on by default, one tap off
-                    UrSwitchToggle(isOn: $viewModel.productUpdates, isEnabled: !viewModel.isCreatingNetwork) {
+                    UrSwitchToggle(isOn: $viewModel.productUpdates, isEnabled: detailsEnabled) {
                         Text("Periodic product updates")
                             .foregroundColor(themeManager.currentTheme.textMutedColor)
                             .font(themeManager.currentTheme.secondaryBodyFont)
@@ -197,7 +198,7 @@ struct CreateNetworkView: View {
                     // Continue (the Windows sign-up's bonus code field)
                     ReferralCodeFieldView(
                         entry: viewModel.referralEntry,
-                        isEnabled: !viewModel.isCreatingNetwork,
+                        isEnabled: detailsEnabled,
                         accessibilityIdentifier: "acceptance.create.referral"
                     )
                     
@@ -226,13 +227,15 @@ struct CreateNetworkView: View {
                             }
                             
                         },
-                        enabled: viewModel.formIsValid && !viewModel.isCreatingNetwork,
+                        enabled: viewModel.formIsValid && !viewModel.isCreatingNetwork && !viewModel.isHeld,
                         isProcessing: viewModel.isCreatingNetwork,
                         accessibilityIdentifier: "acceptance.create.submit"
                     )
                     
                     Spacer().frame(height: 8)
                     
+                    StillWorkingText(active: viewModel.isCreatingNetwork)
+
                     UrInlineErrorText(message: viewModel.createNetworkErrorMessage)
 
                     if let userAuth {
@@ -248,6 +251,12 @@ struct CreateNetworkView: View {
         }
     }
     
+    /// The form is the person's: no create runs, and no sign-up without an
+    /// answer waits for the same details.
+    private var detailsEnabled: Bool {
+        !viewModel.isCreatingNetwork && !viewModel.detailsHeld
+    }
+
     private func handleResult(_ result: LoginNetworkResult, request: NetworkLoginRequest) async {
         print("CreateNetworkView handleResult")
         switch result {
@@ -266,6 +275,9 @@ struct CreateNetworkView: View {
         case .failure(let error):
             print("CreateNetworkView: handleResult: \(error.localizedDescription)")
             viewModel.setCreateNetworkErrorMessage(createNetworkFailureMessage(error, bittensorWalletId: bittensorWalletId))
+            if case SignUpMayExistError.signsInWithPassword(let userAuth) = error {
+                navigate(.password(userAuth))
+            }
             break
             
         }

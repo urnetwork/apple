@@ -1,0 +1,140 @@
+package main
+
+import (
+	"context"
+	"os"
+	"os/exec"
+	"path/filepath"
+	"runtime"
+	"strings"
+	"syscall"
+	"testing"
+	"time"
+)
+
+// What a person sees after a call whose answer is lost, or comes when its
+// screen is gone. The production models run against a synthetic URnetworkSdk and
+// a server that does what it is asked and loses the answer
+// (tests/native/lost-answers). No Xcode runs.
+// UR_LOST_ANSWERS_SOURCE_ROOT runs the same checks against another source tree.
+// Run: GOWORK=off go test -count=1 test-lost-answers_test.go
+
+func lostAnswersRoot(t *testing.T) string {
+	t.Helper()
+	_, source, _, ok := runtime.Caller(0)
+	if !ok {
+		t.Fatal("cannot locate the Apple source")
+	}
+	return filepath.Dir(source)
+}
+
+func lostAnswersCommand(t *testing.T, name string, args ...string) (string, error) {
+	t.Helper()
+	ctx, cancel := context.WithTimeout(context.Background(), 300*time.Second)
+	defer cancel()
+	command := exec.CommandContext(ctx, name, args...)
+	command.SysProcAttr = &syscall.SysProcAttr{Setpgid: true}
+	command.Cancel = func() error { return syscall.Kill(-command.Process.Pid, syscall.SIGTERM) }
+	command.WaitDelay = 5 * time.Second
+	output, err := command.CombinedOutput()
+	return string(output), err
+}
+
+// Compiles the app's sources (in app/network) with the driver
+// tests/native/lost-answers/<name>.swift and runs it.
+func runLostAnswers(t *testing.T, name string, sources []string, options ...string) {
+	t.Helper()
+	if runtime.GOOS != "darwin" {
+		t.Fatal("the lost answers' checks need the Apple toolchain")
+	}
+	root := lostAnswersRoot(t)
+	fixtures := filepath.Join(root, "tests/native/lost-answers")
+	if alternate := os.Getenv("UR_LOST_ANSWERS_SOURCE_ROOT"); alternate != "" {
+		root = alternate
+	}
+	temporary := t.TempDir()
+	swiftc := func(args ...string) {
+		t.Helper()
+		args = append([]string{"-swift-version", "5", "-j", "2", "-num-threads", "2",
+			"-module-cache-path", filepath.Join(temporary, "module-cache")}, args...)
+		if output, err := lostAnswersCommand(t, "/usr/bin/swiftc", args...); err != nil {
+			t.Fatalf("swiftc failed: %v\n%s", err, output)
+		}
+	}
+	swiftc("-emit-library", "-emit-module", "-module-name", "URnetworkSdk",
+		"-emit-module-path", filepath.Join(temporary, "URnetworkSdk.swiftmodule"),
+		filepath.Join(fixtures, "URnetworkSdk.swift"), "-o", filepath.Join(temporary, "libURnetworkSdk.dylib"))
+	binary := filepath.Join(temporary, name)
+	args := append([]string{"-parse-as-library"}, options...)
+	for _, source := range append([]string{
+		"Shared/ApiFailure.swift",
+		"Shared/Models/AuthLoginResult.swift",
+		"Shared/Views/Components/UrTextField/ValidationState.swift",
+	}, sources...) {
+		args = append(args, filepath.Join(root, "app/network", source))
+	}
+	swiftc(append(args, filepath.Join(fixtures, "App.swift"), filepath.Join(fixtures, name+".swift"),
+		"-I", temporary, "-L", temporary, "-lURnetworkSdk", "-Xlinker", "-rpath", "-Xlinker", temporary, "-o", binary)...)
+	if output, err := lostAnswersCommand(t, binary); err != nil || !strings.Contains(output, "lost answers: all right") {
+		t.Errorf("%s: %v\n%s", name, err, output)
+	}
+}
+
+var lostAnswersSignUp = []string{
+	"Authenticate/CreateNetwork/CreateNetworkViewModel.swift",
+	"Authenticate/CreateNetworkInstant/CreateNetworkInstantViewModel.swift",
+}
+
+// A sign-up whose answer is lost may have made the account. The sdk sends its
+// request again for a few minutes, and only the same one, byte for byte
+// (api_sign_up_resume.go), so Create network and Create instant account hold
+// their form and send what they sent; a refusal that comes later is about the
+// person's own new account, and leads to its sign-in. Create network said that
+// the network name was taken then, and Create instant account made a second
+// account and lost the first one's recovery phrase.
+func TestASignUpWithoutAnAnswerLeadsToItsAccount(t *testing.T) {
+	runLostAnswers(t, "sign-up", lostAnswersSignUp)
+}
+
+// The page is opened again while the sign-up waits, an instant one after a
+// restart too: it shows what was sent and offers to finish it.
+func TestAWaitingSignUpIsOfferedToFinish(t *testing.T) {
+	runLostAnswers(t, "sign-up", lostAnswersSignUp, "-D", "WAITING")
+}
+
+// The pages hold every field of the waiting sign-up, and go to the account's
+// sign-in.
+func TestTheSignUpPagesHoldAWaitingSignUpsFields(t *testing.T) {
+	const pages = "app/network/Authenticate"
+	for name, wants := range map[string][]string{
+		"CreateNetwork/CreateNetworkView.swift": {
+			"userAuth: authLoginArgs.userAuth,",
+			"!viewModel.isCreatingNetwork && !viewModel.detailsHeld }",
+			"isEnabled: detailsEnabled, validationState: viewModel.networkNameValidationState",
+			"isEnabled: !viewModel.isCreatingNetwork && !viewModel.passwordHeld",
+			"isOn: $viewModel.termsAgreed, isEnabled: detailsEnabled",
+			"isOn: $viewModel.productUpdates, isEnabled: detailsEnabled",
+			`isEnabled: detailsEnabled, accessibilityIdentifier: "acceptance.create.referral"`,
+			"enabled: viewModel.formIsValid && !viewModel.isCreatingNetwork && !viewModel.isHeld",
+			"if case SignUpMayExistError.signsInWithPassword(let userAuth) = error { navigate(.password(userAuth)) }",
+		},
+		"CreateNetworkInstant/CreateNetworkInstantView.swift": {
+			"!viewModel.isCreatingAccount && !viewModel.detailsHeld }",
+			"isOn: $viewModel.termsAgreed, isEnabled: detailsEnabled",
+			"isOn: $viewModel.productUpdates, isEnabled: detailsEnabled",
+			`isEnabled: detailsEnabled, accessibilityIdentifier: "acceptance.instant.referral"`,
+			"enabled: viewModel.formIsValid && !viewModel.isHeld",
+		},
+	} {
+		data, err := os.ReadFile(filepath.Join(lostAnswersRoot(t), pages, name))
+		if err != nil {
+			t.Fatal(err)
+		}
+		code := strings.Join(strings.Fields(string(data)), " ")
+		for _, want := range wants {
+			if !strings.Contains(code, want) {
+				t.Errorf("%s has no %q", name, want)
+			}
+		}
+	}
+}

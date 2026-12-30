@@ -37,6 +37,10 @@ class MockUrApiService: UrApiServiceProtocol {
         return LoginNetworkResult.failure(LoginError.appleLoginFailed)
     }
 
+    func pendingSignUp(seedphrase: Bool) -> SdkPendingSignUp? {
+        return nil
+    }
+
     func authWalletChallenge(_ args: SdkAuthWalletChallengeArgs) async throws -> SdkAuthWalletChallengeResult {
         return SdkAuthWalletChallengeResult()
     }

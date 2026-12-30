@@ -475,6 +475,10 @@ extension UrApiService {
         }
     }
     
+    func pendingSignUp(seedphrase: Bool) -> SdkPendingSignUp? {
+        api?.pendingSignUp(seedphrase)
+    }
+
     /// A create the server refused, with its reason for the form (a taken
     /// network name, an account that already exists), a wallet signature
     /// that is not from the entered address (its signature_mismatch code), or

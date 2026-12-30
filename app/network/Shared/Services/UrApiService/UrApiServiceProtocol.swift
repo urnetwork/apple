@@ -40,6 +40,11 @@ protocol UrApiServiceProtocol {
      */
     func authLogin(_ args: SdkAuthLoginArgs) async throws -> AuthLoginResult
     func createNetwork(_ args: SdkNetworkCreateArgs) async throws -> LoginNetworkResult
+    /// The sign-up whose outcome is still unknown and that the sdk resumes for
+    /// the same request (its api_sign_up_resume.go): the recovery phrase one,
+    /// which waits across a restart, or the other, which waits in this process
+    /// alone. nil for none.
+    func pendingSignUp(seedphrase: Bool) -> SdkPendingSignUp?
     func createAuthCode() async throws -> SdkAuthCodeCreateResult
     func authCodeLogin(_ args: SdkAuthCodeLoginArgs) async throws -> SdkAuthCodeLoginResult
     func authWalletChallenge(_ args: SdkAuthWalletChallengeArgs) async throws -> SdkAuthWalletChallengeResult

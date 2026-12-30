@@ -125,7 +125,8 @@ private struct BotAgentPage: View {
                         switch part {
                         case nil: BotAgentOverview(
                             name: name, screen: screen, facts: facts, now: now, links: links,
-                            onRetry: { agent.controller?.retry() }
+                            onRetry: { agent.controller?.retry() },
+                            onSkillLibrary: { agent.controller?.setSkillLibraryOn($0) }
                         )
                         case .summaries: summaries(screen)
                         case .threads: threads(screen)
@@ -213,10 +214,14 @@ private struct BotAgentOverview: View {
     let now: Date
     let links: BotAgentLinks
     let onRetry: () -> Void
+    let onSkillLibrary: (Bool) -> Void
 
     var body: some View {
         KitGroup {
             KitFacts(facts: BotAgentWords.facts(facts))
+            if let library = screen.skillLibrary {
+                skillLibrary(library)
+            }
         }
         KitGroup {
             started
@@ -233,6 +238,23 @@ private struct BotAgentOverview: View {
                 if !facts.openAgentId.isEmpty {
                     KitRow(title: sidecarText("amp_title"), end: .go()) { links.amplifiers(facts.openAgentId) }
                 }
+            }
+        }
+    }
+
+    /// The switch of its session alone, under its model, with why the last
+    /// change of it wasn't saved.
+    private func skillLibrary(_ library: BotAgentScreen.SkillLibrary) -> some View {
+        let problem = SkillsWords.problem(library.errorId, library.errorText)
+        return KitRow(
+            title: sidecarText("skill_library_title"),
+            supporting: problem,
+            end: .toggle(isOn: library.isOn, onChange: onSkillLibrary),
+            isWhole: true
+        )
+        .kitOnChange(of: problem) { problem in
+            if let problem {
+                KitAnnouncement.say(problem)
             }
         }
     }

@@ -118,25 +118,36 @@ struct KitSkeleton: View {
     let count: Int
     var hasSupporting = true
 
+    var body: some View {
+        KitGroup {
+            ForEach(0..<count, id: \.self) { index in
+                KitSkeletonRow(index: index, hasSupporting: hasSupporting)
+            }
+        }
+        .skeletonGroup("Loading...")
+    }
+}
+
+/// One of them, for a card whose other rows are known: the card says that it
+/// loads (skeletonGroup).
+struct KitSkeletonRow: View {
+    var index = 0
+    var hasSupporting = true
+
     @ScaledMetric(relativeTo: .body) private var titleHeight: CGFloat = 14
     @ScaledMetric(relativeTo: .subheadline) private var supportingHeight: CGFloat = 12
 
     var body: some View {
-        KitGroup {
-            ForEach(0..<count, id: \.self) { index in
-                VStack(alignment: .leading, spacing: KitSpace.s) {
-                    // of different lengths, so they read as rows and not as a block
-                    Skeleton(width: index.isMultiple(of: 2) ? 180 : 140, height: titleHeight)
-                    if hasSupporting {
-                        Skeleton(width: index.isMultiple(of: 2) ? 100 : 130, height: supportingHeight)
-                    }
-                }
-                .padding(.horizontal, KitSpace.edge)
-                .padding(.vertical, KitSpace.s)
-                .frame(maxWidth: .infinity, minHeight: KitSpace.row, alignment: .leading)
+        VStack(alignment: .leading, spacing: KitSpace.s) {
+            // of different lengths, so they read as rows and not as a block
+            Skeleton(width: index.isMultiple(of: 2) ? 180 : 140, height: titleHeight)
+            if hasSupporting {
+                Skeleton(width: index.isMultiple(of: 2) ? 100 : 130, height: supportingHeight)
             }
         }
-        .skeletonGroup("Loading...")
+        .padding(.horizontal, KitSpace.edge)
+        .padding(.vertical, KitSpace.s)
+        .frame(maxWidth: .infinity, minHeight: KitSpace.row, alignment: .leading)
     }
 }
 

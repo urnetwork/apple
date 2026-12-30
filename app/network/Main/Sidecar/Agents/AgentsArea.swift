@@ -3,8 +3,8 @@
 //  URnetwork
 //
 //  The agents' settings (DESIGN-UI T72; Settings), the person's own
-//  instructions, which every run starts with (T34), and git outside URnetwork
-//  (T78 to T84).
+//  instructions, which every run starts with (T34), git outside URnetwork (T78
+//  to T84), and the skills on this device (T87).
 //
 
 import SwiftUI
@@ -16,6 +16,9 @@ enum AgentsRoute: Hashable {
     case git(isAskingName: Bool = false)
     /// Claude, ChatGPT and others that use the network from outside (C15)
     case assistants
+    /// the library of SkillHub, the person's own skills and the report of
+    /// missing commands (T87)
+    case skills
     #if os(iOS)
     /// the folders of this iPhone or iPad that agents may use
     case folders
@@ -43,6 +46,8 @@ struct AgentsArea: View {
             ))
         case .assistants:
             AssistantsView(openApprovals: { open(.approvals(.pending)) })
+        case .skills:
+            SkillsView()
         #if os(iOS)
         case .folders:
             GivenFoldersView()

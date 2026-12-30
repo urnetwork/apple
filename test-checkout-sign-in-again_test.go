@@ -143,8 +143,8 @@ func TestStripeCallFailureKeepsTheSdksKind(t *testing.T) {
 		`static func failureText(_ error: Error, failed: String) -> String { if case .noAnswer(let failure)? = error as? StripeBillingError { return failure.text(failed: failed) } return failed }`,
 	)
 	for _, signature := range []string{
-		`func paymentSheet(plan: String, storefrontCountry: String?) async throws -> StripePaymentSheetResponse {`,
-		`func checkoutSession(itemId: String, uiMode: String, redirectOnCompletion: String, storefrontCountry: String?) async throws -> StripeCheckoutSessionResponse {`,
+		`func paymentSheet(plan: String, skipTrial: Bool, storefrontCountry: String?) async throws -> StripePaymentSheetResponse {`,
+		`func checkoutSession(itemId: String, uiMode: String, redirectOnCompletion: String, skipTrial: Bool, storefrontCountry: String?) async throws -> StripeCheckoutSessionResponse {`,
 		`func customerPortalURL() async throws -> URL {`,
 	} {
 		body := checkoutSignInAgainFunc(t, checkoutSignInAgainClient, client, signature)

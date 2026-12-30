@@ -28,6 +28,9 @@
 //  guest_sign_in_required never gets here: it opens the add-sign-in sheet
 //  (StripeBillingError.guestSignInRequired). A failure with no answer from
 //  the server is not a refusal, and reads startUnknownLine.
+//  A free trial that was started too often is refused at every stage, so the first
+//  one says when it can start again (trialLimitLine), whatever its code. So does a
+//  limit on every card purchase (purchaseLimitLine).
 //  Each of these lines says whether money moved (owner 2026-12-22):
 //  notChargedLine is the screen's own line for a start, reportMessage's is
 //  outcomeUnknownLine.
@@ -53,6 +56,10 @@ enum CheckoutRefusal {
     // authorization, released at once): the trial did not start, and nothing
     // is charged (owner 2026-11-30; the sdk names it)
     private static let cardDeclined = SdkPurchaseErrorCodeCardDeclined
+    // a free trial that didn't start: its card or its account already had one, or
+    // the way to pay is no card. Nothing is charged (owner 2026-12-22)
+    private static let trialUsed = SdkPurchaseErrorCodeTrialUsed
+    private static let trialNeedsCard = SdkPurchaseErrorCodeTrialNeedsCard
 
     /// The payment certainly failed and nothing was charged.
     static var notChargedLine: String {
@@ -69,6 +76,29 @@ enum CheckoutRefusal {
     /// pay, so nothing was charged, and a new start is safe.
     static var startUnknownLine: String {
         String(localized: "We couldn't confirm checkout started. Nothing was charged, so you can try again.")
+    }
+
+    /// A free trial that was started too often: when it can be started again.
+    /// Nothing was charged, and the account keeps its trial.
+    static func trialLimitLine(retryAt: Date) -> String {
+        String(
+            format: String(localized: "The free trial was started too many times in the last 24 hours. You can start it again after %@. Nothing was charged, and you still have your free trial."),
+            retryTime(retryAt)
+        )
+    }
+
+    /// Too many card purchases were started, with a free trial or without one: when to
+    /// try again. Nothing was charged.
+    static func purchaseLimitLine(retryAt: Date) -> String {
+        String(
+            format: String(localized: "Too many attempts. You can try again after %@. Nothing was charged."),
+            retryTime(retryAt)
+        )
+    }
+
+    /// A time to try again, in the reader's own zone and language.
+    static func retryTime(_ date: Date) -> String {
+        date.formatted(date: .abbreviated, time: .shortened)
     }
 
     /// Whether the server refused the card itself (incorrect_cvc,
@@ -140,8 +170,21 @@ enum CheckoutRefusal {
     /// The error text for a card payment the server refused after checkout
     /// (an answer to the payment report that carries an error): the card
     /// refusal's own line, and for any other code the screen's own line with
-    /// the server's words under it, as the Linux app reads a refused report.
-    static func reportMessage(code: String, words: String, screenLine: String) -> String {
+    /// the server's words under it, as the Linux app reads a refused report. A
+    /// trial that didn't start took no money, and the server's words say so: they
+    /// stand alone where `trialKey` (SdkStripeTrialRefusalKey) has no line.
+    static func reportMessage(code: String, words: String, screenLine: String, trialKey: String = "") -> String {
+        switch trialKey {
+        case "checkout_error_trial_used_card":
+            return String(localized: "This card already had a free trial, so nothing was charged. Try again to subscribe without the free days.")
+        case "checkout_error_trial_used_account":
+            return String(localized: "This account already had a free trial, so nothing was charged. Try again to subscribe without the free days.")
+        default:
+            break
+        }
+        if code == trialUsed || code == trialNeedsCard {
+            return words.isEmpty ? notChargedLine : words
+        }
         if isCardRefusal(code), let line = line(code: code) {
             return line
         }

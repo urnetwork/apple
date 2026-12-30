@@ -71,6 +71,11 @@ struct PurchaseAroundConnectionTests {
             await whileOpen?()
         }
 
+        func purchaseWithoutTrial(shown: PlanPresentation, onSuccess: @escaping () -> Void) async {
+            events.append("store without trial")
+            await whileOpen?()
+        }
+
         var storeName: String { "fake" }
         var distribution: BillingDistribution { .direct }
         func presentation(tier: PlanTier?, offer: PlanOffer?, storefrontCountryName: String?) -> PlanPresentation? { nil }
@@ -83,6 +88,7 @@ struct PurchaseAroundConnectionTests {
         var purchasePending: Bool { true }
         var purchaseError: String? { "error" }
         var purchaseRetryPlan: PaymentOption? { .yearly }
+        var purchaseRetrySkipsTrial: Bool { true }
         var purchaseConfirmingTitle: String? { "title" }
         var purchaseConfirmingMessage: String? { "message" }
         var checkoutView: AnyView? { AnyView(EmptyView()) }
@@ -110,6 +116,7 @@ struct PurchaseAroundConnectionTests {
     }
 
     private static let now = Date(timeIntervalSince1970: 1_000_000)
+    private static let shown = PlanPresentation.resolve(tier: .standard, offer: nil, storeMonthly: nil, storeYearly: nil, trialDays: 14, equivalent: nil)
     private static let offer = PlanOffer(percentOff: 25, monthsFree: 3, expiresAt: Date(timeIntervalSince1970: 1_800_000_000), appleOfferCode: "WELCOME")
 
     /// A Mac App Store flow with the sdk's controller reporting `status`, the
@@ -222,6 +229,14 @@ struct PurchaseAroundConnectionTests {
         await flow.buying.redeemOffer(Self.offer, onSuccess: {})
         await flow.model.connectCommandsSettled()
         #expect(flow.events.all == ["notice", "disconnect", "store offer", "connect"])
+    }
+
+    /// So is the year paid at once, without its trial.
+    @Test func theYearWithoutItsTrialGoesThroughTheSameFlow() async {
+        let flow = Self.flow(status: .connected, rpcUp: true)
+        await flow.buying.purchaseWithoutTrial(shown: Self.shown, onSuccess: {})
+        await flow.model.connectCommandsSettled()
+        #expect(flow.events.all == ["notice", "disconnect", "store without trial", "connect"])
     }
 
     // MARK: a connection nobody requested
@@ -569,6 +584,7 @@ struct PurchaseAroundConnectionTests {
         #expect(store.purchasePending)
         #expect(store.purchaseError == "error")
         #expect(store.purchaseRetryPlan == .yearly)
+        #expect(store.purchaseRetrySkipsTrial)
         #expect(store.purchaseConfirmingTitle == "title")
         #expect(store.purchaseConfirmingMessage == "message")
         #expect(store.checkoutView != nil)

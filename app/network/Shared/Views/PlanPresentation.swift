@@ -121,6 +121,31 @@ struct PlanEquivalent: Equatable {
     var savingPercent: Int
 }
 
+/// "Skip the trial and pay now" (owner 2026-12-23): the second button of a page
+/// that starts the yearly plan's free trial by card. Whether it stands there, for
+/// what is chosen on the page, is the sdk's rule (SkipTrialButton.init(_:)). The
+/// App Store sells its own trial, and has no such button.
+struct SkipTrialButton: Equatable {
+
+    enum Presence: Equatable {
+        case none
+        /// Its room stays empty, so nothing on the page moves when it comes.
+        case room
+        case shown
+    }
+
+    var yearlyByCard: Presence = .none
+    var monthlyByCard: Presence = .none
+    var withCoin: Presence = .none
+
+    func presence(_ plan: PaymentOption, card: Bool) -> Presence {
+        guard card else {
+            return withCoin
+        }
+        return plan == .yearly ? yearlyByCard : monthlyByCard
+    }
+}
+
 struct PlanPresentation: Equatable {
 
     var yearly: PlanPrice
@@ -132,6 +157,11 @@ struct PlanPresentation: Equatable {
     var equivalent: PlanEquivalent?
     /// The storefront country's name for the regional tier's billing line, when known.
     var storefrontCountryName: String?
+    /// The line about the free trial under the yearly terms, the sdk's key
+    /// (SdkStripeTrialNoteKey); "" for no line, as with the App Store, whose
+    /// trials follow its own rule.
+    var trialNoteKey: String = ""
+    var skipTrialButton = SkipTrialButton()
 
     /// The presentation for a surface: list prices from the tier until the store
     /// answers; each loaded product refines its own row.
@@ -249,13 +279,7 @@ struct PlanPresentation: Equatable {
         guard option == .yearly else { return nil }
         guard let trialDays else {
             // no trial promised: the offer's own terms apply, or the plain charge is today
-            if let firstYearPrice {
-                return String(
-                    format: String(localized: "%@ for your first year, then %@/year. Cancel anytime."),
-                    firstYearPrice.display, yearly.display
-                )
-            }
-            return String(format: String(localized: "%@ billed today, then every year. Cancel anytime."), yearly.display)
+            return billedTodayLine
         }
         if let firstYearPrice {
             // an interpolated count selects the catalog's plural form ("1 day", "14 days")
@@ -265,6 +289,31 @@ struct PlanPresentation: Equatable {
         }
         let regular = yearly.display
         return String(localized: "\(trialDays) days free, then \(regular)/year. Cancel anytime.")
+    }
+
+    /// The terms of a yearly plan that is charged today, without a trial.
+    var billedTodayLine: String {
+        if let firstYearPrice {
+            return String(
+                format: String(localized: "%@ billed today for your first year, then %@/year. Cancel anytime."),
+                firstYearPrice.display, yearly.display
+            )
+        }
+        return String(format: String(localized: "%@ billed today, then every year. Cancel anytime."), yearly.display)
+    }
+
+    /// The line under the yearly terms: one free trial per account and per card, or
+    /// that the account already had its one (owner 2026-12-22). Nil for none.
+    func trialNote(for option: PaymentOption) -> String? {
+        guard option == .yearly else { return nil }
+        switch trialNoteKey {
+        case "trial_rule_note":
+            return String(localized: "The free trial needs a card. One free trial per account and per card.")
+        case "trial_used_account_note":
+            return String(localized: "This account already had its free trial.")
+        default:
+            return nil
+        }
     }
 
     /// "Available until Friday, 12 September 2026 at 09:14" in the user's locale.

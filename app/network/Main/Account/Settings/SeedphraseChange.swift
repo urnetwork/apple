@@ -73,9 +73,9 @@ final class SeedphraseChange: ObservableObject, Identifiable {
 /// networks. A sign-out ends its network's screens and not the request, whose
 /// answer may be the only way back in: the sign-in page shows a phrase that
 /// nobody has saved (UnsavedSeedphraseSheet), as on Windows and Linux, and so
-/// does Settings of the same network. Another network's never does, and once
-/// another one has signed in the sign-in page doesn't either: whoever signs
-/// out of that one may be another person.
+/// does Settings of the same network. Another network's never does, and from
+/// another one's sign-in on the sign-in page doesn't either: whoever signs out
+/// of that one, or sees its sign-in fail, may be another person.
 @MainActor
 final class SeedphraseChanges: ObservableObject {
     static let shared = SeedphraseChanges()
@@ -83,14 +83,22 @@ final class SeedphraseChanges: ObservableObject {
     /// whose new phrase nobody has saved yet, the oldest first
     @Published private(set) var unsaved: [SeedphraseChange] = []
 
-    /// The one that the sign-in page shows: of the network that was signed in
-    /// last.
+    /// The one that the sign-in page shows: of the network that signed in last.
     var onSignInPage: SeedphraseChange? {
         unsaved.first { $0 === last }
     }
 
     private var networks: [String: SeedphraseChange] = [:]
     private var last: SeedphraseChange?
+
+    /// The server let the account of this token in. That counts before the
+    /// main screens ask for its change: the sign-in may still fail, or end
+    /// before they show, and leaves its person on the sign-in page. A token
+    /// that doesn't say whose it is counts as another network's.
+    func signedIn(byJwt: String) {
+        objectWillChange.send()
+        _ = change(networkId: TeamSecret(byJwt).flatMap { TeamInvitationHeld.SignIn(byJwt: $0) }?.networkId)
+    }
 
     /// The network's own, at each of its sign-ins; without an id a new one,
     /// which no other sign-in gets.

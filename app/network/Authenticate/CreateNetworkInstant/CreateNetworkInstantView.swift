@@ -93,6 +93,9 @@ struct CreateNetworkInstantView: View {
                             let result = await viewModel.createInstantAccount(request: request)
                             guard request.isCurrent else { return }
                             if let (jwt, seedphrase) = result {
+                                // it signs in once its own phrase is saved: no
+                                // other network's comes over it meanwhile
+                                SeedphraseChanges.shared.signedIn(byJwt: jwt)
                                 accountResult = InstantAccountResult(jwt: jwt, seedphrase: seedphrase, request: request)
                             }
                         }

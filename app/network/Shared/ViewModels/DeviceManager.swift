@@ -3366,6 +3366,9 @@ extension DeviceManager {
         }
 
         let owner = NetworkClientAuthenticationOwner(networkSpace: networkSpace, localState: localState, api: api)
+        // the sign-in page shows no other network's new recovery phrase from
+        // here on, whatever of this sign-in still fails
+        SeedphraseChanges.shared.signedIn(byJwt: jwt)
         do {
             guard try acceptNetworkLogin({ try localState.setByJwt(jwt) }) else {
                 return .failure(CancellationError())

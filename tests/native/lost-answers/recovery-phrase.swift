@@ -99,6 +99,14 @@ struct Settings {
     }
 }
 
+/// What the server gives for a sign-in to the network.
+func token(_ networkId: String) -> String {
+    let claims = try! JSONSerialization.data(withJSONObject: ["network_id": networkId, "user_id": "person"])
+    let payload = claims.base64EncodedString().replacingOccurrences(of: "+", with: "-")
+        .replacingOccurrences(of: "/", with: "_").replacingOccurrences(of: "=", with: "")
+    return "e30.\(payload).c2ln"
+}
+
 let unsure = "We couldn't confirm whether a new recovery phrase was made. Your previous phrase may no longer work. Make a new one now."
 
 @main
@@ -197,6 +205,39 @@ struct RecoveryPhrase {
         check(left.onSignInPage === first, "the network that signed in again leaves its phrase, and the sign-in page doesn't show it")
         page.dismissSeedphraseSheet()
         check(left.unsaved.isEmpty, "a phrase that is saved shows on the sign-in page")
+
+        // signed out before the answer, and another network's sign-in fails
+        // after the server let it in, before the main screens: its person is on
+        // the sign-in page. Once before the answer, and once after
+        for comesLate in [true, false] {
+            settings = Settings(networkId: "one")
+            page = await settings.open()
+            await settings.regenerate(page, asked: 1)
+            page.setOnScreen(false)
+            if !comesLate {
+                settings.server.gate.open()
+                await until { left.onSignInPage != nil }
+                check(left.onSignInPage === first, "the new phrase came after the sign-out, and the sign-in page doesn't show it")
+            }
+            var told = 0
+            let changed = left.objectWillChange.sink { told += 1 }
+            left.signedIn(byJwt: token("two"))
+            changed.cancel()
+            check(told == 1, "the sign-in page was told \(told) times that another network signs in")
+            check(left.onSignInPage == nil, "another network's sign-in was let in, and its person is shown the phrase")
+            if comesLate {
+                settings.server.gate.open()
+                await until { !left.unsaved.isEmpty }
+            }
+            await pause(20)
+            check(left.unsaved.count == 1 && left.onSignInPage == nil, "another network's sign-in failed, and brought \(left.onSignInPage?.phrase ?? "nothing") back to the sign-in page")
+            left.signedIn(byJwt: "no token")
+            check(left.onSignInPage == nil, "the sign-in of nobody knows whom is shown the phrase")
+            // its own network's, which fails too
+            left.signedIn(byJwt: token("one"))
+            check(left.onSignInPage === first, "the network that signed in again failed, and the sign-in page doesn't show its phrase")
+            first.saved()
+        }
 
         finish()
     }

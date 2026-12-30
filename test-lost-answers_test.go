@@ -166,6 +166,8 @@ func TestANewRecoveryPhraseOutlivesItsSettingsPage(t *testing.T) {
 	runLostAnswers(t, "recovery-phrase", []string{
 		"Main/Account/Settings/SeedphraseChange.swift",
 		"Main/Account/Settings/SettingsViewModel.swift",
+		"Main/Sidecar/Team/TeamInvitationHeld.swift",
+		"Main/Sidecar/Team/TeamSecret.swift",
 		"Shared/Utilities/SdkCallback.swift",
 		"Shared/ViewModels/NetworkUserViewModel.swift",
 	})
@@ -174,13 +176,18 @@ func TestANewRecoveryPhraseOutlivesItsSettingsPage(t *testing.T) {
 // The sign-in page shows a new recovery phrase whose network was signed out
 // before the person had saved it, which is the only way back in by then: the
 // change belonged to the signed-in screens and went with them. The main screens
-// say whose it is, so that no other network is shown it.
+// say whose it is, so that no other network is shown it, and the sign-in itself
+// says so before them: one that failed at its client or its device, or ended
+// before they showed, left its person on the sign-in page with the phrase of the
+// network before.
 func TestANewRecoveryPhraseOutlivesItsSignOut(t *testing.T) {
 	for name, want := range map[string]string{
 		"ContentView.swift": ".modifier(UnsavedSeedphraseSheet( isSignInPage: viewModel.contentViewPath == .authenticate && !isSwitchingNetwork ))",
-		"Main/Account/Settings/UnsavedSeedphraseSheet.swift": "get: { isSignInPage ? changes.onSignInPage : nil },",
-		"iOS/Navigation/MainTabView.swift":                   "NetworkUserViewModel(api: api, networkId: networkId?.idStr)",
-		"mac0S/Navigation/MainNavigationSplitView.swift":     "NetworkUserViewModel(api: api, networkId: networkId?.idStr)",
+		"Main/Account/Settings/UnsavedSeedphraseSheet.swift":               "get: { isSignInPage ? changes.onSignInPage : nil },",
+		"iOS/Navigation/MainTabView.swift":                                 "NetworkUserViewModel(api: api, networkId: networkId?.idStr)",
+		"mac0S/Navigation/MainNavigationSplitView.swift":                   "NetworkUserViewModel(api: api, networkId: networkId?.idStr)",
+		"Shared/ViewModels/DeviceManager.swift":                            "SeedphraseChanges.shared.signedIn(byJwt: jwt) do { guard try acceptNetworkLogin({ try localState.setByJwt(jwt) }) else {",
+		"Authenticate/CreateNetworkInstant/CreateNetworkInstantView.swift": "SeedphraseChanges.shared.signedIn(byJwt: jwt) accountResult = InstantAccountResult(",
 	} {
 		data, err := os.ReadFile(filepath.Join(lostAnswersRoot(t), "app/network", name))
 		if err != nil {

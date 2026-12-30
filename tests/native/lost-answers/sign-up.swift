@@ -128,6 +128,7 @@ func createNetwork() async {
         model = form(server)
         _ = await press(model)
         await pause(200)
+        await until { model.formIsValid }
         check(model.formIsValid, "Continue is off once the sdk no longer waits")
         said = await press(model)
         check(said == wanted, "a refusal after a lost answer says \"\(said)\", not \"\(wanted)\" (the sign-in: \(found))")

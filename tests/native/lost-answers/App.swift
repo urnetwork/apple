@@ -65,6 +65,33 @@ func pause(_ millis: UInt64) async {
     try? await Task.sleep(nanoseconds: millis * 1_000_000)
 }
 
+/// Waits for `done` however busy the machine is; what stays undone is left to
+/// the check that follows.
+@MainActor
+func until(_ done: () -> Bool) async {
+    for _ in 0..<2000 where !done() {
+        await pause(5)
+    }
+}
+
+/// A server's answers, which come when the test says so.
+@MainActor
+final class Gate {
+    private(set) var asked = 0
+    private var waiting: [CheckedContinuation<Void, Never>] = []
+
+    func answer() async {
+        asked += 1
+        await withCheckedContinuation { waiting.append($0) }
+    }
+
+    func open() {
+        let answers = waiting
+        waiting = []
+        answers.forEach { $0.resume() }
+    }
+}
+
 func finish() -> Never {
     print(failures == 0 ? "lost answers: all right" : "lost answers: \(failures) wrong")
     exit(failures == 0 ? 0 : 1)

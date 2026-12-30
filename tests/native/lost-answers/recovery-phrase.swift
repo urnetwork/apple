@@ -38,13 +38,14 @@ final class UNUserNotificationCenter {
 final class Server: UrApiServiceProtocol {
     /// false for answers that are lost
     var answers = true
+    let gate = Gate()
     private(set) var made = 0
 
     private func make() async throws -> SdkSeedphraseResult {
         made += 1
         let phrase = "phrase \(made)"
         let answers = answers
-        await pause(200)
+        await gate.answer()
         guard answers else { throw NSError(domain: SdkApiErrorKindOutcomeUnknown, code: 1) }
         let result = SdkSeedphraseResult()
         result.seedphrase = phrase
@@ -67,9 +68,18 @@ struct Settings {
         return page
     }
 
-    func regenerate(_ page: SettingsView.ViewModel) async {
+    /// Presses it, `asked` being the requests that the server has by then.
+    func regenerate(_ page: SettingsView.ViewModel, asked: Int) async {
         page.confirmRegenerateSeedphrase()
         Task { await page.executePendingSeedphraseAction() }
+        await until { server.gate.asked == asked }
+        await pause(20)
+    }
+
+    /// The answer comes, and `page` shows what it does with it.
+    func answer(_ page: SettingsView.ViewModel, _ shown: () -> Bool) async {
+        server.gate.open()
+        await until { shown() && !page.isRegeneratingSeedphrase }
         await pause(20)
     }
 }
@@ -83,9 +93,9 @@ struct RecoveryPhrase {
         // the page stays
         var settings = Settings()
         var page = await settings.open()
-        await settings.regenerate(page)
+        await settings.regenerate(page, asked: 1)
         check(page.isRegeneratingSeedphrase, "a new phrase is being made, and the page doesn't say so")
-        await pause(300)
+        await settings.answer(page) { page.presentSeedphraseSheet }
         check(page.presentSeedphraseSheet && page.generatedSeedphrase == "phrase 1", "the page that stayed shows \"\(page.generatedSeedphrase)\"")
         check(!page.isRegeneratingSeedphrase, "the page that stayed says that a phrase is still being made")
         page.dismissSeedphraseSheet()
@@ -93,9 +103,9 @@ struct RecoveryPhrase {
         check(!page.presentSeedphraseSheet, "a phrase that is saved shows again")
 
         // it closes before the answer
-        await settings.regenerate(page)
+        await settings.regenerate(page, asked: 2)
         page.setOnScreen(false)
-        await pause(300)
+        await settings.answer(page) { true }
         check(!page.presentSeedphraseSheet, "the closed page shows the phrase to nobody")
         page = await settings.open()
         check(page.presentSeedphraseSheet && page.generatedSeedphrase == "phrase 2", "the new phrase came after Settings closed, the old one is dead, and the next page shows \"\(page.generatedSeedphrase)\"")
@@ -107,23 +117,23 @@ struct RecoveryPhrase {
         // the next page opens before the answer
         settings = Settings()
         page = await settings.open()
-        await settings.regenerate(page)
+        await settings.regenerate(page, asked: 1)
         page.setOnScreen(false)
         let next = await settings.open()
         check(next.isRegeneratingSeedphrase, "the next page doesn't say that a phrase is being made")
-        await settings.regenerate(next)
+        await settings.regenerate(next, asked: 1)
         check(settings.server.made == 1, "a second press made \(settings.server.made) phrases at once")
-        await pause(400)
+        await settings.answer(next) { next.presentSeedphraseSheet }
         check(next.presentSeedphraseSheet && next.generatedSeedphrase == "phrase 1", "the next page shows \"\(next.generatedSeedphrase)\"")
 
         // the answer is lost after the page closed
         settings = Settings()
         settings.server.answers = false
         page = await settings.open()
-        await settings.regenerate(page)
+        await settings.regenerate(page, asked: 1)
         page.setOnScreen(false)
         let reads = networkUserReads
-        await pause(300)
+        await settings.answer(page) { networkUserReads == reads + 1 }
         page = await settings.open()
         check(page.seedphraseError == unsure, "the old phrase may be dead, and the next page says \(page.seedphraseError ?? "nothing")")
         check(networkUserReads == reads + 1, "the account's sign-in methods were read \(networkUserReads - reads) times")
@@ -131,8 +141,8 @@ struct RecoveryPhrase {
         check(page.seedphraseError == nil, "the same line is said twice")
 
         // and while the page stays
-        await settings.regenerate(page)
-        await pause(300)
+        await settings.regenerate(page, asked: 2)
+        await settings.answer(page) { page.seedphraseError != nil }
         check(page.seedphraseError == unsure, "the page that stayed says \(page.seedphraseError ?? "nothing")")
         check(!page.isRegeneratingSeedphrase, "the page that stayed says that a phrase is still being made")
 

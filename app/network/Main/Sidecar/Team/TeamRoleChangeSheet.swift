@@ -196,7 +196,9 @@ enum TeamSignatureWords {
         case SdkSidecarTeamRoleNotAdmitted: return sidecarText("team_role_not_let_in")
         case SdkSidecarViewNotBuilt: return sidecarText("sidecar_state_unavailable")
         case SdkSidecarViewUpdateRequired: return sidecarText("ur_older_than_app")
-        // one whose outcome isn't known is never said to be refused
+        // no answer came, so it may be signed all the same. The question shows
+        // the change that was asked for, not what is saved
+        case SdkSidecarTeamErrorUnknown: return sidecarText("connections_check")
         default: return TeamRefusal(id: errorId, message: "")?.words ?? sidecarText("storage_act_refused")
         }
     }

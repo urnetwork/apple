@@ -460,3 +460,13 @@ func TestEveryAccountChangeWordsAFailureByTheSdksKind(t *testing.T) {
 		}
 	}
 }
+
+// A signature on a Team's change whose answer was lost says to look before
+// another one, as on android, windows and linux. It said "This shows what's
+// saved" over a question that still showed the change asked for.
+func TestATeamSignatureWithoutAnAnswerSaysToLook(t *testing.T) {
+	const sheet = "app/network/Main/Sidecar/Team/TeamRoleChangeSheet.swift"
+	apiOutcomesRequire(t, sheet, apiOutcomesCode(t, sheet),
+		`case SdkSidecarTeamErrorUnknown: return sidecarText("connections_check")`,
+	)
+}

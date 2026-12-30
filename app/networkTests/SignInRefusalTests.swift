@@ -121,6 +121,17 @@ final class SignInRefusalTests: XCTestCase {
         XCTAssertEqual(createNetworkFailureMessage(NetworkCreateError.refused(message: "401 Network name not available")), "Network name not available")
     }
 
+    // The account is there and this device isn't signed in to it: no line says
+    // that making the account failed.
+    func testADeviceThatDidNotSignInToANewAccountSaysThatItIsThere() {
+        let failure = NSError(domain: "test", code: 1)
+        let signIn = deviceSignInFailureText(failure, newNetwork: true)
+        let again = deviceSignInFailureText(failure, newNetwork: true, triesAgain: true)
+        XCTAssertEqual(signIn, String(localized: "Your account may already have been created. Sign in to continue."))
+        XCTAssertEqual(again, String(localized: "Your account was created, but this device couldn't finish signing in. Try again."))
+        XCTAssertEqual(deviceSignInFailureText(failure, newNetwork: false), Self.signInLine)
+    }
+
     func testASignUpRefusalByCodeShowsTheGenericLine() {
         XCTAssertEqual(createNetworkFailureMessage(NetworkCreateError.refused(message: "invalid_request")), Self.createLine)
         XCTAssertEqual(createNetworkFailureMessage(NetworkCreateError.refused(message: " ")), Self.createLine)

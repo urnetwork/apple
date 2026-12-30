@@ -56,10 +56,14 @@ func sidecarFoundationRead(t *testing.T, rel string) string {
 	return string(data)
 }
 
-// A file of a repository beside this one. Without it nothing is tested, and the test says so.
+// A file of a repository beside this one, the sdk's from URNETWORK_SDK_SOURCE where that names it. Without it nothing is tested, and the test says so.
 func sidecarFoundationBeside(t *testing.T, rel string) string {
 	t.Helper()
-	data, err := os.ReadFile(filepath.Join(sidecarFoundationRoot(t), "..", rel))
+	path := filepath.Join(sidecarFoundationRoot(t), "..", rel)
+	if name, isSdk := strings.CutPrefix(rel, "sdk/"); isSdk && os.Getenv("URNETWORK_SDK_SOURCE") != "" {
+		path = filepath.Join(os.Getenv("URNETWORK_SDK_SOURCE"), name)
+	}
+	data, err := os.ReadFile(path)
 	if os.IsNotExist(err) {
 		t.Skipf("NOT TESTED: %s is not beside this repository", rel)
 	}
@@ -450,8 +454,65 @@ func TestSidecarRefusalCodesAreTheSdks(t *testing.T) {
 	}
 }
 
-// A line of the sdk that the app has no words for is left out, and with it what a yes does. The ids without a text here
-// are ur.io's.
+// The storage bar's kinds and buttons are the sdk's, which has no list of them that the app is compiled against: a kind
+// that isn't known here shows no bar. An older sdk beside this repository may have fewer.
+func TestSidecarStorageBarNamesAreTheSdks(t *testing.T) {
+	rules := sidecarFoundationBeside(t, "sdk/sidecar_shell_rules.go")
+	// none is no bar, and provider is where one comes from; a kind whose names aren't known is said as another
+	kinds := sidecarFoundationGoValues(sidecarFoundationBeside(t, "sdk/sidecar_storage_bar.go"), "sidecarStorageBar")
+	kinds = slices.DeleteFunc(kinds, func(kind string) bool { return kind == "none" || kind == "provider" })
+	_, said, _ := strings.Cut(rules, "saidKindId() string {")
+	said, _, _ = strings.Cut(said, "\n}")
+	for _, match := range regexp.MustCompile(`return "(\w+)"`).FindAllStringSubmatch(said, -1) {
+		kinds = append(kinds, match[1])
+	}
+	_, bar, _ := strings.Cut(sidecarFoundationRead(t, "app/network/Shared/Sidecar/Shell/SidecarShellScreen.swift"), "struct SidecarMigrationBar: Equatable {")
+	bar, _, _ = strings.Cut(bar, "\n}")
+	bar = strings.ReplaceAll(bar, "\n    ", "\n")
+	for name, want := range map[string][]string{"Kind": kinds, "Action": sidecarFoundationGoValues(rules, "SidecarShellBarAction")} {
+		got := sidecarFoundationSwiftCases(t, bar, name)
+		if len(want) == 0 {
+			t.Errorf("the sdk's source has no %s of the bar; update this test", name)
+		}
+		for _, id := range want {
+			if !slices.Contains(got, id) {
+				t.Errorf("the sdk's bar has the %s %q, and SidecarMigrationBar.%s doesn't", name, id, name)
+			}
+		}
+	}
+	// what a plan offers is in no list of moves: the page has to look for it, as it does from Storage
+	for path, code := range map[string]string{
+		"app/network/Main/Sidecar/Shell/MigrationBar.swift":        "guard let page = bar.page else { return }",
+		"app/network/Main/Sidecar/Shell/SidecarAccountRoute.swift": "kind == .offer ? .sidecar(.storage(.moveTo(.pro))) : AccountNavigationPath(screenId: screenId)",
+	} {
+		if !strings.Contains(sidecarFoundationRead(t, path), code) {
+			t.Errorf("%s: the button of an offer opens the move's page without what it is to look for: no %s", path, code)
+		}
+	}
+}
+
+// The names that the sdk puts together itself: for a person on Pro, for who has no name, and where the storage comes from or
+// goes to.
+func sidecarFoundationComposed(source string) []string {
+	names := []string{}
+	for _, put := range []struct {
+		call string
+		ends []string
+	}{
+		{`\bword\("(\w+)"\)`, []string{"_pro"}},
+		{`\bsay\("(\w+)", \w+, `, []string{"_unnamed", "_device", "_unnamed_device"}},
+		{`\bsay\("(\w+)", \w+\)`, []string{"_urnetwork"}},
+	} {
+		for _, match := range regexp.MustCompile(put.call).FindAllStringSubmatch(source, -1) {
+			for _, end := range put.ends {
+				names = append(names, match[1]+end)
+			}
+		}
+	}
+	return names
+}
+
+// A line of the sdk that the app has no words for is left out, and with it what a yes does.
 func TestSidecarStorageLinesAreTheSdks(t *testing.T) {
 	words := sidecarFoundationWords(t)
 	swift := ""
@@ -460,17 +521,152 @@ func TestSidecarStorageLinesAreTheSdks(t *testing.T) {
 			swift += source
 		}
 	}
+	// what only a page in a browser gets, ur.io's
+	browser := []string{"storage_home_offer_browser", "storage_move_blocked_reload", "storage_move_blocked_session", "storage_move_load", "storage_move_load_failed"}
 	id := regexp.MustCompile(`"((?:account|compute|other_device|storage|takeout)_[a-z_]+)"`)
-	for _, rel := range []string{"sdk/sidecar_storage_home.go", "sdk/sidecar_storage_move_words.go"} {
-		found := id.FindAllStringSubmatch(sidecarFoundationBeside(t, rel), -1)
+	for _, rel := range []string{"sdk/sidecar_storage_home.go", "sdk/sidecar_storage_move_words.go", "sdk/sidecar_storage_stays.go"} {
+		source := sidecarFoundationBeside(t, rel)
+		found := id.FindAllStringSubmatch(source, -1)
 		if len(found) == 0 {
 			t.Errorf("%s names no line", rel)
 		}
+		names := sidecarFoundationComposed(source)
 		for _, match := range found {
-			if _, ok := words[match[1]]; ok && !strings.Contains(swift, `"`+match[1]+`"`) {
-				t.Errorf("%s has the line %s, and no Swift file of Storage draws it", rel, match[1])
+			names = append(names, match[1])
+		}
+		for _, name := range names {
+			_, ok := words[name]
+			if !ok && !slices.Contains(browser, name) {
+				t.Errorf("%s has the line %s, and Sidecar.xcstrings has no words for it", rel, name)
+			}
+			if ok && !strings.Contains(swift, `"`+name+`"`) {
+				t.Errorf("%s has the line %s, and no Swift file of Storage draws it", rel, name)
 			}
 		}
+	}
+}
+
+// A button that the app doesn't know isn't drawn, and a storage in an enclave that waits for its person, in a state or for
+// a reason without words, says nothing.
+func TestSidecarStorageButtonsAndEnclaveAreTheSdks(t *testing.T) {
+	names := func(rel, pattern string) []string {
+		names := []string{}
+		for _, match := range regexp.MustCompile(pattern).FindAllStringSubmatch(sidecarFoundationBeside(t, rel), -1) {
+			names = append(names, match[1])
+		}
+		if len(names) == 0 {
+			t.Errorf("%s has no %s; update this test", rel, pattern)
+		}
+		return names
+	}
+	lines := sidecarFoundationRead(t, "app/network/Main/Sidecar/Storage/StorageLines.swift")
+	_, acts, _ := strings.Cut(lines, "init?(_ actionId: String) {")
+	acts, _, _ = strings.Cut(acts, "\n    }")
+	for _, name := range names("sdk/sidecar_storage_home.go", `(?m)^\s*(SidecarStorageAction\w+)\s*=\s*"\w+"`) {
+		if !regexp.MustCompile(`\bSdk` + name + `\b`).MatchString(acts) {
+			t.Errorf("a button of the storage's pages can be %s, and StorageAct doesn't know it", name)
+		}
+	}
+	_, buttons, _ := strings.Cut(lines, "static func button(_ wordId: String) -> String? {")
+	buttons, _, _ = strings.Cut(buttons, "\n    }")
+	for _, word := range names("sdk/sidecar_storage_move_words.go", `\.button\(\w+, "(\w+)"`) {
+		if !strings.Contains(buttons, `"`+word+`"`) {
+			t.Errorf("a button of the storage's pages says %s, which StorageLineWords.button has no words for", word)
+		}
+	}
+	notice := sidecarFoundationRead(t, "app/network/Main/Sidecar/Storage/StorageEnclaveNotice.swift")
+	for _, name := range names("sdk/sidecar_storage_enclave_view_controller.go", `(?m)^\s*(SidecarStorageEnclave\w+)\s*=\s*"\w+"`) {
+		if !regexp.MustCompile(`case [^:]*\bSdk` + name + `\b[^:]*:\s+return |stateId == Sdk` + name + ` \{\s+return `).MatchString(notice) {
+			t.Errorf("a storage in an enclave can be %s, and StorageEnclaveWords has no sentence for it", name)
+		}
+	}
+	for _, rel := range []string{"Storage/StorageView.swift", "Storage/StorageMoveView.swift", "Bot/Run/BotRunView.swift"} {
+		if !strings.Contains(sidecarFoundationRead(t, "app/network/Main/Sidecar/"+rel), "StorageEnclaveNotice(") {
+			t.Errorf("%s doesn't say that the storage's enclave waits", rel)
+		}
+	}
+}
+
+// What the sdk says of the storage, its copies, a device that stays listed, a published name's sign-in and the data that
+// earlier sign-ins left: a state or a reason that the page doesn't know shows nothing, or another's sentence.
+func TestSidecarPageStatesAreTheSdks(t *testing.T) {
+	for _, page := range []struct {
+		swift string
+		begin string
+		end   string
+		sdk   string
+		names string
+		// which of them the page leaves to its default, by how they begin
+		others []string
+	}{
+		{"Main/Sidecar/Storage/StorageWords.swift", "static func moving(_ moving: StorageScreen.Moving) -> String {", "\n    }",
+			"sidecar_storage_rules.go", "SidecarStorageMoving", []string{"SidecarStorageMovingNow"}},
+		{"Main/Sidecar/Storage/StorageCopiesView.swift", "private static func state(_ row: StorageCopiesScreen.Row) -> String? {", "\n    }",
+			"sidecar_storage_copies_view_controller.go", "SidecarStorageCopy", []string{"SidecarStorageCopyAction", "SidecarStorageCopyGroup"}},
+		{"Main/Sidecar/Bridge/BridgeSignInView.swift", "static func rules(_ reasonId: String) -> String {", "\n    }",
+			"sidecar_bridge_sign_in_view_controller.go", "SidecarBridgeRules", []string{"SidecarBridgeRulesDevice"}},
+		// a removal's two; the list's own are the page's, and a list in pages is never too long
+		{"Main/Account/ManageDevices/ManageDevicesView.swift", "static func removal(_ state: ManageDevicesState) -> String? {", "\n    }",
+			"manage_devices_view_controller.go", "ManageDevicesErrorRemove", nil},
+		// "refused" and "unavailable" are what the default says
+		{"Main/Sidecar/Cloud/CloudWords.swift", "static func error(_ errorId: String, text: String, cloudId: String) -> String {", "\n    }",
+			"sidecar_cloud_view_rules.go", "SidecarCloudError", []string{"SidecarCloudErrorRefused", "SidecarCloudErrorUnavailable"}},
+		{"Authenticate/LoginInitial/LeftData.swift", "import URnetworkSdk", "/// The button, with its question.",
+			"sidecar_left_data_view_controller.go", "SidecarLeftData", []string{"SidecarLeftDataAsked"}},
+	} {
+		_, source, _ := strings.Cut(sidecarFoundationRead(t, "app/network/"+page.swift), page.begin)
+		source, _, ended := strings.Cut(source, page.end)
+		found := regexp.MustCompile(`(?m)^\s*(`+page.names+`\w+)\s*=\s*"\w+"`).FindAllStringSubmatch(sidecarFoundationBeside(t, "sdk/"+page.sdk), -1)
+		if !ended || len(found) == 0 {
+			t.Errorf("%s has no %q, or %s no %s*; update this test", page.swift, page.begin, page.sdk, page.names)
+		}
+		for _, match := range found {
+			isOther := func(other string) bool { return strings.HasPrefix(match[1], other) }
+			if !slices.ContainsFunc(page.others, isOther) && !regexp.MustCompile(`\bSdk`+match[1]+`\b`).MatchString(source) {
+				t.Errorf("the sdk can say %s, and %s has no words for it", match[1], page.swift)
+			}
+		}
+	}
+	for path, codes := range map[string][]string{
+		"Main/Sidecar/Storage/StorageCopiesView.swift":       {`if screen.isHolderLocked { lines.append(sidecarText("storage_copy_holder_locked", holder)) }`},
+		"Main/Sidecar/Bridge/BridgeSignInView.swift":         {"BridgeSignInWords.rules(screen.rulesReasonId)"},
+		"Main/Account/ManageDevices/ManageDevicesView.swift": {"ManageDevicesLabels.removal(state)"},
+		"Authenticate/LoginInitial/LeftData.swift":           {"if screen.isUrs { isNamingUr = true }", `sidecarText("sign_out_own_ur", sidecarAddress("ur logout"))`},
+		"Main/Sidecar/Storage/StorageCopiesController.swift": {"isHolderLocked: snapshot.holderLocked"},
+		"Main/Sidecar/Bridge/BridgeSignInController.swift":   {"next.rulesReasonId = snapshot.rulesReasonId"},
+	} {
+		source := sidecarFoundationRead(t, "app/network/"+path)
+		for _, code := range codes {
+			if !strings.Contains(source, code) {
+				t.Errorf("%s doesn't say it: no %s", path, code)
+			}
+		}
+	}
+	// a device with a storage of its own has a row that brings its files in, and no sentence that it can't. Why its storage
+	// stands apart otherwise is said
+	storage := sidecarFoundationRead(t, "app/network/Main/Sidecar/Storage/StorageWords.swift")
+	for name, isSaid := range map[string]bool{
+		"storage_apart_keeps_own": false, "storage_apart_outside": false,
+		"storage_apart_signed_out": true, "storage_apart_further": true, "storage_apart_some_left": true,
+	} {
+		if has := strings.Contains(storage, `"`+name+`"`); has && !isSaid {
+			t.Errorf("Storage says that this device's own files can't come in, which its row does (owner decision 1593): %s", name)
+		} else if !has && isSaid {
+			t.Errorf("Storage doesn't say why it stands apart: no %s", name)
+		}
+	}
+}
+
+// A Mac's app is a device of its own beside an ur in the terminal (owner decision 1231), so what it erases is its own: the
+// question must not say that the terminal is signed out too, which only an app that shares ur's data can say.
+func TestTheEraseOfAMacsAppLeavesTheTerminalAlone(t *testing.T) {
+	left := sidecarFoundationRead(t, "app/network/Authenticate/LoginInitial/LeftData.swift")
+	host := sidecarFoundationRead(t, "app/network/Shared/Sidecar/Core/SidecarAppConnection.swift")
+	if !strings.Contains(host, "SdkSidecarAppHost") || strings.Contains(host, "SdkSidecarDaemon") {
+		t.Fatal("the app's sidecar is no longer its own alone: say here what its erase does to ur")
+	}
+	if strings.Contains(left, "left_data_ur_too") {
+		t.Error("the question says that ur in the terminal is signed out too, which the app's erase doesn't do")
 	}
 }
 

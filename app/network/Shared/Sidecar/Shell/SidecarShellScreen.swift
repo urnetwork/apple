@@ -116,6 +116,8 @@ struct SidecarMigrationBar: Equatable {
         case ends
         /// the plan has ended, and our servers delete the files soon
         case planEnd = "plan_end"
+        /// the plan keeps storage with our servers, and a device still has it
+        case offer
     }
 
     /// what its button does, an SdkSidecarShellBarAction… name
@@ -134,7 +136,7 @@ struct SidecarMigrationBar: Equatable {
     var skippedRepoNames: [String] = []
     /// until a countdown's or a grace's end, 1 at the least; 0 for none
     var daysLeft: Int64 = 0
-    /// what a plan's end says, a title and a sentence
+    /// what a plan's end says, a title and a sentence, and an offer, a sentence
     var lines: [StorageLine] = []
     var action: Action?
     /// the screen its button opens

@@ -161,6 +161,9 @@ func (self *profileScanLexer) code(interpolation bool, depth int) error {
 			// Reject ambiguous slash literals before their quotes or comment
 			// markers can hide code. Division binds to a same-line operand,
 			// or may continue across lines with whitespace on both sides.
+			// After a closing brace, which ends a closure's value or a block,
+			// it needs that whitespace too: no bare regex literal starts with
+			// a space.
 			if rest[0] == '/' {
 				previous := ""
 				previousLine := 0
@@ -172,7 +175,7 @@ func (self *profileScanLexer) code(interpolation bool, depth int) error {
 				rightSpace := len(rest) > 1 && strings.ContainsRune(" \t\r\n", rune(rest[1]))
 				keyword := strings.Contains(" return throw try await yield consume copy case in where if while guard switch let var else for do catch defer repeat as is ", " "+previous+" ")
 				if previous == "" || keyword || previousLine != self.line && !leftSpace || leftSpace != rightSpace ||
-					!(profileScanIdentifier(previous[0]) || previous == ")" || previous == "]") {
+					!(profileScanIdentifier(previous[0]) || previous == ")" || previous == "]" || previous == "}" && leftSpace) {
 					return fmt.Errorf("unsupported regex literal or prefix slash")
 				}
 			}

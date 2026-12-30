@@ -57,6 +57,7 @@ struct StorageEnclaveTests {
         #expect(ending.act == .update)
         #expect(line(SdkSidecarStorageEnclaveMoveOut).act == .move)
         #expect(line(SdkSidecarStorageEnclaveOpening).act == nil)
+        #expect(line(SdkSidecarStorageEnclaveEnded).act == nil)
         #expect(StorageEnclaveLine().act == nil)
     }
 
@@ -74,6 +75,11 @@ struct StorageEnclaveTests {
             )
         }
         #expect(line(SdkSidecarStorageEnclaveEnded).act == nil)
+        // one that is locked and has to go is opened first
+        var locked = line(SdkSidecarStorageEnclaveLocked)
+        locked.canUnlock = true
+        locked.alsoMovesOut = true
+        #expect(locked.act == .unlock)
     }
 
     @Test func aRefusalHasTheAppsOwnWords() {

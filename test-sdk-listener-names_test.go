@@ -38,11 +38,13 @@ func splitsInSwift(name string) bool {
 }
 
 var sdkListenerType = regexp.MustCompile(`\b(?:class|actor|struct|extension)\s+(\w+)[^{\n]*\bSdk\w+Protocol\b[^{]*\{`)
-// A static one is Swift's own helper: an sdk protocol asks for none.
-var unlabeledMethod = regexp.MustCompile(`(\bstatic\s+)?\bfunc\s+(\w+)\(\s*_\s`)
+
+// A static one, or a class's own, is Swift's own helper: an sdk protocol asks for none.
+var unlabeledMethod = regexp.MustCompile(`(\b(?:static|class)\s+)?\bfunc\s+(\w+)\(\s*_\s`)
 
 // The methods of a source's sdk listeners that don't have Swift's name, and
-// how many methods were read.
+// how many methods were read. A type's own method is none that a protocol of
+// the sdk asks for.
 func splitListenerMethods(source string) (split []string, readCount int) {
 	for _, match := range sdkListenerType.FindAllStringSubmatchIndex(source, -1) {
 		depth, end := 1, match[1]
@@ -124,6 +126,9 @@ func TestSplitListenerNameIsFound(t *testing.T) {
 	}
 	if split, _ := splitListenerMethods(strings.Replace(listener, "%(_ snapshot", "sign(inMethodsChanged snapshot", 1)); len(split) != 0 {
 		t.Errorf("Swift's own name is reported: %v", split)
+	}
+	if split, count := splitListenerMethods(strings.Replace(strings.Replace(listener, "func %", "static func %", 1), "%", "nameInCloud", 1)); len(split) != 0 || count != 0 {
+		t.Errorf("a type's own method is read as the listener's: %v in %d", split, count)
 	}
 	helper := "    static func nameInCloud(_ name: String) -> String {\n    }\n}\n"
 	if split, count := splitListenerMethods(strings.Replace(strings.Replace(listener, "%", "signInMethodsChanged", 1), "}\n}\n", "}\n"+helper, 1)); len(split) != 1 || count != 1 {

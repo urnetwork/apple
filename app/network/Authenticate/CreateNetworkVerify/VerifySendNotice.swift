@@ -15,6 +15,8 @@ enum VerifySendNotice: Hashable {
     case sent
     case rateLimited(minutes: Int)
     case sendFailed
+    /// the call ended with no answer, so a code may be on its way
+    case unconfirmed
     case serverMessage(String)
 
     static let sendFailedCode = SdkAuthVerifySendErrorCodeSendFailed
@@ -47,6 +49,11 @@ enum VerifySendNotice: Hashable {
         return .sendFailed
     }
 
+    /// The notice for a call that failed.
+    static func callFailed(_ error: Error) -> VerifySendNotice {
+        ApiFailure.of(error)?.outcomeUnknown == true ? .unconfirmed : .sendFailed
+    }
+
     static func decide(transportError: Bool, sendError: SdkAuthVerifySendError?) -> VerifySendNotice {
         return decide(
             transportError: transportError,
@@ -65,6 +72,8 @@ enum VerifySendNotice: Hashable {
             return String(localized: "Too many attempts. You can request a new code in \(minutes) minutes.")
         case .sendFailed:
             return String(localized: "There was an error sending the verification code.")
+        case .unconfirmed:
+            return String(localized: "We couldn't confirm the code was sent. Check your inbox before asking for another.")
         case .serverMessage(let message):
             return message
         }
@@ -79,6 +88,8 @@ enum VerifySendNotice: Hashable {
             return String(localized: "Too many attempts. You can request a new reset link in \(minutes) minutes.")
         case .sendFailed:
             return String(localized: "Error sending password reset link")
+        case .unconfirmed:
+            return String(localized: "We couldn't confirm the reset link was sent. Check your inbox before asking for another.")
         case .serverMessage(let message):
             return message
         }
@@ -145,11 +156,13 @@ enum PasswordResetSendError: Error {
     case resultInvalid
 }
 
-// A request error is a failure; otherwise the notice for the server's answer,
+// A request error is a failure, unless it leaves open whether the link was
+// sent, which the notice says. Otherwise the notice for the server's answer,
 // where only `sent` means the link was sent.
 func passwordResetOutcome(result: SdkAuthPasswordResetResult?, err: Error?) -> Result<VerifySendNotice, Error> {
     if let err = err {
-        return .failure(err)
+        let notice = VerifySendNotice.callFailed(err)
+        return notice == .unconfirmed ? .success(notice) : .failure(err)
     }
     guard let result = result else {
         return .failure(PasswordResetSendError.resultInvalid)

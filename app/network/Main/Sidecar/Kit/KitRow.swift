@@ -25,6 +25,8 @@ enum KitEnd {
     case chip(String, KitTone = .neutral)
     /// the row is a switch: a tap anywhere on it changes it
     case toggle(isOn: Bool, onChange: (Bool) -> Void)
+    /// the row will be a switch, once it is known whether it is on: its room
+    case unreadToggle
     /// the row is one of a choice of one: a check on the chosen
     case choice(isChosen: Bool)
     /// one text action. On a row with no tap of its own the whole row does it
@@ -123,6 +125,12 @@ struct KitRow<Leading: View>: View {
         switch end {
         case .toggle(let isOn, let onChange):
             KitRowToggle(isOn: Binding(get: { isOn }, set: onChange), content: content)
+        case .unreadToggle:
+            HStack(spacing: 0) {
+                content
+                KitRowSwitch(isOn: false)
+                    .hidden()
+            }
         case .act(let act) where action == nil:
             Button(action: act.run) {
                 content
@@ -366,9 +374,7 @@ private struct KitRowToggle<Content: View>: View {
         } label: {
             HStack(spacing: 0) {
                 content
-                // it only shows what the row is: the row is what is pressed
-                KitSwitchMark(isOn: isOn)
-                    .padding(.trailing, KitSpace.edge)
+                KitRowSwitch(isOn: isOn)
             }
         }
         .buttonStyle(KitRowButtonStyle())
@@ -378,6 +384,16 @@ private struct KitRowToggle<Content: View>: View {
             }
             .toggleStyle(.switch)
         }
+    }
+}
+
+/// It only shows what the row is: the row is what is pressed.
+private struct KitRowSwitch: View {
+    let isOn: Bool
+
+    var body: some View {
+        KitSwitchMark(isOn: isOn)
+            .padding(.trailing, KitSpace.edge)
     }
 }
 

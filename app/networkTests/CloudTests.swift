@@ -207,6 +207,9 @@ struct CloudTests {
         for (id, key) in [
             (SdkSidecarCloudErrorSignInEnded, "cloud_error_sign_in_ended"),
             (SdkSidecarCloudErrorOtherAccount, "cloud_error_other_account"),
+            (SdkSidecarCloudErrorOtherMember, "sidecar_state_other_sign_in"),
+            (SdkSidecarCloudErrorReplaced, "sign_in_replaced"),
+            (SdkSidecarCloudErrorTierOff, "model_tiers_enclave_off"),
         ] {
             #expect(CloudWords.error(id, text: "The core's English.", cloudId: SdkSidecarCloudGoogle) == sidecarText(key))
         }

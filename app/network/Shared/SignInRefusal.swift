@@ -95,6 +95,25 @@ func signInFailureText(
         ?? generic
 }
 
+/// The line for an account that is there while this device couldn't sign in to
+/// it (DeviceManager.authenticateNetworkClient). To make a new account again
+/// would be refused, so its line says to sign in, unless `triesAgain`: the next
+/// try is the same sign-in.
+func deviceSignInFailureText(_ error: Error, newNetwork: Bool, triesAgain: Bool = false) -> String {
+    if let message = SessionLimitReachedError.message(for: error) {
+        return message
+    }
+    if newNetwork {
+        return triesAgain
+            ? String(localized: "Your account was created, but this device couldn't finish signing in. Try again.")
+            : String(localized: "Your account may already have been created. Sign in to continue.")
+    }
+    if ApiFailure.of(error)?.outcomeUnknown == true {
+        return String(localized: "We couldn't confirm this device was signed in. Try again.")
+    }
+    return String(localized: "There was an error logging in")
+}
+
 /// The add sign-in method sheet's line for a failed AddAuth: the server's
 /// words for a refusal it worded, `generic` for a refusal without them; a
 /// wallet signature from another account, and Apple's own sign-in failure,

@@ -55,7 +55,7 @@ struct CreateNetworkInstantView: View {
 
                 Spacer().frame(height: KitSpace.xxl)
 
-                KitCheckBox(isOn: $viewModel.termsAgreed, isBusy: viewModel.isCreatingAccount, takesLabel: false) {
+                KitCheckBox(isOn: $viewModel.termsAgreed, isEnabled: !viewModel.detailsHeld, isBusy: viewModel.isCreatingAccount, takesLabel: false) {
                     Text("I agree to URnetwork's [Terms and Services](https://ur.io/terms) and [Privacy Policy](https://ur.io/privacy)")
                         .foregroundColor(themeManager.currentTheme.textMutedColor)
                         .font(themeManager.currentTheme.secondaryBodyFont)
@@ -65,7 +65,7 @@ struct CreateNetworkInstantView: View {
                 Spacer().frame(height: KitSpace.l)
 
                 // the marketing opt-out shown at collection: on by default, one tap off
-                UrSwitchToggle(isOn: $viewModel.productUpdates, isBusy: viewModel.isCreatingAccount) {
+                UrSwitchToggle(isOn: $viewModel.productUpdates, isEnabled: !viewModel.detailsHeld, isBusy: viewModel.isCreatingAccount) {
                     Text("Periodic product updates")
                         .foregroundColor(themeManager.currentTheme.textMutedColor)
                         .font(themeManager.currentTheme.secondaryBodyFont)
@@ -78,7 +78,7 @@ struct CreateNetworkInstantView: View {
                 // Account (the Windows sign-up's bonus code field)
                 ReferralCodeFieldView(
                     entry: viewModel.referralEntry,
-                    isEnabled: !viewModel.isCreatingAccount,
+                    isEnabled: detailsEnabled,
                     accessibilityIdentifier: "acceptance.instant.referral"
                 )
 
@@ -93,16 +93,21 @@ struct CreateNetworkInstantView: View {
                             let result = await viewModel.createInstantAccount(request: request)
                             guard request.isCurrent else { return }
                             if let (jwt, seedphrase) = result {
+                                // it signs in once its own phrase is saved: no
+                                // other network's comes over it meanwhile
+                                SeedphraseChanges.shared.signedIn(byJwt: jwt)
                                 accountResult = InstantAccountResult(jwt: jwt, seedphrase: seedphrase, request: request)
                             }
                         }
                     },
-                    enabled: viewModel.formIsValid,
+                    enabled: viewModel.formIsValid && !viewModel.isHeld,
                     isProcessing: viewModel.isCreatingAccount,
                     accessibilityIdentifier: "acceptance.instant.create"
                 )
 
                 Spacer().frame(height: KitSpace.s)
+
+                StillWorkingText(active: viewModel.isCreatingAccount)
 
                 UrInlineErrorText(message: viewModel.errorMessage)
 
@@ -151,6 +156,12 @@ struct CreateNetworkInstantView: View {
             .sheetHeld(true)
         }
         #endif
+    }
+
+    /// The form is the person's: no create runs, and no sign-up without an
+    /// answer waits for the same details.
+    private var detailsEnabled: Bool {
+        !viewModel.isCreatingAccount && !viewModel.detailsHeld
     }
 
     private func complete(_ result: InstantAccountResult) {

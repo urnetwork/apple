@@ -207,6 +207,10 @@ struct ContentView: View {
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .modifier(BittensorKeySignOutAlert())
+        // not over the way to another of the person's networks
+        .modifier(UnsavedSeedphraseSheet(
+            isSignInPage: viewModel.contentViewPath == .authenticate && !isSwitchingNetwork
+        ))
         // the account's sign-in needs signing in again while this device
         // stays signed in and connected (AccountSignInNotice): the main
         // screens say so until the user dismisses it; the next sign-in or
@@ -484,11 +488,7 @@ struct ContentView: View {
                     offersUpgrade: clientLimit.offersUpgrade
                 )
             } else {
-                // the account's cap of active sessions says how to free one
-                snackbarManager.showSnackbar(message: SessionLimitReachedError.message(for: error)
-                    ?? (isSwitchingNetwork
-                        ? String(localized: "There was an error logging in")
-                        : String(localized: "There was an error creating your network. Please try again later.")))
+                snackbarManager.showSnackbar(message: deviceSignInFailureText(error, newNetwork: login.newNetwork))
             }
         }
     }
@@ -526,8 +526,7 @@ struct ContentView: View {
                 if let clientLimit = error as? NetworkClientLimitError {
                     signInRetryMessage = ClientLimitNotice.body(offersUpgrade: clientLimit.offersUpgrade)
                 } else {
-                    signInRetryMessage = SessionLimitReachedError.message(for: error)
-                        ?? String(localized: "There was an error creating your network. Please try again later.")
+                    signInRetryMessage = deviceSignInFailureText(error, newNetwork: limit.login.newNetwork, triesAgain: true)
                 }
             }
         }

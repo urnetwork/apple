@@ -29,9 +29,9 @@ extension LoginAuthCodeView {
         /// sign-in (SessionLimitReachedError), not the code
         @Published private(set) var sessionLimitReached: Bool = false
 
-        /// with loginFailed: the server's words for its refusal, nil when it
-        /// sent none a person can read or the call itself failed
-        /// (signInErrorWords, the sdk's SignInErrorText)
+        /// with loginFailed: the server's words for its refusal
+        /// (signInErrorWords, the sdk's SignInErrorText), or that nobody can
+        /// tell whether the sign-in went through; nil for this screen's line
         @Published private(set) var refusalWords: String?
 
         init(urApiService: UrApiServiceProtocol) {
@@ -64,9 +64,17 @@ extension LoginAuthCodeView {
             } catch {
                 guard request?.isCurrent != false else { return .failure(CancellationError()) }
                 self.isLoading = false
+                if ApiFailure.of(error)?.outcomeUnknown == true {
+                    // it may be used up: a new one goes in, and an old one's
+                    // line goes with it, so before the lines below
+                    self.authCode = ""
+                }
                 self.loginFailed = true
                 self.sessionLimitReached = error is SessionLimitReachedError
                 self.refusalWords = signInErrorWords(for: error)
+                    ?? (ApiFailure.of(error)?.outcomeUnknown == true
+                        ? String(localized: "We couldn't confirm the sign-in. The code may have been used: get a new code and try again.")
+                        : nil)
                 return .failure(error)
             }
         }

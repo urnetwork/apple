@@ -3,7 +3,8 @@
 //  URnetwork
 //
 //  The skills of this release (DESIGN-UI T54), under the ones the person
-//  imported, and one of either beside the list or over it.
+//  imported, and one of either beside the list or over it. A search also finds
+//  those of SkillHub's library on this device, under them.
 //
 
 import SwiftUI
@@ -128,7 +129,7 @@ private struct BotSkillsList: View {
         KitSection { KitSearch(text: $query, label: sidecarText("skills_search")) }
         if screen.matchCount == 0 {
             KitSection {
-                KitMessage(text: sidecarText("search_none_found", sidecarName(screen.search)), isInCard: true)
+                KitMessage(text: noneFound(screen), isInCard: true)
             }
         }
         ForEach(screen.categories) { category in
@@ -142,6 +143,37 @@ private struct BotSkillsList: View {
             }
         }
         KitPageNote(sidecarText("skills_folder"))
+        if let shown = screen.libraryShown {
+            library(screen, shown)
+        }
+    }
+
+    /// Of the release alone where the library, under it, may have some.
+    private func noneFound(_ screen: BotSkillsScreen) -> String {
+        let search = sidecarName(screen.search)
+        return screen.libraryShown == nil
+            ? sidecarText("search_none_found", search) : sidecarText("skills_none_found", search)
+    }
+
+    /// Under the note that URnetwork chose the ones over it, which is not so of
+    /// these.
+    private func library(_ screen: BotSkillsScreen, _ shown: KitShown) -> some View {
+        KitSection(title: sidecarText("skill_library_from")) {
+            KitRead(
+                shown: shown,
+                words: .page(
+                    empty: sidecarText("search_none_found", sidecarName(screen.search)),
+                    failed: sidecarText("skill_library_alone_unread")
+                ),
+                skeletonCount: 3,
+                isInCard: true,
+                onRetry: { controller?.retry() }
+            ) {
+                KitRows(rows: screen.library) { skill in
+                    BotLibrarySkillRow(skill: skill, onGet: controller.map { controller in { controller.get(skill) } })
+                }
+            }
+        }
     }
 
     private func end(_ skill: BotSkill) -> KitEnd {
@@ -151,7 +183,38 @@ private struct BotSkillsList: View {
         if skill.isImported {
             return .go(sidecarText("programs_imported"))
         }
-        return screen?.isNotYet == true ? .go() : .go(BotSkillWords.perHour(skill.pricePerHourNanoUsd))
+        // 0 is no price to tell, not one of nothing
+        if screen?.isNotYet == true || skill.pricePerHourNanoUsd == 0 {
+            return .go()
+        }
+        return .go(BotSkillWords.perHour(skill.pricePerHourNanoUsd))
+    }
+}
+
+/// One of SkillHub's: what its author says of it, whole, since the person has
+/// nothing else to go by, and Get, or that they have it.
+private struct BotLibrarySkillRow: View {
+    let skill: BotSkillsScreen.LibrarySkill
+    let onGet: (() -> Void)?
+
+    var body: some View {
+        let problem = SkillsWords.problem(skill.errorId, skill.errorText)
+        KitRow(title: skill.name, supporting: SkillsWords.about(skill), end: end, isWhole: true)
+            .kitOnChange(of: problem) { problem in
+                if let problem {
+                    KitAnnouncement.say(problem)
+                }
+            }
+    }
+
+    private var end: KitEnd {
+        if skill.isOwned {
+            return .value(sidecarText("skill_library_owned"))
+        }
+        if skill.isGetting {
+            return .busy
+        }
+        return .act(KitAction(label: sidecarText("skills_get"), isEnabled: onGet != nil) { onGet?() })
     }
 }
 

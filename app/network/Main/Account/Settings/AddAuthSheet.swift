@@ -210,6 +210,9 @@ struct AddAuthSheet: View {
                     _ = await networkUserViewModel?.refreshNetworkUser()
                     await signInAdded(.wallet, userAuth: "", message: String(localized: "Wallet sign-in method added"))
                 }
+                bittensorFlow.onUnsure = {
+                    _ = await networkUserViewModel?.refreshNetworkUser()
+                }
             }
             #if os(macOS) && DIRECT_DOWNLOAD
             // the api's oauth callback handing a Google or Apple browser
@@ -398,9 +401,7 @@ struct AddAuthSheet: View {
                 _ = await networkUserViewModel?.refreshNetworkUser()
                 await signInAdded(provider.ssoProvider.addAuthSheetMethod, userAuth: "", message: apiBrowserSignInAddedText(provider))
             } catch(let error) {
-                isAdding = false
-                // a refusal in the server's words (SignInRefusal.swift)
-                addError = addAuthFailureText(error, generic: ApiBrowserSignIn.failedText(provider))
+                await addFailed(error, generic: ApiBrowserSignIn.failedText(provider))
             }
         case .cancelled, .notThisAttempt:
             isAdding = false
@@ -477,9 +478,7 @@ struct AddAuthSheet: View {
                     await signInAdded(.google, userAuth: "", message: String(localized: "Google sign-in method added"))
                 }
             } catch(let error) {
-                isAdding = false
-                // a refusal in the server's words (SignInRefusal.swift)
-                addError = addAuthFailureText(error, generic: String(localized: "There was an error logging in"))
+                await addFailed(error, generic: String(localized: "There was an error logging in"))
             }
         case .failure(let failure):
             print("browser sign-in: rejected \(ssoReturn.provider.rawValue) return: \(failure.logName)")
@@ -672,7 +671,8 @@ struct AddAuthSheet: View {
             let challengeResult = try await api.authWalletChallenge(addAuthSolanaChallengeArgs())
             self.walletChallengeMessage = challengeResult.messageTemplate
         } catch {
-            addError = "Failed to get wallet challenge: \(error.localizedDescription)"
+            // nothing was added: the sdk's kind picks the line
+            addError = apiFailureText(error, failed: String(localized: "We couldn't add the sign-in method. Try again."))
             isAdding = false
             walletStep = .disconnected
             return
@@ -788,6 +788,18 @@ struct AddAuthSheet: View {
         }
     }
 
+    /// An add that failed: a refusal in the server's words, any other failure
+    /// by the sdk's kind of it, never its own text (addAuthFailureText). One
+    /// whose answer was lost may be on the account all the same, so the sign-in
+    /// methods that its line names are read again.
+    private func addFailed(_ error: Error, generic: String) async {
+        isAdding = false
+        addError = addAuthFailureText(error, generic: generic)
+        if ApiFailure.of(error)?.outcomeUnknown == true {
+            _ = await networkUserViewModel?.refreshNetworkUser()
+        }
+    }
+    
     /// A Solana wallet failure (the wallet would not open, or handed back a
     /// failure): the attempt ends on its message, the sdk's words for it, and
     /// the wallet is chosen again.
@@ -819,9 +831,8 @@ struct AddAuthSheet: View {
             _ = await networkUserViewModel?.refreshNetworkUser()
             await signInAdded(.wallet, userAuth: "", message: String(localized: "Wallet sign-in method added"))
         } catch(let error) {
-            isAdding = false
-            addError = error.localizedDescription
             walletStep = .disconnected
+            await addFailed(error, generic: String(localized: "We couldn't add the sign-in method. Try again."))
         }
     }
     
@@ -902,10 +913,8 @@ struct AddAuthSheet: View {
             _ = await networkUserViewModel?.refreshNetworkUser()
             await signInAdded(.apple, userAuth: "", message: String(localized: "Apple sign-in method added"))
         } catch(let error) {
-            isAdding = false
-            // a refusal in the server's words (SignInRefusal.swift); Apple's
-            // own failure keeps its description
-            addError = addAuthFailureText(error, generic: String(localized: "There was an error logging in"))
+            // Apple's own failure keeps its description
+            await addFailed(error, generic: String(localized: "There was an error logging in"))
         }
     }
     
@@ -947,14 +956,12 @@ struct AddAuthSheet: View {
             _ = await networkUserViewModel?.refreshNetworkUser()
             await signInAdded(.google, userAuth: "", message: String(localized: "Google sign-in method added"))
         } catch(let error) {
-            isAdding = false
             let nsError = error as NSError
-            // a refused add (the api) in the server's words
-            // (SignInRefusal.swift), any other failure in its own
             guard nsError.domain == kGIDSignInErrorDomain else {
-                addError = addAuthFailureText(error, generic: String(localized: "There was an error logging in"))
+                await addFailed(error, generic: String(localized: "There was an error logging in"))
                 return
             }
+            isAdding = false
             // the sdk reads the GoogleSignIn error: the code goes to the log the
             // feedback upload carries and into the message, and a cancel of the
             // sign-in sheet shows nothing
@@ -991,8 +998,7 @@ struct AddAuthSheet: View {
             // an email or phone is added once its code is verified (submitCode)
             await signInAdded(selectedMethod, userAuth: args.userAuth, message: String(localized: "Sign-in method added successfully"))
         } catch(let error) {
-            isAdding = false
-            addError = error.localizedDescription
+            await addFailed(error, generic: String(localized: "We couldn't add the sign-in method. Try again."))
         }
     }
 

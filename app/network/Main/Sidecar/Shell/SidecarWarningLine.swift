@@ -33,13 +33,13 @@ struct SidecarWarningLine: View {
                 end: isOpenable ? .go() : .none,
                 action: isOpenable ? { enter?(.setUp) } : nil
             )
-        case .onlyEnclave:
+        case .onlyStore where place == .storage:
+            line(SetUpScreen.onlyDeviceStore)
+        case .onlyEnclave where place == .storage:
             line(sidecarText("only_device_enclave"), end: .go()) {
                 deepLinkRouter.open(.place(.account([.sidecar(.otherDevices(.home))])))
             }
-        case .onlyStore where place == .storage:
-            line(SetUpScreen.onlyDeviceStore)
-        case .onlyStore, nil:
+        case .onlyStore, .onlyEnclave, nil:
             EmptyView()
         }
     }

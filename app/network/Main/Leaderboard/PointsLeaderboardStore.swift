@@ -96,6 +96,14 @@ private class PointsLeaderboardListener: NSObject, SdkPointsLeaderboardListenerP
     }
 }
 
+/// The line for a failed change of the caller's own row: a refusal in the
+/// server's words, any other failure by the sdk's kind of it, never its own
+/// text (owner 2026-12-15, decision 5). Each change sets a state, so trying
+/// again after a lost answer is safe and has no line of its own.
+private func pointsLeaderboardChangeFailureText(_ error: Error) -> String {
+    apiFailureText(error, failed: sidecarText("something_went_wrong"))
+}
+
 /// completes with the error message, or nil on success
 private class SetPointsPublicCallback: NSObject, SdkSetPointsLeaderboardPublicCallbackProtocol {
     private let completion: (String?) -> Void
@@ -106,11 +114,11 @@ private class SetPointsPublicCallback: NSObject, SdkSetPointsLeaderboardPublicCa
 
     func result(_ result: SdkSetPointsLeaderboardPublicResult?, err: Error?) {
         if let err {
-            completion(err.localizedDescription)
+            completion(pointsLeaderboardChangeFailureText(err))
         } else if let error = result?.error {
-            completion(error.message)
+            completion(pointsLeaderboardChangeFailureText(ApiRefusedError(message: error.message)))
         } else if result == nil {
-            completion("set points leaderboard public: result is null")
+            completion(sidecarText("something_went_wrong"))
         } else {
             completion(nil)
         }
@@ -127,13 +135,13 @@ private class SetEmojiTagCallback: NSObject, SdkSetEmojiTagCallbackProtocol {
 
     func result(_ result: SdkSetEmojiTagResult?, err: Error?) {
         if let err {
-            completion(.failure(.message(err.localizedDescription)))
+            completion(.failure(.message(pointsLeaderboardChangeFailureText(err))))
         } else if let error = result?.error {
-            completion(.failure(.message(error.message)))
+            completion(.failure(.message(pointsLeaderboardChangeFailureText(ApiRefusedError(message: error.message)))))
         } else if let result {
             completion(.success(result.emojiTag))
         } else {
-            completion(.failure(.message("set emoji tag: result is null")))
+            completion(.failure(.message(sidecarText("something_went_wrong"))))
         }
     }
 }
@@ -168,7 +176,8 @@ class PointsLeaderboardStore: ObservableObject {
     @Published private(set) var isEndReached: Bool = false
     /// the first page has landed (rows, an empty end, or an error)
     @Published private(set) var hasLoaded: Bool = false
-    /// the controller's last request error; empty when the last page landed
+    /// the line for the controller's last request error; empty when the last
+    /// page landed
     @Published private(set) var errorMessage: String = ""
     @Published private(set) var totalRanked: Int64 = 0
     @Published private(set) var latestEpoch: Int64 = 0
@@ -304,7 +313,8 @@ class PointsLeaderboardStore: ObservableObject {
         if end != isEndReached {
             isEndReached = end
         }
-        let error = vc.getErrorMessage()
+        // the controller keeps only its error's text, which no screen shows
+        let error = vc.getErrorMessage().isEmpty ? "" : sidecarText("something_went_wrong")
         if error != errorMessage {
             errorMessage = error
         }
@@ -422,7 +432,7 @@ class PointsLeaderboardStore: ObservableObject {
     /// reload; a failure is the alert's (`actionError`).
     func togglePointsPublic(onChanged: (() -> Void)? = nil) {
         guard let viewController else {
-            actionError = "Device or API is null"
+            actionError = sidecarText("something_went_wrong")
             return
         }
         viewController.setPublic(!isPointsPublic, callback: SetPointsPublicCallback { [weak self] error in
@@ -444,7 +454,7 @@ class PointsLeaderboardStore: ObservableObject {
      */
     func saveEmojiTag(_ tag: String, onDone: @escaping (String?) -> Void) {
         guard let viewController else {
-            onDone("Device or API is null")
+            onDone(sidecarText("something_went_wrong"))
             return
         }
         viewController.setEmojiTag(tag, callback: SetEmojiTagCallback { result in

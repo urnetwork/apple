@@ -180,6 +180,7 @@ struct StorageBroughtTests {
 
     @Test func aCopyThatIsAheadSaysThatItStays() {
         #expect(StorageCopiesWords.row(copy(SdkSidecarStorageCopyAhead)) == sidecarText("storage_copy_ahead"))
+        #expect(StorageCopiesWords.row(copy(SdkSidecarStorageCopyLeft)) == sidecarText("storage_copy_left"))
     }
 
     /// Its changes may be nowhere else: the question says so, and asking alone
@@ -232,6 +233,16 @@ struct StorageBroughtTests {
         let removed = StorageCopiesWords.about(screen)
         #expect(away.count == 2 && removed.count == 2 && away != removed)
         #expect(StorageCopiesWords.takeOver(screen) == nil)
+    }
+
+    /// An enclave that may only be locked isn't lost, and no copy can take its
+    /// place until the person says that it is.
+    @Test func aHolderThatMayOnlyBeLockedSaysSo() {
+        var screen = StorageCopiesScreen(isOffered: true, holderName: "vault")
+        screen.awaySince = Date(timeIntervalSince1970: 1_700_000_000)
+        #expect(StorageCopiesWords.about(screen).count == 2)
+        screen.isHolderLocked = true
+        #expect(StorageCopiesWords.about(screen).last == sidecarText("storage_copy_holder_locked", sidecarName("vault")))
     }
 
     /// Once the storage is hosted a copy that stayed has its row, and nothing

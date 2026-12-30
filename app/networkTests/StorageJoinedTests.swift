@@ -30,7 +30,7 @@ struct StorageJoinedTests {
     @Test func aStorageThatMovesSaysWhatItWaitsFor() {
         func words(_ id: String) -> String { StorageWords.moving(.init(stateId: id, holderName: "nas")) }
         #expect(words(SdkSidecarStorageMovingNow) == sidecarText("storage_moving"))
-        #expect(words(SdkSidecarStorageMovingFinishes) == sidecarText("storage_moving"))
+        #expect(words(SdkSidecarStorageMovingFinishes) == sidecarText("storage_finishing_writes"))
         #expect(words(SdkSidecarStorageMovingWaits) == sidecarText("storage_moving_waits", sidecarName("nas")))
         #expect(words(SdkSidecarStorageMovingWaitsUnnamed) == sidecarText("storage_moving_waits_unnamed"))
     }

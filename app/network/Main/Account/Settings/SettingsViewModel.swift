@@ -5,6 +5,7 @@
 //  Created by Stuart Kuentzel on 2024/12/10.
 //
 
+import Combine
 import Foundation
 import URnetworkSdk
 import UserNotifications
@@ -276,6 +277,7 @@ extension SettingsView {
         init(api: UrApiServiceProtocol, networkUserViewModel: NetworkUserViewModel? = nil) {
             self.api = api
             self.networkUserViewModel = networkUserViewModel
+            self.seedphraseChange = networkUserViewModel?.seedphraseChange ?? SeedphraseChange()
             
             let version = Sdk.version()
             // the version exactly as the row shows it (SettingsForm), beside
@@ -288,7 +290,15 @@ extension SettingsView {
             checkNotificationSettings()
             
             self.version = version
-            
+
+            // told before the change, so it is read on the next turn
+            seedphraseChanges = seedphraseChange.objectWillChange
+                .receive(on: DispatchQueue.main)
+                .sink { [weak self] in
+                    MainActor.assumeIsolated {
+                        self?.showSeedphraseChange()
+                    }
+                }
         }
 
         /// Opens the release notes; nil when there are none to open.
@@ -578,11 +588,41 @@ extension SettingsView {
         @Published var presentSeedphraseConfirmation: Bool = false
         @Published var seedphraseError: String?
         
-        private var pendingSeedphraseAction: SeedphraseAction = .generate
-        
-        enum SeedphraseAction {
-            case generate
-            case regenerate
+        @Published private(set) var pendingSeedphraseAction: SeedphraseChange.Kind = .generate
+
+        /// what is being made and what came of it, on any Settings page
+        private let seedphraseChange: SeedphraseChange
+        private var seedphraseChanges: AnyCancellable?
+        private var isOnScreen = false
+
+        /// Settings appeared or went, also under another page.
+        func setOnScreen(_ onScreen: Bool) {
+            isOnScreen = onScreen
+            showSeedphraseChange()
+        }
+
+        /// Only the page that shows takes the answer, whichever one asked.
+        private func showSeedphraseChange() {
+            isGeneratingSeedphrase = seedphraseChange.running == .generate
+            isRegeneratingSeedphrase = seedphraseChange.running == .regenerate
+            guard isOnScreen else { return }
+            if let phrase = seedphraseChange.phrase, !presentSeedphraseSheet {
+                generatedSeedphrase = phrase
+                presentSeedphraseSheet = true
+            }
+            if let line = seedphraseChange.takeLine() {
+                seedphraseError = line
+            }
+        }
+
+        /// A failure that no page says now waits for the next one: the phrase
+        /// that the person has may no longer work.
+        private func endSeedphraseChange() {
+            let line = isOnScreen ? nil : seedphraseError
+            if !isOnScreen {
+                seedphraseError = nil
+            }
+            seedphraseChange.failed(line)
         }
         
         func confirmGenerateSeedphrase() {
@@ -605,48 +645,40 @@ extension SettingsView {
         }
         
         func executeGenerateSeedphrase() async {
-            isGeneratingSeedphrase = true
+            guard seedphraseChange.begin(.generate) else { return }
             seedphraseError = nil
             
             do {
                 let result = try await api.generateSeedphrase()
-                self.generatedSeedphrase = result.seedphrase
-                self.isGeneratingSeedphrase = false
                 self.presentSeedphraseConfirmation = false
-                self.presentSeedphraseSheet = true
+                seedphraseChange.made(result.seedphrase)
                 // Refresh user data to get updated auth_types
-                Task { [weak self] in
-                    _ = await self?.networkUserViewModel?.refreshNetworkUser()
-                }
+                refreshNetworkUser()
             } catch(let error) {
-                self.isGeneratingSeedphrase = false
                 self.presentSeedphraseConfirmation = false
                 // never the call's own text (owner decision 5)
                 self.seedphraseError = Self.generateSeedphraseFailureText(error)
                 recheckNetworkUserIfUnsure(error)
+                endSeedphraseChange()
             }
         }
         
         func executeRegenerateSeedphrase() async {
-            isRegeneratingSeedphrase = true
+            guard seedphraseChange.begin(.regenerate) else { return }
             seedphraseError = nil
             
             do {
                 let result = try await api.regenerateSeedphrase()
-                self.generatedSeedphrase = result.seedphrase
-                self.isRegeneratingSeedphrase = false
                 self.presentSeedphraseConfirmation = false
-                self.presentSeedphraseSheet = true
+                seedphraseChange.made(result.seedphrase)
                 // Refresh user data to get updated auth_types
-                Task { [weak self] in
-                    _ = await self?.networkUserViewModel?.refreshNetworkUser()
-                }
+                refreshNetworkUser()
             } catch(let error) {
-                self.isRegeneratingSeedphrase = false
                 self.presentSeedphraseConfirmation = false
                 // never the call's own text (owner decision 5)
                 self.seedphraseError = Self.regenerateSeedphraseFailureText(error)
                 recheckNetworkUserIfUnsure(error)
+                endSeedphraseChange()
             }
         }
 
@@ -679,14 +711,20 @@ extension SettingsView {
             guard ApiFailure.of(error)?.outcomeUnknown == true else {
                 return
             }
-            Task { [weak self] in
-                _ = await self?.networkUserViewModel?.refreshNetworkUser()
+            refreshNetworkUser()
+        }
+
+        /// Also after this page closed: the next one shows the same user.
+        private func refreshNetworkUser() {
+            Task { [networkUserViewModel] in
+                _ = await networkUserViewModel?.refreshNetworkUser()
             }
         }
         
         func dismissSeedphraseSheet() {
             self.presentSeedphraseSheet = false
             self.generatedSeedphrase = ""
+            seedphraseChange.saved()
         }
         
         // MARK: - Auth Method Management

@@ -447,6 +447,14 @@ printf 'live:server/proxy:%s\n' "$*" >>"$TEST_TRACE"
 for case_name in socks-udp udp-first-flow wireguard-mtu; do
   printf 'server/proxy\t%s\tPASS\tmock live result\n' "$case_name" >>"$UR_ACCEPT_RESULT_FILE"
 done`)
+	// the sidecar's T6 cells, the last row of the matrix, write a result file of
+	// their own; their trace lines start with cells:
+	f.script("tests/sidecar-main.sh", `
+printf 'cells:sidecar:%s\n' "$*" >>"$TEST_TRACE"
+for arg in "$@"; do case "$arg" in --result=*) result="${arg#--result=}" ;; esac; done
+for cell in S8 S5 S7 S10 S6; do
+  printf 'sidecar\t%s\tPASS\tmock cell\n' "$cell" >>"$result"
+done`)
 }
 
 func TestRootMacOSAutomationDeferralPreservesSelectedMatrix(t *testing.T) {
@@ -468,7 +476,7 @@ func TestRootMacOSAutomationDeferralPreservesSelectedMatrix(t *testing.T) {
 				t.Fatalf("selected root matrix failed: %v\n%s", err, out)
 			}
 			trace := f.trace()
-			if strings.Count(trace, "setup:") != 5 || strings.Count(trace, "test:") != 7 || strings.Count(trace, "live:server/proxy:") != 1 {
+			if strings.Count(trace, "setup:") != 5 || strings.Count(trace, "test:") != 7 || strings.Count(trace, "live:server/proxy:") != 1 || strings.Count(trace, "cells:sidecar:") != 1 {
 				t.Fatalf("platform/setup/startup coverage narrowed: %s", trace)
 			}
 			wantDeferred := 0

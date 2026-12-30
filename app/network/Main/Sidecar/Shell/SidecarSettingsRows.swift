@@ -27,6 +27,7 @@ enum SidecarSettingsRow: String, CaseIterable {
     case assistants
     case models
     case memory
+    case skills
     case defaultMentor = "default_mentor"
     // in Account's list while the tabs don't show
     case widgets
@@ -84,6 +85,8 @@ enum SidecarSettingsRow: String, CaseIterable {
             return sidecarText("models_title")
         case .memory:
             return sidecarText("amp_memory")
+        case .skills:
+            return sidecarText("skills_kind_skills")
         case .defaultMentor:
             return sidecarText("amp_default")
         case .widgets:
@@ -137,6 +140,8 @@ enum SidecarSettingsRow: String, CaseIterable {
             return .page(.sidecar(.models(.models)))
         case .memory:
             return .page(.sidecar(.memory(.memory)))
+        case .skills:
+            return .page(.sidecar(.agents(.skills)))
         case .defaultMentor:
             return .page(.sidecar(.memory(.defaultMentor)))
         case .widgets:

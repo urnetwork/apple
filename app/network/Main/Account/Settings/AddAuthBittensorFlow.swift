@@ -27,6 +27,9 @@ final class AddAuthBittensorFlow: ObservableObject {
 
     /// Called once AddAuth added the wallet.
     var onAdded: () async -> Void = {}
+    /// Called when the answer was lost: the wallet may be added all the same,
+    /// and the line points to the sign-in methods.
+    var onUnsure: () async -> Void = {}
 
     private let addAuth: (SdkAddAuthArgs) async throws -> Void
 
@@ -88,6 +91,9 @@ final class AddAuthBittensorFlow: ObservableObject {
         } catch {
             isAdding = false
             addError = Self.failureText(error, walletId: proof.walletId, platform: connector.platform)
+            if ApiFailure.of(error)?.outcomeUnknown == true {
+                await onUnsure()
+            }
         }
     }
 

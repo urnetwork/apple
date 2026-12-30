@@ -34,7 +34,10 @@ enum NameWords {
 
     static func binding(_ screen: NamePageScreen) -> String? {
         switch screen.bindingId {
-        case SdkSidecarNameBindingX: return sidecarText("name_claimed_with_x")
+        case SdkSidecarNameBindingX:
+            return screen.handle.isEmpty
+                ? sidecarText("name_claimed_with_x")
+                : sidecarText("name_claimed_with_x_handle", sidecarAddress(screen.handle))
         case SdkSidecarNameBindingDecision: return sidecarText("name_decided")
         default: return nil
         }

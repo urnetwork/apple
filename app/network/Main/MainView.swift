@@ -13,6 +13,7 @@ struct MainView: View {
     let api: SdkApi
     let urApiService: UrApiServiceProtocol
     let device: SdkDeviceRemote
+    let networkId: SdkId?
     // the signed-in account's claims and capture the flag lines, the app's
     // (EarningsSessions): every window's Account screens draw this one
     let earningsSession: EarningsSession
@@ -69,6 +70,7 @@ struct MainView: View {
         self.logout = logout
         self.signOutOfApp = signOutOfApp
         self.device = device
+        self.networkId = networkId
         self.earningsSession = earningsSession
         let urApiService = UrApiService(api: api)
         self.urApiService = urApiService
@@ -183,6 +185,7 @@ struct MainView: View {
                         api: api,
                         urApiService: urApiService,
                         device: device,
+                        networkId: networkId,
                         earningsSession: earningsSession,
                         logout: self.logout,
                         providerStore: providerListStore,
@@ -196,6 +199,7 @@ struct MainView: View {
                         api: api,
                         urApiService: urApiService,
                         device: device,
+                        networkId: networkId,
                         earningsSession: earningsSession,
                         logout: self.logout,
                         providerListStore: providerListStore,

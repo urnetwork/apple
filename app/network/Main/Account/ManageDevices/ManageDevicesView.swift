@@ -168,10 +168,10 @@ struct ManageDevicesView: View {
                         loadFailed()
                     }
                 }
-                if state.removeFailed {
+                if let failed = ManageDevicesLabels.removal(state) {
                     Section {
                         Label {
-                            Text("Couldn't remove the device. Try again.")
+                            Text(verbatim: failed)
                                 .font(themeManager.currentTheme.secondaryBodyFont)
                                 .foregroundColor(themeManager.currentTheme.textColor)
                         } icon: {
@@ -428,6 +428,20 @@ enum ManageDevicesLabels {
         return state.countsMore
             ? String(localized: "Over \(state.matchCount) devices match")
             : String(localized: "\(state.matchCount) devices match")
+    }
+
+    /// Why the device that was to be removed is still listed, nil for no such
+    /// device.
+    static func removal(_ state: ManageDevicesState) -> String? {
+        switch state.errorId {
+        case SdkManageDevicesErrorRemoveFailed:
+            return String(localized: "Couldn't remove the device. Try again.")
+        // another person's device, whose removal this one couldn't sign for the Team
+        case SdkManageDevicesErrorRemoveUnsigned:
+            return String(localized: "The device wasn’t removed. It isn’t yours, and this device couldn’t confirm the removal. Try again, or ask an Owner or Admin.")
+        default:
+            return nil
+        }
     }
 
     /// Why there are no rows, nil where there are some.

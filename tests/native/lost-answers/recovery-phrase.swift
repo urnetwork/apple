@@ -1,3 +1,4 @@
+import Combine
 import Foundation
 import URnetworkSdk
 import UserNotifications
@@ -82,6 +83,15 @@ struct Settings {
         await until { shown() && !page.isRegeneratingSeedphrase }
         await pause(20)
     }
+
+    /// How often `page` says that it changed while nothing happens to it.
+    func changesAtRest(_ page: SettingsView.ViewModel) async -> Int {
+        var changes = 0
+        let told = page.objectWillChange.sink { changes += 1 }
+        await pause(50)
+        told.cancel()
+        return changes
+    }
 }
 
 let unsure = "We couldn't confirm whether a new recovery phrase was made. Your previous phrase may no longer work. Make a new one now."
@@ -93,6 +103,8 @@ struct RecoveryPhrase {
         // the page stays
         var settings = Settings()
         var page = await settings.open()
+        var changes = await settings.changesAtRest(page)
+        check(changes == 0, "a page that shows, with nothing to say, was drawn again \(changes) times")
         await settings.regenerate(page, asked: 1)
         check(page.isRegeneratingSeedphrase, "a new phrase is being made, and the page doesn't say so")
         await settings.answer(page) { page.presentSeedphraseSheet }
@@ -145,6 +157,8 @@ struct RecoveryPhrase {
         await settings.answer(page) { page.seedphraseError != nil }
         check(page.seedphraseError == unsure, "the page that stayed says \(page.seedphraseError ?? "nothing")")
         check(!page.isRegeneratingSeedphrase, "the page that stayed says that a phrase is still being made")
+        changes = await settings.changesAtRest(page)
+        check(changes == 0, "a page that has said its line was drawn again \(changes) times")
 
         finish()
     }

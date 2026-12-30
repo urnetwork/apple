@@ -47,8 +47,13 @@ final class SeedphraseChange: ObservableObject {
         self.line = line
     }
 
+    /// Says that it changed only where there is one: the page asks at every
+    /// change, and would be told of its own asking without end.
     func takeLine() -> String? {
-        defer { line = nil }
+        guard let line else {
+            return nil
+        }
+        self.line = nil
         return line
     }
 

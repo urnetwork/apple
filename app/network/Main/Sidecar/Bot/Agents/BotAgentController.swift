@@ -22,6 +22,9 @@ struct BotAgentScreen: SidecarScreenValue {
         /// an SdkSidecarAgentState*
         let stateId: String
         let activity: String
+        /// what its run did so far; nil where that reports a plan or its device
+        /// doesn't say
+        var counts: BotWorkCounts?
         let task: String
         /// the agent that started it, "" for the person
         let parentName: String
@@ -208,6 +211,7 @@ private extension BotAgentScreen.Facts {
         openAgentId = facts.openAgentId
         stateId = facts.state
         activity = facts.activity
+        counts = facts.counts.map(BotWorkCounts.init)
         task = facts.task
         parentName = facts.parentName
         isRetired = facts.retired

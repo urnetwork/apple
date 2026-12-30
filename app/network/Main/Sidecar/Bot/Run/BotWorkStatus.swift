@@ -34,6 +34,8 @@ struct BotWorkStatus {
     let open: Int64?
     let doneInDay: Int64?
     let agentsRunning: Int64?
+    /// what the run did so far; nil where its device doesn't say
+    let counts: BotWorkCounts?
     let timeLeftSeconds: Int64
     /// nil for no bar
     let progress: KitProgress?
@@ -51,6 +53,15 @@ struct BotWorkStatus {
 
     var isRun: Bool { stateId == SdkSidecarWorkRun }
     var isOver: Bool { outcomeId != SdkSidecarWorkOutcomeNone }
+    /// It reports no plan: what it did stands in the place of the plan's words.
+    var hasNoPlan: Bool { isRun && kindId == SdkSidecarWorkKindNoGoal }
+    /// The line over it says something: a plan, or without one that it works
+    /// or waits, or what it did.
+    var isShownOverRun: Bool {
+        guard hasNoPlan else { return isRun }
+        return [SdkSidecarWorkActivityWorking, SdkSidecarWorkActivityWaiting].contains(activityId)
+            || counts?.parts().isEmpty == false
+    }
 
     init(_ status: SdkSidecarWorkStatus) {
         stateId = status.state
@@ -64,6 +75,7 @@ struct BotWorkStatus {
         open = status.hasOpen ? status.open : nil
         doneInDay = status.hasDone24h ? status.done24h : nil
         agentsRunning = status.hasAgentsRunning ? status.agentsRunning : nil
+        counts = status.counts.map(BotWorkCounts.init)
         timeLeftSeconds = status.timeLeftSeconds
         progress = Self.progress(status)
         outcomeId = status.outcome
@@ -94,37 +106,86 @@ struct BotWorkStatus {
     }
 }
 
+extension BotWorkCounts {
+    init(_ counts: SdkSidecarWorkCounts) {
+        self.init(
+            hasFiles: counts.hasFiles, filesRead: counts.filesRead, filesWritten: counts.filesWritten,
+            filesOpen: counts.filesOpen, toolCalls: counts.toolCalls, approvalsWaiting: counts.approvalsWaiting,
+            approvalsGiven: counts.approvalsGiven, approvalsRefused: counts.approvalsRefused
+        )
+    }
+}
+
 /// The bar and its words, and the dot and its words. One that has no run, or
-/// couldn't be read, says so in one line.
+/// couldn't be read, says so in one line. One without a plan has what it did so
+/// far in place of the plan's words.
 struct BotWorkLines: View {
     @EnvironmentObject private var themeManager: ThemeManager
 
     let status: BotWorkStatus
     /// one line under the bar
     var isShort = false
+    /// the run's own page, which says all that it did, also beside a plan
+    var isPage = false
 
     var body: some View {
-        let words = BotWorkWords.progress(status)
-        if let dot = BotWorkWords.dot(status.activityId), !status.isOver {
-            KitProgressLines(
-                progress: status.progress, dot: dot, words: words, activity: BotWorkWords.activity(status),
-                isShort: isShort
-            )
-        } else {
-            // how it ended, or an activity that isn't known: no dot says either
-            VStack(alignment: .leading, spacing: KitSpace.xs) {
+        let words = BotWorkWords.progress(status, isPage: isPage)
+        // a bar beside no words is called what it stands for
+        let spoken = words.isEmpty ? sidecarText("bot_work_no_goal_reported") : words
+        // in a list one line, which keeps what matters most where there is no
+        // room for all
+        let facts = status.hasNoPlan && !isPage ? BotWorkWords.noPlanLine(status) : nil
+        VStack(alignment: .leading, spacing: KitSpace.xs) {
+            if let dot = BotWorkWords.dot(status.activityId), !status.isOver {
+                KitProgressLines(
+                    progress: status.progress, dot: dot, words: words, activity: BotWorkWords.activity(status),
+                    isShort: isShort, spoken: spoken, facts: facts
+                )
+            } else {
+                // how it ended, or an activity that isn't known: no dot says either
                 if let progress = status.progress {
-                    KitProgressBar(progress: progress, spoken: words)
+                    KitProgressBar(progress: progress, spoken: spoken)
                         .padding(.vertical, KitSpace.xs)
                 }
-                Text(verbatim: words)
-                    .font(themeManager.currentTheme.kitDetailFont)
-                    .foregroundColor(themeManager.currentTheme.textMutedColor)
-                    .lineLimit(isShort ? 1 : nil)
-                    .accessibilityHidden(status.progress != nil)
+                if let facts, !words.isEmpty {
+                    KitFactsLine(facts: facts)
+                        .accessibilityHidden(status.progress != nil)
+                } else if !words.isEmpty {
+                    detail(words)
+                        .lineLimit(isShort ? 1 : nil)
+                        .accessibilityHidden(status.progress != nil)
+                }
             }
-            .frame(maxWidth: .infinity, alignment: .leading)
+            if isPage, !status.hasNoPlan, let did = KitRules.facts(BotWorkWords.counts(status.counts, isPage: true)) {
+                detail(did)
+            }
         }
+        .frame(maxWidth: .infinity, alignment: .leading)
+    }
+
+    private func detail(_ words: String) -> some View {
+        Text(verbatim: words)
+            .font(themeManager.currentTheme.kitDetailFont)
+            .foregroundColor(themeManager.currentTheme.textMutedColor)
+            .fixedSize(horizontal: false, vertical: true)
+    }
+}
+
+/// Over a run without a plan (T1), one line alone and no bar: "Working · 12
+/// files read · 3 written · 41 tool calls". VoiceOver hears it whole and as one
+/// sentence, and isn't told each time that it changes.
+struct BotWorkNoPlanLine: View {
+    let status: BotWorkStatus
+
+    var body: some View {
+        HStack(spacing: KitSpace.s) {
+            if !status.isOver, let dot = BotWorkWords.dot(status.activityId) {
+                KitDotMark(dot: dot)
+            }
+            KitFactsLine(facts: BotWorkWords.noPlanLine(status, hasState: true))
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .accessibilityElement(children: .combine)
     }
 }
 
@@ -166,8 +227,9 @@ enum BotWorkWords {
     }
 
     /// "12 of 20 · 1 failed · about 10 min left", "5 open · 14 done in 24 h",
-    /// "Stopped at 9 of 20", "No runs yet".
-    static func progress(_ status: BotWorkStatus) -> String {
+    /// "Stopped at 9 of 20", "No runs yet", and without a plan "12 files read ·
+    /// 3 written", empty before it did anything. `isPage` is the run's own page.
+    static func progress(_ status: BotWorkStatus, isPage: Bool = false) -> String {
         switch status.stateId {
         case SdkSidecarWorkRun: break
         case SdkSidecarWorkLoading: return sidecarText("program_status_loading")
@@ -184,12 +246,48 @@ enum BotWorkWords {
                 status.doneInDay.map { sidecarText("program_status_recent_steps", $0.formatted(), 24.formatted()) },
             ]) ?? sidecarText("program_status_no_end")
         case SdkSidecarWorkKindNoGoal:
-            return outcome ?? KitRules.facts([
-                sidecarText("program_status_no_goal"),
-                status.agentsRunning.map { sidecarText("program_status_agents_running", Int($0)) },
-            ]) ?? ""
+            return KitRules.facts(noPlan(status, isPage: isPage)) ?? ""
         default:
             return outcome ?? sidecarText("program_status_progress_unavailable")
+        }
+    }
+
+    /// What stands for a run without a plan: how it ended once it is over,
+    /// what it did, and its agents at work.
+    private static func noPlan(_ status: BotWorkStatus, isPage: Bool = false, isNarrow: Bool = false) -> [String] {
+        var facts = [outcome(status.outcomeId)].compactMap { $0 }
+        facts += counts(status.counts, isPage: isPage, isNarrow: isNarrow)
+        if let agentCount = status.agentsRunning, 0 < agentCount, !status.isOver {
+            facts.append(sidecarText("program_status_agents_running", Int(agentCount)))
+        }
+        return facts
+    }
+
+    /// The same on one line, after what the run does now where it `hasState`.
+    static func noPlanLine(_ status: BotWorkStatus, hasState: Bool = false) -> KitCutFacts {
+        let word = hasState && !status.isOver ? state(status.activityId) : nil
+        return KitCutFacts(
+            whole: [word, word == nil ? nil : since(status)].compactMap { $0 } + noPlan(status),
+            narrow: [word].compactMap { $0 } + noPlan(status, isNarrow: true)
+        )
+    }
+
+    /// "12 files read", "3 written", "41 tool calls", "1 approval waiting":
+    /// none where the run's device says nothing.
+    static func counts(_ counts: BotWorkCounts?, isPage: Bool = false, isNarrow: Bool = false) -> [String] {
+        (counts?.parts(isPage: isPage, isNarrow: isNarrow) ?? []).map { part in
+            let count = Int(part.count)
+            switch part.part {
+            case .filesRead: return sidecarText("run_counts_files_read", count)
+            case .filesWritten: return sidecarText("run_counts_files_written", count)
+            case .written: return sidecarText("run_counts_written", count)
+            case .filesOpen: return sidecarText("run_counts_files_open", count)
+            case .open: return sidecarText("run_counts_open", count)
+            case .toolCalls: return sidecarText("run_counts_tool_calls", count)
+            case .approvalsWaiting: return sidecarText("run_counts_approvals_waiting", count)
+            case .approvalsGiven: return sidecarText("run_counts_approvals_given", count)
+            case .approvalsRefused: return sidecarText("run_counts_approvals_refused", count)
+            }
         }
     }
 
@@ -215,23 +313,25 @@ enum BotWorkWords {
     /// where it isn't known.
     static func activity(_ status: BotWorkStatus) -> String? {
         guard let word = state(status.activityId) else { return nil }
-        // since when it does nothing, or isn't seen: at work, the last thing
-        // it did is now
-        var since: String?
-        switch status.activityId {
-        case SdkSidecarWorkActivityIdle:
-            since = status.lastActiveAt.map { sidecarText("program_status_active_time", sidecarWhen($0)) }
-        case SdkSidecarWorkActivityOffline:
-            since = status.lastActiveAt.map { sidecarText("bot_work_seen_ago", sidecarWhen($0)) }
-        default:
-            break
-        }
         return KitRules.facts([
             word,
             status.activityText.isEmpty ? nil : sidecarName(status.activityText),
-            since,
+            since(status),
             status.extraRuns == 0 ? nil : sidecarText("program_status_extra_runs", Int(status.extraRuns)),
         ])
+    }
+
+    /// Since when it does nothing, or isn't seen: at work, the last thing it
+    /// did is now.
+    private static func since(_ status: BotWorkStatus) -> String? {
+        switch status.activityId {
+        case SdkSidecarWorkActivityIdle:
+            return status.lastActiveAt.map { sidecarText("program_status_active_time", sidecarWhen($0)) }
+        case SdkSidecarWorkActivityOffline:
+            return status.lastActiveAt.map { sidecarText("bot_work_seen_ago", sidecarWhen($0)) }
+        default:
+            return nil
+        }
     }
 
     static func outcome(_ outcomeId: String) -> String? {

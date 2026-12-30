@@ -39,6 +39,15 @@ struct BotAgentEndTests {
             == sidecarText("bot_run_stopped"))
     }
 
+    @Test func whatItsRunDidStandsBesideItsState() {
+        var working = facts(SdkSidecarAgentStateWorking, isStopped: false)
+        working.counts = BotWorkCounts(hasFiles: true, filesRead: 12, toolCalls: 41, approvalsGiven: 2)
+        #expect(BotAgentWords.facts(working).first?.value == KitRules.facts([
+            sidecarText("bot_agent_status_working"), sidecarText("run_counts_files_read", 12),
+            sidecarText("run_counts_tool_calls", 41),
+        ]))
+    }
+
     @Test func oneThatHasEndedIsNotStopped() {
         let ended = agent(SdkSidecarAgentStateIdle, isRetired: true, isStopped: true)
         #expect(BotAgentWords.state(of: ended) == sidecarText("bot_agent_retired"))

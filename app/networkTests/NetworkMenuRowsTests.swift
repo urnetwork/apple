@@ -72,6 +72,24 @@ struct NetworkMenuRowsTests {
         #expect(opened?.kind == .open(.bot([.programs, .programPage(.program("a"))])))
     }
 
+    @Test func aProgramWithoutAPlanSaysWhatItDid() {
+        let program = SdkNetworkMenuProgram()
+        program.name = "a program"
+        program.busy = SdkSidecarWorkActivityWorking
+        program.progressKind = SdkSidecarWorkKindNoGoal
+        #expect(NetworkMenuWords.program(program) == "● a program")
+        program.progressOpen = 2
+        let agents = sidecarText("program_status_agents_running", 2)
+        #expect(NetworkMenuWords.program(program) == "● a program — \(agents)")
+        let counts = SdkSidecarWorkCounts()
+        counts.toolCalls = 41
+        // files that nobody could count
+        counts.filesRead = 12
+        program.counts = counts
+        let words = KitRules.facts([sidecarText("run_counts_tool_calls", 41), agents]) ?? ""
+        #expect(NetworkMenuWords.program(program) == "● a program — \(words)")
+    }
+
     /// The person may wipe the device on it (owner decision 1273).
     @Test func nothingIsLeftBehindOnlyInItsOwnLine() {
         let zero = sidecarText("bot_thr_zero")

@@ -99,7 +99,7 @@ private struct BotPlanNow: View {
                                 .fixedSize(horizontal: false, vertical: true)
                             line(sidecarText("bot_work_reported"))
                         }
-                        BotWorkLines(status: status)
+                        BotWorkLines(status: status, isPage: true)
                         if screen.isEndUnknown {
                             line(sidecarText("bot_work_final_unknown"))
                         }

@@ -110,6 +110,42 @@ struct KitStatus: View {
     }
 }
 
+/// The facts of one line that is never cut in the middle of one.
+struct KitCutFacts: Equatable {
+    /// where all of it fits
+    let whole: [String]
+    /// the same, what matters most first: as many as fit
+    let narrow: [String]
+
+    /// What the line may be, the longest first. The first fact stays, cut by
+    /// the line's end.
+    var lines: [[String]] {
+        [whole] + narrow.indices.reversed().map { Array(narrow[...$0]) }
+    }
+}
+
+/// `facts` on one line. A screen reader hears all of them, as one sentence.
+struct KitFactsLine: View {
+    @EnvironmentObject private var themeManager: ThemeManager
+
+    let facts: KitCutFacts
+
+    var body: some View {
+        ViewThatFits(in: .horizontal) {
+            ForEach(Array(facts.lines.enumerated()), id: \.offset) { line($0.element) }
+        }
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(Text(verbatim: KitRules.facts(facts.whole) ?? ""))
+    }
+
+    private func line(_ facts: [String]) -> some View {
+        Text(verbatim: KitRules.facts(facts) ?? "")
+            .font(themeManager.currentTheme.kitDetailFont)
+            .foregroundColor(themeManager.currentTheme.textMutedColor)
+            .lineLimit(1)
+    }
+}
+
 /// One or two words that mark a thing: the one in use, what needs the person,
 /// a tag. Not a button.
 struct KitChip: View {
@@ -214,18 +250,31 @@ struct KitProgressLines: View {
     /// one line under the bar, what it does now or else how far it is; a screen
     /// reader hears both
     var isShort = false
+    /// what the bar is called where that isn't its words
+    var spoken: String?
+    /// the words where they stand on one line alone
+    var facts: KitCutFacts?
+
+    private var said: String {
+        [words.isEmpty ? spoken : words, activity].compactMap { $0 }.joined(separator: ". ")
+    }
 
     var body: some View {
         VStack(alignment: .leading, spacing: KitSpace.xs) {
             if let progress {
-                KitProgressBar(progress: progress, spoken: words)
+                KitProgressBar(progress: progress, spoken: spoken ?? words)
                     .padding(.vertical, KitSpace.xs)
             }
             if let activity {
-                if !isShort {
+                if isShort || words.isEmpty {
+                    // what it does now is the one line
+                } else if let facts {
+                    KitFactsLine(facts: facts)
+                } else {
                     Text(verbatim: words)
                         .font(themeManager.currentTheme.kitDetailFont)
                         .foregroundColor(themeManager.currentTheme.textMutedColor)
+                        .fixedSize(horizontal: false, vertical: true)
                 }
                 KitStatus(dot: dot, words: activity)
             } else {
@@ -235,6 +284,6 @@ struct KitProgressLines: View {
         .lineLimit(isShort ? 1 : nil)
         .frame(maxWidth: .infinity, alignment: .leading)
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel(Text(verbatim: [words, activity].compactMap { $0 }.joined(separator: ". ")))
+        .accessibilityLabel(Text(verbatim: said))
     }
 }

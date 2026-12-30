@@ -267,6 +267,8 @@ struct BotProgramRow: View {
 /// How far a run is, which opens its plan.
 struct BotWorkButton<Head: View>: View {
     let status: BotWorkStatus
+    /// on the run's own page, not in a list
+    var isPage = false
     let onOpen: () -> Void
     @ViewBuilder let head: Head
 
@@ -274,7 +276,7 @@ struct BotWorkButton<Head: View>: View {
         Button(action: onOpen) {
             VStack(alignment: .leading, spacing: KitSpace.xs) {
                 head
-                BotWorkLines(status: status)
+                BotWorkLines(status: status, isPage: isPage)
             }
             .padding(.horizontal, KitSpace.edge)
             .padding(.bottom, 0 < status.needsYouCount ? 0 : KitSpace.m)

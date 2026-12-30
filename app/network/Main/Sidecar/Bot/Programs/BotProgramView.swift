@@ -304,7 +304,7 @@ private struct BotProgramNow: View {
             KitGroup {
                 if status.isRun {
                     VStack(alignment: .leading, spacing: 0) {
-                        BotWorkButton(status: status) {
+                        BotWorkButton(status: status, isPage: true) {
                             links.open(.programPage(.plan(programId: page.program.id, runId: page.program.runId)))
                         } head: {
                             if !status.goal.isEmpty {

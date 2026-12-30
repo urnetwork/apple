@@ -108,8 +108,9 @@ enum NetworkMenuWords {
         }
     }
 
-    /// "● name — 12 of 20 · about 10 min left · Needs you": a menu shows text,
-    /// so the dot is one that is told without its colour.
+    /// "● name — 12 of 20 · about 10 min left · Needs you", and without a plan
+    /// "● name — 12 files read · 3 written": a menu shows text, so the dot is
+    /// one that is told without its colour.
     static func program(_ program: SdkNetworkMenuProgram) -> String {
         let status = SdkSidecarWorkStatus()
         status.state = SdkSidecarWorkRun
@@ -123,6 +124,7 @@ enum NetworkMenuWords {
             // there it counts the agents that run
             status.hasAgentsRunning = true
             status.agentsRunning = program.progressOpen
+            status.counts = program.counts
         } else {
             status.hasOpen = true
             status.open = program.progressOpen

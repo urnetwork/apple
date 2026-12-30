@@ -398,7 +398,8 @@ extension BotAgentWords {
     }
 
     static func facts(_ facts: BotAgentScreen.Facts) -> [KitFact] {
-        let state = state(facts.stateId, isRetired: facts.isRetired, isStopped: facts.isStopped)
+        let word = state(facts.stateId, isRetired: facts.isRetired, isStopped: facts.isStopped)
+        let state = KitRules.facts([word] + BotWorkWords.counts(facts.counts)) ?? word
         var strength: String?
         switch facts.strength {
         case "strong": strength = sidecarText("bot_harness_strong")

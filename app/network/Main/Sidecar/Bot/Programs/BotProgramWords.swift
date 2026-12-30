@@ -165,7 +165,7 @@ enum BotProgramWords {
     /// plain one.
     static func run(_ run: BotProgramScreen.Run) -> String? {
         KitRules.facts([
-            BotWorkWords.progress(run.status),
+            BotWorkWords.progress(run.status, isPage: true),
             run.spendNanoUsd.map(money),
             run.refinedNanoUsd.map { [sidecarText("programs_refine_runs"), money($0)].joined(separator: " ") },
             run.plainNanoUsd == 0

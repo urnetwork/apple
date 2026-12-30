@@ -233,23 +233,32 @@ private struct BotRunTranscript: View {
 // MARK: over and under it
 
 /// How far along the session's run is, and whether anything works on it now
-/// (T26). A run without a goal has no bar.
+/// (T26). A run without a plan has one line for what it did so far, and none
+/// where it did nothing and does nothing.
 private struct BotRunWork: View {
     @ObservedObject var plan: BotHolder<BotRunPlanController>
     let isShort: Bool
     let onOpen: () -> Void
 
     var body: some View {
-        if let status = plan.screen?.status, status.stateId == SdkSidecarWorkRun,
-           status.kindId != SdkSidecarWorkKindNoGoal {
+        if let status = plan.screen?.status, status.isShownOverRun {
             Button(action: onOpen) {
-                BotWorkLines(status: status, isShort: isShort)
+                lines(status)
                     .padding(.vertical, isShort ? KitSpace.xs : KitSpace.s)
                     .frame(minHeight: KitSpace.target)
                     .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
             .accessibilityHint(Text(verbatim: sidecarText("bot_work_open_plan")))
+        }
+    }
+
+    @ViewBuilder
+    private func lines(_ status: BotWorkStatus) -> some View {
+        if status.hasNoPlan {
+            BotWorkNoPlanLine(status: status)
+        } else {
+            BotWorkLines(status: status, isShort: isShort)
         }
     }
 }

@@ -245,6 +245,23 @@ enum TunnelIntentStore {
         return now.timeIntervalSince1970 - markedAt <= appStopWindow
     }
 
+    /**
+     * A URnetwork process starts the stopped tunnel: a stop mark still pending
+     * was for a stop that found no tunnel running (the app's first reconcile
+     * while disconnected, a disconnect of a tunnel already down), so no
+     * extension consumed it. It ends here. Left pending, it covered the next
+     * stop made outside the app for the rest of `appStopWindow`: the extension
+     * took that stop for the app's own and recorded nothing, Connect On Demand
+     * stayed on, and the system started again the tunnel the user had stopped.
+     *
+     * Only before a start of a tunnel that is stopped. The extension consumes
+     * the mark of a stop it is asked for before the tunnel reads as stopped
+     * (PacketTunnelProvider.stopTunnel), so no mark a stop still needs is lost.
+     */
+    static func endAppInitiatedStop(in defaults: UserDefaults? = TunnelIntentStore.defaults) {
+        defaults?.removeObject(forKey: appStopKey)
+    }
+
     // MARK: Start source
 
     /// The key under which a URnetwork process that starts the tunnel names

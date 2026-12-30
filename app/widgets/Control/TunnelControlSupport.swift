@@ -114,6 +114,16 @@ enum TunnelControlSupport {
                 }
                 try await manager.saveToPreferences()
                 try await manager.loadFromPreferences()
+                // as the app's start does (VPNProfileSystem.startVPNTunnel);
+                // a tunnel that is up or stopping keeps the mark of its stop
+                switch manager.connection.status {
+                case .disconnected, .invalid:
+                    TunnelIntentStore.endAppInitiatedStop()
+                case .connecting, .connected, .reasserting, .disconnecting:
+                    break
+                @unknown default:
+                    break
+                }
                 // names the surface, so the extension's logs say who started
                 // it (TunnelIntentStore.startSource)
                 try manager.connection.startVPNTunnel(

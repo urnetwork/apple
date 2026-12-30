@@ -131,6 +131,43 @@ func TestControlsAreTheKits(t *testing.T) {
 	}
 }
 
+// On or off is always a switch, also in a form that a button saves: a check box
+// only marks lines of a list, or is the person's yes to a text.
+func TestControlsCheckBoxOnlyForListsAndYes(t *testing.T) {
+	want := map[string]int{
+		"Authenticate/CreateNetwork/CreateNetworkView.swift":               1, // the terms
+		"Authenticate/CreateNetworkInstant/CreateNetworkInstantView.swift": 1, // the terms
+		"Shared/Views/Stats/SplitRulesView.swift":                          1, // a rule's hosts
+		"Shared/Views/Stats/DnsSettingsView.swift":                         1, // the suggested servers
+	}
+	root := "app/network"
+	box := regexp.MustCompile(`\bKitCheckBox(Style)?\s*\(`)
+	err := filepath.WalkDir(root, func(path string, entry fs.DirEntry, err error) error {
+		if err != nil || entry.IsDir() || !strings.HasSuffix(path, ".swift") {
+			return err
+		}
+		rel := filepath.ToSlash(strings.TrimPrefix(path, root+string(filepath.Separator)))
+		if rel == controlsKit {
+			return nil
+		}
+		data, err := os.ReadFile(path)
+		if err != nil {
+			return err
+		}
+		if n := len(box.FindAllString(controlsComment.ReplaceAllString(string(data), ""), -1)); n != want[rel] {
+			t.Errorf("%s has %d check boxes, expected %d", rel, n, want[rel])
+		}
+		delete(want, rel)
+		return nil
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	for rel := range want {
+		t.Errorf("%s is gone", rel)
+	}
+}
+
 // The switch is one style on every platform, a button and no tap gesture, so
 // that the keyboard and a screen reader work it.
 func TestControlsOneSwitch(t *testing.T) {
@@ -142,7 +179,7 @@ func TestControlsOneSwitch(t *testing.T) {
 		return controlsComment.ReplaceAllString(string(data), "")
 	}
 	style := read("Shared/Views/Components/UrSwitchToggle.swift")
-	for _, want := range []string{"Button(action: turn)", ".accessibilityRepresentation {", ".toggleStyle(.switch)"} {
+	for _, want := range []string{"Button(action: turn)", "isBusy && isPressed", ".accessibilityRepresentation {", ".toggleStyle(.switch)"} {
 		if !strings.Contains(style, want) {
 			t.Errorf("the switch's style has no %q", want)
 		}

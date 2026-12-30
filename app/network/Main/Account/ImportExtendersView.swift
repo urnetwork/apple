@@ -214,7 +214,7 @@ struct ImportExtendersView: View {
                 .foregroundColor(themeManager.currentTheme.textColor)
 
             if hasSettings {
-                KitCheckBox(isOn: $useSettings, isEnabled: store.changing == nil) {
+                UrSwitchToggle(isOn: $useSettings, isBusy: store.changing != nil) {
                     Text("Use extender settings")
                         .font(themeManager.currentTheme.bodyFont)
                         .foregroundColor(themeManager.currentTheme.textColor)

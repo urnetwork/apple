@@ -55,7 +55,7 @@ struct CreateNetworkInstantView: View {
 
                 Spacer().frame(height: KitSpace.xxl)
 
-                KitCheckBox(isOn: $viewModel.termsAgreed, isEnabled: !viewModel.isCreatingAccount, takesLabel: false) {
+                KitCheckBox(isOn: $viewModel.termsAgreed, isBusy: viewModel.isCreatingAccount, takesLabel: false) {
                     Text("I agree to URnetwork's [Terms and Services](https://ur.io/terms) and [Privacy Policy](https://ur.io/privacy)")
                         .foregroundColor(themeManager.currentTheme.textMutedColor)
                         .font(themeManager.currentTheme.secondaryBodyFont)
@@ -65,7 +65,7 @@ struct CreateNetworkInstantView: View {
                 Spacer().frame(height: KitSpace.l)
 
                 // the marketing opt-out shown at collection: on by default, one tap off
-                KitCheckBox(isOn: $viewModel.productUpdates, isEnabled: !viewModel.isCreatingAccount) {
+                UrSwitchToggle(isOn: $viewModel.productUpdates, isBusy: viewModel.isCreatingAccount) {
                     Text("Periodic product updates")
                         .foregroundColor(themeManager.currentTheme.textMutedColor)
                         .font(themeManager.currentTheme.secondaryBodyFont)

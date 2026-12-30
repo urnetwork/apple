@@ -121,12 +121,19 @@ struct KitCheckBoxStyle: ToggleStyle {
     /// false where the label has a press of its own, such as a link: then
     /// only the box is pressed
     var takesLabel = true
+    /// a save is on its way: no press is taken and the look stays
+    var isBusy = false
 
     func makeBody(configuration: Configuration) -> some View {
-        Group {
+        let turn = {
+            if !isBusy {
+                configuration.isOn.toggle()
+            }
+        }
+        return Group {
             if takesLabel {
                 Button {
-                    configuration.isOn.toggle()
+                    turn()
                 } label: {
                     HStack(alignment: .firstTextBaseline, spacing: KitSpace.m) {
                         KitBoxMark(isOn: configuration.isOn)
@@ -140,7 +147,7 @@ struct KitCheckBoxStyle: ToggleStyle {
             } else {
                 HStack(spacing: KitSpace.xs) {
                     Button {
-                        configuration.isOn.toggle()
+                        turn()
                     } label: {
                         KitBoxMark(isOn: configuration.isOn)
                             .frame(minWidth: KitSpace.target, minHeight: KitSpace.target)
@@ -154,7 +161,7 @@ struct KitCheckBoxStyle: ToggleStyle {
         }
         // a screen reader hears "check box, checked" on the Mac
         .accessibilityRepresentation {
-            Toggle(isOn: configuration.$isOn) {
+            Toggle(isOn: Binding(get: { configuration.isOn }, set: { _ in turn() })) {
                 configuration.label
             }
             #if os(macOS)
@@ -169,6 +176,7 @@ struct KitCheckBoxStyle: ToggleStyle {
 struct KitCheckBox<Label: View>: View {
     @Binding var isOn: Bool
     var isEnabled = true
+    var isBusy = false
     var takesLabel = true
     @ViewBuilder var label: () -> Label
 
@@ -176,7 +184,7 @@ struct KitCheckBox<Label: View>: View {
         Toggle(isOn: $isOn) {
             label()
         }
-        .toggleStyle(KitCheckBoxStyle(takesLabel: takesLabel))
+        .toggleStyle(KitCheckBoxStyle(takesLabel: takesLabel, isBusy: isBusy))
         .disabled(!isEnabled)
     }
 }

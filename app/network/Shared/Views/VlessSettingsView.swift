@@ -34,7 +34,7 @@ struct VlessSettingsView: View {
                         .foregroundColor(themeManager.currentTheme.textMutedColor)
                         .fixedSize(horizontal: false, vertical: true)
 
-                    KitCheckBox(isOn: $store.form.enabled, isEnabled: store.loaded) {
+                    UrSwitchToggle(isOn: $store.form.enabled, isEnabled: store.loaded) {
                         Text("Use VLESS")
                             .font(themeManager.currentTheme.bodyFont)
                             .foregroundColor(themeManager.currentTheme.textColor)
@@ -203,7 +203,7 @@ struct VlessSettingsView: View {
                     disableAutocorrection: true
                 )
 
-                KitCheckBox(isOn: $store.form.allowInsecure, isEnabled: store.loaded) {
+                UrSwitchToggle(isOn: $store.form.allowInsecure, isEnabled: store.loaded) {
                     Text("Allow an insecure certificate")
                         .font(themeManager.currentTheme.bodyFont)
                         .foregroundColor(themeManager.currentTheme.textColor)

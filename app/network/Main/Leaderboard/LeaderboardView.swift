@@ -397,8 +397,7 @@ private struct LeaderboardHeader: View {
                     Text("Display network on leaderboard")
                         .font(themeManager.currentTheme.bodyFont)
                 }
-                .toggleStyle(UrSwitchToggleStyle())
-                .disabled(isSettingRankingVisibility)
+                .toggleStyle(UrSwitchToggleStyle(isBusy: isSettingRankingVisibility))
 
             }
             .padding(KitSpace.l)

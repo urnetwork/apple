@@ -809,16 +809,16 @@ struct DnsSettingsView: View {
     private var customEditorSections: some View {
         Group {
             Section {
-                KitCheckBox(isOn: $draft.enableRemoteDoh) {
+                UrSwitchToggle(isOn: $draft.enableRemoteDoh) {
                     toggleLabel("DNS over HTTPS", detail: "remote")
                 }
-                KitCheckBox(isOn: $draft.enableLocalDoh) {
+                UrSwitchToggle(isOn: $draft.enableLocalDoh) {
                     toggleLabel("DNS over HTTPS", detail: "local")
                 }
-                KitCheckBox(isOn: $draft.enableRemoteDns) {
+                UrSwitchToggle(isOn: $draft.enableRemoteDns) {
                     toggleLabel("Unencrypted DNS", detail: "remote")
                 }
-                KitCheckBox(isOn: $draft.enableLocalDns) {
+                UrSwitchToggle(isOn: $draft.enableLocalDns) {
                     toggleLabel("Unencrypted DNS", detail: "local")
                 }
             } header: {

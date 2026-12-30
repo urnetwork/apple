@@ -72,7 +72,7 @@ struct FeedbackView: View {
                             Text("Attach logs to feedback (optional)")
                                 .font(themeManager.currentTheme.bodyFont)
                         }
-                        .toggleStyle(KitCheckBoxStyle())
+                        .toggleStyle(UrSwitchToggleStyle())
 
                         Spacer().frame(height: KitSpace.l)
             

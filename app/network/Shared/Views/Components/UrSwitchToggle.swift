@@ -14,23 +14,42 @@ struct UrSwitchToggleStyle: ToggleStyle {
     /// false where the label has a press of its own, such as an info button:
     /// then only the switch is pressed
     var takesLabel = true
-    /// a change is on its way: the switch stands where the person put it,
-    /// keeps the focus and takes no second press
+    /// a save is on its way, this switch's or one of the whole page: no press
+    /// is taken and the look stays
     var isBusy = false
 
     func makeBody(configuration: Configuration) -> some View {
-        let turn = {
-            if !isBusy {
-                configuration.isOn.toggle()
-            }
+        UrSwitchBody(configuration: configuration, takesLabel: takesLabel, isBusy: isBusy)
+    }
+}
+
+private struct UrSwitchBody: View {
+    /// this switch was pressed for the save on its way: it alone takes the spinner
+    @State private var isPressed = false
+
+    let configuration: ToggleStyleConfiguration
+    let takesLabel: Bool
+    let isBusy: Bool
+
+    private func turn() {
+        if !isBusy {
+            isPressed = true
+            configuration.isOn.toggle()
         }
-        return Group {
+    }
+
+    private var mark: some View {
+        KitSwitchMark(isOn: configuration.isOn, isBusy: isBusy && isPressed)
+    }
+
+    var body: some View {
+        Group {
             if takesLabel {
                 Button(action: turn) {
                     HStack(spacing: KitSpace.m) {
                         configuration.label
                             .frame(maxWidth: .infinity, alignment: .leading)
-                        KitSwitchMark(isOn: configuration.isOn, isBusy: isBusy)
+                        mark
                     }
                     .contentShape(Rectangle())
                 }
@@ -40,7 +59,7 @@ struct UrSwitchToggleStyle: ToggleStyle {
                     configuration.label
                         .frame(maxWidth: .infinity, alignment: .leading)
                     Button(action: turn) {
-                        KitSwitchMark(isOn: configuration.isOn, isBusy: isBusy)
+                        mark
                             .frame(minWidth: KitSpace.target, minHeight: KitSpace.target)
                             .contentShape(Rectangle())
                     }
@@ -48,12 +67,17 @@ struct UrSwitchToggleStyle: ToggleStyle {
                 }
             }
         }
+        .kitOnChange(of: isBusy) { isBusy in
+            if !isBusy {
+                isPressed = false
+            }
+        }
         .accessibilityRepresentation {
             Toggle(isOn: Binding(get: { configuration.isOn }, set: { _ in turn() })) {
                 configuration.label
             }
             .toggleStyle(.switch)
-            .accessibilityHint(isBusy ? Text("Loading...") : Text(verbatim: ""))
+            .accessibilityHint(isBusy && isPressed ? Text("Loading...") : Text(verbatim: ""))
         }
     }
 }

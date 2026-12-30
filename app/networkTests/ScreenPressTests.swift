@@ -142,6 +142,7 @@ struct ScreenPressTests {
         #expect(opened.map(\.calls) == [["listen", "start", "read all"], ["listen", "start", "read all"]])
     }
 
+    @MainActor
     @Test func retrySaysThatTheDeviceIsUnlockedAndAsksAgain() {
         let calls = Calls()
         #expect(SidecarHostState.locked(canRetry: true).action == .retry)
@@ -160,7 +161,7 @@ struct ScreenPressTests {
         #expect(press.isEnabled && press.needsAll)
         press.run()
         #expect(calls.made == ["acknowledge 7"])
-        #expect(DisclosurePage.notice(SdkSidecarDisclosuresNoticeRefused) == sidecarText("disclosures_refused"))
+        #expect(DisclosuresWords.notice(SdkSidecarDisclosuresNoticeRefused) == sidecarText("disclosures_refused"))
     }
 
     // MARK: devices

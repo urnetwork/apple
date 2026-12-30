@@ -45,6 +45,9 @@ final class WalletDisconnectModel: ObservableObject {
     /// A new code stops the one that may be on its way, so it waits a minute.
     @Published private(set) var canSendAgain = false
 
+    /// a disconnect got no answer: it may have used the code
+    private var mayBeDisconnected = false
+
     private static let sendAgainWaitNanoseconds: UInt64 = 60_000_000_000
 
     private let client: EarningsClient
@@ -101,39 +104,49 @@ final class WalletDisconnectModel: ObservableObject {
             return nil
         }
         isBusy = true
+        defer { isBusy = false }
         errorMessage = nil
-        let (result, err) = await client.walletDisconnect(code: code)
-        isBusy = false
-        if let failure = ApiFailure.of(err) {
-            errorMessage = failure.text(
-                failed: Self.genericText,
-                outcomeUnknown: String(localized: "We couldn't confirm the wallet was disconnected. Try again: the code still works if it wasn't used.")
-            )
-            return nil
-        }
-        guard let result else {
-            errorMessage = Self.genericText
-            return nil
-        }
-        if let error = result.error {
-            switch error.code {
-            case SdkSnWalletDisconnectErrorCodeNoWallet:
-                return .noWallet
-            case SdkSnWalletDisconnectErrorCodeCodeExpired:
-                // no code waits any more: back to sending one
-                step = .confirm
-            default:
-                // a wrong code keeps the field
-                break
-            }
-            errorMessage = Self.text(code: error.code, message: error.message)
-            return nil
-        }
-        if result.disconnected {
+        let disconnect = await client.walletDisconnect(code: code)
+        if disconnect?.outcome == SdkRecheckOutcomeDone {
             return .disconnected
         }
-        errorMessage = Self.genericText
+        if disconnect?.outcome == SdkRecheckOutcomeUnknown {
+            mayBeDisconnected = true
+            errorMessage = Self.unconfirmedText
+            return nil
+        }
+        guard let error = disconnect?.result?.error else {
+            // nothing ran, or the wallet is still there
+            errorMessage = ApiFailure(kind: disconnect?.errorKind ?? "").text(failed: Self.genericText)
+            return nil
+        }
+        switch error.code {
+        case SdkSnWalletDisconnectErrorCodeNoWallet:
+            return .noWallet
+        case SdkSnWalletDisconnectErrorCodeCodeExpired:
+            if mayBeDisconnected {
+                // the one without an answer may have used it: the wallet says
+                guard let read = try? await client.fetchWalletRead() else {
+                    errorMessage = Self.unconfirmedText
+                    return nil
+                }
+                if !read.disconnectable {
+                    return .disconnected
+                }
+                mayBeDisconnected = false
+            }
+            // no code waits any more: back to sending one
+            step = .confirm
+        default:
+            // a wrong code keeps the field
+            break
+        }
+        errorMessage = Self.text(code: error.code, message: error.message)
         return nil
+    }
+
+    private static var unconfirmedText: String {
+        String(localized: "We couldn't confirm the wallet was disconnected. Try again: the code still works if it wasn't used.")
     }
 
     static var genericText: String {

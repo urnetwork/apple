@@ -298,7 +298,7 @@ func TestEarningsSayAnUnknownOutcome(t *testing.T) {
 		`return Text("We couldn't confirm a code was sent. If one arrives, enter it. Otherwise, ask for a new one in a minute.")`,
 		`if sentTo == nil { UrButton( text: "Send a new code",`,
 		`enabled: model.canSendAgain && !model.isBusy,`,
-		`outcomeUnknown: String(localized: "We couldn't confirm the wallet was disconnected. Try again: the code still works if it wasn't used.")`,
+		`String(localized: "We couldn't confirm the wallet was disconnected. Try again: the code still works if it wasn't used.")`,
 	)
 	if strings.Contains(walletCode, "err.localizedDescription") {
 		t.Errorf("%s still reads a failed call's own text", wallet)
@@ -318,6 +318,24 @@ func TestEarningsSayAnUnknownOutcome(t *testing.T) {
 			t.Errorf("%s still hands out %s, which the sheet shows", client, raw)
 		}
 	}
+}
+
+// A disconnect whose answer was lost may have used the code. The sdk's call reads the wallet then, and where that can't tell
+// and the next try finds no code waiting, the wallet is read before the sheet says that the code expired: a person whose
+// wallet is gone isn't sent for a new code.
+func TestAWalletsDisconnectLooksUpALostAnswer(t *testing.T) {
+	const client = "app/network/Main/Account/Earnings/EarningsClient.swift"
+	clientCode := apiOutcomesCode(t, client)
+	apiOutcomesRequire(t, client, clientCode, `api.snWalletDisconnectAndRecheck(code, callback: callback)`)
+	if strings.Contains(clientCode, "api.snWalletDisconnect(") {
+		t.Errorf("%s disconnects without looking up a lost answer", client)
+	}
+	const wallet = "app/network/Main/Account/Earnings/WalletDisconnectSheet.swift"
+	apiOutcomesRequire(t, wallet, apiOutcomesCode(t, wallet),
+		`if disconnect?.outcome == SdkRecheckOutcomeDone { return .disconnected }`,
+		`if disconnect?.outcome == SdkRecheckOutcomeUnknown { mayBeDisconnected = true errorMessage = Self.unconfirmedText return nil }`,
+		`case SdkSnWalletDisconnectErrorCodeCodeExpired: if mayBeDisconnected { guard let read = try? await client.fetchWalletRead() else { errorMessage = Self.unconfirmedText return nil } if !read.disconnectable { return .disconnected }`,
+	)
 }
 
 // A sign-in or a sign-up that may have gone through says how to go on, and one

@@ -374,9 +374,9 @@ struct ProtocolSpotStartLine: View {
     let start: SnTopSpotStartInfo
 
     var body: some View {
-        HStack(alignment: .firstTextBaseline, spacing: 8) {
+        HStack(alignment: .firstTextBaseline, spacing: KitSpace.s) {
             Image(systemName: "clock")
-                .font(.system(size: 13, weight: .semibold))
+                .font(themeManager.currentTheme.secondaryBodyFont)
                 .foregroundStyle(Color.urLightBlue)
                 .accessibilityHidden(true)
             Text(verbatim: ProtocolText.spotStart(start))

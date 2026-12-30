@@ -46,19 +46,6 @@ struct LeftDataTests {
         #expect(!LeftDataScreen().hasButton)
     }
 
-    #if os(macOS)
-    /// The erase signs the ur of the terminal out of a chosen network that this
-    /// Mac is still in.
-    @Test func theQuestionSaysThatUrIsSignedOutToo() {
-        var network = LeftDataScreen.Network(id: "x", name: "home", isEnrolled: true)
-        #expect(LeftDataScreen(stateId: SdkSidecarLeftDataAsked, networks: [network]).signsUrOut)
-        network.isChosen = false
-        #expect(!LeftDataScreen(stateId: SdkSidecarLeftDataAsked, networks: [network]).signsUrOut)
-        let left = LeftDataScreen.Network(id: "y", name: "work")
-        #expect(!LeftDataScreen(stateId: SdkSidecarLeftDataAsked, networks: [network, left]).signsUrOut)
-    }
-    #endif
-
     @Test func theDayAndTheSizeStandOnlyWhereTheyAreKnown() {
         func facts(_ byteCount: Int64, _ day: Date?) -> String? {
             LeftDataScreen.Network(id: "x", byteCount: byteCount, lastUsedAt: day).facts

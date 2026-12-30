@@ -23,8 +23,6 @@ struct LeftDataScreen: SidecarScreenValue, Equatable {
         /// both "" for data that can't be read
         var networkId = ""
         var name = ""
-        /// this device is still in it, as far as its data says
-        var isEnrolled = false
         var byteCount: Int64 = 0
         var lastUsedAt: Date?
         /// it goes with the red button
@@ -69,15 +67,6 @@ struct LeftDataScreen: SidecarScreenValue, Equatable {
     /// app's to erase, and ur logout is the way out
     var isUrs: Bool { stateId == SdkSidecarLeftDataOffersUrLogout }
     var hasButton: Bool { stateId == SdkSidecarLeftDataOffer || isUrs || isOpen }
-
-    /// On a Mac the erase signs the ur of the terminal out too.
-    var signsUrOut: Bool {
-        #if os(macOS)
-        return networks.contains { $0.isChosen && $0.isEnrolled }
-        #else
-        return false
-        #endif
-    }
 }
 
 /// Only the person's press on the red button erases: no link, notice or agent
@@ -105,8 +94,8 @@ final class LeftDataController: SidecarScreenController {
             stateId: snapshot.stateId,
             networks: sidecarValues(snapshot.rows?.len(), { snapshot.rows?.get($0) }) {
                 .init(
-                    id: $0.id_, networkId: $0.networkId, name: $0.networkName, isEnrolled: $0.enrolled,
-                    byteCount: $0.byteCount, lastUsedAt: sidecarDate(millis: $0.lastUsedAtMillis), isChosen: $0.chosen
+                    id: $0.id_, networkId: $0.networkId, name: $0.networkName, byteCount: $0.byteCount,
+                    lastUsedAt: sidecarDate(millis: $0.lastUsedAtMillis), isChosen: $0.chosen
                 )
             },
             canChoose: snapshot.canChoose,
@@ -257,7 +246,6 @@ private struct LeftDataQuestion: View {
                     }
                 }
             }
-            KitPageNote(screen.signsUrOut ? sidecarText("left_data_ur_too", sidecarAddress("ur")) : nil)
             if screen.hasFailed {
                 KitSection {
                     KitNote(text: sidecarText("storage_restore_retry"), tone: .danger)

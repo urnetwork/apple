@@ -615156,6 +615156,7 @@
     },
     "left_data_ur_too" : {
       "comment" : "On a computer, under the networks that the question left_data_title is about to erase, where this computer is still in one of them. {command} is ur, the command line program, which shares its data with the app.",
+      "extractionState" : "stale",
       "localizations" : {
         "ar" : {
           "stringUnit" : {

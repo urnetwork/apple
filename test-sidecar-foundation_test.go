@@ -646,6 +646,19 @@ func TestSidecarPageStatesAreTheSdks(t *testing.T) {
 	}
 }
 
+// A Mac's app is a device of its own beside an ur in the terminal (owner decision 1231), so what it erases is its own: the
+// question must not say that the terminal is signed out too, which only an app that shares ur's data can say.
+func TestTheEraseOfAMacsAppLeavesTheTerminalAlone(t *testing.T) {
+	left := sidecarFoundationRead(t, "app/network/Authenticate/LoginInitial/LeftData.swift")
+	host := sidecarFoundationRead(t, "app/network/Shared/Sidecar/Core/SidecarAppConnection.swift")
+	if !strings.Contains(host, "SdkSidecarAppHost") || strings.Contains(host, "SdkSidecarDaemon") {
+		t.Fatal("the app's sidecar is no longer its own alone: say here what its erase does to ur")
+	}
+	if strings.Contains(left, "left_data_ur_too") {
+		t.Error("the question says that ur in the terminal is signed out too, which the app's erase doesn't do")
+	}
+}
+
 func TestSidecarKitVectorsAreAndroids(t *testing.T) {
 	want := sidecarFoundationBeside(t, "android/app/app/src/test/resources/kit/kit-vectors.json")
 	got := sidecarFoundationRead(t, "app/networkTests/Fixtures/kit-vectors.json")

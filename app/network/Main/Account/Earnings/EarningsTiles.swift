@@ -668,7 +668,7 @@ struct NetworkConsentCard: View {
             UrLabel(text: "Payout consent")
             switch status {
             case .loading:
-                ProgressView()
+                KitSpinner()
             case .unavailable:
                 SectionLoadFailedView(retry: retry)
             case .noConsent:

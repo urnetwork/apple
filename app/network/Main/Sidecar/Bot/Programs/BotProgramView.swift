@@ -474,8 +474,7 @@ struct BotMoreRows: View {
             )
             .padding(.top, KitSpace.gap(.tight))
         } else if hasMore {
-            ProgressView()
-                .controlSize(.small)
+            KitSpinner(isInline: true)
                 .frame(maxWidth: .infinity, minHeight: KitSpace.target)
                 .onAppear(perform: onMore)
                 // the rows it asked for came, and it is still in view

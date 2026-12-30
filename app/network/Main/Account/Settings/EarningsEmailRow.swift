@@ -56,16 +56,9 @@ struct EarningsEmailRow: View {
 
     @ViewBuilder
     private var toggle: some View {
-        #if os(iOS)
-        UrSwitchToggle(isOn: isOn, isEnabled: !model.earningsEmail.updating) {
+        UrSwitchToggle(isOn: isOn, isBusy: model.earningsEmail.updating) {
             label
         }
-        #else
-        Toggle(isOn: isOn) {
-            label
-        }
-        .disabled(model.earningsEmail.updating)
-        #endif
     }
 
     /// The switch shows the sdk's row only: a turn goes to the sdk, and the

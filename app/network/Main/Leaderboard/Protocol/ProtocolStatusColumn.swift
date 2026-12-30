@@ -185,7 +185,8 @@ struct ProtocolOwnStatusCard: View {
                 ),
                 // the switch reads the network's setting once the points
                 // board has answered; until then it would show off
-                isEnabled: !pointsStore.isSettingPublic && pointsStore.me != nil
+                isEnabled: pointsStore.me != nil,
+                isBusy: pointsStore.isSettingPublic
             ) {
                 Text("Show my network name")
                     .font(themeManager.currentTheme.secondaryBodyFont)

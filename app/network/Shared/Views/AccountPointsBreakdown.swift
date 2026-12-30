@@ -37,7 +37,7 @@ struct AccountPointsBreakdown: View {
                 points
             case .loading:
                 Spacer().frame(height: KitSpace.s)
-                ProgressView()
+                KitSpinner()
             case .failed:
                 Spacer().frame(height: KitSpace.s)
                 SectionLoadFailedView(retry: retry)

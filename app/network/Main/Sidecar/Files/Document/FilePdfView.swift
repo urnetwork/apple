@@ -433,7 +433,7 @@ private struct FileDrawingPlace: View {
                     .accessibilityElement()
                     .accessibilityLabel(Text(verbatim: sidecarText("file_doc_sign")))
                 VStack(spacing: KitSpace.s) {
-                    Slider(value: $size, in: 40...max(frame.size.width * 0.9, 80))
+                    KitSlider(value: $size, range: 40...max(frame.size.width * 0.9, 80))
                         .accessibilityLabel(Text(verbatim: sidecarText("file_doc_sign_size")))
                     KitButtonPair(
                         secondary: KitAction(label: String(localized: "Cancel")) { onDone(nil) },

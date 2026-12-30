@@ -151,30 +151,18 @@ struct LeaderboardView: View {
         
         VStack(spacing: 0) {
             
-            Picker("", selection: $selectedTab) {
-                Text("Protocol").tag(LeaderboardTab.protocol)
-                Text("Points").tag(LeaderboardTab.points)
-                Text("Data").tag(LeaderboardTab.data)
-            }
-            .pickerStyle(.segmented)
-            .labelsHidden()
+            // a press on the chosen tab is told too: selectTab counts it
+            KitSegmented(
+                label: "",
+                options: [
+                    KitOption(id: LeaderboardTab.protocol, label: String(localized: "Protocol")),
+                    KitOption(id: LeaderboardTab.points, label: String(localized: "Points")),
+                    KitOption(id: LeaderboardTab.data, label: String(localized: "Data")),
+                ],
+                selected: selectedTab,
+                onSelect: selectTab
+            )
             .accessibilityIdentifier("leaderboard.tab.picker")
-            .overlay {
-                // the taps are taken over the native control: its binding
-                // is silent for a re-tap and a SwiftUI gesture laid over
-                // it never fires, so each half selects its tab and counts
-                // the tap; assistive tech still drives the picker itself
-                HStack(spacing: 0) {
-                    ForEach(LeaderboardTab.allCases, id: \.self) { tab in
-                        Color.clear
-                            .contentShape(Rectangle())
-                            .onTapGesture {
-                                selectTab(tab)
-                            }
-                    }
-                }
-                .accessibilityHidden(true)
-            }
             .padding(.horizontal, KitSpace.l)
             .padding(.top, KitSpace.s)
             
@@ -208,7 +196,7 @@ struct LeaderboardView: View {
                     
                     VStack {
                         Spacer()
-                        ProgressView()
+                        KitSpinner()
                         Spacer()
                     }
                     
@@ -293,7 +281,7 @@ private struct LeaderboardViewPopulated: View {
                             )
                         }
                     case .loading:
-                        ProgressView()
+                        KitSpinner()
                             .padding(KitSpace.l)
                     case .failed:
                         SectionLoadFailedView(retry: retryLeaderboard)
@@ -409,6 +397,7 @@ private struct LeaderboardHeader: View {
                     Text("Display network on leaderboard")
                         .font(themeManager.currentTheme.bodyFont)
                 }
+                .toggleStyle(UrSwitchToggleStyle())
                 .disabled(isSettingRankingVisibility)
 
             }

@@ -72,9 +72,7 @@ struct SsoSignInButton: View {
             .background(ThemePalette.loginPillColor)
             .overlay(alignment: .trailing) {
                 if isProcessing {
-                    ProgressView()
-                        .tint(ThemePalette.inkColor)
-                        .controlSize(.small)
+                    KitSpinner(isInline: true, color: ThemePalette.inkColor)
                         .padding(.trailing, LoginStackMetrics.pillSpinnerInset)
                 }
             }

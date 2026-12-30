@@ -221,6 +221,9 @@ func TestDarkReviewBothPalettes(t *testing.T) {
 		"static let borderEmphasisColor = Color( dark: Color(red: 1, green: 1, blue: 1, opacity: 0.35), light: Color(hex: 0x101010, opacity: 0.35) )",
 		"static let borderBaseColor = Color( dark: Color(red: 1, green: 1, blue: 1, opacity: 0.12), light: Color(hex: 0x101010, opacity: 0.16) )",
 		"static let onBlueFillTextColor = Color.white",
+		// the off part of a control, and the switch's thumb on and off
+		"static let controlOffColor = Color( dark: Color(red: 1, green: 1, blue: 1, opacity: 0.35), light: Color(hex: 0x7A7F87) )",
+		"static let switchThumbColor = Color( dark: Color.white, light: Color(hex: 0xF1F3F7) )",
 	} {
 		if !strings.Contains(manager, want) {
 			t.Errorf("ThemePalette is not %s", want)
@@ -291,10 +294,11 @@ func TestDarkReviewBothPalettes(t *testing.T) {
 func TestDarkReviewBlueIsAFillOnly(t *testing.T) {
 	root := darkReviewRoot(t)
 	marks := map[string][]string{
-		"app/network/Shared/Views/Components/UrSwitchToggle.swift": {
-			".fill(configuration.isOn ? ThemePalette.accentMarkColor : Color.clear)",
-			".stroke(ThemePalette.accentMarkColor, lineWidth: 3)",
-			"configuration.isOn ? themeManager.currentTheme.backgroundColor : ThemePalette.accentMarkColor,"},
+		// the switch, the check box and the slider
+		"app/network/Main/Sidecar/Kit/KitMarks.swift": {
+			".fill(isOn ? ThemePalette.accentMarkColor : ThemePalette.controlOffColor)",
+			"box.fill(ThemePalette.accentMarkColor)",
+			".fill(ThemePalette.accentMarkColor) .frame(width: thumb, height: thumb)"},
 		"app/network/Main/Connect/ProviderListItem/ProviderListItemView.swift": {".foregroundColor(isSelected ? ThemePalette.accentMarkColor : .clear)"},
 		"app/network/Main/Connect/NetworkPeersSection.swift":                   {".foregroundColor(isSelected ? ThemePalette.accentMarkColor : .clear)"},
 		"app/network/Main/Account/Earnings/EarningsTiles.swift":                {".foregroundColor(ThemePalette.accentMarkColor)"},
@@ -411,12 +415,14 @@ func TestDarkReviewSurfacesAndStates(t *testing.T) {
 		t.Error("UrButton still keeps its old dark states")
 	}
 
+	// the one field: the control outline at rest, the blue mark focused
 	field := darkReviewCode(darkReviewRead(t, "app/network/Shared/Views/Components/UrTextField/UrTextField.swift"))
-	if n := strings.Count(field, "isFocused ? ThemePalette.focusRingColor : themeManager.currentTheme.borderEmphasisColor,"); n != 2 {
-		t.Errorf("the Mac's fields rest on the control outline %d of 2 times", n)
+	if !strings.Contains(field, ".kitFieldBox(isFocused: isEnabled && isFocused, isWrong: validationState == .invalid)") || strings.Contains(field, "Divider()") {
+		t.Error("the sign-in field is not the kit's box")
 	}
-	if !strings.Contains(field, "Rectangle() .fill(isFocused ? ThemePalette.focusRingColor : themeManager.currentTheme.borderEmphasisColor) .frame(height: 1)") || strings.Contains(field, "Divider()") {
-		t.Error("the iOS field's rule is not the control outline at rest")
+	box := darkReviewCode(darkReviewRead(t, "app/network/Main/Sidecar/Kit/KitMarks.swift"))
+	if !strings.Contains(box, ": isFocused ? ThemePalette.accentMarkColor : ThemePalette.borderEmphasisColor") {
+		t.Error("the field's edge is not the control outline at rest and the blue mark focused")
 	}
 	if n := strings.Count(field, ".foregroundColor(themeManager.currentTheme.textColor)"); n != 4 {
 		t.Errorf("the fields draw typed text in the text color %d of 4 times", n)

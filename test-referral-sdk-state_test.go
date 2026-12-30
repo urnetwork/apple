@@ -201,7 +201,7 @@ func TestReferralStatsCardDrawsTheSdkLoad(t *testing.T) {
 		`if referralLinkViewModel.load == .loaded { Text(verbatim: "\(referralLinkViewModel.totalReferrals)/\(referralLinkViewModel.terms.maxReferrals)")`,
 		"switch referralLinkViewModel.load {",
 		`case .loaded: Text(verbatim: "\(referralLinkViewModel.totalReferrals)")`,
-		"case .loading: HStack { ProgressView() Spacer() }",
+		"case .loading: HStack { KitSpinner() Spacer() }",
 		"case .failed: SectionLoadFailedView(retry: { referralLinkViewModel.retry() }) }",
 	)
 	// the root cause: the count drawn with no regard to the read
@@ -221,7 +221,7 @@ func TestReferralGoldPanelDrawsTheSdkLoad(t *testing.T) {
 	referralStateRequire(t, code, rel,
 		"let load: SectionLoad",
 		"switch load { case .loaded:",
-		"case .loading: ProgressView()",
+		"case .loading: KitSpinner(color: .urReferralGoldLight)",
 		"if load == .loaded { Spacer().frame(height: KitSpace.l) ReferralProgressBar(count: totalReferrals, maxReferrals: terms.maxReferrals)",
 		"totalReferrals, earnedGiBPerDay )",
 	)
@@ -250,7 +250,7 @@ func TestReferralNetworkCardDrawsTheSdkState(t *testing.T) {
 		"switch referralLinkViewModel.referralNetwork {",
 		"case .notLinked: UrButton( text: \"Add referral code\",",
 		"case .linked(let name):",
-		"case .loading: HStack { ProgressView() Spacer() }",
+		"case .loading: HStack { KitSpinner() Spacer() }",
 		"case .failed: SectionLoadFailedView(retry: { referralLinkViewModel.refreshReferralNetwork() }) }",
 	)
 	refresh := referralStateBetween(t, code, "private func refresh() async {", "}", referralStateView)

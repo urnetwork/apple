@@ -110,7 +110,7 @@ struct GuestPurchaseGateTests {
         let gate = try Self.source("network/Main/Account/GuestPurchaseGate.swift")
         // the gate itself: the conversion it opens does read the account
         let wrapper = try #require(gate.range(of: "struct GuestPurchaseGate"))
-        for wait in ["isGuestKnown", "ProgressView()", "SectionLoadFailedView("] {
+        for wait in ["isGuestKnown", "KitSpinner()", "SectionLoadFailedView("] {
             #expect(!gate[wrapper.lowerBound...].contains(wait), "the gate waits: \(wait)")
         }
         #expect(!(try Self.source("network/Shared/Views/Introduction/IntroductionView.swift")).contains("isGuestKnown"))

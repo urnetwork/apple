@@ -122,10 +122,7 @@ struct KitRow<Leading: View>: View {
     private var touch: some View {
         switch end {
         case .toggle(let isOn, let onChange):
-            Toggle(isOn: Binding(get: { isOn }, set: onChange)) {
-                content
-            }
-            .toggleStyle(KitRowToggleStyle())
+            KitRowToggle(isOn: Binding(get: { isOn }, set: onChange), content: content)
         case .act(let act) where action == nil:
             Button(action: act.run) {
                 content
@@ -277,8 +274,7 @@ struct KitRow<Leading: View>: View {
                 .padding(.leading, KitSpace.m)
                 .accessibilityHidden(true)
         case .busy:
-            ProgressView()
-                .controlSize(.small)
+            KitSpinner(isInline: true)
                 .padding(.leading, KitSpace.m)
         default:
             EmptyView()
@@ -360,27 +356,27 @@ private struct KitRowPress<Label: View>: View {
 }
 
 /// The whole row is the switch, which stands at its end.
-private struct KitRowToggleStyle: ToggleStyle {
-    func makeBody(configuration: Configuration) -> some View {
+private struct KitRowToggle<Content: View>: View {
+    @Binding var isOn: Bool
+    let content: Content
+
+    var body: some View {
         Button {
-            configuration.isOn.toggle()
+            isOn.toggle()
         } label: {
             HStack(spacing: 0) {
-                configuration.label
+                content
                 // it only shows what the row is: the row is what is pressed
-                Toggle(isOn: configuration.$isOn) { EmptyView() }
-                    .toggleStyle(UrSwitchToggleStyle())
-                    .labelsHidden()
-                    .fixedSize()
-                    .allowsHitTesting(false)
+                KitSwitchMark(isOn: isOn)
                     .padding(.trailing, KitSpace.edge)
             }
         }
         .buttonStyle(KitRowButtonStyle())
         .accessibilityRepresentation {
-            Toggle(isOn: configuration.$isOn) {
-                configuration.label
+            Toggle(isOn: $isOn) {
+                content
             }
+            .toggleStyle(.switch)
         }
     }
 }

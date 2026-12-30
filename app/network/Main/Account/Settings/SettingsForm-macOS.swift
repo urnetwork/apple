@@ -139,7 +139,7 @@ struct SettingsForm_macOS: View {
                                     Text("Regenerate Seedphrase")
                                 }
                                 if viewModel.isRegeneratingSeedphrase {
-                                    ProgressView().scaleEffect(0.7)
+                                    KitSpinner(isInline: true)
                                 }
                                 Spacer()
                             }
@@ -152,7 +152,7 @@ struct SettingsForm_macOS: View {
                                     Text("Generate Seedphrase")
                                 }
                                 if viewModel.isGeneratingSeedphrase {
-                                    ProgressView().scaleEffect(0.7)
+                                    KitSpinner(isInline: true)
                                 }
                                 Spacer()
                             }
@@ -248,7 +248,7 @@ struct SettingsForm_macOS: View {
                                     .font(themeManager.currentTheme.secondaryBodyFont)
                                     .foregroundColor(themeManager.currentTheme.textMutedColor)
                                 Spacer()
-                                ProgressView().scaleEffect(0.7)
+                                KitSpinner(isInline: true)
                             }
                         }
                     }
@@ -344,8 +344,7 @@ struct SettingsForm_macOS: View {
                                 .font(themeManager.currentTheme.bodyFont)
                             Spacer()
                             if subscriptionManager.isRestoringPurchases {
-                                ProgressView()
-                                    .progressViewStyle(CircularProgressViewStyle())
+                                KitSpinner()
                             } else {
                                 Image(systemName: "arrow.clockwise")
                                     .foregroundColor(themeManager.currentTheme.textMutedColor)
@@ -531,8 +530,7 @@ struct SettingsForm_macOS: View {
                             )) {
                                 KillSwitchLabel()
                             }
-                            
-                            Spacer()
+                            .toggleStyle(UrSwitchToggleStyle(takesLabel: false))
                             
                         }
                         
@@ -691,9 +689,8 @@ struct SettingsForm_macOS: View {
                                     .foregroundColor(themeManager.currentTheme.textColor)
 
                             }
+                            .toggleStyle(UrSwitchToggleStyle())
                             .disabled(canReceiveNotifications)
-
-                            Spacer()
                         }
 
                         Spacer().frame(height: KitSpace.l)
@@ -896,8 +893,7 @@ struct SettingsForm_macOS: View {
                                     .font(themeManager.currentTheme.bodyFont)
                                     .foregroundColor(themeManager.currentTheme.textColor)
                             }
-
-                            Spacer()
+                            .toggleStyle(UrSwitchToggleStyle())
                         }
 
                         Spacer().frame(height: KitSpace.l)
@@ -914,7 +910,7 @@ struct SettingsForm_macOS: View {
                             Spacer()
 
                             if directUpdater.phase.isBusy {
-                                ProgressView().scaleEffect(0.7)
+                                KitSpinner(isInline: true)
                             } else if let action = DirectUpdaterCopy.action(for: directUpdater.phase) {
                                 Button(action: {
                                     switch action {
@@ -1011,8 +1007,7 @@ struct SettingsForm_macOS: View {
                     .accessibilityIdentifier("acceptance.account.delete.request")
                     if isCheckingDeleteAccountSubscriptions {
                         HStack(spacing: KitSpace.s) {
-                            ProgressView()
-                                .controlSize(.small)
+                            KitSpinner(isInline: true)
                             Text("Checking your subscriptions…")
                                 .font(themeManager.currentTheme.secondaryBodyFont)
                                 .foregroundColor(themeManager.currentTheme.textMutedColor)

@@ -228,7 +228,7 @@ func TestAdvancedStoreReadsAndWritesTheSdkOffTheMainActor(t *testing.T) {
 func TestAdvancedRowUnderTheProviderOptions(t *testing.T) {
 	actions := advancedRead(t, "app/network/Main/Connect/ConnectActions/ConnectActions.swift")
 	advancedInOrder(t, "ConnectActions.connectDetails", actions,
-		`Picker( "Connection Mode",`,
+		`KitSegmented( label: String(localized: "Connection Mode"),`,
 		`Text("Fixed IP")`,
 		`Text("Strong Anonymization")`,
 		"Divider()",
@@ -356,7 +356,7 @@ func TestAdvancedEditorAsDrawn(t *testing.T) {
 		"struct CarrierPicker: View {",
 		`row(name: Text("Any"), detail: nil, selected: advancedSettingsStore.panel?.carrierId.isEmpty ?? true) { choose(id: "", name: "") }`,
 		"if let panel = advancedSettingsStore.panel {",
-		"if panel.carriersLoading { ProgressView()",
+		"if panel.carriersLoading { KitSpinner()",
 		"} else if panel.carriersFailed { SectionLoadFailedView(retry: { advancedSettingsStore.reloadCarriers() })",
 		"ForEach(panel.carriers) { carrier in",
 		`detail: Text("\(carrier.providerCount) providers"),`,
@@ -827,7 +827,7 @@ func TestFixedIpBackupAlwaysShown(t *testing.T) {
 	advancedInOrder(t, "AdvancedSettingsEditor.body", editor,
 		"excludedLocationsSection(panel)",
 		"fixedIpBackupSection(panel)",
-		"} else { ProgressView()")
+		"} else { KitSpinner()")
 	advancedInOrder(t, "fixedIpBackupSection", editor,
 		"private func fixedIpBackupSection(_ panel: AdvancedPanel) -> some View {",
 		`section(Text("Fixed IP backup")) {`,

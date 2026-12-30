@@ -34,6 +34,8 @@ struct BurnerField: View {
     // room for some lines, more of it with larger text
     @ScaledMetric(relativeTo: .body) private var linesHeight: CGFloat = 112
 
+    @FocusState private var isFocused: Bool
+
     var body: some View {
         VStack(alignment: .leading, spacing: KitSpace.xs) {
             Text(verbatim: label)
@@ -45,14 +47,8 @@ struct BurnerField: View {
                 .foregroundColor(isEnabled ? ThemePalette.textColor : themeManager.currentTheme.textMutedColor)
                 .disabled(!isEnabled)
                 .accessibilityLabel(Text(verbatim: label))
-                .background(
-                    themeManager.currentTheme.tintedBackgroundBase,
-                    in: RoundedRectangle(cornerRadius: KitRadius.small)
-                )
-                .overlay(
-                    RoundedRectangle(cornerRadius: KitRadius.small)
-                        .strokeBorder(themeManager.currentTheme.borderEmphasisColor, lineWidth: KitSpace.hairline)
-                )
+                .focused($isFocused)
+                .kitFieldBox(isFocused: isFocused)
         }
     }
 

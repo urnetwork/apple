@@ -530,7 +530,7 @@ struct HotspotProxyDeviceSheetView: View {
                     TextField(text: $label, prompt: Text(verbatim: device.hostName.isEmpty ? device.address : device.hostName)) {
                         Text("Rename")
                     }
-                    .textFieldStyle(.roundedBorder)
+                    .kitBoxedField()
                     .autocorrectionDisabled()
                     .onSubmit(rename)
                     .keepsSheetDraft($label, as: draftName)

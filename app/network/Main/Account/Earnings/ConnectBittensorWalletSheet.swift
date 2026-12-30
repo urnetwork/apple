@@ -64,7 +64,7 @@ struct ConnectBittensorWalletSheet: View {
         case .manualEntry:
             WalletNotRetroactiveNote()
             TextField("", text: $flow.manualAddress, prompt: Text("Enter a Bittensor address"))
-                .textFieldStyle(.roundedBorder)
+                .kitBoxedField()
                 .font(themeManager.currentTheme.kitCodeFont)
                 .autocorrectionDisabled()
                 #if os(iOS)
@@ -83,7 +83,7 @@ struct ConnectBittensorWalletSheet: View {
 
         case .checking:
             HStack(spacing: KitSpace.m) {
-                ProgressView()
+                KitSpinner()
                 Text("Checking address…")
                     .font(themeManager.currentTheme.secondaryBodyFont)
                     .foregroundColor(themeManager.currentTheme.textMutedColor)
@@ -134,7 +134,7 @@ struct ConnectBittensorWalletSheet: View {
 
         case .connecting:
             HStack(spacing: KitSpace.m) {
-                ProgressView()
+                KitSpinner()
                 Text("Connect Bittensor wallet")
                     .font(themeManager.currentTheme.secondaryBodyFont)
                     .foregroundColor(themeManager.currentTheme.textMutedColor)

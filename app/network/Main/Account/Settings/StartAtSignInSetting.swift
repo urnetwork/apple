@@ -42,6 +42,7 @@ struct StartAtSignInSetting: View {
                 }
                 .fixedSize(horizontal: false, vertical: true)
             }
+            .toggleStyle(UrSwitchToggleStyle())
             if start.isRefused {
                 Text(verbatim: StartAtSignInWords.refused)
                     .font(themeManager.currentTheme.kitDetailFont)

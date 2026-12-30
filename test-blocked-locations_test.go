@@ -93,7 +93,7 @@ func TestBlockedLocationsScreenDrawsTheSdkController(t *testing.T) {
 	sheet := blockedRead(t, blockedDir+"AddBlockedLocationSheet.swift")
 	blockedInOrder(t, "AddBlockedLocationSheet.swift", sheet,
 		"if candidatesNotice == SdkLocationsFeedNoticeLoading {",
-		"ProgressView()",
+		"KitSpinner()",
 		"} else if candidatesNotice == SdkLocationsFeedNoticeFailed {",
 		"SectionLoadFailedView(retry: retry)",
 	)

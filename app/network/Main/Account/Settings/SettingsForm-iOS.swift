@@ -108,7 +108,7 @@ struct SettingsForm_iOS: View {
                                         .font(themeManager.currentTheme.bodyFont)
                                     Spacer()
                                     if viewModel.isRegeneratingSeedphrase {
-                                        ProgressView()
+                                        KitSpinner()
                                     }
                                 }
                             }
@@ -122,7 +122,7 @@ struct SettingsForm_iOS: View {
                                         .font(themeManager.currentTheme.bodyFont)
                                     Spacer()
                                     if viewModel.isGeneratingSeedphrase {
-                                        ProgressView()
+                                        KitSpinner()
                                     }
                                 }
                             }
@@ -137,7 +137,7 @@ struct SettingsForm_iOS: View {
                                     .font(themeManager.currentTheme.bodyFont)
                                 Spacer()
                                 if viewModel.isGeneratingSeedphrase {
-                                    ProgressView()
+                                    KitSpinner()
                                 }
                             }
                         }
@@ -206,7 +206,7 @@ struct SettingsForm_iOS: View {
                             .font(themeManager.currentTheme.secondaryBodyFont)
                             .foregroundColor(themeManager.currentTheme.textMutedColor)
                         Spacer()
-                        ProgressView()
+                        KitSpinner()
                     }
                 }
             }
@@ -261,8 +261,7 @@ struct SettingsForm_iOS: View {
                         .font(themeManager.currentTheme.bodyFont)
                     Spacer()
                     if subscriptionManager.isRestoringPurchases {
-                        ProgressView()
-                            .progressViewStyle(CircularProgressViewStyle())
+                        KitSpinner()
                     } else {
                         Image(systemName: "arrow.clockwise")
                             .foregroundColor(themeManager.currentTheme.textMutedColor)
@@ -368,7 +367,7 @@ struct SettingsForm_iOS: View {
                 UrSwitchToggle(isOn: Binding(
                     get: { !deviceManager.routeLocal },
                     set: { deviceManager.routeLocal = !$0 }
-                )) {
+                ), takesLabel: false) {
                     KillSwitchLabel()
                 }
                 
@@ -671,7 +670,7 @@ struct SettingsForm_iOS: View {
                 .accessibilityIdentifier("acceptance.account.delete.request")
                 if isCheckingDeleteAccountSubscriptions {
                     HStack(spacing: KitSpace.s) {
-                        ProgressView()
+                        KitSpinner()
                         Text("Checking your subscriptions…")
                             .font(themeManager.currentTheme.secondaryBodyFont)
                             .foregroundColor(themeManager.currentTheme.textMutedColor)

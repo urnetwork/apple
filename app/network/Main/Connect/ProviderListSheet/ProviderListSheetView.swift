@@ -46,8 +46,7 @@ struct ProviderListSheetView: View {
             
             VStack(alignment: .center) {
                 Spacer()
-                ProgressView()
-                    .progressViewStyle(CircularProgressViewStyle())
+                KitSpinner()
                 Spacer()
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity)

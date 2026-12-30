@@ -38,7 +38,7 @@ struct AuthCodeCreate: View {
             }
         ) {
             if viewModel.isLoading {
-                ProgressView()
+                KitSpinner()
             } else {
                 Text("Create")
             }

@@ -69,17 +69,6 @@ struct ProductOptionCard: View {
 
                 HStack {
 
-                    // selected indicator
-                    Circle()
-                        .fill(isSelected ? accent : Color.clear)
-                        .frame(width: 12, height: 12)
-                        .overlay(
-                            Circle()
-                                .stroke(isSelected ? accent : themeManager.currentTheme.textMutedColor, lineWidth: 2)
-                        )
-
-                    Spacer().frame(width: KitSpace.l)
-
                     if reservedLineCount > lines.count {
                         // the other card's lines, invisible, size this card; the
                         // visible lines sit in the middle of that space
@@ -100,6 +89,8 @@ struct ProductOptionCard: View {
                     }
 
                     Spacer()
+
+                    KitCheck(isChosen: isSelected)
 
                 }
 

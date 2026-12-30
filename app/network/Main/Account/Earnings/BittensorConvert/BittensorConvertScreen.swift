@@ -120,8 +120,7 @@ struct BittensorConvertScreen: View {
             }
             Spacer(minLength: 0)
             if waits {
-                ProgressView()
-                    .controlSize(.small)
+                KitSpinner(isInline: true)
             }
         }
         if let bodyText = text(convert.bodyId) {
@@ -202,7 +201,7 @@ struct BittensorConvertScreen: View {
                 get: { model.amount },
                 set: { model.edit($0) }
             ))
-                .textFieldStyle(.roundedBorder)
+                .kitBoxedField()
                 .font(themeManager.currentTheme.kitCodeFont)
                 .autocorrectionDisabled()
                 #if os(iOS)

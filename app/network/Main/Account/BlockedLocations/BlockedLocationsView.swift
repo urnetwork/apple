@@ -32,8 +32,7 @@ struct BlockedLocationsView: View {
                     
                     Spacer()
                     
-                    ProgressView()
-                        .progressViewStyle(CircularProgressViewStyle())
+                    KitSpinner()
                     
                     Spacer()
                 }
@@ -158,9 +157,7 @@ struct BlockedLocationsView: View {
                 TextField("Search countries", text: $viewModel.searchCountry)
                     .textFieldStyle(.plain)
             }
-            .padding(KitSpace.s)
-            .background(themeManager.currentTheme.tintedBackgroundBase)
-            .cornerRadius(KitRadius.small)
+            .kitBoxedField(isSearch: true)
             .padding(.horizontal, KitSpace.l)
 
             Spacer().frame(height: KitSpace.s)

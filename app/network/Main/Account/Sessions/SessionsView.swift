@@ -59,8 +59,7 @@ struct SessionsView: View {
             ToolbarItem(placement: .automatic) {
                 HStack(spacing: KitSpace.s) {
                     if store.snapshot.refreshing {
-                        ProgressView()
-                            .controlSize(.small)
+                        KitSpinner(isInline: true)
                     }
                     Button(action: {
                         store.refresh()
@@ -134,7 +133,7 @@ struct SessionsView: View {
             switch snapshot.content {
             case .loading:
                 stateRow {
-                    ProgressView()
+                    KitSpinner()
                 }
             case .loadFailed:
                 stateRow {
@@ -269,8 +268,7 @@ struct SessionsView: View {
             }) {
                 HStack(spacing: KitSpace.s) {
                     if signingOut {
-                        ProgressView()
-                            .controlSize(.small)
+                        KitSpinner(isInline: true)
                         Text("Signing out…")
                     } else {
                         Text("Sign out all other sessions")
@@ -452,8 +450,7 @@ private struct SessionRowView: View {
 
                     if row.signingOut {
                         HStack(spacing: KitSpace.s) {
-                            ProgressView()
-                                .controlSize(.small)
+                            KitSpinner(isInline: true)
                             Text("Signing out…")
                         }
                         .font(themeManager.currentTheme.secondaryBodyFont)

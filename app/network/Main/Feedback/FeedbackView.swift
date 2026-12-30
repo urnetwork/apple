@@ -62,9 +62,8 @@ struct FeedbackView: View {
                         .frame(height: 100)
                         .disabled(viewModel.isSending)
                         .scrollContentBackground(.hidden)
-                        .background(themeManager.currentTheme.tintedBackgroundBase)
-                        .cornerRadius(KitRadius.small)
                         .focused($isFocused)
+                        .kitFieldBox(isFocused: isFocused)
                         .foregroundColor(themeManager.currentTheme.textColor)
                         
                         Spacer().frame(height: KitSpace.l)
@@ -73,6 +72,7 @@ struct FeedbackView: View {
                             Text("Attach logs to feedback (optional)")
                                 .font(themeManager.currentTheme.bodyFont)
                         }
+                        .toggleStyle(KitCheckBoxStyle())
 
                         Spacer().frame(height: KitSpace.l)
             

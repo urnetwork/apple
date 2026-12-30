@@ -214,8 +214,6 @@ struct DnsSettingsView: View {
     @Environment(\.dismiss) private var dismiss
 
     // the width of a pick's selection mark, which its lines below indent past
-    private static let markWidth: CGFloat = 20
-
     // the custom editor: whether it shows, its draft, the custom settings it
     // started from, and the store's settings it was seeded from
     @State private var customOpen = false
@@ -452,11 +450,6 @@ struct DnsSettingsView: View {
         return VStack(alignment: .leading, spacing: KitSpace.s) {
 
             HStack(alignment: .top, spacing: KitSpace.s) {
-                Image(systemName: selected ? "checkmark.circle.fill" : "circle")
-                    .foregroundColor(selected ? ThemePalette.accentMarkColor : themeManager.currentTheme.textFaintColor)
-                    .frame(width: Self.markWidth)
-                    .accessibilityHidden(true)
-
                 VStack(alignment: .leading, spacing: KitSpace.xs) {
                     pickTitle(pick)
 
@@ -482,6 +475,8 @@ struct DnsSettingsView: View {
                 }
 
                 Spacer(minLength: 0)
+
+                KitCheck(isChosen: selected)
             }
             .contentShape(Rectangle())
             .onTapGesture {
@@ -511,7 +506,6 @@ struct DnsSettingsView: View {
                     personalIdEntry(pick)
                 }
             }
-            .padding(.leading, Self.markWidth + KitSpace.s)
 
         }
         .padding(.vertical, KitSpace.xs)
@@ -631,7 +625,7 @@ struct DnsSettingsView: View {
             // the provider's own example as the placeholder, as it is
             TextField(pick.personalIdExample, text: $personalIdInput)
                 .font(themeManager.currentTheme.kitDetailFont)
-                .textFieldStyle(.roundedBorder)
+                .kitBoxedField()
                 .autocorrectionDisabled()
                 #if os(iOS)
                 .keyboardType(.asciiCapable)
@@ -815,16 +809,16 @@ struct DnsSettingsView: View {
     private var customEditorSections: some View {
         Group {
             Section {
-                UrSwitchToggle(isOn: $draft.enableRemoteDoh) {
+                KitCheckBox(isOn: $draft.enableRemoteDoh) {
                     toggleLabel("DNS over HTTPS", detail: "remote")
                 }
-                UrSwitchToggle(isOn: $draft.enableLocalDoh) {
+                KitCheckBox(isOn: $draft.enableLocalDoh) {
                     toggleLabel("DNS over HTTPS", detail: "local")
                 }
-                UrSwitchToggle(isOn: $draft.enableRemoteDns) {
+                KitCheckBox(isOn: $draft.enableRemoteDns) {
                     toggleLabel("Unencrypted DNS", detail: "remote")
                 }
-                UrSwitchToggle(isOn: $draft.enableLocalDns) {
+                KitCheckBox(isOn: $draft.enableLocalDns) {
                     toggleLabel("Unencrypted DNS", detail: "local")
                 }
             } header: {
@@ -834,7 +828,7 @@ struct DnsSettingsView: View {
             if !suggestedServers.isEmpty {
                 Section {
                     ForEach(suggestedServers) { server in
-                        UrSwitchToggle(isOn: suggestionBinding(server)) {
+                        KitCheckBox(isOn: suggestionBinding(server)) {
                             HStack(spacing: KitSpace.s) {
 
                                 if server.countryCode == connectedCountryCode {
@@ -1200,7 +1194,7 @@ struct EditableValueList: View {
             HStack {
                 TextField(placeholder, text: $newValue)
                     .font(themeManager.currentTheme.kitDetailFont)
-                    .textFieldStyle(.plain)
+                    .kitBoxedField()
                     .autocorrectionDisabled()
                     #if os(iOS)
                     .keyboardType(.URL)

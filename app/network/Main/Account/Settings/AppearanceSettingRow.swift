@@ -22,16 +22,18 @@ struct AppearanceSettingRow: View {
                 .font(themeManager.currentTheme.bodyFont)
                 .foregroundColor(themeManager.currentTheme.textColor)
 
-            Picker("Appearance", selection: Binding(
-                get: { themeManager.appearance },
-                set: { themeManager.setAppearance($0) }
-            )) {
-                Text("Dark").tag(AppearanceMode.dark)
-                Text("Light").tag(AppearanceMode.light)
-                Text("Auto").tag(AppearanceMode.auto)
-            }
-            .pickerStyle(.segmented)
-            .labelsHidden()
+            KitSegmented(
+                label: String(localized: "Appearance"),
+                options: [
+                    KitOption(id: AppearanceMode.dark, label: String(localized: "Dark")),
+                    KitOption(id: AppearanceMode.light, label: String(localized: "Light")),
+                    KitOption(id: AppearanceMode.auto, label: String(localized: "Auto")),
+                ],
+                selection: Binding(
+                    get: { themeManager.appearance },
+                    set: { themeManager.setAppearance($0) }
+                )
+            )
             .accessibilityIdentifier("settings.appearance.picker")
 
             Text("Auto follows your device's light or dark setting.")

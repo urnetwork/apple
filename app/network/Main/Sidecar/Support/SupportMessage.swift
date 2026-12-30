@@ -87,8 +87,7 @@ struct SupportMessage: View {
                 KitChip(text: status, tone: SupportWords.tone(row.statusId))
             }
             if isBusy {
-                ProgressView()
-                    .controlSize(.small)
+                KitSpinner(isInline: true)
                     .accessibilityLabel(Text(verbatim: sidecarText("support_status_sending")))
             } else if !acts.isEmpty {
                 KitMenuButton(actions: acts, label: sidecarText("support_item_actions", row.entry))

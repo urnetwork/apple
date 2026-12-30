@@ -191,7 +191,9 @@ struct ComposeFields: View {
                             controller?.enterRecipients(in: field.recipients ?? "")
                             focus = next(after: field)
                         }
+                        .padding(.horizontal, KitSpace.m)
                         .frame(minHeight: KitSpace.target)
+                        .kitFieldBox(isFocused: focus == field)
                         .accessibilityLabel(Text(verbatim: field.label))
                 }
             }
@@ -226,7 +228,9 @@ struct ComposeFields: View {
                 .disabled(screen.isLocked)
                 .focused($focus, equals: .subject)
                 .onSubmit { focus = .text }
+                .padding(.horizontal, KitSpace.m)
                 .frame(minHeight: KitSpace.target)
+                .kitFieldBox(isFocused: focus == .subject)
                 .accessibilityLabel(Text(verbatim: ComposeField.subject.label))
         }
         .padding(.horizontal, KitSpace.edge)

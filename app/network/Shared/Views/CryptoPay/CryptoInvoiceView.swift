@@ -134,8 +134,7 @@ struct CryptoInvoiceView: View {
         if display.isStarting {
             HStack {
                 Spacer()
-                ProgressView()
-                    .progressViewStyle(CircularProgressViewStyle())
+                KitSpinner()
                 Spacer()
             }
             .padding(.vertical, KitSpace.xxl)
@@ -162,8 +161,7 @@ struct CryptoInvoiceView: View {
         } else if display.isAwaitingStatus {
             // a resumed invoice before its first poll: nothing payable yet
             HStack(spacing: KitSpace.s) {
-                ProgressView()
-                    .controlSize(.small)
+                KitSpinner(isInline: true)
                 Text("Loading...")
                     .font(themeManager.currentTheme.secondaryBodyFont)
                     .foregroundColor(themeManager.currentTheme.textMutedColor)
@@ -448,8 +446,7 @@ struct CryptoInvoiceView: View {
             store.requote()
         }) {
             if inFlight {
-                ProgressView()
-                    .controlSize(.small)
+                KitSpinner(isInline: true)
             } else {
                 Text("Refresh quote")
                     .font(themeManager.currentTheme.secondaryBodyFont)
@@ -488,8 +485,7 @@ struct CryptoInvoiceView: View {
             Image(systemName: "checkmark.circle.fill")
                 .foregroundColor(ThemePalette.accentMarkColor)
         case .current:
-            ProgressView()
-                .controlSize(.small)
+            KitSpinner(isInline: true)
         case .upcoming:
             Image(systemName: "circle")
                 .foregroundColor(themeManager.currentTheme.textFaintColor)

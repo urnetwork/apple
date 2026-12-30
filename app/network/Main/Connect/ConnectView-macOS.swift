@@ -631,7 +631,7 @@ import URnetworkSdk
             List {
 
                 if isLoading {
-                    ProgressView()
+                    KitSpinner()
                         .frame(maxWidth: .infinity, alignment: .center)
                         .padding(KitSpace.xxl)
                 } else {

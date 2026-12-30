@@ -31,8 +31,7 @@ struct TransferBalanceCodesView: View {
                     
                     Spacer()
                     
-                    ProgressView()
-                        .progressViewStyle(CircularProgressViewStyle())
+                    KitSpinner()
                     
                     Spacer()
                 }

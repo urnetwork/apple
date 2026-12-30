@@ -95,8 +95,7 @@ struct KitButton: View {
             Button(role: action.isDanger ? .destructive : nil, action: action.run) {
                 HStack(spacing: KitSpace.s) {
                     if isBusy {
-                        ProgressView()
-                            .controlSize(.small)
+                        KitSpinner(isInline: true)
                     } else if let systemImage = action.systemImage {
                         Image(systemName: systemImage)
                             .font(themeManager.currentTheme.kitBodyFont)
@@ -371,6 +370,8 @@ struct KitSearch: View {
     @Binding var text: String
     let label: String
 
+    @FocusState private var isFocused: Bool
+
     var body: some View {
         HStack(spacing: KitSpace.s) {
             Image(systemName: "magnifyingglass")
@@ -406,8 +407,8 @@ struct KitSearch: View {
         .padding(.leading, KitSpace.m)
         .padding(.trailing, text.isEmpty ? KitSpace.m : 0)
         .frame(minHeight: KitSpace.target)
-        .background(themeManager.currentTheme.tintedBackgroundBase, in: Capsule())
-        .overlay(Capsule().strokeBorder(themeManager.currentTheme.borderEmphasisColor, lineWidth: KitSpace.hairline))
+        .focused($isFocused)
+        .kitFieldBox(isFocused: isFocused, isSearch: true)
     }
 }
 
@@ -420,7 +421,7 @@ struct KitOption<ID: Hashable>: Identifiable {
     var isEnabled = true
 }
 
-/// A choice of one, changed at once: the system's segmented control where
+/// A choice of one, changed at once: the segmented control where
 /// each label fits on one line and none needs a `detail`, else a card of rows
 /// with a check. Two to four options; more, or a choice from the person's own
 /// things, is a list on its own page or sheet.
@@ -431,8 +432,7 @@ struct KitChoice<ID: Hashable>: View {
     let selected: ID
     let onSelect: (ID) -> Void
 
-    /// Always rows, which answer each press, one on the chosen row too: the
-    /// segmented control says nothing of that.
+    /// Rows where an option needs words under it or can't be used.
     var isRows: Bool {
         options.contains { $0.detail != nil || !$0.isEnabled }
     }
@@ -448,34 +448,11 @@ struct KitChoice<ID: Hashable>: View {
         }
     }
 
-    // the control cuts a long label rather than ask for more room, so the
-    // labels ask for it, unseen, under the control (KitRules.choiceFits)
     private var segments: some View {
-        KitEqualColumns(gap: 0) {
-            ForEach(options) { option in
-                Text(verbatim: option.label)
-                    .font(.subheadline)
-                    .fixedSize()
-                    .padding(.horizontal, KitSpace.m)
-                    .padding(.vertical, KitSpace.s)
+        KitSegmented(label: label, options: options, selected: selected) { next in
+            if next != selected {
+                onSelect(next)
             }
-        }
-        .hidden()
-        .overlay {
-            Picker(selection: Binding(get: { selected }, set: { next in
-                if next != selected {
-                    onSelect(next)
-                }
-            })) {
-                ForEach(options) { option in
-                    Text(verbatim: option.label)
-                        .tag(option.id)
-                }
-            } label: {
-                Text(verbatim: label)
-            }
-            .pickerStyle(.segmented)
-            .labelsHidden()
         }
     }
 
@@ -516,14 +493,16 @@ struct KitFilters<ID: Hashable>: View {
                         if isOn {
                             Image(systemName: "checkmark")
                                 .imageScale(.small)
+                                .accessibilityHidden(true)
                         }
                         Text(verbatim: option.label)
                     }
                     .font(themeManager.currentTheme.kitDetailFont)
-                    .foregroundColor(isOn ? KitTone.info.textColor : themeManager.currentTheme.textMutedColor)
+                    .foregroundColor(ThemePalette.textColor)
                     .padding(.horizontal, KitSpace.m)
-                    .padding(.vertical, KitSpace.s)
-                    .background(isOn ? KitTone.info.tint : .clear, in: RoundedRectangle(cornerRadius: KitRadius.small))
+                    .frame(minHeight: KitControlSize.chip)
+                    .background(isOn ? ThemePalette.chosenColor : .clear, in: RoundedRectangle(cornerRadius: KitRadius.small))
+                    .modifier(KitHoverFill(isOn: !isOn, radius: KitRadius.small))
                     .overlay(
                         RoundedRectangle(cornerRadius: KitRadius.small)
                             .strokeBorder(
@@ -536,6 +515,7 @@ struct KitFilters<ID: Hashable>: View {
                 }
                 .buttonStyle(.plain)
                 .disabled(!option.isEnabled)
+                .opacity(option.isEnabled ? 1 : KitColor.disabledOpacity)
                 .accessibilityAddTraits(isOn ? .isSelected : [])
             }
         }

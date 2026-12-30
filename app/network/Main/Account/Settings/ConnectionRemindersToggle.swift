@@ -16,15 +16,9 @@ struct ConnectionRemindersToggle: View {
     @ObservedObject private var reengagement = Reengagement.shared
 
     var body: some View {
-        #if os(iOS)
         UrSwitchToggle(isOn: isOn) {
             label
         }
-        #else
-        Toggle(isOn: isOn) {
-            label
-        }
-        #endif
     }
 
     private var isOn: Binding<Bool> {

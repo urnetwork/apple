@@ -80,7 +80,7 @@ struct AdvancedSettingsEditor: View {
                             postQuantumSection(panel)
                         }
                     } else {
-                        ProgressView()
+                        KitSpinner()
                             .frame(maxWidth: .infinity)
                             .padding(.vertical, KitSpace.xxl)
                     }
@@ -612,7 +612,7 @@ struct AdvancedSettingsEditor: View {
                 }
             }
         }
-        .toggleStyle(.switch)
+        .toggleStyle(UrSwitchToggleStyle())
     }
 
     /// A label, its value, and a chevron when the row opens something.
@@ -835,7 +835,7 @@ struct CarrierPicker: View {
 
                 if let panel = advancedSettingsStore.panel {
                     if panel.carriersLoading {
-                        ProgressView()
+                        KitSpinner()
                             .frame(maxWidth: .infinity, alignment: .center)
                             .listRowBackground(themeManager.currentTheme.backgroundColor)
                     } else if panel.carriersFailed {
@@ -937,13 +937,11 @@ struct FixedIpBackupPicker: View {
                         .textFieldStyle(.plain)
                         .autocorrectionDisabled()
                 }
-                .padding(KitSpace.s)
-                .background(themeManager.currentTheme.tintedBackgroundBase)
-                .cornerRadius(KitRadius.small)
+                .kitBoxedField(isSearch: true)
                 .listRowBackground(themeManager.currentTheme.backgroundColor)
 
                 if searchStore.providersLoading && searchResults.isEmpty && !searchQuery.isEmpty {
-                    ProgressView()
+                    KitSpinner()
                         .frame(maxWidth: .infinity, alignment: .center)
                         .listRowBackground(themeManager.currentTheme.backgroundColor)
                 }

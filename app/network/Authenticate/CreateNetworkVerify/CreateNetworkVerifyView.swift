@@ -150,8 +150,7 @@ struct CreateNetworkVerifyView: View {
                     if viewModel.isSubmitting {
                         Spacer().frame(height: KitSpace.m)
                         
-                        ProgressView()
-                            .progressViewStyle(CircularProgressViewStyle())
+                        KitSpinner()
                     }
                     
                     Spacer().frame(height: KitSpace.s)
@@ -183,9 +182,7 @@ struct CreateNetworkVerifyView: View {
                                     .font(themeManager.currentTheme.secondaryBodyFont)
                                 
                                 if viewModel.isSendingOtp {
-                                    ProgressView()
-                                        .tint(themeManager.currentTheme.textColor)
-                                        .controlSize(.small)
+                                    KitSpinner(isInline: true, color: themeManager.currentTheme.textColor)
                                 }
                             }
                         }

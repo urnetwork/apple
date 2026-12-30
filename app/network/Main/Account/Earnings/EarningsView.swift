@@ -588,7 +588,7 @@ struct EarningsView: View {
                 HStack {
                     switch viewModel.historyLoad {
                     case .loading:
-                        ProgressView()
+                        KitSpinner()
                     case .failed:
                         SectionLoadFailedView(retry: {
                             Task {

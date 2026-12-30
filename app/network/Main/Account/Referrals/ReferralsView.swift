@@ -136,7 +136,7 @@ struct ReferralsView: View {
                     .foregroundColor(themeManager.currentTheme.textColor)
             case .loading:
                 HStack {
-                    ProgressView()
+                    KitSpinner()
                     Spacer()
                 }
             case .failed:
@@ -169,7 +169,7 @@ struct ReferralsView: View {
                 }
             case .loading:
                 HStack {
-                    ProgressView()
+                    KitSpinner()
                     Spacer()
                 }
             case .failed:
@@ -228,7 +228,7 @@ struct ReferralsView: View {
                 }
             case .loading:
                 HStack {
-                    ProgressView()
+                    KitSpinner()
                     Spacer()
                 }
             case .failed:

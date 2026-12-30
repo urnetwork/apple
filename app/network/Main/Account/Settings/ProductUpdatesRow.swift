@@ -57,16 +57,9 @@ struct ProductUpdatesRow: View {
 
     @ViewBuilder
     private var tick: some View {
-        #if os(iOS)
-        UrSwitchToggle(isOn: isOn, isEnabled: !model.isUpdatingAccountPreferences) {
+        UrSwitchToggle(isOn: isOn, isBusy: model.isUpdatingAccountPreferences) {
             label
         }
-        #else
-        Toggle(isOn: isOn) {
-            label
-        }
-        .disabled(model.isUpdatingAccountPreferences)
-        #endif
     }
 
     /// The tick through the model, which checks the email row's address
@@ -90,7 +83,7 @@ struct ProductUpdatesRow: View {
     private func emailBlock(_ row: SdkProductUpdatesView) -> some View {
 
         TextField("Email", text: $model.productUpdatesEmail)
-            .textFieldStyle(.roundedBorder)
+            .kitBoxedField()
             .productUpdatesEmailEntry()
             // while the tick is on it shows the address on file
             .disabled(model.canReceiveProductUpdates || model.isUpdatingAccountPreferences)

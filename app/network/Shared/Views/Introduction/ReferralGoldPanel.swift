@@ -99,8 +99,7 @@ struct ReferralGoldPanel: View {
                 }
                 .buttonStyle(.plain)
             case .loading:
-                ProgressView()
-                    .tint(.urReferralGoldLight)
+                KitSpinner(color: .urReferralGoldLight)
             case .failed:
                 Text("Your referral code could not be loaded.")
                     .font(themeManager.currentTheme.secondaryBodyFont)

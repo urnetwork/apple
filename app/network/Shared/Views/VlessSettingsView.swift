@@ -34,7 +34,7 @@ struct VlessSettingsView: View {
                         .foregroundColor(themeManager.currentTheme.textMutedColor)
                         .fixedSize(horizontal: false, vertical: true)
 
-                    UrSwitchToggle(isOn: $store.form.enabled, isEnabled: store.loaded) {
+                    KitCheckBox(isOn: $store.form.enabled, isEnabled: store.loaded) {
                         Text("Use VLESS")
                             .font(themeManager.currentTheme.bodyFont)
                             .foregroundColor(themeManager.currentTheme.textColor)
@@ -203,7 +203,7 @@ struct VlessSettingsView: View {
                     disableAutocorrection: true
                 )
 
-                UrSwitchToggle(isOn: $store.form.allowInsecure, isEnabled: store.loaded) {
+                KitCheckBox(isOn: $store.form.allowInsecure, isEnabled: store.loaded) {
                     Text("Allow an insecure certificate")
                         .font(themeManager.currentTheme.bodyFont)
                         .foregroundColor(themeManager.currentTheme.textColor)
@@ -391,13 +391,11 @@ private struct VlessSettingsPicker: View {
 
             UrLabel(text: label)
 
-            Picker(label, selection: $selection) {
-                ForEach(options) { option in
-                    Text(option.label).tag(option.value)
-                }
-            }
-            .pickerStyle(.segmented)
-            .labelsHidden()
+            KitSegmented(
+                label: "",
+                options: options.map { KitOption(id: $0.value, label: String(localized: $0.label)) },
+                selection: $selection
+            )
             .disabled(!isEnabled)
 
         }

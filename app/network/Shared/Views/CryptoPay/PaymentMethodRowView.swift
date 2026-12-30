@@ -408,10 +408,6 @@ private struct CoinChoiceRow: View {
 
     private var content: some View {
         HStack(spacing: KitSpace.s) {
-            Image(systemName: isSelected ? "largecircle.fill.circle" : "circle")
-                .foregroundColor(isSelected ? ThemePalette.accentMarkColor : themeManager.currentTheme.textFaintColor)
-                .accessibilityHidden(true)
-
             if let mark = CryptoPaymentSdk.markImageName(coin.iconKey) {
                 CoinMark(imageName: mark, size: 18)
             }
@@ -433,6 +429,8 @@ private struct CoinChoiceRow: View {
             }
 
             Spacer(minLength: 0)
+
+            KitCheck(isChosen: isSelected)
         }
         .padding(.vertical, KitSpace.xs)
         .contentShape(Rectangle())

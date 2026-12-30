@@ -156,9 +156,7 @@ struct Top200SignView: View {
                 #endif
                 .scrollContentBackground(.hidden)
                 .frame(minHeight: 120)
-                .padding(KitSpace.s)
-                .background(themeManager.currentTheme.tintedBackgroundBase)
-                .cornerRadius(KitRadius.small)
+                .kitBoxedField()
                 .accessibilityIdentifier("earnings.top200.sign.binding")
             if let error = model.error {
                 errorText(error.message)

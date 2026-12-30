@@ -249,7 +249,45 @@ enum KitColor {
     /// a filled danger button under the pointer and pressed: the ink over it
     static let hoverWash = 0.08
     static let pressedWash = 0.12
+    /// what a wash darkens a blue part with
+    static let darken = ThemePalette.controlDarkenColor
+    /// a system control that is only touched, over the kit's drawing of it
+    static let unseen = 0.02
     /// over a card: a message the person wrote, and one their agent did
     static let mine = Color("UrPink").opacity(0.14)
     static let agent = ThemePalette.accentMarkColor.opacity(0.14)
+}
+
+/// The sizes of the table, for a finger and for a pointer.
+enum KitControlSize {
+    #if os(macOS)
+    static let switchWidth: CGFloat = 40
+    static let switchHeight: CGFloat = 20
+    static let switchThumb: CGFloat = 12
+    static let box: CGFloat = 16
+    static let check: CGFloat = 16
+    static let sliderThumb: CGFloat = 16
+    static let chip: CGFloat = 24
+    #else
+    static let switchWidth: CGFloat = 44
+    static let switchHeight: CGFloat = 24
+    static let switchThumb: CGFloat = 16
+    static let box: CGFloat = 20
+    static let check: CGFloat = 24
+    static let sliderThumb: CGFloat = 20
+    static let chip: CGFloat = 32
+    #endif
+    static let switchInset: CGFloat = 4
+    static let boxRadius: CGFloat = 4
+    static let boxEdge: CGFloat = 2
+    static let sliderTrack: CGFloat = 4
+    static let spinnerInline: CGFloat = 16
+    static let spinnerAlone: CGFloat = 24
+    static let spinnerLine: CGFloat = 2
+    static let spinnerInset: CGFloat = 1
+    /// how long a change is on its way before the switch gives way
+    static let busyNanoseconds: UInt64 = 1_000_000_000
+    /// the check in a box, and the one at a row's end
+    static let boxCheckFont = Font.system(size: box * 0.6, weight: .bold)
+    static let rowCheckFont = Font.system(size: check * 0.7, weight: .semibold)
 }

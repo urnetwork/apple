@@ -202,8 +202,7 @@ struct ClaimGasCard: View {
                             .font(themeManager.currentTheme.bodyFont)
                             .foregroundColor(needsGas ? Color.urAmber : themeManager.currentTheme.textColor)
                     } else {
-                        ProgressView()
-                            .controlSize(.small)
+                        KitSpinner(isInline: true)
                     }
                 }
                 if needsGas {

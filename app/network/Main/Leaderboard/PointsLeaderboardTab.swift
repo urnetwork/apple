@@ -689,7 +689,7 @@ private struct PointsHeader: View {
                         get: { store.isPointsPublic },
                         set: { _ in store.togglePointsPublic() }
                     ),
-                    isEnabled: !store.isSettingPublic
+                    isBusy: store.isSettingPublic
                 ) {
                     Text("Show my network name")
                         .font(themeManager.currentTheme.bodyFont)
@@ -756,19 +756,15 @@ private struct PointsSortChips: View {
     let setSort: (String) -> Void
 
     var body: some View {
-        Picker(
-            "",
-            selection: Binding(
-                get: { sort },
-                set: { setSort($0) }
-            )
-        ) {
-            Text("Points").tag(SdkPointsLeaderboardSortPoints)
-            Text("Blocks").tag(SdkPointsLeaderboardSortBlocks)
-            Text("Streak").tag(SdkPointsLeaderboardSortStreak)
-        }
-        .pickerStyle(.segmented)
-        .labelsHidden()
+        KitSegmented(
+            label: "",
+            options: [
+                KitOption(id: SdkPointsLeaderboardSortPoints, label: String(localized: "Points")),
+                KitOption(id: SdkPointsLeaderboardSortBlocks, label: String(localized: "Blocks")),
+                KitOption(id: SdkPointsLeaderboardSortStreak, label: String(localized: "Streak")),
+            ],
+            selection: Binding(get: { sort }, set: { setSort($0) })
+        )
         .padding(.horizontal, KitSpace.l)
         .padding(.bottom, KitSpace.l)
     }
@@ -906,7 +902,7 @@ private struct PointsFooter: View {
     var body: some View {
         VStack(spacing: KitSpace.s) {
             if isLoading {
-                ProgressView()
+                KitSpinner()
             } else if !errorMessage.isEmpty {
                 Text(errorMessage)
                     .font(themeManager.currentTheme.bodyFont)

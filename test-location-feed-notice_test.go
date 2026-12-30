@@ -105,7 +105,7 @@ func TestLocationListViewsDrawTheSdkNotice(t *testing.T) {
 	notice := locationFeedRead(t, "app/network/Main/Connect/ProviderListSheet/LocationsFeedNoticeView.swift")
 	locationFeedInOrder(t, "LocationsFeedNoticeView", notice,
 		"if feedNotice == SdkLocationsFeedNoticeLoading {",
-		"ProgressView()",
+		"KitSpinner()",
 		"} else if feedNotice == SdkLocationsFeedNoticeFailed {",
 		"SectionLoadFailedView(retry: retry)",
 		"} else if feedNotice == SdkLocationsFeedNoticeNoResults {",

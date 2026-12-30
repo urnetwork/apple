@@ -513,17 +513,18 @@ struct AddAuthSheet: View {
     
     private var walletSignInView: some View {
         VStack(alignment: .leading, spacing: KitSpace.m) {
-            Picker("Wallet", selection: $selectedWalletChain) {
-                ForEach(addAuthWalletChains, id: \.self) { chain in
+            KitSegmented(
+                label: String(localized: "Wallet"),
+                options: addAuthWalletChains.map { chain in
                     switch chain {
                     case .solana:
-                        Text("Solana wallet").tag(chain)
+                        return KitOption(id: chain, label: String(localized: "Solana wallet"))
                     case .bittensor:
-                        Text("Bittensor wallet").tag(chain)
+                        return KitOption(id: chain, label: String(localized: "Bittensor wallet"))
                     }
-                }
-            }
-            .pickerStyle(.segmented)
+                },
+                selection: $selectedWalletChain
+            )
             .disabled(isAdding || bittensorFlow.isAdding)
 
             switch selectedWalletChain {
@@ -545,7 +546,7 @@ struct AddAuthSheet: View {
 
             if bittensorFlow.isAdding {
                 HStack {
-                    ProgressView()
+                    KitSpinner()
                     Text("Connecting to wallet...")
                         .font(themeManager.currentTheme.secondaryBodyFont)
                         .foregroundColor(themeManager.currentTheme.textMutedColor)
@@ -623,7 +624,7 @@ struct AddAuthSheet: View {
                 
             case .connecting:
                 HStack {
-                    ProgressView()
+                    KitSpinner()
                     Text("Connecting to wallet...")
                         .font(themeManager.currentTheme.secondaryBodyFont)
                         .foregroundColor(themeManager.currentTheme.textMutedColor)
@@ -652,7 +653,7 @@ struct AddAuthSheet: View {
                 
             case .signing:
                 HStack {
-                    ProgressView()
+                    KitSpinner()
                     Text("Waiting for wallet signature...")
                         .font(themeManager.currentTheme.secondaryBodyFont)
                         .foregroundColor(themeManager.currentTheme.textMutedColor)
@@ -1087,8 +1088,7 @@ struct AddAuthSheet: View {
             if verifyModel.isVerifying {
                 Spacer().frame(height: KitSpace.m)
 
-                ProgressView()
-                    .progressViewStyle(CircularProgressViewStyle())
+                KitSpinner()
                     .frame(maxWidth: .infinity)
             }
 
@@ -1117,9 +1117,7 @@ struct AddAuthSheet: View {
                             .font(themeManager.currentTheme.secondaryBodyFont)
 
                         if verifyModel.isSending {
-                            ProgressView()
-                                .tint(themeManager.currentTheme.textColor)
-                                .controlSize(.small)
+                            KitSpinner(isInline: true, color: themeManager.currentTheme.textColor)
                         }
                     }
                 }

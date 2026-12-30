@@ -34,7 +34,7 @@ struct GuestConversionSheet: View {
             if let codeUserAuth {
                 addAuthSheet(codeUserAuth: codeUserAuth)
             } else {
-                ProgressView()
+                KitSpinner()
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
                     .background(themeManager.currentTheme.backgroundColor.ignoresSafeArea())
             }

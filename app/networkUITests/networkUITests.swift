@@ -989,13 +989,13 @@ final class networkUITests: XCTestCase {
         XCTAssertEqual(XCTWaiter.wait(for: [expectation], timeout: timeout), .completed, "UI control never enabled: \(identifier)")
     }
 
-    private func turnOnSwitch(_ identifier: String) throws {
+    private func turnOnCheckBox(_ identifier: String) throws {
         let target = element(identifier)
-        XCTAssertTrue(target.waitForExistence(timeout: 30), "missing switch \(identifier)")
+        XCTAssertTrue(target.waitForExistence(timeout: 30), "missing check box \(identifier)")
         for _ in 0..<8 where !target.isHittable {
             guard swipe(.up) else { break }
         }
-        XCTAssertTrue(target.isHittable, "switch is not hittable: \(identifier)")
+        XCTAssertTrue(target.isHittable, "check box is not hittable: \(identifier)")
 
         let isOn = NSPredicate { object, _ in
             guard let element = object as? XCUIElement else { return false }
@@ -1004,16 +1004,16 @@ final class networkUITests: XCTestCase {
             return value == "1" || value.caseInsensitiveCompare("on") == .orderedSame
         }
         if !isOn.evaluate(with: target) {
-            // UrSwitchToggle exposes its complete label as one accessibility row,
-            // A plain XCUIElement.tap() lands in the label and leaves the switch off.
-            target.coordinate(withNormalizedOffset: CGVector(dx: 0.95, dy: 0.5)).tap()
+            // The check box exposes its complete label as one accessibility row,
+            // whose words hold links: only the box, at its start, is pressed.
+            target.coordinate(withNormalizedOffset: CGVector(dx: 0.05, dy: 0.5)).tap()
         }
 
         let expectation = XCTNSPredicateExpectation(predicate: isOn, object: target)
         XCTAssertEqual(
             XCTWaiter.wait(for: [expectation], timeout: 5),
             .completed,
-            "switch did not turn on: \(identifier)"
+            "check box did not turn on: \(identifier)"
         )
     }
 
@@ -1065,7 +1065,7 @@ final class networkUITests: XCTestCase {
             .replacingOccurrences(of: "_", with: "-")
         try enter(String(network.prefix(49)), in: "acceptance.create.network")
         try enter(signup.password, in: "acceptance.create.password")
-        try turnOnSwitch("acceptance.create.terms")
+        try turnOnCheckBox("acceptance.create.terms")
         try waitUntilEnabled("acceptance.create.submit")
         try tap("acceptance.create.submit", timeout: 90)
         try waitForMain()
@@ -1131,7 +1131,7 @@ final class networkUITests: XCTestCase {
     private func createInstantAccount() throws -> String {
         print("UR_ACCEPTANCE_STEP create-instant-account")
         try tap("acceptance.login.instant")
-        try turnOnSwitch("acceptance.instant.terms")
+        try turnOnCheckBox("acceptance.instant.terms")
         try tap("acceptance.instant.create")
         let copy = element("acceptance.instant.copy")
         XCTAssertTrue(copy.waitForExistence(timeout: 90), "seedphrase screen did not appear")

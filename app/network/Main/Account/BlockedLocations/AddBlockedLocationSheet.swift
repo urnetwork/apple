@@ -27,7 +27,7 @@ struct AddBlockedLocationSheet: View {
         
         if candidatesNotice == SdkLocationsFeedNoticeLoading {
             VStack {
-                ProgressView().progressViewStyle(CircularProgressViewStyle())
+                KitSpinner()
             }
             .background(themeManager.currentTheme.backgroundColor)
             .frame(maxWidth: .infinity, maxHeight: .infinity)

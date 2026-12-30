@@ -174,7 +174,7 @@ func TestProtocolCardSwitchIsThePointsOptIn(t *testing.T) {
 	leaderboardFlagsRequire(t, leaderboardFlagsRead(t, column), column,
 		"get: { pointsStore.isPointsPublic }",
 		"set: { _ in pointsStore.togglePointsPublic(onChanged: nameChanged) }",
-		"isEnabled: !pointsStore.isSettingPublic && pointsStore.me != nil",
+		"isEnabled: pointsStore.me != nil, isBusy: pointsStore.isSettingPublic",
 	)
 	const tab = "app/network/Main/Leaderboard/Protocol/ProtocolLeaderboardTab.swift"
 	leaderboardFlagsRequire(t, leaderboardFlagsRead(t, tab), tab,

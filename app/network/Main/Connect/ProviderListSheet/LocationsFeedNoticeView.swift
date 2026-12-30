@@ -21,7 +21,7 @@ struct LocationsFeedNoticeView: View {
 
     var body: some View {
         if feedNotice == SdkLocationsFeedNoticeLoading {
-            ProgressView()
+            KitSpinner()
                 .frame(maxWidth: .infinity, alignment: .center)
                 .padding(.vertical, KitSpace.s)
                 .listRowSeparator(.hidden)

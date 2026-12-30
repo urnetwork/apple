@@ -148,7 +148,7 @@ struct TransportSettingsView: View {
 
                     Section {
                         ForEach(TransportType.selectable) { transport in
-                            UrSwitchToggle(
+                            KitCheckBox(
                                 isOn: autoBinding(transport),
                                 // the last enabled carrier can't be turned off (the
                                 // sdk refuses the edit: an empty auto policy would

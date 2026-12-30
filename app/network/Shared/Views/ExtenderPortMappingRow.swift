@@ -38,8 +38,7 @@ struct ExtenderPortMappingRow: View {
                         Spacer()
                     }
                 }
-                // the native switch, trailing, as the Extender row's
-                .toggleStyle(.switch)
+                .toggleStyle(UrSwitchToggleStyle())
 
                 Text("Asks your router, by UPnP, NAT-PMP or PCP, to forward TCP and UDP 443 and UDP 4053 to this device, so the extender can be reached from the internet. This opens a port on your router.")
                     .font(themeManager.currentTheme.secondaryBodyFont)

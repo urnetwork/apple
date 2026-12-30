@@ -15,6 +15,8 @@ struct UrTextEditor: View {
     var height: CGFloat = 100
     var enabled: Bool = true
     
+    @FocusState private var isFocused: Bool
+
     var body: some View {
         TextEditor(
             text: $text
@@ -23,12 +25,8 @@ struct UrTextEditor: View {
         .frame(height: height)
         .disabled(!enabled)
         .scrollContentBackground(.hidden) // otherwise background color doesn't work
-        .background(themeManager.currentTheme.tintedBackgroundBase)
-        .cornerRadius(KitRadius.small)
-        .overlay(
-            RoundedRectangle(cornerRadius: KitRadius.small)
-                .strokeBorder(themeManager.currentTheme.borderEmphasisColor, lineWidth: KitSpace.hairline)
-        )
+        .focused($isFocused)
+        .kitFieldBox(isFocused: isFocused)
         .font(themeManager.currentTheme.bodyFont)
         .foregroundColor(themeManager.currentTheme.textColor)
     }

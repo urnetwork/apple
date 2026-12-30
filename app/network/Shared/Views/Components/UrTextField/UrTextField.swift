@@ -145,19 +145,6 @@ struct UrTextField: View {
                             .foregroundColor(themeManager.currentTheme.textFaintColor)
                     )
                     .textFieldStyle(.plain)
-                    .padding(.horizontal, KitSpace.m)
-                    .padding(.vertical, KitSpace.s)
-                    .background(themeManager.currentTheme.tintedBackgroundBase)
-                    .cornerRadius(KitRadius.small)
-                    .overlay(
-                        RoundedRectangle(cornerRadius: KitRadius.small)
-                            .stroke(
-                                isFocused
-                                ? ThemePalette.focusRingColor
-                                : themeManager.currentTheme.borderEmphasisColor,
-                                lineWidth: 1
-                            )
-                    )
                     .tint(themeManager.currentTheme.textColor)
                     .submitLabel(submitLabel)
                     .onSubmit {
@@ -210,19 +197,6 @@ struct UrTextField: View {
                             .foregroundColor(themeManager.currentTheme.textFaintColor)
                     )
                     .textFieldStyle(.plain)
-                    .padding(.horizontal, KitSpace.m)
-                    .padding(.vertical, KitSpace.s)
-                    .background(themeManager.currentTheme.tintedBackgroundBase)
-                    .cornerRadius(KitRadius.small)
-                    .overlay(
-                        RoundedRectangle(cornerRadius: KitRadius.small)
-                            .stroke(
-                                isFocused
-                                ? ThemePalette.focusRingColor
-                                : themeManager.currentTheme.borderEmphasisColor,
-                                lineWidth: 1
-                            )
-                    )
                     .tint(themeManager.currentTheme.textColor)
                     .submitLabel(submitLabel)
                     .onSubmit {
@@ -249,25 +223,17 @@ struct UrTextField: View {
                     }
                     
                     if validationState == .validating {
-                        ProgressView()
-                            .progressViewStyle(CircularProgressViewStyle())
+                        KitSpinner(isInline: true)
                             .frame(height: KitSpace.icon)
                     }
                 }
             }
             .font(themeManager.currentTheme.bodyFont)
             .frame(minHeight: KitSpace.icon)
+            .padding(.horizontal, KitSpace.m)
+            .frame(minHeight: KitSpace.target)
+            .kitFieldBox(isFocused: isEnabled && isFocused, isWrong: validationState == .invalid)
         
-            #if os(iOS)
-            // divider
-            if (isEnabled) {
-                // the control outline at rest, where the system's Divider drew
-                // its own gray
-                Rectangle()
-                    .fill(isFocused ? ThemePalette.focusRingColor : themeManager.currentTheme.borderEmphasisColor)
-                    .frame(height: 1)
-            }
-            #endif
         
             // should we show supporting text if input is disabled?
             if let supportingText {

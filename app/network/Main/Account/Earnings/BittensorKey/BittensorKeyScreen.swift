@@ -324,8 +324,7 @@ struct BittensorKeyNotice<Content: View>: View {
     var body: some View {
         HStack(alignment: .top, spacing: KitSpace.s) {
             if progress {
-                ProgressView()
-                    .controlSize(.small)
+                KitSpinner(isInline: true)
             } else {
                 Image(systemName: systemImage)
                     .foregroundColor(tint)
@@ -758,8 +757,7 @@ struct BittensorKeyDestructiveButton: View {
                     .multilineTextAlignment(.center)
                     .fixedSize(horizontal: false, vertical: true)
                 if isProcessing {
-                    ProgressView()
-                        .controlSize(.small)
+                    KitSpinner(isInline: true)
                 }
             }
             .font(themeManager.currentTheme.bodyBoldFont)

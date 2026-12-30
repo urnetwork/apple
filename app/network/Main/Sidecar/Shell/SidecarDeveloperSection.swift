@@ -24,6 +24,7 @@ struct SidecarDeveloperSection: View {
                         .font(themeManager.currentTheme.kitBodyFont)
                         .foregroundColor(themeManager.currentTheme.textColor)
                 }
+                .toggleStyle(UrSwitchToggleStyle())
                 HStack(spacing: KitSpace.s) {
                     Text(verbatim: sidecarHost.state.words)
                         .font(themeManager.currentTheme.kitDetailFont)

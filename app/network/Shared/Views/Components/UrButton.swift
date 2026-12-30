@@ -113,9 +113,7 @@ struct UrButton: View {
     }
     
     private var processingIndicator: some View {
-        ProgressView()
-            .tint(wordColor)
-            .controlSize(.small)
+        KitSpinner(isInline: true, color: wordColor)
             .frame(width: 18, height: 18)
     }
     

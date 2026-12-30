@@ -72,7 +72,7 @@ struct ExcludedExitLocationsView: View {
                     .listRowBackground(themeManager.currentTheme.backgroundColor)
 
                 if searchStore.providersLoading && searchResults.isEmpty && !searchQuery.isEmpty {
-                    ProgressView()
+                    KitSpinner()
                         .frame(maxWidth: .infinity, alignment: .center)
                         .listRowBackground(themeManager.currentTheme.backgroundColor)
                 }
@@ -132,9 +132,7 @@ struct ExcludedExitLocationsView: View {
                 .textFieldStyle(.plain)
                 .autocorrectionDisabled()
         }
-        .padding(KitSpace.s)
-        .background(themeManager.currentTheme.tintedBackgroundBase)
-        .cornerRadius(KitRadius.small)
+        .kitBoxedField(isSearch: true)
     }
 
     /// A place in the style of Blocked locations' rows: its color and name,

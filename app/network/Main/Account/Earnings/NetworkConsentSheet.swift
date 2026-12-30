@@ -84,7 +84,7 @@ struct NetworkConsentSheet: View {
 
         case .addressEntry:
             TextField("", text: $flow.address, prompt: Text("Enter a Bittensor address"))
-                .textFieldStyle(.roundedBorder)
+                .kitBoxedField()
                 .font(themeManager.currentTheme.kitCodeFont)
                 .autocorrectionDisabled()
                 #if os(iOS)
@@ -110,7 +110,7 @@ struct NetworkConsentSheet: View {
             if flow.awaitingSignature {
                 waiting
             } else {
-                ProgressView()
+                KitSpinner()
             }
             cancelButton
 
@@ -129,7 +129,7 @@ struct NetworkConsentSheet: View {
             )
 
         case .submitting:
-            ProgressView()
+            KitSpinner()
 
         case .failed(let failure):
             HStack(alignment: .top, spacing: KitSpace.m) {
@@ -157,7 +157,7 @@ struct NetworkConsentSheet: View {
 
     private var waiting: some View {
         HStack(spacing: KitSpace.m) {
-            ProgressView()
+            KitSpinner()
             Text("Waiting for your wallet's signature…")
                 .font(themeManager.currentTheme.secondaryBodyFont)
                 .foregroundColor(themeManager.currentTheme.textMutedColor)

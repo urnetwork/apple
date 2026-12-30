@@ -250,8 +250,7 @@ struct Top200ClaimView: View {
                     link(LocalizedStringKey(label), accessibilityIdentifier: "top200.claim.device", action: actOnDevice)
                         .disabled(claim.deviceBusy)
                     if claim.deviceBusy {
-                        ProgressView()
-                            .controlSize(.small)
+                        KitSpinner(isInline: true)
                     }
                 }
             }

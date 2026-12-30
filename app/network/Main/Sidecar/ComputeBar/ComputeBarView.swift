@@ -82,8 +82,7 @@ struct ComputeBarDrawing: View {
                     .opacity(amount == nil ? 0 : 1)
                     .overlay(alignment: .trailing) {
                         if screen.isLoading {
-                            ProgressView()
-                                .controlSize(.small)
+                            KitSpinner(isInline: true)
                         }
                     }
                 Image(systemName: "chevron.forward")

@@ -113,6 +113,7 @@ struct ExtenderPanel: View {
                         .foregroundColor(theme.textMutedColor)
                 }
             }
+            .toggleStyle(UrSwitchToggleStyle())
             .disabled(!store.canSetAlwaysUseExtenders)
 
             // while the switch is on and no extender answers, nothing

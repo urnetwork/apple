@@ -1269,9 +1269,7 @@ private struct LoginTileButton: View {
             VStack(spacing: KitSpace.s) {
                 ZStack {
                     if isActive {
-                        ProgressView()
-                            .tint(ThemePalette.inkColor)
-                            .controlSize(.small)
+                        KitSpinner(isInline: true, color: ThemePalette.inkColor)
                     } else {
                         icon
                     }

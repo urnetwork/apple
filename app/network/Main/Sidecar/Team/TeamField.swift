@@ -56,17 +56,7 @@ struct TeamField: View {
                 .frame(minHeight: KitSpace.target)
                 .accessibilityLabel(Text(verbatim: label))
                 .accessibilityHint(Text(verbatim: error ?? ""))
-                .background(
-                    themeManager.currentTheme.tintedBackgroundBase,
-                    in: RoundedRectangle(cornerRadius: KitRadius.small)
-                )
-                .overlay(
-                    RoundedRectangle(cornerRadius: KitRadius.small)
-                        .strokeBorder(
-                            error == nil ? themeManager.currentTheme.borderEmphasisColor : themeManager.currentTheme.dangerColor,
-                            lineWidth: KitSpace.hairline
-                        )
-                )
+                .kitFieldBox(isFocused: isFocused, isWrong: error != nil)
             if let error {
                 KitNote(text: error)
             }

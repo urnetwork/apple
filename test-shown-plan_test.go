@@ -120,7 +120,7 @@ func TestThePlanCardsShowAnUnknownPlanAsNotKnown(t *testing.T) {
 	shownPlanContains(t, "the connect plan card", cardSource,
 		"switch shownPlan.load",
 		"SectionLoadFailedView(retry: retryPlan)",
-		"ProgressView()",
+		"KitSpinner(",
 		`Text(shownPlan == .pro ? "Pro" : "Free")`,
 		"if shownPlan.offersUpgrade {",
 	)
@@ -140,7 +140,7 @@ func TestThePlanCardsShowAnUnknownPlanAsNotKnown(t *testing.T) {
 	planSource := shownPlanBetween(t, accountSource, `Text("Plan")`, "manageSubscriptionAction(")
 	shownPlanContains(t, "the account plan card", planSource,
 		"switch shownPlan.load",
-		"ProgressView()",
+		"KitSpinner(",
 		"if let buyPro, let label = SubscriptionStateText.buyProLabel(buyPro.labelKey) {",
 		"if !isGuest && shownPlan.load == .failed {",
 		"SectionLoadFailedView(retry: {",

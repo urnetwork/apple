@@ -151,7 +151,7 @@ struct AccountRootView: View {
                                 switch shownPlan.load {
                                 case .loading:
                                     // the first balance read is on its way
-                                    ProgressView()
+                                    KitSpinner()
                                 case .failed:
                                     // the retry is under this row
                                     EmptyView()
@@ -412,7 +412,7 @@ struct AccountRootView: View {
                             }
                         case .loading:
                             HStack {
-                                ProgressView()
+                                KitSpinner()
                                 Spacer()
                             }
                             .padding(.vertical, KitSpace.s)

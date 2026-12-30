@@ -292,6 +292,8 @@ func TestLightThemePaletteKeepsDarkAndTakesLight(t *testing.T) {
 		{name: "connectAddedColor", dark: "Color(hex: 0x87FB67)", light: "Color(hex: 0x1B8308)"},
 		{name: "connectFailedColor", dark: "Color(hex: 0xFF6C58)", light: "Color(hex: 0xE5351D)"},
 		{name: "drawerColor", dark: "Color(hex: 0x151515)", light: "Color(hex: 0xE9EBEF)"},
+		{name: "controlOffColor", dark: "Color(red: 1, green: 1, blue: 1, opacity: 0.35)", light: "Color(hex: 0x7A7F87)"},
+		{name: "switchThumbColor", dark: "Color.white", light: "Color(hex: 0xF1F3F7)"},
 		{name: "textColor", dark: "Color.white", light: "Color(hex: 0x101010)"},
 		{name: "textMutedColor", dark: "Color(hex: 0x989898)", light: "Color(hex: 0x4A4D52)"},
 		{name: "textFaintColor", dark: "Color(hex: 0x989898)", light: "Color(hex: 0x5C6066)"},
@@ -703,12 +705,11 @@ func TestLightThemeAppearanceRowInSettings(t *testing.T) {
 	row := lightThemeCode(lightThemeRead(t, "app/network/Main/Account/Settings/AppearanceSettingRow.swift"))
 	lightThemeInOrder(t, "AppearanceSettingRow", row,
 		`Text("Appearance")`,
-		`Picker("Appearance", selection: Binding( get: { themeManager.appearance }, set: { themeManager.setAppearance($0) } )) {`,
-		`Text("Dark").tag(AppearanceMode.dark)`,
-		`Text("Light").tag(AppearanceMode.light)`,
-		`Text("Auto").tag(AppearanceMode.auto)`,
-		".pickerStyle(.segmented)",
-		".labelsHidden()",
+		`KitSegmented( label: String(localized: "Appearance"),`,
+		`KitOption(id: AppearanceMode.dark, label: String(localized: "Dark")),`,
+		`KitOption(id: AppearanceMode.light, label: String(localized: "Light")),`,
+		`KitOption(id: AppearanceMode.auto, label: String(localized: "Auto")),`,
+		`selection: Binding( get: { themeManager.appearance }, set: { themeManager.setAppearance($0) } )`,
 		`Text("Auto follows your device's light or dark setting.")`)
 
 	ios := lightThemeCode(lightThemeRead(t, "app/network/Main/Account/Settings/SettingsForm-iOS.swift"))

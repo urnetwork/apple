@@ -21,17 +21,10 @@ struct DataPlanAlertsToggle: View {
             get: { preference.enabled },
             set: { preference.setEnabled($0) }
         )
-        #if os(iOS)
         UrSwitchToggle(isOn: isOn) {
             label
         }
         .accessibilityIdentifier("acceptance.settings.dataPlanAlerts")
-        #else
-        Toggle(isOn: isOn) {
-            label
-        }
-        .accessibilityIdentifier("acceptance.settings.dataPlanAlerts")
-        #endif
     }
 
     private var label: some View {

@@ -274,8 +274,7 @@ struct UpgradeSubscriptionSheet: View {
                 VStack {
 
                     if (isPurchasing) {
-                        ProgressView()
-                            .progressViewStyle(CircularProgressViewStyle())
+                        KitSpinner()
                     } else {
 
 
@@ -385,8 +384,7 @@ struct UpgradeSubscriptionSheet: View {
 
                                             Button(action: restorePurchases) {
                                                 if isRestoringPurchases {
-                                                    ProgressView()
-                                                        .progressViewStyle(CircularProgressViewStyle())
+                                                    KitSpinner()
                                                 } else {
                                                     Text("Restore purchases")
                                                         .font(themeManager.currentTheme.secondaryBodyFont)

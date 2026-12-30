@@ -42,7 +42,7 @@ struct ChangeToYearlySheet: View {
                     }
 
                     if state.isLoading {
-                        ProgressView()
+                        KitSpinner()
                             .frame(maxWidth: .infinity)
                             .padding(.vertical, KitSpace.xl)
                     }

@@ -229,7 +229,7 @@ struct SplitTunnelAppPickerView: View {
             .padding(KitSpace.l)
 
             TextField("Search apps", text: $query)
-                .textFieldStyle(.roundedBorder)
+                .kitBoxedField()
                 .autocorrectionDisabled()
                 .padding(.horizontal, KitSpace.l)
                 .padding(.bottom, KitSpace.s)
@@ -248,7 +248,7 @@ struct SplitTunnelAppPickerView: View {
                         }
                     }
                 } else {
-                    ProgressView()
+                    KitSpinner()
                         .frame(maxWidth: .infinity)
                         .listRowBackground(Color.clear)
                 }

@@ -648,6 +648,19 @@ enum ThemePalette {
         dark: Color.black.opacity(0.6),
         light: Color(hex: 0x101010, opacity: 0.32)
     )
+    /// What a wash darkens a control's blue part with, under a pointer or a press.
+    static let controlDarkenColor = Color.black
+    /// What a control is while it is off: the switch's track, a check box's
+    /// edge, the rest of a slider's track (DESIGNSTYLE.md, Controls).
+    static let controlOffColor = Color(
+        dark: Color(red: 1, green: 1, blue: 1, opacity: 0.35),
+        light: Color(hex: 0x7A7F87)
+    )
+    /// The switch's thumb, on and off.
+    static let switchThumbColor = Color(
+        dark: Color.white,
+        light: Color(hex: 0xF1F3F7)
+    )
     static let textColor = Color(
         dark: Color.white,
         light: Color(hex: 0x101010)

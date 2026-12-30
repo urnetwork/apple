@@ -20,17 +20,10 @@ struct TrialReminderToggle: View {
             get: { preference.enabled },
             set: { preference.setEnabled($0) }
         )
-        #if os(iOS)
         UrSwitchToggle(isOn: isOn) {
             label
         }
         .accessibilityIdentifier("acceptance.settings.trialReminder")
-        #else
-        Toggle(isOn: isOn) {
-            label
-        }
-        .accessibilityIdentifier("acceptance.settings.trialReminder")
-        #endif
     }
 
     private var label: some View {

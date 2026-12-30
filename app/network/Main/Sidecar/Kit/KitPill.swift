@@ -165,11 +165,7 @@ struct KitPillSwitch: View {
             KitSplitLayout(gap: KitSpace.m) {
                 KitPillMark(pill: pill)
                 // it only shows what the line is: the line is what is pressed
-                Toggle(isOn: .constant(isOn)) { EmptyView() }
-                    .toggleStyle(UrSwitchToggleStyle())
-                    .labelsHidden()
-                    .fixedSize()
-                    .allowsHitTesting(false)
+                KitSwitchMark(isOn: isOn)
             }
             .frame(minHeight: KitSpace.target)
             .contentShape(Rectangle())
@@ -181,6 +177,7 @@ struct KitPillSwitch: View {
             Toggle(isOn: Binding(get: { isOn }, set: onChange)) {
                 Text(verbatim: label)
             }
+            .toggleStyle(.switch)
             .disabled(!isEnabled)
         }
     }

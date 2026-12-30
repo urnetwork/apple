@@ -54,8 +54,7 @@ struct StorageEnclaveNotice: View {
                             .foregroundColor(themeManager.currentTheme.textColor)
                     }
                     if line.isOpening {
-                        ProgressView()
-                            .controlSize(.small)
+                        KitSpinner(isInline: true)
                             // the line says it
                             .accessibilityHidden(true)
                     }

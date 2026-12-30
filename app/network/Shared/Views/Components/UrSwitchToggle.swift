@@ -7,63 +7,70 @@
 
 import SwiftUI
 
+/// The one switch of iPhone, iPad and Mac, at the end of its row. It is a
+/// button, so the keyboard and Full Keyboard Access reach it, and a screen
+/// reader hears the system's "switch button, on".
 struct UrSwitchToggleStyle: ToggleStyle {
-    
-    @EnvironmentObject var themeManager: ThemeManager
-    
+    /// false where the label has a press of its own, such as an info button:
+    /// then only the switch is pressed
+    var takesLabel = true
+    /// a change is on its way: the switch stands where the person put it,
+    /// keeps the focus and takes no second press
+    var isBusy = false
+
     func makeBody(configuration: Configuration) -> some View {
-        HStack {
-            configuration.label
-            Spacer()
-            ZStack {
-                // track
-                RoundedRectangle(cornerRadius: KitRadius.group)
-                    .fill(configuration.isOn ? ThemePalette.accentMarkColor : Color.clear)
-                    .frame(width: 40, height: 22)
-                    .overlay(
-                        // track border
-                        RoundedRectangle(cornerRadius: KitRadius.group)
-                            .stroke(ThemePalette.accentMarkColor, lineWidth: 3)
-                    )
-                    .animation(.easeInOut(duration: 0.2), value: configuration.isOn)
-                
-                // circle
-                Circle()
-                    .fill(themeManager.currentTheme.backgroundColor)
-                    .frame(width: 10, height: 10)
-                    .overlay(
-                        // circle border
-                        Circle()
-                            .stroke(
-                                configuration.isOn ? themeManager.currentTheme.backgroundColor : ThemePalette.accentMarkColor,
-                                lineWidth: 3
-                            )
-                            .animation(.easeInOut(duration: 0.2), value: configuration.isOn)
-                    )
-                    .offset(x: configuration.isOn ? 11 : -9)
-                    .animation(.easeInOut(duration: 0.2), value: configuration.isOn)
+        let turn = {
+            if !isBusy {
+                configuration.isOn.toggle()
             }
-            .onTapGesture {
-                withAnimation {
-                    configuration.isOn.toggle()
+        }
+        return Group {
+            if takesLabel {
+                Button(action: turn) {
+                    HStack(spacing: KitSpace.m) {
+                        configuration.label
+                            .frame(maxWidth: .infinity, alignment: .leading)
+                        KitSwitchMark(isOn: configuration.isOn, isBusy: isBusy)
+                    }
+                    .contentShape(Rectangle())
+                }
+                .buttonStyle(KitControlButtonStyle())
+            } else {
+                HStack(spacing: KitSpace.m) {
+                    configuration.label
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                    Button(action: turn) {
+                        KitSwitchMark(isOn: configuration.isOn, isBusy: isBusy)
+                            .frame(minWidth: KitSpace.target, minHeight: KitSpace.target)
+                            .contentShape(Rectangle())
+                    }
+                    .buttonStyle(KitControlButtonStyle())
                 }
             }
         }
+        .accessibilityRepresentation {
+            Toggle(isOn: Binding(get: { configuration.isOn }, set: { _ in turn() })) {
+                configuration.label
+            }
+            .toggleStyle(.switch)
+            .accessibilityHint(isBusy ? Text("Loading...") : Text(verbatim: ""))
+        }
     }
-    
 }
 
 struct UrSwitchToggle<Label: View>: View {
     
     @Binding var isOn: Bool
     var isEnabled: Bool = true
+    var takesLabel: Bool = true
+    var isBusy: Bool = false
     var label: () -> Label
 
     var body: some View {
         Toggle(isOn: $isOn) {
             label()
         }
-        .toggleStyle(UrSwitchToggleStyle())
+        .toggleStyle(UrSwitchToggleStyle(takesLabel: takesLabel, isBusy: isBusy))
         .disabled(!isEnabled)
     }
 }

@@ -44,7 +44,7 @@ struct SupportInput: View {
                         .font(themeManager.currentTheme.kitBodyFont)
                         .foregroundColor(themeManager.currentTheme.textMutedColor)
                         .lineLimit(6)
-                        .modifier(SupportFieldShape())
+                        .modifier(BotFieldShape())
                 }
                 .buttonStyle(.plain)
             } else {
@@ -62,10 +62,10 @@ struct SupportInput: View {
                 .focused($isWriting)
                 .disabled(isSending || !isLive)
                 .accessibilityLabel(Text(verbatim: sidecarText("support_write")))
-                .modifier(SupportFieldShape())
+                .modifier(BotFieldShape())
             }
             if isSending {
-                ProgressView()
+                KitSpinner()
                     .frame(width: KitSpace.target, height: KitSpace.target)
                     .accessibilityLabel(Text(verbatim: sidecarText("support_status_sending")))
             } else {
@@ -114,21 +114,6 @@ struct SupportInput: View {
 }
 
 /// The field's card, the same while it is a button.
-private struct SupportFieldShape: ViewModifier {
-    @EnvironmentObject private var themeManager: ThemeManager
-
-    func body(content: Content) -> some View {
-        content
-            .padding(.horizontal, KitSpace.m)
-            .padding(.vertical, KitSpace.s)
-            .frame(maxWidth: .infinity, minHeight: KitSpace.target, alignment: .leading)
-            .background(
-                themeManager.currentTheme.tintedBackgroundBase, in: RoundedRectangle(cornerRadius: KitRadius.small)
-            )
-            .contentShape(Rectangle())
-    }
-}
-
 /// The field's text and its controller's draft, each told of the other: the
 /// draft goes in the field wherever `draftVersion` is another, and what the
 /// person types goes to `onType`.

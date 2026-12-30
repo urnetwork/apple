@@ -267,7 +267,7 @@ struct ProtocolLeaderboardTab: View {
     private func footer(_ state: ProtocolTopState) -> some View {
         VStack(spacing: KitSpace.s) {
             if state.pageLoading {
-                ProgressView()
+                KitSpinner()
             } else if state.pageFailed {
                 SectionLoadFailedView(retry: {
                     store.retryList()

@@ -838,15 +838,11 @@ struct ConnectActions: View {
         /**
          * connect window options
          */
-        Picker(
-            "Connection Mode",
+        KitSegmented(
+            label: String(localized: "Connection Mode"),
+            options: WindowType.allCases.map { KitOption(id: $0, label: $0.displayName) },
             selection: $selectedWindowType
-        ) {
-            ForEach(WindowType.allCases) { type in
-                Text(type.displayName).tag(type)
-            }
-        }
-        .pickerStyle(.segmented)
+        )
 
         Spacer().frame(height: KitSpace.m)
         
@@ -866,6 +862,7 @@ struct ConnectActions: View {
                     .foregroundColor(themeManager.currentTheme.textMutedColor)
             }
         }
+        .toggleStyle(UrSwitchToggleStyle())
         .disabled(!SdkCanUseFixedIp(selectedWindowType.rawValue))
         
         Spacer().frame(height: KitSpace.m)
@@ -881,6 +878,7 @@ struct ConnectActions: View {
             Text("Strong Anonymization")
                 .font(themeManager.currentTheme.bodyFont)
         }
+        .toggleStyle(UrSwitchToggleStyle())
 
         Spacer().frame(height: KitSpace.m)
 
@@ -914,7 +912,7 @@ struct ConnectActions: View {
 
                     if shownPlan.load == .loading {
                         // the first balance read is on its way
-                        ProgressView()
+                        KitSpinner()
                     } else {
                         Text(shownPlan == .pro ? "Pro" : "Free")
                             .font(themeManager.currentTheme.titleCondensedFont)

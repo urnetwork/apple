@@ -43,8 +43,7 @@ struct ApiKeysView: View {
                 ToolbarItem(placement: .automatic) {
                     HStack(spacing: KitSpace.s) {
                         if store.snapshot.refreshing {
-                            ProgressView()
-                                .controlSize(.small)
+                            KitSpinner(isInline: true)
                         }
                         Button(action: {
                             store.refresh()
@@ -110,7 +109,7 @@ struct ApiKeysView: View {
             switch snapshot.content {
             case .loading:
                 stateRow {
-                    ProgressView()
+                    KitSpinner()
                 }
             case .loadFailed:
                 stateRow {
@@ -324,8 +323,7 @@ private struct ApiKeyRowView: View {
             #endif
 
             if row.deleting {
-                ProgressView()
-                    .controlSize(.small)
+                KitSpinner(isInline: true)
             } else {
                 #if os(macOS)
                 Button(action: delete) {

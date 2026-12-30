@@ -716,8 +716,7 @@ var sidecarStyleExceptions = []struct {
 	{"Files/Document/FilePictureView.swift", "width: 20", "a pen's color"},
 	{"Files/Document/FilePictureView.swift", "lineWidth: 2 /", "a frame drawn on the picture"},
 	{"Burner/Mail/MailBlockView.swift", ".bold()", "the message's own bold and headings"},
-	// the system's own control, and marks
-	{"Kit/KitControls.swift", ".font(.subheadline)", "measures the system's segmented control, in its own type"},
+	// marks
 	{"Kit/KitCodeText.swift", "UIFont", "the one place that makes the kit's faces for the system's text views"},
 	{"Kit/KitCodeText.swift", "NSFont", "the one place that makes the kit's faces for the system's text views"},
 	{"Kit/KitCodeText.swift", "side: CGFloat", "the arrow that says a line goes on"},
@@ -913,7 +912,9 @@ var sidecarGuideColors = strings.Fields(`
 	101010 151515 1C1C1C 242424 2A2A2A 2B2B2B FFFFFF 989898 5A5A5A
 	DCDFE4 E4E7EB E9EBEF F1F3F7 C9CCD1 A9AEB6 4A4D52 5C6066
 	A0221A 245785 F5C242 734A00 FFC400 6A5100 4F5C00 9C7000
-	FFE082 F5B93C FFD76A`)
+	FFE082 F5B93C FFD76A
+	7A7F87
+`)
 
 // The colors the app defines that the guide's tables don't have. Every one is
 // drawn only by screens from before the sidecar, or is a fill or a state the

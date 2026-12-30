@@ -793,8 +793,7 @@ struct IntroductionView: View {
 
                                     Button(action: restorePurchases) {
                                         if subscriptionStore.isRestoringPurchases {
-                                            ProgressView()
-                                                .progressViewStyle(CircularProgressViewStyle())
+                                            KitSpinner()
                                         } else {
                                             Text("Restore purchases")
                                                 .font(themeManager.currentTheme.secondaryBodyFont)

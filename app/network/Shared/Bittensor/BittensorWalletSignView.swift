@@ -61,7 +61,7 @@ struct BittensorWalletSignView: View {
 
             case .requestingChallenge:
                 HStack(spacing: KitSpace.m) {
-                    ProgressView()
+                    KitSpinner()
                     Text("Connecting to wallet...")
                         .font(themeManager.currentTheme.secondaryBodyFont)
                         .foregroundColor(themeManager.currentTheme.textMutedColor)
@@ -70,7 +70,7 @@ struct BittensorWalletSignView: View {
 
             case .awaitingBrowser(let walletId):
                 HStack(alignment: .top, spacing: KitSpace.m) {
-                    ProgressView()
+                    KitSpinner()
                     if walletId == SdkBittensorWalletWalletConnect {
                         Text("Continue in your browser: scan the code with your wallet app, or open the wallet on this device.")
                             .font(themeManager.currentTheme.secondaryBodyFont)
@@ -142,7 +142,7 @@ struct BittensorWalletSignView: View {
         .foregroundColor(themeManager.currentTheme.textMutedColor)
 
         TextField("", text: $connector.manualAddress, prompt: Text("Enter a Bittensor address"))
-            .textFieldStyle(.roundedBorder)
+            .kitBoxedField()
             .font(themeManager.currentTheme.kitCodeFont)
             .autocorrectionDisabled()
             .disabled(connector.addressLocked)
@@ -154,7 +154,7 @@ struct BittensorWalletSignView: View {
             .font(themeManager.currentTheme.secondaryBodyFont)
             .foregroundColor(themeManager.currentTheme.textMutedColor)
         TextField("", text: $connector.manualSignature, prompt: Text("Paste the 0x… signature"))
-            .textFieldStyle(.roundedBorder)
+            .kitBoxedField()
             .font(themeManager.currentTheme.kitCodeFont)
             .autocorrectionDisabled()
             #if os(iOS)

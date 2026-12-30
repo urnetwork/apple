@@ -1005,27 +1005,19 @@ struct SplitRuleEditorView: View {
                 hostEntryRow
 
                 ForEach(editableCandidates, id: \.self) { host in
-                    HStack {
+                    KitCheckBox(isOn: Binding(
+                        get: { selection.contains(host) },
+                        set: { isOn in
+                            if isOn {
+                                selection.insert(host)
+                            } else {
+                                selection.remove(host)
+                            }
+                        }
+                    )) {
                         Text(host)
                             .font(themeManager.currentTheme.bodyFont)
                             .foregroundColor(themeManager.currentTheme.textColor)
-
-                        Spacer()
-
-                        Image(systemName: selection.contains(host) ? "checkmark.circle.fill" : "circle")
-                            .foregroundColor(
-                                selection.contains(host)
-                                    ? .urGreen
-                                    : themeManager.currentTheme.textFaintColor
-                            )
-                    }
-                    .contentShape(Rectangle())
-                    .onTapGesture {
-                        if selection.contains(host) {
-                            selection.remove(host)
-                        } else {
-                            selection.insert(host)
-                        }
                     }
                     .listRowBackground(Color.clear)
                 }
@@ -1162,20 +1154,13 @@ struct SplitRuleEditorView: View {
     }
 
     /**
-     * one exclusive mode choice: a radio-style circle with the mode title
-     * and what it does
+     * one exclusive mode choice: the mode title, what it does, and the check
+     * of the chosen one
      */
     private func modeRow(_ rowMode: String) -> some View {
         let selected = mode == rowMode
         let text = Self.modeText(rowMode)
         return HStack(alignment: .top, spacing: KitSpace.s) {
-
-            Image(systemName: selected ? "circle.inset.filled" : "circle")
-                .foregroundColor(
-                    selected
-                        ? .urGreen
-                        : themeManager.currentTheme.textFaintColor
-                )
 
             VStack(alignment: .leading, spacing: KitSpace.xs) {
                 Text(text.title)
@@ -1189,11 +1174,16 @@ struct SplitRuleEditorView: View {
 
             Spacer(minLength: 0)
 
+            KitCheck(isChosen: selected)
         }
         .padding(.vertical, KitSpace.s)
         .contentShape(Rectangle())
         .onTapGesture {
             mode = rowMode
         }
+        // one choice of several, as a screen reader hears a chosen row
+        .accessibilityElement(children: .combine)
+        .accessibilityAddTraits(selected ? [.isButton, .isSelected] : .isButton)
+        .accessibilityAction { mode = rowMode }
     }
 }

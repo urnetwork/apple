@@ -188,13 +188,13 @@ private struct MemorySheet: View {
 
     private var field: some View {
         TextField("", text: $text, axis: .vertical)
-            .textFieldStyle(.plain)
             .lineLimit(1...8)
             .font(themeManager.currentTheme.kitBodyFont)
             .foregroundColor(ThemePalette.textColor)
+            .accessibilityLabel(Text(verbatim: sidecarText("amp_preference")))
+            .kitBoxedField()
             .padding(.horizontal, KitSpace.edge)
             .padding(.vertical, KitSpace.m)
-            .accessibilityLabel(Text(verbatim: sidecarText("amp_preference")))
     }
 }
 

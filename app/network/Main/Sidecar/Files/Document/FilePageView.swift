@@ -188,19 +188,26 @@ private struct FilePageRowView: View {
                 .foregroundColor(theme.textMutedColor)
                 .frame(minWidth: step - KitSpace.s, alignment: .trailing)
         case SdkFileRowCheck:
+            let checked = Binding(
+                get: { row.isChecked },
+                set: { isOn in desk.act { $0.checkRow(row.id, on: isOn) } }
+            )
             Button {
-                desk.act { $0.checkRow(row.id, on: !row.isChecked) }
+                checked.wrappedValue.toggle()
             } label: {
-                Image(systemName: row.isChecked ? "checkmark.square.fill" : "square")
-                    .foregroundColor(row.isChecked ? KitColor.good : theme.textMutedColor)
+                KitBoxMark(isOn: row.isChecked)
                     .frame(width: step, height: step)
                     .contentShape(Rectangle())
             }
-            .buttonStyle(.plain)
+            .buttonStyle(KitControlButtonStyle())
             .disabled(!isEditable || !row.canEdit)
-            .accessibilityLabel(Text(verbatim: row.text))
-            // iOS 16 has no trait for a box to tick
-            .accessibilityAddTraits(row.isChecked ? .isSelected : [])
+            // a screen reader hears a box to tick, named by its line
+            .accessibilityRepresentation {
+                Toggle(isOn: checked) {
+                    Text(verbatim: row.text)
+                }
+                .disabled(!isEditable || !row.canEdit)
+            }
         default:
             EmptyView()
         }

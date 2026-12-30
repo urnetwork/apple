@@ -72,6 +72,7 @@ struct IntroductionParticipateSettingsView: View {
                             Text("Allow providing on cellular network")
                                 .font(themeManager.currentTheme.bodyFont)
                         }
+                        .toggleStyle(UrSwitchToggleStyle())
                         
                     }
                     .padding(.horizontal, KitSpace.l)

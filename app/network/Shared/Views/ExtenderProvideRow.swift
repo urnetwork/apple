@@ -62,10 +62,7 @@ struct ExtenderProvideRow: View {
                     Spacer()
                 }
             }
-            // the native switch, trailing. A toggle with no style draws as a
-            // leading checkbox in this card, which would move the dot off the
-            // picker's x
-            .toggleStyle(.switch)
+            .toggleStyle(UrSwitchToggleStyle())
             .accessibilityValue(Text(display.text))
 
             stateLine(display)

@@ -33,7 +33,7 @@ struct LogViewerView: View {
                     logLines(sections)
                 }
             } else {
-                ProgressView()
+                KitSpinner()
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
             }
         }

@@ -142,8 +142,7 @@ struct PurchaseSuccessView: View {
                         Spacer().frame(height: KitSpace.l)
 
                         HStack {
-                            ProgressView()
-                                .progressViewStyle(CircularProgressViewStyle())
+                            KitSpinner()
                             Spacer()
                         }
                     }

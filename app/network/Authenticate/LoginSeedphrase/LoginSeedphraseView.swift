@@ -39,11 +39,7 @@ struct LoginSeedphraseView: View {
                 TextEditor(text: $viewModel.seedphrase)
                     .font(themeManager.currentTheme.kitCodeFont)
                     .frame(minHeight: 160)
-                    .padding(KitSpace.m)
-                    .overlay(
-                        RoundedRectangle(cornerRadius: KitRadius.small)
-                            .stroke(themeManager.currentTheme.textMutedColor.opacity(0.3), lineWidth: 1)
-                    )
+                    .kitBoxedField()
                     .overlay(alignment: .topLeading) {
                         if viewModel.seedphrase.isEmpty {
                             Text("Paste your 24-word seedphrase here")

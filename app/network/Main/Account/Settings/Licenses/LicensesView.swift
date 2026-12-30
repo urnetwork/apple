@@ -103,7 +103,7 @@ struct LicensesView: View {
                 Section {
                     HStack {
                         Spacer()
-                        ProgressView()
+                        KitSpinner()
                         Spacer()
                     }
                 }

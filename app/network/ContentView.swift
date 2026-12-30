@@ -80,15 +80,15 @@ struct ContentView: View {
                 }
                 .padding(KitSpace.l)
             } else if deviceManager.storedAuthenticationStartupState == .loading {
-                ProgressView("Loading...")
+                KitSpinner(label: Text("Loading..."))
             } else if let api = deviceManager.api {
                 
                 switch viewModel.contentViewPath {
                     
                 case .uninitialized:
-                    ProgressView()
+                    KitSpinner()
                 case .authenticate where isSwitchingNetwork:
-                    ProgressView(sidecarText("team_network_switch"))
+                    KitSpinner(label: Text(sidecarText("team_network_switch")))
                         .opacity(opacity)
                 case .authenticate:
                     // an account or a Team that is gone, with something of it
@@ -143,13 +143,13 @@ struct ContentView: View {
                         #endif
 
                     } else {
-                        ProgressView("Loading...")
+                        KitSpinner(label: Text("Loading..."))
                     }
                     
                 }
                 
             } else {
-                ProgressView()
+                KitSpinner()
             }
             
             UrSnackBar(message: snackbarManager.message, isVisible: snackbarManager.isVisible, onTap: snackbarManager.dismiss)

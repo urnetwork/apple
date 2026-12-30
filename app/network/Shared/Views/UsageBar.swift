@@ -206,8 +206,7 @@ struct UsageBar: View {
                         .foregroundStyle(themeManager.currentTheme.textMutedColor)
                 case .loading:
                     // the first balance read is on its way
-                    ProgressView()
-                        .controlSize(.small)
+                    KitSpinner(isInline: true)
                 case .failed:
                     // the read failed: the screen's retry is below
                     EmptyView()
@@ -290,8 +289,7 @@ struct UsageBar: View {
                 Spacer()
 
                 // the count is not known yet: not "+0"
-                ProgressView()
-                    .controlSize(.mini)
+                KitSpinner(isInline: true)
             case .unavailable:
                 // a failed read is not "+0"; the Referrals screen it opens
                 // offers a retry

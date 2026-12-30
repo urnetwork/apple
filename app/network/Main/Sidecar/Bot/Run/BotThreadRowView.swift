@@ -231,8 +231,7 @@ struct BotThreadRowView: View, Equatable {
     @ViewBuilder
     private var answer: some View {
         if text.isEmpty && row.isWriting {
-            ProgressView()
-                .controlSize(.small)
+            KitSpinner(isInline: true)
                 .accessibilityLabel(Text(verbatim: sidecarText("bot_work_working")))
         } else {
             // a selection in what still grows would not hold
@@ -597,8 +596,7 @@ private struct BotToolCard: View {
     private var state: some View {
         switch tool.stateId {
         case SdkSidecarThreadToolRunning:
-            ProgressView()
-                .controlSize(.small)
+            KitSpinner(isInline: true)
                 .accessibilityLabel(Text(verbatim: sidecarText("bot_run_tool_running")))
         case SdkSidecarThreadToolFailed:
             word(sidecarText("bot_run_tool_failed"), color: themeManager.currentTheme.dangerColor)

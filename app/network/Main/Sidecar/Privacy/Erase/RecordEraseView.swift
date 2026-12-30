@@ -83,8 +83,7 @@ private struct RecordErasePage: View {
             HStack(spacing: KitSpace.s) {
                 KitSearch(text: $query, label: sidecarText("record_erase_search"))
                 if screen.searchId == SdkSidecarSessionSearchRunning {
-                    ProgressView()
-                        .controlSize(.small)
+                    KitSpinner(isInline: true)
                         .accessibilityHidden(true)
                 }
             }
@@ -159,8 +158,7 @@ private struct RecordEraseActivity: View {
     var body: some View {
         KitSection {
             HStack(spacing: KitSpace.s) {
-                ProgressView()
-                    .controlSize(.small)
+                KitSpinner(isInline: true)
                     .accessibilityHidden(true)
                 KitPlainText(text: text)
             }

@@ -35,8 +35,7 @@ struct ExtenderMeasurementsRow: View {
                         Spacer()
                     }
                 }
-                // the native switch, trailing, as the Extender row's
-                .toggleStyle(.switch)
+                .toggleStyle(UrSwitchToggleStyle())
 
                 Text("Let people testing their connection on lag.dev measure latency, download and upload to this device. Tests use some of your bandwidth while they run.")
                     .font(themeManager.currentTheme.secondaryBodyFont)

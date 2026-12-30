@@ -132,8 +132,7 @@ struct ManageDevicesView: View {
             if store.connecting {
                 Section {
                     HStack(spacing: KitSpace.s) {
-                        ProgressView()
-                            .controlSize(.small)
+                        KitSpinner(isInline: true)
                         Text("Connecting this device…")
                             .font(themeManager.currentTheme.bodyFont)
                             .foregroundColor(themeManager.currentTheme.textColor)
@@ -160,7 +159,7 @@ struct ManageDevicesView: View {
                     }
                 } else {
                     stateRow {
-                        ProgressView()
+                        KitSpinner()
                     }
                 }
             } else {
@@ -217,8 +216,7 @@ struct ManageDevicesView: View {
                     if state.loadingMore {
                         HStack {
                             Spacer(minLength: 0)
-                            ProgressView()
-                                .controlSize(.small)
+                            KitSpinner(isInline: true)
                             Spacer(minLength: 0)
                         }
                     } else if state.loadMoreFailed {
@@ -248,16 +246,14 @@ struct ManageDevicesView: View {
     }
 
     private func filters(_ state: ManageDevicesState) -> some View {
-        Picker(selection: Binding(get: { state.filterId }, set: { store.filter($0) })) {
-            Text(verbatim: ManageDevicesLabels.all(state))
-                .tag(SdkManageDevicesFilterAll)
-            Text(verbatim: ManageDevicesLabels.connected(state))
-                .tag(SdkManageDevicesFilterConnected)
-        } label: {
-            Text("Manage devices")
-        }
-        .pickerStyle(.segmented)
-        .labelsHidden()
+        KitSegmented(
+            label: String(localized: "Manage devices"),
+            options: [
+                KitOption(id: SdkManageDevicesFilterAll, label: ManageDevicesLabels.all(state)),
+                KitOption(id: SdkManageDevicesFilterConnected, label: ManageDevicesLabels.connected(state)),
+            ],
+            selection: Binding(get: { state.filterId }, set: { store.filter($0) })
+        )
         .accessibilityIdentifier("acceptance.manageDevices.filter")
     }
 
@@ -365,8 +361,7 @@ struct ManageDevicesView: View {
 
             if !device.thisDevice {
                 if removing == device.id {
-                    ProgressView()
-                        .controlSize(.small)
+                    KitSpinner(isInline: true)
                 } else {
                     Button(action: {
                         store.requestRemove(device)

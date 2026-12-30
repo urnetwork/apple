@@ -69,8 +69,7 @@ struct BotComposer: View {
             .modifier(BotFieldShape())
 
             if isSending {
-                ProgressView()
-                    .controlSize(.small)
+                KitSpinner(isInline: true)
                     .frame(width: KitSpace.target, height: KitSpace.target)
                     .accessibilityLabel(Text(verbatim: sendLabel))
             } else {
@@ -195,20 +194,15 @@ struct BotAnswerField: View {
 }
 
 struct BotFieldShape: ViewModifier {
-    @EnvironmentObject private var themeManager: ThemeManager
+    @FocusState private var isFocused: Bool
 
     func body(content: Content) -> some View {
         content
             .padding(.horizontal, KitSpace.m)
             .padding(.vertical, KitSpace.s)
             .frame(maxWidth: .infinity, minHeight: KitSpace.target, alignment: .leading)
-            .background(
-                themeManager.currentTheme.tintedBackgroundBase, in: RoundedRectangle(cornerRadius: KitRadius.small)
-            )
-            .overlay(
-                RoundedRectangle(cornerRadius: KitRadius.small)
-                    .strokeBorder(themeManager.currentTheme.borderEmphasisColor, lineWidth: KitSpace.hairline)
-            )
+            .focused($isFocused)
+            .kitFieldBox(isFocused: isFocused)
             .contentShape(Rectangle())
     }
 }

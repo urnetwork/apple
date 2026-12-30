@@ -6,4 +6,5 @@ enum TunnelIntentStore {
     static func startOptions(source: String) -> [String: NSObject] {
         ["audit-source": source as NSString]
     }
+    static func endAppInitiatedStop() {}
 }

@@ -37,6 +37,7 @@ enum TunnelIntentStore {
     static func startOptions(source: String) -> [String: NSObject] {
         ["example.synthetic.source": source as NSString]
     }
+    static func endAppInitiatedStop() {}
 }
 
 final class DeviceManager: ObservableObject {

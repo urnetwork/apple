@@ -192,19 +192,26 @@ struct SettingsView: View {
                 .environmentObject(ThemeManager.sheet)
             }
             .confirmationDialog(
-                "Generate a recovery seedphrase?",
+                replacesSeedphrase ? "Regenerate Seedphrase" : "Generate a recovery seedphrase?",
                 isPresented: $viewModel.presentSeedphraseConfirmation,
                 titleVisibility: .visible
             ) {
-                Button("Generate") {
+                Button(replacesSeedphrase ? "Regenerate Seedphrase" : "Generate") {
                     Task {
                         await viewModel.executePendingSeedphraseAction()
                     }
                 }
                 Button("Cancel", role: .cancel) {}
             } message: {
-                Text("A seedphrase lets you recover your account if you lose access. Store it safely.")
+                // the phrase that the person has saved ends with the new one
+                if replacesSeedphrase {
+                    Text("Your recovery phrase can't be shown again, so a new one will be made and shown once. Any recovery phrase you saved before will stop working.")
+                } else {
+                    Text("A seedphrase lets you recover your account if you lose access. Store it safely.")
+                }
             }
+            .onAppear { viewModel.setOnScreen(true) }
+            .onDisappear { viewModel.setOnScreen(false) }
             .confirmationDialog(
                 "Remove this sign-in method?",
                 isPresented: $viewModel.presentRemoveAuthConfirmation,
@@ -367,19 +374,26 @@ struct SettingsView: View {
                 .sheetHeld(true)
             }
             .confirmationDialog(
-                "Generate a recovery seedphrase?",
+                replacesSeedphrase ? "Regenerate Seedphrase" : "Generate a recovery seedphrase?",
                 isPresented: $viewModel.presentSeedphraseConfirmation,
                 titleVisibility: .visible
             ) {
-                Button("Generate") {
+                Button(replacesSeedphrase ? "Regenerate Seedphrase" : "Generate") {
                     Task {
                         await viewModel.executePendingSeedphraseAction()
                     }
                 }
                 Button("Cancel", role: .cancel) {}
             } message: {
-                Text("A seedphrase lets you recover your account if you lose access. Store it safely.")
+                // the phrase that the person has saved ends with the new one
+                if replacesSeedphrase {
+                    Text("Your recovery phrase can't be shown again, so a new one will be made and shown once. Any recovery phrase you saved before will stop working.")
+                } else {
+                    Text("A seedphrase lets you recover your account if you lose access. Store it safely.")
+                }
             }
+            .onAppear { viewModel.setOnScreen(true) }
+            .onDisappear { viewModel.setOnScreen(false) }
             .confirmationDialog(
                 "Remove this sign-in method?",
                 isPresented: $viewModel.presentRemoveAuthConfirmation,
@@ -465,6 +479,8 @@ struct SettingsView: View {
         }
         return lines.joined(separator: "\n\n")
     }
+
+    private var replacesSeedphrase: Bool { viewModel.pendingSeedphraseAction == .regenerate }
 
     /// The person confirmed it: the sign-ins at other companies end first,
     /// since nothing can end them once the account is gone. Where one still

@@ -82,6 +82,13 @@ protocol UrApiServiceProtocol {
     func authEmailChangeConfirm(currentCode: String, newCode: String, newEmail: String) async -> SdkAuthEmailChangeConfirmRecheck?
     func authEmailChangeCancel() async -> (result: SdkAuthEmailChangeCancelResult?, err: Error?)
     func networkUser() async throws -> SdkNetworkUser
+    func generateSeedphrase() async throws -> SdkGenerateSeedphraseResult
+    func regenerateSeedphrase() async throws -> SdkRegenerateSeedphraseResult
+    func getNetworkClients() async throws -> SdkNetworkClientsResult
+    func deviceSetName(deviceId: SdkId, deviceName: String) async throws
+    func deleteAccount() async throws -> SdkNetworkDeleteResult
+    func removeAuth(authType: String) async throws -> SdkRemoveAuthResult
+    func openAccountDeletionViewController() -> SdkAccountDeletionViewController?
 }
 
 // a test's server answers the calls that it is about
@@ -95,4 +102,11 @@ extension UrApiServiceProtocol {
     func authEmailChangeConfirm(currentCode: String, newCode: String, newEmail: String) async -> SdkAuthEmailChangeConfirmRecheck? { nil }
     func authEmailChangeCancel() async -> (result: SdkAuthEmailChangeCancelResult?, err: Error?) { (nil, nil) }
     func networkUser() async throws -> SdkNetworkUser { throw NotAsked() }
+    func generateSeedphrase() async throws -> SdkGenerateSeedphraseResult { throw NotAsked() }
+    func regenerateSeedphrase() async throws -> SdkRegenerateSeedphraseResult { throw NotAsked() }
+    func getNetworkClients() async throws -> SdkNetworkClientsResult { throw NotAsked() }
+    func deviceSetName(deviceId: SdkId, deviceName: String) async throws { throw NotAsked() }
+    func deleteAccount() async throws -> SdkNetworkDeleteResult { throw NotAsked() }
+    func removeAuth(authType: String) async throws -> SdkRemoveAuthResult { throw NotAsked() }
+    func openAccountDeletionViewController() -> SdkAccountDeletionViewController? { nil }
 }

@@ -157,3 +157,37 @@ func TestTheSignUpPagesHoldAWaitingSignUpsFields(t *testing.T) {
 		}
 	}
 }
+
+// A new recovery phrase ends the one that the person wrote down as it is made,
+// and it is shown once. Its answer went with the Settings page that asked, and
+// so did the line that the old phrase may be dead; a second press made two
+// phrases at once, of which nobody can tell which one counts.
+func TestANewRecoveryPhraseOutlivesItsSettingsPage(t *testing.T) {
+	runLostAnswers(t, "recovery-phrase", []string{
+		"Main/Account/Settings/SeedphraseChange.swift",
+		"Main/Account/Settings/SettingsViewModel.swift",
+		"Shared/Utilities/SdkCallback.swift",
+		"Shared/ViewModels/NetworkUserViewModel.swift",
+	})
+}
+
+// Settings on both platforms tells its model when it shows, and says before a
+// new phrase is made that the saved one stops working: Regenerate asked what
+// the first phrase asks, and said nothing of it.
+func TestRegenerateSaysThatTheSavedPhraseStopsWorking(t *testing.T) {
+	const view = "app/network/Main/Account/Settings/SettingsView.swift"
+	data, err := os.ReadFile(filepath.Join(lostAnswersRoot(t), view))
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, want := range []string{
+		".onAppear { viewModel.setOnScreen(true) }",
+		".onDisappear { viewModel.setOnScreen(false) }",
+		`Text("Your recovery phrase can't be shown again, so a new one will be made and shown once. Any recovery phrase you saved before will stop working.")`,
+	} {
+		// once for iOS and once for macOS
+		if got := strings.Count(string(data), want); got != 2 {
+			t.Errorf("%s has %q %d times, want 2", view, want, got)
+		}
+	}
+}

@@ -1,0 +1,58 @@
+//
+//  SeedphraseChange.swift
+//  URnetwork
+//
+
+import Foundation
+
+/// The making of a recovery phrase, for as long as the network stays signed in
+/// (NetworkUserViewModel owns it). The request goes on when Settings closes,
+/// and it may have ended the phrase that the person has written down, so its
+/// answer waits here for the page that opens next (owner decision 8). It was
+/// lost with the page before: the old phrase was dead, and nobody saw the new
+/// one.
+@MainActor
+final class SeedphraseChange: ObservableObject {
+
+    enum Kind {
+        case generate
+        case regenerate
+    }
+
+    @Published private(set) var running: Kind?
+    /// the new phrase, until the person says that it is saved
+    @Published private(set) var phrase: String?
+    /// why none came, until a page has said it
+    @Published private(set) var line: String?
+
+    /// False while one is being made or waits to be saved: of two that run at
+    /// once, nobody could tell which phrase counts.
+    func begin(_ kind: Kind) -> Bool {
+        guard running == nil, phrase == nil else {
+            return false
+        }
+        running = kind
+        line = nil
+        return true
+    }
+
+    func made(_ phrase: String) {
+        running = nil
+        self.phrase = phrase
+    }
+
+    /// `line` is nil where a page has said it.
+    func failed(_ line: String?) {
+        running = nil
+        self.line = line
+    }
+
+    func takeLine() -> String? {
+        defer { line = nil }
+        return line
+    }
+
+    func saved() {
+        phrase = nil
+    }
+}

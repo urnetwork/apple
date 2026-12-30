@@ -153,3 +153,125 @@ public class SdkNetworkUser: NSObject {
     public var email = ""
     public func emailSignIn() -> String { email }
 }
+
+public class SdkGetNetworkUserResult: NSObject {
+    public var networkUser: SdkNetworkUser?
+    public var error: NSError?
+}
+
+@objc public protocol SdkGetNetworkUserCallbackProtocol: NSObjectProtocol {
+    func result(_ result: SdkGetNetworkUserResult?, err: Error?)
+}
+
+/// How often the network's user was read.
+public var networkUserReads = 0
+
+extension SdkApi {
+    public func getNetworkUser(_ callback: SdkGetNetworkUserCallbackProtocol?) {
+        networkUserReads += 1
+        let result = SdkGetNetworkUserResult()
+        result.networkUser = SdkNetworkUser()
+        DispatchQueue.global().async { callback?.result(result, err: nil) }
+    }
+}
+
+// MARK: Settings
+
+public class SdkSeedphraseResult: NSObject {
+    public var seedphrase = ""
+}
+
+public typealias SdkGenerateSeedphraseResult = SdkSeedphraseResult
+public typealias SdkRegenerateSeedphraseResult = SdkSeedphraseResult
+
+public class SdkId: NSObject {
+    public var idStr = ""
+}
+
+public class SdkNetworkClientInfo: NSObject {
+    public var clientId: SdkId?
+    public var deviceId: SdkId?
+    public var deviceName = ""
+    public var deviceDescription = ""
+    public var deviceSpec = ""
+}
+
+public class SdkNetworkClientInfoList: NSObject {
+    public func len() -> Int { 0 }
+    public func get(_ i: Int) -> SdkNetworkClientInfo? { nil }
+}
+
+public class SdkNetworkClientsResult: NSObject {
+    public var clients: SdkNetworkClientInfoList?
+}
+
+public class SdkNetworkDeleteError: NSObject {
+    public var message = ""
+}
+
+public class SdkNetworkDeleteResult: NSObject {
+    public var deletedNetworkId = ""
+    public var error: SdkNetworkDeleteError?
+}
+
+public class SdkRemoveAuthResult: NSObject {}
+
+public let SdkSubscriptionStoreApple = "apple"
+public let SdkSubscriptionStoreGoogle = "google"
+public let SdkSubscriptionStoreStripe = "stripe"
+public let SdkSidecarTeamErrorAdminsUnsigned = "admins_unsigned"
+public let SdkSidecarTeamErrorTooFewAdmins = "too_few_admins"
+public let SdkAccountDeletionStorageNone = "none"
+public let SdkAccountDeletionStorageHosted = "hosted"
+public let SdkAccountDeletionStorageOwnDevices = "own_devices"
+public let SdkAccountDeletionCancelPageErrorNone = ""
+public let SdkAccountDeletionCancelPageErrorSignInAgain = "sign_in_again"
+
+public class SdkAccountDeletionSubscription: NSObject {
+    public var store = ""
+    public var periodEndTime: Int64 = 0
+    public var deletionCancels = false
+}
+
+public class SdkAccountDeletionSubscriptionList: NSObject {
+    public func len() -> Int { 0 }
+    public func get(_ i: Int) -> SdkAccountDeletionSubscription? { nil }
+}
+
+public class SdkAccountDeletionTeam: NSObject {
+    public var networkId = ""
+    public var name = ""
+    public var reasonId = ""
+}
+
+public class SdkAccountDeletionTeamList: NSObject {
+    public func len() -> Int { 0 }
+    public func get(_ i: Int) -> SdkAccountDeletionTeam? { nil }
+}
+
+public class SdkAccountDeletionSnapshot: NSObject {
+    public var checking = false
+    public var checkFailed = false
+    public var showWarning = false
+    public var subscriptions: SdkAccountDeletionSubscriptionList?
+    public var storage = ""
+    public var otherNetwork = false
+    public var teams: SdkAccountDeletionTeamList?
+    public var teamsUnread = false
+}
+
+public protocol SdkAccountDeletionListenerProtocol {
+    func accountDeletionChanged(_ snapshot: SdkAccountDeletionSnapshot?)
+}
+
+public protocol SdkAccountDeletionCancelPageCallbackProtocol {
+    func result(_ url: String?, errorId: String?)
+}
+
+public class SdkAccountDeletionViewController: NSObject {
+    public func add(_ listener: SdkAccountDeletionListenerProtocol?) -> SdkSubProtocol? { nil }
+    public func start() {}
+    public func close() {}
+    public func getSnapshot() -> SdkAccountDeletionSnapshot? { nil }
+    public func cancelPage(_ store: String?, callback: SdkAccountDeletionCancelPageCallbackProtocol?) {}
+}

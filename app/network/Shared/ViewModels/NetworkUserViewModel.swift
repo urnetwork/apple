@@ -31,6 +31,9 @@ class NetworkUserViewModel: ObservableObject {
     /// loads, after a load that succeeded, and before the first answer
     @Published private(set) var loadFailure: ApiFailure?
     
+    /// a recovery phrase that is being made, which Settings may not outlive
+    let seedphraseChange = SeedphraseChange()
+
     private var api: SdkApi
     
     init(api: SdkApi) {

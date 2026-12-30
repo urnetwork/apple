@@ -170,6 +170,16 @@ final class AppleIdAuthorization: NSObject, ASAuthorizationControllerDelegate, A
         controller.performRequests()
     }
 
+    /// Ends the run in flight, as its own Cancel does: the system closes its
+    /// panel. The controller's callback then finds the run ended.
+    static func cancel() {
+        guard let run = current else {
+            return
+        }
+        run.controller?.cancel()
+        run.finish(.failure(ASAuthorizationError(.canceled)))
+    }
+
     /// Hands the result over once, and lets the run go.
     private func finish(_ result: Result<ASAuthorization, Error>) {
         controller = nil

@@ -63,6 +63,8 @@ struct KitRequestEnded: PreferenceKey {
 /// Without it nothing there can be approved.
 struct KitRequestEnd: View {
     enum Place: Hashable {
+        /// the page's first line, which KitColumn names
+        case top
         case end
     }
 

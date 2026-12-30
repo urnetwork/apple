@@ -191,6 +191,7 @@ struct BotRunTests {
             SdkSidecarThreadFailedContextLength, SdkSidecarThreadFailedModelRefused,
             SdkSidecarThreadFailedEngineFailed, SdkSidecarThreadFailedEgressUnavailable,
             SdkSidecarThreadFailedDisclosureRequired, SdkSidecarThreadFailedTeeUnverified,
+            SdkSidecarThreadFailedServiceModel,
         ]
         let words = causes.compactMap(BotRunWords.failed)
         #expect(words.count == causes.count)

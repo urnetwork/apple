@@ -163,17 +163,23 @@ struct CalendarAddSheet: View {
         if add.canChooseConnection {
             KitSection(title: sidecarText("calendar_add_over_title")) {
                 KitGroup {
-                    way("calendar_add_over_network", isOwn: false)
-                    way("calendar_add_over_device", isOwn: true)
+                    way(
+                        sidecarText("calendar_add_over_network"),
+                        note: sidecarText("calendar_add_over_network_note"), isOwn: false
+                    )
+                    way(
+                        sidecarText("calendar_add_over_device"),
+                        note: sidecarText("calendar_add_over_device_note"), isOwn: true
+                    )
                 }
             }
         }
     }
 
-    private func way(_ key: String, isOwn: Bool) -> some View {
+    private func way(_ title: String, note: String, isOwn: Bool) -> some View {
         KitRow(
-            title: sidecarText(key),
-            supporting: sidecarText(key + "_note"),
+            title: title,
+            supporting: note,
             end: .choice(isChosen: add.isOwnConnection == isOwn),
             isEnabled: !add.isChecking,
             isWhole: true,

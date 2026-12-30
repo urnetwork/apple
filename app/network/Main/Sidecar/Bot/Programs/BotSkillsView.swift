@@ -151,7 +151,11 @@ private struct BotSkillsList: View {
         if skill.isImported {
             return .go(sidecarText("programs_imported"))
         }
-        return screen?.isNotYet == true ? .go() : .go(BotSkillWords.perHour(skill.pricePerHourNanoUsd))
+        // 0 is no price to tell, not one of nothing
+        if screen?.isNotYet == true || skill.pricePerHourNanoUsd == 0 {
+            return .go()
+        }
+        return .go(BotSkillWords.perHour(skill.pricePerHourNanoUsd))
     }
 }
 

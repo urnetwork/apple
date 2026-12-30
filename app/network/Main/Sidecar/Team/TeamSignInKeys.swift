@@ -38,7 +38,10 @@ struct TeamSignInKeys: Equatable {
 
 extension TeamSignInKeys {
     init(_ keys: SdkSidecarTeamSignInKeys?) {
-        guard let keys else { return }
+        guard let keys else {
+            self.init()
+            return
+        }
         self.init(
             isShown: keys.shown,
             url: keys.url,

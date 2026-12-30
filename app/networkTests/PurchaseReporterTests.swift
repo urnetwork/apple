@@ -158,6 +158,39 @@ struct PurchaseReporterTests {
         #expect(verify.calls == ["jws-5"])
     }
 
+    /**
+     * A purchase on a guest account that was used lately is refused with the day a
+     * restore can succeed. The scan of several names the earliest one, and stays
+     * another network's.
+     */
+    @Test func aRestoreRefusedForNowNamesTheEarliestDay() async {
+        let verify = FakeVerify()
+        verify.answers["jws-5"] = .wrongNetworkUntil(dayMillis: 1_926_979_200_000)
+        verify.answers["jws-6"] = .status(SdkPurchaseReportStatusWrongNetwork)
+        verify.answers["jws-7"] = .wrongNetworkUntil(dayMillis: 1_926_633_600_000)
+        let reporter = makeReporter(defaults: makeDefaults(), verify: verify)
+
+        let scan = await reporter.reportEntitlements(
+            [proof(5, otherNetworkId), proof(6, otherNetworkId), proof(7, otherNetworkId)],
+            networkId: networkId,
+            force: true
+        )
+
+        // terminal, so each is asked once
+        #expect(verify.calls == ["jws-5", "jws-6", "jws-7"])
+        #expect(scan.reportResults[5] == .wrongNetwork)
+        #expect(scan.foundOther)
+        #expect(!scan.foundCurrent)
+        #expect(scan.retryDayMillis == 1_926_633_600_000)
+    }
+
+    /// The server's day is the start of that day in UTC, and the line writes it as
+    /// that day in every language, without a year.
+    @Test func theDayToTryAgainIsTheServersDayInThePersonsLanguage() {
+        #expect(AppStoreSubscriptionManager.retryDay(1_926_979_200_000, locale: Locale(identifier: "en_US")) == "January 24")
+        #expect(AppStoreSubscriptionManager.retryDay(1_926_979_200_000, locale: Locale(identifier: "de_DE")) == "24. Januar")
+    }
+
     // MARK: a test build's purchase (owner 2026-11-17, "Keep buttons, neutral notice")
 
     /**

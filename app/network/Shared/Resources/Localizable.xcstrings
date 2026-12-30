@@ -315747,6 +315747,185 @@
         }
       }
     },
+    "This plan is on an account that was used in the last 30 days. If that was on a phone you no longer have, tap Restore purchases again from %@." : {
+      "comment" : "Restore-purchases outcome: the plan is on a guest account without a sign-in that was used in the last 30 days, so it stays there for now. When that was on a lost phone, a restore from {date} on moves it here. {date} is the first day that can work, the month and the day (\"January 24\"), already formatted by the app in the person's language. \"Restore purchases\" is the button's own label (restore_purchases); keep it word for word. Apple: Shared/ViewModels/AppStoreSubscriptionManager.swift. Android, Google Play: settings/RestorePurchasesRow.kt.",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "هذه الخطة على حساب استُخدم خلال آخر 30 يومًا. إذا كان ذلك على هاتف لم يعد معك، فاضغط على «استعادة المشتريات» مرة أخرى ابتداءً من %@."
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tento tarif je na účtu, který byl za posledních 30 dní použit. Pokud to bylo na telefonu, který už nemáte, klepněte od %@ znovu na „Obnovit nákupy“."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dieser Plan gehört zu einem Konto, das in den letzten 30 Tagen genutzt wurde. Wenn das auf einem Telefon war, das du nicht mehr hast, tippe ab dem %@ noch einmal auf „Käufe wiederherstellen“."
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Αυτό το πρόγραμμα βρίσκεται σε λογαριασμό που χρησιμοποιήθηκε τις τελευταίες 30 ημέρες. Αν αυτό έγινε σε τηλέφωνο που δεν έχετε πια, πατήστε ξανά «Επαναφορά αγορών» από τις %@."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This plan is on an account that was used in the last 30 days. If that was on a phone you no longer have, tap Restore purchases again from %@."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Este plan está en una cuenta que se ha usado en los últimos 30 días. Si fue en un teléfono que ya no tienes, vuelve a tocar «Restaurar compras» a partir del %@."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Este plan está en una cuenta que se usó en los últimos 30 días. Si fue en un teléfono que ya no tienes, vuelve a tocar “Restaurar compras” a partir del %@."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Este plan está en una cuenta que se usó en los últimos 30 días. Si fue en un teléfono que ya no tienes, vuelve a tocar “Restaurar compras” a partir del %@."
+          }
+        },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "این طرح روی حسابی است که در ۳۰ روز گذشته استفاده شده است. اگر روی تلفنی بوده که دیگر ندارید، از %@ دوباره روی «بازیابی خریدها» بزنید."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ce forfait se trouve sur un compte utilisé au cours des 30 derniers jours. Si c’était sur un téléphone que vous n’avez plus, touchez à nouveau « Restaurer les achats » à partir du %@."
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "התוכנית הזו נמצאת בחשבון שהיה בשימוש ב-30 הימים האחרונים. אם זה היה בטלפון שכבר אין לכם, הקישו שוב על ״שחזור רכישות״ החל מ-%@."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "यह प्लान ऐसे खाते पर है जिसका इस्तेमाल पिछले 30 दिनों में हुआ है। अगर वह ऐसे फ़ोन पर हुआ था जो अब आपके पास नहीं है, तो %@ से “खरीदारियाँ बहाल करें” पर दोबारा टैप करें।"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Paket ini ada di akun yang digunakan dalam 30 hari terakhir. Jika itu di ponsel yang sudah tidak Anda miliki, ketuk “Pulihkan pembelian” lagi mulai %@."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Questo piano è su un account usato negli ultimi 30 giorni. Se è stato usato su un telefono che non hai più, tocca di nuovo “Ripristina acquisti” a partire dal %@."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "このプランは、過去30日以内に使用されたアカウントにあります。すでに手元にない携帯電話で使用されていた場合は、%@以降に「購入を復元」をもう一度タップしてください。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이 요금제는 최근 30일 이내에 사용된 계정에 있습니다. 더 이상 가지고 있지 않은 휴대폰에서 사용된 경우 %@부터 “구매 복원”을 다시 탭하세요."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dit abonnement staat op een account dat in de afgelopen 30 dagen is gebruikt. Was dat op een telefoon die je niet meer hebt, tik dan vanaf %@ opnieuw op “Aankopen herstellen”."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ten plan jest na koncie, którego używano w ciągu ostatnich 30 dni. Jeśli było to na telefonie, którego już nie masz, od %@ ponownie dotknij „Przywróć zakupy”."
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Este plano está numa conta que foi utilizada nos últimos 30 dias. Se foi num telemóvel que já não tem, toque novamente em «Restaurar compras» a partir de %@."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Este plano está em uma conta que foi usada nos últimos 30 dias. Se foi em um telefone que você não tem mais, toque em “Restaurar compras” novamente a partir de %@."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Este plano está numa conta que foi utilizada nos últimos 30 dias. Se foi num telemóvel que já não tem, toque novamente em «Restaurar compras» a partir de %@."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Этот тариф привязан к аккаунту, которым пользовались в последние 30 дней. Если это было на телефоне, которого у вас больше нет, нажмите «Восстановить покупки» ещё раз начиная с %@."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Det här abonnemanget finns på ett konto som har använts de senaste 30 dagarna. Om det var på en telefon som du inte längre har trycker du på ”Återställ köp” igen från och med %@."
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "แพ็กเกจนี้อยู่ในบัญชีที่มีการใช้งานในช่วง 30 วันที่ผ่านมา หากเป็นการใช้งานบนโทรศัพท์ที่คุณไม่มีแล้ว ให้แตะ “กู้คืนการซื้อ” อีกครั้งตั้งแต่วันที่ %@"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bu plan, son 30 gün içinde kullanılan bir hesapta. Hesap artık sizde olmayan bir telefonda kullanıldıysa %@ tarihinden itibaren “Satın alımları geri yükle” seçeneğine yeniden dokunun."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Цей план належить до облікового запису, яким користувалися протягом останніх 30 днів. Якщо це було на телефоні, якого у вас більше немає, торкніться «Відновити покупки» ще раз, починаючи з %@."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gói này nằm trên một tài khoản đã được sử dụng trong 30 ngày qua. Nếu đó là trên một chiếc điện thoại bạn không còn nữa, hãy nhấn lại vào “Khôi phục giao dịch mua” từ ngày %@."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "此方案位于一个在过去 30 天内使用过的账户中。如果当时使用的手机已不在您手中，请从 %@ 起再次点按“恢复购买”。"
+          }
+        },
+        "zh-HK" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "此計劃屬於一個在過去 30 天內使用過的帳戶。如果當時使用的手機已不在你手上，請由 %@ 起再次點按「恢復購買」。"
+          }
+        }
+      }
+    },
     "This preset doesn't use a profile ID." : {
       "comment" : "DNS settings: error id the sdk returns when a profile ID is given for a DNS preset that doesn't take one. \"Preset\" means one of the adblock providers listed on the screen.",
       "localizations" : {

@@ -38,7 +38,8 @@ func splitsInSwift(name string) bool {
 }
 
 var sdkListenerType = regexp.MustCompile(`\b(?:class|actor|struct|extension)\s+(\w+)[^{\n]*\bSdk\w+Protocol\b[^{]*\{`)
-var unlabeledMethod = regexp.MustCompile(`\bfunc\s+(\w+)\(\s*_\s`)
+// A static one is Swift's own helper: an sdk protocol asks for none.
+var unlabeledMethod = regexp.MustCompile(`(\bstatic\s+)?\bfunc\s+(\w+)\(\s*_\s`)
 
 // The methods of a source's sdk listeners that don't have Swift's name, and
 // how many methods were read.
@@ -54,9 +55,12 @@ func splitListenerMethods(source string) (split []string, readCount int) {
 			}
 		}
 		for _, method := range unlabeledMethod.FindAllStringSubmatch(source[match[1]:end], -1) {
+			if method[1] != "" {
+				continue
+			}
 			readCount++
-			if splitsInSwift(method[1]) {
-				split = append(split, source[match[2]:match[3]]+"."+method[1])
+			if splitsInSwift(method[2]) {
+				split = append(split, source[match[2]:match[3]]+"."+method[2])
 			}
 		}
 	}
@@ -120,6 +124,10 @@ func TestSplitListenerNameIsFound(t *testing.T) {
 	}
 	if split, _ := splitListenerMethods(strings.Replace(listener, "%(_ snapshot", "sign(inMethodsChanged snapshot", 1)); len(split) != 0 {
 		t.Errorf("Swift's own name is reported: %v", split)
+	}
+	helper := "    static func nameInCloud(_ name: String) -> String {\n    }\n}\n"
+	if split, count := splitListenerMethods(strings.Replace(strings.Replace(listener, "%", "signInMethodsChanged", 1), "}\n}\n", "}\n"+helper, 1)); len(split) != 1 || count != 1 {
+		t.Errorf("beside a static helper: found %v in %d methods", split, count)
 	}
 	calls, count := splitControllerCalls("space?.openSignInMethodsViewController(list)\nspace?.openWalletViewController()\ncontroller.addSignInMethodsListener(it)\nspace?.openSign(inMethodsViewController: list)\n")
 	if strings.Join(calls, " ") != "openSignInMethodsViewController addSignInMethodsListener" || count != 3 {

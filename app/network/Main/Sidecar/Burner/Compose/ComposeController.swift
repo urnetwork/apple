@@ -187,6 +187,9 @@ struct ComposeScreen: SidecarScreenValue, CustomStringConvertible {
     var isOnApproval = false
     var isRefused = false
     var errorId = ""
+    /// when this same message was sent before, nil but where that is why it
+    /// wasn't sent now
+    var sentBeforeAt: Date?
     var isMaybeSent = false
     /// sent again on purpose: it could arrive twice
     var isAgain = false
@@ -301,6 +304,7 @@ final class ComposeController: SidecarScreenController {
         next.isOnApproval = snapshot.onApproval
         next.isRefused = snapshot.refused
         next.errorId = snapshot.errorId
+        next.sentBeforeAt = sidecarDate(millis: snapshot.sentBeforeMillis)
         next.isMaybeSent = snapshot.maybeSent
         next.isAgain = snapshot.again
         next.canSend = snapshot.canSend
@@ -398,6 +402,8 @@ final class ComposeController: SidecarScreenController {
     func checkAgain() { compose.checkAgain() }
     func setSendWhenApproved(_ isOn: Bool) { compose.setSendWhenApproved(isOn) }
     func sendMail() { compose.send() }
+    /// Sends a message that was sent before all the same: the person's own act.
+    func sendAnyway() { compose.sendAnyway() }
     func edit() { compose.edit() }
     func discard() { compose.discard() }
     /// Takes back what waits for a computer to send it.

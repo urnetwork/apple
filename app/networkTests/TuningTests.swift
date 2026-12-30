@@ -293,6 +293,15 @@ struct TuningTests {
         #expect(TuningSendSheet.refusal(send) != "Not today.")
     }
 
+    // MARK: a tuning without a result
+
+    @Test func whatAStoppedTuningMeasuredCanStillBeSent() {
+        let measured = SdkSidecarTuningUnfinished()
+        measured.runs = 12
+        measured.canSend = true
+        #expect(ModelTuningScreen.Unfinished(measured) == .init(runs: 12, canSend: true, sentDay: ""))
+    }
+
     // MARK: a phone that the person leaves
 
     /// The list says whether one runs only where it shows all of them.

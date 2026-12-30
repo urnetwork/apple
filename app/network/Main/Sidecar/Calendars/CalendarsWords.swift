@@ -19,8 +19,21 @@ enum CalendarsWords {
             calendar.host.isEmpty ? nil : sidecarAddress(calendar.host),
             calendar.isWritable ? sidecarText("calendar_links_writable") : sidecarText("calendar_links_read_only"),
             calendar.isDefault ? sidecarText("calendar_links_default") : nil,
+            calendar.isOwnConnection ? sidecarText("calendar_row_own_connection") : nil,
             state(calendar.stateId),
         ])
+    }
+
+    /// How the check really reached the server, where that is worth a line: the
+    /// network's rules come before the person's choice.
+    static func over(_ overId: String, isOwn: Bool) -> String? {
+        switch overId {
+        case SdkSidecarCalendarOverDevice:
+            return sidecarText(isOwn ? "calendar_add_over_is_device" : "calendar_add_over_rule_device")
+        case SdkSidecarCalendarOverNetwork: return isOwn ? sidecarText("calendar_add_over_rule_network") : nil
+        case SdkSidecarCalendarOverPrivate: return isOwn ? sidecarText("calendar_add_over_private") : nil
+        default: return nil
+        }
     }
 
     static func state(_ id: String) -> String? {

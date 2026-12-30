@@ -40,4 +40,11 @@ struct ComposeWordsTests {
         #expect(outcome(size()) == sidecarText("burner_outcome_queued_here_size", ComposeWords.size(size())))
         #expect(outcome(nil) == sidecarText("burner_outcome_queued_here"))
     }
+
+    @Test func aMessageThatWasSentBeforeSaysWhen() {
+        #expect(ComposeWords.sentBefore(nil) == nil)
+        let at = Date(timeIntervalSince1970: 1_000_000)
+        #expect(ComposeWords.sentBefore(at)
+            == sidecarText("mail_sent_before", at.formatted(date: .abbreviated, time: .shortened)))
+    }
 }

@@ -12,6 +12,20 @@ import UserNotifications
 /** The Bot's programs, templates and skills (DESIGN-UI T13 to T18, T25, T27, T50 to T59, T69). */
 struct BotProgramsTests {
 
+    // MARK: what a removed device turned off (T13, T14)
+
+    @Test func aTextThatCanBeKeptSaysWhereItWasSavedAndWhatItChoosesAgain() {
+        var text = BotProgramScreen.NotChecked.Text(id: "v1")
+        text.savedAt = Date(timeIntervalSince1970: 1_000_000)
+        text.isNotChecked = true
+        #expect(BotProgramWords.lines(of: text).contains(sidecarText("programs_text_not_checked")))
+        #expect(BotProgramWords.lines(of: text).contains(sidecarText("programs_removed_device")))
+        #expect(BotProgramWords.keepQuestion(text) == sidecarText("programs_keep_body"))
+        text.plans = [.init(agent: "writer", model: "a model")]
+        #expect(BotProgramWords.keepQuestion(text).contains("writer"))
+        #expect(BotProgramWords.removed("Old laptop").contains("Old laptop"))
+    }
+
     // MARK: a schedule (T18)
 
     private func time(_ everyId: String, days: [String] = [], date: String = "") -> BotScheduleTime {
@@ -504,6 +518,14 @@ struct BotProgramsTests {
     }
 
     // MARK: templates (T51 to T53)
+
+    @Test func taskFilesThatCannotBeReadAreNamed() {
+        #expect(BotTemplateWords.unread([]).isEmpty)
+        let lines = BotTemplateWords.unread(["a.yaml", "b.yaml"])
+        #expect(lines.count == 4)
+        #expect(lines.first == sidecarText("templates_teach_unread"))
+        #expect(lines.last == sidecarText("templates_teach_unread_how"))
+    }
 
     @Test func whyATemplateCannotBeInstalledIsSaid() {
         func plan(

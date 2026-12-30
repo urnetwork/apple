@@ -215,6 +215,42 @@ struct BridgeScreen: SidecarScreenValue {
         var isAdding: Bool { stepId == SdkSidecarBridgeStepWorking }
     }
 
+    /// Asking for access to a blocked endpoint, where the person may not add
+    /// the rule.
+    struct Access {
+        struct Decider: Identifiable {
+            let id: String
+            /// "" for not known
+            let name: String
+            let isMe: Bool
+            /// an SdkSidecarBridgeAccessFor*, "" for one the rule names
+            let forId: String
+        }
+
+        var shown: KitShown
+        /// an SdkSidecarBridgeAccess* state, "" before the first answer
+        var stateId = ""
+        var deciders: [Decider] = []
+        var deciderCount: Int64 = 0
+        var roleIds: [String] = []
+        /// how many of them have to approve
+        var count: Int64 = 1
+        var needsAdminToo = false
+        /// empty where the rule allows less than an hour
+        var hourChoices: [Int64] = []
+        var hours: Int64 = 0
+        var forMillis: Int64 = 0
+        var askedAt: Date?
+        var untilAt: Date?
+        var againAt: Date?
+        var canAsk = false
+        var canCancel = false
+        /// an SdkSidecarBridgeStep* or SdkSidecarBridgeAccess* step, "" before
+        var stepId = ""
+
+        var isSending: Bool { stepId == SdkSidecarBridgeStepWorking }
+    }
+
     /// A copy or an open, which the sdk checks first.
     struct Use {
         let id: Int64
@@ -272,6 +308,7 @@ struct BridgeScreen: SidecarScreenValue {
     var local: Local?
     var entry: Entry?
     var rule: Rule?
+    var access: Access?
     var use: Use?
     var change: Change?
 
@@ -356,6 +393,7 @@ final class BridgeController: SidecarScreenController {
             next.local = snapshot.local.map(BridgeScreen.Local.init)
             next.entry = snapshot.entry.map(BridgeScreen.Entry.init)
             next.rule = snapshot.rule.map(BridgeScreen.Rule.init)
+            next.access = snapshot.access.map(BridgeScreen.Access.init)
             next.use = snapshot.use.map {
                 .init(id: $0.id_, actId: $0.actId, stateId: $0.stateId, text: $0.text)
             }
@@ -465,6 +503,9 @@ final class BridgeController: SidecarScreenController {
 
     func add(_ rule: BridgeScreen.Rule) { bridge.addRule(rule.id) }
     func retryRule() { bridge.retryRule() }
+    func setAccessHours(_ hours: Int64) { bridge.setAccessHours(hours) }
+    func askAccess(reason: String) { bridge.askAccess(reason) }
+    func cancelAccess() { bridge.cancelAccess() }
 }
 
 /// The controller's listener, on an sdk thread.
@@ -658,5 +699,28 @@ private extension BridgeScreen.Rule {
         taggedCount = rule.taggedCount
         canAdd = rule.canAdd
         stepId = rule.stepId
+    }
+}
+
+private extension BridgeScreen.Access {
+    init(_ access: SdkSidecarBridgeAccess) {
+        self.init(shown: KitShown(access.read))
+        stateId = access.stateId
+        deciders = sidecarValues(access.deciders?.len(), { access.deciders?.get($0) }) {
+            Decider(id: $0.memberId, name: $0.name, isMe: $0.you, forId: $0.forId)
+        }
+        deciderCount = access.deciderCount
+        roleIds = access.roleIds.map(sidecarStrings) ?? []
+        count = access.count
+        needsAdminToo = access.adminToo
+        hourChoices = sidecarNumbers(access.hourChoices)
+        hours = access.hours
+        forMillis = access.forMillis
+        askedAt = sidecarDate(millis: access.askedMillis)
+        untilAt = sidecarDate(millis: access.untilMillis)
+        againAt = sidecarDate(millis: access.againMillis)
+        canAsk = access.canAsk
+        canCancel = access.canCancel
+        stepId = access.stepId
     }
 }

@@ -66,6 +66,8 @@ private struct KitPageFoot<Foot: View>: ViewModifier {
             ScrollViewReader { scroll in
                 content
                     .environment(\.kitRequestPage, KitRequestPage(request: request, bottom: isShown ? top : nil))
+                    // what was asked changed under the person: from its top
+                    .kitOnChange(of: request) { _ in scroll.scrollTo(KitRequestEnd.Place.top, anchor: .top) }
                     .overlay(alignment: .bottom) {
                         // not while a short page only measures itself
                         if isShown, shown.sight == .cut, seen.isLong(request) {

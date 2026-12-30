@@ -52,6 +52,10 @@ struct BotProgramScreen: SidecarScreenValue {
         /// an SdkSidecarSchedulePaused* value: what the person has to do before it
         /// runs again, "" where that isn't known
         var pausedId = ""
+        /// the removed device that set it up, "" for none, and its name, "" for
+        /// not known
+        var offDeviceId = ""
+        var offDeviceName = ""
     }
 
     struct Link: Identifiable {
@@ -65,6 +69,9 @@ struct BotProgramScreen: SidecarScreenValue {
         let audienceNowId: String
         /// whether a device answers it, an SdkSidecarShare* value; "" for one that does
         let warningId: String
+        /// the removed device that changed it, which shut it; "" for none
+        var offDeviceId = ""
+        var offDeviceName = ""
     }
 
     struct Problem: Identifiable {
@@ -109,6 +116,32 @@ struct BotProgramScreen: SidecarScreenValue {
         let approval: String
     }
 
+    /// Why a program doesn't run: a removed device wrote its newest text.
+    struct NotChecked {
+        struct Text: Identifiable {
+            struct Plan: Equatable {
+                let agent: String
+                let model: String
+            }
+
+            /// its version
+            let id: String
+            var deviceName = ""
+            var savedAt: Date?
+            /// it has to be trusted again once it is kept
+            var isNotChecked = false
+            var name = ""
+            var about = ""
+            /// personal plans that are chosen again with it
+            var plans: [Plan] = []
+        }
+
+        /// "" where none is known
+        var deviceName = ""
+        /// empty where the person can't choose here
+        var texts: [Text] = []
+    }
+
     struct Page {
         let program: BotProgram
         let about: String
@@ -141,6 +174,8 @@ struct BotProgramScreen: SidecarScreenValue {
         /// the skill's import that it is, which runs in a room of its own and is
         /// talked to on its own page; "" for every other program
         let importName: String
+        /// nil for none
+        var notChecked: NotChecked?
     }
 
     struct Run: SidecarRow {
@@ -345,6 +380,7 @@ final class BotProgramController: SidecarScreenController {
     func pickPlace(_ place: BotProgramScreen.Form.Place) { program.pickPlace(place.id) }
     func startRun() { program.startRun() }
     func reviewTrust() { program.reviewTrust() }
+    func keepText(_ version: String) { program.keepText(version) }
     func reviewRefine(_ isOn: Bool, model: String) { program.reviewRefine(isOn, model: model) }
     /// Does what the review of this version shows.
     func confirm(_ reviewVersion: Int64) { program.confirm(reviewVersion) }
@@ -390,14 +426,16 @@ private extension BotProgramScreen.Page {
                     isNotStarting: $0.notStarting, skippedId: $0.skipped,
                     skippedAt: sidecarDate(millis: $0.skippedAtMillis),
                     failedId: $0.failed, failedAt: sidecarDate(millis: $0.failedAtMillis),
-                    isInterrupted: $0.interrupted, pausedId: $0.pausedFor
+                    isInterrupted: $0.interrupted, pausedId: $0.pausedFor,
+                    offDeviceId: $0.offDeviceId, offDeviceName: $0.offDeviceName
                 )
             },
             links: sidecarValues(page.links?.len(), { page.links?.get($0) }) {
                 .init(
                     id: $0.key, host: $0.host, hasHistory: $0.history,
                     createdAt: sidecarDate(millis: $0.createdAtMillis), audienceId: $0.audience,
-                    audienceNowId: $0.audienceNow, warningId: $0.warning
+                    audienceNowId: $0.audienceNow, warningId: $0.warning,
+                    offDeviceId: $0.offDeviceId, offDeviceName: $0.offDeviceName
                 )
             },
             problems: sidecarValues(page.problems?.len(), { page.problems?.get($0) }) {
@@ -426,7 +464,25 @@ private extension BotProgramScreen.Page {
             isUpdateProposal: page.updateIsProposal,
             canSetDrafts: page.canSetDrafts,
             isPartial: page.partial,
-            importName: page.importName
+            importName: page.importName,
+            notChecked: page.notChecked.map(BotProgramScreen.NotChecked.init)
+        )
+    }
+}
+
+private extension BotProgramScreen.NotChecked {
+    init(_ notChecked: SdkSidecarProgramNotChecked) {
+        self.init(
+            deviceName: notChecked.deviceName,
+            texts: sidecarValues(notChecked.texts?.len(), { notChecked.texts?.get($0) }) { text in
+                Text(
+                    id: text.version, deviceName: text.deviceName, savedAt: sidecarDate(millis: text.savedAtMillis),
+                    isNotChecked: text.notChecked, name: text.name, about: text.description,
+                    plans: sidecarValues(text.plans?.len(), { text.plans?.get($0) }) {
+                        .init(agent: $0.agent, model: $0.model)
+                    }
+                )
+            }
         )
     }
 }

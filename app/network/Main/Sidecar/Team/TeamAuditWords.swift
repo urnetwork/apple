@@ -55,6 +55,12 @@ enum TeamAuditWords {
         SdkSidecarTeamAuditNetworkRenamed: "team_audit_network_renamed",
         SdkSidecarTeamAuditNetworkNameReturned: "team_audit_network_name_returned",
         SdkSidecarTeamAuditNetworkAliasChanged: "team_audit_network_alias_changed",
+        SdkSidecarTeamAuditNameClaimed: "team_audit_name_claimed",
+        SdkSidecarTeamAuditNameClaimWithdrawn: "team_audit_name_claim_withdrawn",
+        SdkSidecarTeamAuditNameClaimObjected: "team_audit_name_claim_objected",
+        SdkSidecarTeamAuditNameMoved: "team_audit_name_moved",
+        SdkSidecarTeamAuditNameCaseAnswered: "team_audit_name_case_answered",
+        SdkSidecarTeamAuditNameCaseAppealed: "team_audit_name_case_appealed",
         SdkSidecarTeamAuditPersonInvited: "team_audit_person_invited",
         SdkSidecarTeamAuditInviteRevoked: "team_audit_invite_revoked",
         SdkSidecarTeamAuditDeviceRefused: "team_audit_device_refused",
@@ -75,8 +81,10 @@ enum TeamAuditWords {
         SdkSidecarTeamAuditPersonSuspended: "team_audit_person_suspended",
         SdkSidecarTeamAuditPersonRestored: "team_audit_person_restored",
         SdkSidecarTeamAuditDeviceAccessEnded: "team_audit_device_access_ended",
+        SdkSidecarTeamAuditAccessSuspended: "team_audit_access_suspended",
         SdkSidecarTeamAuditDeviceOwnerChanged: "team_audit_device_owner_changed",
         SdkSidecarTeamAuditPreapprovalAdded: "team_audit_preapproval_added",
+        SdkSidecarTeamAuditPreapprovalRemoved: "team_audit_preapproval_removed",
         SdkSidecarTeamAuditChangeProposed: "team_audit_change_proposed",
         SdkSidecarTeamAuditChangeSigned: "team_audit_change_signed",
         SdkSidecarTeamAuditChangeDue: "team_audit_change_due",
@@ -96,6 +104,7 @@ enum TeamAuditWords {
         SdkSidecarTeamAuditSignInNotRequired: "team_audit_sign_in_not_required",
         SdkSidecarTeamAuditSignInRepaired: "team_audit_sign_in_repaired",
         SdkSidecarTeamAuditPersonLetBackIn: "team_audit_person_let_back_in",
+        SdkSidecarTeamAuditSignInDeadlineLifted: "team_audit_sign_in_deadline_lifted",
         SdkSidecarTeamAuditSyncTokenCreated: "team_audit_sync_token_created",
         SdkSidecarTeamAuditSyncTurnedOff: "team_audit_sync_turned_off",
         SdkSidecarTeamAuditWebhookAdded: "team_audit_webhook_added",
@@ -122,7 +131,62 @@ enum TeamAuditWords {
         SdkSidecarTeamAuditMailRecordsAsked: "team_audit_mail_records_asked",
         SdkSidecarTeamAuditProjectNotRestored: "team_audit_project_not_restored",
         SdkSidecarTeamAuditProjectPartlyRestored: "team_audit_project_partly_restored",
+        SdkSidecarTeamAuditCheckoutOpened: "team_audit_checkout_opened",
+        SdkSidecarTeamAuditSeatsAdded: "team_audit_seats_added",
+        SdkSidecarTeamAuditSeatsRemoved: "team_audit_seats_removed",
         SdkSidecarTeamAuditRestrictionAdded: "team_audit_restriction_added",
         SdkSidecarTeamAuditRestrictionLifted: "team_audit_restriction_lifted",
+        SdkSidecarTeamAuditIndexerRestarted: "team_audit_indexer_restarted",
     ]
+}
+
+/// What a row says of a change that a shortened log decided.
+enum TeamAuditDecidedWords {
+    static func title(_ row: TeamAuditScreen.Decided) -> String {
+        let device = named(row.deviceName, row.deviceId)
+        switch row.kindId {
+        case SdkSidecarTeamDecidedAddDevice: return sidecarText("team_audit_decided_add_device", device)
+        case SdkSidecarTeamDecidedConfirmDevice: return sidecarText("team_audit_decided_confirm_device", device)
+        case SdkSidecarTeamDecidedRemoveDevice: return sidecarText("team_audit_decided_remove_device", device)
+        case SdkSidecarTeamDecidedRemovePerson:
+            return sidecarText("team_audit_decided_remove_person", named(row.personName, row.personId))
+        default: return sidecarText("team_audit_decided_other")
+        }
+    }
+
+    /// Whether it took effect, who signed it, and whose list says so.
+    static func lines(_ row: TeamAuditScreen.Decided) -> String {
+        [
+            sidecarText(row.isTaken ? "team_audit_decided_took" : "team_audit_decided_not"),
+            signed(row),
+            row.listedAt.map {
+                sidecarText(
+                    "team_audit_decided_list",
+                    named(
+                        row.listPersonName.isEmpty ? row.listDeviceName : row.listPersonName,
+                        row.listPersonId.isEmpty ? row.listDeviceId : row.listPersonId
+                    ),
+                    $0.formatted(date: .abbreviated, time: .omitted)
+                )
+            },
+        ].compactMap { $0 }.joined(separator: "\n")
+    }
+
+    private static func signed(_ row: TeamAuditScreen.Decided) -> String {
+        guard !row.signerDeviceId.isEmpty || !row.signerPersonId.isEmpty else {
+            return sidecarText("team_audit_decided_recovery")
+        }
+        return sidecarText(
+            "team_audit_decided_signed",
+            named(
+                row.signerPersonName.isEmpty ? row.signerDeviceName : row.signerPersonName,
+                row.signerPersonId.isEmpty ? row.signerDeviceId : row.signerPersonId
+            )
+        )
+    }
+
+    /// A name, else the start of the id, as the log's rows do.
+    private static func named(_ name: String, _ id: String) -> String {
+        name.isEmpty ? TeamWords.shortId(id) ?? "" : sidecarName(name)
+    }
 }

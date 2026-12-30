@@ -35,7 +35,10 @@ private struct TeamAuditPage: View {
             group: { BurnerDay.title(screen.days[$0.id] ?? "") },
             onOlder: { controller?.loadOlder() },
             onNewer: { controller?.loadNewer() },
-            onAtNewest: { controller?.setAtNewest($0) }
+            onAtNewest: { controller?.setAtNewest($0) },
+            tail: screen.decidedShown.map { shown in
+                AnyView(TeamAuditDecidedSection(shown: shown, rows: screen.decided, controller: controller))
+            }
         ) { event in
             KitRow(
                 title: TeamAuditWords.title(of: event),
@@ -61,6 +64,39 @@ private struct TeamAuditPage: View {
         .sidecarSheet(event, id: { $0.id }, onClose: { event = nil }) { event in
             TeamAuditEventSheet(event: event, onDone: { self.event = nil })
         }
+    }
+}
+
+/// What the log that this device joined, shortened, decided by itself. It is
+/// no alarm.
+private struct TeamAuditDecidedSection: View {
+    let shown: KitShown
+    let rows: [TeamAuditScreen.Decided]
+    let controller: TeamAuditController?
+
+    var body: some View {
+        KitSection(
+            title: sidecarText("team_audit_decided_title"), note: sidecarText("team_audit_decided_line")
+        ) {
+            KitRead(
+                shown: shown,
+                words: TeamWords.read(shown, empty: sidecarText("compute_breakdown_empty")),
+                skeletonCount: 2,
+                isInCard: true,
+                onRetry: { controller?.refresh() }
+            ) {
+                KitGroup {
+                    ForEach(rows) { row in
+                        KitRow(
+                            title: TeamAuditDecidedWords.title(row),
+                            supporting: TeamAuditDecidedWords.lines(row),
+                            isWhole: true
+                        )
+                    }
+                }
+            }
+        }
+        .privacySensitive()
     }
 }
 

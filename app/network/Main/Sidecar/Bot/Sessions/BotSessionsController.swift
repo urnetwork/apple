@@ -41,6 +41,8 @@ struct BotSessionsScreen: SidecarScreenValue {
         var harnessAgentId = ""
         /// the app closed while its agent here was at work
         var isCutOff = false
+        /// a removed device wrote its last part, and none checked it
+        var isNotChecked = false
         /// an SdkSidecarSessionAction*
         let actionId: String
         let files: [File]
@@ -72,6 +74,13 @@ struct BotSessionsScreen: SidecarScreenValue {
         let isPrivate: Bool
         let isLimitedUse: Bool
         let isCut: Bool
+
+        /// where it was refused because nobody checked it: the device that
+        /// wrote that part, the last time that was checked (nil for none), and
+        /// whether the plan starts there
+        var notCheckedDeviceName = ""
+        var lastCheckedAt: Date?
+        var isFromLastChecked = false
 
         /// one was read, though another may be on its way
         var hasPlan: Bool { 0 < plan }
@@ -179,6 +188,7 @@ final class BotSessionsController: SidecarScreenController {
 
     func chooseModel(_ model: String) { sessions.chooseModel(model) }
     func confirmSwitch(_ plan: Int64) { sessions.confirmSwitch(plan) }
+    func planFromLastChecked() { sessions.planFromLastChecked() }
     func dismissSwitch() { sessions.dismissSwitch() }
 
     /// Its page has a link of its own.
@@ -218,6 +228,7 @@ private extension BotSessionsScreen.Session {
         harnessId = row.harnessId
         harnessAgentId = row.harnessAgentId
         isCutOff = row.cutOff
+        isNotChecked = row.notChecked
         actionId = row.action
         files = sidecarValues(row.files?.len(), { row.files?.get($0) }) { File(path: $0.path, agentId: $0.agentId) }
     }
@@ -240,5 +251,8 @@ private extension BotSessionsScreen.Switching {
         isPrivate = switching.private
         isLimitedUse = switching.limitedUse
         isCut = switching.cut
+        notCheckedDeviceName = switching.notCheckedDeviceName
+        lastCheckedAt = switching.lastChecked.flatMap { sidecarDate(millis: $0.timeMillis) }
+        isFromLastChecked = switching.fromLastChecked
     }
 }

@@ -83,7 +83,7 @@ enum BotProgramWords {
 
     /// The one line under a program's name.
     static func row(_ program: BotProgram) -> String? {
-        let isRunning = 0 < program.agentsRunning
+        let isRunning = 0 < program.agentsRunning && !program.isNotChecked
         let facts: [String?] = [
             program.failedId.isEmpty ? nil : sidecarText("connected_apps_unconfirmed"),
             program.isFavorite && program.groupId != SdkSidecarProgramSectionFavorites
@@ -92,14 +92,16 @@ enum BotProgramWords {
             program.kindId == SdkSidecarProgramKindImport ? from(kindId: program.kindId, source: program.source) : nil,
             // no agents and no spend say nothing of one that isn't running
             isRunning ? agents(program) : nil,
+            // off says more than anything that it did
+            program.isNotChecked ? sidecarText("programs_not_checked") : nil,
             program.spendTodayNanoUsd.flatMap {
                 isRunning || 0 < $0 ? sidecarText("programs_row_spend_today", money($0)) : nil
             },
-            next(isPaused: program.isSchedulePaused, at: program.nextRunAt),
+            program.isNotChecked ? nil : next(isPaused: program.isSchedulePaused, at: program.nextRunAt),
             program.problemCount == 0 ? nil : sidecarText(
                 "bot_sessions_group_count", sidecarText("programs_open_problems"), program.problemCount
             ),
-            program.status.isRun ? nil : BotWorkWords.progress(program.status),
+            program.status.isRun || program.isNotChecked ? nil : BotWorkWords.progress(program.status),
         ]
         return KitRules.facts(facts)
     }
@@ -122,6 +124,31 @@ enum BotProgramWords {
             KitOption(id: .place(SdkSidecarProgramPlaceDevice), label: sidecarText("programs_place_device")),
             KitOption(id: .place(SdkSidecarProgramPlaceEnclave), label: sidecarText("programs_place_enclave")),
         ]
+    }
+
+    // MARK: what a removed device turned off
+
+    /// The device by its name, and where none is known what it was.
+    static func removed(_ deviceName: String) -> String {
+        deviceName.isEmpty ? sidecarText("programs_removed_device") : sidecarName(deviceName)
+    }
+
+    /// Under a text that can be kept: what it is, when it was saved and where,
+    /// and that it is read and trusted again where nobody checked it.
+    static func lines(of text: BotProgramScreen.NotChecked.Text) -> String {
+        [
+            text.about.isEmpty ? nil : text.about,
+            text.savedAt.map { sidecarText("programs_text_saved", time($0), removed(text.deviceName)) },
+            text.isNotChecked ? sidecarText("programs_text_not_checked") : nil,
+        ].compactMap { $0 }.joined(separator: "\n")
+    }
+
+    /// What keeping a text does, asked before it, with each personal plan that
+    /// is chosen again.
+    static func keepQuestion(_ text: BotProgramScreen.NotChecked.Text) -> String {
+        ([sidecarText("programs_keep_body")] + text.plans.map {
+            sidecarText("programs_keep_plan", sidecarName($0.agent), sidecarName($0.model))
+        }).joined(separator: "\n")
     }
 
     // MARK: a program's page
@@ -150,6 +177,10 @@ enum BotProgramWords {
     /// sentence at most: that this computer starts none now, else what became of
     /// the last time (PORTING-PROGRAMS.md has the order).
     static func times(_ times: BotProgramScreen.Times) -> String? {
+        // in place of the next run
+        if !times.offDeviceId.isEmpty {
+            return sidecarText("programs_schedule_off_removed", removed(times.offDeviceName))
+        }
         let saving = times.monthSavingNanoUsd == 0
             ? nil : sidecarText("programs_local_month_saving", money(times.monthSavingNanoUsd))
         let sentence = paused(times.pausedId)

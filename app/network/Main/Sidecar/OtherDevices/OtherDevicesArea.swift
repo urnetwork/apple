@@ -17,6 +17,8 @@ enum OtherDevicesRoute: Hashable {
     case alarm(alarmId: String, deviceKey: String)
     /// what removed devices had deleted, for the person to say
     case removedDeletions
+    /// what they had erased of the conversations
+    case hiddenTexts
 }
 
 struct OtherDevicesArea: View {
@@ -33,6 +35,8 @@ struct OtherDevicesArea: View {
             DeviceApprovalView(approvalId: approvalId, sidecarId: sidecarId, open: open)
         case .removedDeletions:
             RemovedDeletionsView(onLeave: open.back)
+        case .hiddenTexts:
+            HiddenTextsView(onLeave: open.back)
         }
     }
 }

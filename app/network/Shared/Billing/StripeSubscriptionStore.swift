@@ -265,14 +265,22 @@ final class StripeSubscriptionStore: ObservableObject, SubscriptionStore {
         await purchase(plan: .yearly, skipTrial: true, onSuccess: onSuccess)
     }
 
-    /// The question's buttons: only `pay` buys, and either closes it.
-    func answerPayNowQuestion(pay: Bool) {
-        guard payNowQuestion != nil else {
+    /// The question's buttons: only `pay` buys, and either closes it. The yes counts for
+    /// this one start, and for the price and the offer it named: with others by now
+    /// (`shown`) it is asked anew, and with nothing to ask any more (another account, or a
+    /// trial that started since) nothing is bought.
+    func answerPayNowQuestion(pay: Bool, shown: PlanPresentation?) {
+        guard let asked = payNowQuestion else {
             return
         }
         let onSuccess = payNowOnSuccess ?? {}
         endPayNowQuestion()
-        guard pay else {
+        guard pay, let now = shown.flatMap({ client.payNowQuestion(shown: $0) }) else {
+            return
+        }
+        guard asked.yesCounts(for: now) else {
+            payNowOnSuccess = onSuccess
+            payNowQuestion = now
             return
         }
         Task {

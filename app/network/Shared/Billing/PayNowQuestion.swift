@@ -47,6 +47,13 @@ struct PayNowQuestion: Equatable {
     var pay: String {
         String(format: String(localized: "Pay %@ now"), price)
     }
+
+    /// Whether the yes to this question counts for `now`, the same question at the price
+    /// the page has by then. The line names every price there is, so no yes to one price,
+    /// or to one offer, is a yes to another.
+    func yesCounts(for now: PayNowQuestion) -> Bool {
+        chargeLine == now.chargeLine
+    }
 }
 
 #if os(macOS)
@@ -54,9 +61,19 @@ struct PayNowQuestion: Equatable {
 struct PayNowQuestionView: View {
 
     @EnvironmentObject var themeManager: ThemeManager
+    @EnvironmentObject var subscriptionBalanceViewModel: SubscriptionBalanceViewModel
 
     let question: PayNowQuestion
     @ObservedObject var store: StripeSubscriptionStore
+
+    /// What the plan pages show by now, from the same tier and offer as theirs.
+    private var shown: PlanPresentation? {
+        store.presentation(
+            tier: subscriptionBalanceViewModel.priceTier,
+            offer: subscriptionBalanceViewModel.onboardingOffer,
+            storefrontCountryName: subscriptionBalanceViewModel.storefrontCountryName
+        )
+    }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
@@ -81,18 +98,22 @@ struct PayNowQuestionView: View {
 
             UrButton(
                 text: LocalizedStringKey(question.pay),
-                action: { store.answerPayNowQuestion(pay: true) },
+                action: { store.answerPayNowQuestion(pay: true, shown: shown) },
                 accessibilityIdentifier: "acceptance.payNowQuestion.pay"
             )
             UrButton(
                 text: "Wait for the free trial",
-                action: { store.answerPayNowQuestion(pay: false) },
+                action: { store.answerPayNowQuestion(pay: false, shown: shown) },
                 style: .outlineSecondary,
                 accessibilityIdentifier: "acceptance.payNowQuestion.wait"
             )
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding()
+        .onDisappear {
+            // a sheet that Escape closed is no yes, and opens on its plans the next time
+            store.answerPayNowQuestion(pay: false, shown: nil)
+        }
     }
 }
 

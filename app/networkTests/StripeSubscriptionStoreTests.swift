@@ -122,7 +122,7 @@ struct StripeSubscriptionStoreTests {
         #expect(store.payNowQuestion?.retryLine?.contains(CheckoutRefusal.retryTime(Date(timeIntervalSince1970: 1_798_639_860))) == true)
 
         // waiting for the trial buys nothing, and the next tap asks again
-        store.answerPayNowQuestion(pay: false)
+        store.answerPayNowQuestion(pay: false, shown: Self.shown)
         await Self.settle()
         #expect(store.payNowQuestion == nil)
         #expect(client.calls.isEmpty)
@@ -130,16 +130,55 @@ struct StripeSubscriptionStoreTests {
         #expect(store.payNowQuestion != nil)
         // so does closing the sheet
         store.resetPurchaseState()
-        store.answerPayNowQuestion(pay: true)
+        store.answerPayNowQuestion(pay: true, shown: Self.shown)
         await Self.settle()
         #expect(client.calls.isEmpty)
 
         await store.purchaseWithoutTrial(shown: Self.shown, onSuccess: {})
-        store.answerPayNowQuestion(pay: true)
+        store.answerPayNowQuestion(pay: true, shown: Self.shown)
         await Self.settle()
         #expect(store.payNowQuestion == nil)
         #expect(client.calls == ["paymentSheet:yearly:skipTrial"])
         #expect(store.checkout?.stage == .paySheet)
+    }
+
+    /// A yes counts for one start, one price and one offer.
+    @Test @MainActor func aYesToPayNowIsForItsOwnPriceAndOffer() async {
+        let client = FakeClient()
+        client.refusedTrialRetryAt = Date(timeIntervalSince1970: 1_798_639_860)
+        let store = Self.store(client)
+        var regional = Self.shown
+        regional.yearly = .usdListPrice(4)
+
+        // the price changed while the question was up: asked anew, at the new one
+        await store.purchaseWithoutTrial(shown: Self.shown, onSuccess: {})
+        store.answerPayNowQuestion(pay: true, shown: regional)
+        await Self.settle()
+        #expect(client.calls.isEmpty)
+        #expect(store.payNowQuestion?.price == regional.yearly.display)
+
+        // a yes to that one buys, once
+        store.answerPayNowQuestion(pay: true, shown: regional)
+        store.answerPayNowQuestion(pay: true, shown: regional)
+        await Self.settle()
+        #expect(client.calls.filter { $0.hasPrefix("paymentSheet") } == ["paymentSheet:yearly:skipTrial"])
+
+        // that start failed, and the next tap asks again
+        #expect(!store.isPurchasing)
+        await store.purchaseWithoutTrial(shown: regional, onSuccess: {})
+        #expect(store.payNowQuestion != nil)
+
+        // nothing to ask any more: another account, or a trial that started since
+        client.refusedTrialRetryAt = nil
+        let calls = client.calls
+        store.answerPayNowQuestion(pay: true, shown: regional)
+        await Self.settle()
+        #expect(client.calls == calls)
+        #expect(store.payNowQuestion == nil)
+
+        let question = PayNowQuestion(shown: Self.shown, firstYear: false, retryAt: nil)
+        #expect(question.yesCounts(for: PayNowQuestion(shown: Self.shown, firstYear: false, retryAt: Date())))
+        #expect(!question.yesCounts(for: PayNowQuestion(shown: Self.shown, firstYear: true, retryAt: nil)))
     }
 
     /// A trial that was started too often says when it can start again, at the first

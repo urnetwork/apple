@@ -191,3 +191,14 @@ func TestRegenerateSaysThatTheSavedPhraseStopsWorking(t *testing.T) {
 		}
 	}
 }
+
+// A change of the product updates whose answer is lost may be in force. The
+// row put its tick back and said that it couldn't save, on this app only: the
+// sdk's controller, which the other apps use, reads the row again and shows
+// what the server keeps.
+func TestAPreferenceWithoutAnAnswerShowsWhatIsSaved(t *testing.T) {
+	runLostAnswers(t, "preferences", []string{
+		"Shared/Utilities/SdkCallback.swift",
+		"Shared/ViewModels/AccountPreferencesViewModel.swift",
+	})
+}

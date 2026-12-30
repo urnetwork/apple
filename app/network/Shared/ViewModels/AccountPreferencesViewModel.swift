@@ -320,8 +320,10 @@ class AccountPreferencesViewModel: ObservableObject {
                 finishChange(result, checked: checked, previousValue: previousValue)
             } catch(let error) {
                 print("[\(domain)] error updating product updates: \(error.localizedDescription)")
-                setCanReceiveProductUpdates(previousValue)
-                productUpdatesErrorMessage = Self.productUpdatesErrorText(SdkProductUpdatesEmailErrorFailed)
+                productUpdatesErrorMessage = await endFailedChange(
+                    error, sent: args, previousValue: previousValue,
+                    failed: Self.productUpdatesErrorText(SdkProductUpdatesEmailErrorFailed) ?? ""
+                )
             }
             isUpdatingAccountPreferences = false
         }
@@ -360,16 +362,44 @@ class AccountPreferencesViewModel: ObservableObject {
                 
                 print("[\(domain)] error updating account preferences: \(error.localizedDescription)")
                 
-                setCanReceiveProductUpdates(previousValue ?? lastSavedCanReceiveProductUpdates)
-                isUpdatingAccountPreferences = false
                 // the toggle silently snapped back to its saved value — tell the user why
-                saveErrorMessage = String(localized: "Couldn't update your preferences. Please try again.")
+                saveErrorMessage = await endFailedChange(
+                    error, sent: args, previousValue: previousValue ?? lastSavedCanReceiveProductUpdates,
+                    failed: String(localized: "Couldn't update your preferences. Please try again.")
+                )
+                isUpdatingAccountPreferences = false
             }
             
         }
         
     }
     
+    /// Ends a change whose call failed, and answers its line, nil for one that
+    /// is in force. It may be although its answer was lost, so the preferences
+    /// are read again and the row shows what the server keeps, as the sdk's
+    /// AccountPreferencesViewController does for the other apps.
+    private func endFailedChange(
+        _ error: Error, sent: SdkAccountPreferencesSetArgs?, previousValue: Bool, failed: String
+    ) async -> String? {
+        let line = apiFailureText(
+            error,
+            failed: failed,
+            outcomeUnknown: String(localized: "We couldn't confirm the change. This shows what's saved.")
+        )
+        guard ApiFailure.of(error)?.outcomeUnknown == true,
+              let preferences = try? await Self.fetchPreferences(api: api) else {
+            setCanReceiveProductUpdates(previousValue)
+            return line
+        }
+        applyPreferences(preferences)
+        guard let sent, let view = productUpdates, view.checked == sent.productUpdates else {
+            return line
+        }
+        let isSame = sent.productUpdatesEmail.isEmpty
+            || view.email.caseInsensitiveCompare(sent.productUpdatesEmail) == .orderedSame
+        return isSame ? nil : line
+    }
+
     /**
      * A change's answer, for either row: the row built again from the
      * preferences it carries. An answer without them (a server that predates

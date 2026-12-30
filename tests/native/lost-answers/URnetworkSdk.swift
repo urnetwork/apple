@@ -275,3 +275,125 @@ public class SdkAccountDeletionViewController: NSObject {
     public func getSnapshot() -> SdkAccountDeletionSnapshot? { nil }
     public func cancelPage(_ store: String?, callback: SdkAccountDeletionCancelPageCallbackProtocol?) {}
 }
+
+// MARK: the preferences
+
+public let SdkProductUpdatesSurfaceSettings = "settings"
+public let SdkProductUpdatesEmailErrorEmpty = "empty"
+public let SdkProductUpdatesEmailErrorInvalid = "invalid"
+public let SdkProductUpdatesEmailErrorRateLimited = "rate_limited"
+public let SdkProductUpdatesEmailErrorEmailLogin = "email_login"
+public let SdkProductUpdatesEmailErrorFailed = "failed"
+public func SdkProductUpdatesEmailProblem(_ email: String?) -> String { "" }
+
+public class SdkAccountPreferencesSetArgs: NSObject {
+    public var productUpdates = false
+    public var productUpdatesEmail = ""
+}
+
+public func SdkNewProductUpdatesSetArgs(
+    _ checked: Bool, _ email: String?, _ surface: String?, _ platform: String?, _ appVersion: String?, _ locale: String?
+) -> SdkAccountPreferencesSetArgs? {
+    let args = SdkAccountPreferencesSetArgs()
+    args.productUpdates = checked
+    args.productUpdatesEmail = checked ? (email ?? "") : ""
+    return args
+}
+
+public class SdkAccountPreferencesGetResult: NSObject {
+    public var productUpdates = false
+    /// nil for a network that signs in with an email: the plain tick
+    public var email: String?
+}
+
+public class SdkAccountPreferencesSetResult: NSObject {
+    public var preferences: SdkAccountPreferencesGetResult?
+}
+
+public func SdkProductUpdatesSetResultError(_ result: SdkAccountPreferencesSetResult?) -> String { "" }
+
+public class SdkProductUpdatesView: NSObject {
+    public var checked = false
+    public var showsEmail = false
+    public var email = ""
+    public var pendingConfirmation = false
+}
+
+public func SdkNewProductUpdatesView(_ preferences: SdkAccountPreferencesGetResult?) -> SdkProductUpdatesView? {
+    let view = SdkProductUpdatesView()
+    view.showsEmail = preferences?.email != nil
+    view.email = preferences?.email ?? ""
+    view.checked = preferences?.productUpdates == true && (!view.showsEmail || !view.email.isEmpty)
+    return view
+}
+
+@objc public protocol SdkAccountPreferencesGetCallbackProtocol: NSObjectProtocol {
+    func result(_ result: SdkAccountPreferencesGetResult?, err: Error?)
+}
+
+@objc public protocol SdkAccountPreferencesSetCallbackProtocol: NSObjectProtocol {
+    func result(_ result: SdkAccountPreferencesSetResult?, err: Error?)
+}
+
+/// The preferences' server: what it keeps, and what becomes of its answers.
+public enum PreferencesServer {
+    public static var kept = SdkAccountPreferencesGetResult()
+    /// a change is done although its answer is lost
+    public static var takesChanges = true
+    /// the kind of a change's error, "" for an answer
+    public static var changeFails = ""
+    public static var readFails = false
+}
+
+extension SdkApi {
+    public func accountPreferencesGet(_ callback: SdkAccountPreferencesGetCallbackProtocol?) {
+        DispatchQueue.global().async {
+            PreferencesServer.readFails
+                ? callback?.result(nil, err: NSError(domain: SdkApiErrorKindFailed, code: 1))
+                : callback?.result(PreferencesServer.kept, err: nil)
+        }
+    }
+
+    public func accountPreferencesUpdate(_ args: SdkAccountPreferencesSetArgs?, callback: SdkAccountPreferencesSetCallbackProtocol?) {
+        if let args, PreferencesServer.takesChanges {
+            let kept = SdkAccountPreferencesGetResult()
+            kept.productUpdates = args.productUpdates
+            kept.email = PreferencesServer.kept.email.map { args.productUpdatesEmail.isEmpty ? $0 : args.productUpdatesEmail }
+            PreferencesServer.kept = kept
+        }
+        DispatchQueue.global().async {
+            guard PreferencesServer.changeFails.isEmpty else {
+                callback?.result(nil, err: NSError(domain: PreferencesServer.changeFails, code: 1))
+                return
+            }
+            let result = SdkAccountPreferencesSetResult()
+            result.preferences = PreferencesServer.kept
+            callback?.result(result, err: nil)
+        }
+    }
+}
+
+public class SdkEarningsEmailView: NSObject {
+    public var shown = false
+    public var checked = false
+    public var updating = false
+}
+
+public protocol SdkEarningsEmailViewListenerProtocol {
+    func earningsEmailViewChanged(_ view: SdkEarningsEmailView?, errorCode: String?)
+}
+
+public class SdkAccountPreferencesViewController: NSObject {
+    public func add(_ listener: SdkEarningsEmailViewListenerProtocol?) -> SdkSubProtocol? { nil }
+    public func start() {}
+    public func stop() {}
+    public func refresh() {}
+    public func getEarningsEmailView() -> SdkEarningsEmailView? { nil }
+    public func getEarningsEmailError() -> String { "" }
+    public func updateEarningsEmail(_ checked: Bool) {}
+}
+
+public class SdkDeviceRemote: NSObject {
+    public func openAccountPreferencesViewController() -> SdkAccountPreferencesViewController? { nil }
+    public func close(_ viewController: SdkAccountPreferencesViewController?) {}
+}

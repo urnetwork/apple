@@ -106,7 +106,7 @@ struct BridgeEntryPage: View {
         ) {
             foot
         }
-        .onChange(of: entry.id) { _ in reason = "" }
+        .kitOnChange(of: entry.id) { _ in reason = "" }
         .navigationDestination(isPresented: $isSignInOpen) {
             BridgeSignInView(host: entry.name, port: entry.port)
                 .environment(\.kitIsBesideList, false)

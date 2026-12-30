@@ -64,6 +64,11 @@ extension LoginAuthCodeView {
             } catch {
                 guard request?.isCurrent != false else { return .failure(CancellationError()) }
                 self.isLoading = false
+                if ApiFailure.of(error)?.outcomeUnknown == true {
+                    // it may be used up: a new one goes in, and an old one's
+                    // line goes with it, so before the lines below
+                    self.authCode = ""
+                }
                 self.loginFailed = true
                 self.sessionLimitReached = error is SessionLimitReachedError
                 self.refusalWords = signInErrorWords(for: error)

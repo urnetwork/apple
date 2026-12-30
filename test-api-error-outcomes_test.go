@@ -365,6 +365,15 @@ func TestAWalletsDisconnectLooksUpALostAnswer(t *testing.T) {
 	)
 }
 
+// A code whose sign-in got no answer may be used up. It goes from the field, as on the other apps, before its line is set:
+// a change of the field takes the line away.
+func TestACodeThatMayBeUsedLeavesTheField(t *testing.T) {
+	const code = "app/network/Authenticate/LoginAuthCode/LoginAuthCodeViewModel.swift"
+	apiOutcomesRequire(t, code, apiOutcomesCode(t, code),
+		`if ApiFailure.of(error)?.outcomeUnknown == true { self.authCode = "" } self.loginFailed = true`,
+	)
+}
+
 // A sign-in or a sign-up that may have gone through says how to go on, and one
 // whose account is there never says that making it failed.
 func TestSigningInSaysAnUnknownOutcome(t *testing.T) {

@@ -47,3 +47,21 @@ func TestStorageMoveReadsItsEnclaveWhenUnlockComes(t *testing.T) {
 		}
 	}
 }
+
+// Move storage stands where the storage has to leave a computer: on the card of an enclave that soon can't hold it, over
+// Storage and over a session, and in the Delete sheet of a cloud machine that holds it. No move stands there yet, so the
+// move's page has to look for a device that can take it (DESIGN-UI ST13, ST15, D-UI-11). Opened for nothing, it said
+// "Nothing to move". A move that runs already is shown all the same.
+func TestMoveStorageOffersTheDevicesThatCanTakeIt(t *testing.T) {
+	for _, one := range []struct{ file, what, want string }{
+		{"StorageView.swift", "the enclave's card over Storage", `onMachine: openMachine, onMove: { openMove(.device) }`},
+		{"StorageView.swift", "Storage's way to a move", `openMove: { open(.storage(.moveTo($0))) },`},
+		{"../Cloud/CloudArea.swift", "the Delete sheet of a cloud machine", `open(.cloud(.setup(purposeId: CloudWords.purpose(ofKind: kindId), machineId: machineId))) }, moveStorage: { open(.storage(.moveTo(.device))) }`},
+		{"../Bot/Run/BotRunView.swift", "the enclave's card over a session", `onMove: { open(.account(.storage(.moveTo(.device)))) }`},
+		{"StorageMoveController.swift", "the search for a device", `case .device: moving.lookForDevice()`},
+	} {
+		if !strings.Contains(storageMoveEnclaveRead(t, one.file), one.want) {
+			t.Errorf("%s doesn't have %s: %s", one.file, one.what, one.want)
+		}
+	}
+}

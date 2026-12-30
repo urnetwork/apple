@@ -39,7 +39,8 @@ struct CloudArea: View {
                     setup: { machineId, kindId in
                         open(.cloud(.setup(purposeId: CloudWords.purpose(ofKind: kindId), machineId: machineId)))
                     },
-                    moveStorage: { open(.storage(.move)) }
+                    // off the machine that is to be deleted: no move stands yet
+                    moveStorage: { open(.storage(.moveTo(.device))) }
                 )
             )
         }

@@ -67,7 +67,6 @@ struct StorageView: View {
                 openMove: { open(.storage(.moveTo($0))) },
                 openMachines: { open(.cloud(.machines(machineId: ""))) },
                 openMachine: { open(.cloud(.machines(machineId: $0))) },
-                openMoves: { open(.storage(.move)) },
                 openOldVersions: { open(.storage(.oldVersions)) },
                 openUnsentChanges: { open(.storage(.unsentChanges)) },
                 openTakeout: { open(.storage(.takeout)) },
@@ -119,8 +118,6 @@ private struct StoragePage: View {
     /// the machines in the person's own cloud (CL10)
     let openMachines: () -> Void
     let openMachine: (_ key: String) -> Void
-    /// the page of every move
-    let openMoves: () -> Void
     let openOldVersions: () -> Void
     let openUnsentChanges: () -> Void
     let openTakeout: () -> Void
@@ -310,7 +307,10 @@ private struct StoragePage: View {
                     .frame(height: 0)
                     .accessibilityHidden(true)
                 if let line {
-                    StorageEnclaveNotice(line: line, controller: controller, onMachine: openMachine, onMove: openMoves)
+                    // off a computer that soon can't hold it: no move stands yet
+                    StorageEnclaveNotice(
+                        line: line, controller: controller, onMachine: openMachine, onMove: { openMove(.device) }
+                    )
                 }
             }
         }

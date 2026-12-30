@@ -341,7 +341,7 @@ enum BridgeAccessWords {
         }
         let more = access.deciderCount - Int64(access.deciders.count)
         let rest = 0 < more
-            ? [Row(id: "more", title: sidecarText("bridge_access_more", more.formatted()), supporting: nil)] : []
+            ? [Row(id: "more", title: sidecarText("bridge_access_more", more), supporting: nil)] : []
         return members + roles + rest
     }
 
@@ -355,7 +355,7 @@ enum BridgeAccessWords {
 
     static func notes(_ access: BridgeScreen.Access) -> [String] {
         [
-            1 < access.count ? sidecarText("bridge_access_count", access.count.formatted()) : nil,
+            1 < access.count ? sidecarText("bridge_access_count", access.count) : nil,
             access.needsAdminToo ? sidecarText("bridge_access_admin_too") : nil,
         ].compactMap { $0 }
     }

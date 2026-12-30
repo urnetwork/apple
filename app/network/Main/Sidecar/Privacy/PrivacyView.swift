@@ -577,7 +577,7 @@ enum PrivacyWords {
     static func name(error: String, count: Int) -> String? {
         switch error {
         case SdkSidecarSecretSaveNameCharacters:
-            return sidecarText("private_save_name_characters", count.formatted())
+            return sidecarText("private_save_name_characters", Int64(count))
         case SdkSidecarSecretSaveNameTaken: return sidecarText("private_save_name_taken")
         default: return nil
         }

@@ -132,7 +132,7 @@ struct BridgeRowsTests {
         let rows = BridgeAccessWords.deciders(access)
         #expect(rows.count == 3)
         #expect(rows.first?.supporting == sidecarText("bridge_access_owner"))
-        #expect(rows.last?.title == sidecarText("bridge_access_more", "2"))
+        #expect(rows.last?.title == sidecarText("bridge_access_more", Int64(2)))
         #expect(BridgeAccessWords.notes(access).isEmpty)
     }
 

@@ -171,6 +171,27 @@ func TestANewRecoveryPhraseOutlivesItsSettingsPage(t *testing.T) {
 	})
 }
 
+// The sign-in page shows a new recovery phrase whose network was signed out
+// before the person had saved it, which is the only way back in by then: the
+// change belonged to the signed-in screens and went with them. The main screens
+// say whose it is, so that no other network is shown it.
+func TestANewRecoveryPhraseOutlivesItsSignOut(t *testing.T) {
+	for name, want := range map[string]string{
+		"ContentView.swift": ".modifier(UnsavedSeedphraseSheet( isSignInPage: viewModel.contentViewPath == .authenticate && !isSwitchingNetwork ))",
+		"Main/Account/Settings/UnsavedSeedphraseSheet.swift": "get: { isSignInPage ? changes.unsaved.first : nil },",
+		"iOS/Navigation/MainTabView.swift":                   "NetworkUserViewModel(api: api, networkId: networkId?.idStr)",
+		"mac0S/Navigation/MainNavigationSplitView.swift":     "NetworkUserViewModel(api: api, networkId: networkId?.idStr)",
+	} {
+		data, err := os.ReadFile(filepath.Join(lostAnswersRoot(t), "app/network", name))
+		if err != nil {
+			t.Fatal(err)
+		}
+		if !strings.Contains(strings.Join(strings.Fields(string(data)), " "), want) {
+			t.Errorf("%s has no %q", name, want)
+		}
+	}
+}
+
 // Settings on both platforms tells its model when it shows, and says before a
 // new phrase is made that the saved one stops working: Regenerate asked what
 // the first phrase asks, and said nothing of it.

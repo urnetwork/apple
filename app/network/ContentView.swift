@@ -207,6 +207,10 @@ struct ContentView: View {
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .modifier(BittensorKeySignOutAlert())
+        // not over the way to another of the person's networks
+        .modifier(UnsavedSeedphraseSheet(
+            isSignInPage: viewModel.contentViewPath == .authenticate && !isSwitchingNetwork
+        ))
         // the account's sign-in needs signing in again while this device
         // stays signed in and connected (AccountSignInNotice): the main
         // screens say so until the user dismisses it; the next sign-in or

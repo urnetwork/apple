@@ -31,13 +31,16 @@ class NetworkUserViewModel: ObservableObject {
     /// loads, after a load that succeeded, and before the first answer
     @Published private(set) var loadFailure: ApiFailure?
     
-    /// a recovery phrase that is being made, which Settings may not outlive
-    let seedphraseChange = SeedphraseChange()
+    /// a recovery phrase that is being made, which neither Settings nor this
+    /// sign-in may outlive
+    let seedphraseChange: SeedphraseChange
 
     private var api: SdkApi
     
-    init(api: SdkApi) {
+    /// `networkId` is the signed-in network's.
+    init(api: SdkApi, networkId: String? = nil) {
         self.api = api
+        self.seedphraseChange = SeedphraseChanges.shared.change(networkId: networkId)
         self.initializeNetworkUser()
     }
     

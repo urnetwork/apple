@@ -60,7 +60,12 @@ final class Server: UrApiServiceProtocol {
 @MainActor
 struct Settings {
     let server = Server()
-    let user = NetworkUserViewModel(api: SdkApi())
+    let user: NetworkUserViewModel
+
+    /// One sign-in to the network.
+    init(networkId: String? = nil) {
+        user = NetworkUserViewModel(api: SdkApi(), networkId: networkId)
+    }
 
     func open() async -> SettingsView.ViewModel {
         let page = SettingsView.ViewModel(api: server, networkUserViewModel: user)
@@ -137,6 +142,7 @@ struct RecoveryPhrase {
         check(settings.server.made == 1, "a second press made \(settings.server.made) phrases at once")
         await settings.answer(next) { next.presentSeedphraseSheet }
         check(next.presentSeedphraseSheet && next.generatedSeedphrase == "phrase 1", "the next page shows \"\(next.generatedSeedphrase)\"")
+        next.dismissSeedphraseSheet()
 
         // the answer is lost after the page closed
         settings = Settings()
@@ -159,6 +165,35 @@ struct RecoveryPhrase {
         check(!page.isRegeneratingSeedphrase, "the page that stayed says that a phrase is still being made")
         changes = await settings.changesAtRest(page)
         check(changes == 0, "a page that has said its line was drawn again \(changes) times")
+
+        // the network is signed out before the answer, and another one signed in
+        let left = SeedphraseChanges.shared
+        check(left.unsaved.isEmpty, "\(left.unsaved.count) phrases that were saved wait for the sign-in page")
+        settings = Settings(networkId: "one")
+        page = await settings.open()
+        await settings.regenerate(page, asked: 1)
+        page.setOnScreen(false)
+        let answers = settings.server.gate
+        settings = Settings(networkId: "two")
+        page = await settings.open()
+        check(!page.isRegeneratingSeedphrase, "Settings of another network says that a phrase is being made")
+        answers.open()
+        await until { !left.unsaved.isEmpty }
+        await pause(20)
+        check(left.unsaved.map(\.phrase) == ["phrase 1"], "the new phrase came after the sign-out, the old one is dead, and the sign-in page has \(left.unsaved.map(\.phrase))")
+        check(!page.presentSeedphraseSheet, "Settings of another network shows the phrase as its own")
+        await settings.regenerate(page, asked: 1)
+        await settings.answer(page) { page.presentSeedphraseSheet }
+        page.dismissSeedphraseSheet()
+        check(left.unsaved.count == 1, "another network's own phrase, saved, took the one that waits")
+
+        // the first one signs in again
+        page.setOnScreen(false)
+        settings = Settings(networkId: "one")
+        page = await settings.open()
+        check(page.presentSeedphraseSheet && page.generatedSeedphrase == "phrase 1", "Settings of the network that signed in again shows \"\(page.generatedSeedphrase)\"")
+        page.dismissSeedphraseSheet()
+        check(left.unsaved.isEmpty, "a phrase that is saved shows on the sign-in page")
 
         finish()
     }

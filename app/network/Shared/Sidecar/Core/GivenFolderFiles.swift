@@ -226,20 +226,16 @@ final class GivenFolderFiles: NSObject, SdkSidecarGivenFolderHostProtocol, @unch
     // MARK: iOS's file coordination
 
     private func reading(_ place: URL, _ act: () throws -> Void) throws {
-        try coordinated(place, act) { coordinator, failed, accessor in
-            coordinator.coordinate(readingItemAt: place, options: [], error: failed, byAccessor: accessor)
-        }
+        try coordinated(place, nil, act)
     }
 
     private func writing(_ place: URL, _ options: NSFileCoordinator.WritingOptions, _ act: () throws -> Void) throws {
-        try coordinated(place, act) { coordinator, failed, accessor in
-            coordinator.coordinate(writingItemAt: place, options: options, error: failed, byAccessor: accessor)
-        }
+        try coordinated(place, options, act)
     }
 
+    /// To write with `options`, or to read without.
     private func coordinated(
-        _ place: URL, _ act: () throws -> Void,
-        _ ask: (NSFileCoordinator, NSErrorPointer, (URL) -> Void) -> Void
+        _ place: URL, _ options: NSFileCoordinator.WritingOptions?, _ act: () throws -> Void
     ) throws {
         let coordinator = NSFileCoordinator()
         let givesUp = DispatchWorkItem { coordinator.cancel() }
@@ -247,7 +243,7 @@ final class GivenFolderFiles: NSObject, SdkSidecarGivenFolderHostProtocol, @unch
         defer { givesUp.cancel() }
         var refused: NSError?
         var result = Result<Void, any Error>.failure(Refused(id: SdkSidecarGivenFolderErrorAway))
-        ask(coordinator, &refused) { current in
+        func reached(_ current: URL) {
             result = Result {
                 // it was moved while this waited, maybe out of the folder
                 guard current.standardizedFileURL.path == place.standardizedFileURL.path else {
@@ -255,6 +251,11 @@ final class GivenFolderFiles: NSObject, SdkSidecarGivenFolderHostProtocol, @unch
                 }
                 try act()
             }
+        }
+        if let options {
+            coordinator.coordinate(writingItemAt: place, options: options, error: &refused, byAccessor: reached)
+        } else {
+            coordinator.coordinate(readingItemAt: place, options: [], error: &refused, byAccessor: reached)
         }
         if let refused {
             throw refused

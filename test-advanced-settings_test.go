@@ -185,6 +185,7 @@ func TestAdvancedStoreReadsAndWritesTheSdkOffTheMainActor(t *testing.T) {
 		"case SdkAdvancedSummaryKindCarrier: chips.append(.carrier(name: item.carrierName))",
 		"case SdkAdvancedSummaryKindExcludedLocations: chips.append(.excludedLocations(count: item.count))",
 		"case SdkAdvancedSummaryKindFixedIpBackup: chips.append(.fixedIpBackup)",
+		"case SdkAdvancedSummaryKindNearbyLocationsOff: chips.append(.nearbyLocationsOff)",
 		"case SdkAdvancedSummaryKindPostQuantumOff: chips.append(.postQuantumOff)",
 		"default: break")
 	if !strings.Contains(store, "chips: chips(snapshot.chips),") {
@@ -201,6 +202,7 @@ func TestAdvancedStoreReadsAndWritesTheSdkOffTheMainActor(t *testing.T) {
 		"func setCarriersWanted(_ wanted: Bool) { carriersWanted = wanted controller?.setCarriersWanted(wanted) }",
 		"func reloadCarriers() { controller?.reloadCarriers() }",
 		"func setFixedIpBackup(_ location: SdkConnectLocation?) { controller?.setFixedIpBackup(location) }",
+		"func setUseNearbyLocations(_ useNearbyLocations: Bool) { controller?.setUseNearbyLocations(useNearbyLocations) }",
 		"func setPostQuantumEncryption(_ postQuantumEncryption: Bool) { controller?.setPostQuantumEncryption(postQuantumEncryption) }",
 		"func resetToDefaults() { controller?.resetToDefaults() }",
 		"func testConnectedProviders() { controller?.testConnectedProviders() }",
@@ -240,6 +242,8 @@ func TestAdvancedRowUnderTheProviderOptions(t *testing.T) {
 		"let chips = advancedSettingsStore.panel?.chips ?? []",
 		"AdvancedChipFlow(spacing: 6) {",
 		"AdvancedSummaryChipView(chip: chip)",
+		"if advancedSettingsStore.panel?.exitFilterStatus == SdkExitFilterStatusNoLocationSupply {",
+		`Text("No provider is available here right now.")`,
 		`Image(systemName: "chevron.right")`)
 	advancedInOrder(t, "AdvancedSummaryChipView", row,
 		"case .providers(let min, let max):",
@@ -250,6 +254,7 @@ func TestAdvancedRowUnderTheProviderOptions(t *testing.T) {
 		`case .carrier(let name): return Text("Carrier: \(name)")`,
 		`case .excludedLocations(let count): return Text("\(count) regions excluded")`,
 		`case .fixedIpBackup: return Text("Fixed IP backup")`,
+		`case .nearbyLocationsOff: return Text("Nearby locations off")`,
 		`case .postQuantumOff: return Text("Post-quantum off")`)
 
 	// both connect views present the editor, and open the upgrade once it
@@ -284,7 +289,7 @@ func TestAdvancedEditorAsDrawn(t *testing.T) {
 		"exitTypeSection(panel)",
 		"speedCheckSection(panel)",
 		"carrierSection(panel)",
-		"excludedLocationsSection(panel) fixedIpBackupSection(panel)",
+		"excludedLocationsSection(panel) fixedIpBackupSection(panel) nearbyLocationsSection(panel)",
 		"if panel.postQuantumEncryptionAvailable { postQuantumSection(panel) }",
 		`.navigationTitle("Advanced")`,
 		"ToolbarItem(placement: .cancellationAction) {",
@@ -387,6 +392,31 @@ func TestAdvancedEditorAsDrawn(t *testing.T) {
 		"advancedSettingsStore.setFixedIpBackup(location)")
 	if !strings.Contains(editor, "private var backup: SdkConnectLocation? { advancedSettingsStore.panel?.fixedIpBackup }") {
 		t.Error("the backup picker does not read the panel's backup")
+	}
+}
+
+// Nearby locations is the Advanced editor's switch, in every mode, with the
+// words the owner approved (2026-12-29). Its value, on by default, and its
+// action are the sdk's: the app keeps neither a value nor a default of its own.
+func TestAdvancedNearbyLocationsSwitchIsTheSdks(t *testing.T) {
+	advancedInOrder(t, "nearbyLocationsSection", advancedRead(t, advancedEditor),
+		"private func nearbyLocationsSection(_ panel: AdvancedPanel) -> some View { section(nil) { switchRow(",
+		`Text("Use nearby locations"),`,
+		`note: Text("If no provider is available in the place you chose, connect through one in the same region or country."),`,
+		"isOn: panel.useNearbyLocations,",
+		"set: { advancedSettingsStore.setUseNearbyLocations($0) }",
+		"if panel.exitFilterStatus == SdkExitFilterStatusNoLocationSupply {",
+		`status(Text("No provider is available here right now."))`)
+	advancedInOrder(t, "AdvancedSettingsStore.panel", advancedRead(t, advancedStore),
+		"useNearbyLocations: snapshot.useNearbyLocations,")
+	catalog := advancedRead(t, "app/network/Shared/Resources/Localizable.xcstrings")
+	for _, text := range []string{
+		"Use nearby locations", "Nearby locations off", "No provider is available here right now.",
+		"If no provider is available in the place you chose, connect through one in the same region or country.",
+	} {
+		if !strings.Contains(catalog, `"`+text+`" : {`) {
+			t.Errorf("the catalog has no %q", text)
+		}
 	}
 }
 
@@ -916,7 +946,7 @@ func TestAdvancedEditorReadsOnlyTheController(t *testing.T) {
 		switch use[1] {
 		case "panel", "stepMinProviders", "stepMaxProviders", "setResidentialOnly",
 			"setUniqueIp", "requestNewAddress", "setCarrier", "setCarriersWanted", "reloadCarriers", "setFixedIpBackup",
-			"setPostQuantumEncryption", "resetToDefaults",
+			"setUseNearbyLocations", "setPostQuantumEncryption", "resetToDefaults",
 			"testConnectedProviders", "stopTest", "removeProvider", "removeSlowProviders":
 		default:
 			t.Errorf("the editor reads advancedSettingsStore.%s, not the panel", use[1])
@@ -1119,4 +1149,59 @@ func advancedBody(t *testing.T, source string, head string) string {
 	}
 	t.Fatalf("no end to %q", head)
 	return ""
+}
+
+// A Swift file that names something of the sdk imports it: without the import
+// it reads fine and does not compile. A name of the app's own that starts with
+// Sdk needs none, and neither does a test of the app, which gets the names
+// through the app it tests.
+func TestSwiftFilesThatNameTheSdkImportIt(t *testing.T) {
+	_, source, _, ok := runtime.Caller(0)
+	if !ok {
+		t.Fatal("cannot locate the Apple source")
+	}
+	root := filepath.Dir(source)
+	named := regexp.MustCompile(`\bSdk[A-Z]\w*`)
+	declared := regexp.MustCompile(`\b(?:struct|class|enum|protocol|actor|typealias|func|var|let|case) (Sdk[A-Z]\w*)`)
+	imported := regexp.MustCompile(`\bimport URnetwork\w*Sdk\b`)
+	text := regexp.MustCompile(`"(?:\\.|[^"\\])*"`)
+	own := map[string]bool{}
+	names := map[string][]string{}
+	err := filepath.WalkDir(filepath.Join(root, "app"), func(path string, entry os.DirEntry, err error) error {
+		if err != nil {
+			return err
+		}
+		if entry.IsDir() {
+			if name := entry.Name(); name == "networkTests" || name == "networkUITests" {
+				return filepath.SkipDir
+			}
+			return nil
+		}
+		if filepath.Ext(path) != ".swift" {
+			return nil
+		}
+		rel, err := filepath.Rel(root, path)
+		if err != nil {
+			return err
+		}
+		code := text.ReplaceAllString(advancedRead(t, rel), `""`)
+		for _, declaration := range declared.FindAllStringSubmatch(code, -1) {
+			own[declaration[1]] = true
+		}
+		if !imported.MatchString(code) {
+			names[rel] = named.FindAllString(code, -1)
+		}
+		return nil
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	for rel, used := range names {
+		for _, name := range used {
+			if !own[name] {
+				t.Errorf("%s names %s and does not import the sdk", rel, name)
+				break
+			}
+		}
+	}
 }

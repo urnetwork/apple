@@ -5,11 +5,13 @@
 //  The connect drawer's Advanced row, under its provider options (owner,
 //  2026-12-07): "Advanced", a chip for each advanced provider setting that
 //  differs from its default, as the sdk's summary lists them, and a chevron.
-//  It opens the editor (AdvancedSettingsEditor), which the connect view
-//  presents.
+//  Under them, with nearby locations off, that the chosen place has no provider
+//  right now. It opens the editor (AdvancedSettingsEditor), which the connect
+//  view presents.
 //
 
 import SwiftUI
+import URnetworkSdk
 
 struct AdvancedSettingsRow: View {
 
@@ -33,6 +35,12 @@ struct AdvancedSettingsRow: View {
                                 AdvancedSummaryChipView(chip: chip)
                             }
                         }
+                    }
+                    if advancedSettingsStore.panel?.exitFilterStatus == SdkExitFilterStatusNoLocationSupply {
+                        Text("No provider is available here right now.")
+                            .font(themeManager.currentTheme.secondaryBodyFont)
+                            .foregroundColor(.urAmber)
+                            .fixedSize(horizontal: false, vertical: true)
                     }
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
@@ -86,6 +94,8 @@ struct AdvancedSummaryChipView: View {
             return Text("\(count) regions excluded")
         case .fixedIpBackup:
             return Text("Fixed IP backup")
+        case .nearbyLocationsOff:
+            return Text("Nearby locations off")
         case .postQuantumOff:
             return Text("Post-quantum off")
         }

@@ -173,6 +173,16 @@ struct ManageDevicesView: View {
                         }
                     }
                 }
+                if state.newestDevicesOnly {
+                    Section {
+                        Text("You have too many devices and providers to list them all. These are your newest devices; providers aren't shown.")
+                            .font(themeManager.currentTheme.secondaryBodyFont)
+                            .foregroundColor(themeManager.currentTheme.textMutedColor)
+                            .fixedSize(horizontal: false, vertical: true)
+                            .listRowBackground(Color.clear)
+                            .accessibilityIdentifier("acceptance.manageDevices.newestOnly")
+                    }
+                }
                 Section {
                     ForEach(state.devices) { device in
                         deviceRow(device, removing: state.removingClientId, now: now)

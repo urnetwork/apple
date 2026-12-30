@@ -28,7 +28,8 @@ struct CloudArea: View {
                 links: CloudSetupLinks(
                     approvals: { open(.approvals(.pending)) },
                     machines: { open(.cloud(.machines(machineId: $0))) },
-                    moveStorage: { open(.storage(.move)) },
+                    // the machine is only named by now: the move to it is chosen there
+                    moveStorage: { open(.storage(.moveTo(.device))) },
                     back: open.back
                 )
             )

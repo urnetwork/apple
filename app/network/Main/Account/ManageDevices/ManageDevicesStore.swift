@@ -60,6 +60,9 @@ struct ManageDevicesState: Equatable {
     var loadingMore: Bool = false
     /// why there are no rows, an SdkManageDevicesEmpty value
     var emptyId: String = ""
+    /// the network has too many clients to list them all: these devices are
+    /// its newest ones, without its providers
+    var newestDevicesOnly: Bool = false
     var loaded: Bool = false
     var loading: Bool = false
     /// the client a removal is in flight for
@@ -334,6 +337,7 @@ extension ManageDevicesState {
         hasBefore = snapshot.hasBefore
         loadingMore = snapshot.loadingMore
         emptyId = snapshot.emptyId
+        newestDevicesOnly = snapshot.newestDevicesOnly
         loaded = snapshot.loaded
         loading = snapshot.loading
         removingClientId = snapshot.removingClientId?.idStr

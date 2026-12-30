@@ -42,6 +42,11 @@ protocol SubscriptionStore: AnyObject {
     /// and the offer surfaces): the App Store offer code through the redeem
     /// sheet, or the Stripe purchase the server applies the coupon to.
     func redeemOffer(_ offer: PlanOffer, onSuccess: @escaping () -> Void) async
+    /// Buys the yearly plan by card, charged now, without its free trial (the
+    /// welcome offer applied while there is one). `shown` is what the page shows: after a
+    /// free trial that the server refused, the store asks first, with its price
+    /// (PayNowQuestion).
+    func purchaseWithoutTrial(shown: PlanPresentation, onSuccess: @escaping () -> Void) async
     var isPurchasing: Bool { get }
     var purchaseSuccess: Bool { get }
     /// The account already was Pro when the purchase started (a plan beside
@@ -54,6 +59,8 @@ protocol SubscriptionStore: AnyObject {
     /// error is a refused card (the direct download's Stripe purchase: a new
     /// payment form); nil for any other error, and always on the App Store.
     var purchaseRetryPlan: PaymentOption? { get }
+    /// That purchase was one without its free trial, and so is Try again's.
+    var purchaseRetrySkipsTrial: Bool { get }
     /// The success screen's title and copy while the server confirms; nil for
     /// the StoreKit defaults.
     var purchaseConfirmingTitle: String? { get }

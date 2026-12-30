@@ -32,6 +32,9 @@
 //  refusal can take five, the sdk's wait between asks), gives way to the
 //  plans with the refusal and Try again, a new payment form; the poll ends
 //  (purchaseRefusal, which MainView acts on).
+//  A yearly trial whose card or account already had one gives way to the
+//  question whether to subscribe now (TrialQuestion). A yes that is paid is
+//  confirmed as any other purchase.
 //  Manage/cancel is the Stripe customer portal, opened in the browser.
 //
 
@@ -89,6 +92,7 @@ final class StripeSubscriptionStore: ObservableObject, SubscriptionStore {
     /// refusal, or a payment sheet or checkout session refused for the card
     /// (CheckoutRefusal.isCardRefusal). Nil with any other error.
     @Published private(set) var purchaseRetryPlan: PaymentOption?
+    @Published private(set) var purchaseRetrySkipsTrial: Bool = false
     /// Raised when the server refuses the card payment the store last handed
     /// to the confirmation poll: no Pro is coming, so MainView ends the poll,
     /// and says so on the app's overlay in case the sheet was closed.
@@ -97,6 +101,14 @@ final class StripeSubscriptionStore: ObservableObject, SubscriptionStore {
     @Published private(set) var purchaseConfirmingMessage: String?
     /// The checkout page to show, while one is open.
     @Published private(set) var checkout: StripeCheckoutRequest?
+    /// The question after a free trial that didn't start, while it is open. It
+    /// shows where the checkout page was (checkoutView).
+    @Published private(set) var trialQuestion: TrialQuestionState?
+    private var trialQuestionAsked: TrialQuestionAsking?
+    /// The question before a year paid without its refused free trial, while it is
+    /// open, in the same place, and what runs after the purchase of a yes.
+    @Published private(set) var payNowQuestion: PayNowQuestion?
+    private var payNowOnSuccess: (() -> Void)?
     /// The last hosted checkout URL handed to the browser (for the "opened in browser" state).
     private(set) var openedInBrowser: URL?
     /// Bumped when the server refused a purchase because the network is a
@@ -121,6 +133,9 @@ final class StripeSubscriptionStore: ObservableObject, SubscriptionStore {
     /// Bumped per purchase attempt: an answer for an earlier attempt is dropped.
     private var attempt: Int = 0
     private var plan: PaymentOption = .yearly
+    /// The purchase leaves the yearly plan's free trial out: every stage asks the
+    /// server for that.
+    private var skipTrial: Bool = false
     /// The purchase's attempt (ClientEvents.startPurchase): purchase.started,
     /// then exactly one end, with the attempt's purchase id.
     private var purchaseAttempt: SdkPurchaseAttempt?
@@ -142,6 +157,7 @@ final class StripeSubscriptionStore: ObservableObject, SubscriptionStore {
     private struct ConfirmedPurchase {
         let id: StripePurchaseId
         let plan: PaymentOption
+        let skipTrial: Bool
         let attempt: Int
     }
     /// The last one. Its refusal ends the poll and shows in place of the
@@ -183,7 +199,9 @@ final class StripeSubscriptionStore: ObservableObject, SubscriptionStore {
     func presentation(tier: PlanTier?, offer: PlanOffer?, storefrontCountryName: String?) -> PlanPresentation? {
         guard let prices else {
             // list prices from the tier until the server answers, no trial promised
-            return .resolve(tier: tier, offer: nil, storeMonthly: nil, storeYearly: nil, trialDays: nil, equivalent: nil, storefrontCountryName: storefrontCountryName)
+            var presentation = PlanPresentation.resolve(tier: tier, offer: nil, storeMonthly: nil, storeYearly: nil, trialDays: nil, equivalent: nil, storefrontCountryName: storefrontCountryName)
+            presentation.skipTrialButton = SkipTrialButton(nil)
+            return presentation
         }
         return .stripe(prices: prices, tier: tier, offer: offer, storefrontCountryName: storefrontCountryName)
     }
@@ -232,12 +250,59 @@ final class StripeSubscriptionStore: ObservableObject, SubscriptionStore {
     private var eventCurrency: String { prices?.currency.uppercased() ?? "" }
 
     func purchase(plan: PaymentOption, onSuccess: @escaping () -> Void) async {
+        await purchase(plan: plan, skipTrial: false, onSuccess: onSuccess)
+    }
+
+    func purchaseWithoutTrial(shown: PlanPresentation, onSuccess: @escaping () -> Void) async {
         guard !isPurchasing else {
             return
         }
+        if let question = client.payNowQuestion(shown: shown) {
+            payNowOnSuccess = onSuccess
+            payNowQuestion = question
+            return
+        }
+        await purchase(plan: .yearly, skipTrial: true, onSuccess: onSuccess)
+    }
+
+    /// The question's buttons: only `pay` buys, and either closes it. The yes counts for
+    /// this one start, and for the price and the offer it named: with others by now
+    /// (`shown`) it is asked anew, and with nothing to ask any more (another account, or a
+    /// trial that started since) nothing is bought.
+    func answerPayNowQuestion(pay: Bool, shown: PlanPresentation?) {
+        guard let asked = payNowQuestion else {
+            return
+        }
+        let onSuccess = payNowOnSuccess ?? {}
+        endPayNowQuestion()
+        guard pay, let now = shown.flatMap({ client.payNowQuestion(shown: $0) }) else {
+            return
+        }
+        guard asked.yesCounts(for: now) else {
+            payNowOnSuccess = onSuccess
+            payNowQuestion = now
+            return
+        }
+        Task {
+            await purchase(plan: .yearly, skipTrial: true, onSuccess: onSuccess)
+        }
+    }
+
+    private func endPayNowQuestion() {
+        payNowOnSuccess = nil
+        if payNowQuestion != nil { payNowQuestion = nil }
+    }
+
+    private func purchase(plan: PaymentOption, skipTrial: Bool, onSuccess: @escaping () -> Void) async {
+        guard !isPurchasing else {
+            return
+        }
+        endTrialQuestion()
+        endPayNowQuestion()
         attempt += 1
         let attempt = self.attempt
         self.plan = plan
+        self.skipTrial = skipTrial
         isPurchasing = true
         purchaseSuccess = false
         purchaseAwaitsCredit = accountIsPro()
@@ -256,7 +321,7 @@ final class StripeSubscriptionStore: ObservableObject, SubscriptionStore {
 
         // 1. the inline pay sheet
         do {
-            let sheet = try await client.paymentSheet(plan: eventPlan, storefrontCountry: nil)
+            let sheet = try await client.paymentSheet(plan: eventPlan, skipTrial: skipTrial, storefrontCountry: nil)
             guard attempt == self.attempt else { return }
             if let url = StripeCheckoutLinks.paySheetURL(sheet: sheet, plan: eventPlan, language: paySheetLanguage) {
                 // what the server prepared is what the page charges: the trial
@@ -277,6 +342,11 @@ final class StripeSubscriptionStore: ObservableObject, SubscriptionStore {
             guard attempt == self.attempt else { return }
             refuse(code: code, message: message)
             return
+        } catch let error as StripeBillingError where error.isStartLimit {
+            // no purchase like this one can start now: every later stage is refused as well
+            guard attempt == self.attempt else { return }
+            fail(message: error.errorDescription, errorClass: "transport")
+            return
         } catch {
             guard attempt == self.attempt else { return }
             print("[StripeSubscriptionStore] payment sheet failed: \(error)")
@@ -296,7 +366,7 @@ final class StripeSubscriptionStore: ObservableObject, SubscriptionStore {
     /// 2. the embedded checkout page; any failure retries once as hosted.
     private func openEmbeddedCheckout(attempt: Int) async {
         do {
-            let session = try await client.checkoutSession(itemId: eventProduct, uiMode: SdkStripeUiModeEmbedded, redirectOnCompletion: SdkStripeRedirectOnCompletionNever, storefrontCountry: nil)
+            let session = try await client.checkoutSession(itemId: eventProduct, uiMode: SdkStripeUiModeEmbedded, redirectOnCompletion: SdkStripeRedirectOnCompletionNever, skipTrial: skipTrial, storefrontCountry: nil)
             guard attempt == self.attempt else { return }
             if let url = StripeCheckoutLinks.embeddedCheckoutURL(clientSecret: session.clientSecret) {
                 loadFallbackTried = false
@@ -313,6 +383,10 @@ final class StripeSubscriptionStore: ObservableObject, SubscriptionStore {
             guard attempt == self.attempt else { return }
             refuse(code: code, message: message)
             return
+        } catch let error as StripeBillingError where error.isStartLimit {
+            guard attempt == self.attempt else { return }
+            fail(message: error.errorDescription, errorClass: "transport")
+            return
         } catch {
             guard attempt == self.attempt else { return }
             print("[StripeSubscriptionStore] embedded checkout failed: \(error)")
@@ -327,7 +401,7 @@ final class StripeSubscriptionStore: ObservableObject, SubscriptionStore {
     /// words for the server's code (CheckoutRefusal).
     private func openHostedCheckout(attempt: Int) async {
         do {
-            let session = try await client.checkoutSession(itemId: eventProduct, uiMode: SdkStripeUiModeHosted, redirectOnCompletion: "", storefrontCountry: nil)
+            let session = try await client.checkoutSession(itemId: eventProduct, uiMode: SdkStripeUiModeHosted, redirectOnCompletion: "", skipTrial: skipTrial, storefrontCountry: nil)
             guard attempt == self.attempt else { return }
             guard !session.checkoutUrl.isEmpty, let url = URL(string: session.checkoutUrl), openExternal(url) else {
                 fail(message: nil, errorClass: "transport")
@@ -351,6 +425,9 @@ final class StripeSubscriptionStore: ObservableObject, SubscriptionStore {
         } catch StripeBillingError.refusal(let code, let message) {
             guard attempt == self.attempt else { return }
             refuse(code: code, message: message)
+        } catch let error as StripeBillingError where error.isStartLimit {
+            guard attempt == self.attempt else { return }
+            fail(message: error.errorDescription, errorClass: "transport")
         } catch {
             // no answer from the server: busy, or sign in again for a session
             // refused before it was sent, by the sdk's kind; else that nothing
@@ -524,7 +601,7 @@ final class StripeSubscriptionStore: ObservableObject, SubscriptionStore {
     /// The paid purchase the confirmation poll now waits on (nil when the
     /// page named none, so no report and no refusal can come for it).
     private func confirm(_ purchaseId: StripePurchaseId?) {
-        confirmedPurchase = purchaseId.map { ConfirmedPurchase(id: $0, plan: plan, attempt: attempt) }
+        confirmedPurchase = purchaseId.map { ConfirmedPurchase(id: $0, plan: plan, skipTrial: skipTrial, attempt: attempt) }
     }
 
     /// The confirmation poll saw the payment's credit in the balance.
@@ -557,7 +634,7 @@ final class StripeSubscriptionStore: ObservableObject, SubscriptionStore {
         confirmedPurchase = nil
         // the person has paid: a refusal without a line of its own doesn't say
         // whether the money comes back
-        let message = CheckoutRefusal.reportMessage(code: refusal.code, words: refusal.message, screenLine: CheckoutRefusal.outcomeUnknownLine)
+        let message = CheckoutRefusal.reportMessage(code: refusal.code, words: refusal.message, screenLine: CheckoutRefusal.outcomeUnknownLine, trialKey: refusal.trialKey)
         // a purchase started since is not about this one
         let anotherOpen = isPurchasing || checkout != nil
         if !anotherOpen {
@@ -567,11 +644,86 @@ final class StripeSubscriptionStore: ObservableObject, SubscriptionStore {
             purchaseConfirmingTitle = nil
             purchaseConfirmingMessage = nil
             restoreResultMessage = nil
-            purchaseError = message
-            purchaseRetryPlan = confirmed.plan
+            if let question = refusal.trialQuestion, let asked = client.ask(question) {
+                purchaseError = nil
+                purchaseRetryPlan = nil
+                openTrialQuestion(asked)
+            } else {
+                purchaseError = message
+                purchaseRetryPlan = confirmed.plan
+                purchaseRetrySkipsTrial = confirmed.skipTrial
+            }
         }
         refusalSequence += 1
         purchaseRefusal = StripePurchaseRefusalNotice(sequence: refusalSequence, message: anotherOpen ? nil : message)
+    }
+
+    // MARK: the question after a trial that didn't start
+
+    private func openTrialQuestion(_ asked: TrialQuestionAsking) {
+        endTrialQuestion()
+        trialQuestionAsked = asked
+        trialQuestion = asked.state
+        asked.onChange = { [weak self] in
+            self?.trialQuestionChanged()
+        }
+    }
+
+    /// The question's button. A yes that waits for the bank opens its page again.
+    func answerTrialQuestion(subscribe: Bool) {
+        if !subscribe {
+            trialQuestionAsked?.notNow()
+        } else if let confirmLink = trialQuestion?.confirmLink {
+            _ = openExternal(confirmLink)
+        } else {
+            trialQuestionAsked?.subscribe()
+        }
+    }
+
+    /// The question's other way: a new purchase by card (trialQuestionChanged).
+    func takeTrialQuestionOtherWay() {
+        trialQuestionAsked?.takeOtherWay()
+    }
+
+    /// The question is over, and the plans show again.
+    func endTrialQuestion() {
+        trialQuestionAsked?.onChange = nil
+        trialQuestionAsked?.close()
+        trialQuestionAsked = nil
+        if trialQuestion != nil { trialQuestion = nil }
+    }
+
+    private func trialQuestionChanged() {
+        guard let next = trialQuestionAsked?.state else {
+            return
+        }
+        switch next.phase {
+        case SdkTrialQuestionPhaseSubscribed:
+            // paid for: what a confirmed payment does
+            endTrialQuestion()
+            purchaseAwaitsCredit = false
+            purchaseConfirmingTitle = nil
+            purchaseConfirmingMessage = String(localized: "We're confirming your purchase. Your plan will update automatically.")
+            purchaseSuccess = true
+            onPurchaseSuccess?()
+        case SdkTrialQuestionPhaseOtherPlan:
+            endTrialQuestion()
+            purchaseError = CheckoutRefusal.line(code: SdkPurchaseErrorCodeAlreadySubscribed)
+        case SdkTrialQuestionPhaseCheckout:
+            // the way to pay is chosen anew: the yearly plan by card, with its trial
+            // or, after a payment that couldn't be charged, at once
+            endTrialQuestion()
+            let onSuccess = onPurchaseSuccess ?? {}
+            Task {
+                await purchase(plan: .yearly, skipTrial: next.skipTrial, onSuccess: onSuccess)
+            }
+        default:
+            // the bank's page, once; the button opens it again
+            if let confirmLink = next.confirmLink, trialQuestion?.confirmLink == nil {
+                _ = openExternal(confirmLink)
+            }
+            trialQuestion = next
+        }
     }
 
     /// The server refused the purchase because the network is a legacy guest
@@ -604,6 +756,7 @@ final class StripeSubscriptionStore: ObservableObject, SubscriptionStore {
         fail(message: CheckoutRefusal.message(code: code, words: message, screenLine: CheckoutRefusal.notChargedLine), errorClass: cardRefused ? code : "transport")
         if cardRefused {
             purchaseRetryPlan = plan
+            purchaseRetrySkipsTrial = skipTrial
         }
     }
 
@@ -620,6 +773,17 @@ final class StripeSubscriptionStore: ObservableObject, SubscriptionStore {
         // after the sheet is gone
         if checkout != nil || isPurchasing {
             cancelCheckout()
+        }
+        endPayNowQuestion()
+        // a closed sheet is no yes. A yes that is on its way, or waits for the
+        // bank, goes on, and the sheet shows it the next time
+        if let trialQuestion {
+            if trialQuestion.phase == SdkTrialQuestionPhaseAsking {
+                trialQuestionAsked?.notNow()
+                endTrialQuestion()
+            } else if trialQuestion.isClosed {
+                endTrialQuestion()
+            }
         }
         openedInBrowser = nil
     }
@@ -644,6 +808,12 @@ final class StripeSubscriptionStore: ObservableObject, SubscriptionStore {
 
     var checkoutView: AnyView? {
         #if os(macOS)
+        if let trialQuestion {
+            return AnyView(TrialQuestionView(state: trialQuestion, store: self))
+        }
+        if let payNowQuestion {
+            return AnyView(PayNowQuestionView(question: payNowQuestion, store: self))
+        }
         guard let checkout else {
             return nil
         }

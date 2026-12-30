@@ -403,6 +403,16 @@ struct SheetDismissalWiringTests {
         ])
     }
 
+    /// The answer to a yes to the trial question shows only in the sheet that
+    /// asks: a click outside lost a declined card. It waits, a minute at most,
+    /// and says that it is still working. The question itself closes at once.
+    @Test func theTrialQuestionWaitsForItsAnswer() throws {
+        let source = try Self.source("Shared/Billing/TrialQuestionView.swift")
+        #expect(source.contains(".sheetWaits(state.isAnswering)"))
+        #expect(source.contains("StillWorkingText(active: state.isAnswering)"))
+        #expect(!source.contains(".sheetHeld("))
+    }
+
     /// A recovery phrase is shown once: the Mac's sheets that show it are held
     /// where they open, not only inside its NavigationStack.
     @Test func theSheetsOfARecoveryPhraseAreHeld() throws {

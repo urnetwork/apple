@@ -122,6 +122,10 @@ enum VPNProfileSystem {
         manager.removeFromPreferences(completionHandler: completionHandler)
     }
 
+    /// Starts a stopped tunnel (VPNManager waits for a running one to stop
+    /// first, vpnTunnelNeedsStopBeforeConfiguration), which ends the mark of
+    /// an earlier stop (TunnelIntentStore.endAppInitiatedStop).
+    ///
     /// `handover`: options the tunnel reads at this start only, which
     /// NetworkExtension does not keep with the profile (the direct-download
     /// app's secrets, TunnelProfileSecrets.startOptions).
@@ -136,6 +140,7 @@ enum VPNProfileSystem {
         // the system's (TunnelIntentStore.startSource)
         let options = TunnelIntentStore.startOptions(source: TunnelIntentStore.sourceApp)
             .merging(handover) { source, _ in source }
+        TunnelIntentStore.endAppInitiatedStop()
         try manager.connection.startVPNTunnel(options: options)
     }
 

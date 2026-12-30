@@ -33,6 +33,8 @@ struct IntroductionOfferView: View {
     var back: (() -> Void)? = nil
     /// Starts the trial with the offer.
     let startTrial: () -> Void
+    /// Buys the year with the offer at once, without the trial.
+    let payNow: () -> Void
     var isPurchasing: Bool = false
     var purchaseError: String? = nil
     /// Try again under the error, which starts the trial by card again: the
@@ -40,6 +42,8 @@ struct IntroductionOfferView: View {
     /// purchase, SubscriptionStore.purchaseRetryPlan), and the remedy is a
     /// new payment form.
     var retryOffered: Bool = false
+    /// That purchase was one without the trial, and so is Try again's.
+    var retrySkipsTrial: Bool = false
     /// Presented from an email link rather than as an onboarding page.
     var standalone: Bool = false
     /// The surface named on the events.
@@ -92,12 +96,23 @@ struct IntroductionOfferView: View {
     /// Try again under a refused card's error: the button's Card path, by
     /// card whatever the method row shows, since the card is what was refused.
     private func retryTrialByCard() {
+        if retrySkipsTrial {
+            payNowByCard()
+            return
+        }
         #if DIRECT_DOWNLOAD
         ClientEvents.shared.offerCtaTapped(plan: SdkPlanYearly, store: PaymentMethod.card.eventStore)
         #else
         ClientEvents.shared.offerCtaTapped(plan: SdkPlanYearly)
         #endif
         startTrial()
+    }
+
+    private func payNowByCard() {
+        #if DIRECT_DOWNLOAD
+        ClientEvents.shared.offerCtaTapped(plan: SdkPlanYearly, store: PaymentMethod.card.eventStore)
+        #endif
+        payNow()
     }
 
     /// The line under the button: the offer's terms for Card, a coin's fine print.
@@ -304,6 +319,23 @@ struct IntroductionOfferView: View {
                             .foregroundColor(themeManager.currentTheme.textMutedColor)
                     }
 
+                    // one free trial per account and per card, or that this one was used
+                    if !methodRow.selected.isCoin, let note = presentation.trialNote(for: .yearly) {
+                        Spacer().frame(height: KitSpace.s)
+
+                        Text(verbatim: note)
+                            .font(themeManager.currentTheme.secondaryBodyFont)
+                            .foregroundColor(themeManager.currentTheme.textMutedColor)
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
+
+                    SkipTrialButtonView(
+                        presentation: presentation,
+                        presence: presentation.skipTrialButton.presence(.yearly, card: !methodRow.selected.isCoin),
+                        enabled: !isPurchasing,
+                        payNow: payNowByCard
+                    )
+
                     // the terms of use and the privacy policy, linked on every
                     // surface that sells the subscription (as on the upgrade sheet)
                     Spacer().frame(height: KitSpace.s)
@@ -388,7 +420,8 @@ struct IntroductionOfferView: View {
         ),
         continueFree: {},
         back: {},
-        startTrial: {}
+        startTrial: {},
+        payNow: {}
     )
     .background(Color.urBlack)
     .environmentObject(ThemeManager.shared)

@@ -50,6 +50,13 @@ final class ConnectionAwareSubscriptionStore: SubscriptionStore {
         }
     }
 
+    func purchaseWithoutTrial(shown: PlanPresentation, onSuccess: @escaping () -> Void) async {
+        let store = self.store
+        await connection.purchaseAroundConnection {
+            await store.purchaseWithoutTrial(shown: shown, onSuccess: onSuccess)
+        }
+    }
+
     var storeName: String { store.storeName }
     var distribution: BillingDistribution { store.distribution }
 
@@ -69,6 +76,7 @@ final class ConnectionAwareSubscriptionStore: SubscriptionStore {
     var purchasePending: Bool { store.purchasePending }
     var purchaseError: String? { store.purchaseError }
     var purchaseRetryPlan: PaymentOption? { store.purchaseRetryPlan }
+    var purchaseRetrySkipsTrial: Bool { store.purchaseRetrySkipsTrial }
     var purchaseConfirmingTitle: String? { store.purchaseConfirmingTitle }
     var purchaseConfirmingMessage: String? { store.purchaseConfirmingMessage }
     var checkoutView: AnyView? { store.checkoutView }

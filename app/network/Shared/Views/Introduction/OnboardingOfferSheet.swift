@@ -131,17 +131,22 @@ struct OnboardingOfferSheet: View {
     /// (the trial on the App Store), through the store, then the usual
     /// confirmation poll.
     private func startTrial() {
+        start(.forSelection(.yearly, offer: presentation.offer))
+    }
+
+    private func start(_ purchase: OnboardingPurchase) {
         if outOfDataUpsell {
             ClientEvents.shared.outOfDataUpsellTapped(.welcome)
         }
         let subscriptionStore = self.subscriptionStore
-        let purchase = OnboardingPurchase.forSelection(.yearly, offer: presentation.offer)
         Task {
             switch purchase {
             case .redeemOffer(let offer):
                 await subscriptionStore.redeemOffer(offer, onSuccess: { subscriptionBalanceViewModel.startPolling() })
             case .purchase(let plan):
                 await subscriptionStore.purchase(plan: plan, onSuccess: { subscriptionBalanceViewModel.startPolling() })
+            case .withoutTrial:
+                await subscriptionStore.purchaseWithoutTrial(shown: presentation, onSuccess: { subscriptionBalanceViewModel.startPolling() })
             }
         }
     }
@@ -188,9 +193,11 @@ struct OnboardingOfferSheet: View {
                     presentation: presentation,
                     continueFree: dismiss,
                     startTrial: startTrial,
+                    payNow: { start(.withoutTrial) },
                     isPurchasing: subscriptionStore.isPurchasing,
                     purchaseError: failureMessage,
                     retryOffered: subscriptionStore.purchaseRetryPlan != nil,
+                    retrySkipsTrial: subscriptionStore.purchaseRetrySkipsTrial,
                     standalone: true,
                     surface: surface,
                     outOfDataHeader: outOfDataUpsell,

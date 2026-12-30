@@ -162,7 +162,9 @@ struct PlanPresentationTests {
             equivalent: nil
         )
         #expect(presentation.yearlyLines == ["then $39.99/year"])
-        #expect(presentation.termsLine(for: .yearly) == "$29.99 for your first year, then $39.99/year. Cancel anytime.")
+        #expect(presentation.termsLine(for: .yearly) == "$29.99 billed today for your first year, then $39.99/year. Cancel anytime.")
+        // the App Store's trials follow its own rule
+        #expect(presentation.trialNote(for: .yearly) == nil)
     }
 
     // The offer's button was decided before the trial: a user StoreKit says

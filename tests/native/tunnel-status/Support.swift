@@ -16,6 +16,7 @@ enum TunnelIntentStore {
     static func startOptions(source: String) -> [String: NSObject] {
         ["fixture-source": source as NSString]
     }
+    static func endAppInitiatedStop() {}
 }
 
 enum AppClientInfo {

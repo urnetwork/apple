@@ -351,16 +351,12 @@ private struct ComputeSearchTerms: View {
                 }
                 if terms.stateId == SdkSidecarComputeActionFailed {
                     KitOutcome(
-                        terms.errorId == SdkSidecarComputeErrorTermsChanged
-                            ? sidecarText("compute_search_terms_changed")
-                            : sidecarText("compute_search_accept_failed")
+                        ComputeBalanceWords.searchNotAccepted(terms.errorId)
                     )
                 }
                 if !terms.isCurrent, terms.canAccept {
                     KitButton(
-                        action: KitAction(
-                            label: sidecarText("compute_search_accept"), isEnabled: controller != nil
-                        ) { controller?.accept(terms) },
+                        action: Press.acceptSearchTerms(terms, acts: controller),
                         isBusy: terms.stateId == SdkSidecarComputeActionSending
                     )
                 }

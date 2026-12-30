@@ -431,9 +431,7 @@ private struct StorageCapPage: View {
         let chosen = choice.wrappedValue
         KitScreen(
             title: sidecarText("storage_cap"),
-            primary: KitAction(
-                label: String(localized: "Save"), isEnabled: chosen != part.capByteCount && controller != nil
-            ) { controller?.saveCap(chosen, of: part) },
+            primary: Press.saveCap(chosen, of: part, acts: controller),
             isBusy: isSaving
         ) {
             KitPageNote(sidecarText("storage_used_now", sidecarSize(part.usedByteCount)))
@@ -537,9 +535,7 @@ private struct StorageExportPage: View {
             }
         }
         .fileImporter(isPresented: $isChoosing, allowedContentTypes: [.folder]) { chosen in
-            if case .success(let folder) = chosen {
-                controller?.startExport(in: folder)
-            }
+            Press.export(chosen, acts: controller)
         }
     }
 

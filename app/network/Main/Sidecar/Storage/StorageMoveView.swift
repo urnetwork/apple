@@ -266,7 +266,7 @@ struct StorageMovePage: View {
                             end: .choice(isChosen: place.id == move.to?.id),
                             isEnabled: isIdle && place.blockedId.isEmpty,
                             isWhole: true,
-                            action: { controller?.choose(place) }
+                            action: Press.moveTo(place, acts: controller)
                         ) {
                             StorageMovePlaceIcon(place: place)
                         }
@@ -356,9 +356,7 @@ struct StorageMovePage: View {
     private func settings(_ move: StorageMoveScreen.Move) -> some View {
         if move.canStart {
             KitButton(
-                action: KitAction(label: sidecarText("migration_bar_move"), isEnabled: isIdle) {
-                    controller?.press(SdkSidecarStorageActionStart, of: move)
-                },
+                action: Press.startMove(move, isIdle: isIdle, acts: controller),
                 weight: .primary, isFullWidth: true, isBusy: !screen.actId.isEmpty
             )
         } else if move.canResume {

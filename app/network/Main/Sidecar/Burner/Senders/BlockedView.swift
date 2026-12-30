@@ -67,7 +67,7 @@ private struct BlockedPage: View {
     private func take(_ step: BlockedStep, _ sender: BlockedScreen.Sender) {
         switch step {
         case .unblock:
-            controller?.unblock(sender.id)
+            Press.unblock(sender.id, acts: controller)
         case .keep(let isKept):
             controller?.setKept(sender.id, isKept)
         case .page(let url):

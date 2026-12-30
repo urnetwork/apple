@@ -324,7 +324,7 @@ private struct BotLeftOpenItemPage: View {
                     isFullWidth: true
                 )
             }
-            let drop = KitAction(label: sidecarText("bot_thr_drop")) { controller?.drop(row) }
+            let drop = Press.drop(row, acts: controller)
             if let act = act(item), row.canDrop {
                 KitButtonPair(secondary: drop, primary: act)
             } else if let act = act(item) {
@@ -344,10 +344,10 @@ private struct BotLeftOpenItemPage: View {
             return KitAction(label: sidecarText("bot_thr_privacy"), run: onPrivacy)
         }
         if row.canRestore {
-            return KitAction(label: sidecarText("bot_thr_restore")) { controller?.restore(row) }
+            return Press.bringBackItem(row, acts: controller)
         }
         if row.canFinish {
-            return KitAction(label: BotLeftOpenWords.finish(row.kindId)) { controller?.finish(row) }
+            return Press.finish(row, acts: controller)
         }
         return nil
     }

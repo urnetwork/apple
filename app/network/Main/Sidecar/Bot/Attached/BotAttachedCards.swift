@@ -44,14 +44,9 @@ struct BotAttachedAsk: View {
     var body: some View {
         if let prompt = run.prompt {
             let title = KitRules.facts([run.harness, prompt.deviceName, run.session]) ?? ""
-            let canAnswer = prompt.canAnswer && controller != nil
             KitAttention(title: title, command: prompt.text, actions: [
-                KitAction(label: String(localized: "Allow"), isEnabled: canAnswer, needsAll: true) {
-                    controller?.answer(run, prompt, isAllowed: true)
-                },
-            ], refuse: KitAction(label: sidecarText("bot_run_deny"), isEnabled: canAnswer) {
-                controller?.answer(run, prompt, isAllowed: false)
-            })
+                Press.allow(prompt, of: run, isAllowed: true, acts: controller),
+            ], refuse: Press.allow(prompt, of: run, isAllowed: false, acts: controller))
             // another prompt of the same run is another card
             .id(prompt.id)
             .onAppear { KitAnnouncement.say(title) }

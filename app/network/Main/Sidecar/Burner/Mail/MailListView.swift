@@ -97,7 +97,7 @@ private struct MailListPage: View {
                     row: row,
                     day: screen.days[row.id] ?? "",
                     isSelected: open.selected == .message(id: row.id),
-                    onOpen: { open(.message(id: row.id)) },
+                    onOpen: Press.openMessage(row.id) { open($0) },
                     onNotSpam: row.canNotSpam
                         ? { controller?.change(SdkSidecarMailChangeNotSpam, of: row.id) } : nil
                 )

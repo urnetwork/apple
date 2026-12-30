@@ -309,9 +309,6 @@ private struct OldVersionsCheck: View {
     }
 
     private var foot: some View {
-        // whether what was typed is right is the sdk's answer, for each letter
-        let canDelete = canType
-            && controller?.canDelete(choice, name: name.wrappedValue, word: word.wrappedValue) == true
         return VStack(alignment: .leading, spacing: KitSpace.s) {
             if let reason = OldVersionsWords.reason(choice) {
                 KitNote(text: reason, tone: .danger)
@@ -322,11 +319,9 @@ private struct OldVersionsCheck: View {
                 secondary: KitAction(label: String(localized: "Cancel"), isEnabled: !choice.isDeleting) {
                     controller?.clearChoice()
                 },
-                primary: KitAction(
-                    label: sidecarText("old_versions_delete"), isDanger: true, isEnabled: canDelete, needsAll: true
-                ) {
-                    controller?.delete(choice, name: name.wrappedValue, word: word.wrappedValue)
-                },
+                primary: Press.deleteOld(
+                    choice, name: name.wrappedValue, word: word.wrappedValue, canType: canType, acts: controller
+                ),
                 isBusy: choice.isDeleting
             )
         }

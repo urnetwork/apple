@@ -43,7 +43,7 @@ struct BotRunFoot: View {
                     canSend: screen?.canSend == true && run.controller != nil,
                     isSending: screen?.isSending == true,
                     isOff: isOff,
-                    onSend: { run.controller?.sendMessage() }
+                    onSend: Press.send(acts: run.controller)
                 )
                 if !more.isEmpty {
                     KitMenuButton(actions: more, label: sidecarText("bot_run_stop"))
@@ -144,7 +144,7 @@ struct BotRunFoot: View {
             })
         }
         if screen.canStop {
-            acts.append(KitAction(label: sidecarText("bot_run_stop"), isDanger: true) { run.controller?.stopTurn() })
+            acts.append(Press.stopTurn(acts: run.controller))
         }
         return acts
     }

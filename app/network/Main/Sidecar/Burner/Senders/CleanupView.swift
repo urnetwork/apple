@@ -175,9 +175,9 @@ private struct CleanupPage: View {
             if let card = screen.card {
                 KitButtonPair(
                     secondary: KitAction(label: String(localized: "Cancel")) { open.close() },
-                    primary: KitAction(label: SenderWords.choice(card.primary), isEnabled: !screen.isBusy) {
-                        controller?.blockSender(card.id)
-                    },
+                    primary: Press.blockSender(
+                        card.id, label: SenderWords.choice(card.primary), isBusy: screen.isBusy, acts: controller
+                    ),
                     isBusy: screen.task.isRunning
                 )
             }

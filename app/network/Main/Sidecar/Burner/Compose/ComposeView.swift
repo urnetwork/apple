@@ -132,9 +132,7 @@ private struct ComposePage: View {
         // the person's choice for this device, off until they make it: what
         // waits for their approval goes out as they give it
         return [
-            KitAction(label: sidecarText("burner_send_when_approved"), isOn: isOn) {
-                controller?.setSendWhenApproved(!isOn)
-            },
+            Press.sendWhenApproved(isOn, acts: controller),
         ]
     }
 
@@ -277,13 +275,7 @@ private struct ComposeFoot: View {
             }
             KitButton(
                 // after an approval given elsewhere, or where nobody can tell
-                action: KitAction(
-                    label: screen.isWaiting || screen.isMaybeSent
-                        ? sidecarText("burner_send_again") : sidecarText("burner_send"),
-                    isEnabled: screen.canSend
-                ) {
-                    controller?.sendMail()
-                },
+                action: Press.sendMail(screen, acts: controller),
                 weight: .primary,
                 isFullWidth: true,
                 isBusy: screen.isSending

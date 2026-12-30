@@ -295,7 +295,7 @@ private struct RestorePage: View {
             KitSection {
                 RestoreWords(
                     label: sidecarText("storage_restore"), error: screen.error, isEnabled: isAlone, isBusy: false,
-                    use: { controller?.restore(words: $0) ?? false }
+                    use: Press.restore(acts: controller)
                 )
             }
             // the one that stopped here may be of another export

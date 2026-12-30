@@ -31,6 +31,12 @@ enum ComputeBalanceWords {
     }
 
     /// Why a code wasn't redeemed.
+    /// Why the yes to the web search's terms wasn't taken.
+    static func searchNotAccepted(_ errorId: String) -> String {
+        errorId == SdkSidecarComputeErrorTermsChanged
+            ? sidecarText("compute_search_terms_changed") : sidecarText("compute_search_accept_failed")
+    }
+
     static func redeemError(_ errorId: String) -> String {
         switch errorId {
         case SdkSidecarComputeRedeemUnknown, SdkSidecarComputeRedeemEmpty:

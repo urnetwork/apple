@@ -125,7 +125,7 @@ private struct DisclosuresList: View {
 
 /// One disclosure whole, and its acknowledgment under it. Without a label its
 /// own first line heads the page, and not the bar, which would cut it.
-private struct DisclosurePage: View {
+struct DisclosurePage: View {
     @EnvironmentObject private var themeManager: ThemeManager
 
     let detail: DisclosuresScreen.Detail
@@ -169,9 +169,7 @@ private struct DisclosurePage: View {
     private var acknowledge: KitAction {
         let detail = self.detail
         let label = isNetwork ? sidecarText("network_disclosures_ack") : sidecarText("bot_run_understand")
-        let acknowledge = KitAction(label: label, isEnabled: detail.canAcknowledge, needsAll: true) {
-            controller?.acknowledge(detail)
-        }
+        let acknowledge = Press.acknowledge(detail, label: label, acts: controller)
         guard isNetwork else { return acknowledge }
         return KitAction(label: label, isEnabled: detail.canAcknowledge, needsAll: true) {
             confirmation = KitConfirmation(

@@ -37,7 +37,7 @@ struct ComputePlanChoice: View {
                         end: plan.isCurrent
                             ? .value(sidecarText("compute_plan_yours")) : .choice(isChosen: plan.isChosen),
                         isWhole: true,
-                        action: plan.isCurrent ? nil : { controller?.choose(plan) }
+                        action: plan.isCurrent ? nil : Press.buy(plan, acts: controller)
                     )
                 }
             }

@@ -524,7 +524,7 @@ private struct BurnerCreateAddress: View {
         let actions = BurnerAddressActions(
             edit: { controller?.editName($0) },
             checkAgain: { controller?.checkNameAgain() },
-            create: { controller?.createAddress() }
+            create: Press.createAddress(acts: controller)
         )
         KitGroup {
             VStack(alignment: .leading, spacing: KitSpace.s) {

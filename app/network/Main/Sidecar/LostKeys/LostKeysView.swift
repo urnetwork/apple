@@ -105,7 +105,7 @@ private struct LostKeysPage: View {
                     help: sidecarText("lost_keys_code_help"),
                     error: screen.codeError(time: Self.time),
                     isBusy: screen.stateId == LostKeysName.opening,
-                    act: KitAction(label: sidecarText("lost_keys_open")) { controller?.open(code: code) }
+                    act: Press.openWithCode(code, acts: controller)
                 )
             }
         }
@@ -127,9 +127,7 @@ private struct LostKeysPage: View {
                         confirmation = KitConfirmation(
                             title: sidecarText("lost_keys_start_title"),
                             message: screen.question,
-                            action: KitAction(label: sidecarText("lost_keys_start"), isDanger: true) {
-                                controller?.startNew()
-                            }
+                            action: Press.startNew(acts: controller)
                         )
                     },
                     // with a way to open it all, that comes first

@@ -28,7 +28,7 @@ struct ComputeSpendView: View {
                         KitOption(id: SdkSidecarComputeWindowAll, label: sidecarText("compute_window_all")),
                     ],
                     selected: spend.windowId,
-                    onSelect: { controller?.setWindow($0) }
+                    onSelect: Press.setWindow(acts: controller)
                 )
             }
         }
@@ -167,7 +167,7 @@ struct ComputeChargesView: View {
         let isBeta = storeTest.isOn
         SidecarScreen(on: .account { ComputeBalanceController($0, isBeta: isBeta) }) { screen, controller in
             ComputeChargesPage(screen: screen ?? ComputeBalanceScreen(), controller: controller)
-                .task(id: controller.map(ObjectIdentifier.init)) { controller?.setChargesShown(true) }
+                .task(id: controller.map(ObjectIdentifier.init)) { Press.showCharges(acts: controller) }
         }
         .id(isBeta)
     }

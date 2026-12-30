@@ -231,7 +231,11 @@ final class SidecarAppConnection {
 
     /// Asks once more for what was refused, or for the keychain.
     func retry() {
-        // the person's press says that the device is unlocked
+        Self.retryUnlocked(host)
+    }
+
+    /// Asks once more: the person's press says that the device is unlocked.
+    static func retryUnlocked(_ host: SidecarRetrying?) {
         host?.setUserUnlocked(true)
         host?.retry()
     }
@@ -795,3 +799,10 @@ private final class SidecarAppChanges: NSObject, SdkSidecarAppHostListenerProtoc
         changed()
     }
 }
+
+/// The app's host of the sidecar, as the person's "Retry" reaches it.
+protocol SidecarRetrying: AnyObject {
+    func setUserUnlocked(_ unlocked: Bool)
+    func retry()
+}
+extension SdkSidecarAppHost: SidecarRetrying {}

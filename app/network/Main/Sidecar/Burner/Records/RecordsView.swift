@@ -203,8 +203,8 @@ private struct RecordsPage: View {
                 label: sidecarText(screen.isTurnedOff ? "burner_mail_turn_on_again" : "burner_records_enable"),
                 note: screen.isTurnedOff
                     ? RecordsWords.turnOnAgainNote(screen.ownDomains)
-                    : sidecarText("burner_records_enable_note")
-            ) { controller?.turnOn() }
+                    : sidecarText("burner_records_enable_note"),
+                run: Press.turnMailOn(acts: controller))
         } else {
             KitButton(
                 action: KitAction(label: sidecarText("burner_records_check")) { controller?.checkNow() },

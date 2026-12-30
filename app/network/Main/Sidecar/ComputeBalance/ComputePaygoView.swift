@@ -61,7 +61,7 @@ private struct ComputePaygoFollowing: View {
             id: { _ in paygo.ask.kindId + " " + paygo.ask.stateId },
             onClose: { controller?.askPaygo("") }
         ) {
-            ComputePaygoSheet(question: $0, typed: $typed) { controller?.setPaygoLimit($0, $1) }
+            ComputePaygoSheet(question: $0, typed: $typed, onLimit: Press.setSpendLimit(acts: controller))
         }
         .kitOnChange(of: paygo.ask.stateId == SdkSidecarComputeActionDone) { isDone in
             if isDone {

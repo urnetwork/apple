@@ -119,9 +119,7 @@ private struct StorageCopiesPage: View {
         }
         switch row.actionId {
         case SdkSidecarStorageCopyActionAdd:
-            return .act(KitAction(label: sidecarText("storage_copy_add"), isEnabled: isIdle) {
-                controller?.keep(on: row)
-            })
+            return .act(Press.keepCopy(row, isIdle: isIdle, acts: controller))
         case SdkSidecarStorageCopyActionRemove:
             return .act(remove)
         case SdkSidecarStorageCopyActionTakeOver:

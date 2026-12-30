@@ -155,6 +155,19 @@ struct ComputeChangeTests {
     }
 
     /// What is sent is what was on the screen.
+    /// The screen's own press (owner decision 1724).
+    @Test func aPlanChangeIsSentByItsPressAndARefusalIsSaid() {
+        let acts = Acts()
+        let kind = SdkSidecarComputeChangeKeep
+        let line = SdkSidecarComputeChangeLineKeep
+        ComputeChangeQuestion(asking(kind, line), acts: acts)?.send?.run()
+        #expect(acts.made == ["send now"])
+        let refused = ComputeChangeQuestion(
+            asking(kind, line, SdkSidecarComputeActionFailed, errorId: SdkSidecarComputeErrorPlanPayer), acts: acts
+        )
+        #expect(refused?.failed == sidecarText("compute_change_payer"))
+    }
+
     @Test func theAnswerNamesWhatWasSeen() {
         let acts = Acts()
         let kind = SdkSidecarComputeChangeToOther

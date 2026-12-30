@@ -143,10 +143,7 @@ private struct SetUpPage: View {
                     leaving(screen)
                 case SetUpName.words:
                     KitButton(
-                        action: KitAction(
-                            label: sidecarText("set_up_wrote_down"), isEnabled: !screen.isOffline,
-                            run: once { confirm { $0.wroteDown() } }
-                        ),
+                        action: settled(Press.wroteDown(screen) { act in confirm { act($0) } }),
                         weight: .primary,
                         isFullWidth: true,
                         isBusy: isConfirming
@@ -187,13 +184,7 @@ private struct SetUpPage: View {
             }
         } else {
             KitButton(
-                action: KitAction(label: sidecarText("set_up_action"), isEnabled: controller != nil) {
-                    if screen.setsUpAtOnce {
-                        confirm { $0.begin() }
-                    } else {
-                        controller?.begin()
-                    }
-                },
+                action: Press.setUp(screen, acts: controller) { act in confirm { act($0) } },
                 weight: .primary,
                 isFullWidth: true,
                 isBusy: isConfirming
@@ -243,6 +234,11 @@ private struct SetUpPage: View {
 
     private func once(_ act: @escaping () -> Void) -> () -> Void {
         { if isSettled { act() } }
+    }
+
+    /// The same press, taken only once the page stands still.
+    private func settled(_ action: KitAction) -> KitAction {
+        KitAction(label: action.label, isEnabled: action.isEnabled, run: once(action.run))
     }
 
     private func leave() {

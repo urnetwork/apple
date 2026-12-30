@@ -421,7 +421,7 @@ private struct RevokePlanStep: View {
     private var revoke: KitAction {
         let revocation = self.revocation
         let label = sidecarText(revocation.lost == nil ? "agent_prefs_revoke" : "other_device_files_confirm")
-        let revoke = KitAction(label: label, isDanger: true) { controller?.revoke(revocation) }
+        let revoke = Press.revoke(revocation, label: label, acts: controller)
         return KitAction(label: revoke.label, isDanger: true, isEnabled: revocation.canRevoke && controller != nil) {
             confirmation = KitConfirmation(
                 title: revocation.isRemoved

@@ -179,11 +179,7 @@ private struct WaitingPage: View {
 
     private var foot: some View {
         KitButton(
-            action: KitAction(
-                label: String(localized: "Continue"),
-                isEnabled: controller != nil && screen?.isOffline == false
-                    && !code.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
-            ) { controller?.enter(code: code) },
+            action: Press.enter(code: code, isOffline: screen?.isOffline, acts: controller),
             weight: .primary,
             isFullWidth: true,
             isBusy: screen?.isTrying == true

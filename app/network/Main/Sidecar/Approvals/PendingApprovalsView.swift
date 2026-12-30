@@ -404,18 +404,11 @@ private struct PendingApprovalPage: View {
         if PendingApprovalWords.isRefusedOnItsPage(approval) {
             return KitAction(label: sidecarText("team_wait_refuse"), isEnabled: isIdle, run: openDevice)
         }
-        return KitAction(label: sidecarText("bot_run_deny"), isEnabled: approval.canDeny && isIdle) {
-            controller?.deny(approval)
-        }
+        return Press.deny(approval, isIdle: isIdle, acts: controller)
     }
 
     private var approve: KitAction {
-        KitAction(
-            label: sidecarText("bot_run_approve"),
-            isEnabled: approval.canApprove && isIdle, needsAll: true
-        ) {
-            controller?.approve(approval)
-        }
+        Press.approve(approval, isIdle: isIdle, acts: controller)
     }
 
     private var revoke: KitAction {

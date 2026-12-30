@@ -46,9 +46,7 @@ private struct InboxEditForm: View {
             BurnerSaid(words: said) {
                 KitButtonPair(
                     secondary: KitAction(label: String(localized: "Cancel")) { onClose(false) },
-                    primary: KitAction(label: String(localized: "Save"), isEnabled: screen?.canSave == true) {
-                        controller?.save()
-                    },
+                    primary: Press.saveInbox(canSave: screen?.canSave == true, acts: controller),
                     isBusy: screen?.isRunning(SdkSidecarMailInboxActSave) == true
                 )
             }
@@ -111,7 +109,7 @@ private struct InboxEditForm: View {
                     sidecarText("burner_inbox_delete_line", burnerAddress(screen.address)),
                     screen.isOnly ? sidecarText("burner_inbox_delete_only") : nil,
                 ].compactMap { $0 }.joined(separator: " "),
-                action: KitAction(label: label, isDanger: true) { controller?.delete(screen.address) }
+                action: Press.deleteInbox(screen.address, label: label, acts: controller)
             )
         }
     }

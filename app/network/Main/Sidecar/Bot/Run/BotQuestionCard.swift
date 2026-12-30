@@ -55,9 +55,7 @@ struct BotQuestionCard: View {
     private var actions: [KitAction] {
         var actions: [KitAction] = []
         if !question.isOneTap || question.canSend {
-            actions.append(KitAction(
-                label: String(localized: "Send"), isEnabled: question.canSend && !question.isSending
-            ) { controller?.send(question.id) })
+            actions.append(Press.answer(question, acts: controller))
         }
         if question.canSendRecommended {
             actions.append(KitAction(

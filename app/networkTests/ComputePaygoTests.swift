@@ -392,6 +392,32 @@ struct ComputePaygoTests {
         #expect(ComputePaygoQuestion(paygo(), acts: Acts()) == nil)
     }
 
+    /// The screen's own press (owner decision 1724): what is sent, and what
+    /// the page says when it is refused.
+    @Test func aPressTurnsItOnOrOffAndARefusalIsSaid() throws {
+        for kindId in [Self.on, Self.off] {
+            let acts = Acts()
+            try #require(ComputePaygoQuestion(asking(kindId), acts: acts)).send.run()
+            #expect(acts.made == ["send now"])
+            let refused = try #require(ComputePaygoQuestion(asking(
+                kindId, SdkSidecarComputeActionFailed, errorId: SdkSidecarComputeErrorOfferChanged
+            ), acts: acts))
+            #expect(refused.notice == sidecarText("compute_paygo_changed"))
+        }
+    }
+
+    @Test func aTypedSpendingLimitIsSetAndARefusalIsSaidUnderIt() throws {
+        let acts = Acts()
+        Press.setSpendLimit(acts: acts)(SdkSidecarComputePaygoCap, "200")
+        #expect(acts.made == [SdkSidecarComputePaygoCap + " 200"])
+        let question = try #require(ComputePaygoQuestion(asking(Self.on, revision: "") {
+            $0.limitId = SdkSidecarComputePaygoCap
+            $0.limitReasonId = SdkSidecarComputePaygoLimitAmount
+        }, acts: acts))
+        #expect(question.fields.first { $0.id == SdkSidecarComputePaygoCap }?.note
+            == sidecarText("compute_paygo_limit_amount"))
+    }
+
     @Test func aRefusalSaysWhy() throws {
         func said(_ kindId: String, _ errorId: String) throws -> String? {
             let question = try #require(

@@ -190,10 +190,7 @@ private struct StorageBringBackPage: View {
             }
             if let error { EntryError(text: error) }
             KitButton(
-                action: KitAction(
-                    label: sidecarText("storage_back_bring", sidecarSize(screen.chosenByteCount)),
-                    isEnabled: screen.can.bring
-                ) { controller?.bringBack() },
+                action: Press.bringBack(screen, acts: controller),
                 weight: .primary,
                 isFullWidth: true,
                 isBusy: screen.actId == SdkSidecarStorageBringBackActBring

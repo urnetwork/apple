@@ -85,12 +85,8 @@ struct BotRequestCard: View {
             }
         case SdkSidecarRunRequestConfirm:
             KitAttention(title: title, message: message(), actions: [
-                KitAction(label: sidecarText("yes"), isEnabled: canAnswer, needsAll: true) {
-                    controller?.confirm(request.id, true)
-                },
-            ], refuse: KitAction(label: sidecarText("no"), isEnabled: canAnswer) {
-                controller?.confirm(request.id, false)
-            })
+                Press.confirm(request.id, true, canAnswer: canAnswer, acts: controller),
+            ], refuse: Press.confirm(request.id, false, canAnswer: canAnswer, acts: controller))
         case SdkSidecarRunRequestInput:
             KitPinned {
                 KitAttention(title: title, message: message(), actions: [])

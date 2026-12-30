@@ -82,7 +82,7 @@ private struct SearchPage: View {
             }
             .padding(.top, shown.body == .content ? 0 : KitSpace.gap(.block))
         }
-        .sidecarSearch(text, in: controller) { controller?.setText($0) }
+        .sidecarSearch(text, in: controller, tell: Press.search(acts: controller))
         .burnerSheet(isChoosing ? screen : nil, onClose: { isChoosing = false }) { screen in
             SearchPlaceSheet(screen: screen) { isChoosing = false } onChoose: { scope in
                 isChoosing = false
@@ -210,9 +210,9 @@ private struct SearchPage: View {
     /// download they allow, or the network.
     @ViewBuilder
     private func asks(_ screen: SearchScreen) -> some View {
-        if !screen.errorId.isEmpty {
+        if let words = SearchWords.failed(screen.errorId) {
             KitSection {
-                KitMessage(text: sidecarText("burner_search_unavailable"), action: retry, isInCard: true)
+                KitMessage(text: words, action: retry, isInCard: true)
             }
         }
         if screen.isGroupUnavailable {
@@ -346,6 +346,11 @@ private struct SearchPlaceSheet: View {
 }
 
 enum SearchWords {
+    /// What stands where a search couldn't be made, nil where it could.
+    static func failed(_ errorId: String) -> String? {
+        errorId.isEmpty ? nil : sidecarText("burner_search_unavailable")
+    }
+
     /// What was searched, by what, and how much of it shows.
     static func status(_ screen: SearchScreen) -> String? {
         let count = screen.matches.rows.count

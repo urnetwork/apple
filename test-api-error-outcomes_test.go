@@ -429,7 +429,8 @@ func TestEveryAccountChangeWordsAFailureByTheSdksKind(t *testing.T) {
 		`bittensorFlow.onUnsure = { _ = await networkUserViewModel?.refreshNetworkUser() }`,
 		`addError = apiFailureText(error, failed: String(localized: "We couldn't add the sign-in method. Try again."))`,
 	)
-	adds, failures := strings.Count(sheetCode, "try await api.addAuth(args)"), strings.Count(sheetCode, "await addFailed(error, generic: ")
+	// every add of the sheet, in whichever form it is called
+	adds, failures := strings.Count(sheetCode, "api.addAuth("), strings.Count(sheetCode, "await addFailed(error, generic: ")
 	if adds == 0 || failures != adds {
 		t.Errorf("%s adds a sign-in method in %d places and ends %d of them through addFailed", sheet, adds, failures)
 	}

@@ -414,3 +414,49 @@ func TestSigningInSaysAnUnknownOutcome(t *testing.T) {
 		t.Errorf("%s says that the network wasn't created after it was", content)
 	}
 }
+
+// Every add of a sign-in method, a change of the network's name and a change
+// of the caller's own leaderboard row word a failure by the sdk's kind. The
+// root cause: an added wallet, email or phone, a new name and the leaderboard
+// showed the call's own text ("Post ...: context deadline exceeded"), which
+// says nothing of a change that may have been made; and an add whose line
+// says to check the list left the list as it was read before.
+func TestEveryAccountChangeWordsAFailureByTheSdksKind(t *testing.T) {
+	const sheet = "app/network/Main/Account/Settings/AddAuthSheet.swift"
+	sheetCode := apiOutcomesCode(t, sheet)
+	apiOutcomesRequire(t, sheet, sheetCode,
+		`private func addFailed(_ error: Error, generic: String) async { isAdding = false addError = addAuthFailureText(error, generic: generic) if ApiFailure.of(error)?.outcomeUnknown == true { _ = await networkUserViewModel?.refreshNetworkUser() } }`,
+		`bittensorFlow.onUnsure = { _ = await networkUserViewModel?.refreshNetworkUser() }`,
+		`addError = apiFailureText(error, failed: String(localized: "We couldn't add the sign-in method. Try again."))`,
+	)
+	adds, failures := strings.Count(sheetCode, "try await api.addAuth(args)"), strings.Count(sheetCode, "await addFailed(error, generic: ")
+	if adds == 0 || failures != adds {
+		t.Errorf("%s adds a sign-in method in %d places and ends %d of them through addFailed", sheet, adds, failures)
+	}
+	const flow = "app/network/Main/Account/Settings/AddAuthBittensorFlow.swift"
+	apiOutcomesRequire(t, flow, apiOutcomesCode(t, flow),
+		`if ApiFailure.of(error)?.outcomeUnknown == true { await onUnsure() }`,
+	)
+	const name = "app/network/Main/Account/Profile/ProfileViewModel.swift"
+	nameCode := apiOutcomesCode(t, name)
+	if n := strings.Count(nameCode, `self.networkNameError = apiFailureText(error, failed: sidecarText("something_went_wrong"))`); n != 2 {
+		t.Errorf("%s words %d failed changes of the name by the sdk's kind, want 2 (change, claim)", name, n)
+	}
+	if n := strings.Count(nameCode, "continuation.resume(throwing: ApiRefusedError(message: errMsg))"); n != 2 {
+		t.Errorf("%s throws %d typed refusals, want 2 (change, claim)", name, n)
+	}
+	const board = "app/network/Main/Leaderboard/PointsLeaderboardStore.swift"
+	boardCode := apiOutcomesCode(t, board)
+	apiOutcomesRequire(t, board, boardCode,
+		`apiFailureText(error, failed: sidecarText("something_went_wrong"))`,
+		`completion(pointsLeaderboardChangeFailureText(err))`,
+		`completion(.failure(.message(pointsLeaderboardChangeFailureText(err))))`,
+		`let error = vc.getErrorMessage().isEmpty ? "" : sidecarText("something_went_wrong")`,
+	)
+	own := regexp.MustCompile(`(addError = |networkNameError = |completion\(|\.message\()(err|error)\.localizedDescription|"[^"]*\\\(error\.localizedDescription\)"`)
+	for rel, code := range map[string]string{sheet: sheetCode, name: nameCode, board: boardCode} {
+		if m := own.FindString(code); m != "" {
+			t.Errorf("%s still shows the call's own text: %s", rel, m)
+		}
+	}
+}

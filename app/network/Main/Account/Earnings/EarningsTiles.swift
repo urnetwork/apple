@@ -19,8 +19,8 @@ import URnetworkSdk
 /// app, and Sign fleet binding, where this device signs the binding a fleet
 /// operator who runs the fleet by hand builds on ur.io. A claimed network sees
 /// its fleet's UID and the validator's rank and selection, and a link to its
-/// spot. Every claim prompt warns that a fleet ranked 201 or lower earns
-/// nothing.
+/// spot; one whose spot hasn't started sees when it does. Every claim prompt
+/// warns that a fleet ranked 201 or lower earns nothing.
 struct Top200Tile: View {
 
     @EnvironmentObject var themeManager: ThemeManager
@@ -52,14 +52,21 @@ struct Top200Tile: View {
                 }
             }
 
-            HStack(alignment: .firstTextBaseline, spacing: KitSpace.s) {
-                Text(verbatim: ProtocolFormat.rank(tile.position))
-                    .font(themeManager.currentTheme.titleCondensedFont)
-                    .foregroundColor(themeManager.currentTheme.textColor)
-                Text(verbatim: ProtocolText.earningsProjected(margin: tile.margin))
-                    .font(themeManager.currentTheme.secondaryBodyFont)
-                    .foregroundColor(themeManager.currentTheme.textMutedColor)
-                    .fixedSize(horizontal: false, vertical: true)
+            if let position = tile.position {
+                HStack(alignment: .firstTextBaseline, spacing: KitSpace.s) {
+                    Text(verbatim: ProtocolFormat.rank(position))
+                        .font(themeManager.currentTheme.titleCondensedFont)
+                        .foregroundColor(themeManager.currentTheme.textColor)
+                    Text(verbatim: ProtocolText.earningsProjected(margin: tile.margin))
+                        .font(themeManager.currentTheme.secondaryBodyFont)
+                        .foregroundColor(themeManager.currentTheme.textMutedColor)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+            }
+
+            if case .starts(let start, _) = tile.action {
+                ProtocolSpotStartLine(start: start)
+                    .accessibilityIdentifier("earnings.top200.starts")
             }
 
             if let fleet = tile.fleet {
@@ -76,7 +83,7 @@ struct Top200Tile: View {
                 claimingSoon
             case .claim:
                 claimFlow
-            case .claimed(let signs):
+            case .starts(_, let signs), .claimed(let signs):
                 Text("Emission is paid to your coldkey directly. A binding lasts up to 12 epochs, then it has to be renewed.")
                     .font(themeManager.currentTheme.secondaryBodyFont)
                     .foregroundColor(themeManager.currentTheme.textMutedColor)

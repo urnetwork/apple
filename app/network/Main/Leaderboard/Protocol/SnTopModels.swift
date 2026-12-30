@@ -103,6 +103,14 @@ struct SnTopFleetInfo: Equatable, Identifiable {
     }
 }
 
+/// A claimed spot that hasn't started, on the caller's own row.
+struct SnTopSpotStartInfo: Equatable {
+    /// the first epoch the spot holds
+    var epoch: Int64
+    /// about when that epoch starts; nil while the server doesn't know
+    var date: Date? = nil
+}
+
 /// One ranked network. Anonymous rows carry no name and no network id.
 struct SnTopRowInfo: Equatable, Identifiable {
     /// 1-based, no ties
@@ -131,6 +139,8 @@ struct SnTopRowInfo: Equatable, Identifiable {
     var isMe: Bool = false
     /// empty when unclaimed
     var fleets: [SnTopFleetInfo] = []
+    /// the caller's claimed spot that hasn't started; nil for none
+    var start: SnTopSpotStartInfo? = nil
 
     var id: Int {
         position
@@ -199,6 +209,8 @@ struct SnTopTileInfo: Equatable {
         case none
         /// the server prompts the network to claim
         case claim
+        /// the network claimed a spot that hasn't started, ranked or not
+        case starts
         /// the network holds a claimed fleet
         case claimed
     }
@@ -209,7 +221,7 @@ struct SnTopTileInfo: Equatable {
         case claim
         /// binding closed: claiming opens soon
         case claimingSoon
-        /// binding open, claimed: Sign fleet binding
+        /// binding open, claimed or starting: Sign fleet binding
         case sign
     }
 

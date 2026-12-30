@@ -252580,185 +252580,6 @@
         }
       }
     },
-    "Running many proxies? Ask about the Embed plan: %@" : {
-      "comment" : "One line under a notice that hosted proxies are becoming part of Pro (hosted_proxies_grace, hosted_proxies_pro_required, pro_features_stopped_grace_message): someone who runs many hosted proxies can ask about the Embed plan, URnetwork's plan for companies. {address} is \"ur.io/embed\", shown as a link where the screen can; never translate it. It is a request that starts a review, so the line says ask, and names no price and no approval. Never shown in the iPhone, Mac App Store or Android apps, whose stores restrict pointing at other ways to pay. Embed is the plan's name: keep it as it is.",
-      "localizations" : {
-        "ar" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "هل تشغّل عددًا كبيرًا من الوكلاء؟ اسأل عن خطة Embed: %@"
-          }
-        },
-        "cs" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Provozujete hodně proxy? Zeptejte se na plán Embed: %@"
-          }
-        },
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Du betreibst viele Proxys? Frag nach dem Embed-Tarif: %@"
-          }
-        },
-        "el" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Χρησιμοποιείτε πολλούς διακομιστές μεσολάβησης; Ρωτήστε για το πρόγραμμα Embed: %@"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Running many proxies? Ask about the Embed plan: %@"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "¿Usas muchos proxies? Pregunta por el plan Embed: %@"
-          }
-        },
-        "es-419" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "¿Usas muchos proxies? Pregunta por el plan Embed: %@"
-          }
-        },
-        "es-MX" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "¿Usas muchos proxies? Pregunta por el plan Embed: %@"
-          }
-        },
-        "fa" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "پروکسی‌های زیادی اجرا می‌کنید؟ دربارهٔ طرح Embed بپرسید: %@"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Vous utilisez beaucoup de proxys ? Renseignez-vous sur l’offre Embed : %@"
-          }
-        },
-        "he" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "מפעילים הרבה שרתי פרוקסי? אפשר לשאול על תוכנית Embed: %@"
-          }
-        },
-        "hi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "बहुत सारी प्रॉक्सी चला रहे हैं? Embed योजना के बारे में पूछें: %@"
-          }
-        },
-        "id" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Menjalankan banyak proxy? Tanyakan tentang paket Embed: %@"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Usi molti proxy? Chiedi informazioni sul piano Embed: %@"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "多数のプロキシをお使いですか？Embed プランについてお問い合わせください：%@"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "프록시를 많이 운영하시나요? Embed 플랜을 문의하세요: %@"
-          }
-        },
-        "nl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Gebruik je veel proxy's? Vraag naar het Embed-abonnement: %@"
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Używasz wielu serwerów proxy? Zapytaj o plan Embed: %@"
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Usa muitos proxies? Pergunte sobre o plano Embed: %@"
-          }
-        },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Usa muitos proxies? Pergunte sobre o plano Embed: %@"
-          }
-        },
-        "pt-PT" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Utiliza muitos proxies? Pergunte pelo plano Embed: %@"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Используете много прокси? Спросите о тарифе Embed: %@"
-          }
-        },
-        "sv" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Kör du många proxyer? Fråga om Embed-planen: %@"
-          }
-        },
-        "th" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "ใช้พร็อกซีจำนวนมากใช่ไหม สอบถามเกี่ยวกับแพ็กเกจ Embed: %@"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Çok sayıda proxy mi çalıştırıyorsunuz? Embed planını sorun: %@"
-          }
-        },
-        "uk" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Використовуєте багато проксі? Запитайте про план Embed: %@"
-          }
-        },
-        "vi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Bạn đang chạy nhiều proxy? Hãy hỏi về gói Embed: %@"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "需要运行大量代理？欢迎咨询 Embed 方案：%@"
-          }
-        },
-        "zh-HK" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "需要運行大量代理？歡迎查詢 Embed 方案：%@"
-          }
-        }
-      }
-    },
     "Safety rule" : {
       "comment" : "A short label on a blocked or locally routed split-rule activity row whose traffic URnetwork safety rules kept off the network.",
       "localizations" : {
@@ -282340,6 +282161,185 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "規格"
+          }
+        }
+      }
+    },
+    "Special proxy needs? Tell us about your use case: %@" : {
+      "comment" : "One line under a notice that hosted proxies are part of Pro (hosted_proxies_grace, hosted_proxies_pro_required_message, pro_features_stopped_grace_message): someone whose needs go beyond the plans can write to us about what they want to do with proxies. {address} is \"support@ur.io\", an email address and a mail link where the screen can; never translate it. The line names no plan and no price, and promises nothing. Never shown in the iPhone, Mac App Store or Android apps.",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "هل لديك متطلبات خاصة بشأن الوكلاء؟ أخبرنا كيف تريد استخدامها: %@"
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Máte zvláštní požadavky na proxy? Popište nám, k čemu je potřebujete: %@"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Du brauchst Proxys für etwas Besonderes? Beschreib uns deinen Anwendungsfall: %@"
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Έχετε ειδικές απαιτήσεις για διακομιστές μεσολάβησης; Περιγράψτε μας πώς θέλετε να τους χρησιμοποιήσετε: %@"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Special proxy needs? Tell us about your use case: %@"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "¿Tienes requisitos especiales para tus proxies? Cuéntanos tu caso de uso: %@"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "¿Tienes requisitos especiales para tus proxies? Cuéntanos tu caso de uso: %@"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "¿Tienes requisitos especiales para tus proxies? Cuéntanos tu caso de uso: %@"
+          }
+        },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "نیاز ویژه‌ای به پروکسی دارید؟ دربارهٔ کاربردتان به ما بگویید: %@"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vous avez des besoins particuliers en matière de proxys ? Décrivez-nous votre cas d’utilisation : %@"
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "יש לכם דרישות מיוחדות בנושא שרתי פרוקסי? ספרו לנו לאיזה שימוש אתם צריכים אותם: %@"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "प्रॉक्सी को लेकर कोई खास ज़रूरत है? हमें बताएँ कि आप उनका इस्तेमाल किसलिए करना चाहते हैं: %@"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Punya kebutuhan proxy khusus? Ceritakan kasus penggunaan Anda kepada kami: %@"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hai esigenze particolari per i proxy? Raccontaci il tuo caso d'uso: %@"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "プロキシについて特別なご要望がありますか？ご利用の目的をお聞かせください：%@"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "프록시와 관련해 특별한 요구 사항이 있으신가요? 사용 사례를 알려 주세요: %@"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Heb je speciale wensen voor proxy's? Vertel ons waarvoor je ze wilt gebruiken: %@"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Masz szczególne potrzeby dotyczące serwerów proxy? Opisz nam swój przypadek użycia: %@"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tem requisitos especiais para os seus proxies? Descreva-nos o seu caso de utilização: %@"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tem requisitos especiais para seus proxies? Conte para nós o seu caso de uso: %@"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tem requisitos especiais para os seus proxies? Descreva-nos o seu caso de utilização: %@"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Нужны прокси для особой задачи? Расскажите нам, как вы хотите их использовать: %@"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Har du särskilda behov av proxyer? Berätta för oss vad du vill använda dem till: %@"
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "มีความต้องการพิเศษเกี่ยวกับพร็อกซีใช่ไหม บอกเราว่าคุณต้องการใช้งานอย่างไร: %@"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Proxy'lerle ilgili özel bir talebiniz mi var? Kullanım amacınızı bize anlatın: %@"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Потрібні проксі для особливого завдання? Розкажіть нам, як ви хочете їх використовувати: %@"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bạn có yêu cầu đặc biệt về proxy? Hãy cho chúng tôi biết bạn muốn dùng chúng như thế nào: %@"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "对代理有特殊需求？请告诉我们您的使用场景：%@"
+          }
+        },
+        "zh-HK" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "對代理有特別需求？請告訴我們你的使用情況：%@"
           }
         }
       }
@@ -398048,6 +398048,364 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "你已取得席位"
+          }
+        }
+      }
+    },
+    "Your spot starts with epoch %lld, around %@." : {
+      "comment" : "Earnings Top 200 tile and the Protocol leaderboard's own card, for a network that claimed a spot which hasn't started (sdk SnTopRow.StartsText). {epoch} is the epoch's number, {date} an estimated local date with its year and without a time; in some languages the date ends in a period itself, so it can't end the sentence there. 'Spot' is the word of claim_your_spot, 'epoch' the word of epoch_row_title.",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "يبدأ مكانك مع الفترة %1$lld، في حوالي %2$@."
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vaše místo začne platit od epochy %1$lld, přibližně %2$@."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dein Platz beginnt mit Epoche %1$lld, etwa am %2$@."
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Η θέση σας ξεκινά με την εποχή %1$lld, περίπου στις %2$@."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your spot starts with epoch %1$lld, around %2$@."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu puesto empieza con la época %1$lld, aproximadamente el %2$@."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu lugar empieza con la época %1$lld, aproximadamente el %2$@."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu lugar empieza con la época %1$lld, aproximadamente el %2$@."
+          }
+        },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "جایگاه شما با دورهٔ %1$lld آغاز می‌شود، حدود %2$@."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Votre place commence avec l’époque %1$lld, vers le %2$@."
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "המקום שלכם מתחיל בתקופה %1$lld, בערך ב-%2$@."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "आपकी जगह एपोक %1$lld से शुरू होगी, लगभग %2$@ को।"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tempat Anda dimulai pada epoch %1$lld, sekitar %2$@."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Il tuo posto inizia con l’epoca %1$lld (circa %2$@)."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "あなたの枠はエポック %1$lld から始まります（%2$@ 頃）。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "자리는 에포크 %1$lld부터 시작됩니다(%2$@경)."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Je plek begint met epoch %1$lld, rond %2$@."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Twoje miejsce zaczyna się od epoki %1$lld, około %2$@."
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O seu lugar começa com a época %1$lld, por volta de %2$@."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sua vaga começa com a época %1$lld, por volta de %2$@."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O seu lugar começa com a época %1$lld, por volta de %2$@."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ваше место начнёт действовать примерно %2$@, с эпохи %1$lld."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Din plats börjar med epok %1$lld, omkring %2$@."
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ที่ของคุณจะเริ่มในอีพอค %1$lld ประมาณวันที่ %2$@"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Yeriniz %1$lld dönemiyle başlar (%2$@ civarı)."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ваше місце почне діяти приблизно %2$@, з епохи %1$lld."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chỗ của bạn bắt đầu từ epoch %1$lld, khoảng %2$@."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "您的席位从第 %1$lld 个周期开始生效，大约在 %2$@。"
+          }
+        },
+        "zh-HK" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你的席位從第 %1$lld 個週期開始生效，大約在 %2$@。"
+          }
+        }
+      }
+    },
+    "Your spot starts with epoch %lld." : {
+      "comment" : "top200_starts_epoch while the epoch's date isn't known. {epoch} is the epoch's number.",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "يبدأ مكانك مع الفترة %lld."
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vaše místo začne platit od epochy %lld."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dein Platz beginnt mit Epoche %lld."
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Η θέση σας ξεκινά με την εποχή %lld."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your spot starts with epoch %lld."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu puesto empieza con la época %lld."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu lugar empieza con la época %lld."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu lugar empieza con la época %lld."
+          }
+        },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "جایگاه شما با دورهٔ %lld آغاز می‌شود."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Votre place commence avec l’époque %lld."
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "המקום שלכם מתחיל בתקופה %lld."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "आपकी जगह एपोक %lld से शुरू होगी।"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tempat Anda dimulai pada epoch %lld."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Il tuo posto inizia con l’epoca %lld."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "あなたの枠はエポック %lld から始まります。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "자리는 에포크 %lld부터 시작됩니다."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Je plek begint met epoch %lld."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Twoje miejsce zaczyna się od epoki %lld."
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O seu lugar começa com a época %lld."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sua vaga começa com a época %lld."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O seu lugar começa com a época %lld."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ваше место начнёт действовать с эпохи %lld."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Din plats börjar med epok %lld."
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ที่ของคุณจะเริ่มในอีพอค %lld"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Yeriniz %lld dönemiyle başlar."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ваше місце почне діяти з епохи %lld."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chỗ của bạn bắt đầu từ epoch %lld."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "您的席位从第 %lld 个周期开始生效。"
+          }
+        },
+        "zh-HK" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你的席位從第 %lld 個週期開始生效。"
           }
         }
       }

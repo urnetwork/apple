@@ -1024926,6 +1024926,185 @@
         }
       }
     },
+    "storage_clash_git" : {
+      "comment" : "Moving storage, a clash: it holds a git repository's history, which this version doesn't merge on any device. A line under it says what each answer does",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "لا يمكن لهذا الإصدار دمج مستودعات Git بعد"
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tato verze zatím neumí sloučit repozitáře Git"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Diese Version kann Git-Repositorys noch nicht zusammenführen"
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Αυτή η έκδοση δεν μπορεί ακόμη να συγχωνεύσει αποθετήρια Git"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This version can’t merge git repositories yet"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esta versión aún no puede combinar repositorios de Git"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esta versión aún no puede combinar repositorios de Git"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esta versión aún no puede combinar repositorios de Git"
+          }
+        },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "این نسخه هنوز نمی‌تواند مخزن‌های Git را ادغام کند"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cette version ne peut pas encore fusionner les dépôts Git"
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "הגרסה הזו עדיין לא יכולה למזג מאגרי Git"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "यह वर्शन अभी Git रिपॉज़िटरी मर्ज नहीं कर सकता"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Versi ini belum bisa menggabungkan repositori Git"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Questa versione non può ancora unire i repository Git"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "このバージョンでは、Gitリポジトリの統合はまだできません"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이 버전에서는 아직 Git 저장소를 병합할 수 없습니다"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deze versie kan Git-repository’s nog niet samenvoegen"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ta wersja nie potrafi jeszcze scalać repozytoriów Git"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esta versão ainda não consegue juntar repositórios Git"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esta versão ainda não consegue mesclar repositórios Git"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esta versão ainda não consegue juntar repositórios Git"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Эта версия пока не умеет объединять репозитории Git"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Den här versionen kan inte slå ihop Git-kodförråd än"
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "เวอร์ชันนี้ยังรวมที่เก็บ Git ไม่ได้"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bu sürüm Git depolarını henüz birleştiremiyor"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ця версія поки не вміє об’єднувати репозиторії Git"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Phiên bản này chưa thể gộp các kho Git"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "此版本尚不能合并 Git 仓库"
+          }
+        },
+        "zh-HK" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "此版本尚未能合併 Git 儲存庫"
+          }
+        }
+      }
+    },
     "storage_clash_keep_both" : {
       "comment" : "Moving storage, a clash: keeps both repos",
       "localizations" : {
@@ -1105524,6 +1105703,364 @@
         }
       }
     },
+    "storage_stays_git" : {
+      "comment" : "Why something didn't come into the network's storage: a git repository whose history this version doesn't carry over on any device. It is whole where it was.",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "لا يمكن لهذا الإصدار نقل سجل Git الخاص به بعد. يبقى في مكانه."
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tato verze zatím neumí přenést jeho historii Gitu. Zůstává tam, kde je."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Diese Version kann den Git-Verlauf davon noch nicht übernehmen. Es bleibt, wo es ist."
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Αυτή η έκδοση δεν μπορεί ακόμη να μεταφέρει το ιστορικό Git του. Μένει εκεί που είναι."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This version can’t bring its git history over yet. It stays where it is."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esta versión aún no puede traer su historial de Git. Se queda donde está."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esta versión aún no puede traer su historial de Git. Se queda donde está."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esta versión aún no puede traer su historial de Git. Se queda donde está."
+          }
+        },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "این نسخه هنوز نمی‌تواند تاریخچهٔ Git آن را منتقل کند. همان‌جا که هست می‌ماند."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cette version ne peut pas encore transférer son historique Git. Il reste où il est."
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "הגרסה הזו עדיין לא יכולה להעביר את היסטוריית Git שלו. הוא נשאר במקומו."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "यह वर्शन अभी इसका Git इतिहास नहीं ला सकता। यह जहाँ है वहीं रहता है।"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Versi ini belum bisa memindahkan riwayat Git-nya. Repositori ini tetap di tempatnya."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Questa versione non può ancora trasferire la sua cronologia Git. Resta dov’è."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "このバージョンでは、Gitの履歴をまだ移せません。今の場所に残ります。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이 버전에서는 아직 Git 기록을 옮길 수 없습니다. 지금 있는 곳에 그대로 남습니다."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deze versie kan de Git-geschiedenis ervan nog niet overzetten. Het blijft waar het is."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ta wersja nie potrafi jeszcze przenieść jego historii Git. Zostaje tam, gdzie jest."
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esta versão ainda não consegue trazer o histórico Git dele. Fica onde está."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esta versão ainda não consegue trazer o histórico do Git dele. Ele fica onde está."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esta versão ainda não consegue trazer o histórico Git dele. Fica onde está."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Эта версия пока не умеет переносить его историю Git. Он остаётся на своём месте."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Den här versionen kan inte föra över dess Git-historik än. Det blir kvar där det är."
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "เวอร์ชันนี้ยังย้ายประวัติ Git ของรายการนี้ไม่ได้ รายการจะอยู่ที่เดิม"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bu sürüm Git geçmişini henüz taşıyamıyor. Olduğu yerde kalır."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ця версія поки не вміє переносити його історію Git. Він залишається на своєму місці."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Phiên bản này chưa thể chuyển lịch sử Git của kho này. Kho vẫn ở nguyên chỗ cũ."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "此版本尚不能转移它的 Git 历史记录。它会留在原处。"
+          }
+        },
+        "zh-HK" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "此版本尚未能轉移它的 Git 歷史記錄。它會留在原處。"
+          }
+        }
+      }
+    },
+    "storage_stays_git_file" : {
+      "comment" : "Account > Storage > Bring files back: why a git repository in the picked files stays out, on every device. git clone is a command and stays as it is",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "لا يمكن لهذا الإصدار استعادة سجل Git بعد. يبقى ملف Git في النسخة المصدّرة. يمكنك فتحه باستخدام git clone."
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tato verze zatím neumí vrátit historii Gitu. Soubor Git zůstává v exportu. Otevřete ho pomocí git clone."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Diese Version kann den Git-Verlauf noch nicht zurückholen. Die Git-Datei bleibt im Export. Du kannst sie mit git clone öffnen."
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Αυτή η έκδοση δεν μπορεί ακόμη να επαναφέρει το ιστορικό Git. Το αρχείο Git μένει στην εξαγωγή. Μπορείτε να το ανοίξετε με git clone."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This version can’t bring git history back yet. The git file stays in the export. You can open it with git clone."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esta versión aún no puede recuperar el historial de Git. El archivo de Git se queda en la exportación. Puedes abrirlo con git clone."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esta versión aún no puede recuperar el historial de Git. El archivo de Git se queda en la exportación. Puedes abrirlo con git clone."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esta versión aún no puede recuperar el historial de Git. El archivo de Git se queda en la exportación. Puedes abrirlo con git clone."
+          }
+        },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "این نسخه هنوز نمی‌تواند تاریخچهٔ Git را برگرداند. فایل Git در برون‌بری می‌ماند. می‌توانید آن را با git clone باز کنید."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cette version ne peut pas encore restaurer l’historique Git. Le fichier Git reste dans l’export. Vous pouvez l’ouvrir avec git clone."
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "הגרסה הזו עדיין לא יכולה להחזיר את היסטוריית Git. קובץ ה־Git נשאר בייצוא. אפשר לפתוח אותו עם git clone."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "यह वर्शन अभी Git इतिहास वापस नहीं ला सकता। Git फ़ाइल एक्सपोर्ट में रहती है। आप इसे git clone से खोल सकते हैं।"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Versi ini belum bisa mengembalikan riwayat Git. File Git tetap ada di ekspor. Anda dapat membukanya dengan git clone."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Questa versione non può ancora riportare la cronologia Git. Il file Git resta nell’esportazione. Puoi aprirlo con git clone."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "このバージョンでは、Gitの履歴をまだ戻せません。Gitのファイルは書き出しに残ります。git clone で開けます。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이 버전에서는 아직 Git 기록을 되돌릴 수 없습니다. Git 파일은 내보낸 파일에 남습니다. git clone으로 열 수 있습니다."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deze versie kan de Git-geschiedenis nog niet terughalen. Het Git-bestand blijft in de export. Je kunt het openen met git clone."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ta wersja nie potrafi jeszcze przywrócić historii Git. Plik Git zostaje w eksporcie. Możesz go otworzyć za pomocą git clone."
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esta versão ainda não consegue recuperar o histórico Git. O ficheiro Git fica na exportação. Pode abri-lo com git clone."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esta versão ainda não consegue recuperar o histórico do Git. O arquivo do Git fica na exportação. Você pode abri-lo com git clone."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esta versão ainda não consegue recuperar o histórico Git. O ficheiro Git fica na exportação. Pode abri-lo com git clone."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Эта версия пока не умеет возвращать историю Git. Файл Git остаётся в экспорте. Его можно открыть с помощью git clone."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Den här versionen kan inte hämta tillbaka Git-historiken än. Git-filen finns kvar i exporten. Du kan öppna den med git clone."
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "เวอร์ชันนี้ยังนำประวัติ Git กลับมาไม่ได้ ไฟล์ Git ยังอยู่ในข้อมูลที่ส่งออก คุณเปิดไฟล์นี้ได้ด้วย git clone"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bu sürüm Git geçmişini henüz geri getiremiyor. Git dosyası dışa aktarımda kalır. Dosyayı git clone ile açabilirsiniz."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ця версія поки не вміє повертати історію Git. Файл Git залишається в експорті. Його можна відкрити за допомогою git clone."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Phiên bản này chưa thể đưa lịch sử Git trở lại. Tệp Git vẫn nằm trong bản xuất. Bạn có thể mở tệp bằng git clone."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "此版本尚不能恢复 Git 历史记录。Git 文件会留在导出副本中。你可以用 git clone 打开它。"
+          }
+        },
+        "zh-HK" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "此版本尚未能還原 Git 歷史記錄。Git 檔案會留在匯出副本中。你可以用 git clone 開啟它。"
+          }
+        }
+      }
+    },
     "storage_stays_keep_on" : {
       "comment" : "After storage_stays_people_device and storage_stays_devices_device: the device that still holds the folders that stay.",
       "localizations" : {
@@ -1106594,6 +1107131,185 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "再沒有任何人的裝置可以打開或移動部分資料夾。它們保留在 %@。"
+          }
+        }
+      }
+    },
+    "storage_stays_new_readers" : {
+      "comment" : "Why something from the picked files isn't brought back into the network's storage: once there, somebody could read it who couldn't read it before. Nobody was asked; it is a rule. It is whole where it was. Shown beside the row, both before anything is chosen and at the end.",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "لا يُسترجع، حتى لا يتمكن أي شخص جديد من قراءته."
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nevrací se, aby to nemohl číst nikdo nový."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Es bleibt draußen, damit niemand Neues es lesen kann."
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Μένει εκτός, ώστε να μην μπορεί να το διαβάσει κανείς νέος."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "It stays out so that nobody new can read it."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Se queda fuera para que nadie nuevo pueda leerlo."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Se queda fuera para que nadie nuevo pueda leerlo."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Se queda fuera para que nadie nuevo pueda leerlo."
+          }
+        },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "برگردانده نمی‌شود تا هیچ فرد جدیدی نتواند آن را بخواند."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Il reste en dehors pour qu’aucune nouvelle personne ne puisse le lire."
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "הוא נשאר בחוץ, כדי שאף אדם חדש לא יוכל לקרוא אותו."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "इसे वापस नहीं लाया जाता, ताकि कोई नया व्यक्ति इसे न पढ़ सके।"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ini tidak dikembalikan agar tidak ada orang baru yang dapat membacanya."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Resta fuori, così nessuna nuova persona può leggerlo."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "新しい人が読めるようにならないよう、戻されません。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "새로운 사람이 읽을 수 없도록 가져오지 않습니다."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Het blijft erbuiten, zodat geen nieuwe mensen het kunnen lezen."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nie wraca, aby nikt nowy nie mógł tego przeczytać."
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fica de fora para que ninguém novo o possa ler."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fica de fora para que ninguém novo possa ler."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fica de fora para que ninguém novo o possa ler."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Это не возвращается, чтобы никто новый не мог это прочитать."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Det stannar utanför så att ingen ny person kan läsa det."
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "สิ่งนี้ไม่ถูกนำกลับมา เพื่อไม่ให้คนใหม่อ่านได้"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Yeni biri okuyamasın diye geri getirilmez."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Це не повертається, щоб ніхто новий не міг це прочитати."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mục này không được đưa trở lại, để không có người mới nào đọc được."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "它不会被找回，这样就不会有新的人能读取它。"
+          }
+        },
+        "zh-HK" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "它不會被取回，這樣就不會有新的人可以讀取它。"
           }
         }
       }

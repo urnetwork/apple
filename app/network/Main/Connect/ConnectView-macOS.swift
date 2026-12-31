@@ -557,6 +557,7 @@ import URnetworkSdk
                 }
                 .closesForTeamPlan(subscriptionManager.proSaleGate) {
                     connectViewModel.isPresentedUpgradeSheet = false
+                    subscriptionStore.resetPurchaseState()
                 }
             }
 

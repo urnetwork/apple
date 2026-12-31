@@ -243,8 +243,11 @@ enum StorageBringBackWords {
 
     /// How a row stands against the storage, and what it will be called.
     static func row(_ row: StorageBringBackScreen.Row) -> String? {
-        KitRules.facts([
+        // said before anything is chosen; the other reasons are for the end
+        let isSaid = [SdkSidecarStorageStaysNewReaders, SdkSidecarStorageStaysGit, SdkSidecarStorageStaysGitFile].contains(row.stayedId)
+        return KitRules.facts([
             state(row), row.asName.isEmpty ? nil : sidecarText("storage_back_as", sidecarName(row.asName)),
+            isSaid ? StorageBroughtWords.stays(row.stayedId) : nil,
         ])
     }
 

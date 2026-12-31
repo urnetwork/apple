@@ -25,8 +25,10 @@ struct StorageBroughtTests {
         #expect(StorageBroughtWords.waits(SdkSidecarStorageBringWaitsNone, holderName: "nas") == nil)
         let stays = [
             SdkSidecarStorageStaysOtherMember, SdkSidecarStorageStaysNotAdmin, SdkSidecarStorageStaysReaders,
+            SdkSidecarStorageStaysNewReaders,
             SdkSidecarStorageStaysRules, SdkSidecarStorageStaysDiffers, SdkSidecarStorageStaysLeftOut,
-            SdkSidecarStorageStaysAccess,
+            SdkSidecarStorageStaysAccess, SdkSidecarStorageStaysUnfinished, SdkSidecarStorageStaysGit,
+            SdkSidecarStorageStaysGitFile,
         ]
         #expect(Set(stays.compactMap(StorageBroughtWords.stays)).count == stays.count)
         #expect(StorageBroughtWords.stays("newer") == nil)
@@ -122,6 +124,19 @@ struct StorageBroughtTests {
         #expect(
             StorageBringBackWords.row(row(SdkSidecarStorageBringBackDiffers, asName: "notes (export)"))?
                 .contains("notes (export)") == true
+        )
+    }
+
+    /// That somebody new could read it, and that git's history can't come back
+    /// yet, is said in the list, not only at the end.
+    @Test func whatCantComeBackSaysWhyInTheList() {
+        for id in [SdkSidecarStorageStaysNewReaders, SdkSidecarStorageStaysGit, SdkSidecarStorageStaysGitFile] {
+            let said = StorageBringBackWords.row(row(SdkSidecarStorageBringBackMissing, stayedId: id))
+            #expect(StorageBroughtWords.stays(id).map { said?.contains($0) == true } == true)
+        }
+        #expect(
+            StorageBringBackWords.row(row(SdkSidecarStorageBringBackMissing, stayedId: SdkSidecarStorageStaysRules))
+                == StorageBringBackWords.row(row(SdkSidecarStorageBringBackMissing))
         )
     }
 

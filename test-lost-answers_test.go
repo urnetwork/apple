@@ -122,10 +122,19 @@ func TestAnEmailChangeSaysThatItStillWorks(t *testing.T) {
 }
 
 // The pages hold every field of the waiting sign-up, and go to the account's
-// sign-in.
+// sign-in. While the sign-up is sent, a switch and a check box keep their look
+// and take no press, which is the control's own rule.
 func TestTheSignUpPagesHoldAWaitingSignUpsFields(t *testing.T) {
 	const pages = "app/network/Authenticate"
 	for name, wants := range map[string][]string{
+		"../Shared/Views/Components/UrSwitchToggle.swift": {
+			"if !isBusy { isPressed = true configuration.isOn.toggle() }",
+			".toggleStyle(UrSwitchToggleStyle(takesLabel: takesLabel, isBusy: isBusy)) .disabled(!isEnabled)",
+		},
+		"../Main/Sidecar/Kit/KitMarks.swift": {
+			"if !isBusy { configuration.isOn.toggle() }",
+			".toggleStyle(KitCheckBoxStyle(takesLabel: takesLabel, isBusy: isBusy)) .disabled(!isEnabled)",
+		},
 		"CreateNetwork/CreateNetworkView.swift": {
 			"userAuth: authLoginArgs.userAuth,",
 			"!viewModel.isCreatingNetwork && !viewModel.detailsHeld }",

@@ -13,7 +13,7 @@
 //  Reads every Swift source under network/ and the generated string catalog;
 //  no device. The scan sees the plain literal first argument of the SwiftUI
 //  initializers and modifiers that take a LocalizedStringKey, and
-//  String(localized:). An interpolated literal ("\(n) flows") is keyed by its
+//  String(localized:), and looks in the table that the call names. An interpolated literal ("\(n) flows") is keyed by its
 //  format, and a custom view's LocalizedStringKey parameter by its type, so
 //  neither is checked here.
 //
@@ -35,8 +35,8 @@ struct CatalogLookupTests {
         "👑": "an emoji, with nothing to translate",
     ]
 
-    private static func catalogStrings() throws -> [String: Any] {
-        let data = try Data(contentsOf: appRoot.appendingPathComponent("network/Shared/Resources/Localizable.xcstrings"))
+    private static func catalogStrings(table: String = CatalogLiteralLookup.mainTable) throws -> [String: Any] {
+        let data = try Data(contentsOf: appRoot.appendingPathComponent("network/Shared/Resources/\(table).xcstrings"))
         let catalog = try JSONSerialization.jsonObject(with: data) as? [String: Any]
         return try #require(catalog?["strings"] as? [String: Any])
     }
@@ -66,6 +66,9 @@ struct CatalogLookupTests {
                 Text("Preview only")
             }
             Text("After the preview")
+            String(localized: "Slow", table: "Advanced")
+            Text("Fast", tableName: "Advanced", comment: "A note")
+            Text("Main") + Text(name, tableName: "Advanced")
             """#
         let lookups = CatalogLiteralScanner.lookups(file: "synthetic.swift", source: source)
         #expect(lookups.map { "\($0.line) \($0.function) \($0.key)" } == [
@@ -78,11 +81,17 @@ struct CatalogLookupTests {
             "13 String Localized string",
             "19 Section Header",
             "23 Text After the preview",
+            "24 String Slow",
+            "25 Text Fast",
+            "26 Text Main",
+        ])
+        #expect(lookups.filter { $0.table != CatalogLiteralLookup.mainTable }.map { "\($0.table) \($0.key)" } == [
+            "Advanced Slow",
+            "Advanced Fast",
         ])
     }
 
     @Test func everyLiteralLookupIsInTheCatalog() throws {
-        let strings = try Self.catalogStrings()
         let network = Self.appRoot.appendingPathComponent("network")
         let files = try #require(FileManager.default.enumerator(at: network, includingPropertiesForKeys: nil))
         // #filePath and the enumerator may name the root through different
@@ -97,11 +106,16 @@ struct CatalogLookupTests {
         }
         #expect(lookups.count > 600, "the scan saw \(lookups.count) literal lookups; the app has about eight hundred")
 
+        var catalogs: [String: [String: Any]] = [:]
+        for table in Set(lookups.map(\.table)) {
+            catalogs[table] = try Self.catalogStrings(table: table)
+        }
+
         var misses: [String] = []
         for lookup in lookups where Self.notLookedUp[lookup.key] == nil {
             let call = "\(lookup.file):\(lookup.line): \(lookup.function)(\(lookup.key.debugDescription))"
-            guard let entry = strings[lookup.key] as? [String: Any] else {
-                misses.append("\(call) is not in the catalog")
+            guard let entry = catalogs[lookup.table]?[lookup.key] as? [String: Any] else {
+                misses.append("\(call) is not in \(lookup.table).xcstrings")
                 continue
             }
             if entry["extractionState"] as? String == "stale" {
@@ -153,12 +167,15 @@ struct CatalogLookupTests {
 
 /// One literal a source hands to SwiftUI as a LocalizedStringKey: the
 /// initializer or modifier that takes it, the literal's text (the catalog
-/// key), and the line of the call.
+/// key), the line of the call, and the string catalog that it is looked up in.
 private struct CatalogLiteralLookup: Equatable {
+    static let mainTable = "Localizable"
+
     let file: String
     let line: Int
     let function: String
     let key: String
+    let table: String
 }
 
 /// Reads Swift sources for the string literals SwiftUI looks up in the string
@@ -349,6 +366,33 @@ private enum CatalogLiteralScanner {
         return tokens
     }
 
+    /// The catalog that a call names after its first argument, which ends at
+    /// `position`: the literal of its own table: or tableName:.
+    private static func table(_ tokens: [Token], from position: Int) -> String {
+        var depth = 0
+        for index in position..<tokens.count {
+            switch tokens[index] {
+            case .punct("(", _):
+                depth += 1
+            case .punct(")", _):
+                if depth == 0 {
+                    return CatalogLiteralLookup.mainTable
+                }
+                depth -= 1
+            case .word("table", _), .word("tableName", _):
+                guard depth == 0, index + 2 < tokens.count, case .punct(":", _) = tokens[index + 1],
+                    case let .literal(name?, _) = tokens[index + 2]
+                else {
+                    continue
+                }
+                return name
+            default:
+                continue
+            }
+        }
+        return CatalogLiteralLookup.mainTable
+    }
+
     /// The literal lookups of one source.
     static func lookups(file: String, source: String) -> [CatalogLiteralLookup] {
         let tokens = tokens(source)
@@ -408,7 +452,9 @@ private enum CatalogLiteralScanner {
             else {
                 continue
             }
-            lookups.append(CatalogLiteralLookup(file: file, line: line, function: name, key: key))
+            lookups.append(CatalogLiteralLookup(
+                file: file, line: line, function: name, key: key, table: table(tokens, from: argument + 1)
+            ))
         }
         return lookups
     }

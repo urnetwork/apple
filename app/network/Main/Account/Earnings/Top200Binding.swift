@@ -73,7 +73,7 @@ enum Top200Bindings {
     /// integers whole JSON numbers >= 0 with netuid <= 65535, chain_id and
     /// generation > 0 and valid_to_epoch >= valid_from_epoch; the coordinator
     /// 0x + 40 hex; fleet_id, hotkey, client_key and commitment_hash 0x + 64
-    /// hex; client_id a uuid or 0x + 32 hex. Hex case is not significant.
+    /// hex; client_id a uuid, 32 hex or 0x + 32 hex. Hex case is not significant.
     static func parse(_ text: String) -> Top200Binding? {
         let trimmed = text.trimmingCharacters(in: .whitespacesAndNewlines)
         guard let data = trimmed.data(using: .utf8),
@@ -167,14 +167,15 @@ enum Top200Bindings {
         return .valid(text: trimmed, binding: binding)
     }
 
-    /// The 16 id bytes as 32 lowercase hex, from a uuid or 0x + 32 hex; else nil.
+    /// The 16 id bytes as 32 lowercase hex, from a uuid, 32 hex or 0x + 32 hex; else nil.
     static func clientIdHex(_ clientId: String) -> String? {
         let parts = clientId.split(separator: "-", omittingEmptySubsequences: false)
         if parts.map(\.count) == [8, 4, 4, 4, 12] && parts.allSatisfy({ $0.allSatisfy(\.isHexDigit) && $0.allSatisfy(\.isASCII) }) {
             return parts.joined().lowercased()
         }
-        if isHex(clientId, count: 32) {
-            return String(clientId.dropFirst(2)).lowercased()
+        let prefixed = clientId.count == 32 ? "0x" + clientId : clientId
+        if isHex(prefixed, count: 32) {
+            return String(prefixed.dropFirst(2)).lowercased()
         }
         return nil
     }

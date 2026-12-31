@@ -122,25 +122,34 @@ func TestAnEmailChangeSaysThatItStillWorks(t *testing.T) {
 }
 
 // The pages hold every field of the waiting sign-up, and go to the account's
-// sign-in.
+// sign-in. While the sign-up is sent, a switch and a check box keep their look
+// and take no press, which is the control's own rule.
 func TestTheSignUpPagesHoldAWaitingSignUpsFields(t *testing.T) {
 	const pages = "app/network/Authenticate"
 	for name, wants := range map[string][]string{
+		"../Shared/Views/Components/UrSwitchToggle.swift": {
+			"if !isBusy { isPressed = true configuration.isOn.toggle() }",
+			".toggleStyle(UrSwitchToggleStyle(takesLabel: takesLabel, isBusy: isBusy)) .disabled(!isEnabled)",
+		},
+		"../Main/Sidecar/Kit/KitMarks.swift": {
+			"if !isBusy { configuration.isOn.toggle() }",
+			".toggleStyle(KitCheckBoxStyle(takesLabel: takesLabel, isBusy: isBusy)) .disabled(!isEnabled)",
+		},
 		"CreateNetwork/CreateNetworkView.swift": {
 			"userAuth: authLoginArgs.userAuth,",
 			"!viewModel.isCreatingNetwork && !viewModel.detailsHeld }",
 			"isEnabled: detailsEnabled, validationState: viewModel.networkNameValidationState",
 			"isEnabled: !viewModel.isCreatingNetwork && !viewModel.passwordHeld",
-			"isOn: $viewModel.termsAgreed, isEnabled: detailsEnabled",
-			"isOn: $viewModel.productUpdates, isEnabled: detailsEnabled",
+			"isOn: $viewModel.termsAgreed, isEnabled: !viewModel.detailsHeld, isBusy: viewModel.isCreatingNetwork",
+			"isOn: $viewModel.productUpdates, isEnabled: !viewModel.detailsHeld, isBusy: viewModel.isCreatingNetwork",
 			`isEnabled: detailsEnabled, accessibilityIdentifier: "acceptance.create.referral"`,
 			"enabled: viewModel.formIsValid && !viewModel.isCreatingNetwork && !viewModel.isHeld",
 			"if case SignUpMayExistError.signsInWithPassword(let userAuth) = error { navigate(.password(userAuth)) }",
 		},
 		"CreateNetworkInstant/CreateNetworkInstantView.swift": {
 			"!viewModel.isCreatingAccount && !viewModel.detailsHeld }",
-			"isOn: $viewModel.termsAgreed, isEnabled: detailsEnabled",
-			"isOn: $viewModel.productUpdates, isEnabled: detailsEnabled",
+			"isOn: $viewModel.termsAgreed, isEnabled: !viewModel.detailsHeld, isBusy: viewModel.isCreatingAccount",
+			"isOn: $viewModel.productUpdates, isEnabled: !viewModel.detailsHeld, isBusy: viewModel.isCreatingAccount",
 			`isEnabled: detailsEnabled, accessibilityIdentifier: "acceptance.instant.referral"`,
 			"enabled: viewModel.formIsValid && !viewModel.isHeld",
 		},

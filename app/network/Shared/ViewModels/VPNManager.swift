@@ -1686,6 +1686,9 @@ class VPNManager: ObservableObject {
         if snapshot.satisfies(expectedStarted: expectedStarted) {
             tunnelRecoveringSince = nil
             lastInPlaceReconnectAt = nil
+            if !expectedStarted {
+                TunnelIntentStore.endAppInitiatedStop()
+            }
             return
         }
         let now = Date()
@@ -1929,6 +1932,9 @@ class VPNManager: ObservableObject {
         )
         if snapshot.satisfies(expectedStarted: expectedStarted) {
             clearVpnError()
+            if !expectedStarted {
+                TunnelIntentStore.endAppInitiatedStop()
+            }
             completion?(nil)
             return
         }
@@ -3595,7 +3601,9 @@ class VPNManager: ObservableObject {
 
                 // the app's own stop (the in-app intent is recorded by the
                 // connect view model): tell the extension not to mistake it
-                // for a Settings disconnect
+                // for a Settings disconnect. Set for a tunnel that is down
+                // too, which Connect On Demand can start until the profile is
+                // saved below; the mark ends once the tunnel reads as stopped
                 TunnelIntentStore.markAppInitiatedStop()
                 tunnelManager.isEnabled = false
                 tunnelManager.isOnDemandEnabled = false

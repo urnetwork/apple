@@ -64936,6 +64936,7 @@
     },
     "Burner and Bot are new and haven’t been audited yet. Cure53’s November 2026 audit covered URnetwork’s connect protocol, data plane, session encryption and peer identity, with 9 findings fixed and verified." : {
       "comment" : "The line at the foot of the Burner and Bot pages, until Burner and Bot are audited. Burner and Bot are product names, never translated. Cure53 is an audit firm; the line names its audit only by what it covered.",
+      "extractionState" : "stale",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -160869,6 +160870,7 @@
     },
     "If you clear this browser’s data, all of it is gone. A phone or a computer keeps it safer." : {
       "comment" : "The move page, before the yes, in a browser: clearing the browser’s data deletes the storage.",
+      "extractionState" : "stale",
       "localizations" : {
         "ar" : {
           "stringUnit" : {

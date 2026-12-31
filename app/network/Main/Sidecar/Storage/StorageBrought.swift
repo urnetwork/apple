@@ -93,6 +93,8 @@ enum StorageBroughtWords {
         case SdkSidecarStorageStaysAccess: return sidecarText("storage_stays_access")
         case SdkSidecarStorageStaysLeftOut: return sidecarText("storage_stays_left_out")
         case SdkSidecarStorageStaysUnfinished: return sidecarText("storage_stays_unfinished")
+        case SdkSidecarStorageStaysGit: return sidecarText("storage_stays_git")
+        case SdkSidecarStorageStaysGitFile: return sidecarText("storage_stays_git_file")
         default: return nil
         }
     }

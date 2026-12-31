@@ -200,6 +200,7 @@ enum StorageMoveWords {
         switch id {
         case "singleton": return sidecarText("storage_clash_singleton")
         case "name": return sidecarText("storage_clash_name")
+        case "git": return sidecarText("storage_clash_git")
         case "no_admin": return sidecarText("storage_clash_no_admin")
         case "mismatch": return sidecarText("storage_clash_mismatch")
         case "no_room": return sidecarText("storage_move_no_room")

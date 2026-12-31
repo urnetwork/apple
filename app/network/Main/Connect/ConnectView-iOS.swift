@@ -433,6 +433,7 @@ struct ConnectView_iOS: View {
                 }
                 .closesForTeamPlan(subscriptionManager.proSaleGate) {
                     connectViewModel.isPresentedUpgradeSheet = false
+                    subscriptionManager.resetPurchaseState()
                 }
             }
             

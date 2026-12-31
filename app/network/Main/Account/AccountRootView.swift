@@ -859,6 +859,7 @@ struct AccountRootView: View {
             }
             .closesForTeamPlan(subscriptionManager.proSaleGate) {
                 viewModel.isPresentedUpgradeSheet = false
+                subscriptionStore.resetPurchaseState()
             }
         }
         #if DIRECT_DOWNLOAD

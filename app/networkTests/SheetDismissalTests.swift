@@ -316,6 +316,74 @@ struct SheetDismissalWiringTests {
         }
     }
 
+    /// `source` without the parts that only another system builds. The
+    /// branches of a condition that isn't about the system all stay.
+    private static func macPart(_ source: String) -> String {
+        // for each open #if, whether its branch is built, and whether the Mac
+        // took one of its branches already
+        var branches: [(isBuilt: Bool, isTaken: Bool)] = []
+        func onMac(_ condition: Substring) -> Bool? {
+            switch condition.trimmingCharacters(in: .whitespaces) {
+            case "os(macOS)", "!os(iOS)": return true
+            case "os(iOS)", "!os(macOS)": return false
+            default: return nil
+            }
+        }
+        var lines: [String] = []
+        for line in source.components(separatedBy: "\n") {
+            let trimmed = line.trimmingCharacters(in: .whitespaces)
+            if trimmed.hasPrefix("#if ") {
+                let answer = onMac(trimmed.dropFirst(4))
+                branches.append((answer != false, answer == true))
+            } else if trimmed.hasPrefix("#elseif "), let last = branches.popLast() {
+                let answer = onMac(trimmed.dropFirst(8))
+                branches.append((!last.isTaken && answer != false, last.isTaken || answer == true))
+            } else if trimmed.hasPrefix("#else"), let last = branches.popLast() {
+                branches.append((!last.isTaken, true))
+            } else if trimmed.hasPrefix("#endif") {
+                _ = branches.popLast()
+            } else if branches.allSatisfy(\.isBuilt) {
+                lines.append(line)
+            }
+        }
+        return lines.joined(separator: "\n")
+    }
+
+    @Test func theMacsPartLeavesOutWhatOnlyAPhoneBuilds() {
+        let source = """
+            a
+            #if os(iOS)
+            phone
+            #if DEBUG
+            phone debug
+            #endif
+            #elseif os(macOS)
+            mac
+            #else
+            neither
+            #endif
+            #if DIRECT_DOWNLOAD
+            direct
+            #else
+            store
+            #endif
+            #if !os(iOS)
+            not phone
+            #else
+            phone again
+            #endif
+            #if os(iOS)
+            phone alone
+            #else
+            else mac
+            #endif
+            b
+            """
+        #expect(Self.macPart(source).components(separatedBy: "\n") == [
+            "a", "mac", "direct", "store", "not phone", "else mac", "b",
+        ])
+    }
+
     /// Each file's code that the Mac builds, by its path under `network`.
     private static func macSources() throws -> [String: [String]] {
         let root = networkRoot.standardizedFileURL.path
@@ -325,7 +393,7 @@ struct SheetDismissalWiringTests {
             guard path.hasSuffix(".swift"), !path.hasPrefix("iOS/"), !path.hasSuffix("-iOS.swift") else {
                 continue
             }
-            sources[path] = codeLines(try source(path))
+            sources[path] = codeLines(macPart(try source(path)))
         }
         try #require(!sources.isEmpty, "no sources under \(root)")
         return sources
@@ -344,9 +412,14 @@ struct SheetDismissalWiringTests {
     }
 
     /// A new sheet or popover goes through sheetOffTheFold or signedInSheet,
-    /// which close it on a click outside and on Escape.
+    /// which close it on a click outside and on Escape. SwiftUI's own take
+    /// isPresented: or item: first, here or on the next line; a view's own
+    /// function that is called sheet takes something else.
     @Test func everySheetGoesThroughTheSharedCode() throws {
-        let direct = try Self.matches(#"(?<!\w)(?<!func )(sheet|popover)\("#, in: try Self.macSources())
+        let direct = try Self.matches(
+            #"(?<!\w)(?<!func )(sheet|popover)\(\s*(isPresented:|item:|$)"#,
+            in: try Self.macSources()
+        )
         #expect(direct == [
             // the shared code itself
             "Shared/Extensions/FoldPresentation.swift": 2,
@@ -375,6 +448,15 @@ struct SheetDismissalWiringTests {
             "Shared/Views/CryptoPay/RefundCodeView.swift": 2,
             // the Applications folder for an update
             "Shared/Updater/DirectUpdater.swift": 1,
+            // the save panel for a file from a mail
+            "Main/Sidecar/Burner/Mail/MailFileSheet.swift": 1,
+            // a browser's own folder, which macOS opens to the app only once
+            // the person picks it
+            "Main/Sidecar/Burner/Browsers/MacBrowserManifests.swift": 1,
+            // before the app quits, also with no window open
+            "Shared/Sidecar/Core/QuitQuestion.swift": 1,
+            // nobody sees this one: it keeps a web view running
+            "Shared/Sidecar/Core/SidecarGoAppEngines.swift": 1,
         ])
     }
 
@@ -499,12 +581,24 @@ struct SheetDismissalWiringTests {
     }
 
     /// Every sheet that sells ends the card checkout as it goes: the upgrade
-    /// sheets with their close action, the two that show the offer page, which
-    /// closes in its own way, as they disappear.
+    /// sheets wherever they are closed, by their close action and for a Team's
+    /// own plan, the two that show the offer page, which closes in its own
+    /// way, as they disappear.
     @Test func theSheetsThatSellEndTheirCheckout() throws {
-        for (path, start) in [
+        for (path, close) in [
             ("Main/Account/AccountRootView.swift", "viewModel.isPresentedUpgradeSheet = false"),
             ("Main/Connect/ConnectView-macOS.swift", "connectViewModel.isPresentedUpgradeSheet = false"),
+            ("Main/Connect/ConnectView-iOS.swift", "connectViewModel.isPresentedUpgradeSheet = false"),
+        ] {
+            let closes = try Self.source(path).components(separatedBy: close).dropFirst()
+            #expect(closes.count == 2, "\(path)")
+            for rest in closes {
+                // in the same closure
+                let action = rest.prefix(while: { $0 != "}" })
+                #expect(action.contains(".resetPurchaseState()"), "\(path)")
+            }
+        }
+        for (path, start) in [
             ("Shared/Views/Introduction/OnboardingOfferSheet.swift", ".onDisappear {"),
             ("Shared/Views/Introduction/IntroductionView.swift", ".onDisappear {"),
         ] {
@@ -537,7 +631,7 @@ struct SheetDismissalWiringTests {
     /// Drafts go with the account.
     @Test func signingOutDropsTheDrafts() throws {
         let source = try Self.source("Shared/ViewModels/DeviceManager.swift")
-        let start = try #require(source.range(of: "    func logout() {"))
+        let start = try #require(source.range(of: "    func logout("))
         let end = try #require(source.range(of: "\n    }\n", range: start.upperBound..<source.endIndex))
         #expect(source[start.upperBound..<end.lowerBound].contains("SheetDrafts.shared.clearAll()"))
     }

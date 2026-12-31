@@ -1107127,6 +1107127,185 @@
         }
       }
     },
+    "storage_stays_new_readers" : {
+      "comment" : "Why something from the picked files isn't brought back into the network's storage: once there, somebody could read it who couldn't read it before. Nobody was asked; it is a rule. It is whole where it was. Shown beside the row, both before anything is chosen and at the end.",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "لا يُسترجع، حتى لا يتمكن أي شخص جديد من قراءته."
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nevrací se, aby to nemohl číst nikdo nový."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Es bleibt draußen, damit niemand Neues es lesen kann."
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Μένει εκτός, ώστε να μην μπορεί να το διαβάσει κανείς νέος."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "It stays out so that nobody new can read it."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Se queda fuera para que nadie nuevo pueda leerlo."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Se queda fuera para que nadie nuevo pueda leerlo."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Se queda fuera para que nadie nuevo pueda leerlo."
+          }
+        },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "برگردانده نمی‌شود تا هیچ فرد جدیدی نتواند آن را بخواند."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Il reste en dehors pour qu’aucune nouvelle personne ne puisse le lire."
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "הוא נשאר בחוץ, כדי שאף אדם חדש לא יוכל לקרוא אותו."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "इसे वापस नहीं लाया जाता, ताकि कोई नया व्यक्ति इसे न पढ़ सके।"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ini tidak dikembalikan agar tidak ada orang baru yang dapat membacanya."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Resta fuori, così nessuna nuova persona può leggerlo."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "新しい人が読めるようにならないよう、戻されません。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "새로운 사람이 읽을 수 없도록 가져오지 않습니다."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Het blijft erbuiten, zodat geen nieuwe mensen het kunnen lezen."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nie wraca, aby nikt nowy nie mógł tego przeczytać."
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fica de fora para que ninguém novo o possa ler."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fica de fora para que ninguém novo possa ler."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fica de fora para que ninguém novo o possa ler."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Это не возвращается, чтобы никто новый не мог это прочитать."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Det stannar utanför så att ingen ny person kan läsa det."
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "สิ่งนี้ไม่ถูกนำกลับมา เพื่อไม่ให้คนใหม่อ่านได้"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Yeni biri okuyamasın diye geri getirilmez."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Це не повертається, щоб ніхто новий не міг це прочитати."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mục này không được đưa trở lại, để không có người mới nào đọc được."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "它不会被找回，这样就不会有新的人能读取它。"
+          }
+        },
+        "zh-HK" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "它不會被取回，這樣就不會有新的人可以讀取它。"
+          }
+        }
+      }
+    },
     "storage_stays_not_admin" : {
       "comment" : "Why something didn't come into the network's storage. It is whole where it was.",
       "localizations" : {

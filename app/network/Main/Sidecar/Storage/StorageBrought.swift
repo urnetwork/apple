@@ -88,6 +88,7 @@ enum StorageBroughtWords {
         case SdkSidecarStorageStaysOtherMember: return sidecarText("storage_stays_other_member")
         case SdkSidecarStorageStaysNotAdmin: return sidecarText("storage_stays_not_admin")
         case SdkSidecarStorageStaysReaders: return sidecarText("storage_stays_readers")
+        case SdkSidecarStorageStaysNewReaders: return sidecarText("storage_stays_new_readers")
         case SdkSidecarStorageStaysRules: return sidecarText("storage_stays_rules")
         case SdkSidecarStorageStaysDiffers: return sidecarText("storage_stays_differs")
         case SdkSidecarStorageStaysAccess: return sidecarText("storage_stays_access")

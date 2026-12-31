@@ -25,6 +25,7 @@ struct StorageBroughtTests {
         #expect(StorageBroughtWords.waits(SdkSidecarStorageBringWaitsNone, holderName: "nas") == nil)
         let stays = [
             SdkSidecarStorageStaysOtherMember, SdkSidecarStorageStaysNotAdmin, SdkSidecarStorageStaysReaders,
+            SdkSidecarStorageStaysNewReaders,
             SdkSidecarStorageStaysRules, SdkSidecarStorageStaysDiffers, SdkSidecarStorageStaysLeftOut,
             SdkSidecarStorageStaysAccess, SdkSidecarStorageStaysUnfinished, SdkSidecarStorageStaysGit,
             SdkSidecarStorageStaysGitFile,
@@ -126,9 +127,10 @@ struct StorageBroughtTests {
         )
     }
 
-    /// That git's history can't come back yet is said in the list, not only at the end.
-    @Test func gitHistoryThatStaysIsSaidInTheList() {
-        for id in [SdkSidecarStorageStaysGit, SdkSidecarStorageStaysGitFile] {
+    /// That somebody new could read it, and that git's history can't come back
+    /// yet, is said in the list, not only at the end.
+    @Test func whatCantComeBackSaysWhyInTheList() {
+        for id in [SdkSidecarStorageStaysNewReaders, SdkSidecarStorageStaysGit, SdkSidecarStorageStaysGitFile] {
             let said = StorageBringBackWords.row(row(SdkSidecarStorageBringBackMissing, stayedId: id))
             #expect(StorageBroughtWords.stays(id).map { said?.contains($0) == true } == true)
         }

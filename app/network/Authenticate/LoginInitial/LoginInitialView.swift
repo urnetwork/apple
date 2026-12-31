@@ -174,6 +174,7 @@ struct LoginInitialView: View {
                 .frame(minHeight: geometry.size.height)
 
             }
+            .modifier(LoginErrorInView(message: viewModel.loginErrorMessage))
             .alert(String(localized: "No Solana Wallets Found"), isPresented: $presentNoSolanaWalletAlert) {
                 Button(String(localized: "Got it")) {}
             } message: {
@@ -861,6 +862,29 @@ struct LoginInitialView: View {
     
 }
 
+/// Why a sign-in didn't work stands under the buttons, which fill a small
+/// screen: the page moves to the line when it comes, and VoiceOver says it.
+private struct LoginErrorInView: ViewModifier {
+
+    static let line = "login.error"
+
+    let message: String?
+
+    func body(content: Content) -> some View {
+        ScrollViewReader { page in
+            content
+                .onChange(of: message) { message in
+                    guard let message, !message.isEmpty else { return }
+                    // the line has its place once this update is drawn
+                    DispatchQueue.main.async {
+                        page.scrollTo(Self.line)
+                    }
+                    KitAnnouncement.say(message)
+                }
+        }
+    }
+}
+
 private struct LoginInitialFormView: View {
     
     @EnvironmentObject var themeManager: ThemeManager
@@ -935,6 +959,7 @@ private struct LoginInitialFormView: View {
                 .frame(height: KitSpace.s)
             
             UrInlineErrorText(message: loginErrorMessage)
+                .id(LoginErrorInView.line)
             
             Spacer()
                 .frame(height: KitSpace.l)

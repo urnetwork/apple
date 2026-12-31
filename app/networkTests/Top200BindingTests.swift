@@ -104,6 +104,12 @@ struct Top200BindingTests {
             Issue.record("a 0x client id of this device is not valid")
             return
         }
+        let digits = Self.clientId.replacingOccurrences(of: "-", with: "")
+        guard case .valid = Self.check(Self.binding("client_id", "\"" + digits + "\"")),
+              case .valid = Self.check(Self.binding, clientId: digits.uppercased()) else {
+            Issue.record("the id without its dashes is another device")
+            return
+        }
         guard case .valid = Self.check(Self.binding, clientId: Self.clientId.uppercased(), clientKey: Self.clientKey.uppercased().replacingOccurrences(of: "0X", with: "0x")) else {
             Issue.record("upper case device id and key do not match")
             return
@@ -126,6 +132,7 @@ struct Top200BindingTests {
             Self.binding("hotkey", "\"" + String(repeating: "a", count: 64) + "\""),
             Self.binding("client_key", "\"0x" + String(repeating: "g", count: 64) + "\""),
             Self.binding("client_id", #""019b2e10-5a7c-4d3e-8f01""#),
+            Self.binding("client_id", #""019b2e105a7c-4d3e-8f01-23456789abcd""#),
             // the epochs out of order
             Self.binding("valid_to_epoch", "99"),
             // the integers

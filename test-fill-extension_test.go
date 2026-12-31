@@ -14,6 +14,9 @@ import (
 // Burner's AutoFill extension (app/fill), which fills passwords, passkeys,
 // one-time codes and addresses in other apps. Two targets build it, one for each
 // product family; these tests hold what keeps a login where it belongs.
+// The build settings and the signatures are read by test-direct-bundle-ids_test.go
+// and test-mac-permissions_test.go, so those two files stand beside this one:
+// Run: GOWORK=off go test -count=1 -run '^TestTheFillExtension' test-fill-extension_test.go test-direct-bundle-ids_test.go test-mac-permissions_test.go
 
 var fillTargets = []struct {
 	target, app, id, settingKey, entitlements, iosEntitlements, group string

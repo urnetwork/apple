@@ -678791,6 +678791,7 @@
     },
     "name_changed_hands" : {
       "comment" : "Shown for 90 days where somebody buys for a network by its name, opens an invitation or a share, or signs in to a site with URnetwork: another network had this name before. Say no more than that.",
+      "extractionState" : "stale",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -886975,6 +886976,7 @@
     },
     "readable_sign_in_app" : {
       "comment" : "A warning line above every page of the desktop app. An older URnetwork app beside this one keeps the account’s sign-in in a file. It: that app.",
+      "extractionState" : "stale",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -887154,6 +887156,7 @@
     },
     "readable_sign_in_browser" : {
       "comment" : "A warning line above every page of the desktop app. In place of {browser} in those sentences, where it isn’t known which one it is.",
+      "extractionState" : "stale",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -887333,6 +887336,7 @@
     },
     "readable_sign_in_check" : {
       "comment" : "A warning line above every page of the desktop app. The button that looks again.",
+      "extractionState" : "stale",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -887512,6 +887516,7 @@
     },
     "readable_sign_in_extension" : {
       "comment" : "A warning line above every page of the desktop app. It: the browser extension. {browser} is a browser’s name, or readable_sign_in_browser.",
+      "extractionState" : "stale",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -887691,6 +887696,7 @@
     },
     "readable_sign_in_extension_off" : {
       "comment" : "A warning line above every page of the desktop app. The browser extension kept the sign-in and can’t erase it while it is turned off. {browser} is a browser’s name, or readable_sign_in_browser.",
+      "extractionState" : "stale",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -887870,6 +887876,7 @@
     },
     "readable_sign_in_extension_version" : {
       "comment" : "A warning line above every page of the desktop app. The same as readable_sign_in_extension, with the first {version} of the extension that keeps no sign-in.",
+      "extractionState" : "stale",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -969665,6 +969672,7 @@
     },
     "sidecar_notice_finish_channel" : {
       "comment" : "The name of the notification channel for sessions and programs that ended, in Android's own settings.",
+      "extractionState" : "stale",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -1360572,6 +1360580,7 @@
     },
     "work_notice_channel" : {
       "comment" : "The name of the notification channel for sessions that go on with the screen off, in Android's own settings.",
+      "extractionState" : "stale",
       "localizations" : {
         "ar" : {
           "stringUnit" : {

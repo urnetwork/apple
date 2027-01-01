@@ -12,6 +12,7 @@ import URnetworkSdk
 enum PendingApprovalWords {
     /// the decisions, as a screen's decidingId names them
     static let approving = SdkSidecarDecisionApprove
+    static let sendingForSession = SdkSidecarDecisionMailSession
     static let denying = SdkSidecarDecisionDeny
     static let revoking = SdkSidecarDecisionRevoke
 

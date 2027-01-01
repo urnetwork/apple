@@ -51,6 +51,7 @@ extension OtherDevicesController: OtherDevicesActs {}
 
 protocol ApprovalActs: AnyObject {
     func approve(_ approval: PendingApproval)
+    func sendForSession(_ approval: PendingApproval)
     func deny(_ approval: PendingApproval)
 }
 extension PendingApprovalsController: ApprovalActs {}
@@ -199,8 +200,16 @@ enum Press {
     // MARK: devices and approvals
 
     static func approve(_ approval: PendingApproval, isIdle: Bool, acts: ApprovalActs?) -> KitAction {
-        KitAction(label: sidecarText("bot_run_approve"), isEnabled: approval.canApprove && isIdle, needsAll: true) {
+        let label = approval.mailSession ? sidecarText("approval_mail_send_one") : sidecarText("bot_run_approve")
+        return KitAction(label: label, isEnabled: approval.canApprove && isIdle, needsAll: true) {
             acts?.approve(approval)
+        }
+    }
+
+    static func sendForSession(_ approval: PendingApproval, isIdle: Bool, acts: ApprovalActs?) -> KitAction {
+        let enabled = approval.mailSession && approval.canApprove && isIdle
+        return KitAction(label: sidecarText("burner_send"), isEnabled: enabled, needsAll: true) {
+            if enabled { acts?.sendForSession(approval) }
         }
     }
 

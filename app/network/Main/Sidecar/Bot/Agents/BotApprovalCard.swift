@@ -50,7 +50,10 @@ struct BotApprovalCard: View {
                     KitNote(text: UnlockWords.code(code))
                         .padding(.horizontal, -KitSpace.edge)
                 }
-                if approval.offersApprove && approval.canDeny {
+                if approval.offersApprove && approval.mailSession {
+                    KitDecision(refuse: approve, accept: sendForSession)
+                    if approval.canDeny { KitButton(action: deny) }
+                } else if approval.offersApprove && approval.canDeny {
                     KitDecision(refuse: deny, accept: approve)
                 } else if approval.offersApprove {
                     KitButton(action: approve)
@@ -73,8 +76,15 @@ struct BotApprovalCard: View {
     }
 
     private var approve: KitAction {
-        KitAction(label: sidecarText("bot_run_approve"), isEnabled: canDecide && approval.canApprove, needsAll: true) {
+        let label = approval.mailSession ? sidecarText("approval_mail_send_one") : sidecarText("bot_run_approve")
+        return KitAction(label: label, isEnabled: canDecide && approval.canApprove, needsAll: true) {
             controller?.approve(approval)
+        }
+    }
+
+    private var sendForSession: KitAction {
+        KitAction(label: sidecarText("burner_send"), isEnabled: canDecide && approval.canApprove, needsAll: true) {
+            controller?.sendForSession(approval)
         }
     }
 

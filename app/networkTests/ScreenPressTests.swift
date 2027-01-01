@@ -38,6 +38,7 @@ struct ScreenPressTests {
         func acknowledge(_ detail: DisclosuresScreen.Detail) { note("acknowledge \(detail.version)") }
         func revoke(_ revocation: OtherDevicesScreen.Revocation) { note("revoke \(revocation.deviceName)") }
         func approve(_ approval: PendingApproval) { note("approve \(approval.version)") }
+        func sendForSession(_ approval: PendingApproval) { note("session \(approval.version)") }
         func deny(_ approval: PendingApproval) { note("deny \(approval.version)") }
         func createAddress() { note("createAddress") }
         func save() { note("saveInbox") }
@@ -174,6 +175,24 @@ struct ScreenPressTests {
             asksPresence: false, asksCompare: false, isCompared: false, offersApprove: true, canApprove: true,
             canDeny: true, canRevoke: false
         )
+    }
+
+    @Test func onlyTheSessionChoiceIncludesFutureMail() {
+        let calls = Calls()
+        var card = request(2)
+        let single = Press.sendForSession(card, isIdle: true, acts: calls)
+        #expect(!single.isEnabled)
+        single.run()
+        card.mailSession = true
+        let once = Press.approve(card, isIdle: true, acts: calls)
+        let session = Press.sendForSession(card, isIdle: true, acts: calls)
+        #expect(once.label == sidecarText("approval_mail_send_one"))
+        #expect(session.label == sidecarText("burner_send"))
+        #expect(once.needsAll && session.needsAll && session.isEnabled)
+        #expect(!Press.sendForSession(card, isIdle: false, acts: calls).isEnabled)
+        once.run()
+        session.run()
+        #expect(calls.made == ["approve 2", "session 2"])
     }
 
     @Test func aDeviceIsLetInByTheYesToItsRequest() {

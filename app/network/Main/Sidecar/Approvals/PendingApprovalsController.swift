@@ -136,6 +136,7 @@ struct PendingApproval {
     let asksCompare: Bool
     let isCompared: Bool
     /// this device takes an approval of it, and whether it does as it stands
+    var mailSession = false
     let offersApprove: Bool
     let canApprove: Bool
     let canDeny: Bool
@@ -254,6 +255,11 @@ final class PendingApprovalsController: SidecarScreenController {
         approvals.decide(approval.version, decision: SdkSidecarDecisionApprove)
     }
 
+    func sendForSession(_ approval: PendingApproval) {
+        guard approval.mailSession, approval.canApprove else { return }
+        approvals.decide(approval.version, decision: SdkSidecarDecisionMailSession)
+    }
+
     func deny(_ approval: PendingApproval) {
         approvals.decide(approval.version, decision: SdkSidecarDecisionDeny)
     }
@@ -327,6 +333,7 @@ extension PendingApproval {
         asksPresence = detail.asksPresence
         asksCompare = detail.asksCompare
         isCompared = detail.compared
+        mailSession = detail.mailSession
         offersApprove = detail.offersApprove && reasons.isEmpty
         canApprove = detail.canApprove && reasons.isEmpty
         canDeny = detail.canDeny

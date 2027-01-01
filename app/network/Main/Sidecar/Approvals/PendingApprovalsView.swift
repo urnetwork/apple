@@ -427,7 +427,17 @@ private struct PendingApprovalPage: View {
         let isApproving = screen.decidingId == PendingApprovalWords.approving
         let isDenying = screen.decidingId == PendingApprovalWords.denying
         let isRevoking = screen.decidingId == PendingApprovalWords.revoking
-        if approval.canRevoke && approval.canDeny {
+        if approval.mailSession && approval.offersApprove {
+            VStack(spacing: KitSpace.s) {
+                KitButtonPair(
+                    secondary: approve, primary: Press.sendForSession(approval, isIdle: isIdle, acts: controller),
+                    isBusy: screen.decidingId == PendingApprovalWords.sendingForSession, isSecondaryBusy: isApproving
+                )
+                if approval.canDeny {
+                    KitButton(action: deny, weight: .secondary, isFullWidth: true, isBusy: isDenying)
+                }
+            }
+        } else if approval.canRevoke && approval.canDeny {
             KitButtonPair(secondary: deny, primary: revoke, isBusy: isRevoking, isSecondaryBusy: isDenying)
         } else if approval.canRevoke && approval.offersApprove {
             KitButtonPair(secondary: approve, primary: revoke, isBusy: isRevoking, isSecondaryBusy: isApproving)

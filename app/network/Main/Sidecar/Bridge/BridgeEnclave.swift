@@ -28,7 +28,7 @@ struct BridgeNewEnclaveFoot: View {
                 isBusy: new.stateId == SdkSidecarBridgeMakeConfirming
             )
             if isWaiting {
-                KitNote(text: sidecarText("bridge_enclave_waits"))
+                KitNote(text: sidecarText("publish_name_asking"))
                 KitButton(
                     action: KitAction(label: String(localized: "Cancel")) { controller?.cancelEnclave() },
                     weight: .text

@@ -950,21 +950,31 @@ struct SettingsForm_macOS: View {
                     }
                     
                     /**
-                     * Version, which opens the release notes
+                     * Version, which opens the release notes, and Copy beside it
                      */
-                    if let presentReleaseNotes {
-                        Button(action: presentReleaseNotes) {
-                            versionCard
-                                .contentShape(RoundedRectangle(cornerRadius: KitRadius.group, style: .continuous))
+                    HStack(spacing: 0) {
+                        if let presentReleaseNotes {
+                            Button(action: presentReleaseNotes) {
+                                versionRow
+                                    .contentShape(Rectangle())
+                            }
+                            .buttonStyle(.plain)
+                            // the card's label is the one above it
+                            .accessibilityLabel(Text("Version and Build info"))
+                            .accessibilityValue(Text(verbatim: shownVersion))
+                            .accessibilityHint("Release notes")
+                        } else {
+                            versionRow
                         }
-                        .buttonStyle(.plain)
-                        // the card's label is the one above it
-                        .accessibilityLabel(Text("Version and Build info"))
-                        .accessibilityValue(Text(verbatim: version.isEmpty ? "0.0.0" : version))
-                        .accessibilityHint("Release notes")
-                    } else {
-                        versionCard
+
+                        CopyVersionButton(
+                            version: shownVersion,
+                            copyToPasteboard: copyToPasteboard
+                        )
+                        .padding(.trailing, KitSpace.l)
                     }
+                    .background(themeManager.currentTheme.tintedBackgroundBase)
+                    .clipShape(RoundedRectangle(cornerRadius: KitRadius.group, style: .continuous))
 
                     Spacer().frame(height: KitSpace.l)
 
@@ -1027,11 +1037,15 @@ struct SettingsForm_macOS: View {
         }
     }
     
+    private var shownVersion: String {
+        version.isEmpty ? "0.0.0" : version
+    }
+
     /// The version and build, with the chevron of the cards that open
     /// something when it opens the release notes.
-    private var versionCard: some View {
+    private var versionRow: some View {
         HStack {
-            Text(version.isEmpty ? "0.0.0" : version)
+            Text(shownVersion)
                 .font(themeManager.currentTheme.bodyFont)
 
             Spacer()
@@ -1043,8 +1057,6 @@ struct SettingsForm_macOS: View {
             }
         }
         .padding(KitSpace.l)
-        .background(themeManager.currentTheme.tintedBackgroundBase)
-        .clipShape(RoundedRectangle(cornerRadius: KitRadius.group, style: .continuous))
     }
 
 }

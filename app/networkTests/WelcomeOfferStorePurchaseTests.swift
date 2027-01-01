@@ -33,6 +33,16 @@ struct WelcomeOfferStorePurchaseTests {
         #expect(WelcomeOfferStorePurchase.forOffer(code: "", redeemSheetAvailable: false) == .tokenPurchase)
     }
 
+    /// The call that shows the sheet also throws when the customer closes it, so
+    /// an error buys nothing. Only a sheet with no window to show it in buys with
+    /// the token.
+    @Test func aClosedRedeemSheetBuysNothing() {
+        struct Closed: Error {}
+        #expect(WelcomeOfferStorePurchase.afterRedeemSheet(.failure(Closed())) == nil)
+        #expect(WelcomeOfferStorePurchase.afterRedeemSheet(.success(true)) == nil)
+        #expect(WelcomeOfferStorePurchase.afterRedeemSheet(.success(false)) == .tokenPurchase)
+    }
+
     /// The sdk decides at the tap (`SdkWelcomeOfferAppleRedeemCode`): an offer
     /// that expired while it was on screen never opens Apple's offer-code
     /// sheet, where Apple charged for a redemption the welcome offer's rules no

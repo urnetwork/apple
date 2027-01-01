@@ -23,7 +23,7 @@ struct TrialQuestionView: View {
 
             if let title = TrialQuestionText.title(state) {
                 Text(verbatim: title)
-                    .font(themeManager.currentTheme.titleFont)
+                    .font(themeManager.currentTheme.secondaryTitleFont)
                     .foregroundColor(themeManager.currentTheme.textColor)
                     .fixedSize(horizontal: false, vertical: true)
             }

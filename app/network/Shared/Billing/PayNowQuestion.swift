@@ -78,7 +78,7 @@ struct PayNowQuestionView: View {
     var body: some View {
         VStack(alignment: .leading, spacing: KitSpace.m) {
             Text(verbatim: question.title)
-                .font(themeManager.currentTheme.titleFont)
+                .font(themeManager.currentTheme.secondaryTitleFont)
                 .foregroundColor(themeManager.currentTheme.textColor)
                 .fixedSize(horizontal: false, vertical: true)
 

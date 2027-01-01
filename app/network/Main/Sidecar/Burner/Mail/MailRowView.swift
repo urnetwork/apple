@@ -381,7 +381,7 @@ enum MailWords {
         case SdkSidecarMailNoticeFailed:
             return notice.isUndo ? sidecarText("burner_undo_failed") : sidecarText("burner_change_failed")
         case SdkSidecarMailNoticeWaiting:
-            return sidecarText("burner_waiting")
+            return String(localized: "Waiting for approval")
         default:
             break
         }

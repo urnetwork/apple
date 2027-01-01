@@ -301,7 +301,7 @@ private struct ComposeFoot: View {
             return (String(localized: "Waiting for approval"), .caution, sidecarText("burner_approval_sends"))
         }
         if screen.isWaiting {
-            return (sidecarText("burner_waiting"), .caution, sidecarText("burner_waiting_line"))
+            return (String(localized: "Waiting for approval"), .caution, sidecarText("burner_waiting_line"))
         }
         // the person sends it once more on purpose, which `lines` says too
         if screen.isMaybeSent, !screen.isAgain {
@@ -326,6 +326,9 @@ private struct ComposeFoot: View {
         VStack(alignment: .leading, spacing: 0) {
             if let standing {
                 line(standing.words, standing.tone, more: standing.more)
+            }
+            if screen.isWaiting, !screen.isOnApproval {
+                BurnerToApprovals()
             }
             // under its line, at the line's start: Send stays where it was
             if screen.isRefused, screen.sentBeforeAt != nil {

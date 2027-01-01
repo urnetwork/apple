@@ -80,7 +80,7 @@ struct BurnerTask: Equatable {
     func words(unknown: String, refused: (String) -> String) -> String? {
         switch state {
         case SdkSidecarMailTaskWaiting:
-            return sidecarText("burner_waiting")
+            return String(localized: "Waiting for approval")
         case SdkSidecarMailTaskRefused:
             return refused(errorId)
         case SdkSidecarMailTaskUnknown:

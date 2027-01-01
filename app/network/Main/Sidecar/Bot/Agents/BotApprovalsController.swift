@@ -43,6 +43,7 @@ struct BotApprovalsScreen: SidecarScreenValue {
         /// Approve is there, though it may wait for something of the person's
         var offersApprove: Bool { request?.offersApprove ?? false }
         var canApprove: Bool { request?.canApprove ?? false }
+        var mailSession: Bool { request?.mailSession ?? false }
         var canDeny: Bool { request?.canDeny ?? false }
     }
 
@@ -96,6 +97,10 @@ final class BotApprovalsController: SidecarScreenController {
     func retry() { approvals.retry() }
     func approve(_ approval: BotApprovalsScreen.Approval) {
         approvals.decide(approval.id, version: approval.version, decision: SdkSidecarDecisionApprove)
+    }
+    func sendForSession(_ approval: BotApprovalsScreen.Approval) {
+        guard approval.mailSession, approval.canApprove else { return }
+        approvals.decide(approval.id, version: approval.version, decision: SdkSidecarDecisionMailSession)
     }
     func deny(_ approval: BotApprovalsScreen.Approval) {
         approvals.decide(approval.id, version: approval.version, decision: SdkSidecarDecisionDeny)

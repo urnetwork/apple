@@ -591,17 +591,24 @@ struct SettingsForm_iOS: View {
                     .padding(.vertical, KitSpace.xs)
 
                 /**
-                 * Version, which opens the release notes
+                 * Version, which opens the release notes, and Copy beside it
                  */
-                if let presentReleaseNotes {
-                    Button(action: presentReleaseNotes) {
+                HStack(spacing: 16) {
+                    if let presentReleaseNotes {
+                        Button(action: presentReleaseNotes) {
+                            versionRow
+                                .contentShape(Rectangle())
+                        }
+                        .buttonStyle(.plain)
+                        .accessibilityHint("Release notes")
+                    } else {
                         versionRow
-                            .contentShape(Rectangle())
                     }
-                    .buttonStyle(.plain)
-                    .accessibilityHint("Release notes")
-                } else {
-                    versionRow
+
+                    CopyVersionButton(
+                        version: shownVersion,
+                        copyToPasteboard: copyToPasteboard
+                    )
                 }
 
                 Link(destination: URL(string: "https://ur.xyz")!) {
@@ -684,6 +691,10 @@ struct SettingsForm_iOS: View {
         .background(themeManager.currentTheme.backgroundColor)
     }
     
+    private var shownVersion: String {
+        version.isEmpty ? "0.0.0" : version
+    }
+
     /// The version and build, with the chevron of the rows that open
     /// something when it opens the release notes.
     private var versionRow: some View {
@@ -694,7 +705,7 @@ struct SettingsForm_iOS: View {
 
             Spacer()
 
-            Text(version.isEmpty ? "0.0.0" : version)
+            Text(shownVersion)
                 .font(themeManager.currentTheme.bodyFont)
 
             if presentReleaseNotes != nil {

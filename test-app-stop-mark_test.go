@@ -20,7 +20,8 @@ import (
 // opened the app, connected and then stopped the VPN in Settings within that
 // time had their stop taken for the app's. Nothing was recorded, Connect On
 // Demand stayed on, and the system started the tunnel again. A start of the
-// stopped tunnel ends a pending mark.
+// stopped tunnel ends a pending mark, and so does the end of the app's stop,
+// for a tunnel that is then started in Settings itself.
 //
 // The driver runs the production start (VPNProfileSystem.swift) and store
 // (TunnelIntentStore.swift) over the synthetic NetworkExtension of the profile
@@ -114,5 +115,38 @@ func TestWidgetStartEndsAPendingStopMark(t *testing.T) {
 			t.Fatalf("TunnelControlSupport.setTunnel: missing %q, or out of order", part)
 		}
 		from += at + len(part)
+	}
+}
+
+// The app's stop ends its mark once the tunnel reads as stopped, at both of the
+// checks a stop can end in, and not for a start: a tunnel started and stopped in
+// Settings right after leaves no trace of the app's own stop.
+func TestAppStopEndsItsMarkOnceTheTunnelIsStopped(t *testing.T) {
+	_, root := appStopMarkRoots(t)
+	data, err := os.ReadFile(filepath.Join(root, "app/network/Shared/ViewModels/VPNManager.swift"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	var lines []string
+	for _, line := range strings.Split(string(data), "\n") {
+		if !strings.HasPrefix(strings.TrimSpace(line), "//") {
+			lines = append(lines, line)
+		}
+	}
+	code := strings.Join(strings.Fields(strings.Join(lines, "\n")), " ")
+	for _, function := range []string{"waitForRecoverableTunnelHealth", "waitForTerminalTunnelHealth"} {
+		_, body, ok := strings.Cut(code, "private func "+function+"(")
+		if !ok {
+			t.Fatalf("VPNManager no longer has %s", function)
+		}
+		body, _, _ = strings.Cut(body, " private func ")
+		_, satisfied, ok := strings.Cut(body, "if snapshot.satisfies(expectedStarted: expectedStarted) {")
+		if !ok {
+			t.Fatalf("%s: no check of the state it waits for", function)
+		}
+		satisfied, _, _ = strings.Cut(satisfied, " return }")
+		if !strings.Contains(satisfied, "if !expectedStarted { TunnelIntentStore.endAppInitiatedStop() }") {
+			t.Errorf("%s: a stop that is done leaves its mark pending", function)
+		}
 	}
 }

@@ -82,7 +82,7 @@ enum StorageBroughtWords {
         name.isEmpty ? self.part(.init(id: kindId, count: count, byteCount: 0)) ?? kindId : name
     }
 
-    /// Why a thing stays out; nil for a reason that this build doesn't know.
+    /// Why an item stayed out. Omit the explanation when it has no reason.
     static func stays(_ reasonId: String) -> String? {
         switch reasonId {
         case SdkSidecarStorageStaysOtherMember: return sidecarText("storage_stays_other_member")
@@ -96,7 +96,8 @@ enum StorageBroughtWords {
         case SdkSidecarStorageStaysUnfinished: return sidecarText("storage_stays_unfinished")
         case SdkSidecarStorageStaysGit: return sidecarText("storage_stays_git")
         case SdkSidecarStorageStaysGitFile: return sidecarText("storage_stays_git_file")
-        default: return nil
+        case "": return nil
+        default: return sidecarText("storage_stays_unknown")
         }
     }
 

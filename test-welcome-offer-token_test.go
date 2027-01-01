@@ -5,10 +5,11 @@
 // credited for. AppStoreSubscriptionManager.redeemOffer now sends a customer
 // to the sheet only through WelcomeOfferStorePurchase.forOffer (a code it can
 // redeem, and the in-app sheet to redeem it in), and buys the yearly plan
-// through purchase(product:), with the token, when it cannot or the sheet
-// fails to present: never the App Store's own redemption page. Swift can't be
-// compiled here, so this reads the source; WelcomeOfferStorePurchaseTests runs
-// the decision itself.
+// through purchase(product:), with the token, when it cannot or there is no
+// window for the sheet: never the App Store's own redemption page. The sheet's
+// call also throws when the customer closes it, so an error buys nothing. Swift
+// can't be compiled here, so this reads the source;
+// WelcomeOfferStorePurchaseTests runs the decision itself.
 // Run: GOWORK=off go test -count=1 test-welcome-offer-token_test.go
 package main
 
@@ -65,6 +66,7 @@ func TestWelcomeOfferRedeemSheetOnlyWithACodeItCanRedeem(t *testing.T) {
 		"let trimmedCode = code.trimmingCharacters(in: .whitespacesAndNewlines)",
 		"guard !trimmedCode.isEmpty, redeemSheetAvailable else {\n            return .tokenPurchase\n        }",
 		"return .redeemSheet(code: trimmedCode)",
+		"if case .success(false) = shown {\n            return .tokenPurchase\n        }\n        return nil\n",
 	} {
 		if !strings.Contains(decision, snippet) {
 			t.Errorf("WelcomeOfferStorePurchase: missing %q", snippet)
@@ -77,8 +79,9 @@ func TestWelcomeOfferRedeemSheetOnlyWithACodeItCanRedeem(t *testing.T) {
 	for _, snippet := range []string{
 		"let route = WelcomeOfferStorePurchase.forOffer(\n            code: code,\n            expiresAt: expiresAt,\n            now: Date(),\n            redeemSheetAvailable: Self.redeemSheetAvailable()\n        )",
 		"guard case .redeemSheet(let redeemCode) = route else {\n            await purchaseYearlyWithToken(yearly, onSuccess: onSuccess)\n            return\n        }",
-		"redeemSheetPresented = try await Self.presentRedeemSheet()",
-		"if !redeemSheetPresented {",
+		"redeemSheetShown = .success(try await Self.presentRedeemSheet())",
+		"redeemSheetShown = .failure(error)",
+		"if WelcomeOfferStorePurchase.afterRedeemSheet(redeemSheetShown) == .tokenPurchase {",
 		"ClientEvents.shared.endPurchase(attempt) { $0.fail(\"redeem_sheet\", storeId: \"\") }\n            await purchaseYearlyWithToken(yearly, onSuccess: onSuccess)",
 		"try? await purchase(product: yearly, onSuccess: onSuccess)",
 		"try await AppStore.presentOfferCodeRedeemSheet(in: scene)",

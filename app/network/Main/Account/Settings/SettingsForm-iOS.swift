@@ -593,7 +593,7 @@ struct SettingsForm_iOS: View {
                 /**
                  * Version, which opens the release notes, and Copy beside it
                  */
-                HStack(spacing: 16) {
+                HStack(spacing: KitSpace.l) {
                     if let presentReleaseNotes {
                         Button(action: presentReleaseNotes) {
                             versionRow

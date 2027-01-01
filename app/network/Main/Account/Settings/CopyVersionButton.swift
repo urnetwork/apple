@@ -28,9 +28,9 @@ struct CopyVersionButton: View {
             Image(systemName: "document.on.document")
                 .foregroundColor(themeManager.currentTheme.textMutedColor)
                 // a larger target than the icon, in the same room
-                .padding(12)
+                .padding(KitSpace.m)
                 .contentShape(Rectangle())
-                .padding(-12)
+                .padding(-KitSpace.m)
         }
         .buttonStyle(.plain)
         .accessibilityLabel(Text("Copy"))

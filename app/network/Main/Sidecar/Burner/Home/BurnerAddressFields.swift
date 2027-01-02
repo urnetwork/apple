@@ -113,13 +113,31 @@ struct BurnerAddressField: View {
             }
             .accessibilityElement(children: .combine)
             .onAppear { KitAnnouncement.say(result.words) }
+            if form.result == SdkSidecarAddressResultWaiting {
+                BurnerToApprovals()
+            }
         }
     }
 }
 
+/// Under words that something waits for approval: the page where this device
+/// decides it, or says which one does.
+struct BurnerToApprovals: View {
+    @EnvironmentObject private var deepLinkRouter: DeepLinkRouter
+
+    var body: some View {
+        KitButton(
+            action: KitAction(label: sidecarText("settings_pending_approvals")) {
+                deepLinkRouter.open(.place(.account([.sidecar(.approvals(.pending))])))
+            },
+            weight: .text
+        )
+    }
+}
+
 extension BurnerAddressForm {
-    /// The form's button. After an approval given elsewhere the same address
-    /// is asked for again.
+    /// The form's button. After the approval the same address is asked for
+    /// again.
     func create(_ label: String, _ actions: BurnerAddressActions) -> KitAction {
         KitAction(
             label: result == SdkSidecarAddressResultWaiting ? String(localized: "Retry") : label,
@@ -173,7 +191,7 @@ enum BurnerAddressWords {
         case SdkSidecarAddressResultNone:
             return nil
         case SdkSidecarAddressResultWaiting:
-            return (sidecarText("burner_waiting"), .caution)
+            return (String(localized: "Waiting for approval"), .caution)
         case SdkSidecarAddressResultOnApproval:
             return (sidecarText("burner_approval_creates"), .caution)
         case SdkSidecarAddressResultRefused:

@@ -92,7 +92,7 @@ enum OutboxWords {
         case SdkSidecarMailOutboxUnconfirmed:
             return sidecarText("burner_state_unconfirmed")
         case SdkSidecarMailOutboxWaiting:
-            return sidecarText("burner_waiting")
+            return String(localized: "Waiting for approval")
         case SdkSidecarMailOutboxOnApproval:
             return String(localized: "Waiting for approval")
         case SdkSidecarMailOutboxDraft:

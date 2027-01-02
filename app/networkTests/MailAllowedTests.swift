@@ -41,7 +41,7 @@ struct MailAllowedTests {
     }
 
     @Test func anApprovalThatIsStillToComeIsSaid() {
-        #expect(MailAllowedWords.task(task(SdkSidecarMailTaskWaiting)) == sidecarText("burner_waiting"))
+        #expect(MailAllowedWords.task(task(SdkSidecarMailTaskWaiting)) == String(localized: "Waiting for approval"))
         #expect(
             MailAllowedWords.task(task(SdkSidecarMailTaskRefused, SdkSidecarMailErrorAllowedFull))
                 == sidecarText("burner_allowed_full")

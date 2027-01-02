@@ -567,7 +567,7 @@ enum MessageWords {
         case SdkSidecarMailUnsubscribeQueued:
             return sidecarText("burner_cleanup_wait")
         case SdkSidecarMailUnsubscribeWaiting:
-            return sidecarText("burner_waiting")
+            return String(localized: "Waiting for approval")
         case SdkSidecarMailUnsubscribeRefused:
             return sidecarText("burner_cleanup_refused")
         case SdkSidecarMailUnsubscribeUnknown:

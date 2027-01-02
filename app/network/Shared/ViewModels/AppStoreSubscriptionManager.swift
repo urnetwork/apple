@@ -73,6 +73,19 @@ enum WelcomeOfferStorePurchase: Equatable {
         return forOffer(code: redeemableCode, redeemSheetAvailable: redeemSheetAvailable)
     }
 
+    /**
+     * What follows once the call that shows the redeem sheet has ended, by its
+     * result (whether there was a window to show the sheet in); nil is nothing
+     * more. The call also throws when the customer closes the sheet, so an
+     * error never starts a purchase.
+     */
+    static func afterRedeemSheet(_ shown: Result<Bool, Error>) -> WelcomeOfferStorePurchase? {
+        if case .success(false) = shown {
+            return .tokenPurchase
+        }
+        return nil
+    }
+
     private static func unixMillis(_ date: Date) -> Int64 {
         Int64((date.timeIntervalSince1970 * 1000).rounded(.down))
     }
@@ -382,8 +395,9 @@ class AppStoreSubscriptionManager: ObservableObject {
      * is used only where `WelcomeOfferStorePurchase` says it can redeem the
      * code. With no code (the store side still pending), an offer the sdk
      * says has expired by the tap (`expiresAt` on this clock), without the
-     * in-app sheet, or when the sheet fails to present, this is the plain
-     * yearly purchase with the trial, which carries the network's token.
+     * in-app sheet, or without a window to show it in, this is the plain
+     * yearly purchase with the trial, which carries the network's token. A
+     * sheet the customer closes buys nothing.
      */
     func redeemOffer(code: String, expiresAt: Date, yearly: Product?, onSuccess: @escaping (() -> Void)) async {
         guard !isPurchasing else { return }
@@ -437,21 +451,23 @@ class AppStoreSubscriptionManager: ObservableObject {
         NSPasteboard.general.setString(redeemCode, forType: .string)
         #endif
 
-        var redeemSheetPresented = false
+        let redeemSheetShown: Result<Bool, Error>
         do {
-            redeemSheetPresented = try await Self.presentRedeemSheet()
+            redeemSheetShown = .success(try await Self.presentRedeemSheet())
         } catch {
-            print("offer code redeem sheet failed: \(error)")
+            print("offer code redeem sheet ended: \(error)")
+            redeemSheetShown = .failure(error)
         }
 
         await setIsPurchasing(false)
 
-        if !redeemSheetPresented {
+        if WelcomeOfferStorePurchase.afterRedeemSheet(redeemSheetShown) == .tokenPurchase {
             /**
-             * The sheet could not be shown. The App Store's own redemption
-             * page (the redeem link) would leave the customer buying outside
-             * the app, with no token, so buy the yearly plan here instead:
-             * `WelcomeOfferStorePurchase.forOffer` without the sheet.
+             * There was no window to show the sheet in. The App Store's own
+             * redemption page (the redeem link) would leave the customer
+             * buying outside the app, with no token, so buy the yearly plan
+             * here instead: `WelcomeOfferStorePurchase.forOffer` without the
+             * sheet.
              */
             ClientEvents.shared.endPurchase(attempt) { $0.fail("redeem_sheet", storeId: "") }
             await purchaseYearlyWithToken(yearly, onSuccess: onSuccess)
